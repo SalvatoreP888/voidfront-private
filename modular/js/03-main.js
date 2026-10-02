@@ -3281,34 +3281,33 @@ const SYSTEM_BODY_SPEC=[
  ['Nidus Prime','star',121300,29300,1780,2],['The Nidus','hive',126300,41400,1780,2],['Chrysalis','hive',116400,52100,860,2],
  ['Cinder','mars',108500,35900,630,2],['Veil','neptune',127500,54400,1030,2],['Ossuary','moon',132900,34500,430,2],['The Maw','jupiter',107800,47300,1120,2]
 ];
-// Keep home IDs 0 / 16 and diagnostic-center ID 6 to retain all existing trials.
+// Keep home IDs 0 / 16 and central-command ID 6 to retain all existing trials.
+// Alpha Centauri = contested triad: WEST GATE(7) <-> CENTAURI CONCORD(6) <-> EAST GATE(8).
+const ALPHA_TRIAD=new Set([6,7,8]);
 const SYSTEM_SITE_SPEC=[
  ['GAIA SHIELD','fortress',22900,40500,0,0,0],['LUNAR FORGE','shipyard',23700,35800,0,-1,0],
  ['VENUS RELAY','relay',18300,40100,0,-1,0],['MARS BASTION','fortress',28300,34300,0,-1,0],
  ['CERES CITADEL','fortress',31900,38500,0,-1,0],['SOL TRANSIT GATE','fortress',35100,42200,0,-1,0],
- ['CENTAURI CONCORD','fortress',72000,42000,-1,-1,1],['RIGIL FORGE','shipyard',66200,36300,-1,-1,1],
- ['PROXIMA WATCH','relay',61500,46500,-1,-1,1],['TOLIMAN ANCHORAGE','shipyard',76200,49400,-1,-1,1],
- ['CENTAURI EAST GATE','fortress',75400,42000,-1,-1,1],
+ ['CENTAURI CONCORD','fortress',72000,42000,-1,-1,1],
+ ['CENTAURI WEST GATE','fortress',68600,42000,-1,-1,1],['CENTAURI EAST GATE','fortress',75400,42000,-1,-1,1],
  ['OUTER NIDUS GATE','fortress',107100,41900,1,-1,2],['CHITIN FOUNDRY','shipyard',114200,39100,1,-1,2],
  ['MAW RELAY','relay',109400,49200,1,-1,2],['BROOD CRADLE','shipyard',118100,50600,1,-1,2],
- ['OBELISK REDOUBT','fortress',129400,37100,1,-1,2],['HIVE SPIRE','hive',122900,41000,1,1,2],
+ ['OBELISK REDOUBT','fortress',129400,37100,1,-1,2],['NIDUS WATCH','fortress',121600,32500,1,-1,2],
+ ['CINDER YARD','shipyard',110200,36800,1,-1,2],['HIVE SPIRE','hive',122900,41000,1,1,2],
+ ['RIFT RELAY','relay',128200,51800,1,-1,2],
  ['JOVIAN AEGIS','fortress',31600,46600,0,-1,0],['TITAN WALL','fortress',24800,55200,0,-1,0],
- ['KUIPER YARD','shipyard',10900,35000,0,-1,0],
- ['CENTAURI WEST GATE','fortress',68600,42000,-1,-1,1],['PELAGOS HARBOR','shipyard',65500,49100,-1,-1,1],
- ['MERIDIAN RELAY','relay',77200,35900,-1,-1,1],['TERMINUS REDOUBT','fortress',80200,45200,-1,-1,1],
- ['NIDUS WATCH','fortress',121600,32500,1,-1,2],['CINDER YARD','shipyard',110200,36800,1,-1,2],
- ['RIFT RELAY','relay',128200,51800,1,-1,2]
+ ['KUIPER YARD','shipyard',10900,35000,0,-1,0]
 ];
 const SYSTEM_SITE_LINKS=[
- [0,1],[0,2],[0,3],[0,17],[1,3],[1,19],[2,19],[3,4],[4,5],[4,17],[17,18],[18,0],
- [5,20], // Sol -> Alpha Centauri, and the reverse, are legal.
- [20,6],[20,7],[20,21],[7,8],[8,21],[21,9],[9,6],[9,10],[6,10],[6,22],[22,7],[22,23],[23,10],[23,9],
- [10,11], // Alpha Centauri -> Nidus, and the reverse. NO Sol -> Nidus edge.
- [11,12],[11,25],[11,13],[12,16],[12,24],[25,24],[13,14],[14,16],[14,26],[16,15],[15,24],[15,26]
+ [0,1],[0,2],[0,18],[1,3],[1,20],[2,20],[3,4],[4,5],[4,18],[18,19],[19,0],
+ [5,7],  // Sol <-> Alpha Centauri enters through the WEST GATE.
+ [7,6],[6,8],  // contested triad: gate - central command - gate
+ [8,9],  // Alpha Centauri <-> Nidus leaves through the EAST GATE. NO Sol -> Nidus edge.
+ [9,10],[9,15],[9,11],[10,16],[10,14],[15,14],[11,12],[12,16],[12,17],[16,13],[13,14],[13,17]
 ];
 const JUMP_ENTRIES={
- '0:1':{site:20,x:66000,y:42000,heading:0},'2:1':{site:10,x:78000,y:42000,heading:Math.PI},
- '1:0':{site:5,x:37200,y:42200,heading:Math.PI},'1:2':{site:11,x:105000,y:41900,heading:0}
+ '0:1':{site:7,x:66000,y:42000,heading:0},'2:1':{site:8,x:78000,y:42000,heading:Math.PI},
+ '1:0':{site:5,x:37200,y:42200,heading:Math.PI},'1:2':{site:9,x:105000,y:41900,heading:0}
 };
 let interstellar={serial:1,completed:0,started:0,blocked:0,arrivalsWaiting:0,stoppedIntrasystem:0,records:[],selectedSystem:0,lastHud:-99};
 const humanMkII=new Map();
@@ -4313,7 +4312,7 @@ function initAncientShip(s){
 }
 function ancientOpeningFleet(){
  const home=sites[16];const layout=['flagship','carrier','battleship','bastion','cruiser','cruiser'];
- for(let i=0;i<layout.length;i++){const s=spawn(1,layout[i],home.x-1400-i*180,home.y+(i-2)*700,false);if(s){s.objective=10;s.aiNext=sim+3+i*.2;s.jumpCooldown=sim+7+i;}}
+ for(let i=0;i<layout.length;i++){const s=spawn(1,layout[i],home.x-1400-i*180,home.y+(i-2)*700,false);if(s){s.objective=8;s.aiNext=sim+3+i*.2;s.jumpCooldown=sim+7+i;}}
 }
 function ancientTaskforce(x,y){
  const layout=[['carrier',-1100,0],['battleship',-200,-700],['cruiser',850,-300],['cruiser',850,420]];
