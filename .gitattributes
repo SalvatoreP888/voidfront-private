@@ -1,0 +1,8 @@
+# Normalize line endings: repo stores LF, checkout stays LF (Windows-safe,
+# no silent CRLF rewrites of source files).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff binary
+*.woff2 binary
