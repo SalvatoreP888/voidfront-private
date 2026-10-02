@@ -3444,6 +3444,7 @@ function triadCommanders(){
   let best=null,score=-Infinity;
   for(const n of sites){const enemy=n.force[1-s.team],friendly=n.force[s.team],defend=n.owner===s.team;let value=-Infinity;
    if(defend){if(enemy>2)value=45+enemy*.38-friendly*.14+(n.home>=0?100:0);}
+   else if(ALPHA_TRIAD.has(n.id))value=44+(n.owner<0?12:0)+(n.id===6?8:0)+((s.team===0?n.id===7:n.id===8)?6:0)-enemy*(s.team?.16:.20);
    else if(n.links.some(k=>sites[k].owner===s.team))value=34+(n.owner<0?10:0)+(n.system===1?7:0)+(n.type==='shipyard'?9:0)+(n.home>=0?25:0)-enemy*(s.team?.14:.22);
    if(!s.team&&s.r>=20&&enemy>0&&['frigate','destroyer','cruiser','battleship'].includes(s.type))value+=Math.min(enemy,25)*.8;
    if(!Number.isFinite(value))continue;
@@ -3584,7 +3585,7 @@ function updateTriadHUD(){
 }
 function setupTriadUI(){
  const watch=root.querySelector('[data-command-panel="watch"]'),section=document.createElement('section');section.className='triad-navigation';
- section.innerHTML='<div class="section-title">THREE-SYSTEM CAMPAIGN</div><div id="systemStrip">'+SYSTEMS.map(g=>'<button id="systemTab'+g.id+'" aria-pressed="false"><b>'+g.name+'</b><small>…</small></button>').join('')+'</div><div class="triad-count-legend">STRONGHOLDS: HUMAN / NEUTRAL / ATTACKER</div><div class="triad-route">SOL <span>↔</span> ALPHA <span>↔</span> NIDUS</div><div class="two"><button id="triadOverview">All three systems</button><button id="warpShowcase">Follow a warp</button></div><p id="jumpTotals" class="hint mono"></p><p class="hint">Alpha Centauri starts neutral. Neither side can bypass it. Ships use ordinary engines inside a system. Drones never warp; local launches and sandbox placements are not jumps.</p>';
+ section.innerHTML='<div class="section-title">THREE-SYSTEM CAMPAIGN</div><div id="systemStrip">'+SYSTEMS.map(g=>'<button id="systemTab'+g.id+'" aria-pressed="false"><b>'+g.name+'</b><small>…</small></button>').join('')+'</div><div class="triad-count-legend">STRONGHOLDS: HUMAN / NEUTRAL / ATTACKER</div><div class="triad-route">SOL <span>↔</span> ALPHA <span>↔</span> NIDUS</div><div class="two"><button id="triadOverview">All three systems</button><button id="warpShowcase">Follow a warp</button></div><p id="jumpTotals" class="hint mono"></p><p class="hint">Alpha Centauri starts neutral: Earth fleets warp to the west gate, the attacker tide to the east gate — hold them, then seize the central command. Neither side can bypass it. Ships use ordinary engines inside a system. Drones never warp; local launches and sandbox placements are not jumps.</p>';
  watch.insertBefore(section,watch.firstChild);
  const commands=root.querySelector('[data-command-panel="command"]');const orders=document.createElement('section');orders.className='triad-route-panel';orders.innerHTML='<div class="section-title">INTER-SYSTEM ORDERS</div><p id="systemRouteInfo" class="hint mono"></p><div class="hint">Send the selected ships to:</div><div class="triad-send">'+SYSTEMS.map(s=>'<button data-send-system="'+s.id+'">'+(s.id===1?'Alpha':s.id===2?'Nidus':'Sol')+'</button>').join('')+'</div><p class="hint">A Sol → Nidus command completes two real jumps with a collision-safe Alpha arrival and a 12-second stabilization period. Disabling warp blocks cross-system travel; it never teleports ships.</p>';
  commands.insertBefore(orders,commands.firstChild);
