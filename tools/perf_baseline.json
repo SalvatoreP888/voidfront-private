@@ -1,0 +1,11 @@
+{
+  "capturedAt": "2026-10-02T23:33:04.533Z",
+  "metrics": {
+    "simMsPerTick": 1.0443333333730698,
+    "renderMsPerFrame": 0.7744999998807907,
+    "hudMsPerCall": 0.3199999988079071,
+    "ships": 367,
+    "wrecks": 0,
+    "rounds": 0
+  }
+}
