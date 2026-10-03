@@ -1,0 +1,301 @@
+{
+  "tool": "tools/perf_fixtures.mjs (VF-003)",
+  "capturedAt": "2026-10-03T12:49:52.843Z",
+  "commit": {
+    "hash": "acd1cb864f4feda6a5efe7237397db5529a7eec8",
+    "short": "acd1cb8",
+    "dirtyWorktree": true
+  },
+  "browser": {
+    "version": "Chrome/154.0.8037.93",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+    "headless": true
+  },
+  "viewport": {
+    "requested": {
+      "width": 1280,
+      "height": 800
+    },
+    "actualInner": {
+      "w": 1280,
+      "h": 800
+    }
+  },
+  "dpr": 1,
+  "backends": {
+    "renderer": {
+      "requested": "auto",
+      "actual": "canvas",
+      "reason": "Requesting a WebGPU device…",
+      "adapter": null
+    },
+    "simulation": {
+      "requested": "auto",
+      "actual": "cpu",
+      "reason": "Compiling WGSL and running device-side physics fixtures…"
+    }
+  },
+  "seed": {
+    "value": 79321,
+    "controllable": false,
+    "note": "reset() reseeds to 79321; no hook sets an arbitrary seed"
+  },
+  "samplesPerFixture": 3,
+  "estimation": "min/median/max over samples; no p99 (3 samples cannot support tail claims)",
+  "fixtures": {
+    "projectile-heavy": {
+      "description": "Opposing battleships spawned in gun range; stepped until rounds exceed threshold.",
+      "setup": {
+        "factions": [
+          "aegis",
+          "xenohive"
+        ],
+        "preSteps": 0,
+        "sims": 400,
+        "frames": 120,
+        "roundThreshold": 100,
+        "maxStepChunks": 40,
+        "chunkSteps": 60,
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        }
+      },
+      "seed": {
+        "value": 79321,
+        "controllable": false,
+        "note": "reset() reseeds to 79321; no hook sets an arbitrary seed"
+      },
+      "settings": {
+        "factionChoice": {
+          "0": "aegis",
+          "1": "xenohive"
+        },
+        "factionNames": [
+          "Terran Aegis",
+          "Xenohive"
+        ],
+        "options": {
+          "speed": 0.75,
+          "production": true,
+          "reinforce": true,
+          "interval": 8,
+          "director": false
+        }
+      },
+      "setupTrace": [
+        [
+          "humanFaction:kept=aegis",
+          "enemyFaction:kept=xenohive"
+        ],
+        [
+          "humanFaction:kept=aegis",
+          "enemyFaction:kept=xenohive"
+        ],
+        [
+          "humanFaction:kept=aegis",
+          "enemyFaction:kept=xenohive"
+        ]
+      ],
+      "setupInfo": [
+        {
+          "stepped": 2400,
+          "roundsBeforeBench": 33,
+          "thresholdMet": false,
+          "spawnedOk": 2,
+          "spawnedFail": 0
+        },
+        {
+          "stepped": 2400,
+          "roundsBeforeBench": 33,
+          "thresholdMet": false,
+          "spawnedOk": 2,
+          "spawnedFail": 0
+        },
+        {
+          "stepped": 2400,
+          "roundsBeforeBench": 33,
+          "thresholdMet": false,
+          "spawnedOk": 2,
+          "spawnedFail": 0
+        }
+      ],
+      "samples": [
+        {
+          "simMsPerTick": 0.38,
+          "renderMsPerFrame": 0.5433333327372869,
+          "hudMsPerCall": 0.5400000035762786,
+          "ships": 521,
+          "wrecks": 0,
+          "rounds": 8,
+          "world": [
+            144000,
+            84000
+          ]
+        },
+        {
+          "simMsPerTick": 0.2375,
+          "renderMsPerFrame": 0.3975000003973643,
+          "hudMsPerCall": 0.325,
+          "ships": 521,
+          "wrecks": 0,
+          "rounds": 8,
+          "world": [
+            144000,
+            84000
+          ]
+        },
+        {
+          "simMsPerTick": 0.23650000005960464,
+          "renderMsPerFrame": 0.4383333335320155,
+          "hudMsPerCall": 0.3350000023841858,
+          "ships": 521,
+          "wrecks": 0,
+          "rounds": 8,
+          "world": [
+            144000,
+            84000
+          ]
+        }
+      ],
+      "stats": {
+        "simMsPerTick": {
+          "min": 0.23650000005960464,
+          "median": 0.2375,
+          "max": 0.38,
+          "n": 3,
+          "raw": [
+            0.38,
+            0.2375,
+            0.23650000005960464
+          ]
+        },
+        "renderMsPerFrame": {
+          "min": 0.3975000003973643,
+          "median": 0.4383333335320155,
+          "max": 0.5433333327372869,
+          "n": 3,
+          "raw": [
+            0.5433333327372869,
+            0.3975000003973643,
+            0.4383333335320155
+          ]
+        },
+        "hudMsPerCall": {
+          "min": 0.325,
+          "median": 0.3350000023841858,
+          "max": 0.5400000035762786,
+          "n": 3,
+          "raw": [
+            0.5400000035762786,
+            0.325,
+            0.3350000023841858
+          ]
+        },
+        "ships": {
+          "min": 521,
+          "median": 521,
+          "max": 521,
+          "n": 3,
+          "raw": [
+            521,
+            521,
+            521
+          ]
+        },
+        "rounds": {
+          "min": 8,
+          "median": 8,
+          "max": 8,
+          "n": 3,
+          "raw": [
+            8,
+            8,
+            8
+          ]
+        },
+        "wrecks": {
+          "min": 0,
+          "median": 0,
+          "max": 0,
+          "n": 3,
+          "raw": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "benchWorld": [
+        144000,
+        84000
+      ]
+    }
+  },
+  "stageStats": {
+    "projectile-heavy": {
+      "enabled": true,
+      "cap": 512,
+      "requested": 0.75,
+      "actual": null,
+      "stages": {
+        "renderScene": {
+          "count": 364,
+          "n": 364,
+          "totalMs": 169,
+          "p50": 0.4,
+          "p95": 0.9,
+          "p99": 3,
+          "max": 5.2
+        },
+        "updateHUD": {
+          "count": 2,
+          "n": 2,
+          "totalMs": 1.2,
+          "p50": 0.7,
+          "p95": 0.7,
+          "p99": 0.7,
+          "max": 0.7
+        },
+        "updateRounds": {
+          "count": 8760,
+          "n": 512,
+          "totalMs": 196.1,
+          "p50": 0,
+          "p95": 0.1,
+          "p99": 0.1,
+          "max": 0.7
+        },
+        "updateWrecks": {
+          "count": 8760,
+          "n": 512,
+          "totalMs": 15.7,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0.1,
+          "max": 0.1
+        },
+        "step": {
+          "count": 8760,
+          "n": 512,
+          "totalMs": 5512.9,
+          "p50": 0.2,
+          "p95": 0.6,
+          "p99": 0.8,
+          "max": 1.3
+        }
+      }
+    }
+  },
+  "errors": {
+    "count": 0,
+    "messages": []
+  },
+  "notes": [
+    "Headless Chrome + SwiftShader runs are SOFTWARE rendering/compute — never hardware performance.",
+    "Each sample re-runs setup (factions via selects, reset, spawns, steps) so samples share one deterministic start.",
+    "bench() includes 120 warmup steps internally; a separate unrecorded warm-up precedes all fixtures.",
+    "World constants assumed CX=72000 CY=42000 (W=144000 H=84000); benchWorld in each fixture verifies.",
+    "stageStats[<fixture>] is the raw vf().__test.perf() report for each fixture that completed with the recorder armed (perf(true) before the REPEAT benches, perf() after, perf(false) to leave it off); stage percentiles are recorder-computed — the harness never recomputes them."
+  ]
+}
