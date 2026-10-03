@@ -224,10 +224,13 @@ const destruction={removed:0,detached:0,impacts:0,repairVoxels:0};
 const debrisGrid=new Grid(240);
 // Wreck lifetime is simulation-time based. Descendants inherit the time already
 // spent as debris, so repeatedly hitting a wreck cannot renew its cleanup timer.
-const debrisCleanup={seconds:20,fadeSeconds:2};
+// The tail fade scales with the lifetime so a short setting still reads as a fade
+// rather than spending most of its life semi-transparent.
+const debrisCleanup={seconds:3,fadeSeconds:2};
+function debrisFadeSeconds(){return Math.min(debrisCleanup.fadeSeconds,debrisCleanup.seconds*.5);}
 function inheritedDebrisAge(s){return s.isWreck?Math.max(0,s.debrisAge??s.age??0):0;}
 function debrisTimeRemaining(f){return Math.max(0,debrisCleanup.seconds-(f.debrisAge??f.age??0));}
-function debrisOpacity(f){return clamp(Math.min(f.life,debrisTimeRemaining(f))/debrisCleanup.fadeSeconds,0,1);}
+function debrisOpacity(f){return clamp(Math.min(f.life,debrisTimeRemaining(f))/debrisFadeSeconds(),0,1);}
 function discardWreckAt(index){
  const f=wrecks[index];if(!f)return;
  // Visual/physics cleanup is not another ship death and never calls the ledger.
@@ -248,7 +251,7 @@ function updateDebrisCleanupHUD(){
 function setDebrisLifetime(value){
  const n=Number(value);if(!Number.isFinite(n)){updateDebrisCleanupHUD();return;}
  if(shouldDeferGameAction()){deferGameAction(()=>setDebrisLifetime(n));return;}
- debrisCleanup.seconds=clamp(Math.round(n),15,30);
+ debrisCleanup.seconds=clamp(Math.round(n),3,30);
  for(let i=wrecks.length-1;i>=0;i--){const f=wrecks[i];if(!f.alive||f.life<=1e-7){discardWreckAt(i);continue;}f.life=debrisTimeRemaining(f);if(f.life<=1e-7)discardWreckAt(i);}
  for(let i=chips.length-1;i>=0;i--){const f=chips[i];f.life=Math.min(f.life,debrisTimeRemaining(f));if(f.life<=1e-7){chips[i]=chips[chips.length-1];chips.pop();}}
  debrisGrid.build(wrecks);updateHUD();
@@ -262,7 +265,7 @@ function clearBattleDebris(){
 function setupDebrisCleanup(){
  const settings=root.querySelector('.living-settings');
  const controls=document.createElement('section');controls.className='debris-cleanup';
- controls.innerHTML='<div class="section-title">DEBRIS CLEANUP</div><div class="row"><label for="debrisLifetime">Debris lifetime</label><output id="debrisLifetimeValue" class="mono" for="debrisLifetime">20s</output></div><input id="debrisLifetime" type="range" min="15" max="30" step="1" value="20" aria-describedby="debrisLifetimeHelp"><div class="debris-range-ends mono" aria-hidden="true"><span>15s</span><span>30s</span></div><p id="debrisLifetimeHelp" class="hint">Wrecks fade during their final 2 seconds, then leave the scene and collision grid. Time follows simulation speed; pause freezes it. Small fragments can clear sooner.</p><div id="debrisCleanupCount" class="hint mono"></div><button id="clearDebrisNow" class="wide">Clear debris now</button><p class="hint">Changes apply to existing debris. Re-fracturing a wreck does not restart its timer. Ships and casualty totals are unaffected.</p>';
+ controls.innerHTML='<div class="section-title">DEBRIS CLEANUP</div><div class="row"><label for="debrisLifetime">Debris lifetime</label><output id="debrisLifetimeValue" class="mono" for="debrisLifetime">3s</output></div><input id="debrisLifetime" type="range" min="3" max="30" step="1" value="3" aria-describedby="debrisLifetimeHelp"><div class="debris-range-ends mono" aria-hidden="true"><span>3s</span><span>30s</span></div><p id="debrisLifetimeHelp" class="hint">Wrecks fade during their final seconds, then leave the scene and collision grid. Time follows simulation speed; pause freezes it. Small fragments can clear sooner.</p><div id="debrisCleanupCount" class="hint mono"></div><button id="clearDebrisNow" class="wide">Clear debris now</button><p class="hint">Changes apply to existing debris. Re-fracturing a wreck does not restart its timer. Ships and casualty totals are unaffected.</p>';
  settings.append(controls);
  $('debrisLifetime').oninput=e=>setDebrisLifetime(e.target.value);
  $('clearDebrisNow').onclick=clearBattleDebris;updateDebrisCleanupHUD();
@@ -4620,7 +4623,7 @@ function loadPrefs(){
   if(typeof lo.crew==='boolean')livingOptions.crew=lo.crew;
   if(['interior','exterior'].includes(lo.deckMode))livingOptions.deckMode=lo.deckMode;
   if(['watch','fleet','command','weapons','settings'].includes(lo.tab))livingOptions.tab=lo.tab;
-  if(Number.isFinite(Number(data.debrisSeconds)))debrisCleanup.seconds=clamp(Math.round(Number(data.debrisSeconds)),15,30);
+  if(Number.isFinite(Number(data.debrisSeconds)))debrisCleanup.seconds=clamp(Math.round(Number(data.debrisSeconds)),3,30);
  }catch(e){return false;}
  reflectPrefsToControls();
  return true;

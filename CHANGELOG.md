@@ -1,5 +1,18 @@
 # Voidfront — Changelog
 
+## 2026-10-02 — Debris clears in 3 seconds
+- Debris lifetime default lowered 20s → 3s, and the DEBRIS CLEANUP slider range
+  extended from 15–30s down to 3–30s so 3s is reachable without removing the control
+  (`03-main.js:227` default, `:251` slider clamp, `:265` markup, `:4623` persisted-prefs
+  clamp — the last one would otherwise have silently pinned returning users to 15s).
+- The tail fade now scales with the lifetime via `debrisFadeSeconds()`: `min(2, seconds*0.5)`,
+  so a 3s lifetime fades over its final 1.5s instead of spending 2 of its 3 seconds
+  semi-transparent. At 20s and above the fade is unchanged at 2s.
+- Time still follows simulation speed and freezes on pause; re-fracturing a wreck still
+  cannot renew its timer; ships and casualty totals are unaffected.
+- Verified headless: 23/23 checks green (5 new debris assertions added to
+  `tools/regress_alpha.mjs`, confirmed failing against the previous build first).
+
 ## 2026-10-02 — Alpha Centauri contested triad
 - Alpha Centauri reduced from 8 neutral sites to 3: CENTAURI WEST GATE (Earth's
   warp entry from Sol), CENTAURI CONCORD (central command, system heart),

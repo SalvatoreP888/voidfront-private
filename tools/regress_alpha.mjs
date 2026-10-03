@@ -52,5 +52,16 @@ const gpu=await p.evaluate(async()=>{try{const sel=document.getElementById('simu
  await vf().__compute.step(600);
  return {ok:true, iv:vf().__test.invariants()};}catch(err){return{ok:false,err:String(err)};}});
 check('WebGPU 600 steps clean', gpu.ok&&gpu.iv&&gpu.iv.finite, JSON.stringify(gpu).slice(0,200));
+// debris lifetime: default 3s, slider reaches 3..30, fade never eats the whole life
+const deb=await p.evaluate(()=>{const d=vf().__debris,o=d.options;const sl=document.getElementById('debrisLifetime');
+ const a=d.opacity({life:o.seconds,debrisAge:0}),mid=d.opacity({life:o.seconds*.25,debrisAge:o.seconds*.75}),end=d.opacity({life:0,debrisAge:o.seconds});
+ d.setLifetime(3);const lo=d.options.seconds;d.setLifetime(30);const hi=d.options.seconds;d.setLifetime(1);const below=d.options.seconds;d.setLifetime(99);const above=d.options.seconds;
+ d.setLifetime(3);
+ return {seconds:o.seconds,sliderMin:sl&&sl.min,sliderMax:sl&&sl.max,sliderValue:sl&&sl.value,full:a,mid:mid,end:end,lo,hi,below,above};});
+check('debris default 3s', deb.seconds===3, 'got '+deb.seconds);
+check('debris slider spans 3-30', deb.sliderMin==='3'&&deb.sliderMax==='30', deb.sliderMin+'-'+deb.sliderMax);
+check('debris slider shows 3s', deb.sliderValue==='3', 'got '+deb.sliderValue);
+check('debris fades in the last second', deb.full===1&&deb.mid>0&&deb.mid<1&&deb.end===0, JSON.stringify({full:deb.full,mid:deb.mid,end:deb.end}));
+check('debris lifetime clamps to 3-30', deb.lo===3&&deb.hi===30&&deb.below===3&&deb.above===30, JSON.stringify({lo:deb.lo,hi:deb.hi,below:deb.below,above:deb.above}));
 check('zero console/page errors', errors.length===0, errors.slice(0,3).join(' | '));
 await b.close(); process.exitCode=fails?1:0;
