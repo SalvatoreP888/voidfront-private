@@ -884,18 +884,77 @@ function sampleSimulationSpeed(wall,advanced){
 const perfRecorder={enabled:false,cap:512,stats:new Map(),enable(on=true){this.enabled=!!on;this.reset();return this.enabled;},record(name,ms){if(!this.enabled)return;let s=this.stats.get(name);if(!s){s={buf:new Float32Array(this.cap),n:0,i:0,count:0,totalMs:0};this.stats.set(name,s);}s.buf[s.i]=ms;s.i=(s.i+1)%this.cap;if(s.n<this.cap)s.n++;s.count++;s.totalMs+=ms;},count(name,by=1){if(!this.enabled)return;let s=this.stats.get(name);if(!s){s={buf:new Float32Array(this.cap),n:0,i:0,count:0,totalMs:0};this.stats.set(name,s);}s.count+=by;},reset(){this.stats.clear();},report(){if(!this.enabled)return{enabled:false};const out={enabled:true,cap:this.cap,requested:speedMeter.requested,actual:speedMeter.actual,stages:{}};for(const[name,s]of this.stats){const a=Array.from(s.buf.slice(0,s.n)).sort((x,y)=>x-y);const q=p=>a.length?+a[Math.min(a.length-1,Math.floor(p*a.length))].toFixed(4):0;out.stages[name]={count:s.count,n:s.n,totalMs:+s.totalMs.toFixed(3),p50:q(.5),p95:q(.95),p99:q(.99),max:a.length?+a[a.length-1].toFixed(4):0};}return out;}};
 
 
-class Grid{constructor(cell){this.cell=cell;this.cells=new Map();this.active=[];}key(x,y){return y*16384+x;}build(items){for(const a of this.active)a.length=0;this.active.length=0;for(const q of items){if(q.alive===false||q.transit)continue;const k=this.key(Math.floor(q.x/this.cell),Math.floor(q.y/this.cell));let bucket=this.cells.get(k);if(!bucket){bucket=[];this.cells.set(k,bucket);}if(!bucket.length)this.active.push(bucket);bucket.push(q);}
+class Grid{constructor(cell){this.cell=cell;this.cells=new Map();this.active=[];this.builds=0;this.maxOccupancy=0;this.totalCandidates=0;this.lastCandidates=0;}key(x,y){return y*16384+x;}build(items){this.builds++;for(const a of this.active)a.length=0;this.active.length=0;for(const q of items){if(q.alive===false||q.transit)continue;const k=this.key(Math.floor(q.x/this.cell),Math.floor(q.y/this.cell));let bucket=this.cells.get(k);if(!bucket){bucket=[];this.cells.set(k,bucket);}if(!bucket.length)this.active.push(bucket);bucket.push(q);if(bucket.length>this.maxOccupancy)this.maxOccupancy=bucket.length;}
  // Release abandoned buckets from visited-but-now-empty cells so the Map cannot grow with the world's
  // traversed area. Live buckets stay untouched (same rule as the biter grid's prune).
- if(this.cells.size>Math.max(256,this.active.length*4)){const live=new Map();for(const a of this.active)if(a.length)live.set(this.key(Math.floor(a[0].x/this.cell),Math.floor(a[0].y/this.cell)),a);this.cells=live;}}insert(q){if(q.alive===false||q.transit)return;const k=this.key(Math.floor(q.x/this.cell),Math.floor(q.y/this.cell));let a=this.cells.get(k);if(!a){a=[];this.cells.set(k,a);}if(!a.length)this.active.push(a);a.push(q);}near(x,y,r,out=[]){out.length=0;const c=this.cell,iy0=Math.floor((y-r)/c),iy1=Math.floor((y+r)/c),ix0=Math.floor((x-r)/c),ix1=Math.floor((x+r)/c);for(let iy=iy0;iy<=iy1;iy++)for(let ix=ix0;ix<=ix1;ix++){const b=this.cells.get(this.key(ix,iy));if(b)for(const q of b)out.push(q);}return out;}}
+ if(this.cells.size>Math.max(256,this.active.length*4)){const live=new Map();for(const a of this.active)if(a.length)live.set(this.key(Math.floor(a[0].x/this.cell),Math.floor(a[0].y/this.cell)),a);this.cells=live;}}insert(q){if(q.alive===false||q.transit)return;const k=this.key(Math.floor(q.x/this.cell),Math.floor(q.y/this.cell));let a=this.cells.get(k);if(!a){a=[];this.cells.set(k,a);}if(!a.length)this.active.push(a);a.push(q);}near(x,y,r,out=[]){out.length=0;const c=this.cell,iy0=Math.floor((y-r)/c),iy1=Math.floor((y+r)/c),ix0=Math.floor((x-r)/c),ix1=Math.floor((x+r)/c);for(let iy=iy0;iy<=iy1;iy++)for(let ix=ix0;ix<=ix1;ix++){const b=this.cells.get(this.key(ix,iy));if(b)for(const q of b)out.push(q);}this.lastCandidates=out.length;this.totalCandidates+=out.length;return out;}}
 // Radius-aware static broadphase: bodies occupy all intersecting buckets, rather
 // than enlarging every query to the diameter of the largest planet.
 class StaticGrid {
- constructor(cell){this.cell=cell;this.cells=new Map();this.serial=0;}
- build(items){this.cells.clear();for(const q of items){if(q.alive===false)continue;const r=q.r,c=this.cell;for(let iy=Math.floor((q.y-r)/c);iy<=Math.floor((q.y+r)/c);iy++)for(let ix=Math.floor((q.x-r)/c);ix<=Math.floor((q.x+r)/c);ix++){const key=iy*16384+ix;let a=this.cells.get(key);if(!a){a=[];this.cells.set(key,a);}a.push(q);}}}
+ constructor(cell){this.cell=cell;this.cells=new Map();this.serial=0;this.revision=0;this.count=0;}
+ build(items){this.revision++;this.count=items.length;this.cells.clear();for(const q of items){if(q.alive===false)continue;const r=q.r,c=this.cell;for(let iy=Math.floor((q.y-r)/c);iy<=Math.floor((q.y+r)/c);iy++)for(let ix=Math.floor((q.x-r)/c);ix<=Math.floor((q.x+r)/c);ix++){const key=iy*16384+ix;let a=this.cells.get(key);if(!a){a=[];this.cells.set(key,a);}a.push(q);}}}
  near(x,y,r,out=[]){out.length=0;const mark=++this.serial,c=this.cell,iy0=Math.floor((y-r)/c),iy1=Math.floor((y+r)/c),ix0=Math.floor((x-r)/c),ix1=Math.floor((x+r)/c),x0=x-r,x1=x+r,y0=y-r,y1=y+r;for(let iy=iy0;iy<=iy1;iy++)for(let ix=ix0;ix<=ix1;ix++){const a=this.cells.get(iy*16384+ix);if(!a)continue;for(const q of a){if(q._staticMark===mark)continue;q._staticMark=mark;if(q.x+q.r>=x0&&q.x-q.r<=x1&&q.y+q.r>=y0&&q.y-q.r<=y1)out.push(q);}}return out;}
 }
 
+// VF-017 candidate layout: compact count / prefix-sum / scatter grid.
+// Same build()/near() contract as Grid (point-indexed, insertion-ordered inside
+// each cell, never truncated: storage is sized exactly, never capped). Compared
+// against the serial-stamped bucket baseline by benchmarkGridLayouts(); the
+// default simulation path keeps using Grid. Size classes are separate instances
+// sharing this implementation (e.g. 64 for small craft, 360 for capitals);
+// callers MUST query every interacting class, never just one.
+class CompactGrid{
+ constructor(cell){this.cell=cell;this.keys=[];this.index=new Map();this.starts=[];this.items=[];this.builds=0;this.maxOccupancy=0;this.totalCandidates=0;this.lastCandidates=0;}
+ key(x,y){return y*16384+x;}
+ build(items){
+  this.builds++;
+  const list=[];
+  for(const q of items){if(q.alive===false||q.transit)continue;list.push(q);}
+  const counts=new Map();
+  for(const q of list){const k=this.key(Math.floor(q.x/this.cell),Math.floor(q.y/this.cell));counts.set(k,(counts.get(k)||0)+1);}
+  const keys=[...counts.keys()].sort((a,b)=>a-b),starts=new Array(keys.length+1),index=new Map();
+  let total=0,maxOcc=0;
+  for(let i=0;i<keys.length;i++){index.set(keys[i],i);starts[i]=total;const c=counts.get(keys[i]);total+=c;if(c>maxOcc)maxOcc=c;}
+  starts[keys.length]=total;
+  const slots=new Array(total),cursor=starts.slice(0,keys.length);
+  for(const q of list){const k=this.key(Math.floor(q.x/this.cell),Math.floor(q.y/this.cell));slots[cursor[index.get(k)]++]=q;}
+  this.keys=keys;this.index=index;this.starts=starts;this.items=slots;
+  if(maxOcc>this.maxOccupancy)this.maxOccupancy=maxOcc;
+ }
+ near(x,y,r,out=[]){
+  out.length=0;
+  const c=this.cell,iy0=Math.floor((y-r)/c),iy1=Math.floor((y+r)/c),ix0=Math.floor((x-r)/c),ix1=Math.floor((x+r)/c);
+  for(let iy=iy0;iy<=iy1;iy++)for(let ix=ix0;ix<=ix1;ix++){
+   const pi=this.index.get(iy*16384+ix);if(pi===undefined)continue;
+   const s=this.starts[pi],e=this.starts[pi+1];
+   for(let i=s;i<e;i++)out.push(this.items[i]);
+  }
+  this.lastCandidates=out.length;this.totalCandidates+=out.length;
+  return out;
+ }
+}
+// VF-017 comparison harness: builds the bucket baseline and the compact
+// candidate over the same items, runs the same queries, and reports timings,
+// candidate totals, max occupancy, and exact candidate-set agreement.
+function benchmarkGridLayouts(items,queries,cell=220){
+ const base=new Grid(cell),cand=new CompactGrid(cell);
+ let t0=performance.now();base.build(items);const baseBuildMs=performance.now()-t0;
+ t0=performance.now();cand.build(items);const candBuildMs=performance.now()-t0;
+ const outA=[],outB=[];
+ let baseMs=0,candMs=0,match=true,baseCand=0,candCand=0;
+ for(const q of queries){
+  t0=performance.now();base.near(q.x,q.y,q.r,outA);baseMs+=performance.now()-t0;
+  t0=performance.now();cand.near(q.x,q.y,q.r,outB);candMs+=performance.now()-t0;
+  baseCand+=outA.length;candCand+=outB.length;
+  if(outA.length!==outB.length)match=false;
+  else{const sa=outA.map(o=>o.id).sort((a,b)=>a-b),sb=outB.map(o=>o.id).sort((a,b)=>a-b);
+   for(let i=0;i<sa.length;i++)if(sa[i]!==sb[i]){match=false;break;}}
+  if(!match)break;
+ }
+ return{n:items.length,queries:queries.length,cell,match,
+  base:{buildMs:baseBuildMs,queryMs:baseMs,candidates:baseCand,maxOccupancy:base.maxOccupancy},
+  compact:{buildMs:candBuildMs,queryMs:candMs,candidates:candCand,maxOccupancy:cand.maxOccupancy}};
+}
 const sg=new Grid(220),rg=new StaticGrid(360),scratch=[],scratch2=[],hitScratch=[],goalScratch=[],reclaimScratch=[],clearA=[],clearB=[],scanScratch=[],overlapScratch=[],staticScratch=[],clearScratch=[],blastLineScratch=[],debrisTraceScratch=[],interceptScratch=[],droneContactScratch=[],biterContactScratch=[];
 // Hoisted membership sets: these literals sat inside per-ship/per-tick loops and allocated
 // a fresh array on every evaluation. Same members, same predicate, never iterated.
@@ -1823,7 +1882,17 @@ function reset(){if(shouldDeferGameAction()){const args=Array.from(arguments);de
  completeHomeAssembly();sg.build(ships);tactical.build(ships);siteThreats();updateSupply();buildSiteButtons();livingSectorReady();
  log('SOLAR SIEGE · '+FACTIONS[0].toLowerCase()+' holds the inner-system defense line',0);log('HOME ASSEMBLY · '+FACTIONS[1].toLowerCase()+' launching from Nidus Expanse / Hive Spire',1);applyFactionSettings();updateHUD();syncZoom();
 }
-function staticHit(x,y,ex,ey,r){let time=Infinity,hit=null;const list=rg.near((x+ex)/2,(y+ey)/2,Math.hypot(ex-x,ey-y)/2+r+2,hitScratch);for(const q of list){const t=segCircle(x,y,ex,ey,q.x,q.y,q.r+r+.6);if(t<time){time=t;hit=q;}}return hit?{t:time,o:hit}:null;}
+// VF-016: conservative swept-bounds candidate query for static geometry.
+// The query square covers the whole segment bbox expanded by the mover radius,
+// so every obstacle whose enlarged circle can touch the segment shares at least
+// one grid cell with the query (giant bodies occupy all intersecting cells at
+// build time, which happens once per geometry revision in triadMakeWorld).
+// Coverage is conservative: false positives are filtered by the exact segCircle
+// test below; false negatives are a bug (gated by tools/regress_spatial.mjs).
+function staticSweptCandidates(x,y,ex,ey,r,out=[]){return rg.near((x+ex)/2,(y+ey)/2,Math.hypot(ex-x,ey-y)/2+r+2,out);}
+// Tie rule: strict `<` keeps the earliest candidate in rg.near order (cell scan,
+// then static insertion order), so repeated queries are deterministic.
+function staticHit(x,y,ex,ey,r){let time=Infinity,hit=null;const list=staticSweptCandidates(x,y,ex,ey,r,hitScratch);for(const q of list){const t=segCircle(x,y,ex,ey,q.x,q.y,q.r+r+.6);if(t<time){time=t;hit=q;}}return hit?{t:time,o:hit}:null;}
 function clearAt(x,y,r,all=true){if(x<r+15||x>W-r-15||y<r+15||y>H-r-15)return false;for(const a of rg.near(x,y,r+10,clearScratch))if((x-a.x)**2+(y-a.y)**2<(r+a.r+8)**2)return false;if(all)for(const s of sg.near(x,y,r+MAX_R+20,clearScratch))if(s.alive&&!s.transit&&(x-s.x)**2+(y-s.y)**2<(r+s.r+10)**2)return false;return true;}
 function depenetrateStatic(s){for(let k=0;k<5;k++){let touched=false;for(const a of rg.near(s.x,s.y,s.r+2,staticScratch)){let dx=s.x-a.x,dy=s.y-a.y,min=s.r+a.r+.85,dd2=dx*dx+dy*dy;if(dd2>=min*min)continue;let d=Math.sqrt(dd2);if(d<1e-7){dx=Math.cos((s.id||1)*1.718);dy=Math.sin((s.id||1)*1.718);d=1;}const nx=dx/d,ny=dy/d;s.x=a.x+nx*min;s.y=a.y+ny*min;const vn=s.vx*nx+s.vy*ny;if(vn<0){s.vx-=vn*nx;s.vy-=vn*ny;}touched=true;}if(!touched)break;}}
 function moveSafe(s,dx,dy,velocity=true){
@@ -2430,7 +2499,7 @@ $('rangeWeapon').onchange=e=>{if(rangeShooter)rangeShooter.factionKey=e.target.v
 const simulation={preference:'auto',active:'cpu',engine:null,checking:false,token:0,
  inFlight:false,executing:false,disposed:false,deferTopology:false,epoch:0,
  reason:'Checking compute capability…',errors:[],actions:[],topology:new WeakMap(),
- stats:{gpuTicks:0,cpuRecoveryTicks:0,safetyCorrections:0,topologyVolumes:0,queuedCommands:0,lastTickMs:0},
+ stats:{gpuTicks:0,cpuRecoveryTicks:0,safetyCorrections:0,topologyVolumes:0,queuedCommands:0,lastTickMs:0,safetyScans:0,safetyIslands:0,safetyIslandShips:0,safetyFallbacks:0},
  packed:null,obstaclePacked:null,obstacleSource:null,rockRev:0,lastSim:0,lastDiagnostics:null,trial:{samples:[],decision:null,reprobing:false}};
 // VF-004 probe isolation: while true, prepareComputeRecord must not advance
 // gameplay (no warp transfers, no hull-effect damage). Per-ship timer/aim churn
@@ -2582,6 +2651,66 @@ function applyComputeResult(jobs,result){
   if(moving){s.angle=result[k+6];s.impactSpin=result[k+7];s.omega=result[k+39];s.flame=result[k+26];s.aiVel={vx:result[k+33],vy:result[k+34]};s.side=result[k+31];s.route=result[k+30]>.5?{x:result[k+28],y:result[k+29]}:null;s.routeUntil=result[k+27];}
  }
 }
+// VF-018: complete unresolved-contact island repair. Fixing only the first
+// overlapping pair can push those hulls into neighbors outside the pair, so the
+// repair scope is the full connected component under the solve-overlap
+// predicate (a.r+b.r+1.2, the same predicate separateShips resolves), seeded
+// from a pair that also trips the validate scan predicate (+.8). The scoped
+// solve below reuses the exact pairwise math, ships order, and static sliding
+// of separateShips; any residual overlap against hulls outside the island falls
+// back to the global solver, so the result is never worse than the baseline.
+function collectContactIsland(){
+ let seed=null;
+ for(const a of ships){if(!a.alive||a.transit)continue;
+  for(const b of sg.near(a.x,a.y,a.r+MAX_R+4,overlapScratch)){if(b.id<=a.id||!b.alive||b.transit)continue;if((a.x-b.x)**2+(a.y-b.y)**2<(a.r+b.r+.8)**2){seed=a;break;}}
+  if(seed)break;}
+ if(!seed)return null;
+ const seen=new Set([seed.id]),queue=[seed],members=[];
+ while(queue.length){const a=queue.pop();members.push(a);
+  for(const b of sg.near(a.x,a.y,a.r+MAX_R+4,overlapScratch)){if(!b.alive||b.transit||seen.has(b.id))continue;const min=a.r+b.r+1.2;if((a.x-b.x)**2+(a.y-b.y)**2<min*min){seen.add(b.id);queue.push(b);}}}
+ const order=new Map();for(let i=0;i<ships.length;i++)order.set(ships[i].id,i);
+ members.sort((p,q)=>order.get(p.id)-order.get(q.id));
+ return members;
+}
+function solveContactIsland(members){
+ fighterCollisionList.length=0;for(const s of ships)if(s.alive&&!s.transit&&s.r<20)fighterCollisionList.push(s);
+ let contacts=0;
+ for(let pass=0;pass<3;pass++){contacts=0;sg.build(ships);fighterCollisions.build(fighterCollisionList);
+  for(const a of members){if(!a.alive||a.transit)continue;
+   for(const b of (a.r<20?fighterCollisions:sg).near(a.x,a.y,a.r+(a.r<20?20:MAX_R)+4,scratch)){if(b===a||!b.alive||b.transit)continue;if(a.r<20?(b.r>=20||b.id<=a.id):(b.r>=20&&b.id<=a.id))continue;let dx=b.x-a.x,dy=b.y-a.y,min=a.r+b.r+1.2,len2=dx*dx+dy*dy;if(len2>=min*min)continue;contacts++;let len=Math.sqrt(len2);if(len<1e-7){dx=Math.cos(a.id*1.9);dy=Math.sin(a.id*1.9);len=1;}const nx=dx/len,ny=dy/len,wa=1/(a.d.mass*(.25+.75*a.structure)),wb=1/(b.d.mass*(.25+.75*b.structure)),sum=wa+wb,push=(min-len)*.985;moveSafe(a,-nx*push*wa/sum,-ny*push*wa/sum,false);moveSafe(b,nx*push*wb/sum,ny*push*wb/sum,false);const vel=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(vel<0){const j=-vel/sum;a.vx-=j*wa*nx;a.vy-=j*wa*ny;b.vx+=j*wb*nx;b.vy+=j*wb*ny;}}}
+  if(!contacts)break;}
+ // Residual scan: island members against every hull (solve predicate, via sg
+ // which indexes all ships). A push into an outsider the scoped pass could not
+ // answer needs the global solver; report it instead of leaving a clip.
+ for(const a of members){if(!a.alive||a.transit)continue;
+  for(const b of sg.near(a.x,a.y,a.r+MAX_R+4,scratch)){if(b===a||!b.alive||b.transit)continue;const min=a.r+b.r+1.2;if((a.x-b.x)**2+(a.y-b.y)**2<min*min)return{ok:false,contacts};}
+  // Capital members must also see fighters (sg covers them, but a fighter-size
+  // query confirms the size-class split used above missed nothing).
+  for(const b of fighterCollisions.near(a.x,a.y,a.r+24,scratch)){if(b===a||!b.alive||b.transit)continue;const min=a.r+b.r+1.2;if((a.x-b.x)**2+(a.y-b.y)**2<min*min)return{ok:false,contacts};}}
+ if(contacts)sg.build(ships);
+ return{ok:true,contacts};
+}
+function repairContactIsland(){
+ const t0=performance.now();simulation.stats.safetyScans++;
+ const island=collectContactIsland();
+ if(!island){perfRecorder.record('safetyRepair',performance.now()-t0);return 'clean';}
+ simulation.stats.safetyIslands++;simulation.stats.safetyIslandShips+=island.length;
+ perfRecorder.count('safetyRepair');
+ // Snapshot every hull: if the scoped solve cannot finish the island, the
+ // fallback restores identical state and replays the exact baseline global
+ // solve, so fallback output is bit-identical to the pre-VF-018 repair.
+ const saved=new Map();
+ for(const s of ships)if(s.alive&&!s.transit)saved.set(s.id,[s.x,s.y,s.vx,s.vy]);
+ const solved=solveContactIsland(island);
+ if(!solved.ok){simulation.stats.safetyFallbacks++;for(const s of ships){const v=saved.get(s.id);if(v){s.x=v[0];s.y=v[1];s.vx=v[2];s.vy=v[3];}}separateShips();}
+ perfRecorder.record('safetyRepair',performance.now()-t0);
+ perfRecorder.count('safetyRepairContacts',solved.contacts);
+ return solved.ok?'island':'fallback';
+}
+function spatialStats(){return{sg:{builds:sg.builds,maxOccupancy:sg.maxOccupancy,lastCandidates:sg.lastCandidates,totalCandidates:sg.totalCandidates},fighter:{builds:fighterCollisions.builds,maxOccupancy:fighterCollisions.maxOccupancy},tactical:{builds:tactical.builds,maxOccupancy:tactical.maxOccupancy},debris:{builds:debrisGrid.builds,maxOccupancy:debrisGrid.maxOccupancy},rg:{revision:rg.revision,count:rg.count},safety:{scans:simulation.stats.safetyScans,corrections:simulation.stats.safetyCorrections,islands:simulation.stats.safetyIslands,islandShips:simulation.stats.safetyIslandShips,fallbacks:simulation.stats.safetyFallbacks}};}
+// Test-only reference: exact nearest-hit over an explicit obstacle list with
+// the same strict-`<` first-wins tie rule as staticHit.
+function bruteStaticHit(obstacles,x,y,ex,ey,r){let time=Infinity,hit=null;for(const q of obstacles){const t=segCircle(x,y,ex,ey,q.x,q.y,q.r+r+.6);if(t<time){time=t;hit=q;}}return hit?{t:time,o:hit}:null;}
 function validateCommittedMotion(){
  // GPU Jacobi solves crowded contacts in parallel. The original solver remains
  // a safety net for unresolved contact islands, rather than deleting actors.
@@ -2598,7 +2727,7 @@ function validateCommittedMotion(){
  if(tick%3===0||alive<600)for(const a of ships){if(needs)break;if(!a.alive||a.transit)continue;
   for(const b of sg.near(a.x,a.y,a.r+MAX_R+4,overlapScratch)){if(b.id<=a.id||!b.alive||b.transit)continue;if((a.x-b.x)**2+(a.y-b.y)**2<(a.r+b.r+.8)**2){needs=true;break;}}
  }
- if(needs){simulation.stats.safetyCorrections++;perfRecorder.count('safetyRepair');separateShips();}
+ if(needs){simulation.stats.safetyCorrections++;repairContactIsland();}
 }
 async function flushComputeTopology(engine){
  const entries=[...damageBatch.entries()].filter(([s,e])=>s.alive&&e.removed>0&&s.vox);
@@ -5457,6 +5586,7 @@ root.__debris={options:debrisCleanup,setLifetime:setDebrisLifetime,clear:clearBa
 root.__triad={systems:SYSTEMS,links:SYSTEM_LINKS,route:systemRoute,canJump:canSystemJump,systemOf,nearestSystem,entries:JUMP_ENTRIES,definition:shipDefinition,status(){return{started:interstellar.started,completed:interstellar.completed,blocked:interstellar.blocked,arrivalsWaiting:interstellar.arrivalsWaiting,records:interstellar.records.slice()};},focus:focusSystem,overview:triadOverview,send:dispatchSelectedSystem,showcase:warpShowcase,begin:beginSystemTransfer,advance:updateSystemTransfer,goal:interstellarGoal,enforce:enforceSystemBoundaries,safeArrival:safeSystemArrival};
 root.__ancients={ward:ANCIENT_WARD,load:ancientWardLoad,defs:ANCIENT_HULLS,profile:ANCIENT_PROFILE,stats:ancientStats,isAncient,init:initAncientShip,repair:repairAncient,service:serviceAncientShields,link:linkAncientWards,beam:traceAncientBeam,spear:launchAncientSpear,selectTarget:ancientTarget,update:updateAncients,encounter:loadAncientEncounter,allowed:ancientAllowed,state(){return {nodes:ancientNodes,links:ancientLinks,trial:ancientTrial,maxRadius:MAX_R}}};
 root.__test={poolStats(){return{created:roundPoolCreated,reused:roundPoolReused,pooled:roundPool.length,retired:roundsRetired.length};},step(n=1){for(let i=0;i<n;i++)step();updateHUD();},state(){return{debrisCleanup,systems:SYSTEMS,interstellar,escalationStats,escalationOptions,arsenalTrial,terranStats,terranOptions,humanTrial,ships,rounds,rocks,statics,groups,sim,tick,owner,capture,fortFired,kills,launched,pending,camera,selected:[...selected],paused,mode,wrecks,chips,destruction,options,labMode,sites,bodies,warWave,homeTimer,siteCounts,warCounters,jumps,repairs,sectorCaptures,factionChoice,FACTIONS,COLORS,combatStats,combatRange,hitEffects};},refreshSpatialIndex(){sg.build(ships);tactical.build(ships);rg.build(statics);debrisGrid.build(wrecks);},templateStats(type,f){const key=type+':0',prev=factionChoice[0];templates.delete(key);factionChoice[0]=f;const m=modelTemplate(type,0);factionChoice[0]=prev;templates.delete(key);let z=0,n=0;for(let i=0;i<m.mat.length;i++)if(m.mat[i]){n++;z+=m.mat[i];}return{count:n,matSum:z};},runReprobe(){return maybeReprobeGPU();},forceComputeRecovery(){forceRecoveryPending=true;},perf(on){return arguments.length?perfRecorder.enable(on):perfRecorder.report();},setTrialDecision(d){simulation.trial.decision=d||null;},autoTrial(){return{samples:(simulation.trial.samples||[]).length,decision:simulation.trial.decision?{...simulation.trial.decision}:null,reprobing:!!simulation.trial.reprobing,active:simulation.active,preference:simulation.preference,epoch:simulation.epoch,ready:!!simulation.engine?.ready,checking:!!simulation.checking,inFlight:!!simulation.inFlight,errors:simulation.errors.slice(-3),token:simulation.token}},rngState(){return seed;},initEscalation,escalationLayout,escalationRange,chooseEscalationTarget,updateEscalationArsenals,launchEscalation,traceEscalationBeam,coolEscalation,loadArsenalTrial,releaseSubmunitions,primerInteraction,ESC_GUNS,ESC_AMMO,loadHumanTrial,updateHumanArsenals,fireTerranBattery,mountIntegrity,terranMountPose,traceTerranBeam,interceptCandidate,resolvePDHit,initTerranArsenal,finishComputeRecord,resetTerranCombat,loadCombatRange,updateShield,restoreShield,rayShield,traceHullWide,initRound,impactImpulse,impactProjectile,armamentFor,fire,blastLineClear,wreckProxy,flushDamage,finishDamage,updateRounds,updateWrecks,detonate,updateMassProperties,wreckStaticContacts,SATContact,spawn,deployAt,orderAt,staticHit,clearAt,moveSafe,thinkCommanders,siteThreats,updateSupply,captureSites,beginTransfer,solarStep,scanTarget,frontFor,focusStronghold,damageHull,cutAt,repairHull,rayHull,gridComponents,fractureLab,hullData,select(id){selected.clear();selected.add(id);updateHUD();},pause(value=true){paused=value;accum=0;$('pause').textContent=paused?'Resume':'Pause';},setControl(t){const n=sites[focusSite];if(n){n.owner=t;n.capture=t===0?100:t===1?-100:0;n.timer=0;}owner=t;capture=n?n.capture:0;},screen:worldToScreen,render,metrics(){return{fps,lastLoad,world:[W,H],sites:sites.length,jumps,repairs,warCounters,templates:templates.size,wrecks:wrecks.length,chips:chips.length};},bench(sims=600,frames=180){const wasPaused=paused;paused=true;accum=0;for(let i=0;i<120;i++)step();const t0=performance.now();for(let i=0;i<sims;i++)step();const simMs=performance.now()-t0;const t1=performance.now();for(let i=0;i<frames;i++)render();const renderMs=performance.now()-t1;const t2=performance.now();for(let i=0;i<20;i++){updateHUD();simulationUI();}const hudMs=performance.now()-t2;const wrecksCount=wrecks.length;const worldSize=[W,H];paused=wasPaused;accum=0;return{simMsPerTick:simMs/sims,renderMsPerFrame:renderMs/frames,hudMsPerCall:hudMs/20,ships:ships.filter(s=>s.alive).length,wrecks:wrecksCount,rounds:rounds.length,world:worldSize};},invariants(){let finite=true,minRock=Infinity,drift=0,pairs=0;for(const s of ships){if(!s.alive)continue;if(s.transit)continue;finite=finite&&[s.x,s.y,s.vx,s.vy,s.hp,s.angle].every(Number.isFinite);for(const a of rg.near(s.x,s.y,s.r+180,[]))minRock=Math.min(minRock,Math.hypot(s.x-a.x,s.y-a.y)-s.r-a.r);for(const b of sg.near(s.x,s.y,s.r+MAX_R,[]))if(b.alive&&b.id>s.id&&Math.hypot(s.x-b.x,s.y-b.y)<(s.r+b.r)*.9)pairs++;}for(const p of rounds){drift=Math.max(drift,Math.abs(p.vx-p.ivx),Math.abs(p.vy-p.ivy));finite=finite&&[p.x,p.y,p.vx,p.vy].every(Number.isFinite);}return{finite,minRock,projectileDrift:drift,validVelocityEvents:rounds.every(p=>!p.velocityEvents||(['armor ricochet','armor penetration','asteroid ricochet'].includes(p.lastVelocityReason)||(p.guided&&p.lastVelocityReason==='guided seeker thrust')||(p.ramDrone&&p.lastVelocityReason==='ram drone thrust')||(p.biter&&p.lastVelocityReason==='biter swarm thrust'))),visualOverlapPairs:pairs,ships:ships.filter(s=>s.alive).length,rounds:rounds.length,sim};},rosterAudit(){const live={fighters:[0,0],bastions:[new Set(),new Set()]};for(const s of ships){if(!s.alive)continue;if(s.type==='fighter')live.fighters[s.team]++;if(s.type==='bastion')live.bastions[s.team].add(s.id);}const mismatches=[];for(let t=0;t<2;t++){if(live.fighters[t]!==unitRoster.fighters[t])mismatches.push('fighters team '+t+': live '+live.fighters[t]+' vs roster '+unitRoster.fighters[t]);const rosterIds=new Set();for(const o of unitRoster.bastions[t])rosterIds.add(o.id);for(const id of live.bastions[t])if(!rosterIds.has(id))mismatches.push('bastion '+id+' team '+t+' alive in ships but missing from roster');for(const id of rosterIds)if(!live.bastions[t].has(id))mismatches.push('bastion '+id+' team '+t+' in roster but not alive in ships');}return{fighters:[live.fighters[0],live.fighters[1]],bastions:[live.bastions[0].size,live.bastions[1].size],mismatches};},dispose:cleanup};
+root.__spatial={Grid,StaticGrid,CompactGrid,benchmarkGridLayouts,staticHit,staticSweptCandidates,bruteStaticHit,segCircle,separateShips,collectContactIsland,solveContactIsland,repairContactIsland,spatialStats,grids:{sg:()=>sg,rg:()=>rg,tactical:()=>tactical,debris:()=>debrisGrid,fighter:()=>fighterCollisions},world:()=>({ships,statics,rocks,tick,W,H,MAX_R})};
 raf=requestAnimationFrame(frame);
 selectRenderer(graphics.preference);selectSimulation(simulation.preference);
 })();
