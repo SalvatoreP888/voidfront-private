@@ -1493,7 +1493,7 @@ function initRound(p){
 function changeFlight(p,vx,vy,why){p.vx=vx;p.vy=vy;p.ivx=vx;p.ivy=vy;p.velocityEvents++;p.lastVelocityReason=why;}
 function emitFragments(p,x,y,axis,fan=Math.PI*.8){
  let amount=p.shardCount||0;if(!amount||p.fragment)return;
- const already=rounds.reduce((n,r)=>n+(r.fragment?1:0),0);amount=Math.min(amount,96-already);p.shardCount=0;
+ const already=rounds.reduce((n,r)=>n+(r.fragment&&!r._gone&&!r._intercepted?1:0),0);amount=Math.min(amount,96-already);p.shardCount=0;
  for(let i=0;i<amount;i++){const a=axis+((i+.5)/amount-.5)*fan,velocity=Math.max(150,Math.hypot(p.vx,p.vy)*.50),vx=Math.cos(a)*velocity,vy=Math.sin(a)*velocity;
   const q={x:x+Math.cos(a)*3,y:y+Math.sin(a)*3,px:x,py:y,vx,vy,ivx:vx,ivy:vy,team:p.team,source:p.source,damage:p.baseDamage*.06,r:.7,kind:'fragment',color:p.color||'#dbc69b',trail:4,fragment:true,fuse:Infinity,age:0,maxAge:2.8,weapon:{shield:.5,penetration:0,ricochet:false,shards:0}};
   initRound(q);rounds.push(q);combatStats.spall++;
@@ -1552,7 +1552,7 @@ function impactProjectile(p,s,h){
 }
 function updateRounds(){
  const processCount=rounds.length;
- for(let i=processCount-1;i>=0;i--){const p=rounds[i];if(p._intercepted||p._gone){p._gone=true;rounds.splice(i,1);continue;}initRound(p);p.px=p.x;p.py=p.y;let left=DT,elapsed=0,alive=true,contacts=0;
+ for(let i=processCount-1;i>=0;i--){const p=rounds[i];if(p._intercepted||p._gone){p._gone=true;continue;}initRound(p);p.px=p.x;p.py=p.y;let left=DT,elapsed=0,alive=true,contacts=0;
   while(left>1e-7&&alive&&contacts<6){
    const ex=p.x+p.vx*left,ey=p.y+p.vy*left,mx=(p.x+ex)/2,my=(p.y+ey)/2,travel=Math.hypot(ex-p.x,ey-p.y);let best=1.000001,obj=null,contact=null,shieldHit=false,interceptHit=false,proximityHit=false,droneHit=null,biterHit=null;
    for(const a of rg.near(mx,my,travel/2+p.r+2,scratch)){if(a.station&&a.id===p.siteSource)continue;const t=segCircle(p.x,p.y,ex,ey,a.x,a.y,a.r+p.r);if(t<best){best=t;obj=a;}}
@@ -1593,9 +1593,11 @@ function updateRounds(){
   if(contacts>=6)alive=false;
   p.age+=DT;p.fuse-=DT;if(p.fuse<=0&&alive){detonate(p);alive=false;}
   if(p.x<0||p.y<0||p.x>W||p.y>H||p.age>(p.maxAge||25))alive=false;
-  if(!alive){if(p.biter&&!p.biter.ended)endBiter(p,p.age>=p.maxAge?'expired':'collision');if(p.ramDrone&&p.age>p.maxAge&&!p.ramDrone.committed)endRamDrone(p,'expired');p._gone=true;rounds.splice(i,1);}
+  if(!alive){if(p.biter&&!p.biter.ended)endBiter(p,p.age>=p.maxAge?'expired':'collision');if(p.ramDrone&&p.age>p.maxAge&&!p.ramDrone.committed)endRamDrone(p,'expired');p._gone=true;}
  }
- for(let i=rounds.length-1;i>=0;i--)if(rounds[i]._intercepted){rounds[i]._gone=true;rounds.splice(i,1);}
+ for(let i=rounds.length-1;i>=0;i--)if(rounds[i]._intercepted){rounds[i]._gone=true;}
+ let w=0;for(let i=0;i<rounds.length;i++){const q=rounds[i];if(!q._gone){rounds[w++]=q;}}
+ rounds.length=w;
  flushDamage();
 }
 function convexHull(points){
