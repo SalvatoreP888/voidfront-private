@@ -1,5 +1,29 @@
 # Voidfront — Changelog
 
+## 2026-10-03 — Gilded Covenant: 40K Imperial Navy armament + gothic hulls
+- Unique weapon per ship class via new `IMPERIUM_WEAPONS` table + faction-first
+  `armamentFor()` (`03-main.js`): Fury Avenger bolt cannon, Pyre Hellstorm bombs,
+  Psalm light macrocannons, Crusader macrocannons, Cathedral battle macrocannons,
+  Basilica Nova cannon, Reliquary storm bolters, Throne nova cannon, Throne-bastion
+  graviton bombards, Judgement cyclonic rail. All within ±15% of base balance.
+- Unique turrets: `IMPERIUM_PD_AMMO` flak sponson bursts + `IMPERIUM_BEAM_AMMO`
+  Adeptas lance (shield 1.30) wired through `fireTerranBattery`, `traceTerranBeam`
+  and the `weaponInfo` HUD (flak sponsons / adeptas lance batteries, never
+  Guardian CIWS / Solace for Imperium).
+- Signature escalation batteries: Nova cannon, Melta torpedo tube, Adeptas lance
+  (beam), Graviton pulsar, Hellstorm bomb rack (`ESC_AMMO`/`ESC_GUNS`), with
+  multi-gun `escalationLayout` for Imperium (battleship 2×nova+lance, flagship
+  3×nova+2×lance, bastion graviton+lance, destroyer melta+macro, …) and an
+  `IMPERIUM OF MAN BARRAGE` profile blurb. Faction descriptor refreshed to match.
+- Gothic cathedral hulls in `shapeCell` for every class: fighter tail-fin, bomber
+  bomb-bay + pylons, escort buttress fins + needle/mast spires, battleship/
+  flagship hammer prow + aft spires + throne ziggurat, carrier aft tower, bastion
+  shrine blisters, spear barrel shroud. Carrier trench and ENGINE surfaces untouched.
+- New `tools/regress_imperium.mjs` (15 checks) + `templateStats` probe on `__test`.
+- Verified: new suite 15/15 green (was 8 FAIL red pre-fix), existing
+  `tools/regress_alpha.mjs` 23/23 green, both backends clean, zero console errors.
+  Monolith rebuilt via `tools/build_monolith.py`.
+
 ## 2026-10-02 — Perf pass 1: broadphase hoists, allocation removal (no measurable win)
 - `Grid.near` / `StaticGrid.near` (`03-main.js:194`, `:200`): hoisted the four cell bounds
   (previously re-evaluated in every loop *condition*) and, for `StaticGrid`, the four query
