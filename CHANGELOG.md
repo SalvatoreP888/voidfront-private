@@ -49,6 +49,9 @@ Second assignment from the master plan (branch `perf/vf005-vf009-lowrisk`, pre-c
   `tools/golden/rounds_cpu.json` (captured pre-change), `tools/regress_recovery.mjs`,
   `tools/regress_roster.mjs`, `tools/regress_pool.mjs`, `tools/regress_obstacles.mjs`.
   All suites green, 0 fail / 0 skip: alpha, imperium, probe, rounds, recovery, roster, pool, obstacles.
+  Evidence pair: pre-change `tools/perf_evidence/20261003-1249*-acd1cb8.json`,
+  post-change `20261003-1331*-1be8a64.json`; comparison, environment and limitations
+  in `docs/VF005_VF009_STATUS.md`.
 
 ## 2026-10-03 — Perf foundation: VF-001–VF-004 (inventory, portable harness, bounded recorder, probe isolation)
 First assignment from the master plan / agent handoff (`65d0735` reviewed baseline → `9a48df5` HEAD + 9 commits). Branch: `perf/vf001-vf004-foundation`. No weapon/AI/timestep/ordering changes.
