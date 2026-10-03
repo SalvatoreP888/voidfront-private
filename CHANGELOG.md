@@ -1,5 +1,23 @@
 # Voidfront — Changelog
 
+## 2026-10-03 — Perf: VF-012 (WGSL extraction, byte-identical)
+Branch `perf/vf012`. Extracted the `MOTION`/`TOPOLOGY` WGSL verbatim to
+`modular/js/shaders/motion.wgsl` + `topology.wgsl` (UTF-8, LF, trailing
+newline). Zero edits to `modular/js/01-compute.js`, `02-renderer.js`,
+`03-main.js`, or `tools/build_monolith.py` — the embedded literals stay the
+runtime source; the `.wgsl` files are the auditable mirror. New build step
+`tools/embed_wgsl.mjs` (`--check` verifies decoded literals == files,
+`--write` regenerates the two const lines only on drift; round-trip
+`decode(encode(x))==x` verified for both shaders). New gate
+`tools/regress_wgsl.mjs`: 43 pass / 0 fail (file hygiene, generated-code
+equivalence, motion/topology bind-group layout equivalence binding-by-binding,
+entry-point wiring, uniform sizes Params 64B / P 16B / Job 32B / STRIDE 96,
+static balance checks; `naga` + browser GPU compile clearly SKIPPED —
+real-GPU coverage stays with the browser suites). Identity proofs: `const
+MOTION=`/`TOPOLOGY=` lines untouched in `01-compute.js` (0 diff lines);
+WGSL decoded from HEAD monolith == rebuilt monolith == `.wgsl` files.
+Golden `tools/golden/rounds_cpu.json` untouched.
+
 ## 2026-10-03 — Perf: VF-010 shared GPU context (GpuContext + ownership + loss guard)
 Branch `perf/vf010`. No simulation change: fixed 1/60 timestep, faction /
 weapon / shield / voxel / wreck / production / refit / warp / manual /
