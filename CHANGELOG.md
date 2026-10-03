@@ -1,5 +1,37 @@
 # Voidfront — Changelog
 
+ ## 2026-10-03 — Perf: VF-011 oversubscribed-atlas pinning (safe submit boundaries + fallback + versioning)
+ Branch `perf/vf011`. Renderer-only (`modular/js/02-renderer.js` atlas paths:
+ `texture()` / `newPage()` / `beginFrame()` / `endFrame()`): fixed 1/60
+ timestep, faction / weapon / shield / voxel / wreck / production / refit /
+ warp / manual / offscreen rules, ordered CPU iteration / RNG / spawn / shield
+ order untouched; golden fingerprint `a80212f3…4ca4d0` bit-identical. All
+ evidence SwiftShader software unless labeled otherwise.
+ - **R3 fix — page pinning + safe submission boundaries**: pages referenced by
+   the current unsubmitted frame are pinned (`pin()` on every `batch()` /
+   `texture()` hit / upload); oversubscription submits the recorded batches
+   first (`flush()` → `submitPass(false)`, MSAA first-pass resolve preserved,
+   later passes render direct-to-target with load/store), then evicts only
+   reclaimable (unpinned, LRU) pages (`reclaim()`). The LRU recycle that
+   clobbered current-frame geometry is gone; `drawCalls` now counts flushed +
+   final batches.
+ - **Exhaustion fallback**: `texture()` returns `null` instead of throwing
+   mid-frame when no page is reclaimable; `drawImage()` records an untextured
+   solid quad (`fallbackQuad()`), `fillText()` / gradient `paint()` degrade
+   silently with counters — ships never vanish and the frame never drops to
+   Canvas 2D. New cumulative stats `atlasFlushes` / `atlasFallbacks` /
+   `atlasEvictions` (surfaced via `__graphics.status()`), plus `atlasDebug()`.
+ - **Mutable-image versioning**: entries store `image.__vfAtlasVersion`;
+   `invalidate(image)` forces re-upload after an in-place canvas repaint.
+ - **Gates**: `_scratch/repro_atlas_vf011.mjs` fails pre-fix (R3 + throw +
+   stale-hit, exit 1) and passes post-fix (9/9, exit 0); new
+   `tools/regress_atlas.mjs` exit 0 (over-capacity 960-sprite frame with
+   flush + full vertex submission, blend-order preservation, fallback,
+   versioning, close/mid/far camera sweep on WebGPU, golden `--expect` match,
+   zero page errors; software).
+ - No `GpuContext` signature changes (`create(ctx?)` / `dispose()` contract
+   untouched); monolith rebuilt + `tools/build_manifest.json` regenerated.
+
 ## 2026-10-03 — Perf: VF-012 (WGSL extraction, byte-identical)
 Branch `perf/vf012`. Extracted the `MOTION`/`TOPOLOGY` WGSL verbatim to
 `modular/js/shaders/motion.wgsl` + `topology.wgsl` (UTF-8, LF, trailing

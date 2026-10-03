@@ -461,10 +461,10 @@ class GPUCanvas2D{
   this.canvas=canvas;this.device=device;this.format=format;this.context=context;this._ctx=ctx||null;this._ownsDevice=!ctx;this.ready=false;this.disposed=false;
   this.m=[1,0,0,1,0,0];this.stack=[];this.paths=[];this.path=null;
   this.fillStyle='#000';this.strokeStyle='#000';this.globalAlpha=1;this.globalCompositeOperation='source-over';this.lineWidth=1;this.lineCap='butt';this.font='10px sans-serif';this.textAlign='start';this.imageSmoothingEnabled=true;this.dashes=[];
-  this.vertices=new Float32Array(9*16384);this.used=0;this.batches=[];this.frame=0;this.totalFrames=0;
+  this.vertices=new Float32Array(9*16384);this.used=0;this.batches=[];this.frame=0;this.totalFrames=0;this.submitted=false;this.framePages=[];this.flushedDraws=0;
   this.pages=[];this.atlasSize=device.limits.maxTextureDimension2D>=8192?4096:Math.min(2048,device.limits.maxTextureDimension2D);this.maxPages=this.atlasSize>2048?4:6;this.entries=new WeakMap();this.currentPage=null;
   this.textCache=new Map();this.gradientCache=new Map();this.measureCanvas=document.createElement('canvas');this.measure=this.measureCanvas.getContext('2d');
-  this.stats={frames:0,triangles:0,drawCalls:0,sprites:0,textureUploads:0,atlasMiB:0,cpuSubmitMs:0};
+  this.stats={frames:0,triangles:0,drawCalls:0,sprites:0,textureUploads:0,atlasMiB:0,cpuSubmitMs:0,atlasFlushes:0,atlasFallbacks:0,atlasEvictions:0};
  }
  // VF-010 compat factory: create(canvas) keeps the legacy owned-device path;
  // create(canvas, ctx) borrows the injected context and never destroys its
@@ -532,7 +532,7 @@ class GPUCanvas2D{
   this.newPage();this.ready=true;
  }
  newPage(){
-  const page={texture:this.device.createTexture({label:'Sprite atlas '+this.pages.length,size:[this.atlasSize,this.atlasSize],format:'rgba8unorm',usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST|GPUTextureUsage.RENDER_ATTACHMENT}),x:0,y:0,row:0,generation:1,usedFrame:-1};
+  const page={texture:this.device.createTexture({label:'Sprite atlas '+this.pages.length,size:[this.atlasSize,this.atlasSize],format:'rgba8unorm',usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST|GPUTextureUsage.RENDER_ATTACHMENT}),x:0,y:0,row:0,generation:1,usedFrame:-1,pinned:false};
   page.group=this.device.createBindGroup({layout:this.textureLayout,entries:[{binding:0,resource:page.texture.createView()},{binding:1,resource:this.linear},{binding:2,resource:this.nearest}]});
   this.pages.push(page);this.currentPage=page;return page;
  }
@@ -541,20 +541,26 @@ class GPUCanvas2D{
  texture(image){
   const width=image.width||image.naturalWidth,height=image.height||image.naturalHeight;
   if(!width||!height)return null;
-  let old=this.entries.get(image);if(old&&old.page.generation===old.generation&&old.width===width&&old.height===height){old.page.usedFrame=this.frame;return old;}
+  const version=image.__vfAtlasVersion|0;
+  let old=this.entries.get(image);if(old&&old.version===version&&old.page.generation===old.generation&&old.width===width&&old.height===height){this.pin(old.page);return old;}
   if(width+4>this.atlasSize||height+4>this.atlasSize)throw new Error('A scene texture exceeded the WebGPU atlas dimensions.');
   let page=null,p=null;
   for(const candidate of this.pages){if(this.fits(candidate,width+4,height+4)){p=this.slot(candidate,width+4,height+4);if(p){page=candidate;break;}}}
   if(!page&&this.pages.length<this.maxPages){page=this.newPage();p=this.slot(page,width+4,height+4);}
-  if(!page){page=this.pages.slice().sort((a,b)=>a.usedFrame-b.usedFrame)[0];if(!page)throw new Error('WebGPU texture budget reached. Falling back without removing ships.');page.x=page.y=page.row=0;page.generation++;p=this.slot(page,width+4,height+4);}
-  page.usedFrame=this.frame;const x=p.x+2,y=p.y+2;
+  if(!page){page=this.reclaim();if(!page){this.flush();page=this.reclaim();}if(!page){this.stats.atlasFallbacks++;return null;}p=this.slot(page,width+4,height+4);}
+  this.pin(page);const x=p.x+2,y=p.y+2;
   this.device.queue.copyExternalImageToTexture({source:image},{texture:page.texture,origin:[x,y],premultipliedAlpha:true,colorSpace:'srgb'},[width,height]);
-  old={page,generation:page.generation,x,y,width,height,u0:(x+.5)/this.atlasSize,v0:(y+.5)/this.atlasSize,u1:(x+width-.5)/this.atlasSize,v1:(y+height-.5)/this.atlasSize};
+  old={page,version,generation:page.generation,x,y,width,height,u0:(x+.5)/this.atlasSize,v0:(y+.5)/this.atlasSize,u1:(x+width-.5)/this.atlasSize,v1:(y+height-.5)/this.atlasSize};
   this.entries.set(image,old);this.stats.textureUploads++;return old;
  }
+ pin(page){page.usedFrame=this.frame;if(!page.pinned){page.pinned=true;this.framePages.push(page);}}
+ unpin(){for(const pg of this.framePages)pg.pinned=false;this.framePages.length=0;}
+ reclaim(){let lru=null;for(const pg of this.pages){if(pg.pinned)continue;if(!lru||pg.usedFrame<lru.usedFrame)lru=pg;}if(!lru)return null;lru.x=lru.y=lru.row=0;lru.generation++;this.stats.atlasEvictions++;return lru;}
+ invalidate(image){if(image)image.__vfAtlasVersion=((image.__vfAtlasVersion|0)+1)&0x7fffffff;return image;}
+ atlasDebug(){return{pages:this.pages.length,atlasSize:this.atlasSize,maxPages:this.maxPages,frame:this.frame,batches:this.batches.length,flushes:this.stats.atlasFlushes,fallbacks:this.stats.atlasFallbacks,evictions:this.stats.atlasEvictions,uploads:this.stats.textureUploads,pinned:this.framePages.length,submitted:this.submitted};}
  beginFrame(w,h,high=true){
   if(!this.ready||this.disposed)throw new Error('WebGPU device is not ready.');
-  this.frame++;this.used=0;this.batches.length=0;this.stats.sprites=0;this.stats.textureUploads=0;this.start=performance.now();
+  this.frame++;this.used=0;this.batches.length=0;this.flushedDraws=0;this.stats.sprites=0;this.stats.textureUploads=0;this.start=performance.now();this.unpin();this.submitted=false;
   this.stack.length=0;this.beginPath();this.m=[1,0,0,1,0,0];this.globalAlpha=1;this.globalCompositeOperation='source-over';this.dashes=[];this.lineCap='butt';
   if(w>this.device.limits.maxTextureDimension2D||h>this.device.limits.maxTextureDimension2D)throw new Error('This viewport exceeds the GPU canvas limit.');
   const samples=high?4:1;
@@ -564,30 +570,32 @@ class GPUCanvas2D{
    this.target=this.device.createTexture({label:'Scene + screenshot target',size:[w,h],format:this.format,usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.COPY_SRC});
    this.targetView=this.target.createView();this.msaa=samples>1?this.device.createTexture({label:'Antialiased scene',size:[w,h],format:this.format,sampleCount:samples,usage:GPUTextureUsage.RENDER_ATTACHMENT}):null;this.msaaView=this.msaa?.createView();
   }
-  this.currentPage=this.pages[0];this.currentPage.usedFrame=this.frame;
+  this.currentPage=this.pages[0];this.pin(this.currentPage);
  }
  endFrame(){
-  const d=this.device;
-  if(this.used*4>this.gpuBufferBytes){this.vertexBuffer.destroy();this.gpuBufferBytes=this.vertices.byteLength;this.vertexBuffer=d.createBuffer({label:'Expanded scene vertices',size:this.gpuBufferBytes,usage:GPUBufferUsage.VERTEX|GPUBufferUsage.COPY_DST});}
-  if(this.used)d.queue.writeBuffer(this.vertexBuffer,0,this.vertices.buffer,0,this.used*4);
-  d.queue.writeBuffer(this.viewBuffer,0,new Float32Array([this.width,this.height,0,0]));
-  const encoder=d.createCommandEncoder({label:'Voidfront frame '+this.frame});
-  const attachment={view:this.msaaView||this.targetView,loadOp:'clear',storeOp:this.msaa?'discard':'store',clearValue:{r:.012,g:.028,b:.063,a:1}};
-  if(this.msaa)attachment.resolveTarget=this.targetView;
+  this.uploadVertices();this.submitPass(true);this.unpin();
+  this.totalFrames++;Object.assign(this.stats,{frames:this.totalFrames,triangles:this.used/27,drawCalls:this.flushedDraws+this.batches.length,atlasMiB:this.pages.length*this.atlasSize*this.atlasSize*4/1048576,cpuSubmitMs:performance.now()-this.start});
+ }
+ uploadVertices(){const d=this.device;if(this.used*4>this.gpuBufferBytes){this.vertexBuffer.destroy();this.gpuBufferBytes=this.vertices.byteLength;this.vertexBuffer=d.createBuffer({label:'Expanded scene vertices',size:this.gpuBufferBytes,usage:GPUBufferUsage.VERTEX|GPUBufferUsage.COPY_DST});}if(this.used)d.queue.writeBuffer(this.vertexBuffer,0,this.vertices.buffer,0,this.used*4);d.queue.writeBuffer(this.viewBuffer,0,new Float32Array([this.width,this.height,0,0]));}
+ submitPass(final){
+  const d=this.device,encoder=d.createCommandEncoder({label:'Voidfront frame '+this.frame+(final?'':' flush')});
+  let attachment;
+  if(this.msaaView&&!this.submitted){attachment={view:this.msaaView,loadOp:'clear',storeOp:'discard',clearValue:{r:.012,g:.028,b:.063,a:1}};attachment.resolveTarget=this.targetView;}
+  else{attachment={view:this.targetView,loadOp:this.submitted?'load':'clear',storeOp:'store',clearValue:{r:.012,g:.028,b:.063,a:1}};}
   const pass=encoder.beginRenderPass({label:'Batched battlefield geometry',colorAttachments:[attachment]});
   pass.setVertexBuffer(0,this.vertexBuffer);pass.setBindGroup(0,this.viewGroup);
   let pipeline=null,page=null;for(const b of this.batches){const key=this.samples+':'+b.blend;if(key!==pipeline){pass.setPipeline(this.pipelines[key]);pipeline=key;}if(b.page!==page){pass.setBindGroup(1,b.page.group);page=b.page;}pass.draw(b.count,1,b.start,0);}
-  pass.end();encoder.copyTextureToTexture({texture:this.target},{texture:this.context.getCurrentTexture()},[this.width,this.height]);d.queue.submit([encoder.finish()]);
-  this.totalFrames++;Object.assign(this.stats,{frames:this.totalFrames,triangles:this.used/27,drawCalls:this.batches.length,atlasMiB:this.pages.length*this.atlasSize*this.atlasSize*4/1048576,cpuSubmitMs:performance.now()-this.start});
+  pass.end();if(final)encoder.copyTextureToTexture({texture:this.target},{texture:this.context.getCurrentTexture()},[this.width,this.height]);d.queue.submit([encoder.finish()]);this.submitted=true;
  }
+ flush(){if(!this.ready||this.disposed)return;if(!this.batches.length){this.unpin();return;}this.uploadVertices();this.submitPass(false);this.flushedDraws+=this.batches.length;this.batches.length=0;this.unpin();this.stats.atlasFlushes++;}
  ensure(n){if(this.used+n<=this.vertices.length)return;let size=this.vertices.length;while(size<this.used+n)size*=2;if(size*4>64*1024*1024)throw new Error('Scene exceeded the WebGPU geometry budget.');const a=new Float32Array(size);a.set(this.vertices.subarray(0,this.used));this.vertices=a;}
- batch(page,n){page=page||this.currentPage||this.pages[0];page.usedFrame=this.frame;this.currentPage=page;const blend=['screen','lighter'].includes(this.globalCompositeOperation)?this.globalCompositeOperation:'source-over',last=this.batches[this.batches.length-1];if(last&&last.page===page&&last.blend===blend)last.count+=n;else this.batches.push({page,blend,start:this.used/9,count:n});}
+ batch(page,n){page=page||this.currentPage||this.pages[0];this.pin(page);this.currentPage=page;const blend=['screen','lighter'].includes(this.globalCompositeOperation)?this.globalCompositeOperation:'source-over',last=this.batches[this.batches.length-1];if(last&&last.page===page&&last.blend===blend)last.count+=n;else this.batches.push({page,blend,start:this.used/9,count:n});}
  vertex(p,u,v,c,mode){const a=this.vertices;let i=this.used;a[i++]=p.x;a[i++]=p.y;a[i++]=u;a[i++]=v;a[i++]=c[0];a[i++]=c[1];a[i++]=c[2];a[i++]=c[3];a[i++]=mode;this.used=i;}
  paint(style){
   if(!(style instanceof LinearPaint)){const c=rgba(style);return{c:[c[0],c[1],c[2],c[3]*clamp(this.globalAlpha,0,1)],mode:0,page:this.currentPage};}
   const key=JSON.stringify(style.stops);let strip=this.gradientCache.get(key);
   if(!strip){strip=document.createElement('canvas');strip.width=256;strip.height=1;const g=strip.getContext('2d'),gradient=g.createLinearGradient(0,0,256,0);for(const [at,color]of style.stops)gradient.addColorStop(at,color);g.fillStyle=gradient;g.fillRect(0,0,256,1);if(this.gradientCache.size>128)this.gradientCache.clear();this.gradientCache.set(key,strip);}
-  const t=this.texture(strip);return{c:[1,1,1,clamp(this.globalAlpha,0,1)],mode:1,page:t.page,gradient:style,tex:t};
+  const t=this.texture(strip);if(!t)return{c:[1,1,1,clamp(this.globalAlpha,0,1)],mode:0,page:this.currentPage};return{c:[1,1,1,clamp(this.globalAlpha,0,1)],mode:1,page:t.page,gradient:style,tex:t};
  }
  point(p,paint){let u=0,v=0;if(paint.gradient){const gr=paint.gradient,dx=gr.b.x-gr.a.x,dy=gr.b.y-gr.a.y,f=clamp(((p.x-gr.a.x)*dx+(p.y-gr.a.y)*dy)/(dx*dx+dy*dy||1),0,1);u=paint.tex.u0+(paint.tex.u1-paint.tex.u0)*f;v=paint.tex.v0;}this.vertex(p,u,v,paint.c,paint.mode);}
  triangles(points,idx,paint){if(!idx.length||paint.c[3]<=0)return;this.ensure(idx.length*9);this.batch(paint.page,idx.length);for(const i of idx)this.point(points[i],paint);}
@@ -600,10 +608,12 @@ class GPUCanvas2D{
   if(args.length===2){[x,y]=args;w=iw;h=ih;}else if(args.length===4)[x,y,w,h]=args;else if(args.length===8)[sx,sy,sw,sh,x,y,w,h]=args;else throw new Error('Unsupported drawImage arguments.');
   if(!w||!h||this.globalAlpha<=0)return;
   const p=[transform(this.m,x,y),transform(this.m,x+w,y),transform(this.m,x+w,y+h),transform(this.m,x,y+h)];if(!this.boundsVisible(p))return;
-  const t=this.texture(img);if(!t)return;
-  const u0=(t.x+sx+.5)/this.atlasSize,u1=(t.x+sx+sw-.5)/this.atlasSize,v0=(t.y+sy+.5)/this.atlasSize,v1=(t.y+sy+sh-.5)/this.atlasSize,uv=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],c=[1,1,1,clamp(this.globalAlpha,0,1)],mode=this.imageSmoothingEnabled?1:2;
+  const t=this.texture(img),c=[1,1,1,clamp(this.globalAlpha,0,1)];
+  if(!t){if(this.fallbackQuad(p,c))this.stats.sprites++;return;}
+  const u0=(t.x+sx+.5)/this.atlasSize,u1=(t.x+sx+sw-.5)/this.atlasSize,v0=(t.y+sy+.5)/this.atlasSize,v1=(t.y+sy+sh-.5)/this.atlasSize,uv=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],mode=this.imageSmoothingEnabled?1:2;
   this.ensure(54);this.batch(t.page,6);for(const i of [0,1,2,0,2,3])this.vertex(p[i],uv[i][0],uv[i][1],c,mode);this.stats.sprites++;
  }
+ fallbackQuad(p,c){const pg=this.currentPage||this.pages[0];if(!pg)return false;this.ensure(54);this.batch(pg,6);for(const i of [0,1,2,0,2,3])this.vertex(p[i],0,0,c,0);return true;}
  fillText(text,x,y){
   text=String(text);if(!text)return;const scale=Math.max(.00001,Math.hypot(this.m[0],this.m[1])),match=this.font.match(/([\d.]+)px/);if(!match)return;
   const requested=Number(match[1])*scale,px=clamp(Math.round(requested*4)/4,1,256),font=this.font.replace(/[\d.]+px/,px+'px'),key=text+'|'+font;
@@ -612,7 +622,7 @@ class GPUCanvas2D{
   }
   const align=this.textAlign==='center'?.5:(this.textAlign==='right'||this.textAlign==='end')?1:0,dx=x-(glyph.left+glyph.pad+glyph.width*align)/scale,dy=y-(glyph.up+glyph.pad)/scale,w=glyph.canvas.width/scale,h=glyph.canvas.height/scale;
   const p=[transform(this.m,dx,dy),transform(this.m,dx+w,dy),transform(this.m,dx+w,dy+h),transform(this.m,dx,dy+h)];if(!this.boundsVisible(p))return;
-  const t=this.texture(glyph.canvas),color=rgba(this.fillStyle),c=[color[0],color[1],color[2],color[3]*clamp(this.globalAlpha,0,1)],uv=[[t.u0,t.v0],[t.u1,t.v0],[t.u1,t.v1],[t.u0,t.v1]];this.ensure(54);this.batch(t.page,6);for(const i of [0,1,2,0,2,3])this.vertex(p[i],uv[i][0],uv[i][1],c,1);
+  const t=this.texture(glyph.canvas);if(!t)return;const color=rgba(this.fillStyle),c=[color[0],color[1],color[2],color[3]*clamp(this.globalAlpha,0,1)],uv=[[t.u0,t.v0],[t.u1,t.v0],[t.u1,t.v1],[t.u0,t.v1]];this.ensure(54);this.batch(t.page,6);for(const i of [0,1,2,0,2,3])this.vertex(p[i],uv[i][0],uv[i][1],c,1);
  }
  save(){this.stack.push({m:this.m.slice(),fillStyle:this.fillStyle,strokeStyle:this.strokeStyle,globalAlpha:this.globalAlpha,globalCompositeOperation:this.globalCompositeOperation,lineWidth:this.lineWidth,lineCap:this.lineCap,font:this.font,textAlign:this.textAlign,imageSmoothingEnabled:this.imageSmoothingEnabled,dashes:this.dashes.slice()});}
  restore(){const s=this.stack.pop();if(s)Object.assign(this,s);}
