@@ -1,5 +1,46 @@
 # Voidfront — Changelog
 
+## 2026-10-03 — Perf: VF-021 compact motion bridge + VF-022 resident render state
+
+Branch `perf/vf021-bridge`. Motion keeps GPU buffers across ticks, uploads
+dirty/sparse spans, and returns a compact 25-float view per actor covering
+every host consumer; a persistent on-GPU view buffer plus one reusable
+host render-view buffer (8 floats/ship) serve mass rendering with no per-pass
+pose copy. No simulation, render, production, projectile, timestep, faction,
+shield, voxel, or balance change. Golden fingerprint `a80212f3…4ca4d0`
+verified bit-identical post-change (in-suite B5 + `regress_rounds` C3) and
+`regress_alpha` / `regress_obstacles` / `regress_recovery` all exit 0.
+All evidence SwiftShader software unless labeled otherwise.
+- **VF-021 — compact motion bridge** (`modular/js/01-compute.js`, additive):
+  `project_view` kernel (`modular/js/shaders/bridge.wgsl`, source-of-truth
+  gated) compacts the final resident buffer to 25 floats/actor (pose,
+  attitude, steering, full shield banks, ID); `motionCompact()` runs the
+  identical passes then reads back only the view (26.0% of full readback).
+  Sparse uploads go to a dedicated staging buffer (never a kernel target —
+  the motion buffers ping-pong, so input-diffing them directly leaves stale
+  output floats; found via self-test failure, fixed before GREEN) with a
+  device-local copy into the sim buffer; per-tick upload/readback/saved
+  bytes counted into engine metrics + `perfRecorder`. `motion()` default
+  path keeps identical semantics (sparse image is byte-exact). Compute-tick
+  fallback chain: compact → full → reference, every downgrade recorded.
+  Telemetry ring (cap 16) + `bridgeStatus()` / `verifyCompact()` /
+  `bridgeFixture()` test surface; explicit 9-entry CPU consumer coverage
+  (`CONSUMERS`) pinned against the VIEW layout.
+- **VF-022 — resident render state**: persistent on-GPU view buffer
+  (re-projectable via `projectLastView()` without re-simulating) and one
+  reusable host render-view buffer rebuilt once per committed tick on both
+  GPU (`computeTick`) and CPU (`step`) paths; exactness verified per tick
+  in `bridgeReport()`. Direct sim→render buffer binding stays pending a
+  shared compute/render device (VF-010/VF-028) and is labeled as such.
+- **Gate `tools/regress_bridge.mjs`** (exit 0, 0 fail / 0 skip): B0 engine
+  attach, B1 counter hooks + 25-slot consumer coverage + 9-consumer audit,
+  B2 bit-identical full-vs-compact parity (same resident buffers),
+  B3 30 live GPU ticks (readback 26.0%, total transport 62.9% of full
+  roundtrip, sparse upload bounded by the exact per-tick full image),
+  B4 render-view exact (323/323 ships), B5 golden unchanged, B6 WGSL
+  source-of-truth, B7 zero errors. Transport measured per-tick in-page
+  (population churn accounted exactly).
+
 ## 2026-10-03 — Perf: VF-019 engine boundaries + VF-020 SaveCodec (new modules + gate, one additive hook)
 
 Branch `perf/vf019`. Pure extraction + save format; no simulation, render,

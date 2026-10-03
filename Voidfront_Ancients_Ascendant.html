@@ -214,6 +214,11 @@ html,body{margin:0;background:#050b10;color:#d7e2e4;min-height:100%;font-family:
 (()=>{'use strict';
 const MOTION="// Voidfront Compute 2.0 \u2014 fixed-step swarm motion and banked shield regeneration.\n// Original WGSL. No actor cap and no truncated neighbour arrays.\n// Linked-cell heads are generation-stamped (12-bit generation | 20-bit index):\n// rebuilding the grid costs one tick kernel plus one insertion per actor, never a\n// full clear. A full clear_grid pass runs once per generation-cycle rollover.\nstruct Params { n:u32, rocks:u32, cells:u32, gridW:u32,\n gridH:u32, cell:f32, dt:f32, time:f32,\n width:f32, height:f32, maxR:f32, iteration:u32, pad:vec4<f32> };\nstruct Agent { v:array<f32,96> };\n@group(0) @binding(0) var<uniform> p:Params;\n@group(0) @binding(1) var<storage,read> src:array<Agent>;\n@group(0) @binding(2) var<storage,read_write> dst:array<Agent>;\n@group(0) @binding(3) var<storage,read> rocks:array<vec4<f32>>;\n@group(0) @binding(4) var<storage,read_write> heads:array<atomic<u32>>;\n@group(0) @binding(5) var<storage,read_write> next:array<u32>;\n@group(0) @binding(6) var<storage,read_write> gen:array<u32>;\nconst NONE:u32=4294967295u;\nconst PI:f32=3.141592653589793;\nfn angle_delta(a:f32,b:f32)->f32{return atan2(sin(a-b),cos(a-b));}\nfn segment_circle(a:vec2<f32>,b:vec2<f32>,c:vec2<f32>,r:f32)->f32{\n let d=b-a;let o=a-c;let aa=dot(d,d);let cc=dot(o,o)-r*r;\n if(cc < -0.001){return 0.0;}if(aa<1e-14){return 2.0;}\n let bb=dot(o,d);if(bb>=0.0){return 2.0;}let det=bb*bb-aa*cc;\n if(det<0.0){return 2.0;}let t=(-bb-sqrt(det))/aa;\n if(t>=-1e-7&&t<=1.0){return max(0.0,t);}return 2.0;\n}\nfn static_hit(a:vec2<f32>,b:vec2<f32>,radius:f32)->vec2<f32>{\n var best=2.0;var index=-1.0;let lo=min(a,b);let hi=max(a,b);\n for(var j=0u;j<p.rocks;j++){let o=rocks[j];let rr=o.z+radius+0.6;\n  if(o.x+rr<lo.x||o.x-rr>hi.x||o.y+rr<lo.y||o.y-rr>hi.y){continue;}\n  let t=segment_circle(a,b,o.xy,rr);if(t<best){best=t;index=f32(j);}}\n return vec2<f32>(best,index);\n}\nfn safe_move(s0:Agent,delta0:vec2<f32>,velocity:bool)->Agent{\n var s=s0;var delta=delta0;var pos=vec2<f32>(s.v[0],s.v[1]);var vel=vec2<f32>(s.v[2],s.v[3]);\n for(var k=0u;k<4u;k++){\n  if(abs(delta.x)+abs(delta.y)<=0.00001){break;}\n  let hit=static_hit(pos,pos+delta,s.v[4]);\n  if(hit.y<0.0){pos+=delta;break;}\n  let t=max(0.0,hit.x-0.00005);pos+=delta*t;let o=rocks[u32(hit.y)];\n  var n=pos-o.xy;var len=length(n);\n  if(len<1e-7){let a=s.v[18]*2.11;n=vec2<f32>(cos(a),sin(a));len=1.0;}\n  n/=len;let safe=o.z+s.v[4]+0.9;if(len<safe){pos=o.xy+n*safe;}\n  delta*=1.0-t;let dotn=dot(delta,n);if(dotn<0.0){delta-=dotn*n;}\n  if(velocity){let vn=dot(vel,n);if(vn<0.0){vel-=vn*n;}}\n }\n pos=clamp(pos,vec2<f32>(s.v[4]+1.0),vec2<f32>(p.width,p.height)-s.v[4]-1.0);\n s.v[0]=pos.x;s.v[1]=pos.y;s.v[2]=vel.x;s.v[3]=vel.y;return s;\n}\nfn route_goal(s0:Agent)->Agent{\n var s=s0;let pos=vec2<f32>(s.v[0],s.v[1]);let goal=vec2<f32>(s.v[12],s.v[13]);\n if(s.v[30]>0.5&&s.v[27]>p.time&&distance(pos,vec2<f32>(s.v[28],s.v[29]))>s.v[4]+25.0){return s;}\n let diff=goal-pos;let len=max(1.0,length(diff));let d=diff/len;\n let look=min(len,max(520.0,length(vec2<f32>(s.v[2],s.v[3]))*6.0+s.v[4]*2.0));\n let hit=static_hit(pos,pos+d*look,s.v[4]+45.0);\n if(hit.y<0.0){s.v[30]=0.0;return s;}\n let o=rocks[u32(hit.y)];let R=o.z+s.v[4]+110.0;let theta=atan2(pos.y-o.y,pos.x-o.x);let arc=clamp(520.0/R,0.20,0.85);\n var best=vec2<f32>(s.v[0],s.v[1]);var bestSide=s.v[31];var cost=1e30;\n for(var k=0u;k<2u;k++){\n  let side=select(s.v[31],-s.v[31],k==1u);let angle=theta+arc*side;\n  let q=clamp(o.xy+vec2<f32>(cos(angle),sin(angle))*R,vec2<f32>(s.v[4]+30.0),vec2<f32>(p.width,p.height)-s.v[4]-30.0);\n  var score=distance(pos,q)+distance(goal,q)+select(0.0,45.0,side!=s.v[31]);\n  for(var j=0u;j<p.rocks;j++){if(j==u32(hit.y)){continue;}let ob=rocks[j];if(distance(q,ob.xy)<ob.z+s.v[4]+35.0){score+=8000.0;}}\n  if(score<cost){cost=score;best=q;bestSide=side;}\n }\n s.v[28]=best.x;s.v[29]=best.y;s.v[30]=1.0;s.v[31]=bestSide;s.v[27]=p.time+1.8;return s;\n}\n@compute @workgroup_size(128) fn clear_grid(@builtin(global_invocation_id) gid:vec3<u32>){if(gid.x<p.cells){atomicStore(&heads[gid.x],NONE);}}\n@compute @workgroup_size(1) fn tick_gen(@builtin(global_invocation_id) gid:vec3<u32>){if(gid.x==0u){gen[0]+=1u;}}\nfn cell_head(cell:u32)->u32{let h=atomicLoad(&heads[cell]);return select(NONE,h&1048575u,h!=NONE&&h>>20u==(gen[0]&4095u));}\n@compute @workgroup_size(128) fn build_grid(@builtin(global_invocation_id) gid:vec3<u32>){\n let i=gid.x;if(i>=p.n){return;}let s=src[i];if(s.v[17]<0.5){next[i]=NONE;return;}\n let gx=u32(clamp(floor(s.v[0]/p.cell),0.0,f32(p.gridW-1u)));let gy=u32(clamp(floor(s.v[1]/p.cell),0.0,f32(p.gridH-1u)));\n let cell=gy*p.gridW+gx;\n let prev=atomicExchange(&heads[cell],((gen[0]&4095u)<<20u)|i);\n next[i]=select(NONE,prev&1048575u,prev!=NONE&&prev>>20u==(gen[0]&4095u));\n}\nfn steer(s0:Agent,i:u32)->Agent{\n var s=route_goal(s0);let pos=vec2<f32>(s.v[0],s.v[1]);var goal=vec2<f32>(s.v[12],s.v[13]);\n if(s.v[30]>0.5){goal=vec2<f32>(s.v[28],s.v[29]);}\n let delta=goal-pos;let dd=max(1.0,length(delta));let direction=delta/dd;\n let fighter=s.v[20]>0.5;let small=s.v[21]>0.5;let battle=s.v[22]>0.5;let cruise=s.v[14];\n var desired=cruise*select(1.0,1.08,fighter&&battle);\n if(s.v[15]>0.5&&s.v[30]<0.5){desired=min(desired,sqrt(max(0.0,2.0*s.v[8]*(0.18+0.82*s.v[10])*(dd-9.0))));}\n var v=direction*desired;var sep=vec2<f32>(0);var coh=vec2<f32>(0);var avg=vec2<f32>(0);var n=0u;\n let near=select(s.v[4]+p.maxR+190.0,select(265.0,220.0,fighter),small);\n let x0=i32(clamp(floor((pos.x-near)/p.cell),0.0,f32(p.gridW-1u)));let x1=i32(clamp(floor((pos.x+near)/p.cell),0.0,f32(p.gridW-1u)));\n let y0=i32(clamp(floor((pos.y-near)/p.cell),0.0,f32(p.gridH-1u)));let y1=i32(clamp(floor((pos.y+near)/p.cell),0.0,f32(p.gridH-1u)));\n for(var gy=y0;gy<=y1;gy++){for(var gx=x0;gx<=x1;gx++){\n  var j=cell_head(u32(gy)*p.gridW+u32(gx));var visited=0u;\n  loop {if(j==NONE||visited>=p.n){break;}visited++;let o=src[j];let advance=next[j];\n   if(j!=i&&o.v[17]>0.5&&o.v[76]<0.5){\n    let diff=pos-vec2<f32>(o.v[0],o.v[1]);let d2=dot(diff,diff);\n    let padding=select(select(24.0,50.0,small&&battle),select(26.0,70.0,battle),fighter);let safe=s.v[4]+o.v[4]+padding;\n    if(d2<safe*safe){let od=max(0.1,sqrt(d2));sep+=diff/od*((safe-od)/safe);}\n    let rv=vec2<f32>(s.v[2]-o.v[2],s.v[3]-o.v[3]);let rv2=dot(rv,rv);\n    if(rv2>1.0&&d2<(safe+180.0)*(safe+180.0)){\n     let tau=clamp(-dot(diff,rv)/rv2,0.0,2.3);let projected=diff+rv*tau;let d22=dot(projected,projected);\n     if(tau>0.08&&d22<safe*safe){let close=max(1.0,sqrt(d22));let f=(1.0-min(1.0,close/safe))*select(0.45,0.60,fighter);var normal=vec2<f32>(-direction.y,direction.x);if(close>1.0){normal=projected/close;}sep+=normal*f;}\n    }\n    if(fighter&&battle&&o.v[19]!=s.v[19]&&o.v[4]>=20.0&&d2<(o.v[4]+170.0)*(o.v[4]+170.0)){\n     let od=max(1.0,sqrt(d2));sep+=diff/od*((1.0-min(1.0,(od-o.v[4])/170.0))*0.55*s.v[75]);\n    }\n    if(small&&s.v[77]==o.v[77]&&s.v[24]>0.0&&s.v[24]==o.v[24]&&d2<57600.0&&n<20u){coh+=vec2<f32>(o.v[40],o.v[41]);avg+=vec2<f32>(o.v[42],o.v[43]);n++;}\n   }\n   j=advance;\n  }\n }}\n if(small&&n>0u&&s.v[25]<0.5){let w=select(1.0,select(0.14,0.06,fighter),battle);v+=(coh/f32(n)-pos)*0.45*w+(avg/f32(n)-vec2<f32>(s.v[2],s.v[3]))*select(0.48,0.58,fighter)*w;}\n v+=sep*cruise*select(1.75,2.15,fighter);\n for(var j=0u;j<p.rocks;j++){\n  let o=rocks[j];let query=s.v[4]+230.0;if(o.x+o.z<pos.x-query||o.x-o.z>pos.x+query||o.y+o.z<pos.y-query||o.y-o.z>pos.y+query){continue;}\n  let diff=pos-o.xy;let rr=max(1.0,length(diff));let pad=select(65.0,80.0,fighter);let safe=s.v[4]+o.z+pad;\n  if(rr<safe){v+=diff/rr*cruise*((safe-rr)/pad)*select(2.0,2.8,fighter);}\n }\n if(fighter&&s.v[23]>0.5&&s.v[25]<0.5){let d=vec2<f32>(s.v[12],s.v[13])-pos;let ll=length(d);var dir=vec2<f32>(1,0);if(ll>1e-8){dir=d/ll;}v+=dir*cruise*0.12;}\n let sp=length(v);let maximum=cruise*select(1.0,1.08,fighter&&battle);if(sp>maximum&&sp>0.0){v*=maximum/sp;}\n s.v[33]=v.x;s.v[34]=v.y;s.v[35]=1.0;return s;\n}\nfn shield_update(s0:Agent)->Agent{\n var s=s0;if(s.v[44]<0.5||s.v[69]<0.5){return s;}let power=clamp(s.v[45],0.0,1.0);let focus=s.v[68];var sum=0.0;var lastHit=-1e20;\n for(var i=0u;i<4u;i++){let off=48u+i*4u;var online=s.v[64u+i];var energy=s.v[off];let cap=s.v[off+1u];let last=s.v[off+2u];let reboot=s.v[off+3u];\n  if(power<0.09){online=0.0;}else{\n   let mult=select(select(0.6,2.2,focus==f32(i)),1.0,focus<0.0);let rate=s.v[46]/4.0*mult*power*select(1.0,2.5,s.v[74]>0.0);\n   if(p.time-last>=s.v[47]&&p.time>=reboot&&energy<cap){energy=min(cap,energy+rate*p.dt);}\n   if(online<0.5&&p.time>=reboot&&energy>=cap*0.15){online=1.0;}\n  }\n  s.v[off]=energy;s.v[64u+i]=online;sum+=energy;lastHit=max(lastHit,last);\n }\n s.v[70]=sum;s.v[71]=lastHit;return s;\n}\n@compute @workgroup_size(64) fn integrate(@builtin(global_invocation_id) gid:vec3<u32>){\n let i=gid.x;if(i>=p.n){return;}var s=shield_update(src[i]);s.v[73]=0.0;\n if(s.v[16]<0.5||s.v[17]<0.5){dst[i]=s;return;}\n let oldVel=vec2<f32>(s.v[2],s.v[3]);let hold=s.v[36]>0.5&&distance(vec2<f32>(s.v[0],s.v[1]),vec2<f32>(s.v[37],s.v[38]))<9.0&&length(oldVel)<0.5;\n if(hold){s.v[33]=0.0;s.v[34]=0.0;s.v[35]=1.0;}else if(s.v[32]>0.5||s.v[35]<0.5){s=steer(s,i);}\n var acceleration=vec2<f32>(s.v[33],s.v[34])-oldVel;let len=length(acceleration);let limit=s.v[8]*(0.18+0.82*s.v[10])*p.dt;\n if(len>limit&&len>0.0){acceleration*=limit/len;}let vel=oldVel+acceleration;\n s.v[2]=vel.x;s.v[3]=vel.y;s.v[26]=clamp(length(acceleration)/max(1e-8,limit),0.12,1.0);\n let oldAngle=s.v[6];s.v[7]*=exp(-p.dt*0.8*s.v[10]);s.v[6]+=s.v[7]*p.dt;\n if(length(vel)>0.3){let limitTurn=s.v[9]*(0.35+0.65*s.v[10])*p.dt;s.v[6]+=clamp(angle_delta(atan2(vel.y,vel.x),s.v[6]),-limitTurn,limitTurn);}\n s.v[39]=angle_delta(s.v[6],oldAngle)/p.dt;s=safe_move(s,vel*p.dt,true);dst[i]=s;\n}\n@compute @workgroup_size(64) fn collide(@builtin(global_invocation_id) gid:vec3<u32>){\n let i=gid.x;if(i>=p.n){return;}var s=src[i];if(s.v[17]<0.5){dst[i]=s;return;}\n let pos=vec2<f32>(s.v[0],s.v[1]);let vel=vec2<f32>(s.v[2],s.v[3]);let reach=s.v[4]+p.maxR+4.0;var shift=vec2<f32>(0);var impulse=vec2<f32>(0);var contacts=0.0;\n let x0=i32(clamp(floor((pos.x-reach)/p.cell),0.0,f32(p.gridW-1u)));let x1=i32(clamp(floor((pos.x+reach)/p.cell),0.0,f32(p.gridW-1u)));\n let y0=i32(clamp(floor((pos.y-reach)/p.cell),0.0,f32(p.gridH-1u)));let y1=i32(clamp(floor((pos.y+reach)/p.cell),0.0,f32(p.gridH-1u)));\n for(var gy=y0;gy<=y1;gy++){for(var gx=x0;gx<=x1;gx++){\n  var j=cell_head(u32(gy)*p.gridW+u32(gx));var visited=0u;\n  loop {if(j==NONE||visited>=p.n){break;}visited++;let advance=next[j];let o=src[j];\n   if(j!=i&&o.v[17]>0.5){var d=vec2<f32>(o.v[0],o.v[1])-pos;let minimum=s.v[4]+o.v[4]+1.2;let dd=dot(d,d);\n    if(dd<minimum*minimum){var lengthD=sqrt(dd);if(lengthD<1e-7){let lo=min(s.v[18],o.v[18]);let sign=select(-1.0,1.0,s.v[18]<o.v[18]);d=vec2<f32>(cos(lo*1.9),sin(lo*1.9))*sign;lengthD=1.0;}\n     let normal=d/lengthD;let wa=1.0/(max(0.001,s.v[5])*(0.25+0.75*s.v[11]));let wb=1.0/(max(0.001,o.v[5])*(0.25+0.75*o.v[11]));\n     let weight=wa/(wa+wb);shift-=normal*(minimum-lengthD)*0.985*weight;\n     let vn=dot(vec2<f32>(o.v[2],o.v[3])-vel,normal);if(vn<0.0){impulse+=vn*weight*normal;}\n     contacts+=1.0;\n    }\n   }j=advance;\n  }\n }}\n s=safe_move(s,shift,false);s.v[2]+=impulse.x;s.v[3]+=impulse.y;s.v[73]+=contacts;dst[i]=s;\n}\n";
 const TOPOLOGY="// Exact six-neighbour BFS for the existing destructible voxel volumes.\n// One invocation per volume; jobs own disjoint storage slices. Deterministic\n// component order and queue order match the JavaScript reference implementation.\nstruct P { jobs:u32,total:u32,pad0:u32,pad1:u32 };\nstruct Job { nx:u32,ny:u32,nz:u32,offset:u32,n:u32,pad0:u32,pad1:u32,pad2:u32 };\n@group(0) @binding(0) var<uniform> p:P;\n@group(0) @binding(1) var<storage,read> jobs:array<Job>;\n@group(0) @binding(2) var<storage,read> material:array<u32>;\n@group(0) @binding(3) var<storage,read_write> result:array<u32>;\n@compute @workgroup_size(1) fn components(@builtin(global_invocation_id) gid:vec3<u32>){\n let j=gid.x;if(j>=p.jobs){return;}let job=jobs[j];let off=job.offset;let plane=job.nx*job.ny;\n var tail=0u;var component=0u;\n for(var start=0u;start<job.n;start++){\n  if(material[off+start]==0u||result[off+start]!=0u){continue;}\n  component++;var head=tail;result[off+start]=component;result[p.total+off+tail]=start;tail++;\n  loop {if(head>=tail){break;}let k=result[p.total+off+head];head++;\n   let z=k/plane;let rem=k-z*plane;let y=rem/job.nx;let x=rem-y*job.nx;\n   var neighbors:array<u32,6>;neighbors[0]=select(k,k-1u,x>0u);neighbors[1]=select(k,k+1u,x+1u<job.nx);\n   neighbors[2]=select(k,k-job.nx,y>0u);neighbors[3]=select(k,k+job.nx,y+1u<job.ny);\n   neighbors[4]=select(k,k-plane,z>0u);neighbors[5]=select(k,k+plane,z+1u<job.nz);\n   for(var q=0u;q<6u;q++){let n=neighbors[q];if(n!=k&&material[off+n]!=0u&&result[off+n]==0u){result[off+n]=component;result[p.total+off+tail]=n;tail++;}}\n  }\n }\n let info=2u*p.total+j*4u;result[info]=component;result[info+1u]=tail;\n}\n";
+const VIEW_STRIDE=25;
+const VIEW=Object.freeze({X:0,Y:1,VX:2,VY:3,ANGLE:4,SPIN:5,FLAME:6,ROUTEUNTIL:7,ROUTEX:8,ROUTEY:9,HASROUTE:10,SIDE:11,AIVX:12,AIVY:13,OMEGA:14,E0:15,E1:16,E2:17,E3:18,ON0:19,ON1:20,ON2:21,ON3:22,SHIELDSUM:23,ID:24});
+const VIEW_SRC=Object.freeze({X:0,Y:1,VX:2,VY:3,ANGLE:6,SPIN:7,FLAME:26,ROUTEUNTIL:27,ROUTEX:28,ROUTEY:29,HASROUTE:30,SIDE:31,AIVX:33,AIVY:34,OMEGA:39,E0:48,E1:52,E2:56,E3:60,ON0:64,ON1:65,ON2:66,ON3:67,SHIELDSUM:70,ID:18});
+const CONSUMERS=Object.freeze([{consumer:'applyComputeResult identity gate',fields:['ID']},{consumer:'applyComputeResult pose commit',fields:['X','Y','VX','VY']},{consumer:'applyComputeResult attitude commit',fields:['ANGLE','SPIN','OMEGA','FLAME']},{consumer:'applyComputeResult steering commit',fields:['AIVX','AIVY','SIDE','ROUTEX','ROUTEY','HASROUTE','ROUTEUNTIL']},{consumer:'applyComputeResult shield commit',fields:['E0','E1','E2','E3','ON0','ON1','ON2','ON3']},{consumer:'applyComputeResult finite validation',fields:['X','Y','VX','VY','ANGLE','SPIN','FLAME','ROUTEUNTIL','ROUTEX','ROUTEY','HASROUTE','SIDE','AIVX','AIVY','OMEGA','E0','E1','E2','E3','ON0','ON1','ON2','ON3','SHIELDSUM']},{consumer:'engine motion validation',fields:['X','Y','VX','VY','ANGLE','SPIN','FLAME','E0','E1','E2','E3','SHIELDSUM']},{consumer:'renderScene mass pose',fields:['X','Y','ANGLE','FLAME']},{consumer:'telemetry ring',fields:['ID','SHIELDSUM']}]);
+const BRIDGE="// Voidfront bridge 1.0 - compact motion-view projection (VF-021).\n// Pure copy kernel: view[i*25+j] = final[i*96+SRC[j]]. No gameplay math runs\n// here, so the compact view is bit-exact with the full motion result of the\n// same dispatch by construction. Host consumer coverage is pinned in\n// window.VoidfrontCompute.CONSUMERS and gated by tools/regress_bridge.mjs.\n// Slot order: X Y VX VY ANGLE SPIN FLAME ROUTEUNTIL ROUTEX ROUTEY HASROUTE\n// SIDE AIVX AIVY OMEGA E0 E1 E2 E3 ON0 ON1 ON2 ON3 SHIELDSUM ID.\nstruct Agent { v:array<f32,96> };\nstruct P { n:u32, pad0:u32, pad1:u32, pad2:u32 };\n@group(0) @binding(0) var<uniform> p:P;\n@group(0) @binding(1) var<storage,read> src:array<Agent>;\n@group(0) @binding(2) var<storage,read_write> dst:array<f32>;\n@compute @workgroup_size(64) fn project_view(@builtin(global_invocation_id) gid:vec3<u32>) {\n let i=gid.x;\n if(i>=p.n){return;}\n let s=src[i];\n let o=i*25u;\n dst[o+0u]=s.v[0u];\n dst[o+1u]=s.v[1u];\n dst[o+2u]=s.v[2u];\n dst[o+3u]=s.v[3u];\n dst[o+4u]=s.v[6u];\n dst[o+5u]=s.v[7u];\n dst[o+6u]=s.v[26u];\n dst[o+7u]=s.v[27u];\n dst[o+8u]=s.v[28u];\n dst[o+9u]=s.v[29u];\n dst[o+10u]=s.v[30u];\n dst[o+11u]=s.v[31u];\n dst[o+12u]=s.v[33u];\n dst[o+13u]=s.v[34u];\n dst[o+14u]=s.v[39u];\n dst[o+15u]=s.v[48u];\n dst[o+16u]=s.v[52u];\n dst[o+17u]=s.v[56u];\n dst[o+18u]=s.v[60u];\n dst[o+19u]=s.v[64u];\n dst[o+20u]=s.v[65u];\n dst[o+21u]=s.v[66u];\n dst[o+22u]=s.v[67u];\n dst[o+23u]=s.v[70u];\n dst[o+24u]=s.v[18u];\n}";
 const STRIDE=96,DT=1/60;
 const VALIDATE_FIELDS=Object.freeze([0,1,2,3,6,7,26,33,34,39,48,52,56,60,70]);
 const VALIDATE_EVERY=16;
@@ -285,6 +290,8 @@ class ComputeEngine{
    for(const name of ['tick_gen','clear_grid','build_grid','integrate','collide'])this.motionPipelines[name]=await d.createComputePipelineAsync({label:'Voidfront '+name,layout,compute:{module,entryPoint:name}});
    this.topologyLayout=d.createBindGroupLayout({label:'Topology resources',entries:[{binding:0,visibility:GPUShaderStage.COMPUTE,buffer:{type:'uniform',minBindingSize:16}},{binding:1,visibility:GPUShaderStage.COMPUTE,buffer:{type:'read-only-storage'}},{binding:2,visibility:GPUShaderStage.COMPUTE,buffer:{type:'read-only-storage'}},{binding:3,visibility:GPUShaderStage.COMPUTE,buffer:{type:'storage'}}]});
    const topologyModule=await this.shader(TOPOLOGY,'Voxel topology WGSL');this.topologyPipeline=await d.createComputePipelineAsync({label:'Deterministic voxel components',layout:d.createPipelineLayout({bindGroupLayouts:[this.topologyLayout]}),compute:{module:topologyModule,entryPoint:'components'}});
+this.bridgeLayout=d.createBindGroupLayout({label:'Bridge resources',entries:[{binding:0,visibility:GPUShaderStage.COMPUTE,buffer:{type:'uniform',minBindingSize:16}},{binding:1,visibility:GPUShaderStage.COMPUTE,buffer:{type:'read-only-storage'}},{binding:2,visibility:GPUShaderStage.COMPUTE,buffer:{type:'storage'}}]});
+const bridgeModule=await this.shader(BRIDGE,'Motion view WGSL');this.bridgePipeline=await d.createComputePipelineAsync({label:'Voidfront project_view',layout:d.createPipelineLayout({bindGroupLayouts:[this.bridgeLayout]}),compute:{module:bridgeModule,entryPoint:'project_view'}});
   }finally{const error=await d.popErrorScope();if(error)throw new Error(error.message);}
  }
  buffer(size,usage,label){
@@ -302,8 +309,10 @@ class ComputeEngine{
   if(rockNeeded>this.rockCapacity){this.destroyBuffer(this.rockBuffer);this.rockBuffer=this.buffer(rockNeeded,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST,'Static obstacles');this.rockCapacity=rockNeeded;dirty=true;}
   if(headNeeded>this.cellCapacity){this.destroyBuffer(this.heads);this.heads=this.buffer(headNeeded,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST,'Linked-cell heads');this.cellCapacity=headNeeded;dirty=true;}
   if(!this.gen){this.gen=this.buffer(16,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST,'Grid generation');dirty=true;}
+if(needed>(this.stageCapacity|0)){this.destroyBuffer(this.stage);this.stage=this.buffer(needed,GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST,'Fleet upload staging');this.stageCapacity=needed;}
   if(!this.params){this.params=this.buffer(64,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST,'Motion parameters');dirty=true;}
   if(dirty){this.bindings=[this.makeMotionBinding(this.a,this.b),this.makeMotionBinding(this.b,this.a)];this.memory();}
+this.ensureView(n);
  }
  makeMotionBinding(input,output){return this.device.createBindGroup({layout:this.motionLayout,entries:[{binding:0,resource:{buffer:this.params}},{binding:1,resource:{buffer:input}},{binding:2,resource:{buffer:output}},{binding:3,resource:{buffer:this.rockBuffer}},{binding:4,resource:{buffer:this.heads}},{binding:5,resource:{buffer:this.next}},{binding:6,resource:{buffer:this.gen}}]});}
  dispatch(encoder,pipeline,binding,groups){const pass=encoder.beginComputePass();pass.setPipeline(pipeline);pass.setBindGroup(0,binding);pass.dispatchWorkgroups(groups);pass.end();}
@@ -319,8 +328,9 @@ class ComputeEngine{
   try{
    const cell=220,gw=Math.ceil(width/cell),gh=Math.ceil(height/cell),cells=gw*gh;this.ensureMotion(n,r,cells);
    const bytes=n*STRIDE*4;if(!this._paramsBuf){this._paramsBuf=new ArrayBuffer(64);this._paramsU32=new Uint32Array(this._paramsBuf);this._paramsF32=new Float32Array(this._paramsBuf);}const params=this._paramsBuf,u=this._paramsU32,f=this._paramsF32;u[0]=n;u[1]=r;u[2]=cells;u[3]=gw;u[4]=gh;f[5]=cell;f[6]=DT;f[7]=time;f[8]=width;f[9]=height;f[10]=maxRadius;
-   const d=this.device;d.queue.writeBuffer(this.params,0,params);d.queue.writeBuffer(this.a,0,data);if(obstacles.length&&(rockRevision!==this._rockRev||obstacles.length!==this._rockLen)){d.queue.writeBuffer(this.rockBuffer,0,obstacles);this._rockRev=rockRevision;this._rockLen=obstacles.length;this.rockUploads++;this.rockUploadBytes+=obstacles.byteLength;}
-   const submitBegin=performance.now();const enc=d.createCommandEncoder({label:'Voidfront fixed-step compute'});let index=0;
+   const d=this.device;let rockBytes=0;const up=this.uploadSparse(this.stage,data,bytes);d.queue.writeBuffer(this.params,0,params);if(obstacles.length&&(rockRevision!==this._rockRev||obstacles.length!==this._rockLen)){d.queue.writeBuffer(this.rockBuffer,0,obstacles);this._rockRev=rockRevision;this._rockLen=obstacles.length;this.rockUploads++;this.rockUploadBytes+=obstacles.byteLength;rockBytes=obstacles.byteLength;}
+this.bump('motionUploadBytes',up.bytes+64+rockBytes);this.bump('motionUploadSaved',up.saved);
+   const submitBegin=performance.now();const enc=d.createCommandEncoder({label:'Voidfront fixed-step compute'});let index=0;enc.copyBufferToBuffer(this.stage,0,this.a,0,bytes);
    // Heads are generation-stamped: rebuild = one tick kernel + one insertion per
    // actor. The full clear only runs once per 4096-rebuild generation cycle, when
    // the stamp space wraps and stale entries could alias. One pass per dispatch is
@@ -330,7 +340,8 @@ class ComputeEngine{
    rebuild();this.dispatch(enc,this.motionPipelines.integrate,this.bindings[index],Math.ceil(n/64));index=1-index;
    for(let k=0;k<collisionPasses;k++){rebuild();this.dispatch(enc,this.motionPipelines.collide,this.bindings[index],Math.ceil(n/64));index=1-index;}
    enc.copyBufferToBuffer(index===0?this.a:this.b,0,this.readback,0,bytes);d.queue.submit([enc.finish()]);this.metrics.motionSubmitMs=performance.now()-submitBegin; // motionSubmitMs: first encode -> queue.submit return; CPU encode+enqueue only, not GPU execution
-   const waitBegin=performance.now();const out=await this.read(this.readback,bytes);this.metrics.motionWaitMs=performance.now()-waitBegin; // motionWaitMs: await for readback results (queue drain/GPU work + GPU copy + mapAsync resolve + host copy + unmap); not pure GPU time
+   const waitBegin=performance.now();const out=await this.read(this.readback,bytes);this.metrics.motionWaitMs=performance.now()-waitBegin;
+this._finalBuf=index===0?this.a:this.b;this._finalIsA=index===0;this._finalN=n;this.bump('motionReadbackBytes',bytes);{const lm={mode:'full',actors:n,uploadBytes:up.bytes+64+rockBytes,readbackBytes:bytes,savedBytes:up.saved};this.lastMotion=lm;this.pushTelemetry(lm);} // motionWaitMs: await for readback results (queue drain/GPU work + GPU copy + mapAsync resolve + host copy + unmap); not pure GPU time
    // Validate before touching ANY live game state. Full scan every Nth dispatch; ID spot-check otherwise.
    this._motionCount=(this._motionCount|0)+1;
    if(this._motionCount%VALIDATE_EVERY===1){for(let i=0;i<n;i++){const at=i*STRIDE;for(const k of VALIDATE_FIELDS)if(!Number.isFinite(out[at+k]))throw new Error('Non-finite GPU output for actor '+i+'.');if(out[at+F.ID]!==data[at+F.ID])throw new Error('GPU output actor mapping mismatch.');}}
@@ -339,7 +350,109 @@ class ComputeEngine{
    this.metrics.motionDispatches++;this.metrics.actors=n;this.metrics.dispatchMs=performance.now()-begin;return out;
   }finally{this.busy=false;}
  }
- ensureTopology(total,jobs){
+ // VF-021/VF-022 engine bridge methods — insert as a block after motion()'s
+// closing brace (before ensureTopology). All additive; existing paths untouched.
+bump(name,by){this.metrics[name]=(this.metrics[name]|0)+by;}
+pushTelemetry(lm){try{if(!this.telemetry)this.telemetry=[];this.telemetry.push({tick:this._motionCount|0,mode:lm.mode,actors:lm.actors,upload:lm.uploadBytes,readback:lm.readbackBytes,saved:lm.savedBytes});if(this.telemetry.length>16)this.telemetry.splice(0,this.telemetry.length-16);}catch{}}
+// Dirty upload into the staging buffer, which is NEVER a compute target:
+// the motion buffers are ping-ponged (the final pass writes `a` when the
+// pass count is odd), so diffing a new input against the previous input
+// would leave stale output floats in place. The staging image always equals
+// the last uploaded input exactly, making the diff exact; a device-local
+// copy moves it into `a` before dispatch. Buffer identity keys the snapshot,
+// so post-realloc fresh buffers always take the full path.
+uploadSparse(dst,data,bytes){
+ const floats=bytes/4;
+ if(this._upBuf!==dst||!this._lastUp||(this._lastUpLen|0)<floats){
+  this.device.queue.writeBuffer(dst,0,data.subarray(0,floats));
+  if(!this._lastUp||this._lastUp.length<floats)this._lastUp=new Float32Array(Math.max(floats,256));
+  this._lastUp.set(data.subarray(0,floats));this._lastUpLen=floats;this._upBuf=dst;
+  return {bytes,saved:0};
+ }
+ const prev=this._lastUp,GAP=64;let start=-1,last=-1,wrote=0;
+ const flush=(a,b)=>{this.device.queue.writeBuffer(dst,a*4,data.subarray(a,b));wrote+=(b-a)*4;prev.set(data.subarray(a,b),a);};
+ for(let i=0;i<floats;i++){if(data[i]!==prev[i]){if(start<0)start=i;last=i;}else if(start>=0&&i-last>GAP){flush(start,last+1);start=-1;}}
+ if(start>=0)flush(start,last+1);
+ return {bytes:wrote,saved:bytes-wrote};
+}
+// Persistent compact view buffers (kept across ticks; grown, never shrunk).
+ensureView(n){
+ const need=nextPow(Math.max(1,n)*VIEW_STRIDE*4);
+ if((this.viewCapacity|0)<need){this.destroyBuffer(this.view);this.destroyBuffer(this.viewRead);this.view=this.buffer(need,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC,'Motion view');this.viewRead=this.buffer(need,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST,'Motion view readback');this.viewCapacity=need;}
+ if(!this.viewParams)this.viewParams=this.buffer(16,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST,'View parameters');
+ if(!this.a||!this.view)throw new Error('Bridge view used before motion buffers exist.');
+ if(!this.viewBindings||this._vbA!==this.a||this._vbB!==this.b||this._vbV!==this.view){this.viewBindings=[this.makeViewBinding(this.a),this.makeViewBinding(this.b)];this._vbA=this.a;this._vbB=this.b;this._vbV=this.view;this.memory();}
+}
+makeViewBinding(input){return this.device.createBindGroup({layout:this.bridgeLayout,entries:[{binding:0,resource:{buffer:this.viewParams}},{binding:1,resource:{buffer:input}},{binding:2,resource:{buffer:this.view}}]});}
+// Compact motion: identical passes to motion(), then project_view compacts
+// the final resident buffer to n*25 floats and only those are read back.
+// Validation mirrors motion()'s policy (full ID scan every 16th dispatch).
+async motionCompact(data,obstacles,{time=0,width=72000,height=42000,maxRadius=248,collisionPasses=3,rockRevision=-1}={}){
+ if(this.disposed)throw new Error('Compute device has been disposed.');if(this.busy)throw new Error('Overlapping compute submissions are not allowed.');
+ const n=data.length/STRIDE,r=obstacles.length/4;if(!Number.isInteger(n)||!Number.isInteger(r))throw new Error('Invalid packed scene shape.');if(!n)return new Float32Array(0);
+ this.busy=true;const begin=performance.now();
+ try{
+  const cell=220,gw=Math.ceil(width/cell),gh=Math.ceil(height/cell),cells=gw*gh;this.ensureMotion(n,r,cells);
+  const bytes=n*STRIDE*4;if(!this._paramsBuf){this._paramsBuf=new ArrayBuffer(64);this._paramsU32=new Uint32Array(this._paramsBuf);this._paramsF32=new Float32Array(this._paramsBuf);}const params=this._paramsBuf,u=this._paramsU32,f=this._paramsF32;u[0]=n;u[1]=r;u[2]=cells;u[3]=gw;u[4]=gh;f[5]=cell;f[6]=DT;f[7]=time;f[8]=width;f[9]=height;f[10]=maxRadius;
+  const d=this.device;let rockBytes=0;const up=this.uploadSparse(this.stage,data,bytes);d.queue.writeBuffer(this.params,0,params);if(obstacles.length&&(rockRevision!==this._rockRev||obstacles.length!==this._rockLen)){d.queue.writeBuffer(this.rockBuffer,0,obstacles);this._rockRev=rockRevision;this._rockLen=obstacles.length;this.rockUploads++;this.rockUploadBytes+=obstacles.byteLength;rockBytes=obstacles.byteLength;}
+  this.bump('motionUploadBytes',up.bytes+64+rockBytes);this.bump('motionUploadSaved',up.saved);
+  const submitBegin=performance.now();const enc=d.createCommandEncoder({label:'Voidfront fixed-step compute (compact)'});let index=0;enc.copyBufferToBuffer(this.stage,0,this.a,0,bytes);
+  // Same strict dependency chain as motion(): tick_gen -> build_grid ->
+  // integrate -> collide, one pass per dispatch (dispatches inside a pass may
+  // run concurrently). Heads stay generation-stamped; the full clear runs once
+  // per 4096-rebuild generation cycle.
+  const rebuild=()=>{const bg=this.bindings[index],g=this._gridRebuilds=(this._gridRebuilds|0)+1;if(g%4096===1)this.dispatch(enc,this.motionPipelines.clear_grid,bg,Math.ceil(cells/128));this.dispatch(enc,this.motionPipelines.tick_gen,bg,1);this.dispatch(enc,this.motionPipelines.build_grid,bg,Math.ceil(n/128));};
+  rebuild();this.dispatch(enc,this.motionPipelines.integrate,this.bindings[index],Math.ceil(n/64));index=1-index;
+  for(let k=0;k<collisionPasses;k++){rebuild();this.dispatch(enc,this.motionPipelines.collide,this.bindings[index],Math.ceil(n/64));index=1-index;}
+  const finalIsA=index===0;this._finalBuf=finalIsA?this.a:this.b;this._finalIsA=finalIsA;this._finalN=n;
+  const viewBytes=n*VIEW_STRIDE*4;d.queue.writeBuffer(this.viewParams,0,new Uint32Array([n,0,0,0]));this.dispatch(enc,this.bridgePipeline,this.viewBindings[finalIsA?0:1],Math.ceil(n/64));enc.copyBufferToBuffer(this.view,0,this.viewRead,0,viewBytes);d.queue.submit([enc.finish()]);this.metrics.motionSubmitMs=performance.now()-submitBegin; // motionSubmitMs: encode -> submit return; CPU-side only
+  const waitBegin=performance.now();const out=await this.read(this.viewRead,viewBytes);this.metrics.motionWaitMs=performance.now()-waitBegin; // motionWaitMs: readback await; not pure GPU time
+  this.bump('motionReadbackBytes',viewBytes);
+  this._motionCount=(this._motionCount|0)+1;
+  if(this._motionCount%VALIDATE_EVERY===1){for(let i=0;i<n;i++){const at=i*STRIDE,k=i*VIEW_STRIDE;for(let j=0;j<VIEW_STRIDE-1;j++)if(!Number.isFinite(out[k+j]))throw new Error('Non-finite GPU output for actor '+i+'.');if(out[k+VIEW.ID]!==data[at+F.ID])throw new Error('GPU output actor mapping mismatch.');}}
+  else{if(out[VIEW.ID]!==data[F.ID])throw new Error('GPU output actor mapping mismatch.');if(n>1){const k=(n-1)*VIEW_STRIDE,at=(n-1)*STRIDE;if(out[k+VIEW.ID]!==data[at+F.ID])throw new Error('GPU output actor mapping mismatch.');}}
+  this.bump('compactTicks',1);this.metrics.motionDispatches++;this.metrics.actors=n;this.metrics.dispatchMs=performance.now()-begin;return out;
+ }finally{this.busy=false;}
+}
+// Re-project the resident last-final buffer without re-simulating. Used by
+// verifyCompact (exact parity proof) and telemetry sampling.
+async projectLastView(n){
+ if(this.disposed)throw new Error('Compute device has been disposed.');if(this.busy)throw new Error('Overlapping compute submissions are not allowed.');
+ if(!this._finalBuf||(this._finalN|0)!==n)throw new Error('No resident motion result for '+n+' actors to project.');
+ this.busy=true;
+ try{
+  this.ensureView(n);
+  const viewBytes=n*VIEW_STRIDE*4;this.device.queue.writeBuffer(this.viewParams,0,new Uint32Array([n,0,0,0]));
+  const enc=this.device.createCommandEncoder({label:'Voidfront bridge re-projection'});this.dispatch(enc,this.bridgePipeline,this.viewBindings[this._finalIsA?0:1],Math.ceil(n/64));enc.copyBufferToBuffer(this.view,0,this.viewRead,0,viewBytes);this.device.queue.submit([enc.finish()]);
+  return await this.read(this.viewRead,viewBytes);
+ }finally{this.busy=false;}
+}
+// Deterministic synthetic fleet for bridge parity checks: shield-ineligible
+// (time-independent), moving, with goals. No live game state is touched.
+bridgeFixture(count){
+ const n=Math.max(1,count|0),data=new Float32Array(n*STRIDE);
+ for(let i=0;i<n;i++){
+  const o=i*STRIDE,x=1000+(i%8)*120,y=1000+Math.floor(i/8)*120;
+  data[o]=x;data[o+1]=y;data[o+2]=0;data[o+3]=0;data[o+4]=7;data[o+5]=1;data[o+6]=0;data[o+7]=0;data[o+8]=62;data[o+9]=3.7;data[o+10]=1;data[o+11]=1;data[o+12]=x+500;data[o+13]=y;data[o+14]=100;data[o+16]=1;data[o+17]=1;data[o+18]=i+1;data[o+19]=i%2;data[o+20]=1;data[o+21]=1;data[o+32]=1;data[o+35]=1;data[o+40]=x;data[o+41]=y;
+ }
+ return {data:data.subarray(0,n*STRIDE),rocks:new Float32Array(0),n};
+}
+// Full motion() followed by projection of the SAME resident buffers: the
+// compact view must equal the extracted full fields bit-exactly.
+async verifyCompact(data,obstacles,opts={}){
+ const {time=0,width=72000,height=42000,maxRadius=248,collisionPasses=3}=opts;
+ const n=data.length/STRIDE;
+ const full=await this.motion(data,obstacles,{time,width,height,maxRadius,collisionPasses,rockRevision:-1});
+ const view=await this.projectLastView(n);
+ let mismatches=0;const at=[];
+ for(let i=0;i<n;i++){
+  const f=i*STRIDE,k=i*VIEW_STRIDE;
+  for(const slot in VIEW_SRC){if(view[k+VIEW[slot]]!==full[f+VIEW_SRC[slot]]){mismatches++;if(at.length<8)at.push(i+':'+slot);}}
+ }
+ return {ok:mismatches===0,mismatches,at,fullBytes:full.length*4,viewBytes:view.length*4,uploadBytes:(this.lastMotion&&this.lastMotion.uploadBytes)|0,savedBytes:(this.lastMotion&&this.lastMotion.savedBytes)|0};
+}
+bridgeStatus(){return{viewStride:VIEW_STRIDE,slots:{...VIEW},src:{...VIEW_SRC},consumers:CONSUMERS.map(c=>({consumer:c.consumer,fields:c.fields.slice()})),fullBytesPerActor:STRIDE*4,viewBytesPerActor:VIEW_STRIDE*4,lastMotion:this.lastMotion?{...this.lastMotion}:null,telemetry:(this.telemetry||[]).slice()};}
+ensureTopology(total,jobs){
   const storage=nextPow(total*4),output=nextPow((total*2+jobs*4)*4),desc=nextPow(jobs*32),max=this.device.limits.maxStorageBufferBindingSize;
   if(storage>max||output>max||desc>max)throw new Error('Voxel batch exceeds this adapter’s storage-buffer limit.');
   let dirty=false;
@@ -383,7 +496,7 @@ class ComputeEngine{
  dispose(){if(this.disposed)return;this.disposed=true;this.ready=false;for(const b of this.buffers)try{b.destroy();}catch{}this.buffers=[];const c=this._ctx;this._ctx=null;if(c){if(this._ownsDevice){try{c.dispose();}catch{}}}else{try{this.device.destroy();}catch{}}}
 }
 function referenceComponents(v){const {nx,ny,nz,mat}=v,plane=nx*ny,seen=new Uint8Array(mat.length),queue=new Int32Array(mat.length),out=[];for(let i=0;i<mat.length;i++){if(!mat[i]||seen[i])continue;let head=0,tail=0;queue[tail++]=i;seen[i]=1;const cells=[];while(head<tail){const k=queue[head++];cells.push(k);const z=(k/plane)|0,p=k-z*plane,y=(p/nx)|0,x=p-y*nx;const push=j=>{if(mat[j]&&!seen[j]){seen[j]=1;queue[tail++]=j;}};if(x)push(k-1);if(x<nx-1)push(k+1);if(y)push(k-nx);if(y<ny-1)push(k+nx);if(z)push(k-plane);if(z<nz-1)push(k+plane);}out.push(cells);}return out;}
-window.VoidfrontCompute={ComputeEngine,F,STRIDE,GpuContext,isGpuContext,shaders:{motion:MOTION,topology:TOPOLOGY},referenceComponents,version:'2.0.0'};
+window.VoidfrontCompute={ComputeEngine,F,STRIDE,VIEW,VIEW_STRIDE,VIEW_SRC,CONSUMERS,GpuContext,isGpuContext,shaders:{motion:MOTION,topology:TOPOLOGY},referenceComponents,version:'2.0.0'};
 })();
 
 
@@ -1907,7 +2020,7 @@ function step(){
  updateCombatRange();solarStep();fedShieldSurgeClock();for(let i=0,n=ships.length;i<n;i++)if(ships[i].alive)moveShip(ships[i]);separateShips();enforceSystemBoundaries();updateHumanArsenals();updateFlagshipNukes();updateEscalationArsenals();updateAncients();const perfURT0=performance.now();updateRounds();perfRecorder.record('updateRounds',performance.now()-perfURT0);const perfUWT0=performance.now();updateWrecks();perfRecorder.record('updateWrecks',performance.now()-perfUWT0);flushDamage();
  for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=DT;p.x+=(p.vx||0)*DT;p.y+=(p.vy||0)*DT;if(p.life<=0){particles[i]=particles[particles.length-1];particles.pop();}}
  if(tick%60===0){ships=ships.filter(s=>s.alive||s.nukeInbound);for(const[key,s]of shipsById)if(!s.alive)shipsById.delete(key);groups=groups.filter(gr=>gr.members.some(s=>s.alive));for(const gr of groups)gr.members=gr.members.filter(s=>s.alive);for(let i=Math.min(pending.length,12)-1;i>=0;i--){const p=pending[i];if(p.type==='fighter'&&fighterCount[p.team]>=(p.team===1?1000:500)){pending.splice(i,1);continue;}if(spawn(p.team,p.type,p.x,p.y,true,p.gr||null))pending.splice(i,1);}sg.build(ships);}
- perfRecorder.record('step',performance.now()-t0);
+ updateRenderView();perfRecorder.record('step',performance.now()-t0);
 }
 
 const celestialCache=new Map();
@@ -2711,6 +2824,67 @@ function spatialStats(){return{sg:{builds:sg.builds,maxOccupancy:sg.maxOccupancy
 // Test-only reference: exact nearest-hit over an explicit obstacle list with
 // the same strict-`<` first-wins tie rule as staticHit.
 function bruteStaticHit(obstacles,x,y,ex,ey,r){let time=Infinity,hit=null;for(const q of obstacles){const t=segCircle(x,y,ex,ey,q.x,q.y,q.r+r+.6);if(t<time){time=t;hit=q;}}return hit?{t:time,o:hit}:null;}
+// VF-021: compact motion-view applier. Mirrors applyComputeResult exactly for
+// the 25 VIEW slots (window.VoidfrontCompute.VIEW); the projection kernel
+// copies these floats bit-exactly, so compact and full ticks commit identical
+// ship state. tools/regress_bridge.mjs gates the parity + consumer coverage.
+function applyCompactResult(jobs,view){
+ const V=window.VoidfrontCompute.VIEW,VN=window.VoidfrontCompute.VIEW_STRIDE;
+ // Mapping and bounds are checked for the whole batch before any state is written.
+ for(let i=0;i<jobs.length;i++){const {s}=jobs[i],k=i*VN;if(view[k+V.ID]!==s.id)throw new Error('Actor identity changed during compute.');if(!s.alive)continue;for(let j=0;j<VN-1;j++)if(!Number.isFinite(view[k+j]))throw new Error('Invalid motion results.');if(Math.abs(view[k+V.VX])>1e7||Math.abs(view[k+V.VY])>1e7)throw new Error('Invalid motion results.');}
+ for(let i=0;i<jobs.length;i++){
+  const {s,shield,moving}=jobs[i];if(!s.alive)continue;const k=i*VN;
+  if(shield.eligible&&s.shieldBanks){for(let j=0;j<4;j++){const b=s.shieldBanks[j],energy=view[k+V.E0+j];b.energy=clamp(energy,0,b.cap);b.online=view[k+V.ON0+j]>.5;}syncShieldTotal(s);}
+  if(!s.transit){s.x=view[k+V.X];s.y=view[k+V.Y];s.vx=view[k+V.VX];s.vy=view[k+V.VY];}
+  if(moving){s.angle=view[k+V.ANGLE];s.impactSpin=view[k+V.SPIN];s.omega=view[k+V.OMEGA];s.flame=view[k+V.FLAME];s.aiVel={vx:view[k+V.AIVX],vy:view[k+V.AIVY]};s.side=view[k+V.SIDE];s.route=view[k+V.HASROUTE]>.5?{x:view[k+V.ROUTEX],y:view[k+V.ROUTEY]}:null;s.routeUntil=view[k+V.ROUTEUNTIL];}
+ }
+}
+// VF-022: resident render-view buffer. One reusable 8-float record per
+// rendered ship (x, y, angle, radius, team, type id, shield fraction, flame),
+// rebuilt once per committed tick — never a per-pass pose copy. The GPU-side
+// persistent view buffer (engine.view) is exposed for future direct binding
+// once a shared compute/render device lands (VF-010/VF-028); until then the
+// mass-render path consumes this exact host mirror.
+const RENDER_STRIDE=8;
+const RENDER_TYPES=Object.freeze(['fighter','interceptor','bomber','frigate','destroyer','cruiser','battleship','carrier','flagship','bastion','tender','drone','seeker','biter']);
+const RENDER_TYPE_IDS=new Map(RENDER_TYPES.map((t,i)=>[t,i]));
+let renderViewData=new Float32Array(0),renderViewCount=0,renderViewTick=-1;
+function updateRenderView(){
+ let n=0;for(const s of ships)if(s.alive&&!s.transit)n++;
+ if(renderViewData.length<n*RENDER_STRIDE)renderViewData=new Float32Array(Math.max(64,n*RENDER_STRIDE));
+ let o=0;
+ for(const s of ships){
+  if(!s.alive||s.transit)continue;
+  renderViewData[o]=s.x;renderViewData[o+1]=s.y;renderViewData[o+2]=s.angle;renderViewData[o+3]=s.r;renderViewData[o+4]=s.team;renderViewData[o+5]=RENDER_TYPE_IDS.get(s.type)??255;renderViewData[o+6]=s.shieldCap>0?s.shield/s.shieldCap:0;renderViewData[o+7]=s.flame||0;o+=RENDER_STRIDE;
+ }
+ renderViewCount=n;renderViewTick=tick;
+}
+// VF-021/VF-022 test + diagnostics surface (gated by regress_bridge.mjs).
+// Runs the engine parity self-check on a synthetic fixture (no live state is
+// touched: the fixture image is dirty-tracked, so the next real tick simply
+// re-uploads its own spans), then verifies the render-view mirror.
+async function bridgeReport(){
+ const VC=window.VoidfrontCompute,eng=simulation.engine;
+ let parity=null;
+ if(eng&&eng.ready&&!simulation.inFlight&&!simulation.disposed&&eng.verifyCompact&&eng.bridgeFixture){
+  try{
+   const fix=eng.bridgeFixture(48);
+   const r=await eng.verifyCompact(fix.data,fix.rocks,{time:sim,width:W,height:H,maxRadius:MAX_R});
+   parity={ok:r.ok,mismatches:r.mismatches,at:r.at,fullBytes:r.fullBytes,viewBytes:r.viewBytes,uploadBytes:r.uploadBytes,savedBytes:r.savedBytes};
+  }catch(e){parity={ok:false,mismatches:-1,at:[],error:String((e&&e.message)||e).slice(0,200)};}
+ }
+ updateRenderView();
+ let rvMismatches=0;{
+  let o=0,count=0;
+  for(const s of ships){
+   if(!s.alive||s.transit)continue;
+   if(renderViewData[o]!==Math.fround(s.x)||renderViewData[o+1]!==Math.fround(s.y)||renderViewData[o+2]!==Math.fround(s.angle)||renderViewData[o+3]!==Math.fround(s.r)||renderViewData[o+4]!==s.team||renderViewData[o+5]!==(RENDER_TYPE_IDS.get(s.type)??255)||renderViewData[o+6]!==Math.fround(s.shieldCap>0?s.shield/s.shieldCap:0)||renderViewData[o+7]!==Math.fround(s.flame||0))rvMismatches++;
+   o+=RENDER_STRIDE;count++;
+  }
+  if(count!==renderViewCount)rvMismatches++;
+ }
+ return {active:simulation.active,compactSupported:!!(eng&&eng.motionCompact),lastBridgeCompact:!!lastBridgeCompact,lastMotion:eng&&eng.lastMotion?{...eng.lastMotion}:null,bridge:eng&&eng.bridgeStatus?eng.bridgeStatus():null,parity,renderView:{stride:RENDER_STRIDE,count:renderViewCount,tick:renderViewTick,bytes:renderViewCount*RENDER_STRIDE*4,mismatches:rvMismatches}};
+}
 function validateCommittedMotion(){
  // GPU Jacobi solves crowded contacts in parallel. The original solver remains
  // a safety net for unresolved contact islands, rather than deleting actors.
@@ -2810,6 +2984,7 @@ async function maybeReprobeGPU(){
  }catch(e){recordComputeError('Fleet-growth re-timing fell back to reference: '+String(e.message||e));}
  finally{probeIsolation=false;restoreNow();trial.reprobing=false;sg.build(ships);}
 }
+let lastBridgeCompact=false;
 async function computeTick(){
  const perfTickT0=performance.now();
  const engine=simulation.engine;if(!engine?.ready){step();return;}
@@ -2820,11 +2995,11 @@ async function computeTick(){
   const perfHostT0=performance.now();computeJobCount=0;jobs=[];for(let i=0,n=ships.length;i<n;i++)if(ships[i].alive)jobs.push(prepareComputeRecord(ships[i]));perfRecorder.record('hostPrepare',performance.now()-perfHostT0);
   let result,cpuProbe=null,gpuStart=0,gpuElapsed=0;
   if(simulation.preference==='auto'&&simulation.trial.samples.length<3)cpuProbe=benchmarkReferenceMotion(jobs);
-  try{gpuStart=performance.now();const perfPackT0=performance.now();const packed=packComputeRecords(jobs);perfRecorder.record('pack',performance.now()-perfPackT0);const obstacles=computeObstacles();simulation.executing=false;const perfMotionT0=performance.now();result=await engine.motion(packed,obstacles,{time:sim,width:W,height:H,maxRadius:MAX_R,rockRevision:simulation.rockRev});perfRecorder.record('motionAwait',performance.now()-perfMotionT0);gpuElapsed=performance.now()-gpuStart;if(forceRecoveryPending){forceRecoveryPending=false;result=undefined;throw new Error('forced recovery probe');}}
+  try{gpuStart=performance.now();const perfPackT0=performance.now();const packed=packComputeRecords(jobs);perfRecorder.record('pack',performance.now()-perfPackT0);const obstacles=computeObstacles();simulation.executing=false;const perfMotionT0=performance.now();lastBridgeCompact=!!engine.motionCompact;try{if(lastBridgeCompact)result=await engine.motionCompact(packed,obstacles,{time:sim,width:W,height:H,maxRadius:MAX_R,rockRevision:simulation.rockRev});else result=await engine.motion(packed,obstacles,{time:sim,width:W,height:H,maxRadius:MAX_R,rockRevision:simulation.rockRev});}catch(bridgeErr){if(!lastBridgeCompact)throw bridgeErr;recordComputeError('Compact bridge used full motion: '+String(bridgeErr.message||bridgeErr));result=await engine.motion(packed,obstacles,{time:sim,width:W,height:H,maxRadius:MAX_R,rockRevision:simulation.rockRev});lastBridgeCompact=false;}perfRecorder.record('motionAwait',performance.now()-perfMotionT0);{const lm=engine.lastMotion;if(lm){perfRecorder.count('motionUploadBytes',lm.uploadBytes|0);perfRecorder.count('motionReadbackBytes',lm.readbackBytes|0);perfRecorder.count('motionUploadSaved',lm.savedBytes|0);}}gpuElapsed=performance.now()-gpuStart;if(forceRecoveryPending){forceRecoveryPending=false;result=undefined;throw new Error('forced recovery probe');}}
   catch(e){recordComputeError('Motion fell back to reference: '+String(e.message||e));}
   if(simulation.disposed||epoch!==simulation.epoch)return;
   simulation.executing=true;
-  if(result){try{const perfApplyT0=performance.now();applyComputeResult(jobs,result);applied=true;perfRecorder.record('apply',performance.now()-perfApplyT0);}catch(e){recordComputeError(String(e.message||e));}}
+  if(result){try{const perfApplyT0=performance.now();if(lastBridgeCompact)applyCompactResult(jobs,result);else applyComputeResult(jobs,result);applied=true;perfRecorder.record('apply',performance.now()-perfApplyT0);}catch(e){recordComputeError(String(e.message||e));}}
   if(applied){const perfValidateT0=performance.now();validateCommittedMotion();enforceSystemBoundaries();perfRecorder.record('validate',performance.now()-perfValidateT0);}
   if(!applied){for(const job of jobs)referenceIntegrate(job);separateShips();enforceSystemBoundaries();simulation.stats.cpuRecoveryTicks++;cpuSimulation('A compute tick failed validation. It was completed using the original physics, with every ship retained.',simulation.errors.at(-1));}
   // Firing, local material damage, ricochets and spawning retain their original
@@ -2833,7 +3008,7 @@ async function computeTick(){
   simulation.deferTopology=!!(applied&&engine.ready);updateHumanArsenals();updateFlagshipNukes();updateEscalationArsenals();updateAncients();const perfURT1=performance.now();updateRounds();perfRecorder.record('updateRounds',performance.now()-perfURT1);const perfUWT1=performance.now();updateWrecks();perfRecorder.record('updateWrecks',performance.now()-perfUWT1);simulation.executing=false;
   const perfFlushTopoT0=performance.now();await flushComputeTopology(applied&&engine.ready?engine:null);perfRecorder.record('flushTopology',performance.now()-perfFlushTopoT0);
   if(simulation.disposed||epoch!==simulation.epoch)return;
-  endComputeTick();if(applied)simulation.stats.gpuTicks++;simulation.stats.lastTickMs=performance.now()-started;
+  endComputeTick();updateRenderView();if(applied)simulation.stats.gpuTicks++;simulation.stats.lastTickMs=performance.now()-started;
   if(simulation.engine===engine&&!engine.ready)cpuSimulation('The compute device stopped responding. The last committed battle state is retained and the full CPU simulation continues.');
   if(applied&&simulation.engine===engine)finishAutoTrial(cpuProbe,gpuElapsed,jobs.length);
  }catch(e){recordComputeError('Simulation transaction: '+String(e.message||e));simulation.executing=true;simulation.deferTopology=false;flushDamage();paused=true;$('pause').textContent='Resume';cpuSimulation('The simulation paused after a transaction error. All current ships and commands are retained; compatibility mode is selected.',e);}
@@ -5578,7 +5753,7 @@ setupLivingUI();setupTriadUI();setupDebrisCleanup();setupComputeUI();loadPrefs()
 // Inspection hooks for deterministic simulation and browser regression tests.
 root.__biters={options:biterOptions,spec:BITER,stats:biterStats,state(){return biters;},spawnBroodship:spawnBiterBroodship,hatch:hatchBiter,damage:damageBiter,end:endBiter,update:updateBiterBroods,contact:biterBlockContact,impact:biterImpact,support:broodSupport,online:hatchOnline,trial:loadBiterTrial,sync(){rebuildBiterGrid();for(const p of biters){p._biterTick=tick;p._biterX=p.x;p._biterY=p.y;p._biterVx=p.vx;p._biterVy=p.vy;p._biterCos=Math.cos(p.biter.angle);p._biterSin=Math.sin(p.biter.angle);}}};
 root.__wingSupport={placement:dronePlacement,place:placeRamDrones,spawnAt:spawnRamDroneAt,focus:focusRamDrones,armPlacement:armDronePlacement,insideSystem:insideDroneSystem,noWarp:noWarpUnit,options:fighterBalance,stats:wingUpgradeStats,kit:AERO_KIT,droneSpec:RAM_DRONE,state(){return ramDrones;},spawnTender:spawnDroneTender,isTender:isDroneTender,trial:loadDroneTrial,launchDrone:launchRamDrone,damageDrone,updateDrones:updateRamDrones,proximity:seekerProximity,droneContact:droneBlockContact,dispatch:dispatchSelectedDrones,reset:resetWingUpgrade};
-root.__compute={status(){return{active:simulation.active,preference:simulation.preference,checking:simulation.checking,inFlight:simulation.inFlight,reason:simulation.reason,stats:{...simulation.stats},performanceTrial:simulation.trial,errors:simulation.errors.slice(),lossGuard:{...backendLoss.compute},device:simulation.engine?.status?.()||simulation.lastDiagnostics};},select:selectSimulation,async step(n=1){if(simulation.inFlight)throw new Error('Wait for the current compute step.');for(let i=0;i<n;i++)await computeTick();updateHUD();simulationUI();},loseDevice(){if(simulation.engine?.loseDevice)simulation.engine.loseDevice();else simulation.engine?.device.destroy();},diagnostics:exportComputeDiagnostics};
+root.__compute={status(){return{active:simulation.active,preference:simulation.preference,checking:simulation.checking,inFlight:simulation.inFlight,reason:simulation.reason,stats:{...simulation.stats},performanceTrial:simulation.trial,errors:simulation.errors.slice(),lossGuard:{...backendLoss.compute},device:simulation.engine?.status?.()||simulation.lastDiagnostics};},select:selectSimulation,async step(n=1){if(simulation.inFlight)throw new Error('Wait for the current compute step.');for(let i=0;i<n;i++)await computeTick();updateHUD();simulationUI();},loseDevice(){if(simulation.engine?.loseDevice)simulation.engine.loseDevice();else simulation.engine?.device.destroy();},diagnostics:exportComputeDiagnostics,bridge:bridgeReport};
 root.__origins={state(){return{flightStats:{...flightStats},godStats:{...godStats},godFields:godFields.map(e=>({...e,hits:[...e.hits]})),homeAssembly:homeAssembly.map(a=>a?{count:a.count,maxDistance:a.maxDistance,site:a.home.id}:null),interceptorEnabled,flightTrial};},godCast,loadInterceptorTrial,traceInterceptorBeam,launchSeeker,updateGuidedMissiles,updateInterceptorArsenals,updateGodArsenal,updateOriginHUD,initInterceptor,beginHomeAssembly,homeSpawnPosition,completeHomeAssembly,FLIGHT_KIT};
 root.__graphics={status(){return {preference:graphics.preference,active:graphics.active,checking:graphics.checking,reason:graphics.reason,errors:graphics.errors.slice(),secureContext:isSecureContext,apiAvailable:!!navigator.gpu,stats:graphics.engine?{...graphics.engine.stats}:null,adapter:graphics.engine?.adapterInfo||null,contextId:graphics.engine?._ctx?graphics.engine._ctx.id:null,lossGuard:{...backendLoss.graphics}};},select:selectRenderer,snapshot:battlefieldPNG,loseDevice(){if(graphics.engine?.loseDevice)graphics.engine.loseDevice();else graphics.engine?.device.destroy();}};
 root.__living={options:livingOptions,ledger(){return ledger;},crewTables:CREW_COMPLEMENTS,viewShip,inspect:inspectVessel,close:closeInterior,rooms:getRoomStatus,build:makeLivingModel,renderInterior:drawInterior,tab:selectCommandTab,watch:setFilmMode,travelSeconds,destroyShip:explodeWreck,resetLedger,registerCrew,recordCasualty,paint:paintHull,model:modelTemplate};
