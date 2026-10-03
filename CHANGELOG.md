@@ -1,5 +1,15 @@
 # Voidfront — Changelog
 
+## 2026-10-03 — Remaining-work handoff (docs only)
+- `docs/VOIDFRONT_REMAINING_WORK_HANDOFF.md` — full handoff for the 25 open
+  master-plan items (VF-010 → VF-034): current verified state, tooling map, run
+  rules (foreground suites, golden fingerprint, monolith rebuild), per-item next
+  steps + gates, recommended sequencing (next assignment: VF-010 shared GPU
+  context + VF-011 atlas pinning), owner decisions needed (license choice;
+  hardware-GPU machines), standing fidelity constraints.
+- Master plan + original agent handoff now in-repo: `docs/VOIDFRONT_MASTER_PLAN.md`,
+  `docs/VOIDFRONT_AGENT_HANDOFF.md`.
+
 ## 2026-10-03 — Perf: VF-005–VF-009 (roster counters, reusable staging, projectile compaction + pool, revisioned obstacle uploads)
 Second assignment from the master plan (branch `perf/vf005-vf009-lowrisk`, pre-change baseline `acd1cb8` / tag `pre-vf005`; merged to `main` fast-forward 2026-10-03). Behavior-preservation gate: `regress_rounds` golden fingerprint `a80212f3…` identical pre/post change (CPU, SwiftShader software env).
 - **VF-005 — shared roster / production counters**: incrementally maintained
