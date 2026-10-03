@@ -1,0 +1,280 @@
+{
+  "tool": "tools/perf_fixtures.mjs (VF-003)",
+  "capturedAt": "2026-10-03T12:39:44.728Z",
+  "commit": {
+    "hash": "9a48df5d0bad7deb10569a404a7220dafd689aba",
+    "short": "9a48df5",
+    "dirtyWorktree": true
+  },
+  "browser": {
+    "version": "Chrome/154.0.8037.93",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+    "headless": true
+  },
+  "viewport": {
+    "requested": {
+      "width": 1280,
+      "height": 800
+    },
+    "actualInner": {
+      "w": 1280,
+      "h": 800
+    }
+  },
+  "dpr": 1,
+  "backends": {
+    "renderer": {
+      "requested": "auto",
+      "actual": "canvas",
+      "reason": "Requesting a WebGPU device…",
+      "adapter": null
+    },
+    "simulation": {
+      "requested": "auto",
+      "actual": "cpu",
+      "reason": "Compiling WGSL and running device-side physics fixtures…"
+    }
+  },
+  "seed": {
+    "value": 79321,
+    "controllable": false,
+    "note": "reset() reseeds to 79321; no hook sets an arbitrary seed"
+  },
+  "samplesPerFixture": 3,
+  "estimation": "min/median/max over samples; no p99 (3 samples cannot support tail claims)",
+  "fixtures": {
+    "opening": {
+      "description": "Default campaign (aegis vs xenohive), reset + short fixed steps.",
+      "setup": {
+        "factions": [
+          "aegis",
+          "xenohive"
+        ],
+        "preSteps": 300,
+        "sims": 600,
+        "frames": 180,
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        }
+      },
+      "seed": {
+        "value": 79321,
+        "controllable": false,
+        "note": "reset() reseeds to 79321; no hook sets an arbitrary seed"
+      },
+      "settings": {
+        "factionChoice": {
+          "0": "aegis",
+          "1": "xenohive"
+        },
+        "factionNames": [
+          "Terran Aegis",
+          "Xenohive"
+        ],
+        "options": {
+          "speed": 0.75,
+          "production": true,
+          "reinforce": true,
+          "interval": 8,
+          "director": false
+        }
+      },
+      "setupTrace": [
+        [
+          "humanFaction:kept=aegis",
+          "enemyFaction:kept=xenohive"
+        ],
+        [
+          "humanFaction:kept=aegis",
+          "enemyFaction:kept=xenohive"
+        ],
+        [
+          "humanFaction:kept=aegis",
+          "enemyFaction:kept=xenohive"
+        ]
+      ],
+      "setupInfo": [
+        {},
+        {},
+        {}
+      ],
+      "samples": [
+        {
+          "simMsPerTick": 1.2361666667461395,
+          "renderMsPerFrame": 1.0705555558204651,
+          "hudMsPerCall": 0.3149999976158142,
+          "ships": 395,
+          "wrecks": 0,
+          "rounds": 0,
+          "world": [
+            144000,
+            84000
+          ]
+        },
+        {
+          "simMsPerTick": 1.252666666706403,
+          "renderMsPerFrame": 1.3261111113760207,
+          "hudMsPerCall": 0.3300000011920929,
+          "ships": 395,
+          "wrecks": 0,
+          "rounds": 0,
+          "world": [
+            144000,
+            84000
+          ]
+        },
+        {
+          "simMsPerTick": 1.2426666665077208,
+          "renderMsPerFrame": 1.453333333465788,
+          "hudMsPerCall": 0.3100000023841858,
+          "ships": 395,
+          "wrecks": 0,
+          "rounds": 0,
+          "world": [
+            144000,
+            84000
+          ]
+        }
+      ],
+      "stats": {
+        "simMsPerTick": {
+          "min": 1.2361666667461395,
+          "median": 1.2426666665077208,
+          "max": 1.252666666706403,
+          "n": 3,
+          "raw": [
+            1.2361666667461395,
+            1.252666666706403,
+            1.2426666665077208
+          ]
+        },
+        "renderMsPerFrame": {
+          "min": 1.0705555558204651,
+          "median": 1.3261111113760207,
+          "max": 1.453333333465788,
+          "n": 3,
+          "raw": [
+            1.0705555558204651,
+            1.3261111113760207,
+            1.453333333465788
+          ]
+        },
+        "hudMsPerCall": {
+          "min": 0.3100000023841858,
+          "median": 0.3149999976158142,
+          "max": 0.3300000011920929,
+          "n": 3,
+          "raw": [
+            0.3149999976158142,
+            0.3300000011920929,
+            0.3100000023841858
+          ]
+        },
+        "ships": {
+          "min": 395,
+          "median": 395,
+          "max": 395,
+          "n": 3,
+          "raw": [
+            395,
+            395,
+            395
+          ]
+        },
+        "rounds": {
+          "min": 0,
+          "median": 0,
+          "max": 0,
+          "n": 3,
+          "raw": [
+            0,
+            0,
+            0
+          ]
+        },
+        "wrecks": {
+          "min": 0,
+          "median": 0,
+          "max": 0,
+          "n": 3,
+          "raw": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "benchWorld": [
+        144000,
+        84000
+      ]
+    }
+  },
+  "stageStats": {
+    "opening": {
+      "enabled": true,
+      "cap": 512,
+      "requested": 0.75,
+      "actual": null,
+      "stages": {
+        "renderScene": {
+          "count": 544,
+          "n": 512,
+          "totalMs": 696.5,
+          "p50": 0.6,
+          "p95": 2.7,
+          "p99": 4.5,
+          "max": 89.2
+        },
+        "updateHUD": {
+          "count": 2,
+          "n": 2,
+          "totalMs": 1.3,
+          "p50": 0.7,
+          "p95": 0.7,
+          "p99": 0.7,
+          "max": 0.7
+        },
+        "updateRounds": {
+          "count": 3060,
+          "n": 512,
+          "totalMs": 1,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0.1,
+          "max": 0.1
+        },
+        "updateWrecks": {
+          "count": 3060,
+          "n": 512,
+          "totalMs": 0.2,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0.1
+        },
+        "step": {
+          "count": 3060,
+          "n": 512,
+          "totalMs": 3507,
+          "p50": 1.3,
+          "p95": 2,
+          "p99": 2.4,
+          "max": 3.2
+        }
+      }
+    }
+  },
+  "errors": {
+    "count": 0,
+    "messages": []
+  },
+  "notes": [
+    "Headless Chrome + SwiftShader runs are SOFTWARE rendering/compute — never hardware performance.",
+    "Each sample re-runs setup (factions via selects, reset, spawns, steps) so samples share one deterministic start.",
+    "bench() includes 120 warmup steps internally; a separate unrecorded warm-up precedes all fixtures.",
+    "World constants assumed CX=72000 CY=42000 (W=144000 H=84000); benchWorld in each fixture verifies.",
+    "stageStats[<fixture>] is the raw vf().__test.perf() report for each fixture that completed with the recorder armed (perf(true) before the REPEAT benches, perf() after, perf(false) to leave it off); stage percentiles are recorder-computed — the harness never recomputes them."
+  ]
+}

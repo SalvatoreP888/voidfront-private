@@ -1,5 +1,55 @@
 # Voidfront — Changelog
 
+## 2026-10-03 — Perf foundation: VF-001–VF-004 (inventory, portable harness, bounded recorder, probe isolation)
+First assignment from the master plan / agent handoff (`65d0735` reviewed baseline → `9a48df5` HEAD + 9 commits). Branch: `perf/vf001-vf004-foundation`. No weapon/AI/timestep/ordering changes.
+- **VF-001 — baseline & fidelity inventory** (`docs/BASELINE_INVENTORY.md`, docs only):
+  pins baseline vs HEAD with all 9 commits, inventories factions / weapons (`WEAPONS`,
+  `IMPERIUM_WEAPONS`, `ESC_GUNS`, PD/beam ammo) / 4-bank shields / voxel destruction /
+  production governors (500/1000 fighter checks) / three-system travel / controls /
+  prefs-only persistence (no campaign save — stated as a negative) with `file:line`
+  citations, plus the 5-fixture manifest and a HEAD-deltas note. Citations re-verified
+  against the current tree.
+- **VF-002 — portable + honest regression runner** (`tools/harness.mjs` new;
+  `tools/serve.mjs` gains `VF_PORT` + documents no-store): `CHROME_BIN` /
+  `VF_BASE_URL` env with clear errors, readiness predicates instead of fixed sleeps,
+  separate ACTUAL compute vs ACTUAL render backend reads, adapter probe
+  (rdna-3 disclosed here), and software-vs-hardware labeling — SwiftShader runs are
+  never passed off as hardware GPU. `regress_alpha.mjs` (25 checks) and
+  `regress_imperium.mjs` (18 checks) ported to the harness with check-parity audited
+  (no dropped or weakened checks).
+- **VF-003 — bounded perf recorder + fixtures** (`perfRecorder` in `03-main.js`,
+  `__test.perf(on)` hook, `tools/perf_fixtures.mjs` + `README_FIXTURES.md`):
+  opt-in (off by default, zero-cost when disabled), fixed-capacity 512-sample rings,
+  p50/p95/p99/max per stage over `step`, `frameSteps`, `computeTick`, `hostPrepare`,
+  `pack`, `motionAwait`, `apply`, `validate`, `flushTopology`, `flushDamage`,
+  `updateRounds`, `updateWrecks`, `renderScene`, `endFrame`, `updateHUD` +
+  `safetyRepair` counter. Fixtures (opening / dense-fleet / projectile-heavy /
+  machine-production / destruction) now arm the recorder per fixture and store the
+  raw report in `evidence.stageStats` (harness never recomputes percentiles).
+  `01-compute.js` gains honest split timing: `motionSubmitMs` / `motionWaitMs` /
+  `topologySubmitMs` / `topologyWaitMs`; `dispatchMs`/`readbackMs` keep their exact
+  previous values and are now commented as NOT pure GPU time.
+- **VF-004 — isolated auto-probes** (`maybeReprobeGPU` + `__test` hooks,
+  `tools/regress_probe.mjs`): probe runs under `probeIsolation` (no warp transfers,
+  no hull-effect damage), with a pre-prepare snapshot of 24 per-ship fields
+  (scan/target/aim/pass/warp/route/order/…) restored synchronously before the GPU
+  await — real ticks interleaving during the await are never reverted; seed, claims
+  and war counters restored; stale async results discarded by epoch guard;
+  `reset()`/`selectSimulation()`/`disposeCompute()` invalidate trial state. Probe
+  suite (8 checks): paused-world state invariance (ships+rng+counters identical over
+  a 923-ship world), trial settle, full-path actor count, reset invalidation,
+  reset-during-probe race.
+- **Verified (this tree, headless Chrome 154 + SwiftShader — SOFTWARE):**
+  `regress_probe.mjs` 8/8 PASS 0 skip (after fixing a suite pause-ordering bug and a
+  game-side prepare-churn restore gap found by the first run — `_scratch/run_probe.md`);
+  `regress_alpha.mjs` 25/25 PASS (CPU invariants + WebGPU 600 steps, both backends);
+  `regress_imperium.mjs` 18/18 PASS; `perf_fixtures.mjs opening` exit 0 with
+  `stageStats.opening.enabled: true` and populated stage rings; monolith rebuilt via
+  `tools/build_monolith.py`. Hardware-GPU performance remains UNVERIFIED; no
+  performance-based default changes were made. Rollback: branch
+  `perf/vf001-vf004-foundation` (VF-005+ deliberately not started — first-assignment
+  scope).
+
 ## 2026-10-03 — Gilded Covenant: 40K Imperial Navy armament + gothic hulls
 - Unique weapon per ship class via new `IMPERIUM_WEAPONS` table + faction-first
   `armamentFor()` (`03-main.js`): Fury Avenger bolt cannon, Pyre Hellstorm bombs,

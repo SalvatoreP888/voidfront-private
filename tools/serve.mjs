@@ -1,9 +1,13 @@
 // serve.mjs — static file server for the modular Voidfront app (regression + perf harness)
+// Run: node tools/serve.mjs [port]
+// Env: VF_PORT (default 8742; argv[2] overrides env). The regression suites
+//   default to VF_BASE_URL=http://127.0.0.1:<VF_PORT>/ — keep them in sync.
+// Sends `cache-control: no-store` so harness runs never read stale JS.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 const ROOT = path.resolve('C:/Users/sal/Desktop/New folder/modular');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.json': 'application/json' };
-const PORT = Number(process.argv[2] || 8742);
+const PORT = Number(process.argv[2] || process.env.VF_PORT || 8742);
 http.createServer((q, r) => {
   const rel = decodeURIComponent(q.url.split('?')[0]);
   const file = path.join(ROOT, rel === '/' ? 'index.html' : rel);

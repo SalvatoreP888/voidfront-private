@@ -1,16 +1,25 @@
-// regress.mjs — Alpha Centauri triad regression (18 checks)
+// regress_alpha.mjs — Alpha Centauri triad regression.
 // App hooks live on the #vf element (root.__test etc.), not window.
-import puppeteer from 'puppeteer-core';
-const CHROME='C:/Program Files/Google/Chrome/Application/chrome.exe';
-const b=await puppeteer.launch({executablePath:CHROME,headless:'new',
-  args:['--no-sandbox','--disable-gpu-sandbox','--enable-unsafe-swiftshader']});
-const p=await b.newPage();
-await p.evaluateOnNewDocument(()=>{globalThis.vf=()=>document.getElementById('vf');});
-const errors=[]; p.on('pageerror',e=>errors.push(String(e)));
-p.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
-let fails=0; const check=(n,c,d='')=>{console.log((c?'PASS':'FAIL')+' '+n+(d?' — '+d:'')); if(!c)fails++;};
-await p.goto('http://127.0.0.1:8742/',{waitUntil:'load',timeout:90000});
-await p.waitForFunction("vf()&&vf().__test&&vf().__triad",{timeout:90000});
+// Run: node tools/regress_alpha.mjs
+//   (requires `node tools/serve.mjs` serving modular/ at VF_BASE_URL,
+//    default http://127.0.0.1:8742/ — see VF_PORT in tools/serve.mjs).
+// Env: CHROME_BIN (default C:/Program Files/Google/Chrome/Application/chrome.exe),
+//   VF_BASE_URL (default http://127.0.0.1:<VF_PORT>/).
+// VF-002: readiness predicates (no fixed sleeps); the ACTUAL compute backend
+// and ACTUAL render backend are asserted separately. SwiftShader-flagged runs
+// are labeled software, never hardware GPU.
+import {
+  resolveBaseUrl, launchBrowser, openAppPage, gotoApp, waitAppReady,
+  selectComputeBackend, readBackendStatus, probeAdapter, readRuntimeInfo,
+  createReporter, printRunHeader, logBackendStatus,
+} from './harness.mjs';
+const BASE = resolveBaseUrl();
+const { browser: b, executablePath, args, swiftShader } = await launchBrowser();
+const { page: p, errors } = await openAppPage(b);
+printRunHeader('alpha regress', { executablePath, base: BASE, args, swiftShader, runtime: await readRuntimeInfo(p, b) });
+const { check, skip, summary, applyExit } = createReporter();
+await gotoApp(p, BASE);
+await waitAppReady(p, { needTriad: true });
 const s=await p.evaluate(()=>{const st=vf().__test.state();return{sites:st.sites.map(n=>({id:n.id,name:n.name,type:n.type,system:n.system,owner:n.owner,links:n.links.slice()}))};});
 check('site count 21', s.sites.length===21, 'got '+s.sites.length);
 check('id0 GAIA SHIELD', s.sites[0].name==='GAIA SHIELD');
@@ -45,10 +54,31 @@ const stage=await p.evaluate(()=>{document.getElementById('reset').click();
  return first;});
 check('humans stage at WEST gate', (stage[0][7]||0)>=(stage[0][8]||0)&&(stage[0][7]||0)>0, JSON.stringify(stage));
 check('attackers stage at EAST gate', (stage[1][8]||0)>=(stage[1][7]||0)&&(stage[1][8]||0)>0, JSON.stringify(stage));
-// WebGPU compute backend
-const gpu=await p.evaluate(async()=>{try{const sel=document.getElementById('simulationSelect');
- sel.value='webgpu'; sel.dispatchEvent(new Event('change'));
- await new Promise(r=>setTimeout(r,4000));
+// WebGPU compute backend: request webgpu, wait for the app's own idle
+// predicate (no fixed sleep), then assert the ACTUAL compute backend and the
+// ACTUAL render backend separately. Same scenario/threshold as before:
+// 600 steps via vf().__compute.step must stay finite.
+const adapter=await probeAdapter(p);
+let backend=null, selectErr='';
+try {
+  backend = await selectComputeBackend(p, 'webgpu');
+} catch (err) {
+  selectErr = String((err && err.message) || err).slice(0, 200);
+  backend = await readBackendStatus(p);
+}
+logBackendStatus(backend, adapter, swiftShader);
+const actualCompute = backend && backend.compute && backend.compute.active;
+const actualRender = backend && backend.graphics && backend.graphics.active;
+const computeReason = (backend && backend.compute && backend.compute.reason) || selectErr || 'no reason exposed';
+if (actualCompute === 'webgpu') {
+  check('compute backend is webgpu (as requested)', true, 'actual=' + actualCompute);
+} else {
+  skip('compute backend is webgpu (as requested)',
+    `actual compute=${actualCompute || 'unknown'} (${computeReason}). SwiftShader run — labeled software, not hardware GPU.`);
+}
+check('render backend reported separately', actualRender === 'canvas' || actualRender === 'webgpu',
+  'actual render=' + (actualRender || 'unknown') + ' — rendererStatus: ' + ((backend && backend.dom && backend.dom.rendererStatusText) || 'n/a'));
+const gpu=await p.evaluate(async()=>{try{
  await vf().__compute.step(600);
  return {ok:true, iv:vf().__test.invariants()};}catch(err){return{ok:false,err:String(err)};}});
 check('WebGPU 600 steps clean', gpu.ok&&gpu.iv&&gpu.iv.finite, JSON.stringify(gpu).slice(0,200));
@@ -64,4 +94,5 @@ check('debris slider shows 3s', deb.sliderValue==='3', 'got '+deb.sliderValue);
 check('debris fades in the last second', deb.full===1&&deb.mid>0&&deb.mid<1&&deb.end===0, JSON.stringify({full:deb.full,mid:deb.mid,end:deb.end}));
 check('debris lifetime clamps to 3-30', deb.lo===3&&deb.hi===30&&deb.below===3&&deb.above===30, JSON.stringify({lo:deb.lo,hi:deb.hi,below:deb.below,above:deb.above}));
 check('zero console/page errors', errors.length===0, errors.slice(0,3).join(' | '));
-await b.close(); process.exitCode=fails?1:0;
+summary('alpha regress');
+await b.close(); applyExit();

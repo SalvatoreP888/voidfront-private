@@ -1,0 +1,80 @@
+# VF-001 – VF-004 — FINAL status (master-plan work items)
+
+Written 2026-10-03 ~08:42 EDT · Repo `C:/Users/sal/Desktop/New folder` · Branch `perf/vf001-vf004-foundation` · HEAD `9a48df5` (9 commits ahead of reviewed baseline `65d0735`).
+
+**Tree state:** every VF-001–VF-004 change is currently **uncommitted worktree state** (13 dirty entries — full list below). Nothing pushed or merged. Commit step still pending.
+**Scope:** VF-005+ **not started** — the handoff's first assignment is VF-001–004 only ("First assignment: VF-001 through VF-004"; "Finish this assignment before starting VF-005").
+**Environment honesty:** all live runs are headless Chrome 154 with `--no-sandbox --disable-gpu-sandbox --enable-unsafe-swiftshader` (SwiftShader) — **software rendering/compute**. The adapter string "rdna-3" is what SwiftShader reports; every suite header prints "software … NOT hardware GPU". **No hardware-GPU performance exists in this evidence set; all perf numbers are software-relative, and performance-based default changes remain gated.**
+Context: `_scratch/vf_status.md` is the earlier pre-fix grading snapshot; the VF-002/VF-004 gaps it lists were closed and re-verified (evidence below).
+
+## Work-item status
+
+| Work item | Status | Evidence now on the worktree | Gaps / limits |
+|---|---|---|---|
+| **VF-001 — Baseline & fidelity inventory** | **Verified** (docs-only) | `docs/BASELINE_INVENTORY.md` (369 lines, new/untracked): pins baseline `65d0735` → HEAD `9a48df5` + all 9 commits; `file:line` citations for factions / weapons (`WEAPONS`, `IMPERIUM_WEAPONS`, `ESC_GUNS`) / 4-bank shields / voxel destruction / production governors / three-system travel / controls / prefs-only persistence / backend combinations; fixture manifest + known-issues. Citations re-checked against the current tree (CHANGELOG.md entry). | Docs-only, no runtime evidence needed. Uncommitted. |
+| **VF-002 — Portable & honest regression runner** | **Verified** (live runs on current tree) | `tools/harness.mjs` (new): `CHROME_BIN` / `VF_BASE_URL` / `VF_PORT`, readiness predicates (`waitAppReady`/`waitForComputeIdle`), separate ACTUAL compute-vs-render backend reads, adapter probe, software-vs-hardware labeling. `tools/serve.mjs`: `VF_PORT` + `cache-control: no-store`. Ported suites `tools/regress_alpha.mjs`, `tools/regress_imperium.mjs`. Runs: `_scratch/final_alpha.md` — **25 PASS / 0 fail / 0 skip, exit 0** (run twice; log `_scratch/final_alpha.log`); `_scratch/final_imperium.md` — **18 PASS / 0 fail / 0 skip, exit 0**. Earlier reports: `_scratch/run_alpha.md`, `_scratch/run_imperium.md` + `_scratch/run_imperium_rerun.log`. | Software runs are labeled, never passed off as hardware; skips cannot mask a hardware claim. Uncommitted. Residual (cleanup): legacy `tools/perf_bench.mjs` (committed earlier) still hardcodes its Chrome path/URL — superseded for evidence by `perf_fixtures.mjs`; see `_scratch/rev_perf.md` §4. |
+| **VF-003 — Bounded perf recorder + fixtures** | **Verified for `opening`; 4 fixtures defined, pending** | `perfRecorder` + `__test.perf(on)` in `modular/js/03-main.js`: opt-in, fixed-capacity 512-sample rings, p50/p95/p99/max per stage over `step`, `frameSteps`, `computeTick`, `hostPrepare`, `pack`, `motionAwait`, `apply`, `validate`, `flushTopology`, `flushDamage`, `updateRounds`, `updateWrecks`, `renderScene`, `endFrame`, `updateHUD` + `safetyRepair` counter. `modular/js/01-compute.js`: honest `motionSubmitMs`/`motionWaitMs`/`topologySubmitMs`/`topologyWaitMs` split (`dispatchMs`/`readbackMs` kept, now labeled not-pure-GPU). Fixtures `tools/perf_fixtures.mjs` + `tools/README_FIXTURES.md` (opening / dense-fleet / projectile-heavy / machine-production / destruction). Evidence: `tools/perf_evidence/20261003-123944-9a48df5.json` — **`stageStats.opening.enabled=true` with populated rings** (e.g. `step` p50 1.3 / p95 2.0 / p99 2.4 ms; `renderScene` p95 2.7 / p99 4.5 ms); log `_scratch/perf_fixtures_opening.log`; notes `_scratch/run_fixtures.md`. | Only `opening` has run/evidence so far. Fixture headline stats are min/median/max over 3 samples (never p99); p50/p95/p99 come only from recorder rings. All numbers software-only. Uncommitted. |
+| **VF-004 — Isolated auto-probes + stale handling** | **Verified** (live re-run after fixes) | Both runner-discovered gaps fixed and re-verified: **(1) suite pause ordering** — `tools/regress_probe.mjs` now waits for the boot auto-trial to settle *before* pausing (in-file comment "VF-004 suite fix"); **(2) prepare/scan churn** — `maybeReprobeGPU` snapshots the 24 per-ship fields **before** prepare and restores synchronously before the GPU await (real ticks during the await are never reverted), plus `seed`/`claims`/`warCounters` restore, epoch guard on stale async results, `resetAutoTrial()` on reset/select/dispose, and `probeIsolation` guards on warp transfers + hull damage. Re-run `_scratch/final_probe_rerun.log`: **all checks PASS, `probe regress: 0 fail, 0 skip`, exit 0** — incl. `PASS paused-world probe leaves state unchanged — 923 ships, rng+counters identical`. First-run diagnosis of both gaps: `_scratch/run_probe.md`. | Hardware GPU unverified (protocol allows; stays gated). Suite = 8 `check()` sites + a 3-label skip fallback (not triggered in the final run). Re-timing hysteresis = one re-timing per fleet-growth band. Uncommitted. |
+
+**Nothing is blocked.** The only environment-caused gap is hardware-GPU performance (SwiftShader-only host), which the handoff explicitly permits provided numbers are labeled unverified and defaults stay gated.
+
+**VF-005 and later work items: not started** — deliberate scope boundary per the handoff ("Finish this assignment before starting VF-005. The intended result is a trustworthy measurement and regression foundation, not a new game disguised as an optimization.").
+
+## Changed files on the worktree (vs HEAD `9a48df5`), grouped by work item
+
+**VF-001 — docs only**
+- `docs/BASELINE_INVENTORY.md` (new/untracked) — pinned baseline/HEAD, fidelity inventory with `file:line` citations.
+
+**VF-002 — portable runner (tooling/test only)**
+- `tools/harness.mjs` (new) — shared launch / readiness / backend-read / honesty harness.
+- `tools/serve.mjs` (modified) — `VF_PORT` (argv overrides env, default 8742) + `cache-control: no-store`.
+- `tools/regress_alpha.mjs`, `tools/regress_imperium.mjs` (modified) — ported to harness: no fixed 4 s sleep, no hardcoded Chrome path/port, separate backend asserts, software-labeled skips.
+
+**VF-003 — instrumentation + fixtures**
+- `modular/js/03-main.js` (modified) — `perfRecorder`, `__test.perf(on)`, stage records + `safetyRepair` counter. *(shared with VF-004)*
+- `modular/js/01-compute.js` (modified) — compute submit/wait timing split.
+- `tools/perf_fixtures.mjs` (new), `tools/README_FIXTURES.md` (new).
+- `tools/perf_evidence/` (new) — evidence JSONs: `20261003-123013-9a48df5.json` (pre-stageStats smoke) and `20261003-123944-9a48df5.json` (with `stageStats`).
+
+**VF-004 — probe isolation**
+- `modular/js/03-main.js` (modified) — `probeIsolation`, pre-prepare snapshot/restore, epoch guard, `resetAutoTrial()`, `__test` probe hooks (`runReprobe`, `setTrialDecision`, `autoTrial`, `rngState`). *(shared with VF-003)*
+- `tools/regress_probe.mjs` (new) — probe suite incl. the suite pause-ordering fix.
+
+**Shared**
+- `Voidfront_Ancients_Ascendant.html` (modified) — monolith rebuilt from `modular/` so it carries the VF-003 + VF-004 game-code changes; rebuild command: `python tools/build_monolith.py`.
+- `CHANGELOG.md` (modified) — VF-001–VF-004 entry (uncommitted).
+
+## Exact working commands (verified on this tree)
+
+Run from the repo root (`cd "C:/Users/sal/Desktop/New folder"`); a static server must be up.
+
+```
+node tools/serve.mjs                  # default port 8742 → http://127.0.0.1:8742/
+                                      #   (port via `node tools/serve.mjs <port>` or VF_PORT env; argv overrides env)
+node tools/regress_alpha.mjs          # 25 PASS / 0 fail / 0 skip — exit 0
+node tools/regress_imperium.mjs       # 18 PASS / 0 fail / 0 skip — exit 0
+node tools/regress_probe.mjs          # all checks PASS / 0 fail / 0 skip — exit 0
+node tools/perf_fixtures.mjs opening  # fixture ∈ opening|dense-fleet|projectile-heavy|machine-production|destruction|all
+                                      #   optional --repeat=N (default 3)
+```
+
+Env knobs: `CHROME_BIN` (browser executable), `VF_BASE_URL` / `VF_PORT` (suite target; keep in sync with the server).
+Monolith rebuild (repo root): `python tools/build_monolith.py`.
+
+## Rollback path
+
+- Branch: `perf/vf001-vf004-foundation` (HEAD `9a48df5`). All VF-001–VF-004 changes are uncommitted; nothing is pushed or merged, and no performance-based default changes were made — rollback is behavior-neutral.
+- Roll back = discard the worktree delta (`git checkout -- .` for the modified files + remove the new untracked `docs/` and `tools/` additions) or delete the local branch. The 9 pre-existing commits above baseline are untouched by the VF work.
+
+## Recommended next measured bottleneck (next measurement target — not a ranking)
+
+**Full-state transport** — the per-tick host↔GPU roundtrip (host prepare → pack → submit → wait/readback → apply). Pick it as the next *measurement target* because the VF-003 instrumentation was built precisely to decompose it (`hostPrepare` / `pack` / `motionAwait` / `apply` rings + the `motionSubmitMs`/`motionWaitMs` split), and it gates every later GPU-path decision: without its cost profile at scale, backend auto-flip and the follow-on work items are measuring blind. Concrete next run: `node tools/perf_fixtures.mjs dense-fleet` (plus `projectile-heavy` for the CPU-side contrast) with the recorder armed, raw `stageStats` preserved.
+
+The plan's other candidates — CPU projectile work, render preparation, dense-contact repair — remain **unranked**: "The full-state roundtrip, CPU projectile work, render preparation, … dense-contact repair are candidates, not a measured ranking" (master plan §1). No candidate has been benchmarked yet; this document deliberately does not rank them.
+
+## Limitations (explicit)
+
+- **Software only:** headless Chrome + SwiftShader. Hardware-GPU rendering/compute performance is **unverified**; all perf numbers are relative software evidence; performance-based default changes stay gated.
+- VF-003 fixture coverage: 1 of 5 fixtures has produced evidence (`opening`); the other four are implemented but not yet run.
+- All VF work is uncommitted on the branch (commit step pending).
+- Suite runs require the local server (`tools/serve.mjs`) and a Chrome binary (`CHROME_BIN` if not on the default path).

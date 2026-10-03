@@ -1,25 +1,41 @@
 // regress_imperium.mjs — Gilded Covenant (imperium) red regression suite.
 // App hooks live on the #vf element (root.__test etc.), not window.
 // Modelled on tools/regress_alpha.mjs. Run: node tools/regress_imperium.mjs
-// (requires `node tools/serve.mjs` serving modular/ at http://127.0.0.1:8742/).
+// (requires `node tools/serve.mjs` serving modular/ at VF_BASE_URL,
+//  default http://127.0.0.1:8742/ — see VF_PORT in tools/serve.mjs).
+// Env: CHROME_BIN (default C:/Program Files/Google/Chrome/Application/chrome.exe),
+//   VF_BASE_URL (default http://127.0.0.1:<VF_PORT>/).
+// VF-002: portable harness (tools/harness.mjs), readiness predicates, and
+// separate ACTUAL compute / ACTUAL render backend reporting. SwiftShader runs
+// are labeled software, never hardware GPU.
 //
 // RED suite: per-class imperium armament (fighter bolt cannon, battleship
 // nova), multi-gun escalation (destroyer melta, battleship nova, flagship
 // nova+lance) and flak/adeptas HUD naming are NOT implemented in 03-main.js
 // yet — those checks FAIL until the feature lands. Do NOT edit 03-main.js.
-import puppeteer from 'puppeteer-core';
-const CHROME='C:/Program Files/Google/Chrome/Application/chrome.exe';
-const b=await puppeteer.launch({executablePath:CHROME,headless:'new',
-  args:['--no-sandbox','--disable-gpu-sandbox','--enable-unsafe-swiftshader']});
-const p=await b.newPage();
-await p.evaluateOnNewDocument(()=>{globalThis.vf=()=>document.getElementById('vf');});
-const errors=[]; p.on('pageerror',e=>errors.push(String(e)));
-p.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
-let fails=0, skips=0;
-const check=(n,c,d='')=>{console.log((c?'PASS':'FAIL')+' '+n+(d?' — '+d:'')); if(!c)fails++;};
-const skip=(n,d='')=>{console.log('SKIP '+n+(d?' — '+d:'')); skips++;};
-await p.goto('http://127.0.0.1:8742/',{waitUntil:'load',timeout:90000});
-await p.waitForFunction("vf()&&vf().__test",{timeout:90000});
+import {
+  resolveBaseUrl, launchBrowser, openAppPage, gotoApp, waitAppReady,
+  readBackendStatus, probeAdapter, readRuntimeInfo,
+  createReporter, printRunHeader, logBackendStatus,
+} from './harness.mjs';
+const BASE = resolveBaseUrl();
+const { browser: b, executablePath, args, swiftShader } = await launchBrowser();
+const { page: p, errors } = await openAppPage(b);
+printRunHeader('imperium regress', { executablePath, base: BASE, args, swiftShader, runtime: await readRuntimeInfo(p, b) });
+const { check, skip, summary, applyExit } = createReporter();
+await gotoApp(p, BASE);
+await waitAppReady(p);
+// Report the ACTUAL compute backend and ACTUAL render backend separately
+// (informational; skips — never fails — when the app exposes no status).
+const adapter0=await probeAdapter(p);
+const backend0=await readBackendStatus(p);
+logBackendStatus(backend0, adapter0, swiftShader);
+if (backend0 && backend0.compute && backend0.compute.active)
+  check('compute backend reported', true, 'actual=' + backend0.compute.active);
+else skip('compute backend reported', 'no __compute status exposed');
+if (backend0 && backend0.graphics && backend0.graphics.active)
+  check('render backend reported separately', true, 'actual=' + backend0.graphics.active);
+else skip('render backend reported separately', 'no __graphics status exposed');
 // humanFaction -> imperium via change event (hard reset rebuilds the world)
 const fac=await p.evaluate(()=>{const sel=document.getElementById('humanFaction');
   if(!sel)return{ok:false,reason:'no #humanFaction select'};
@@ -108,5 +124,5 @@ if(!esf.impTgt)skip('imperium capitals brawl forward', 'duel battleship acquired
 else check('imperium capitals brawl forward', String(esf.impMode||'').startsWith('BRAWL'),
   'mode:'+esf.impMode);
 check('zero console/page errors', errors.length===0, errors.slice(0,3).join(' | '));
-console.log(`imperium regress: ${fails} fail, ${skips} skip`);
-await b.close(); process.exitCode=fails?1:0;
+summary('imperium regress');
+await b.close(); applyExit();

@@ -15,7 +15,7 @@ const VALIDATE_EVERY=16;
 const F=Object.freeze({X:0,Y:1,VX:2,VY:3,R:4,MASS:5,ANGLE:6,SPIN:7,ACC:8,TURN:9,ENGINE:10,STRUCTURE:11,GX:12,GY:13,CRUISE:14,STOP:15,MOVE:16,LIVE:17,ID:18,TEAM:19,FIGHTER:20,SMALL:21,BATTLE:22,TARGET:23,GROUP:24,RETREAT:25,FLAME:26,ROUTEUNTIL:27,ROUTEX:28,ROUTEY:29,HASROUTE:30,SIDE:31,DUE:32,AIVX:33,AIVY:34,HASAI:35,HOLD:36,HOLDX:37,HOLDY:38,OMEGA:39,PX:40,PY:41,PVX:42,PVY:43,SHIELD:44,POWER:45,REGEN:46,DELAY:47,BANKS:48,ONLINE:64,FOCUS:68,SHIELD_ELIGIBLE:69,SHIELDSUM:70,LASTHIT:71,FEDMOD:74,SEPBIAS:75,CONTACTS:73,SYSTEM:77,WARP:76});
 const nextPow=n=>{let p=256;while(p<n)p*=2;return p;};
 class ComputeEngine{
- constructor(device,adapter){this.device=device;this.adapter=adapter;this.ready=false;this.disposed=false;this.busy=false;this.buffers=[];this.motionCapacity=0;this.rockCapacity=0;this.topologyCapacity=0;this.cellCapacity=0;this.jobCapacity=0;this.selfTests=[];this.errors=[];this.metrics={motionDispatches:0,topologyDispatches:0,actors:0,readbackMs:0,dispatchMs:0,bufferMiB:0,topologyCells:0};this.onLost=null;this.onError=null;this._motionCount=0;this._paramsBuf=null;this._paramsU32=null;this._paramsF32=null;}
+ constructor(device,adapter){this.device=device;this.adapter=adapter;this.ready=false;this.disposed=false;this.busy=false;this.buffers=[];this.motionCapacity=0;this.rockCapacity=0;this.topologyCapacity=0;this.cellCapacity=0;this.jobCapacity=0;this.selfTests=[];this.errors=[];this.metrics={motionDispatches:0,topologyDispatches:0,actors:0,readbackMs:0,dispatchMs:0,motionSubmitMs:0,motionWaitMs:0,topologySubmitMs:0,topologyWaitMs:0,bufferMiB:0,topologyCells:0};this.onLost=null;this.onError=null;this._motionCount=0;this._paramsBuf=null;this._paramsU32=null;this._paramsF32=null;}
  static async create(gpu){
   if(!gpu)throw new Error('WebGPU API is unavailable.');
   const adapter=await gpu.requestAdapter({powerPreference:'high-performance'});if(!adapter)throw new Error('No compatible WebGPU adapter.');
@@ -66,7 +66,7 @@ class ComputeEngine{
  makeMotionBinding(input,output){return this.device.createBindGroup({layout:this.motionLayout,entries:[{binding:0,resource:{buffer:this.params}},{binding:1,resource:{buffer:input}},{binding:2,resource:{buffer:output}},{binding:3,resource:{buffer:this.rockBuffer}},{binding:4,resource:{buffer:this.heads}},{binding:5,resource:{buffer:this.next}},{binding:6,resource:{buffer:this.gen}}]});}
  dispatch(encoder,pipeline,binding,groups){const pass=encoder.beginComputePass();pass.setPipeline(pipeline);pass.setBindGroup(0,binding);pass.dispatchWorkgroups(groups);pass.end();}
  async read(buffer,size,Type=Float32Array){
-  const begin=performance.now();let timer;
+  const begin=performance.now();let timer;/* readbackMs (kept, unchanged): duration of this read() await = mapAsync resolution + copy out of the mapped range + unmap. Timed inside read(), so it reflects whichever caller ran last; the call-site motionWaitMs/topologyWaitMs wrap the same await (call overhead aside). NOT pure GPU execution time; while the range is mapped this buffer cannot be used by GPU commands until unmap(). */
   try{await Promise.race([buffer.mapAsync(GPUMapMode.READ,0,size),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('GPU readback timed out; the CPU reference can finish the step.')),15000);})]);const copy=new Type(buffer.getMappedRange(0,size).slice(0));buffer.unmap();this.metrics.readbackMs=performance.now()-begin;return copy;}
   catch(e){try{buffer.unmap();}catch{}throw e;}finally{clearTimeout(timer);}
  }
@@ -78,7 +78,7 @@ class ComputeEngine{
    const cell=220,gw=Math.ceil(width/cell),gh=Math.ceil(height/cell),cells=gw*gh;this.ensureMotion(n,r,cells);
    const bytes=n*STRIDE*4;if(!this._paramsBuf){this._paramsBuf=new ArrayBuffer(64);this._paramsU32=new Uint32Array(this._paramsBuf);this._paramsF32=new Float32Array(this._paramsBuf);}const params=this._paramsBuf,u=this._paramsU32,f=this._paramsF32;u[0]=n;u[1]=r;u[2]=cells;u[3]=gw;u[4]=gh;f[5]=cell;f[6]=DT;f[7]=time;f[8]=width;f[9]=height;f[10]=maxRadius;
    const d=this.device;d.queue.writeBuffer(this.params,0,params);d.queue.writeBuffer(this.a,0,data);if(obstacles.length)d.queue.writeBuffer(this.rockBuffer,0,obstacles);
-   const enc=d.createCommandEncoder({label:'Voidfront fixed-step compute'});let index=0;
+   const submitBegin=performance.now();const enc=d.createCommandEncoder({label:'Voidfront fixed-step compute'});let index=0;
    // Heads are generation-stamped: rebuild = one tick kernel + one insertion per
    // actor. The full clear only runs once per 4096-rebuild generation cycle, when
    // the stamp space wraps and stale entries could alias. One pass per dispatch is
@@ -87,11 +87,13 @@ class ComputeEngine{
    const rebuild=()=>{const bg=this.bindings[index],g=this._gridRebuilds=(this._gridRebuilds|0)+1;if(g%4096===1)this.dispatch(enc,this.motionPipelines.clear_grid,bg,Math.ceil(cells/128));this.dispatch(enc,this.motionPipelines.tick_gen,bg,1);this.dispatch(enc,this.motionPipelines.build_grid,bg,Math.ceil(n/128));};
    rebuild();this.dispatch(enc,this.motionPipelines.integrate,this.bindings[index],Math.ceil(n/64));index=1-index;
    for(let k=0;k<collisionPasses;k++){rebuild();this.dispatch(enc,this.motionPipelines.collide,this.bindings[index],Math.ceil(n/64));index=1-index;}
-   enc.copyBufferToBuffer(index===0?this.a:this.b,0,this.readback,0,bytes);d.queue.submit([enc.finish()]);const out=await this.read(this.readback,bytes);
+   enc.copyBufferToBuffer(index===0?this.a:this.b,0,this.readback,0,bytes);d.queue.submit([enc.finish()]);this.metrics.motionSubmitMs=performance.now()-submitBegin; // motionSubmitMs: first encode -> queue.submit return; CPU encode+enqueue only, not GPU execution
+   const waitBegin=performance.now();const out=await this.read(this.readback,bytes);this.metrics.motionWaitMs=performance.now()-waitBegin; // motionWaitMs: await for readback results (queue drain/GPU work + GPU copy + mapAsync resolve + host copy + unmap); not pure GPU time
    // Validate before touching ANY live game state. Full scan every Nth dispatch; ID spot-check otherwise.
    this._motionCount=(this._motionCount|0)+1;
    if(this._motionCount%VALIDATE_EVERY===1){for(let i=0;i<n;i++){const at=i*STRIDE;for(const k of VALIDATE_FIELDS)if(!Number.isFinite(out[at+k]))throw new Error('Non-finite GPU output for actor '+i+'.');if(out[at+F.ID]!==data[at+F.ID])throw new Error('GPU output actor mapping mismatch.');}}
    else{if(out[F.ID]!==data[F.ID])throw new Error('GPU output actor mapping mismatch.');if(n>1){const at=(n-1)*STRIDE;if(out[at+F.ID]!==data[at+F.ID])throw new Error('GPU output actor mapping mismatch.');}}
+   // dispatchMs (kept, unchanged meaning): total motion() wall time from before ensureMotion/upload through encode, submit, readback await and validation. NOT a pure shader timer; see motionSubmitMs/motionWaitMs for the split.
    this.metrics.motionDispatches++;this.metrics.actors=n;this.metrics.dispatchMs=performance.now()-begin;return out;
   }finally{this.busy=false;}
  }
@@ -111,7 +113,9 @@ class ComputeEngine{
    const occupancy=new Uint32Array(total),descriptors=new Uint32Array(volumes.length*8);let offset=0;
    volumes.forEach((v,j)=>{if(v.nx*v.ny*v.nz!==v.mat.length)throw new Error('Invalid voxel job dimensions.');descriptors.set([v.nx,v.ny,v.nz,offset,v.mat.length,0,0,0],j*8);occupancy.set(v.mat,offset);offset+=v.mat.length;});
    const d=this.device;d.queue.writeBuffer(this.topParams,0,new Uint32Array([volumes.length,total,0,0]));d.queue.writeBuffer(this.topJobs,0,descriptors);d.queue.writeBuffer(this.topMat,0,occupancy);
-   const enc=d.createCommandEncoder({label:'Voxel connectivity compute'}),size=(total*2+volumes.length*4)*4;enc.clearBuffer(this.topOut,0,size);this.dispatch(enc,this.topologyPipeline,this.topBind,volumes.length);enc.copyBufferToBuffer(this.topOut,0,this.topRead,0,size);d.queue.submit([enc.finish()]);const result=await this.read(this.topRead,size,Uint32Array);const output=[];
+   const submitBegin=performance.now();const enc=d.createCommandEncoder({label:'Voxel connectivity compute'}),size=(total*2+volumes.length*4)*4;enc.clearBuffer(this.topOut,0,size);this.dispatch(enc,this.topologyPipeline,this.topBind,volumes.length);enc.copyBufferToBuffer(this.topOut,0,this.topRead,0,size);d.queue.submit([enc.finish()]);this.metrics.topologySubmitMs=performance.now()-submitBegin; // topologySubmitMs: first encode -> queue.submit return; CPU encode+enqueue only
+   const waitBegin=performance.now();const result=await this.read(this.topRead,size,Uint32Array);this.metrics.topologyWaitMs=performance.now()-waitBegin; // topologyWaitMs: await for readback results; not pure GPU time
+   const output=[];
    for(let j=0;j<volumes.length;j++){const v=volumes[j],off=descriptors[j*8+3],meta=2*total+j*4,components=result[meta],count=result[meta+1];if(components>v.mat.length||count>v.mat.length)throw new Error('Invalid GPU topology counts.');const groups=Array.from({length:components},()=>[]),seen=new Uint8Array(v.mat.length);let actual=0;for(let i=0;i<v.mat.length;i++)if(v.mat[i])actual++;if(actual!==count)throw new Error('GPU topology lost occupied cells.');for(let i=0;i<count;i++){const cell=result[total+off+i],label=result[off+cell];if(cell>=v.mat.length||!v.mat[cell]||!label||label>components||seen[cell])throw new Error('GPU topology returned an invalid voxel.');seen[cell]=1;groups[label-1].push(cell);}output.push(groups);}
    this.metrics.topologyDispatches++;this.metrics.topologyCells=total;return output;
   }finally{this.busy=false;}
