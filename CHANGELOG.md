@@ -1,5 +1,28 @@
 # Voidfront — Changelog
 
+## 2026-10-03 — Perf: VF-006–VF-007 (reusable staging, safe scratch buffers, stable projectile compaction)
+Second assignment from the master plan (branch `perf/vf005-vf009-lowrisk`, pre-change baseline `acd1cb8` / tag `pre-vf005`). Behavior-preservation gate: `regress_rounds` golden fingerprint `a80212f3…` identical pre/post change (CPU, SwiftShader software env).
+- **VF-006 — reusable compute staging + scratch buffers** (`modular/js/03-main.js`):
+  per-tick compute job records recycle from `computeJobPool` behind the existing
+  `inFlight` settle gates (guards cited: pump/step/reprobe); shield snapshots refresh
+  in place via `refreshShieldSnapshot` (read-only consumers proof: pack / reference
+  integrate / fallback all read, none write); goal objects write into a per-job
+  `goalSlot`; finite-field validation list hoisted to `COMPUTE_FINITE_FIELDS` +
+  `computeFieldsFinite` (no per-ship closure/array alloc); 11 fresh `[]` query-sink
+  call sites replaced with 9 dedicated scratch buffers (`scanScratch`,
+  `clearScratch`, `staticScratch`, `blastLineScratch`, `debrisTraceScratch`,
+  `overlapScratch`, `interceptScratch`, `droneContactScratch`,
+  `biterContactScratch`); full 62-site `.near(` audit — no real nested-reuse bug
+  existed; the two structural near-misses got distinct buffers. Test-only
+  `__test.forceComputeRecovery()` + throw point; `state()` now exports `tick`.
+- **VF-007 — stable projectile compaction**: the three `rounds.splice(i,1)` sites in
+  `updateRounds` replaced with `_gone` tombstones + one stable in-place compaction
+  before `flushDamage()`; interception sweep still scans full length; `emitFragments`
+  96-cap count ignores tombstoned/intercepted fragments. `rounds.splice` 3 → 0.
+- New gates committed: `tools/regress_rounds.mjs` + `tools/golden_rounds.mjs` +
+  `tools/golden/rounds_cpu.json` (captured pre-change), `tools/regress_recovery.mjs`.
+  All suites green, 0 fail / 0 skip: alpha, imperium, probe, rounds, recovery.
+
 ## 2026-10-03 — Perf foundation: VF-001–VF-004 (inventory, portable harness, bounded recorder, probe isolation)
 First assignment from the master plan / agent handoff (`65d0735` reviewed baseline → `9a48df5` HEAD + 9 commits). Branch: `perf/vf001-vf004-foundation`. No weapon/AI/timestep/ordering changes.
 - **VF-001 — baseline & fidelity inventory** (`docs/BASELINE_INVENTORY.md`, docs only):
