@@ -1,5 +1,21 @@
 # Voidfront — Changelog
 
+## 2026-10-03 — Integration: VF-010→VF-034 serial merge + full battery
+All 25 items merged serially to `main` (VF-030, VF-010, VF-012, VF-011,
+VF-016/017/018, VF-019/020, VF-021/022, VF-023–026, VF-013, VF-027–029;
+VF-031–034 docs/packaging inside VF-030 track). Fixed 1/60 timestep and all
+fidelity rules untouched; golden fingerprint `a80212f3…4ca4d0` bit-identical.
+Monolith rebuilt via `python tools/build_monolith.py` (`--check` exit 0).
+Full battery foreground one-at-a-time on port 8742, SwiftShader software:
+`regress_alpha/imperium/probe/rounds/roster/recovery/pool/obstacles` all exit
+0 (0 fail/0 skip); `golden_rounds --expect` exit 0 (`ok:true`,
+`a80212f3…4ca4d0`); new gates `context/atlas/spatial/save/bridge/impact/
+worker` exit 0 (0 fail/0 skip), `wgsl` 43 pass/0 fail/2 skip (browser-GPU
+compile, software env), `instancing` 0 fail/1 skip (WebGPU-only check,
+software env). One transient golden mismatch mid-flight traced to a stale
+foreign 8742 server (unknown tree state); 7+ consecutive clean-tree runs
+identical, incl. `--repeat` back-to-back. `_scratch/` left uncommitted.
+
 ## 2026-10-03 — Perf: VF-027 engine worker fallback + VF-028 resident gate + VF-029 device-loss reconstruction
 
 Branch `perf/vf027-vf029-worker`. Additive only (`modular/js/03-main.js` via
