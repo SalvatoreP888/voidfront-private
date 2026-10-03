@@ -1,5 +1,39 @@
 # Voidfront — Changelog
 
+## 2026-10-03 — Perf: VF-023 ordered impact protocol + VF-024 ballistic slice + VF-025 plain family + VF-026 topology bake
+
+Branch `perf/vf023-vf026-combat`. Additive observe-only combat journal over the
+reference tick path; no RNG, order, damage, timestep, faction, shield, voxel,
+or balance change. Golden fingerprint `a80212f3…4ca4d0` verified bit-identical
+post-change (golden --expect, regress_rounds C3, in-suite I1+I3 including a
+forced-overflow run). All evidence SwiftShader software unless labeled otherwise.
+- **VF-023 — ordered impact protocol + overflow replay** (`modular/js/03-main.js`,
+  appliers `_scratch/apply_vf023*.py`): compatibility ordering key
+  (epoch, tick, processingOrdinal, contactOrdinal, phase, seq) with physical
+  time-of-impact recorded separately; plan §10 F3 event schema (projectile /
+  candidate IDs + generations, hull / shield revisions, segment, weaponKind /
+  energy / flags); bounded buffer with chunked drain + replay from the immutable
+  per-tick list (never drop; 208 overflows exercised, produced == committed);
+  exactly-once commit set (fresh == 0 on replay; fault-injection replay
+  re-commits exactly one remainder, journal-only). Two real bugs found by the
+  suite and fixed pre-merge: a phase-major key flagged normal blast
+  continuations (key is now wall-time-major), and endTick archived without
+  clearing (double-archive). New gate `tools/regress_impact.mjs` (30 checks).
+- **VF-024 — GPU ballistic candidate slice**: conservative rock / ship / debris
+  candidate generation with the exact host rayShield / traceHullWide / segCircle
+  semantics; the host retains final selection and every detailed handler.
+  256 live-state parity checks, 0 mismatches, fully deterministic.
+- **VF-025 — weapon families**: plain rounds first (`plain` candidate status,
+  live commits in the golden battle); pd / seeker / biter / drone / special /
+  hull stay on the reference path with per-family commit counters.
+- **VF-026 — topology / damage-bake tracking**: revision-keyed host cache
+  (occupancy + vox.version; 8/8 identical to the CPU reference) plus
+  damage-bake pending / resolve tracking (0 live hulls pending at flush —
+  never undamaged-while-pending); presentation unchanged.
+- Verified: regress_impact 30/30 (0 fail / 0 skip), regress_rounds 0 fail /
+  0 skip, regress_alpha 0 fail / 0 skip, golden --expect match a80212f3…4ca4d0;
+  node --check clean on modular + suite.
+
 ## 2026-10-03 — Perf: VF-021 compact motion bridge + VF-022 resident render state
 
 Branch `perf/vf021-bridge`. Motion keeps GPU buffers across ticks, uploads
