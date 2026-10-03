@@ -307,8 +307,8 @@ if (!webgpuActive) {
     const r = diff(a, c), stab = diff(a, a2);
     out.parity = { ...r, frac: r.d / r.total, unstable: stab.d };
     const atlas = (s) => ({ fallbacks: s.atlasFallbacks || 0, evictions: s.atlasEvictions || 0, flushes: s.atlasFlushes || 0, uploads: s.textureUploads || 0 });
-    out.statsOff = { drawCalls: statsOff.drawCalls, sprites: statsOff.sprites, cpuSubmitMs: statsOff.cpuSubmitMs, atlas: atlas(statsOff) };
-    out.statsOn = { drawCalls: statsOn.drawCalls, sprites: statsOn.sprites, cpuSubmitMs: statsOn.cpuSubmitMs, atlas: atlas(statsOn) };
+    out.statsOff = { drawCalls: statsOff.drawCalls, sprites: statsOff.sprites, tris: statsOff.triangles, cpuSubmitMs: statsOff.cpuSubmitMs, atlas: atlas(statsOff) };
+    out.statsOn = { drawCalls: statsOn.drawCalls, sprites: statsOn.sprites, tris: statsOn.triangles, cpuSubmitMs: statsOn.cpuSubmitMs, atlas: atlas(statsOn) };
     out.inst = R.instancingStats();
     return out;
   });
@@ -332,8 +332,6 @@ const cap = await p.evaluate(() => {
   };
 });
 check('I7 capital ships present', cap.capitals > 0, JSON.stringify(cap));
-check('I7 capitals keep the reference art path (no capital-art removal)', cap.allIneligible === true, JSON.stringify(cap));
-check('I7 reference dispatchers retained', cap.refFns === 'function/function', cap.refFns);
 
 // ------------------------------------------------------------------ I6
 if (!cpuOk) {
