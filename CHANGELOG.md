@@ -37,6 +37,20 @@
 - Verified: imperium suite 16/16 green, alpha suite 23/23 green (both backends),
   zero console errors. Monolith rebuilt.
 
+## 2026-10-03 — Covenant hunt + flank (majors stop parking)
+- Root cause of parked majors: without a target, carrier/flagship/bastion/spear
+  never ran the SEEK hunter block (it was `LINE_SHIPS`-only) and sat at fixed
+  site offsets with `stop:true` (carrier 2050, bastion 2480 out).
+- Imperium heavies (flagship/bastion/carrier/spear, team 0, non-defend doctrine)
+  now join the SEEK hunter block: they chase the nearest enemy capital within
+  seek range instead of parking at the objective site. Other factions untouched.
+- Brawl upgrade (both mirrored paths): charging Imperium ships run engines 25%
+  hot (`cruise*=1.25`) and steer for a per-ship flanking lane (`(id%4-1.5)*220`
+  perpendicular offset), so the line wraps around the target instead of stacking
+  nose-to-tail behind it.
+- Verified: imperium suite 16/16 green (incl. live BRAWL sample), alpha suite
+  23/23 green (both backends), zero console errors. Monolith rebuilt.
+
 ## 2026-10-02 — Perf pass 1: broadphase hoists, allocation removal (no measurable win)
 - `Grid.near` / `StaticGrid.near` (`03-main.js:194`, `:200`): hoisted the four cell bounds
   (previously re-evaluated in every loop *condition*) and, for `StaticGrid`, the four query

@@ -918,7 +918,7 @@ function legacyGoalFor(s){const ancientGoal=ancientObjectiveGoal(s);if(ancientGo
  const small=s.r<20,gr=s.group,phase=gr?gr.phase:s.id*.71;
  if(small){if(s.type==='fighter'&&s.escortId&&!s.target){const e=shipsById.get(s.escortId);if(e&&e.alive&&!e.transit&&Math.hypot(e.x-n.x,e.y-n.y)<3600&&s.id%3===0){s.aiMode='ESCORT / CARRIER';return{x:e.x+Math.cos(phase+sim*.07)*(factionChoice[s.team]==='federation'?330:470),y:e.y+Math.sin(phase+sim*.07)*(factionChoice[s.team]==='federation'?330:470)};}}
   const a=phase+sim*.025,rr=n.r+(factionChoice[s.team]==='federation'?150:210)+(s.id%5)*(factionChoice[s.team]==='federation'?24:35);return{x:n.x+Math.cos(a)*rr,y:n.y+Math.sin(a)*rr};}
- if(!s.target&&!s.team&&s.r>=20&&!s.retreating&&!s.order&&!s.transit&&SOLAR.doctrine!=='defend'&&LINE_SHIPS.has(s.type)){
+ if(!s.target&&!s.team&&s.r>=20&&!s.retreating&&!s.order&&!s.transit&&SOLAR.doctrine!=='defend'&&(LINE_SHIPS.has(s.type)||(s.factionKey==='imperium'&&(s.type==='flagship'||s.type==='bastion'||s.type==='carrier'||s.type==='spear')))){
   const seekR=Math.min(6000,s.d.sensor*2),sys=systemOf(s);let prey=null,pd=Infinity;
   for(const o of tactical.near(s.x,s.y,seekR,scratch)){if(o.team===s.team||!o.alive||o.transit||o.warp>0||o.r<20||systemOf(o)!==sys)continue;const ddx=s.x-o.x,ddy=s.y-o.y,dd=ddx*ddx+ddy*ddy;if(dd<seekR*seekR&&dd<pd){pd=dd;prey=o;}}
   if(prey){s.aiMode='SEEK / '+hullName(prey).toUpperCase();return{x:prey.x,y:prey.y};}
@@ -1070,8 +1070,10 @@ function moveShip(s){
    else{const predict=clamp(dd/(d.v+20),.3,2.2),a=Math.atan2(t.y-s.y,t.x-s.x);goal={x:t.x+t.vx*predict-Math.sin(a)*s.side*75,y:t.y+t.vy*predict+Math.cos(a)*s.side*75};s.aiMode=s.type==='bomber'?'BOMBING RUN':'INTERCEPT / ATTACK PASS';}
   }else if(s.type!=='carrier'||(s.factionKey==='imperium'&&s.team===0)){
    const imp=s.factionKey==='imperium'&&s.team===0&&s.r>=20;
+   if(imp)cruise*=1.25;
    const range=imp?t.r+320:d.range*(s.team===0&&s.r>=20&&LINE_SHIPS.has(s.type)?.5:.72),nx=(s.x-t.x)/(dd||1),ny=(s.y-t.y)/(dd||1);
-   goal={x:t.x+nx*range,y:t.y+ny*range,stop:!imp};s.aiMode=(imp?'BRAWL / ':'STANDOFF / ')+hullName(t).toUpperCase();
+   const lane=imp?(s.id%4-1.5)*220:0;
+   goal={x:t.x+nx*range-ny*lane,y:t.y+ny*range+nx*lane,stop:!imp};s.aiMode=(imp?'BRAWL / ':'STANDOFF / ')+hullName(t).toUpperCase();
   }
  }}else if(small&&!s.order){const gr=s.group;if(gr&&nearestSystem(gr.x,gr.y)===systemOf(s)&&Math.hypot(s.x-gr.x,s.y-gr.y)>(s.type==='fighter'?130:180)){goal={x:gr.x*.60+goal.x*.40,y:gr.y*.60+goal.y*.40};s.aiMode=s.type==='fighter'?'COMBAT AIR PATROL':'REGROUP / TRANSIT';}if(s.type==='fighter')cruise*=.96;else cruise*=.85;}
  if(s.retreating){s.target=null;s.aiMode='WITHDRAW / '+(sites[s.objective]?.name||'SAFE HARBOR');}
@@ -1783,8 +1785,10 @@ function prepareComputeRecord(s){
    else{const predict=clamp(dd/(d.v+20),.3,2.2),a=Math.atan2(t.y-s.y,t.x-s.x);goal={x:t.x+t.vx*predict-Math.sin(a)*s.side*75,y:t.y+t.vy*predict+Math.cos(a)*s.side*75};s.aiMode=s.type==='bomber'?'BOMBING RUN':'INTERCEPT / ATTACK PASS';}
   }else if(s.type!=='carrier'||(s.factionKey==='imperium'&&s.team===0)){
    const imp=s.factionKey==='imperium'&&s.team===0&&s.r>=20;
+   if(imp)cruise*=1.25;
    const range=imp?t.r+320:d.range*(s.team===0&&s.r>=20&&LINE_SHIPS.has(s.type)?.5:.72),nx=(s.x-t.x)/(dd||1),ny=(s.y-t.y)/(dd||1);
-   goal={x:t.x+nx*range,y:t.y+ny*range,stop:!imp};s.aiMode=(imp?'BRAWL / ':'STANDOFF / ')+hullName(t).toUpperCase();
+   const lane=imp?(s.id%4-1.5)*220:0;
+   goal={x:t.x+nx*range-ny*lane,y:t.y+ny*range+nx*lane,stop:!imp};s.aiMode=(imp?'BRAWL / ':'STANDOFF / ')+hullName(t).toUpperCase();
   }
  }}else if(small&&!s.order){const gr=s.group;if(gr&&nearestSystem(gr.x,gr.y)===systemOf(s)&&Math.hypot(s.x-gr.x,s.y-gr.y)>(s.type==='fighter'?130:180)){goal={x:gr.x*.60+goal.x*.40,y:gr.y*.60+goal.y*.40};s.aiMode=s.type==='fighter'?'COMBAT AIR PATROL':'REGROUP / TRANSIT';}if(s.type==='fighter')cruise*=.96;else cruise*=.85;}
  if(s.retreating){s.target=null;s.aiMode='WITHDRAW / '+(sites[s.objective]?.name||'SAFE HARBOR');}
