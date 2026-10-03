@@ -1,0 +1,31 @@
+name: functional
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  software-regression:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Reproducible-build check
+        run: python tools/build_monolith.py --check
+      - name: Install harness deps
+        working-directory: tools
+        run: npm ci
+      - name: Start static server
+        run: node tools/serve.mjs 8742 &
+      - name: Alpha regression (software — SwiftShader, NOT hardware GPU)
+        run: node tools/regress_alpha.mjs
+      - name: Projectile ordering + golden fingerprint
+        run: node tools/regress_rounds.mjs
+# NOTE: this workflow is software-only by construction (SwiftShader flags in
+# tools/harness.mjs). It must never be cited as hardware-GPU performance
+# evidence. Hardware runs happen on plan §4.3 machines and are labeled
+# hardware. Golden fingerprint a80212f3…4ca4d0 must stay bit-identical.

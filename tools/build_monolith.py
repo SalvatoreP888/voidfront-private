@@ -3,27 +3,131 @@
 Voidfront_Ancients_Ascendant.html must stay byte-equivalent in behaviour to
 modular/index.html: inline the two stylesheets in <link> order and the three
 scripts in <script> order. Run from the repo root: python tools/build_monolith.py
+
+VF-031 reproducible-build modes (no behaviour change to the default output):
+
+  python tools/build_monolith.py --check
+      Exit 0 when the committed monolith is byte-identical to a fresh build;
+      exit 1 (naming the stale artifact) otherwise. Used by CI and by the
+      "verify, then merge" gate — never hand-edit the monolith.
+
+  python tools/build_monolith.py --manifest tools/build_manifest.json
+      Write a JSON manifest of SHA-256 checksums for every build input and
+      the output artifact, plus the builder version. The manifest is the
+      artifact-parity record for a release; regenerate it per release.
+
+  python tools/build_monolith.py --output _scratch/monolith_test.html
+      Write to an alternate path (scratch comparison without touching the
+      committed artifact).
+
+Reproducibility notes: all file I/O uses explicit LF newlines
+(`newline="\\n"`) so a Windows checkout produces byte-identical output to a
+Unix one; inputs are inlined in a fixed order from the INPUTS table below.
+Future bundled-module inputs (e.g. extracted .wgsl shaders, VF-012) extend
+the INPUTS table rather than adding ad-hoc replace blocks.
 """
+import argparse
+import hashlib
+import json
 import pathlib
+import sys
+
+BUILDER_VERSION = "vf031-1"
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 INDEX = ROOT / "modular" / "index.html"
 OUT = ROOT / "Voidfront_Ancients_Ascendant.html"
 
-html = INDEX.read_text(encoding="utf-8")
+# (kind, index-relative path, tag template). Order is part of the artifact.
+INPUTS = [
+    ("css", "css/01-voidfront.css", '<link rel="stylesheet" href="{rel}">'),
+    ("css", "css/02-living-fleets.css", '<link rel="stylesheet" href="{rel}">'),
+    ("js", "js/01-compute.js", '<script src="{rel}"></script>'),
+    ("js", "js/02-renderer.js", '<script src="{rel}"></script>'),
+    ("js", "js/03-main.js", '<script src="{rel}"></script>'),
+]
 
-for rel in ["css/01-voidfront.css", "css/02-living-fleets.css"]:
-    tag = f'<link rel="stylesheet" href="{rel}">'
-    assert tag in html, f"missing stylesheet tag: {tag}"
-    css = (INDEX.parent / rel).read_text(encoding="utf-8")
-    html = html.replace(tag, f"<style>\n{css}\n</style>")
 
-for rel in ["js/01-compute.js", "js/02-renderer.js", "js/03-main.js"]:
-    tag = f'<script src="{rel}"></script>'
-    assert tag in html, f"missing script tag: {tag}"
-    js = (INDEX.parent / rel).read_text(encoding="utf-8")
-    html = html.replace(tag, f"<script>\n{js}\n</script>")
+def read_lf(path):
+    # Universal-newline read (newline=None): CRLF/CR in a Windows checkout
+    # are normalized to \n, so the build is identical on every platform.
+    with open(path, "r", encoding="utf-8", newline=None) as f:
+        return f.read()
 
-assert '<link rel="stylesheet"' not in html and '<script src=' not in html, "monolith still references external files"
-OUT.write_text(html, encoding="utf-8")
-print(f"wrote {OUT} ({len(html)} chars)")
+
+def sha256_text(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def build():
+    """Return (html, checksums) where checksums maps rel path -> sha256."""
+    checksums = {}
+    html = read_lf(INDEX)
+    checksums["modular/index.html"] = sha256_text(html)
+    for kind, rel, tag_tpl in INPUTS:
+        tag = tag_tpl.format(rel=rel)
+        assert tag in html, f"missing {'stylesheet' if kind == 'css' else 'script'} tag: {tag}"
+        body = read_lf(INDEX.parent / rel)
+        checksums[f"modular/{rel}"] = sha256_text(body)
+        if kind == "css":
+            html = html.replace(tag, f"<style>\n{body}\n</style>")
+        else:
+            html = html.replace(tag, f"<script>\n{body}\n</script>")
+    assert '<link rel="stylesheet"' not in html and "<script src=" not in html, (
+        "monolith still references external files"
+    )
+    return html, checksums
+
+
+def write_lf(path, text):
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--check", action="store_true",
+                    help="verify the committed monolith matches a fresh build")
+    ap.add_argument("--manifest", metavar="PATH", default=None,
+                    help="write a JSON SHA-256 manifest of inputs + output")
+    ap.add_argument("--output", metavar="PATH", default=None,
+                    help="write the built monolith to PATH instead of the default")
+    args = ap.parse_args(argv)
+
+    html, checksums = build()
+    out_path = pathlib.Path(args.output) if args.output else OUT
+
+    if args.check:
+        current = read_lf(out_path) if out_path.exists() else None
+        if current != html:
+            print(f"STALE: {out_path} does not match a fresh build "
+                  f"(expected sha256 {sha256_text(html)}); "
+                  f"run: python tools/build_monolith.py", file=sys.stderr)
+            return 1
+        print(f"OK: {out_path} matches fresh build "
+              f"(sha256 {sha256_text(html)}, {len(html)} chars)")
+    else:
+        write_lf(out_path, html)
+        print(f"wrote {out_path} ({len(html)} chars)")
+
+    if args.manifest:
+        manifest = {
+            "builder": BUILDER_VERSION,
+            "inputs": checksums,
+            "output": {
+                "path": out_path.name,
+                "sha256": sha256_text(html),
+                "chars": len(html),
+            },
+        }
+        mpath = pathlib.Path(args.manifest)
+        with open(mpath, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(manifest, f, indent=2)
+            f.write("\n")
+        print(f"wrote {mpath} ({len(checksums)} inputs)")
+
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

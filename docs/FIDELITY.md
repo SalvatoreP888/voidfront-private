@@ -1,0 +1,33 @@
+# Fidelity contract (non-negotiable, applies to every item)
+
+From master plan §2, condensed as the working gate list:
+
+1. Fixed `1/60` timestep and current subsystem cadences. Render
+   interpolation may change presentation, never authoritative combat state.
+2. Preserve factions, weapon behavior, directional shields, shield surges,
+   nuclear strikes, voxel-supported mounts, connected-component breakup,
+   wreck interactions, crew accounting, production, refitting, legal warp
+   travel, and manual/sandbox controls.
+3. Preserve off-screen battles. Camera/zoom must not change damage,
+   collision outcomes, production, targeting cadence, or survival.
+4. No silent caps: never drop ships, projectiles, impacts, or destruction
+   for speed. Exhausted resources grow/chunk storage, drain work, use a
+   correct fallback, or pause with an explicit diagnostic.
+5. Balance values stay: the 500/1,000 fighter checks are existing production
+   governors. Consolidate into documented config without changing values;
+   raising them is a separate balance/scenario change (see
+   `docs/LARGE_BATTLE_GATES.md`).
+6. No automatic hits, no ignored friendly obstruction, no shortened debris
+   life, no undocumented contact-iteration reduction.
+7. Ordered gameplay is behavior: CPU iteration order, target reservations,
+   RNG consumption, spawn timing, shield depletion, interception, and
+   penetration order.
+8. Keep a runnable pinned reference + independently switchable backends. A
+   failed candidate must not invalidate the stable release.
+9. Projectiles: stable compaction only (no blind swap-remove); no globally
+   time-sorted solver; no readback removal before consumers migrate; GPU
+   impacts need an ordered, revisioned, overflow-handled protocol.
+
+Enforcement: golden fingerprint `a80212f3…4ca4d0`
+(`tools/golden/rounds_cpu.json`) bit-identical at every commit; the 8
+regression suites green with 0 fail / 0 skip.
