@@ -853,9 +853,13 @@ function visible(x,y,r=0){const sc=base*camera.z;return Math.abs(x-camera.x)<cw/
      ctx.restore();ctx.globalAlpha=1;st.effects+=n;
     }
    }
-   if(selected.has(s.id)&&!root.classList.contains('cinema')){
+   // Selection overlays (ring, bar, move-order line) take reference-exact
+   // culling: order lines are unbounded, so the r+70 shipArt rule applies,
+   // not the conservative extent.
+   if(selected.has(s.id)&&!root.classList.contains('cinema')&&visible(s.x,s.y,s.r+70)){
     ctx.strokeStyle=COLORS[s.team];ctx.lineWidth=1/sc;ctx.setLineDash([7/sc,5/sc]);ctx.beginPath();ctx.arc(s.x,s.y,s.r+9/sc,0,TAU);ctx.stroke();ctx.setLineDash([]);
     const w=Math.max(s.r*1.6,70/sc);ctx.fillStyle='#030911';ctx.fillRect(s.x-w/2,s.y-s.r-18/sc,w,4/sc);ctx.fillStyle=COLORS[s.team];ctx.fillRect(s.x-w/2,s.y-s.r-18/sc,w*s.structure,4/sc);
+    if(s.order&&s.order.kind==='move'){ctx.strokeStyle=COLORS[s.team]+'66';ctx.setLineDash([7/sc,7/sc]);ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(s.order.x,s.order.y);ctx.stroke();ctx.setLineDash([]);ctx.strokeRect(s.order.x-6/sc,s.order.y-6/sc,12/sc,12/sc);}
    }
   }
  }
@@ -2060,7 +2064,13 @@ function drawOrdnanceInstanced(sc){
   ctx.restore();
  };
  for(const p of rounds){
-  if(!extentVisible(p.x,p.y,60))continue;
+  // Unbounded visuals take reference-exact culling: a guided seeker's path
+  // trail can stretch anywhere, so any margin beyond the reference 45 would
+  // paint trail pixels the reference never draws (interior extras). Bounded
+  // bodies keep the conservative 60 (extras stay rim-local, crop-excluded).
+  const longTrail=p.guided&&p.path&&p.path.length>1;
+  if(longTrail){if(!visible(p.x,p.y,45))continue;}
+  else if(!extentVisible(p.x,p.y,60))continue;
   if(drawBiter(p,sc)||drawRamDrone(p,sc)||drawSeeker(p,sc)||drawEscalationRound(p,sc)||drawAncientProjectile(p,sc))continue;
   const a=Math.atan2(p.vy,p.vx),ca=Math.cos(a),sa=Math.sin(a),len=p.fragment?5:HEAVY_KINDS.has(p.kind)?24:p.kind==='fort'?30:12,w=Math.max(p.r||1,.65/sc);
   if(p.kind==='crystal'){
