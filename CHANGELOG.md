@@ -43,8 +43,10 @@ First assignment from the master plan / agent handoff (`65d0735` reviewed baseli
   `regress_probe.mjs` 8/8 PASS 0 skip (after fixing a suite pause-ordering bug and a
   game-side prepare-churn restore gap found by the first run — `_scratch/run_probe.md`);
   `regress_alpha.mjs` 25/25 PASS (CPU invariants + WebGPU 600 steps, both backends);
-  `regress_imperium.mjs` 18/18 PASS; `perf_fixtures.mjs opening` exit 0 with
-  `stageStats.opening.enabled: true` and populated stage rings; monolith rebuilt via
+  `regress_imperium.mjs` 18/18 PASS; all 5 perf fixtures (`opening`, `dense-fleet`,
+  `projectile-heavy`, `machine-production`, `destruction`) exit 0 with
+  `stageStats.<fixture>.enabled: true` and populated stage rings
+  (`tools/perf_evidence/`); monolith rebuilt via
   `tools/build_monolith.py`. Hardware-GPU performance remains UNVERIFIED; no
   performance-based default changes were made. Rollback: branch
   `perf/vf001-vf004-foundation` (VF-005+ deliberately not started — first-assignment
