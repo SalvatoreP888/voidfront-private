@@ -1,7 +1,15 @@
 # Voidfront — Changelog
 
-## 2026-10-03 — Perf: VF-006–VF-007 (reusable staging, safe scratch buffers, stable projectile compaction)
+## 2026-10-03 — Perf: VF-005–VF-007 (roster counters, reusable staging, safe scratch buffers, stable projectile compaction)
 Second assignment from the master plan (branch `perf/vf005-vf009-lowrisk`, pre-change baseline `acd1cb8` / tag `pre-vf005`). Behavior-preservation gate: `regress_rounds` golden fingerprint `a80212f3…` identical pre/post change (CPU, SwiftShader software env).
+- **VF-005 — shared roster / production counters**: incrementally maintained
+  `unitRoster` (alive fighter counts + alive bastion Sets per team); `countFighters()`
+  O(1) copy from the roster (10-tick cadence and all readers untouched);
+  `machineConstruction()` bastion cap + near-objective scan read the roster (same
+  filters and short-circuits; same-tick visibility preserved by Set-insert at spawn);
+  roster cleared at all **9** wholesale fleet-discard sites (reset/lab/trial loaders).
+  Test-only `__test.rosterAudit()`; new gate `tools/regress_roster.mjs` (3300-tick
+  opening parity, machine scenario parity incl. ≤3-bastion rule, finite invariants).
 - **VF-006 — reusable compute staging + scratch buffers** (`modular/js/03-main.js`):
   per-tick compute job records recycle from `computeJobPool` behind the existing
   `inFlight` settle gates (guards cited: pump/step/reprobe); shield snapshots refresh
