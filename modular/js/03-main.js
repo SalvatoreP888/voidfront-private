@@ -755,7 +755,6 @@ function visible(x,y,r=0){const sc=base*camera.z;return Math.abs(x-camera.x)<cw/
  //   SAME hullSprite(s) call as shipArt (repaints only when v.dirty), per
  //   ship per frame. No shared undamaged sprite, no cross-ship cache key.
  // - Layer/blend preserved: entries are partitioned into source-over hull /
- //   body batches and screen-blend glow/engine batches, flushed in reference
  //   order (hulls, then screen effects). No capital art removed: ineligible
  //   ships (r>=20, arsenals, ancients, broods, tenders, warp, selected
  //   overlays, labels) always take the reference shipArt path.
@@ -765,7 +764,7 @@ function visible(x,y,r=0){const sc=base*camera.z;return Math.abs(x-camera.x)<cw/
  // - Inert by default: vfInstancing.enabled=false reproduces the exact
  //   reference call sequence (drawShips/drawOrdnance dispatch to Reference).
  // - No sim state is touched: pure render substitution, golden-safe.
- const vfInstancing={enabled:false,stats:{frames:0,smallCraft:0,projectiles:0,effects:0,fallbacks:0,saveAvoided:0}};
+ const vfInstancing={enabled:false,mode:'all',stats:{frames:0,smallCraft:0,projectiles:0,effects:0,fallbacks:0,saveAvoided:0}};
  function shipFullExtent(s){
   let e=(s.r||0)+70;
   if(s.shieldRx)e=Math.max(e,(s.shieldRx||0)+20);
@@ -790,7 +789,7 @@ function visible(x,y,r=0){const sc=base*camera.z;return Math.abs(x-camera.x)<cw/
   return[{x:cx+lx0*cos-ly0*sin,y:cy+lx0*sin+ly0*cos},{x:cx+lx1*cos-ly0*sin,y:cy+lx1*sin+ly0*cos},{x:cx+lx1*cos-ly1*sin,y:cy+lx1*sin+ly1*cos},{x:cx+lx0*cos-ly1*sin,y:cy+lx0*sin+ly0*cos}];
  }
  function drawShips(sc){
-  if(!vfInstancing.enabled){for(const s of ships)if(s.alive&&!s.transit&&s.r>=20)shipArt(s,sc);for(const s of ships)if(s.alive&&!s.transit&&s.r<20)shipArt(s,sc);return;}
+  if(!vfInstancing.enabled||vfInstancing.mode==='rounds'){for(const s of ships)if(s.alive&&!s.transit&&s.r>=20)shipArt(s,sc);for(const s of ships)if(s.alive&&!s.transit&&s.r<20)shipArt(s,sc);return;}
   const st=vfInstancing.stats;st.frames++;
   const useBlit=ctx&&typeof ctx.blitSpriteDirect==='function'&&typeof ctx.rectDirect==='function';
   const hulls=[];
@@ -806,20 +805,17 @@ function visible(x,y,r=0){const sc=base*camera.z;return Math.abs(x-camera.x)<cw/
    hulls.push({pic,s,ca,sa,px});
   }
   const ordered=hulls;
-  // Order-exact per-ship emission: reference shipArt draws engine plumes
-  // (screen) then hull (source-over) then damage heat then selection, per
-  // ship in ships[] order. Source-over and alpha-screen blends are not
-  // commutative under overlap, so the instanced path reproduces that exact
-  // sequence and batches only the transform setup: plume quads are
-  // world-space (no save/translate/rotate), hulls keep one transform save
-  // on canvas or a blit on WebGPU. Engine state is set explicitly without
-  // save() (outer composite/alpha are constant 1/source-over here), which
-  // is state-identical and saves one pair per healthy ship.
-  const quadPath=q=>{ctx.beginPath();ctx.moveTo(q[0].x,q[0].y);ctx.lineTo(q[1].x,q[1].y);ctx.lineTo(q[2].x,q[2].y);ctx.lineTo(q[3].x,q[3].y);ctx.closePath();ctx.fill();};
-  const emitQuad=(quad,style,alpha)=>{
-   if(useBlit)ctx.rectDirect(quad,style,alpha);
-   else{ctx.globalAlpha=alpha;ctx.fillStyle=style;quadPath(quad);}
-  };
+  // Backend-split emission, order-exact per ship (plumes → hull → heat):
+  // - WebGPU (blit path): world-space quads flow through the engine's live
+  //   canvas transform to device space via the same transform() primitive
+  //   drawImage/fillRect use — bit-identical vertices, fewer transform-
+  //   stack operations per item.
+  // - Canvas2D: Canvas rasterizes precomputed quads differently than native
+  //   transform composition at large world coordinates (proven by
+  //   tools/regress_instancing.mjs I4 probes), so filled shapes use the
+  //   reference calls verbatim (engineArt per ship); the win here is
+  //   eligibility/culling plus skipping empty damage-block saves.
+  const emitQuad=(quad,style,alpha)=>{ctx.rectDirect(quad,style,alpha);};
   for(const e of ordered){
    const s=e.s,r=s.r,health=s.systems?.engine??1;
    let plumeCount=0;
@@ -829,10 +825,12 @@ function visible(x,y,r=0){const sc=base*camera.z;return Math.abs(x-camera.x)<cw/
     if(s.vox){const v=s.vox,xx=clamp(Math.floor(v.nx/2+tail*r/v.cs),0,v.nx-1),yy=clamp(Math.floor(v.ny/2+y/v.cs),0,v.ny-1);if(v.top[xx+yy*v.nx]<0)occluded=true;}
     if(!occluded){
      const len=r*(.16+power*.30)*health,w=.10*r;
-     ctx.globalCompositeOperation='screen';
-     emitQuad(rotQuad(s.x,s.y,e.ca,e.sa,tail*r-len,y-w,tail*r,y+w),s.team?'#abd89688':'#87d0ef7a',.66);
-     emitQuad(rotQuad(s.x,s.y,e.ca,e.sa,tail*r-len*.4,y-w*.55,tail*r,y+w*.55),s.team?'#e2ffd5':'#e8faff',.9);
-     ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;plumeCount=2;
+     if(useBlit){
+      ctx.globalCompositeOperation='screen';
+      emitQuad(rotQuad(s.x,s.y,e.ca,e.sa,tail*r-len,y-w,tail*r,y+w),s.team?'#abd89688':'#87d0ef7a',.66);
+      emitQuad(rotQuad(s.x,s.y,e.ca,e.sa,tail*r-len*.4,y-w*.55,tail*r,y+w*.55),s.team?'#e2ffd5':'#e8faff',.9);
+      ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;plumeCount=2;
+     }else{engineArt(s,sc);plumeCount=2;}
     }
    }
    st.effects+=plumeCount;
@@ -843,7 +841,7 @@ function visible(x,y,r=0){const sc=base*camera.z;return Math.abs(x-camera.x)<cw/
     st.saveAvoided+=1+(health>=.07?1:0)+((s.vox&&e.px>10&&(s.damageSites||[]).every(h=>sim-h.t>9))?1:0);
    }else{
     const p=e.pic;ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.angle);ctx.imageSmoothingEnabled=false;ctx.drawImage(p.canvas,p.ox,p.oy,p.w,p.h);ctx.restore();ctx.imageSmoothingEnabled=true;st.smallCraft++;
-    st.saveAvoided+=(health>=.07?1:0)+((s.vox&&e.px>10&&(s.damageSites||[]).every(h=>sim-h.t>9))?1:0);
+    st.saveAvoided+=((s.vox&&e.px>10&&(s.damageSites||[]).every(h=>sim-h.t>9))?1:0);
    }
    if(s.vox&&s.warp<=0&&s.r*sc>10){
     const sites=(s.damageSites||[]).filter(h=>sim-h.t<=9);
@@ -2037,12 +2035,14 @@ function updateWrecks(){
  for(let i=hitEffects.length-1;i>=0;i--){hitEffects[i].life-=DT;if(hitEffects[i].life<=0){hitEffects[i]=hitEffects[hitEffects.length-1];hitEffects.pop();}}
 }
 // VF-014 projectile/effect instances (dispatched by drawOrdnance).
-// Same world-space quads, colors and order as drawOrdnanceReference:
-// beams + special kinds keep their reference draws; simple bodies
-// (default/rocket/corrosive) batch as world-space quads in rounds[] order
-// (source-over layer, order-exact). Crystal keeps its path triangulation
-// via the reference fallback. Culling uses extentVisible(p,60),
-// conservative over the reference margin 45 (max body len 30 + AA).
+// Beams + special kinds keep their reference draws; simple bodies
+// (default/rocket/corrosive) emit in rounds[] order (order-exact).
+// Crystal keeps its path triangulation via the reference fallback.
+// Backend split: WebGPU batches world-space quads through the live canvas
+// transform (bit-identical vertices); Canvas2D uses the reference
+// save/translate/rotate/fillRect sequence verbatim (precomputed quads
+// rasterize differently there at large world coordinates). Culling uses
+// extentVisible(p,60), conservative over the reference margin 45.
 // hitEffects keep the reference arc/spoke draws (stroke parity).
 function drawOrdnanceInstanced(sc){
  drawInterceptorWeapons(sc);drawTerranBeams(sc);drawEscalationBeams(sc);drawAncientBeams(sc);drawGodArsenal(sc);ctx.lineCap='round';
@@ -2051,10 +2051,13 @@ function drawOrdnanceInstanced(sc){
  // stays in rounds[] order (same as the reference). Batching only skips the
  // per-round save/translate/rotate; fill style is set per quad in sequence.
  let n=0;
- const emit=(style,lx0,ly0,lx1,ly1,p,ca,sa)=>{
-  const q=rotQuad(p.x,p.y,ca,sa,lx0,ly0,lx1,ly1);
-  if(useBlit)ctx.rectDirect(q,style,1);
-  else{ctx.fillStyle=style;ctx.beginPath();ctx.moveTo(q[0].x,q[0].y);ctx.lineTo(q[1].x,q[1].y);ctx.lineTo(q[2].x,q[2].y);ctx.lineTo(q[3].x,q[3].y);ctx.closePath();ctx.fill();}
+ const emit=(style,lx0,ly0,lx1,ly1,p,ca,sa)=>{ctx.rectDirect(rotQuad(p.x,p.y,ca,sa,lx0,ly0,lx1,ly1),style,1);};
+ const emitRef=(p,a,len,w)=>{
+  ctx.save();ctx.translate(p.x,p.y);ctx.rotate(a);
+  if(p.kind==='rocket'){ctx.fillStyle='#9eabb6';ctx.fillRect(-10,-w,14,w*2);ctx.fillStyle='#e8ba78';ctx.fillRect(-16,-w*.5,6,w);}
+  else if(p.kind==='corrosive'){ctx.fillStyle='#446947';ctx.fillRect(-5,-w,w*3,w*2);ctx.fillStyle=p.color;ctx.fillRect(0,-w*.6,w,w*1.2);}
+  else{ctx.fillStyle=p.color||'#e4cb9f';ctx.fillRect(-len,-w*.50,len,w);ctx.fillStyle='#fff2d3';ctx.fillRect(-3,-w*.37,3,w*.74);}
+  ctx.restore();
  };
  for(const p of rounds){
   if(!extentVisible(p.x,p.y,60))continue;
@@ -2065,12 +2068,20 @@ function drawOrdnanceInstanced(sc){
    ctx.fillStyle=p.color||'#9feced';ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-5,-w*1.5);ctx.lineTo(-10,0);ctx.lineTo(-5,w*1.5);ctx.closePath();ctx.fill();
    ctx.restore();st.fallbacks++;continue;
   }
-  if(p.kind==='rocket'){emit('#9eabb6',-10,-w,4,w,p,ca,sa);emit('#e8ba78',-16,-w*.5,-10,w*.5,p,ca,sa);}
-  else if(p.kind==='corrosive'){emit('#446947',-5,-w,-5+w*3,w,p,ca,sa);emit(typeof p.color==='string'?p.color:'#bdea82',0,-w*.6,w,w*.6,p,ca,sa);}
-  else{emit(typeof p.color==='string'?p.color||'#e4cb9f':'#e4cb9f',-len,-w*.50,0,w*.50,p,ca,sa);emit('#fff2d3',-3,-w*.37,0,w*.37,p,ca,sa);}
+  // Canvas2D rasterizes precomputed quads differently than native transform
+  // composition at large world coordinates (I4 probe), so canvas rounds use
+  // the reference save/translate/rotate/fillRect sequence verbatim; the
+  // WebGPU blit path is bit-identical by construction (same JS-double
+  // corners through the live canvas transform, fp32 upload, same shader).
+  if(useBlit){
+   if(p.kind==='rocket'){emit('#9eabb6',-10,-w,4,w,p,ca,sa);emit('#e8ba78',-16,-w*.5,-10,w*.5,p,ca,sa);}
+   else if(p.kind==='corrosive'){emit('#446947',-5,-w,-5+w*3,w,p,ca,sa);emit(typeof p.color==='string'?p.color:'#bdea82',0,-w*.6,w,w*.6,p,ca,sa);}
+   else{emit(typeof p.color==='string'?p.color||'#e4cb9f':'#e4cb9f',-len,-w*.50,0,w*.50,p,ca,sa);emit('#fff2d3',-3,-w*.37,0,w*.37,p,ca,sa);}
+   st.saveAvoided+=1;
+  }else emitRef(p,a,len,w);
   n++;
  }
- st.projectiles+=n;st.saveAvoided+=n;
+ st.projectiles+=n;
   drawOrdnanceEffectsReference(sc);
   ctx.lineCap='butt';
  }
@@ -2080,7 +2091,7 @@ function drawOrdnanceInstanced(sc){
    else{for(let i=0;i<5;i++){const a=e.a+i*1.255;ctx.beginPath();ctx.moveTo(Math.cos(a)*e.size*.1,Math.sin(a)*e.size*.1);ctx.lineTo(Math.cos(a)*e.size*(.3+progress),Math.sin(a)*e.size*(.3+progress));ctx.stroke();}}
    ctx.restore();}
  }
- function drawOrdnance(sc){if(vfInstancing.enabled)return drawOrdnanceInstanced(sc);return drawOrdnanceReference(sc);}
+ function drawOrdnance(sc){if(vfInstancing.enabled&&vfInstancing.mode!=='ships')return drawOrdnanceInstanced(sc);return drawOrdnanceReference(sc);}
 function drawOrdnanceReference(sc){
  drawInterceptorWeapons(sc);drawTerranBeams(sc);drawEscalationBeams(sc);drawAncientBeams(sc);drawGodArsenal(sc);ctx.lineCap='round';
  for(const p of rounds){if(!visible(p.x,p.y,45))continue;if(drawBiter(p,sc)||drawRamDrone(p,sc)||drawSeeker(p,sc)||drawEscalationRound(p,sc)||drawAncientProjectile(p,sc))continue;const a=Math.atan2(p.vy,p.vx),nx=Math.cos(a),ny=Math.sin(a),len=p.fragment?5:HEAVY_KINDS.has(p.kind)?24:p.kind==='fort'?30:12,w=Math.max(p.r||1,.65/sc);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(a);
@@ -5303,7 +5314,7 @@ root.__wingSupport={placement:dronePlacement,place:placeRamDrones,spawnAt:spawnR
 root.__compute={status(){return{active:simulation.active,preference:simulation.preference,checking:simulation.checking,inFlight:simulation.inFlight,reason:simulation.reason,stats:{...simulation.stats},performanceTrial:simulation.trial,errors:simulation.errors.slice(),lossGuard:{...backendLoss.compute},device:simulation.engine?.status?.()||simulation.lastDiagnostics};},select:selectSimulation,async step(n=1){if(simulation.inFlight)throw new Error('Wait for the current compute step.');for(let i=0;i<n;i++)await computeTick();updateHUD();simulationUI();},loseDevice(){if(simulation.engine?.loseDevice)simulation.engine.loseDevice();else simulation.engine?.device.destroy();},diagnostics:exportComputeDiagnostics,bridge:bridgeReport};
 root.__origins={state(){return{flightStats:{...flightStats},godStats:{...godStats},godFields:godFields.map(e=>({...e,hits:[...e.hits]})),homeAssembly:homeAssembly.map(a=>a?{count:a.count,maxDistance:a.maxDistance,site:a.home.id}:null),interceptorEnabled,flightTrial};},godCast,loadInterceptorTrial,traceInterceptorBeam,launchSeeker,updateGuidedMissiles,updateInterceptorArsenals,updateGodArsenal,updateOriginHUD,initInterceptor,beginHomeAssembly,homeSpawnPosition,completeHomeAssembly,FLIGHT_KIT};
 root.__graphics={status(){return {preference:graphics.preference,active:graphics.active,checking:graphics.checking,reason:graphics.reason,errors:graphics.errors.slice(),secureContext:isSecureContext,apiAvailable:!!navigator.gpu,stats:graphics.engine?{...graphics.engine.stats}:null,adapter:graphics.engine?.adapterInfo||null,contextId:graphics.engine?._ctx?graphics.engine._ctx.id:null,lossGuard:{...backendLoss.graphics}};},select:selectRenderer,snapshot:battlefieldPNG,loseDevice(){if(graphics.engine?.loseDevice)graphics.engine.loseDevice();else graphics.engine?.device.destroy();}};
-root.__render={setInstancing(on){vfInstancing.enabled=!!on;if(!on)vfInstancing.stats.frames=0;return vfInstancing.enabled;},instancingStats(){return{enabled:vfInstancing.enabled,...vfInstancing.stats};},shipFullExtent,extentVisible,smallCraftEligible,refVisible(x,y,r){return visible(x,y,r);},hullSpriteFor:hullSprite,drawShips,drawOrdnanceInstanced,drawOrdnanceReference};
+root.__render={setInstancing(on){vfInstancing.enabled=!!on;if(!on)vfInstancing.stats.frames=0;return vfInstancing.enabled;},setMode(m){vfInstancing.mode=(m==='ships'||m==='rounds')?m:'all';return vfInstancing.mode;},instancingStats(){return{enabled:vfInstancing.enabled,mode:vfInstancing.mode,...vfInstancing.stats};},shipFullExtent,extentVisible,smallCraftEligible,refVisible(x,y,r){return visible(x,y,r);},hullSpriteFor:hullSprite,drawShips,drawOrdnanceInstanced,drawOrdnanceReference};
 root.__living={options:livingOptions,ledger(){return ledger;},crewTables:CREW_COMPLEMENTS,viewShip,inspect:inspectVessel,close:closeInterior,rooms:getRoomStatus,build:makeLivingModel,renderInterior:drawInterior,tab:selectCommandTab,watch:setFilmMode,travelSeconds,destroyShip:explodeWreck,resetLedger,registerCrew,recordCasualty,paint:paintHull,model:modelTemplate};
 root.__debris={options:debrisCleanup,setLifetime:setDebrisLifetime,clear:clearBattleDebris,opacity:debrisOpacity,makeFragment,chipAt,draw:drawWrecks,query(x,y,r){return debrisGrid.near(x,y,r,[]);}};
 root.__triad={systems:SYSTEMS,links:SYSTEM_LINKS,route:systemRoute,canJump:canSystemJump,systemOf,nearestSystem,entries:JUMP_ENTRIES,definition:shipDefinition,status(){return{started:interstellar.started,completed:interstellar.completed,blocked:interstellar.blocked,arrivalsWaiting:interstellar.arrivalsWaiting,records:interstellar.records.slice()};},focus:focusSystem,overview:triadOverview,send:dispatchSelectedSystem,showcase:warpShowcase,begin:beginSystemTransfer,advance:updateSystemTransfer,goal:interstellarGoal,enforce:enforceSystemBoundaries,safeArrival:safeSystemArrival};
