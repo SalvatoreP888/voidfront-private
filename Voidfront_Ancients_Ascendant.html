@@ -1665,10 +1665,10 @@ function moveShip(s){
    else if(sim<s.passUntil)goal={x:s.passX,y:s.passY};
    else if(dd<(s.factionKey==='imperium'?Math.max(110,t.r+30):Math.max(155,t.r+55))){const a=s.angle+s.side*.7;s.passUntil=sim+(s.factionKey==='imperium'?1.9:3.2);s.passX=s.x+Math.cos(a)*450;s.passY=s.y+Math.sin(a)*450;goal={x:s.passX,y:s.passY};s.aiMode='BREAK / REFORM';warCounters.formationRegroups++;}
    else{const predict=clamp(dd/(d.v+20),.3,2.2),a=Math.atan2(t.y-s.y,t.x-s.x);goal={x:t.x+t.vx*predict-Math.sin(a)*s.side*75,y:t.y+t.vy*predict+Math.cos(a)*s.side*75};s.aiMode=s.type==='bomber'?'BOMBING RUN':'INTERCEPT / ATTACK PASS';}
-  }else if(s.type!=='carrier'){
-   const standoff=s.factionKey==='imperium'&&s.team===0&&s.r>=20?.34:s.team===0&&s.r>=20&&LINE_SHIPS.has(s.type)?.5:.72;
-   const range=d.range*standoff,nx=(s.x-t.x)/(dd||1),ny=(s.y-t.y)/(dd||1);
-   goal={x:t.x+nx*range,y:t.y+ny*range,stop:true};s.aiMode='STANDOFF / '+hullName(t).toUpperCase();
+  }else if(s.type!=='carrier'||(s.factionKey==='imperium'&&s.team===0)){
+   const imp=s.factionKey==='imperium'&&s.team===0&&s.r>=20;
+   const range=imp?t.r+320:d.range*(s.team===0&&s.r>=20&&LINE_SHIPS.has(s.type)?.5:.72),nx=(s.x-t.x)/(dd||1),ny=(s.y-t.y)/(dd||1);
+   goal={x:t.x+nx*range,y:t.y+ny*range,stop:!imp};s.aiMode=(imp?'BRAWL / ':'STANDOFF / ')+hullName(t).toUpperCase();
   }
  }}else if(small&&!s.order){const gr=s.group;if(gr&&nearestSystem(gr.x,gr.y)===systemOf(s)&&Math.hypot(s.x-gr.x,s.y-gr.y)>(s.type==='fighter'?130:180)){goal={x:gr.x*.60+goal.x*.40,y:gr.y*.60+goal.y*.40};s.aiMode=s.type==='fighter'?'COMBAT AIR PATROL':'REGROUP / TRANSIT';}if(s.type==='fighter')cruise*=.96;else cruise*=.85;}
  if(s.retreating){s.target=null;s.aiMode='WITHDRAW / '+(sites[s.objective]?.name||'SAFE HARBOR');}
@@ -2378,10 +2378,10 @@ function prepareComputeRecord(s){
    else if(sim<s.passUntil)goal={x:s.passX,y:s.passY};
    else if(dd<(s.factionKey==='imperium'?Math.max(110,t.r+30):Math.max(155,t.r+55))){const a=s.angle+s.side*.7;s.passUntil=sim+(s.factionKey==='imperium'?1.9:3.2);s.passX=s.x+Math.cos(a)*450;s.passY=s.y+Math.sin(a)*450;goal={x:s.passX,y:s.passY};s.aiMode='BREAK / REFORM';warCounters.formationRegroups++;}
    else{const predict=clamp(dd/(d.v+20),.3,2.2),a=Math.atan2(t.y-s.y,t.x-s.x);goal={x:t.x+t.vx*predict-Math.sin(a)*s.side*75,y:t.y+t.vy*predict+Math.cos(a)*s.side*75};s.aiMode=s.type==='bomber'?'BOMBING RUN':'INTERCEPT / ATTACK PASS';}
-  }else if(s.type!=='carrier'){
-   const standoff=s.factionKey==='imperium'&&s.team===0&&s.r>=20?.34:s.team===0&&s.r>=20&&LINE_SHIPS.has(s.type)?.5:.72;
-   const range=d.range*standoff,nx=(s.x-t.x)/(dd||1),ny=(s.y-t.y)/(dd||1);
-   goal={x:t.x+nx*range,y:t.y+ny*range,stop:true};s.aiMode='STANDOFF / '+hullName(t).toUpperCase();
+  }else if(s.type!=='carrier'||(s.factionKey==='imperium'&&s.team===0)){
+   const imp=s.factionKey==='imperium'&&s.team===0&&s.r>=20;
+   const range=imp?t.r+320:d.range*(s.team===0&&s.r>=20&&LINE_SHIPS.has(s.type)?.5:.72),nx=(s.x-t.x)/(dd||1),ny=(s.y-t.y)/(dd||1);
+   goal={x:t.x+nx*range,y:t.y+ny*range,stop:!imp};s.aiMode=(imp?'BRAWL / ':'STANDOFF / ')+hullName(t).toUpperCase();
   }
  }}else if(small&&!s.order){const gr=s.group;if(gr&&nearestSystem(gr.x,gr.y)===systemOf(s)&&Math.hypot(s.x-gr.x,s.y-gr.y)>(s.type==='fighter'?130:180)){goal={x:gr.x*.60+goal.x*.40,y:gr.y*.60+goal.y*.40};s.aiMode=s.type==='fighter'?'COMBAT AIR PATROL':'REGROUP / TRANSIT';}if(s.type==='fighter')cruise*=.96;else cruise*=.85;}
  if(s.retreating){s.target=null;s.aiMode='WITHDRAW / '+(sites[s.objective]?.name||'SAFE HARBOR');}

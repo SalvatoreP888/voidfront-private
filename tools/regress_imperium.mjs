@@ -91,11 +91,22 @@ const esf=await p.evaluate(()=>{const t=vf().__test,c=t.state().camera;
     return(byF.imperium||0)+['macro','nova','melta'].reduce((a,k)=>a+(byW[k]||0),0);};
   let steps=0; while(impFired()<=0&&steps<3600){t.step(200);steps+=200;}
   const es=t.state().escalationStats||{};
+  // brawl probe: isolated duel corner so the spawned imp must be the one closing
+  const foe2=t.spawn(1,'cruiser',4000,4000,false);
+  const imp2=t.spawn(0,'battleship',4800,4000,false);
+  let seen=false,has=false;
+  if(imp2&&foe2){for(let n=0;n<600;n+=50){t.step(50);
+    if(imp2.target&&imp2.target.alive){has=true;
+      if(String(imp2.aiMode||'').startsWith('BRAWL')){seen=true;break;}}}}
   return{steps,fired:impFired(),shots:es.shots,byFaction:es.byFaction,
-    impArmed:!!(imp&&imp.extraArsenal&&imp.extraArsenal.mounts.length)};});
+    impArmed:!!(imp&&imp.extraArsenal&&imp.extraArsenal.mounts.length),
+    impMode:seen?'BRAWL (sampled)':(imp2?imp2.aiMode:''),impTgt:has};});
 check('imperium escalation fired', (esf.fired||0)>0&&esf.impArmed,
   'probeSteps:'+esf.steps+' imperium-attributed:'+esf.fired+' armed:'+esf.impArmed
   +' byFaction:'+JSON.stringify(esf.byFaction||{}).slice(0,160));
+if(!esf.impTgt)skip('imperium capitals brawl forward', 'duel battleship acquired no target');
+else check('imperium capitals brawl forward', String(esf.impMode||'').startsWith('BRAWL'),
+  'mode:'+esf.impMode);
 check('zero console/page errors', errors.length===0, errors.slice(0,3).join(' | '));
 console.log(`imperium regress: ${fails} fail, ${skips} skip`);
 await b.close(); process.exitCode=fails?1:0;

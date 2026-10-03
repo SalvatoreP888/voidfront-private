@@ -24,6 +24,19 @@
   `tools/regress_alpha.mjs` 23/23 green, both backends clean, zero console errors.
   Monolith rebuilt via `tools/build_monolith.py`.
 
+## 2026-10-03 — Covenant brawl doctrine + launcher no-cache
+- Gilded Covenant capitals no longer park at standoff range: Imperium team-0 ships
+  (now including carriers) with a live target drive to `t.r+320` with no stop
+  (`BRAWL / …` aiMode) instead of halting at `.34×range`. Patched identically in
+  both mirrored movement paths (`moveShip` CPU + `prepareComputeRecord` GPU-prep);
+  all other factions byte-identical behavior.
+- `modular/launcher.py` now sends `Cache-Control: no-store` so browsers never run
+  a stale cached `03-main.js` after an update (stale JS looks exactly like
+  "the new stuff isn't there").
+- New suite check `imperium capitals brawl forward` (isolated duel probe).
+- Verified: imperium suite 16/16 green, alpha suite 23/23 green (both backends),
+  zero console errors. Monolith rebuilt.
+
 ## 2026-10-02 — Perf pass 1: broadphase hoists, allocation removal (no measurable win)
 - `Grid.near` / `StaticGrid.near` (`03-main.js:194`, `:200`): hoisted the four cell bounds
   (previously re-evaluated in every loop *condition*) and, for `StaticGrid`, the four query

@@ -49,6 +49,12 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+    def end_headers(self):
+        # Never cache game files: after an update, a stale cached 03-main.js
+        # is indistinguishable from "the new stuff isn't there".
+        self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
 
 def main():
     no_browser = "--no-browser" in sys.argv[1:]
