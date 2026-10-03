@@ -818,29 +818,32 @@ function visible(x,y,r=0){const sc=base*camera.z;return Math.abs(x-camera.x)<cw/
   const emitQuad=(quad,style,alpha)=>{ctx.rectDirect(quad,style,alpha);};
   for(const e of ordered){
    const s=e.s,r=s.r,health=s.systems?.engine??1;
-   let plumeCount=0;
-   if(health>=.07){
-    const power=.35+s.flame*.42,tail=s.team?-.66:-.79,y=0;
-    let occluded=false;
-    if(s.vox){const v=s.vox,xx=clamp(Math.floor(v.nx/2+tail*r/v.cs),0,v.nx-1),yy=clamp(Math.floor(v.ny/2+y/v.cs),0,v.ny-1);if(v.top[xx+yy*v.nx]<0)occluded=true;}
-    if(!occluded){
-     const len=r*(.16+power*.30)*health,w=.10*r;
-     if(useBlit){
-      ctx.globalCompositeOperation='screen';
-      emitQuad(rotQuad(s.x,s.y,e.ca,e.sa,tail*r-len,y-w,tail*r,y+w),s.team?'#abd89688':'#87d0ef7a',.66);
-      emitQuad(rotQuad(s.x,s.y,e.ca,e.sa,tail*r-len*.4,y-w*.55,tail*r,y+w*.55),s.team?'#e2ffd5':'#e8faff',.9);
-      ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;plumeCount=2;
-     }else{engineArt(s,sc);plumeCount=2;}
-    }
-   }
-   st.effects+=plumeCount;
+   // Shared plume geometry inputs (same formulas as engineArt).
+   const power=.35+s.flame*.42,tail=s.team?-.66:-.79,py=0;
+   let occluded=false;
+   if(s.vox){const v=s.vox,xx=clamp(Math.floor(v.nx/2+tail*r/v.cs),0,v.nx-1),yy=clamp(Math.floor(v.ny/2+py/v.cs),0,v.ny-1);if(v.top[xx+yy*v.nx]<0)occluded=true;}
+   const drawable=health>=.07&&!occluded;
+   const len=r*(.16+power*.30)*health,w=.10*r;
    if(useBlit){
+    if(drawable){
+     ctx.globalCompositeOperation='screen';
+     emitQuad(rotQuad(s.x,s.y,e.ca,e.sa,tail*r-len,py-w,tail*r,py+w),s.team?'#abd89688':'#87d0ef7a',.66);
+     emitQuad(rotQuad(s.x,s.y,e.ca,e.sa,tail*r-len*.4,py-w*.55,tail*r,py+w*.55),s.team?'#e2ffd5':'#e8faff',.9);
+     ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+    }
+    st.effects+=drawable?2:0;
     const p=e.pic,prevSmoothing=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;
     st.smallCraft+=ctx.drawInstancedSprites([{img:p.canvas,sx:0,sy:0,sw:p.canvas.width,sh:p.canvas.height,quad:rotQuad(s.x,s.y,e.ca,e.sa,p.ox,p.oy,p.ox+p.w,p.oy+p.h),alpha:1,smoothing:false}]);
     ctx.imageSmoothingEnabled=prevSmoothing;
-    st.saveAvoided+=1+(health>=.07?1:0)+((s.vox&&e.px>10&&(s.damageSites||[]).every(h=>sim-h.t>9))?1:0);
+    st.saveAvoided+=1+(drawable?1:0)+((s.vox&&e.px>10&&(s.damageSites||[]).every(h=>sim-h.t>9))?1:0);
    }else{
-    const p=e.pic;ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.angle);ctx.imageSmoothingEnabled=false;ctx.drawImage(p.canvas,p.ox,p.oy,p.w,p.h);ctx.restore();ctx.imageSmoothingEnabled=true;st.smallCraft++;
+    // Canvas: engineArt draws in ship-frame coordinates, so the ship
+    // transform must wrap it (as in shipArt). Reference-verbatim calls.
+    ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.angle);
+    engineArt(s,sc);
+    const p=e.pic;ctx.imageSmoothingEnabled=false;ctx.drawImage(p.canvas,p.ox,p.oy,p.w,p.h);
+    ctx.restore();ctx.imageSmoothingEnabled=true;st.smallCraft++;
+    st.effects+=drawable?2:0;
     st.saveAvoided+=((s.vox&&e.px>10&&(s.damageSites||[]).every(h=>sim-h.t>9))?1:0);
    }
    if(s.vox&&s.warp<=0&&s.r*sc>10){
