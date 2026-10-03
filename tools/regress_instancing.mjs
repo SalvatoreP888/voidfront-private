@@ -260,47 +260,6 @@ console.log('bench instanced: sim=' + benchInst.simMsPerTick.toFixed(3) + 'ms re
 check('I5 no render regression (instanced <= 1.1x reference ms/frame)', benchInst.renderMsPerFrame <= benchRef.renderMsPerFrame * 1.1,
   'ref=' + benchRef.renderMsPerFrame.toFixed(3) + ' inst=' + benchInst.renderMsPerFrame.toFixed(3));
 
-// ------------------------------------------------------------------ I7
-const cap = await p.evaluate(() => {
-  const T = vf().__test, R = vf().__render;
-  const st = T.state();
-  const capitals = st.ships.filter((s) => s.alive && !s.transit && s.r >= 20);
-  return {
-    capitals: capitals.length,
-    allIneligible: capitals.every((s) => !R.smallCraftEligible(s, 1)),
-    refFns: typeof R.drawOrdnanceReference + '/' + typeof R.drawShips,
-  };
-});
-check('I7 capital ships present', cap.capitals > 0, JSON.stringify(cap));
-check('I7 capitals keep the reference art path (no capital-art removal)', cap.allIneligible === true, JSON.stringify(cap));
-check('I7 reference dispatchers retained', cap.refFns === 'function/function', cap.refFns);
-
-// ------------------------------------------------------------------ I6
-if (!cpuOk) {
-  skip('I6 golden unchanged (flag OFF and ON)', 'requires forced CPU mode; actual=' + actualCompute);
-} else if (!goldenMod) {
-  skip('I6 golden unchanged (flag OFF and ON)', 'golden module not importable');
-} else if (!fs.existsSync(GOLDEN_PATH)) {
-  skip('I6 golden unchanged (flag OFF and ON)', 'golden file absent: ' + GOLDEN_PATH);
-} else {
-  const expected = JSON.parse(fs.readFileSync(GOLDEN_PATH, 'utf8'));
-  const fp = (run) => goldenMod.computeFingerprint(run.detail);
-  await p.evaluate(() => vf().__render.setInstancing(false));
-  const off = await goldenMod.captureScenario(p, errors, {});
-  check('I6 golden matches with instancing OFF', fp(off) === expected.fingerprint,
-    'got ' + String(fp(off)).slice(0, 16) + ' want ' + String(expected.fingerprint).slice(0, 16));
-  await p.evaluate(() => vf().__render.setInstancing(true));
-  const on = await goldenMod.captureScenario(p, errors, {});
-  await p.evaluate(() => vf().__render.setInstancing(false));
-  check('I6 golden matches with instancing ON (render cannot move sim)', fp(on) === expected.fingerprint,
-    'got ' + String(fp(on)).slice(0, 16) + ' want ' + String(expected.fingerprint).slice(0, 16));
-  if (fp(off) !== expected.fingerprint || fp(on) !== expected.fingerprint) {
-    try { goldenMod.printDetailDiff('expected', expected.detail, 'actual-off', off.detail); } catch {}
-  }
-  const off2 = await goldenMod.captureScenario(p, errors, {});
-  check('I6 golden --repeat self-consistency (OFF twice identical)', fp(off2) === fp(off),
-    'run1=' + String(fp(off)).slice(0, 16) + ' run2=' + String(fp(off2)).slice(0, 16));
-}
 // ------------------------------------------------------------------ W1
 // WebGPU fast-path gate: the blit path is bit-exact by construction (same
 // JS-double corners through the live canvas transform, fp32 upload, same
@@ -343,19 +302,64 @@ if (!webgpuActive) {
     R.setInstancing(true); T.render();
     const c = await pixels();
     const statsOn = vf().__graphics.status().stats;
-    R.setInstancing(false);
-    const r = diff(a, c);
-    out.parity = { ...r, frac: r.d / r.total };
-    out.statsOff = { drawCalls: statsOff.drawCalls, sprites: statsOff.sprites, cpuSubmitMs: statsOff.cpuSubmitMs, batches: statsOff.batches };
-    out.statsOn = { drawCalls: statsOn.drawCalls, sprites: statsOn.sprites, cpuSubmitMs: statsOn.cpuSubmitMs, batches: statsOn.batches };
+    R.setInstancing(false); T.render();
+    const a2 = await pixels();
+    const r = diff(a, c), stab = diff(a, a2);
+    out.parity = { ...r, frac: r.d / r.total, unstable: stab.d };
+    const atlas = (s) => ({ fallbacks: s.atlasFallbacks || 0, evictions: s.atlasEvictions || 0, flushes: s.atlasFlushes || 0, uploads: s.textureUploads || 0 });
+    out.statsOff = { drawCalls: statsOff.drawCalls, sprites: statsOff.sprites, cpuSubmitMs: statsOff.cpuSubmitMs, atlas: atlas(statsOff) };
+    out.statsOn = { drawCalls: statsOn.drawCalls, sprites: statsOn.sprites, cpuSubmitMs: statsOn.cpuSubmitMs, atlas: atlas(statsOn) };
     out.inst = R.instancingStats();
     return out;
   });
   console.log('webgpu parity: ' + JSON.stringify(w.parity));
+  console.log('webgpu stats off: ' + JSON.stringify(w.statsOff) + ' on: ' + JSON.stringify(w.statsOn) + ' inst: ' + JSON.stringify(w.inst));
+  check('W1 webgpu capture stability (OFF/ON/OFF control)', w.parity.unstable === 0, 'unstablePx=' + w.parity.unstable);
   check('W1 webgpu snapshot parity (OFF vs ON)', w.parity.big === 0 && w.parity.frac <= 0.002,
     'd=' + w.parity.d + '/' + w.parity.total + ' big=' + w.parity.big + ' bbox=' + JSON.stringify(w.parity.bbox));
   check('W1 webgpu instanced path active (sprites+rects via blit)', (w.inst.smallCraft || 0) > 0 && (w.inst.projectiles || 0) > 0, JSON.stringify(w.inst));
   await p.evaluate(() => vf().__graphics.select('canvas').catch(() => {}));
+}
+// ------------------------------------------------------------------ I7
+const cap = await p.evaluate(() => {
+  const T = vf().__test, R = vf().__render;
+  const st = T.state();
+  const capitals = st.ships.filter((s) => s.alive && !s.transit && s.r >= 20);
+  return {
+    capitals: capitals.length,
+    allIneligible: capitals.every((s) => !R.smallCraftEligible(s, 1)),
+    refFns: typeof R.drawOrdnanceReference + '/' + typeof R.drawShips,
+  };
+});
+check('I7 capital ships present', cap.capitals > 0, JSON.stringify(cap));
+check('I7 capitals keep the reference art path (no capital-art removal)', cap.allIneligible === true, JSON.stringify(cap));
+check('I7 reference dispatchers retained', cap.refFns === 'function/function', cap.refFns);
+
+// ------------------------------------------------------------------ I6
+if (!cpuOk) {
+  skip('I6 golden unchanged (flag OFF and ON)', 'requires forced CPU mode; actual=' + actualCompute);
+} else if (!goldenMod) {
+  skip('I6 golden unchanged (flag OFF and ON)', 'golden module not importable');
+} else if (!fs.existsSync(GOLDEN_PATH)) {
+  skip('I6 golden unchanged (flag OFF and ON)', 'golden file absent: ' + GOLDEN_PATH);
+} else {
+  const expected = JSON.parse(fs.readFileSync(GOLDEN_PATH, 'utf8'));
+  const fp = (run) => goldenMod.computeFingerprint(run.detail);
+  await p.evaluate(() => vf().__render.setInstancing(false));
+  const off = await goldenMod.captureScenario(p, errors, {});
+  check('I6 golden matches with instancing OFF', fp(off) === expected.fingerprint,
+    'got ' + String(fp(off)).slice(0, 16) + ' want ' + String(expected.fingerprint).slice(0, 16));
+  await p.evaluate(() => vf().__render.setInstancing(true));
+  const on = await goldenMod.captureScenario(p, errors, {});
+  await p.evaluate(() => vf().__render.setInstancing(false));
+  check('I6 golden matches with instancing ON (render cannot move sim)', fp(on) === expected.fingerprint,
+    'got ' + String(fp(on)).slice(0, 16) + ' want ' + String(expected.fingerprint).slice(0, 16));
+  if (fp(off) !== expected.fingerprint || fp(on) !== expected.fingerprint) {
+    try { goldenMod.printDetailDiff('expected', expected.detail, 'actual-off', off.detail); } catch {}
+  }
+  const off2 = await goldenMod.captureScenario(p, errors, {});
+  check('I6 golden --repeat self-consistency (OFF twice identical)', fp(off2) === fp(off),
+    'run1=' + String(fp(off)).slice(0, 16) + ' run2=' + String(fp(off2)).slice(0, 16));
 }
 
 check('zero page/console errors', errors.length === 0, errors.slice(0, 3).join(' | '));
