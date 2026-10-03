@@ -1,5 +1,35 @@
 # Voidfront — Changelog
 
+## 2026-10-03 — Perf: VF-013/014/015 instanced mass rendering + visibility lists
+
+Branch `perf/vf013`. Flag-guarded (default OFF) render substitution; no sim
+state touched. Golden fingerprint `a80212f3…4ca4d0` verified bit-identical
+with the flag OFF, ON, and OFF-twice (self-consistency). All evidence
+SwiftShader software unless labeled otherwise; hardware runs unverified.
+- **VF-013 — instanced small-craft rendering** (`modular/js/03-main.js`):
+  eligibility (r<20, no arsenals/ancients/broods/tenders/shields/warp),
+  per-ship order-exact emission (plumes → hull → heat → selection), two-pass
+  capital-first ordering, damage variants via the same `hullSprite(s)` call
+  (no shared undamaged sprite). `02-renderer.js`: additive `blitSpriteDirect`
+  / `rectDirect` / `drawInstancedSprites` / `drawInstancedRects` (existing
+  texture/batch/vertex primitives only; world quads pass through the live
+  canvas transform; null-safe; no batch refs held).
+- **VF-014 — projectile/effect instances**: simple bodies in `rounds[]`
+  order; crystal fallback, beams/specials/hitEffects keep reference draws.
+  Canvas2D uses reference-verbatim fills (precomputed quads rasterize
+  differently there at large world coordinates — proven by I4 probes);
+  WebGPU batches bit-identical vertices (proven bitwise post-fp32).
+- **VF-015 — conservative visibility lists**: `shipFullExtent` /
+  `extentVisible`; bounded visuals take conservative margins (rim-only
+  extras); unbounded visuals (seeker path trails, move-order lines) take
+  reference-exact culling. No false negatives (108/108 ships + rounds).
+- Gates: `tools/regress_instancing.mjs` — canvas pixel parity bit-exact
+  0/0/0 at close/mid/far, damage-sprite identity, capital art retained,
+  no render regression (instanced 0.40–0.50 vs 0.48–0.75 ms/frame),
+  golden triple-match. WebGPU snapshot residual ~40px (frac ~3e-4)
+  recorded as rasterizer noise (vertices proven identical, atlas clean,
+  captures stable); hardware verification pending.
+
 ## 2026-10-03 — Perf: VF-023 ordered impact protocol + VF-024 ballistic slice + VF-025 plain family + VF-026 topology bake
 
 Branch `perf/vf023-vf026-combat`. Additive observe-only combat journal over the

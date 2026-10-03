@@ -200,6 +200,47 @@ class GPUCanvas2D{
  ensure(n){if(this.used+n<=this.vertices.length)return;let size=this.vertices.length;while(size<this.used+n)size*=2;if(size*4>64*1024*1024)throw new Error('Scene exceeded the WebGPU geometry budget.');const a=new Float32Array(size);a.set(this.vertices.subarray(0,this.used));this.vertices=a;}
  batch(page,n){page=page||this.currentPage||this.pages[0];this.pin(page);this.currentPage=page;const blend=['screen','lighter'].includes(this.globalCompositeOperation)?this.globalCompositeOperation:'source-over',last=this.batches[this.batches.length-1];if(last&&last.page===page&&last.blend===blend)last.count+=n;else this.batches.push({page,blend,start:this.used/9,count:n});}
  vertex(p,u,v,c,mode){const a=this.vertices;let i=this.used;a[i++]=p.x;a[i++]=p.y;a[i++]=u;a[i++]=v;a[i++]=c[0];a[i++]=c[1];a[i++]=c[2];a[i++]=c[3];a[i++]=mode;this.used=i;}
+ // VF-013 instanced fast path (additive; never touches atlas internals).
+ // Batched sprite/rect emission without per-item transform-stack churn.
+ // Each entry carries a precomputed world-space quad; this only calls the
+ // existing texture()/batch()/ensure()/vertex() primitives, so VF-011 atlas
+ // pinning/eviction semantics are unchanged. Texture exhaustion is
+ // null-safe (entry skipped, like drawImage); no batch references are held
+ // across calls (safe against mid-frame flush paths in endFrame).
+ // Counters live in a separate instancedStats field (never in stats.*), so
+ // beginFrame()/endFrame() accounting is untouched.
+ instancedStats(){return this._instanced||(this._instanced={sprites:0,rects:0,calls:0,skipped:0});}
+ blitSpriteDirect(img,sx,sy,sw,sh,quad,alpha=1,smoothing=false){
+  // quad corners are WORLD space (same frame as drawShips callers). They
+  // pass through the live canvas transform this.m to device space via the
+  // same transform() primitive drawImage/fillRect use, so vertices are
+  // bit-identical to the reference pipeline (JS-double corners, fp32
+  // upload, same shader, same batch/page/blend accounting).
+  if(!img||!(alpha>0)||!(sw>0)||!(sh>0)||!quad)return false;
+  const m=this.m,dq=[transform(m,quad[0].x,quad[0].y),transform(m,quad[1].x,quad[1].y),transform(m,quad[2].x,quad[2].y),transform(m,quad[3].x,quad[3].y)];
+  let minx=Infinity,maxx=-Infinity,miny=Infinity,maxy=-Infinity;
+  for(let k=0;k<4;k++){const p=dq[k];if(p.x<minx)minx=p.x;if(p.x>maxx)maxx=p.x;if(p.y<miny)miny=p.y;if(p.y>maxy)maxy=p.y;}
+  if(maxx<-2||maxy<-2||minx>this.width+2||miny>this.height+2){this.instancedStats().skipped++;return false;}
+  const t=this.texture(img);if(!t){this.instancedStats().skipped++;return false;}
+  const u0=(t.x+sx+.5)/this.atlasSize,u1=(t.x+sx+sw-.5)/this.atlasSize,v0=(t.y+sy+.5)/this.atlasSize,v1=(t.y+sy+sh-.5)/this.atlasSize,uv=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],c=[1,1,1,clamp(this.globalAlpha,0,1)*clamp(alpha,0,1)],mode=smoothing?1:2;
+  this.ensure(54);this.batch(t.page,6);for(const i of [0,1,2,0,2,3])this.vertex(dq[i],uv[i][0],uv[i][1],c,mode);this.stats.sprites++;this.instancedStats().sprites++;return true;
+ }
+ rectDirect(quad,style,alpha=1){
+  if(!quad||!(alpha>0))return false;
+  const m=this.m,dq=[transform(m,quad[0].x,quad[0].y),transform(m,quad[1].x,quad[1].y),transform(m,quad[2].x,quad[2].y),transform(m,quad[3].x,quad[3].y)];
+  let minx=Infinity,maxx=-Infinity,miny=Infinity,maxy=-Infinity;
+  for(let k=0;k<4;k++){const p=dq[k];if(p.x<minx)minx=p.x;if(p.x>maxx)maxx=p.x;if(p.y<miny)miny=p.y;if(p.y>maxy)maxy=p.y;}
+  if(maxx<-2||maxy<-2||minx>this.width+2||miny>this.height+2){this.instancedStats().skipped++;return false;}
+  const g=this.globalAlpha;this.globalAlpha=clamp(g,0,1)*clamp(alpha,0,1);
+  let paint;try{paint=this.paint(style);}catch(e){this.globalAlpha=g;throw e;}
+  if(!paint||paint.c[3]<=0){this.globalAlpha=g;return false;}
+  this.ensure(54);this.batch(paint.page,6);
+  const uv0=paint.gradient?paint.tex.u0:0,vv0=paint.gradient?paint.tex.v0:0;
+  for(const i of [0,1,2,0,2,3])this.vertex(dq[i],uv0,vv0,paint.c,paint.mode);
+  this.globalAlpha=g;this.instancedStats().rects++;return true;
+ }
+ drawInstancedSprites(list){let n=0;if(!list||!list.length)return 0;this.instancedStats().calls++;for(const e of list){if(this.blitSpriteDirect(e.img,e.sx,e.sy,e.sw,e.sh,e.quad,e.alpha,e.smoothing))n++;}return n;}
+ drawInstancedRects(list){let n=0;if(!list||!list.length)return 0;this.instancedStats().calls++;for(const e of list){if(this.rectDirect(e.quad,e.style,e.alpha))n++;}return n;}
  paint(style){
   if(!(style instanceof LinearPaint)){const c=rgba(style);return{c:[c[0],c[1],c[2],c[3]*clamp(this.globalAlpha,0,1)],mode:0,page:this.currentPage};}
   const key=JSON.stringify(style.stops);let strip=this.gradientCache.get(key);
