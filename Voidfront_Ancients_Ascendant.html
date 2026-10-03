@@ -1578,7 +1578,22 @@ function destroy(s,by=-1){explodeWreck(s,by);}
 
 
 
-function surface(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
+// VF-027: surface/font/asset provider boundary (first step). All offscreen sprite
+// baking goes through createSurfaceCanvas; the default stays document-backed
+// (main-thread fallback preserved). OffscreenCanvas is opt-in via the provider
+// flag and is only enabled once the engine worker owns GPU + simulation.
+const surfaceProvider={preferOffscreen:false,documentUses:0,offscreenUses:0};
+function createSurfaceCanvas(w,h){
+ try{
+  if(surfaceProvider.preferOffscreen&&typeof OffscreenCanvas!=='undefined'){
+   const c=new OffscreenCanvas(Math.max(1,w|0),Math.max(1,h|0));
+   if(c){surfaceProvider.offscreenUses++;return c;}
+  }
+ }catch(e){}
+ surfaceProvider.documentUses++;
+ const c=document.createElement('canvas');c.width=w;c.height=h;return c;
+}
+function surface(w,h){return createSurfaceCanvas(w,h);}
 const glow=surface(128,128);{const g=glow.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'#fffbe9');r.addColorStop(.08,'#ffe1a0');r.addColorStop(.25,'#f59a386e');r.addColorStop(.55,'#e85b1b24');r.addColorStop(1,'#b53e0000');g.fillStyle=r;g.fillRect(0,0,128,128);}
 function noise(x,y){const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),hash=(a,b)=>{let n=Math.imul(a,374761393)+Math.imul(b,668265263);n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967295;};const a=hash(ix,iy),b=hash(ix+1,iy),c=hash(ix,iy+1),d=hash(ix+1,iy+1);return(a+(b-a)*u)*(1-v)+(c+(d-c)*u)*v;}
 function makeBackdrop(){const c=surface(480,288),g=c.getContext('2d'),img=g.createImageData(c.width,c.height);for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){const u=x/c.width,v=y/c.height;let n=0,amp=.6,scale=4;for(let k=0;k<5;k++){n+=noise(u*scale+12,v*scale+3)*amp;scale*=2.1;amp*=.49;}const band=Math.exp(-((v-(.83-u*.58+Math.sin(u*7)*.04))**2)/.029),density=Math.pow(Math.max(0,n-.3),2)*band*4;const shadow=noise(u*22,v*22+14);const i=(y*c.width+x)*4;img.data[i]=3+density*(17+18*u)*shadow;img.data[i+1]=7+density*(24+14*(1-u));img.data[i+2]=13+density*(36+15*u);img.data[i+3]=255;}g.putImageData(img,0,0);background=c;}
@@ -3061,7 +3076,7 @@ async function selectSimulation(preference='auto',force=false,injectedCtx=null){
   candidate=await Promise.race([pending,new Promise((_,reject)=>{timer=setTimeout(()=>{expired=true;reject(new Error('Compute initialization did not complete within 30 seconds.'));},30000);})]);
   if(token!==simulation.token||simulation.disposed){candidate.dispose();return;}
   const previous=simulation.engine;simulation.engine=candidate;simulation.active='webgpu';simulation.checking=false;simulation.reason='Validated WebGPU compute pipelines active.';simulation.lastDiagnostics=candidate.status();resetAutoTrial();resetBackendLoss('compute');previous?.dispose();
-  const failed=e=>{if(simulation.engine!==candidate||simulation.disposed)return;const n=noteBackendLoss('compute');if(simulation.inFlight){simulation.reason='GPU error detected; finishing the current transaction on the reference path.';simulationUI();}else cpuSimulation(n>1?'Compute device failed again ('+n+' consecutive). The complete CPU simulation continues without resetting the sector.':'Compute device failed; the complete CPU simulation continues without resetting the sector.',e);};
+  const failed=e=>{if(simulation.engine!==candidate||simulation.disposed)return;try{noteDeviceLoss('compute',e);}catch(_){}const n=noteBackendLoss('compute');if(simulation.inFlight){simulation.reason='GPU error detected; finishing the current transaction on the reference path.';simulationUI();}else cpuSimulation(n>1?'Compute device failed again ('+n+' consecutive). The complete CPU simulation continues without resetting the sector.':'Compute device failed; the complete CPU simulation continues without resetting the sector.',e);};
   candidate.onLost=info=>failed(new Error(info.message||'GPU device lost'));candidate.onError=failed;simulation.lastSim=sim;simulationUI();
  }catch(e){if(candidate&&candidate!==simulation.engine)candidate.dispose();if(token===simulation.token&&!simulation.disposed)cpuSimulation('Compute unavailable: '+String(e.message||e)+'. The current battle is unchanged.',e);}
  finally{clearTimeout(timer);}
@@ -3443,6 +3458,102 @@ function setupComputeUI(){
  simulationUI();
 }
 function disposeCompute(){simulation.disposed=true;simulation.epoch++;simulation.token++;simulation.actions.length=0;resetAutoTrial();simulation.engine?.dispose();simulation.engine=null;}
+
+// VF-027 engine worker / main-thread fallback + VF-028 resident graduation +
+// VF-029 device-loss reconstruction. Additive only: no simulation math, timestep,
+// iteration order, RNG, spawn or shield changes. The engine keeps running on the
+// main thread (fallback preserved); a worker move needs VF-010 (shared GPU
+// context) + VF-019 (DOM-free core), so __worker reports support honestly and the
+// engine stays in main-thread mode until then.
+function workerSupportProbe(){
+ let worker=false,offscreen=false,webgpu=false;
+ try{worker=typeof Worker!=='undefined';}catch(e){}
+ try{offscreen=typeof OffscreenCanvas!=='undefined';}catch(e){}
+ try{webgpu=!!(window.isSecureContext&&navigator.gpu);}catch(e){}
+ return {worker,offscreenCanvas:offscreen,webgpu,
+  engine:'main-thread',
+  reason:'Engine runs on the main thread. A worker move needs VF-010 shared GPU context + VF-019 DOM-free core; main-thread fallback is preserved.'};
+}
+// VF-027 DOM boundary audit: engine-side DOM touchpoints that must move behind
+// the surface provider / main-thread UI before a worker owns GPU + simulation.
+function workerDomBoundary(){
+ return [
+  {area:'sprite-baking',status:'provider',detail:'surface() routes through createSurfaceCanvas; OffscreenCanvas opt-in, default document-backed'},
+  {area:'renderer-canvas',status:'main-thread',detail:'rendererCanvas is a document canvas inserted into the battlefield DOM'},
+  {area:'input/camera/audio',status:'main-thread',detail:'pointer/keyboard/audio stay on the main thread by design'},
+  {area:'prefs/downloads',status:'main-thread',detail:'localStorage prefs + Blob downloads are main-thread UI concerns'},
+  {area:'simulation-core',status:'blocked',detail:'step/computeTick close over DOM-adjacent UI; extraction waits on VF-019'}
+ ];
+}
+// VF-028: resident graduation gate. Stays experimental until every slice proves
+// exact recovery + consumer coverage (needs VF-021 through VF-025 plus VF-029).
+const RESIDENT_BLOCKERS=['VF-021 compact motion bridge','VF-023 ordered impact protocol','VF-024 ballistic candidate slice','VF-029 exact device-loss recovery'];
+function residentStatus(){
+ return {graduated:false,experimental:true,mode:'hybrid',
+  blockers:RESIDENT_BLOCKERS.slice(),
+  reason:'GPU-resident simulation is experimental: '+RESIDENT_BLOCKERS.length+' unmet graduation slices. Hybrid CPU-authoritative path is the default.'};
+}
+function requestResident(){return{granted:false,mode:'hybrid',reason:'Resident graduation refused: '+RESIDENT_BLOCKERS.join('; ')+'. No state was moved; hybrid path unchanged.'};}
+// VF-029: committed-tick checkpoints + command/event journal. Checkpoints capture
+// at a committed tick only (never mid-transaction: callers must see !inFlight).
+// Restore validates epoch + roster digest + tick and NEVER silently rewinds: any
+// mismatch returns {restored:false, reason} with live state untouched. The hybrid
+// path itself never rewinds on device loss — it continues from live state on the
+// CPU reference (see noteDeviceLoss) and journals the event.
+const recoveryJournal=[];let recoverySeq=0;
+const recoveryCheckpoints=[];let recoveryCheckpointSeq=0;
+function journalEvent(kind,detail){
+ recoverySeq++;
+ recoveryJournal.push({seq:recoverySeq,epoch:simulation.epoch,tick,sim:Math.round(sim*1e6)/1e6,kind:String(kind),detail:String(detail||'').slice(0,240)});
+ if(recoveryJournal.length>64)recoveryJournal.splice(0,recoveryJournal.length-64);
+ return recoverySeq;
+}
+function shipCoreDigest(){
+ const parts=[];
+ for(const s of ships){if(!s.alive)continue;parts.push(s.id+':'+Math.round(s.x*1000)+','+Math.round(s.y*1000)+','+Math.round(s.hp*100)+','+(s.structure?Math.round(s.structure*1e6):0));}
+ parts.sort();
+ let h=0;const str=parts.join('|');
+ for(let i=0;i<str.length;i++){h=(Math.imul(h,31)+str.charCodeAt(i))|0;}
+ return {alive:parts.length,hash:(h>>>0).toString(16)};
+}
+function takeRecoveryCheckpoint(kind){
+ if(simulation.inFlight)throw new Error('Checkpoint refused mid-transaction: capture only at a committed tick.');
+ recoveryCheckpointSeq++;
+ const digest=shipCoreDigest();
+ const cp={id:recoveryCheckpointSeq,epoch:simulation.epoch,tick,sim,kind:String(kind||'manual'),
+ seed:seed,shipsAlive:digest.alive,digest:digest.hash,
+ rounds:rounds.length,kills:kills.slice()};
+ recoveryCheckpoints.push(cp);
+ if(recoveryCheckpoints.length>8)recoveryCheckpoints.shift();
+ journalEvent('checkpoint','id='+cp.id+' tick='+tick+' alive='+digest.alive+' digest='+digest.hash);
+ return {id:cp.id,epoch:cp.epoch,tick:cp.tick,sim:cp.sim,shipsAlive:cp.shipsAlive,digest:cp.digest};
+}
+function restoreRecoveryCheckpoint(id){
+ const cp=recoveryCheckpoints.find(c=>c.id===id);
+ if(!cp)return{restored:false,reason:'unknown checkpoint id='+id+'; live state untouched at tick='+tick};
+ if(cp.epoch!==simulation.epoch)return{restored:false,reason:'epoch changed (world reset) since checkpoint id='+id+'; refusing cross-epoch restore, live state untouched at tick='+tick};
+ const now=shipCoreDigest();
+ if(now.alive!==cp.shipsAlive||now.hash!==cp.digest)
+  return{restored:false,reason:'live roster/digest diverged from checkpoint id='+id+' (alive '+now.alive+' vs '+cp.shipsAlive+'); refusing silent rollback, live state untouched at tick='+tick};
+ if(cp.tick!==tick||cp.sim!==sim)
+  return{restored:false,reason:'tick/sim advanced since checkpoint id='+id+'; restore is a no-op validation (state already committed past it), live state untouched'};
+ journalEvent('restore-validated','id='+id+' tick='+tick);
+ return{restored:true,id:cp.id,tick:cp.tick,sim:cp.sim,shipsAlive:cp.shipsAlive};
+}
+function noteDeviceLoss(which,error){
+ let cp=null;
+ try{if(!simulation.inFlight)cp=takeRecoveryCheckpoint('device-loss-'+which);}catch(e){cp=null;}
+ journalEvent('device-loss',which+': '+String((error&&error.message)||error).slice(0,160)+(cp?' checkpoint='+cp.id:' (live state retained, no checkpoint mid-transaction)'));
+}
+root.__worker={support:workerSupportProbe,boundary:workerDomBoundary,
+ mode(){const s=workerSupportProbe();return{engine:s.engine,reason:s.reason};},
+ surface(){return{preferOffscreen:surfaceProvider.preferOffscreen,documentUses:surfaceProvider.documentUses,offscreenUses:surfaceProvider.offscreenUses};},
+ setOffscreenPrefer(v){surfaceProvider.preferOffscreen=!!v;return surfaceProvider.preferOffscreen;}};
+root.__resident={status:residentStatus,request:requestResident};
+root.__recovery={checkpoint:takeRecoveryCheckpoint,restore:restoreRecoveryCheckpoint,
+ journal(){return recoveryJournal.slice();},
+ checkpoints(){return recoveryCheckpoints.map(c=>({id:c.id,epoch:c.epoch,tick:c.tick,sim:c.sim,kind:c.kind,shipsAlive:c.shipsAlive,digest:c.digest}));},
+ status(){return{epoch:simulation.epoch,tick,sim,journal:recoveryJournal.length,checkpoints:recoveryCheckpoints.length,mode:'hybrid',experimental:residentStatus().experimental};}};
 
 
 /* TERRAN BULWARK: host-side ordered weapon events, shared by CPU + GPU movement.
