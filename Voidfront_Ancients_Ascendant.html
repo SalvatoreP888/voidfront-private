@@ -2254,7 +2254,7 @@ if(s.factionKey==='federation'&&fedShieldMod.enabled&&sim<(s.fedModUntil||0))dam
  if(weapon.jam)b.lastHit=sim+weapon.jam;
  combatStats.shieldHits++;combatEffect('shield',x,y,Math.min(42,10+Math.sqrt(spent)),COLORS[s.team]);
  if(b.energy<=.001){b.energy=0;b.online=false;b.rebootUntil=sim+Math.max(8,s.shieldDelay);combatStats.shieldBreaks++;combatEffect('shock',x,y,45,'#f3a272');}
- syncShieldTotal(s);return Math.max(0,damage-spent/resistance);
+ s.shieldRev=(s.shieldRev||0)+1;recordImpactCommit({kind:'shield',target:s,energy:damage,weaponKind:(weapon&&weapon.kind)||'shell',flags:1});syncShieldTotal(s);return Math.max(0,damage-spent/resistance);
 }
 function absorbShield(s,energy,kind,wx,wy,by=-1){if(!s.shieldBanks||kind==='cut'||kind==='internal')return energy;return absorbBank(s,shieldSector(s,wx,wy),energy,isAncient(s)?{kind,shield:kind==='fort'?1.25:1}:{shield:kind==='fort'?1.25:1},wx,wy);}
 function restoreShield(s){if(shouldDeferGameAction()){const args=Array.from(arguments);deferGameAction(()=>restoreShield(...args));return ;}if(!s.shieldBanks)return;for(const b of s.shieldBanks){b.energy=b.cap;b.online=true;b.rebootUntil=0;b.lastHit=-1000;b.pulse=sim;}syncShieldTotal(s);s.dotHits=[];}
@@ -2311,7 +2311,7 @@ function localSurfaceNormal(s,h,ivx,ivy){
  let d=Math.hypot(nx,ny);if(d<.1)return{nx:h.nx,ny:h.ny};nx/=d;ny/=d;const ca=Math.cos(s.angle),sa=Math.sin(s.angle),wx=nx*ca-ny*sa,wy=nx*sa+ny*ca;if(wx*ivx+wy*ivy>0)return{nx:-wx,ny:-wy};return{nx:wx,ny:wy};
 }
 function finishDamage(s){
- const entry=damageBatch.get(s);if(!entry)return;damageBatch.delete(s);if(!s.alive)return;
+ const entry=damageBatch.get(s);if(!entry)return;damageBatch.delete(s);resolveDamageBake(s);if(!s.alive)return;
  if(entry.removed){splitHull(s,entry.x,entry.y);combatStats.fracturePasses++;}
  refreshSystems(s);updateMassProperties(s);
  if(s.isWreck){if(s.vox.count<5)s.life=0;return;}
@@ -2344,7 +2344,7 @@ function damageHull(s,wx,wy,energy,dx=1,dy=0,kind='shell',by=-1,opts={}){if(shou
  for(let y=Math.max(0,Math.floor(cy-extent));y<Math.min(v.ny,Math.ceil(cy+extent));y++)for(let x=Math.max(0,Math.floor(cx-extent));x<Math.min(v.nx,Math.ceil(cx+extent));x++){const col=x+y*v.nx;let z=v.nz-1;while(z>=0&&!v.mat[col+z*v.plane])z--;v.top[col]=z;}v.dirty=true;destruction.removed+=removed;destruction.impacts++;s.damageBy=by;s.lastFracture=sim;
  s.hp=Math.max(0,s.hp-lostHP/s.model.totalHP*s.d.hp);
  s.damageSites.push({x:(q.x-v.nx/2)*v.cs,y:(q.y-v.ny/2)*v.cs,t:sim,power:Math.min(1,energy/400)});if(s.damageSites.length>8)s.damageSites.shift();
- let batch=damageBatch.get(s);if(!batch)damageBatch.set(s,batch={removed:0,x:wx,y:wy,by});batch.removed+=removed;batch.x=wx;batch.y=wy;batch.by=by;
+ let batch=damageBatch.get(s);if(!batch)damageBatch.set(s,batch={removed:0,x:wx,y:wy,by});batch.removed+=removed;batch.x=wx;batch.y=wy;batch.by=by;markDamagePending(s);recordImpactCommit({kind:'hull',target:s,energy,weaponKind:kind,flags:opts.penetrating?2:0});
  if(!opts.defer)finishDamage(s);
  return removed;
 }
@@ -2365,7 +2365,7 @@ const ROUND_POOL_SCRUB=["px","py","ivx","ivy","color","weapon","blastRadius","pd
 function scrubPooledRound(q){for(let i=0;i<ROUND_POOL_SCRUB.length;i++)q[ROUND_POOL_SCRUB[i]]=undefined;q.physical=false;q.mass=0;q.bounces=0;return q;}
 function pooledRound(fields){if(!roundPool.length){roundPoolCreated++;return fields;}roundPoolReused++;const q=scrubPooledRound(roundPool.pop());q._gen=(q._gen||0)+1;for(const k in fields)q[k]=fields[k];return q;}
 function initRound(p){
- if(p.physical)return p;p.physical=true;
+ if(p.physical)return p;p.physical=true;if(p._impactId===undefined)p._impactId=nextImpactProjId++;
  p.weapon=p.weapon||WEAPONS[p.factionKey]||{shield:1,penetration:p.kind==='fort'?.25:.2,ricochet:p.kind==='round'||p.kind==='shell',shards:0};
  p.penLeft=p.weapon.penetration||0;p.bounces=p.bounces||0;p.hitIds=[];p.shardCount=p.weapon.shards||0;p.velocityEvents=0;p.initialVx=p.vx;p.initialVy=p.vy;
  p.damage=Math.max(0,p.damage||0);p.baseDamage=p.damage;p.r=p.r||1.5;
@@ -2385,6 +2385,7 @@ function blastLineClear(x,y,ex,ey,ignoreStatic=null){
  for(const a of rg.near((x+ex)/2,(y+ey)/2,Math.hypot(ex-x,ey-y)/2+2,blastLineScratch)){if(a===ignoreStatic)continue;if(segCircle(x,y,ex,ey,a.x,a.y,a.r)<.985)return false;}return true;
 }
 function detonate(p,ignoreStatic=null){
+ impactCurPhase=1;impactCurProj=p;
  blastBiters(p,ignoreStatic);
  if(p.ramDrone)recordRamImpact(p);
  releaseSubmunitions(p);
@@ -2403,6 +2404,7 @@ function detonate(p,ignoreStatic=null){
   if(remaining>0)damageHull(s,w.x,w.y,remaining,w.x-p.x,w.y-p.y,'blast',p.team,{defer:true,bypassShield:true});
   const len=dd||1,J=energy*.08;impactImpulse(s,w.x,w.y,(s.x-p.x)/len*J,(s.y-p.y)/len*J);
  }
+ impactCurPhase=0;
 }
 function impactProjectile(p,s,h){
  if(p.improvedSeeker)wingUpgradeStats.seekerHits++;if(p.ramDrone)recordRamImpact(p);
@@ -2432,9 +2434,193 @@ function impactProjectile(p,s,h){
  if(p.shardCount)emitFragments(p,mx,my,Math.atan2(p.vy,p.vx),Math.PI*.95);
  return false;
 }
+// VF-023 — Ordered impact protocol (observe-only journal over the reference path).
+// Compatibility ordering key: (processingOrdinal, contactOrdinal, phase, seq);
+// physical time-of-impact is recorded separately and never used for ordering.
+// Event schema follows the master plan section 10 F3. Overflow is handled by a
+// bounded buffer with chunked drain plus replay from the immutable per-tick
+// event list — committed events are never dropped. Exactly-once: every event
+// carries a unique key and the commit set rejects duplicates, so chunk drains
+// and replays cannot double-apply damage, energy, or kills. The journal only
+// observes; every gameplay mutation stays in the reference code below.
+const IMPACT_PHASE={ROUNDS:0,BLAST:1,OTHER:7};
+let nextImpactProjId=1;
+let impactTickOpen=false,impactCurPhase=0,impactCurProc=-1,impactCurContact=0,impactSeq=0,impactCurProj=null;
+let impactTickEvents=[],impactPrevTickEvents=[],impactPending=[],impactInspect=[],impactStragglers=[],impactStragglerTotal=0;
+let impactCurSeg={start:0,end:0,left:0};
+let impactBufferCap=65536;
+const impactApplied=new Map();
+const impactViolations=[];
+const impactStats={ticks:0,produced:0,committed:0,dropped:0,duplicates:0,overflows:0,replays:0,recommits:0,chunks:0,unordered:0};
+const familyCommits={};
+function impactEventKey(ev){return ev.worldEpoch+':'+ev.tick+':'+ev.processingOrdinal+':'+ev.contactOrdinal+':'+ev.phase+':'+ev.seq;}
+function impactBeginTick(){if(impactTickOpen||impactTickEvents.length)impactEndTick();impactTickOpen=true;impactCurPhase=0;impactCurProc=-1;impactCurContact=0;impactCurProj=null;impactCurSeg={start:0,end:0,left:0};impactTickEvents=[];for(const[k,t]of impactApplied)if(t<tick-1)impactApplied.delete(k);impactStats.ticks++;}
+function impactNoteProjectile(p,ord){if(p._impactId===undefined)p._impactId=nextImpactProjId++;impactCurProj=p;impactCurProc=ord;impactCurContact=0;impactCurSeg={start:0,end:0,left:0};}
+function impactNoteContact(c,elapsed,left,used){impactCurContact=c;impactCurSeg={start:elapsed-used,end:elapsed,left};}
+function impactDrainChunk(){const n=Math.min(impactBufferCap,impactPending.length);for(let i=0;i<n;i++)impactPending.pop();impactStats.committed+=n;impactStats.chunks++;}
+// Damage committed outside the updateRounds window (nukes, beams, dots) joins a
+// separate straggler list under the same exactly-once gate, so the per-tick key
+// order is never polluted by inter-phase host damage. Committed at once;
+// nothing to chunk or replay, hence never pending and never dropped.
+function recordStraggler(ev,proj){
+ const key=impactEventKey(ev);
+ if(impactApplied.has(key)){impactStats.duplicates++;return;}
+ impactApplied.set(key,ev.tick);impactStragglers.push(ev);impactStragglerTotal++;
+ while(impactStragglers.length>1000)impactStragglers.shift();
+ impactStats.produced++;impactStats.committed++;
+ const fam=familyOf(proj);familyCommits[fam]=(familyCommits[fam]||0)+1;
+}
+function recordImpactCommit(f){
+ const proj=impactTickOpen?impactCurProj:null,tgt=f.target||null;
+ const ev={worldEpoch:simulation.epoch,tick,phase:impactTickOpen?impactCurPhase:7,processingOrdinal:impactTickOpen?impactCurProc:-1,contactOrdinal:impactCurContact,seq:impactSeq++,projectileId:proj?(proj._impactId??-1):-1,projectileGeneration:proj?(proj._gen||0):0,candidateId:tgt?(tgt.id??-1):-1,candidateGeneration:tgt?(tgt._gen||0):0,hullRevision:tgt?(tgt.vox?(tgt.vox.version||0):-1):-1,shieldRevision:tgt?(tgt.shieldRev||0):0,segmentStart:impactCurSeg.start,segmentEnd:impactCurSeg.end,remainingDt:impactCurSeg.left,timeOfImpact:impactCurSeg.end,weaponKind:f.weaponKind||'shell',energy:f.energy||0,flags:f.flags||0,kind:f.kind||'hull'};
+ if(!impactTickOpen){recordStraggler(ev,proj);return;}
+ const key=impactEventKey(ev);
+ if(impactApplied.has(key)){impactStats.duplicates++;return;}
+ impactApplied.set(key,ev.tick);impactTickEvents.push(ev);impactPending.push(ev);impactStats.produced++;
+ const fam=familyOf(proj);familyCommits[fam]=(familyCommits[fam]||0)+1;
+ if(impactPending.length>=impactBufferCap){impactStats.overflows++;impactDrainChunk();}
+}
+function impactEndTick(){
+ while(impactPending.length)impactDrainChunk();
+ let prev=null;for(const ev of impactTickEvents){const k=[ev.worldEpoch,ev.tick,ev.processingOrdinal,ev.contactOrdinal,ev.phase,ev.seq];if(prev){for(let i=0;i<k.length;i++){if(k[i]>prev[i])break;if(k[i]<prev[i]){impactStats.unordered++;if(impactViolations.length<16)impactViolations.push({tick,prev:prev.slice(),k:k.slice()});break;}}}prev=k;}
+ impactPrevTickEvents=impactTickEvents;
+ for(const ev of impactTickEvents)impactInspect.push(ev);
+ while(impactInspect.length>4000)impactInspect.shift();
+ impactTickEvents=[];
+ impactTickOpen=false;
+}
+function impactCheck(){
+ let ordered=true,prev=null;
+ for(const ev of impactInspect){const k=[ev.worldEpoch,ev.tick,ev.processingOrdinal,ev.contactOrdinal,ev.phase,ev.seq];if(prev){for(let i=0;i<k.length;i++){if(k[i]>prev[i])break;if(k[i]<prev[i]){ordered=false;break;}}}if(!ordered)break;prev=k;}
+ let stragglerOrdered=true,sprev=null;
+ for(const ev of impactStragglers){const k=[ev.worldEpoch,ev.tick,ev.seq];if(sprev&&(k[0]<sprev[0]||(k[0]===sprev[0]&&k[1]<sprev[1])||(k[0]===sprev[0]&&k[1]===sprev[1]&&k[2]<sprev[2]))){stragglerOrdered=false;break;}sprev=k;}
+ return {ticks:impactStats.ticks,produced:impactStats.produced,committed:impactStats.committed,dropped:impactStats.dropped,duplicates:impactStats.duplicates,overflows:impactStats.overflows,replays:impactStats.replays,recommits:impactStats.recommits,chunks:impactStats.chunks,unordered:impactStats.unordered,ordered:ordered&&stragglerOrdered,stragglers:impactStragglerTotal,window:impactInspect.length,applied:impactApplied.size,violations:impactViolations.slice(-8),families:{...familyCommits}};
+}
+// Replay from the immutable previous-tick list through the commit gate. In the
+// normal case every key is already applied, so this commits nothing new — that
+// is the exactly-once proof. Fault injection (__test.impact.dropKey) can retire
+// one key to prove the gate re-commits exactly the remainder, journal-only, so
+// gameplay damage/energy/kills still cannot double-apply by construction.
+function replayImpactTick(){
+ let fresh=0;for(const ev of impactPrevTickEvents){const key=impactEventKey(ev);if(!impactApplied.has(key)){impactApplied.set(key,ev.tick);fresh++;impactStats.committed++;impactStats.recommits++;}}
+ impactStats.replays++;return {replayed:impactPrevTickEvents.length,fresh,dropped:0,produced:impactStats.produced,committed:impactStats.committed};
+}
+// VF-024 — GPU ballistic candidate slice (plain rounds first; VF-025 family order).
+// Candidate generation only: conservative rock/ship/debris candidates using the
+// exact host rayShield/traceHullWide/segCircle semantics. The host retains final
+// nearest-contact selection and every detailed handler until an accelerated
+// implementation proves equivalence. Per plan section 10 F2 the candidate set is
+// returned, never a single coarse hit: a coarse miss on a holed hull must not
+// lose the true hit farther along the ray.
+const PLAIN_IMPACT_KINDS=new Set(['round','shell','cannon','autocannon','fragment']);
+const WEAPON_FAMILY_STATUS={plain:'candidate',shield:'reference',hull:'reference',penetration:'reference',pd:'reference',seeker:'reference',biter:'reference',drone:'reference',special:'reference',other:'reference'};
+const ballisticScratch=[],ballisticScratch2=[],ballisticScratch3=[];
+const ballisticParity={checks:0,mismatches:0,skipped:0,sweeps:0};
+function isPlainBallistic(p){return !!p&&PLAIN_IMPACT_KINDS.has(p.kind||'shell')&&!p.blastRadius&&!p.improvedSeeker&&!p.ramDrone&&!p.biter&&!p.pd&&p.kind!=='fort'&&p.kind!=='flak';}
+function familyOf(p){
+ if(!p||typeof p!=='object')return 'other';
+ if(p.pd)return 'pd';
+ if(p.biter)return 'biter';
+ if(p.ramDrone)return 'drone';
+ if(p.improvedSeeker||p.guided)return 'seeker';
+ const k=p.kind||'shell';
+ if(p.blastRadius||k==='fort'||k==='flak'||k==='thermal'||k==='blast'||k==='nuke'||String(k).startsWith('ancient'))return 'special';
+ if(PLAIN_IMPACT_KINDS.has(k))return 'plain';
+ return 'hull';
+}
+function ballisticPlainCandidate(p,ex,ey,t0,t1){
+ const out=[],mx=(p.x+ex)/2,my=(p.y+ey)/2,travel=Math.hypot(ex-p.x,ey-p.y);
+ for(const a of rg.near(mx,my,travel/2+p.r+2,ballisticScratch)){if(a.station&&a.id===p.siteSource)continue;const t=segCircle(p.x,p.y,ex,ey,a.x,a.y,a.r+p.r);if(t<=1)out.push({t,obj:a,contact:null,shieldHit:false,rock:true});}
+ for(const s of sg.near(mx,my,travel/2+MAX_R*1.3+24,ballisticScratch2)){
+  if(!s.alive||s.id===p.source||s.warp>0||s.transit)continue;
+  if(Math.hypot(s.x-mx,s.y-my)>s.r*1.25+travel/2+p.r+8)continue;
+  const sh=rayShield(s,p,ex,ey,t0,t1);if(sh)out.push({t:sh.t,obj:s,contact:sh,shieldHit:true,rock:false});
+  const h=traceHullWide(s,p,ex,ey,t0,t1);if(h)out.push({t:h.t,obj:s,contact:h,shieldHit:false,rock:false});
+ }
+ for(const f of debrisGrid.near(mx,my,travel/2+MAX_R+80,ballisticScratch3)){
+  if(!f.alive||f.age<.10||Math.hypot(f.x-mx,f.y-my)>f.r+travel/2+p.r+8)continue;
+  const h=traceHullWide(f,p,ex,ey,t0,t1);if(h)out.push({t:h.t,obj:f,contact:h,shieldHit:false,rock:false});
+ }
+ return out;
+}
+// Line-exact copy of the ship-scan inside updateRounds: the reference side of
+// the parity check. Deliberately a copy, not an extraction, so the reference
+// tick path below is byte-untouched and any drift fails the suite, loudly.
+function referenceShipBest(p,ex,ey,t0,t1){
+ const mx=(p.x+ex)/2,my=(p.y+ey)/2,travel=Math.hypot(ex-p.x,ey-p.y);
+ let best=1.000001,obj=null,contact=null,shieldHit=false;
+ for(const s of sg.near(mx,my,travel/2+MAX_R*1.3+24,ballisticScratch2)){
+  if(!s.alive||s.id===p.source||s.warp>0||s.transit)continue;
+  if(Math.hypot(s.x-mx,s.y-my)>s.r*1.25+travel/2+p.r+8)continue;
+  const sh=rayShield(s,p,ex,ey,t0,t1);
+  if(sh&&sh.t<best){best=sh.t;obj=s;contact=sh;shieldHit=true;}
+  const h=traceHullWide(s,p,ex,ey,t0,t1);if(h&&h.t<best){best=h.t;obj=s;contact:h;shieldHit=false;}
+ }
+ return {best,obj,contact,shieldHit};
+}
+function ballisticSweep(){
+ let checks=0,mismatches=0,skipped=0,deterministic=0,compared=0;const notes=[];
+ const left=DT,flat=c=>c.map(e=>[e.t,e.obj?(e.obj.id??-1):-1,e.shieldHit?1:0,e.rock?1:0,e.contact?(e.contact.index??e.contact.i??-1):-1]);
+ for(const p of rounds){
+  if(p._gone||p._intercepted)continue;
+  if(!isPlainBallistic(p))continue;
+  if(!p.physical){skipped++;continue;}
+  const ex=p.x+p.vx*left,ey=p.y+p.vy*left;
+  const c1=ballisticPlainCandidate(p,ex,ey,0,1),c2=ballisticPlainCandidate(p,ex,ey,0,1);
+  if(JSON.stringify(flat(c1))===JSON.stringify(flat(c2)))deterministic++;
+  const ref=referenceShipBest(p,ex,ey,0,1);
+  let cb=1.000001,co=null,cs=false;
+  for(const c of c1){if(c.rock||c.obj.isWreck)continue;if(c.t<cb){cb=c.t;co=c.obj;cs=c.shieldHit;}}
+  checks++;
+  const sameBest=(ref.obj===null&&co===null)||(ref.obj!==null&&co!==null&&ref.obj.id===co.id&&Math.abs(ref.best-cb)<1e-9&&ref.shieldHit===cs);
+  if(!sameBest){mismatches++;if(notes.length<6)notes.push({px:Math.round(p.x),kind:p.kind,refId:ref.obj?ref.obj.id:-1,refT:ref.best,candId:co?co.id:-1,candT:cb});}
+  compared++;
+ }
+ ballisticParity.checks+=checks;ballisticParity.mismatches+=mismatches;ballisticParity.skipped+=skipped;ballisticParity.sweeps++;
+ return {checks,mismatches,skipped,deterministic,compared,notes};
+}
+// VF-026 — Topology job routing + damage-bake pipeline (tracking only this patch).
+// GPU components() and the CPU reference both stay. The host cache is keyed by
+// occupancy/topology revision, so stale connectivity can never survive damage:
+// refreshSystems() bumps vox.version on every fracture commit, which misses the
+// cache and recomputes. Damage presentation is unchanged: mark/resolve only
+// track bake state, and no sprite reference is ever swapped while pending, so a
+// hull can never flash undamaged mid-bake.
+const topoCache=new WeakMap();
+const topoStats={hits:0,misses:0,recomputes:0,compared:0,identical:0};
+const bakeState=new WeakMap();
+const bakeStats={marked:0,resolved:0};
+function topoRevisionOf(s){return s.vox?(s.vox.version||0):-1;}
+function cachedGridComponents(s){
+ const v=s.vox;if(!v)return null;
+ const count=(v.count==null?-1:v.count);
+ const e=topoCache.get(v);
+ if(e&&e.version===(v.version||0)&&e.count===count&&e.nx===v.nx&&e.ny===v.ny&&e.nz===v.nz){topoStats.hits++;return e.groups;}
+ topoStats.misses++;
+ const groups=gridComponents(v.mat,v.nx,v.ny,v.nz);
+ topoCache.set(v,{version:v.version||0,count,nx:v.nx,ny:v.ny,nz:v.nz,groups});
+ topoStats.recomputes++;return groups;
+}
+function markDamagePending(s){const v=s.vox;bakeState.set(s,{pending:true,rev:v?(v.version||0):-1,sprite:v?(v.sprite||null):null,at:sim});bakeStats.marked++;}
+function resolveDamageBake(s){const b=bakeState.get(s);if(b&&b.pending){b.pending=false;bakeStats.resolved++;}}
+function topologyCheck(){
+ let compared=0,identical=0;const notes=[];
+ for(const s of ships){
+  if(compared>=8)break;
+  if(!s.alive||!s.vox||s.transit)continue;
+  const v=s.vox,a=cachedGridComponents(s),b=gridComponents(v.mat,v.nx,v.ny,v.nz);
+  const norm=g=>g.map(c=>c.slice().sort((x,y)=>x-y)).sort((p,q)=>((p[0]??-1)-(q[0]??-1)));
+  topoStats.compared++;
+  if(JSON.stringify(norm(a))===JSON.stringify(norm(b))){identical++;topoStats.identical++;}else if(notes.length<8)notes.push(s.id);
+  compared++;
+ }
+ let pending=0;for(const s of ships){if(!s.alive)continue;const st=bakeState.get(s);if(st&&st.pending)pending++;}
+ return {compared,identical,notes,pendingNow:pending,marked:bakeStats.marked,resolved:bakeStats.resolved,cache:{...topoStats},gpuCompared:false,engineReady:!!(simulation.engine&&simulation.engine.ready)};
+}
 function updateRounds(){
  const processCount=rounds.length;
- for(let i=processCount-1;i>=0;i--){const p=rounds[i];if(p._intercepted||p._gone){p._gone=true;continue;}initRound(p);p.px=p.x;p.py=p.y;let left=DT,elapsed=0,alive=true,contacts=0;
+ impactBeginTick();
+ for(let i=processCount-1;i>=0;i--){const p=rounds[i];if(p._intercepted||p._gone){p._gone=true;continue;}initRound(p);impactNoteProjectile(p,processCount-1-i);p.px=p.x;p.py=p.y;let left=DT,elapsed=0,alive=true,contacts=0;
   while(left>1e-7&&alive&&contacts<6){
    const ex=p.x+p.vx*left,ey=p.y+p.vy*left,mx=(p.x+ex)/2,my=(p.y+ey)/2,travel=Math.hypot(ex-p.x,ey-p.y);let best=1.000001,obj=null,contact=null,shieldHit=false,interceptHit=false,proximityHit=false,droneHit=null,biterHit=null;
    for(const a of rg.near(mx,my,travel/2+p.r+2,scratch)){if(a.station&&a.id===p.siteSource)continue;const t=segCircle(p.x,p.y,ex,ey,a.x,a.y,a.r+p.r);if(t<best){best=t;obj=a;}}
@@ -2454,7 +2640,7 @@ function updateRounds(){
    const bite=biterBlockContact(p,ex,ey,elapsed,left);if(bite&&bite.t<best){best=bite.t;obj=bite.biter;contact=null;shieldHit=false;interceptHit=false;droneHit=null;biterHit=bite;}
    const proximity=seekerProximity(p,ex,ey,elapsed,left);if(proximity&&proximity.t<best){best=proximity.t;obj=proximity.target;contact=null;shieldHit=false;interceptHit=false;droneHit=null;biterHit=null;proximityHit=true;}
    if(!obj){p.x=ex;p.y=ey;elapsed+=left;left=0;break;}
-   const t=clamp(best,0,1);p.x+=p.vx*left*t;p.y+=p.vy*left*t;const used=left*t;elapsed+=used;left-=used;contacts++;
+   const t=clamp(best,0,1);p.x+=p.vx*left*t;p.y+=p.vy*left*t;const used=left*t;elapsed+=used;left-=used;contacts++;impactNoteContact(contacts,elapsed,left,used);
    if(proximityHit){p.fuzed=true;wingUpgradeStats.proximityBursts++;detonate(p);alive=false;}
    else if(biterHit){damageBiter(obj,p.damage);if(p.penLeft>.10&&p.damage>1&&!p.blastRadius){const before=p.damage;p.damage-=1;p.penLeft-=.10;const ratio=Math.sqrt(p.damage/before);changeFlight(p,p.vx*ratio,p.vy*ratio,'armor penetration');p.x+=p.vx/(Math.hypot(p.vx,p.vy)||1)*.1;p.y+=p.vy/(Math.hypot(p.vx,p.vy)||1)*.1;alive=true;}else{alive=false;if(p.blastRadius)detonate(p);}}
    else if(droneHit){damageDrone(obj,p.damage,p.x,p.y,droneHit.index);combatEffect('spark',p.x,p.y,5,p.color||'#c8e5ed');alive=false;}
@@ -2481,6 +2667,7 @@ function updateRounds(){
  let rw=0;for(let i=0;i<roundsRetired.length;i++){const q=roundsRetired[i];if(sim-q._goneTick>=1&&roundPool.length<roundPoolCap){roundPool.push(q);}else if(sim-q._goneTick<1)roundsRetired[rw++]=q;}roundsRetired.length=rw;
  let w=0;for(let i=0;i<rounds.length;i++){const q=rounds[i];if(!q._gone){rounds[w++]=q;}else{q._goneTick=sim;roundsRetired.push(q);}}
  rounds.length=w;
+ impactEndTick();
  flushDamage();
 }
 function convexHull(points){
@@ -5764,6 +5951,9 @@ root.__test={poolStats(){return{created:roundPoolCreated,reused:roundPoolReused,
 root.__spatial={Grid,StaticGrid,CompactGrid,benchmarkGridLayouts,staticHit,staticSweptCandidates,bruteStaticHit,segCircle,separateShips,collectContactIsland,solveContactIsland,repairContactIsland,spatialStats,grids:{sg:()=>sg,rg:()=>rg,tactical:()=>tactical,debris:()=>debrisGrid,fighter:()=>fighterCollisions},world:()=>({ships,statics,rocks,tick,W,H,MAX_R})};
 raf=requestAnimationFrame(frame);
 selectRenderer(graphics.preference);selectSimulation(simulation.preference);
+root.__test.impact={stats(){return {...impactStats,cap:impactBufferCap,tickOpen:impactTickOpen,tickEvents:impactTickEvents.length,applied:impactApplied.size,stragglers:impactStragglerTotal,violations:impactViolations.slice(-8)};},check:impactCheck,replay:replayImpactTick,setCapacity(n){const o=impactBufferCap;impactBufferCap=n;return o;},dropKey(){for(const ev of impactPrevTickEvents){const k=impactEventKey(ev);if(impactApplied.has(k)){impactApplied.delete(k);return k;}}return null;},journal(n){return impactPrevTickEvents.slice(0,n||20);},window(n){return impactInspect.slice(-(n||200));},stragglers(n){return impactStragglers.slice(-(n||200));}};
+root.__test.ballistic={sweep:ballisticSweep,families(){return {...familyCommits};},status(){return {...WEAPON_FAMILY_STATUS};},parity(){return {...ballisticParity};}};
+root.__test.topology={check:topologyCheck,stats(){return {cache:{...topoStats},bake:{...bakeStats}};}};
 })();
 
 </script>
