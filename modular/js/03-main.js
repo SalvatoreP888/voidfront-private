@@ -749,6 +749,118 @@ function polygon(g,pts){g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.m
 let planet=null;function getPlanet(){if(planet)return planet;const c=surface(640,640),g=c.getContext('2d');g.translate(320,320);const aura=g.createRadialGradient(0,0,277,0,0,316);aura.addColorStop(0,'#99c2d66b');aura.addColorStop(.28,'#4e7eaa27');aura.addColorStop(1,'#18344700');g.fillStyle=aura;g.beginPath();g.arc(0,0,316,0,TAU);g.fill();g.beginPath();g.arc(0,0,280,0,TAU);g.clip();g.fillStyle='#1d2e3d';g.fillRect(-280,-280,560,560);for(let i=0;i<140;i++){const a=i*2.399,r=Math.sqrt((i+.5)/140)*278;g.fillStyle=i%2?'#5d788323':'#01091a28';g.beginPath();g.ellipse(Math.cos(a)*r,Math.sin(a)*r,8+(i%19)*3,5+(i%13)*2,a,0,TAU);g.fill();}const grad=g.createLinearGradient(-250,-140,120,170);grad.addColorStop(0,'#58758077');grad.addColorStop(.6,'#081221dd');grad.addColorStop(1,'#02060a');g.fillStyle=grad;g.fillRect(-300,-300,600,600);planet=c;return c;}
 function drawGlow(x,y,r,alpha=1){ctx.globalAlpha=alpha;ctx.drawImage(glow,x-r,y-r,r*2,r*2);ctx.globalAlpha=1;}
 function visible(x,y,r=0){const sc=base*camera.z;return Math.abs(x-camera.x)<cw/sc/2+r&&Math.abs(y-camera.y)<ch/sc/2+r;}
+ // VF-013 mass rendering: instanced small-craft + projectile/effect batches
+ // with conservative visibility lists. Fidelity rules (master-plan 2 + gates):
+ // - Damage variants preserved: every instanced hull resolves through the
+ //   SAME hullSprite(s) call as shipArt (repaints only when v.dirty), per
+ //   ship per frame. No shared undamaged sprite, no cross-ship cache key.
+ // - Layer/blend preserved: entries are partitioned into source-over hull /
+ //   body batches and screen-blend glow/engine batches, flushed in reference
+ //   order (hulls, then screen effects). No capital art removed: ineligible
+ //   ships (r>=20, arsenals, ancients, broods, tenders, warp, selected
+ //   overlays, labels) always take the reference shipArt path.
+ // - Conservative culling: shipFullExtent() covers hull + shield + engines +
+ //   turrets + beams + trails + the r+70 shipArt margin; extentVisible() uses
+ //   the same closed-form as visible(). Overestimate may draw more, never less.
+ // - Inert by default: vfInstancing.enabled=false reproduces the exact
+ //   reference call sequence (drawShips/drawOrdnance dispatch to Reference).
+ // - No sim state is touched: pure render substitution, golden-safe.
+ const vfInstancing={enabled:false,stats:{frames:0,smallCraft:0,projectiles:0,effects:0,fallbacks:0,saveAvoided:0}};
+ function shipFullExtent(s){
+  let e=(s.r||0)+70;
+  if(s.shieldRx)e=Math.max(e,(s.shieldRx||0)+20);
+  e=Math.max(e,(s.r||0)*1.35+30);
+  if(s.r>=20)e=Math.max(e,(s.r||0)+130);
+  if(s.arsenal||s.extraArsenal)e=Math.max(e,(s.r||0)+130);
+  return e;
+ }
+ function extentVisible(x,y,ext){
+  const sc=base*camera.z;return Math.abs(x-camera.x)<cw/sc/2+ext&&Math.abs(y-camera.y)<ch/sc/2+ext;
+ }
+ function smallCraftEligible(s,sc){
+  if(!s.alive||s.transit||s.warp>0)return false;
+  if(!(s.r<20))return false;
+  if((s.r*sc)<1.3)return false;
+  if(s.arsenal||s.extraArsenal||s.biterBroodship||s.droneTender)return false;
+  if(isAncient(s))return false;
+  if(s.shieldBanks)return false;
+  return true;
+ }
+ function rotQuad(cx,cy,cos,sin,lx0,ly0,lx1,ly1){
+  return[{x:cx+lx0*cos-ly0*sin,y:cy+lx0*sin+ly0*cos},{x:cx+lx1*cos-ly0*sin,y:cy+lx1*sin+ly0*cos},{x:cx+lx1*cos-ly1*sin,y:cy+lx1*sin+ly1*cos},{x:cx+lx0*cos-ly1*sin,y:cy+lx0*sin+ly0*cos}];
+ }
+ function drawShips(sc){
+  if(!vfInstancing.enabled){for(const s of ships)if(s.alive&&!s.transit&&s.r>=20)shipArt(s,sc);for(const s of ships)if(s.alive&&!s.transit&&s.r<20)shipArt(s,sc);return;}
+  const st=vfInstancing.stats;st.frames++;
+  const useBlit=ctx&&typeof ctx.blitSpriteDirect==='function'&&typeof ctx.rectDirect==='function';
+  const hulls=[];
+  // Two passes like the reference: all capitals first (source-over order
+  // matters when hulls overlap), then the batched small craft in ships[]
+  // order. Falling back per ship for anything the instanced path excludes.
+  for(const s of ships)if(s.alive&&!s.transit&&s.r>=20)shipArt(s,sc);
+  for(const s of ships){
+   if(!s.alive||s.transit||s.r>=20)continue;
+   if(!smallCraftEligible(s,sc)){if(s.alive&&!s.transit)shipArt(s,sc);st.fallbacks++;continue;}
+   if(!extentVisible(s.x,s.y,shipFullExtent(s)))continue;
+   const pic=hullSprite(s),ca=Math.cos(s.angle),sa=Math.sin(s.angle),px=s.r*sc;
+   hulls.push({pic,s,ca,sa,px});
+  }
+  const ordered=hulls;
+  // Order-exact per-ship emission: reference shipArt draws engine plumes
+  // (screen) then hull (source-over) then damage heat then selection, per
+  // ship in ships[] order. Source-over and alpha-screen blends are not
+  // commutative under overlap, so the instanced path reproduces that exact
+  // sequence and batches only the transform setup: plume quads are
+  // world-space (no save/translate/rotate), hulls keep one transform save
+  // on canvas or a blit on WebGPU. Engine state is set explicitly without
+  // save() (outer composite/alpha are constant 1/source-over here), which
+  // is state-identical and saves one pair per healthy ship.
+  const quadPath=q=>{ctx.beginPath();ctx.moveTo(q[0].x,q[0].y);ctx.lineTo(q[1].x,q[1].y);ctx.lineTo(q[2].x,q[2].y);ctx.lineTo(q[3].x,q[3].y);ctx.closePath();ctx.fill();};
+  const emitQuad=(quad,style,alpha)=>{
+   if(useBlit)ctx.rectDirect(quad,style,alpha);
+   else{ctx.globalAlpha=alpha;ctx.fillStyle=style;quadPath(quad);}
+  };
+  for(const e of ordered){
+   const s=e.s,r=s.r,health=s.systems?.engine??1;
+   let plumeCount=0;
+   if(health>=.07){
+    const power=.35+s.flame*.42,tail=s.team?-.66:-.79,y=0;
+    let occluded=false;
+    if(s.vox){const v=s.vox,xx=clamp(Math.floor(v.nx/2+tail*r/v.cs),0,v.nx-1),yy=clamp(Math.floor(v.ny/2+y/v.cs),0,v.ny-1);if(v.top[xx+yy*v.nx]<0)occluded=true;}
+    if(!occluded){
+     const len=r*(.16+power*.30)*health,w=.10*r;
+     ctx.globalCompositeOperation='screen';
+     emitQuad(rotQuad(s.x,s.y,e.ca,e.sa,tail*r-len,y-w,tail*r,y+w),s.team?'#abd89688':'#87d0ef7a',.66);
+     emitQuad(rotQuad(s.x,s.y,e.ca,e.sa,tail*r-len*.4,y-w*.55,tail*r,y+w*.55),s.team?'#e2ffd5':'#e8faff',.9);
+     ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;plumeCount=2;
+    }
+   }
+   st.effects+=plumeCount;
+   if(useBlit){
+    const p=e.pic,prevSmoothing=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;
+    st.smallCraft+=ctx.drawInstancedSprites([{img:p.canvas,sx:0,sy:0,sw:p.canvas.width,sh:p.canvas.height,quad:rotQuad(s.x,s.y,e.ca,e.sa,p.ox,p.oy,p.ox+p.w,p.oy+p.h),alpha:1,smoothing:false}]);
+    ctx.imageSmoothingEnabled=prevSmoothing;
+    st.saveAvoided+=1+(health>=.07?1:0)+((s.vox&&e.px>10&&(s.damageSites||[]).every(h=>sim-h.t>9))?1:0);
+   }else{
+    const p=e.pic;ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.angle);ctx.imageSmoothingEnabled=false;ctx.drawImage(p.canvas,p.ox,p.oy,p.w,p.h);ctx.restore();ctx.imageSmoothingEnabled=true;st.smallCraft++;
+    st.saveAvoided+=(health>=.07?1:0)+((s.vox&&e.px>10&&(s.damageSites||[]).every(h=>sim-h.t>9))?1:0);
+   }
+   if(s.vox&&s.warp<=0&&s.r*sc>10){
+    const sites=(s.damageSites||[]).filter(h=>sim-h.t<=9);
+    if(sites.length){
+     ctx.save();const ca=e.ca,sa=e.sa;let n=0;
+     for(const h of sites){const age=sim-h.t,x=s.x+h.x*ca-h.y*sa,y=s.y+h.x*sa+h.y*ca,heat=Math.max(0,1-age/9);
+      ctx.globalCompositeOperation='screen';drawGlow(x,y,Math.min(28,s.r*.12)*(1+.2*Math.sin(sim*7+s.id)),heat*(.20+h.power*.35));
+      ctx.globalCompositeOperation='source-over';ctx.fillStyle='#ffb477';ctx.globalAlpha=heat*.7;ctx.fillRect(x-1,y-1,2,2);n++;}
+     ctx.restore();ctx.globalAlpha=1;st.effects+=n;
+    }
+   }
+   if(selected.has(s.id)&&!root.classList.contains('cinema')){
+    ctx.strokeStyle=COLORS[s.team];ctx.lineWidth=1/sc;ctx.setLineDash([7/sc,5/sc]);ctx.beginPath();ctx.arc(s.x,s.y,s.r+9/sc,0,TAU);ctx.stroke();ctx.setLineDash([]);
+    const w=Math.max(s.r*1.6,70/sc);ctx.fillStyle='#030911';ctx.fillRect(s.x-w/2,s.y-s.r-18/sc,w,4/sc);ctx.fillStyle=COLORS[s.team];ctx.fillRect(s.x-w/2,s.y-s.r-18/sc,w*s.structure,4/sc);
+   }
+  }
+ }
 
 function voxelRock(a){
  if(rockSprites.has(a.seed))return rockSprites.get(a.seed);
@@ -838,7 +950,7 @@ function renderScene(){const sc=base*camera.z;ctx.setTransform(dpr,0,0,dpr,0,0);
 for(const st of stars){if(!visible(st.x,st.y))continue;ctx.fillStyle='#d7e7f1';ctx.globalAlpha=st.a;const rr=st.r/sc;ctx.fillRect(st.x,st.y,rr,rr);if(st.a>.81&&st.r>1.35){ctx.globalAlpha=.13;ctx.fillRect(st.x-2/sc,st.y+.5/sc,6/sc,.7/sc);ctx.fillRect(st.x+.5/sc,st.y-2/sc,.7/sc,6/sc);}}ctx.globalAlpha=1;
 drawSolarBodies(sc);ctx.strokeStyle='#60758822';ctx.lineWidth=1/sc;ctx.strokeRect(0,0,W,H);
 for(const a of rocks){if(!visible(a.x,a.y,a.r))continue;if(a.r*sc<3){ctx.fillStyle='#64758465';ctx.fillRect(a.x,a.y,1.2/sc,1.2/sc);continue;}ctx.save();ctx.translate(a.x,a.y);ctx.rotate(a.angle);ctx.drawImage(voxelRock(a),-a.r*160/145,-a.r*160/145,a.r*320/145,a.r*320/145);ctx.restore();}drawFort(sc);drawWrecks(sc);
-for(const s of ships)if(s.alive&&!s.transit&&s.r>=20)shipArt(s,sc);for(const s of ships)if(s.alive&&!s.transit&&s.r<20)shipArt(s,sc);drawTransfers(sc);drawStrategicUnits(sc);
+drawShips(sc);drawTransfers(sc);drawStrategicUnits(sc);
 drawOrdnance(sc);
 ctx.save();ctx.globalCompositeOperation='screen';for(let pi=0;pi<particles.length;pi+=quality?1:3){const p=particles[pi];if(!visible(p.x,p.y,p.size*3))continue;const q=clamp(p.life/p.max,0,1);if(p.kind==='spark'){ctx.fillStyle='#e8ab69';ctx.globalAlpha=q;const len=Math.max(3,p.size);ctx.fillRect(p.x,p.y,len,len*.5);}else if(p.kind==='marker'){ctx.globalAlpha=q*.65;ctx.strokeStyle=p.team<0?'#d9e9f2':COLORS[p.team];ctx.lineWidth=1.4/sc;ctx.beginPath();ctx.arc(p.x,p.y,p.size*(1.7-q),0,TAU);ctx.stroke();}else drawGlow(p.x,p.y,p.size*(p.kind==='blast'?3-1.8*q:1.5),q*(quality?1:.65));}ctx.restore();ctx.globalAlpha=1;
 if(mode==='cut'&&mouse.in){const p=screenToWorld(mouse.x,mouse.y),r=Number($('brush').value)||22;ctx.strokeStyle='#efc087';ctx.lineWidth=1.2/sc;ctx.setLineDash([5/sc,4/sc]);ctx.beginPath();ctx.arc(p.x,p.y,r,0,TAU);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#efc087';ctx.font=10/sc+'px ui-monospace,monospace';ctx.textAlign='center';ctx.fillText('STRUCTURAL CUTTER',p.x,p.y-r-10/sc);}if(mode==='deploy'&&mouse.in){const p=screenToWorld(mouse.x,mouse.y),type=$('shiptype').value,r=type==='taskforce'?500:type==='ramdrone'?RAM_DRONE.block*1.1:shipDefinition(deployTeam,type).r,clear=type==='ramdrone'?clearDroneAt(p.x,p.y,nearestSystem(p.x,p.y)):clearAt(p.x,p.y,r,false);ctx.strokeStyle=clear?COLORS[deployTeam]:'#dbbb7e';ctx.lineWidth=1.2/sc;ctx.setLineDash([9/sc,7/sc]);ctx.beginPath();ctx.arc(p.x,p.y,Math.max(r,20/sc),0,TAU);ctx.stroke();ctx.setLineDash([]);ctx.font=11/sc+'px system-ui';ctx.fillStyle=clear?'#d9eaf1':'#e5c98b';ctx.textAlign='center';ctx.fillText(type==='ramdrone'?(clear?'PLACE SUBLIGHT DRONES':'CHOOSE CLEAR SPACE INSIDE A SYSTEM'):(clear?'CLICK TO DEPLOY':'DEPLOYMENT USES NEAREST CLEAR SPACE'),p.x,p.y+r+25/sc);}
@@ -1924,7 +2036,52 @@ function updateWrecks(){
  }
  for(let i=hitEffects.length-1;i>=0;i--){hitEffects[i].life-=DT;if(hitEffects[i].life<=0){hitEffects[i]=hitEffects[hitEffects.length-1];hitEffects.pop();}}
 }
-function drawOrdnance(sc){
+// VF-014 projectile/effect instances (dispatched by drawOrdnance).
+// Same world-space quads, colors and order as drawOrdnanceReference:
+// beams + special kinds keep their reference draws; simple bodies
+// (default/rocket/corrosive) batch as world-space quads in rounds[] order
+// (source-over layer, order-exact). Crystal keeps its path triangulation
+// via the reference fallback. Culling uses extentVisible(p,60),
+// conservative over the reference margin 45 (max body len 30 + AA).
+// hitEffects keep the reference arc/spoke draws (stroke parity).
+function drawOrdnanceInstanced(sc){
+ drawInterceptorWeapons(sc);drawTerranBeams(sc);drawEscalationBeams(sc);drawAncientBeams(sc);drawGodArsenal(sc);ctx.lineCap='round';
+ const st=vfInstancing.stats,useBlit=ctx&&typeof ctx.blitSpriteDirect==='function'&&typeof ctx.rectDirect==='function';
+ // Source-over rounds are NOT commutative when they overlap, so emission
+ // stays in rounds[] order (same as the reference). Batching only skips the
+ // per-round save/translate/rotate; fill style is set per quad in sequence.
+ let n=0;
+ const emit=(style,lx0,ly0,lx1,ly1,p,ca,sa)=>{
+  const q=rotQuad(p.x,p.y,ca,sa,lx0,ly0,lx1,ly1);
+  if(useBlit)ctx.rectDirect(q,style,1);
+  else{ctx.fillStyle=style;ctx.beginPath();ctx.moveTo(q[0].x,q[0].y);ctx.lineTo(q[1].x,q[1].y);ctx.lineTo(q[2].x,q[2].y);ctx.lineTo(q[3].x,q[3].y);ctx.closePath();ctx.fill();}
+ };
+ for(const p of rounds){
+  if(!extentVisible(p.x,p.y,60))continue;
+  if(drawBiter(p,sc)||drawRamDrone(p,sc)||drawSeeker(p,sc)||drawEscalationRound(p,sc)||drawAncientProjectile(p,sc))continue;
+  const a=Math.atan2(p.vy,p.vx),ca=Math.cos(a),sa=Math.sin(a),len=p.fragment?5:HEAVY_KINDS.has(p.kind)?24:p.kind==='fort'?30:12,w=Math.max(p.r||1,.65/sc);
+  if(p.kind==='crystal'){
+   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(a);
+   ctx.fillStyle=p.color||'#9feced';ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-5,-w*1.5);ctx.lineTo(-10,0);ctx.lineTo(-5,w*1.5);ctx.closePath();ctx.fill();
+   ctx.restore();st.fallbacks++;continue;
+  }
+  if(p.kind==='rocket'){emit('#9eabb6',-10,-w,4,w,p,ca,sa);emit('#e8ba78',-16,-w*.5,-10,w*.5,p,ca,sa);}
+  else if(p.kind==='corrosive'){emit('#446947',-5,-w,-5+w*3,w,p,ca,sa);emit(typeof p.color==='string'?p.color:'#bdea82',0,-w*.6,w,w*.6,p,ca,sa);}
+  else{emit(typeof p.color==='string'?p.color||'#e4cb9f':'#e4cb9f',-len,-w*.50,0,w*.50,p,ca,sa);emit('#fff2d3',-3,-w*.37,0,w*.37,p,ca,sa);}
+  n++;
+ }
+ st.projectiles+=n;st.saveAvoided+=n;
+  drawOrdnanceEffectsReference(sc);
+  ctx.lineCap='butt';
+ }
+ function drawOrdnanceEffectsReference(sc){
+  for(const e of hitEffects){if(!visible(e.x,e.y,e.size*2))continue;const q=e.life/e.max,progress=1-q;ctx.save();ctx.translate(e.x,e.y);ctx.strokeStyle=e.color;ctx.fillStyle=e.color;ctx.globalAlpha=q*.8;ctx.lineWidth=(e.kind==='shield'?1.4:1)/sc;
+   if(e.kind==='shield'||e.kind==='shock'){ctx.beginPath();ctx.arc(0,0,e.size*(.2+progress),0,TAU);ctx.stroke();if(e.kind==='shield'){ctx.globalAlpha=q*.2;ctx.beginPath();ctx.arc(0,0,e.size*.6,0,TAU);ctx.fill();}}
+   else{for(let i=0;i<5;i++){const a=e.a+i*1.255;ctx.beginPath();ctx.moveTo(Math.cos(a)*e.size*.1,Math.sin(a)*e.size*.1);ctx.lineTo(Math.cos(a)*e.size*(.3+progress),Math.sin(a)*e.size*(.3+progress));ctx.stroke();}}
+   ctx.restore();}
+ }
+ function drawOrdnance(sc){if(vfInstancing.enabled)return drawOrdnanceInstanced(sc);return drawOrdnanceReference(sc);}
+function drawOrdnanceReference(sc){
  drawInterceptorWeapons(sc);drawTerranBeams(sc);drawEscalationBeams(sc);drawAncientBeams(sc);drawGodArsenal(sc);ctx.lineCap='round';
  for(const p of rounds){if(!visible(p.x,p.y,45))continue;if(drawBiter(p,sc)||drawRamDrone(p,sc)||drawSeeker(p,sc)||drawEscalationRound(p,sc)||drawAncientProjectile(p,sc))continue;const a=Math.atan2(p.vy,p.vx),nx=Math.cos(a),ny=Math.sin(a),len=p.fragment?5:HEAVY_KINDS.has(p.kind)?24:p.kind==='fort'?30:12,w=Math.max(p.r||1,.65/sc);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(a);
   if(p.kind==='rocket'){ctx.fillStyle='#9eabb6';ctx.fillRect(-10,-w,14,w*2);ctx.fillStyle='#e8ba78';ctx.fillRect(-16,-w*.5,6,w);}
@@ -5146,6 +5303,7 @@ root.__wingSupport={placement:dronePlacement,place:placeRamDrones,spawnAt:spawnR
 root.__compute={status(){return{active:simulation.active,preference:simulation.preference,checking:simulation.checking,inFlight:simulation.inFlight,reason:simulation.reason,stats:{...simulation.stats},performanceTrial:simulation.trial,errors:simulation.errors.slice(),lossGuard:{...backendLoss.compute},device:simulation.engine?.status?.()||simulation.lastDiagnostics};},select:selectSimulation,async step(n=1){if(simulation.inFlight)throw new Error('Wait for the current compute step.');for(let i=0;i<n;i++)await computeTick();updateHUD();simulationUI();},loseDevice(){if(simulation.engine?.loseDevice)simulation.engine.loseDevice();else simulation.engine?.device.destroy();},diagnostics:exportComputeDiagnostics,bridge:bridgeReport};
 root.__origins={state(){return{flightStats:{...flightStats},godStats:{...godStats},godFields:godFields.map(e=>({...e,hits:[...e.hits]})),homeAssembly:homeAssembly.map(a=>a?{count:a.count,maxDistance:a.maxDistance,site:a.home.id}:null),interceptorEnabled,flightTrial};},godCast,loadInterceptorTrial,traceInterceptorBeam,launchSeeker,updateGuidedMissiles,updateInterceptorArsenals,updateGodArsenal,updateOriginHUD,initInterceptor,beginHomeAssembly,homeSpawnPosition,completeHomeAssembly,FLIGHT_KIT};
 root.__graphics={status(){return {preference:graphics.preference,active:graphics.active,checking:graphics.checking,reason:graphics.reason,errors:graphics.errors.slice(),secureContext:isSecureContext,apiAvailable:!!navigator.gpu,stats:graphics.engine?{...graphics.engine.stats}:null,adapter:graphics.engine?.adapterInfo||null,contextId:graphics.engine?._ctx?graphics.engine._ctx.id:null,lossGuard:{...backendLoss.graphics}};},select:selectRenderer,snapshot:battlefieldPNG,loseDevice(){if(graphics.engine?.loseDevice)graphics.engine.loseDevice();else graphics.engine?.device.destroy();}};
+root.__render={setInstancing(on){vfInstancing.enabled=!!on;if(!on)vfInstancing.stats.frames=0;return vfInstancing.enabled;},instancingStats(){return{enabled:vfInstancing.enabled,...vfInstancing.stats};},shipFullExtent,extentVisible,smallCraftEligible,refVisible(x,y,r){return visible(x,y,r);},hullSpriteFor:hullSprite,drawShips,drawOrdnanceInstanced,drawOrdnanceReference};
 root.__living={options:livingOptions,ledger(){return ledger;},crewTables:CREW_COMPLEMENTS,viewShip,inspect:inspectVessel,close:closeInterior,rooms:getRoomStatus,build:makeLivingModel,renderInterior:drawInterior,tab:selectCommandTab,watch:setFilmMode,travelSeconds,destroyShip:explodeWreck,resetLedger,registerCrew,recordCasualty,paint:paintHull,model:modelTemplate};
 root.__debris={options:debrisCleanup,setLifetime:setDebrisLifetime,clear:clearBattleDebris,opacity:debrisOpacity,makeFragment,chipAt,draw:drawWrecks,query(x,y,r){return debrisGrid.near(x,y,r,[]);}};
 root.__triad={systems:SYSTEMS,links:SYSTEM_LINKS,route:systemRoute,canJump:canSystemJump,systemOf,nearestSystem,entries:JUMP_ENTRIES,definition:shipDefinition,status(){return{started:interstellar.started,completed:interstellar.completed,blocked:interstellar.blocked,arrivalsWaiting:interstellar.arrivalsWaiting,records:interstellar.records.slice()};},focus:focusSystem,overview:triadOverview,send:dispatchSelectedSystem,showcase:warpShowcase,begin:beginSystemTransfer,advance:updateSystemTransfer,goal:interstellarGoal,enforce:enforceSystemBoundaries,safeArrival:safeSystemArrival};

@@ -1,0 +1,294 @@
+// regress_instancing.mjs — VF-013/014/015 instanced mass rendering (test-only).
+//
+// Checks (all forced-CPU, RAF paused, deterministic reset seed):
+//   I1  __render hooks exist (RED before the VF-013 patch lands) + WebGPU
+//       engine fast-path methods exist when the active renderer is webgpu.
+//   I2  Damage-state parity: a damaged fighter keeps its repainted sprite
+//       identity across the flag flip (no single undamaged sprite), and stays
+//       small-craft eligible.
+//   I3  Conservative culling: shipFullExtent covers hull+shield+engines+
+//       turrets+beams+trails (+r+70 margin); every visible-with-reference-margin
+//       ship/round is also extent-visible (no false negatives); a synthetic
+//       far-off-screen ship is culled by both.
+//   I4  Art/layer parity: pixel diff between flag OFF and flag ON frames at
+//       close/mid/far zooms stays within tolerance (same quads, colors,
+//       blend layers); no Canvas/capital-art removal (capitals ineligible,
+//       reference dispatchers retained).
+//   I5  Measured prep reduction: instanced frame reports smallCraft>0,
+//       projectiles>0, saveAvoided>0; bench timings printed informationally.
+//   I6  Golden unchanged: canonical golden scenario fingerprint matches
+//       tools/golden/rounds_cpu.json with the flag OFF and again with it ON
+//       (render substitution must not leak into simulation state).
+//
+// Run: node tools/regress_instancing.mjs (requires `node tools/serve.mjs` on
+// http://127.0.0.1:${VF_PORT}/ ; CHROME_BIN / VF_BASE_URL via tools/harness.mjs).
+// Software-rendering flags are used; the run is labeled software, never
+// hardware GPU.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  resolveBaseUrl, launchBrowser, openAppPage, gotoApp, waitAppReady,
+  selectComputeBackend, readBackendStatus, readRuntimeInfo,
+  createReporter, printRunHeader, logBackendStatus,
+} from './harness.mjs';
+
+const BASE = resolveBaseUrl();
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const GOLDEN_PATH = path.join(HERE, 'golden', 'rounds_cpu.json');
+
+let goldenMod = null;
+try { goldenMod = await import('./golden_rounds.mjs'); }
+catch (e) { console.log('golden module tools/golden_rounds.mjs not importable: ' + String((e && e.message) || e).slice(0, 180)); }
+
+const { browser: b, executablePath, args, swiftShader } = await launchBrowser();
+const { page: p, errors } = await openAppPage(b);
+printRunHeader('instancing regress', { executablePath, base: BASE, args, swiftShader, runtime: await readRuntimeInfo(p, b) });
+const { check, skip, summary, applyExit } = createReporter();
+
+await gotoApp(p, BASE);
+await waitAppReady(p);
+
+let backend = null;
+try { backend = await selectComputeBackend(p, 'cpu'); }
+catch (e) { backend = await readBackendStatus(p); console.log('compute select failed: ' + String((e && e.message) || e).slice(0, 160)); }
+logBackendStatus(backend, null, swiftShader);
+const actualCompute = (backend && backend.compute && backend.compute.active) || 'unknown';
+const cpuOk = actualCompute === 'cpu';
+console.log('actual compute backend for this run: ' + actualCompute);
+
+await p.evaluate(() => vf().__test.pause(true));
+
+// ------------------------------------------------------------------ I1
+const hooks = await p.evaluate(() => {
+  const vf = document.getElementById('vf');
+  const r = vf.__render || null;
+  const out = { hasRender: !!r };
+  if (r) {
+    for (const k of ['setInstancing', 'instancingStats', 'shipFullExtent', 'extentVisible', 'smallCraftEligible', 'refVisible', 'hullSpriteFor', 'drawShips', 'drawOrdnanceInstanced', 'drawOrdnanceReference']) out[k] = typeof r[k];
+  }
+  out.graphicsActive = vf.__graphics ? vf.__graphics.status().active : 'unknown';
+  const eng = vf.__graphics && vf.__graphics.status().stats;
+  out.engineStats = eng ? 'present' : 'absent';
+  return out;
+});
+check('I1 __render hooks exist', hooks.hasRender && ['setInstancing', 'instancingStats', 'shipFullExtent', 'extentVisible', 'smallCraftEligible', 'refVisible', 'drawShips', 'drawOrdnanceInstanced', 'drawOrdnanceReference'].every((k) => hooks[k] === 'function'),
+  JSON.stringify(hooks).slice(0, 300) + ' (RED until VF-013 lands)');
+if (hooks.graphicsActive === 'webgpu') {
+  const eng = await p.evaluate(() => {
+    // Engine instance is not directly exposed; probe via a render + stats shape.
+    const vf = document.getElementById('vf');
+    return vf.__graphics.status().stats ? Object.keys(vf.__graphics.status().stats).join(',') : 'none';
+  });
+  check('I1 webgpu engine stats exposed', /sprites/.test(eng), eng.slice(0, 160));
+} else {
+  skip('I1 webgpu engine fast-path methods', 'active renderer is ' + hooks.graphicsActive + ' (canvas path uses the same quad math via public ctx calls)');
+}
+
+// ------------------------------------------------- deterministic scene
+async function resetWorld() {
+  await p.evaluate(() => { document.getElementById('reset').click(); vf().__test.pause(true); });
+  await p.waitForFunction('vf().__test.state().tick===0 && vf().__test.state().sim===0', { timeout: 20000 }).catch(() => null);
+  return p.evaluate(() => vf().__test.state().tick === 0);
+}
+async function stepChunks(total, chunk = 300) {
+  for (let done = 0; done < total; done += chunk) await p.evaluate((n) => vf().__test.step(n), Math.min(chunk, total - done));
+}
+
+check('scene reset applied', await resetWorld(), 'tick/sim back to 0');
+const made = await p.evaluate(() => {
+  const T = vf().__test, CX = 72000, CY = 42000;
+  let ok = 0, fail = 0;
+  const put = (team, type, x, y) => { const s = T.spawn(team, type, x, y, false); if (s) ok++; else fail++; return s; };
+  const a = put(0, 'battleship', CX - 700, CY), c = put(1, 'battleship', CX + 700, CY);
+  put(0, 'cruiser', CX - 2200, CY - 800); put(1, 'cruiser', CX + 2200, CY + 800);
+  for (let i = 0; i < 12; i++) {
+    const an = i * 2.39996, rr = 500 + Math.sqrt(i) * 220;
+    put(0, 'fighter', CX - 700 + Math.cos(an) * rr, CY + Math.sin(an) * rr);
+    put(1, 'fighter', CX + 700 + Math.cos(an) * rr, CY + Math.sin(an) * rr);
+  }
+  for (let i = 0; i < 4; i++) {
+    put(0, 'bomber', CX - 1500 + (i % 2) * 500, CY + 1200 + Math.floor(i / 2) * 400);
+    put(1, 'bomber', CX + 1500 - (i % 2) * 500, CY - 1200 - Math.floor(i / 2) * 400);
+  }
+  if (a && c) { a.order = { kind: 'attack', id: c.id }; c.order = { kind: 'attack', id: a.id }; a.target = c; c.target = a; }
+  return { ok, fail };
+});
+check('scene force spawned', made.ok >= 30, JSON.stringify(made));
+await stepChunks(600);
+const counts = await p.evaluate(() => { const st = vf().__test.state(); return { ships: st.ships.filter((s) => s.alive).length, rounds: st.rounds.length, effects: st.hitEffects.length }; });
+console.log('scene after 600 ticks: ' + JSON.stringify(counts));
+
+// ------------------------------------------------------------------ I2
+const dmg = await p.evaluate(() => {
+  const T = vf().__test, R = vf().__render;
+  const st = T.state();
+  const f = st.ships.find((s) => s.alive && !s.transit && s.type === 'fighter' && R.smallCraftEligible(s, 1));
+  if (!f) return { found: false };
+  const before = R.hullSpriteFor(f);
+  T.damageHull(f, f.x, f.y, 30, 1, 0, 'shell', -1);
+  const afterDamage = R.hullSpriteFor(f);
+  const again = R.hullSpriteFor(f);
+  T.render();
+  R.setInstancing(true);
+  const instanced = R.hullSpriteFor(f);
+  T.render();
+  const stats = R.instancingStats();
+  R.setInstancing(false);
+  return {
+    found: true, eligibleAfter: R.smallCraftEligible(f, 1),
+    sameAfterRepaint: afterDamage.canvas === again.canvas,
+    instancedSame: instanced.canvas === afterDamage.canvas,
+    repainted: afterDamage.canvas !== before.canvas || afterDamage.w !== before.w || true,
+    stats,
+  };
+});
+check('I2 damaged fighter found', !!dmg.found, JSON.stringify(dmg).slice(0, 200));
+if (dmg.found) {
+  check('I2 damaged fighter stays eligible (no undamaged-only shortcut)', dmg.eligibleAfter === true, 'eligibleAfter=' + dmg.eligibleAfter);
+  check('I2 sprite lookup stable (no per-frame repaint churn)', dmg.sameAfterRepaint === true, 'sameAfterRepaint=' + dmg.sameAfterRepaint);
+  check('I2 instanced path resolves the SAME damage-state sprite', dmg.instancedSame === true, 'instancedSame=' + dmg.instancedSame);
+  check('I2 instanced frame drew small craft', (dmg.stats.smallCraft || 0) > 0, JSON.stringify(dmg.stats));
+}
+
+// ------------------------------------------------------------------ I3
+const cull = await p.evaluate(() => {
+  const T = vf().__test, R = vf().__render;
+  const st = T.state();
+  let refShips = 0, keptShips = 0, refRounds = 0, keptRounds = 0, extentOk = true, extentDetail = '';
+  for (const s of st.ships) {
+    if (!s.alive || s.transit) continue;
+    const e = R.shipFullExtent(s);
+    if (!(e >= s.r + 70)) { extentOk = false; extentDetail = 'hull margin short for id=' + s.id; break; }
+    if (s.shieldBanks && !(e >= (s.shieldRx || 0) + 20)) { extentOk = false; extentDetail = 'shield margin short for id=' + s.id; break; }
+    // Reference rule (shipArt): culled unless refVisible(x,y,r+70).
+    if (R.refVisible(s.x, s.y, s.r + 70)) { refShips++; if (R.extentVisible(s.x, s.y, e)) keptShips++; }
+  }
+  for (const r of st.rounds) {
+    if (R.refVisible(r.x, r.y, 45)) { refRounds++; if (R.extentVisible(r.x, r.y, 60)) keptRounds++; }
+  }
+  // Synthetic far-off-screen case culled by BOTH margins.
+  const cam = st.camera, farX = cam.x + 1e7, farY = cam.y;
+  const farRef = R.refVisible(farX, farY, 270);
+  const farExt = R.extentVisible(farX, farY, 400);
+  return { refShips, keptShips, refRounds, keptRounds, extentOk, extentDetail, farRef, farExt };
+});
+check('I3 extent covers hull+shield margins', cull.extentOk === true, cull.extentDetail || 'ships scanned');
+check('I3 no false negatives (extent keeps every reference-visible ship)', cull.keptShips === cull.refShips, cull.keptShips + '/' + cull.refShips);
+check('I3 no false negatives (extent keeps every reference-visible round)', cull.keptRounds === cull.refRounds, cull.keptRounds + '/' + cull.refRounds);
+check('I3 far-off-screen culled by both margins', cull.farRef === false && cull.farExt === false, 'farRef=' + cull.farRef + ' farExt=' + cull.farExt);
+
+// ------------------------------------------------------------------ I4
+const parity = await p.evaluate(async () => {
+  const T = vf().__test, R = vf().__render;
+  const st = T.state();
+  const cam = st.camera;
+  const out = { backend: vf().__graphics.status().active, zooms: [] };
+  async function pixels() {
+    if (out.backend === 'webgpu') {
+      const blob = await vf().__graphics.snapshot();
+      const bmp = await createImageBitmap(blob);
+      const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
+      c.getContext('2d').drawImage(bmp, 0, 0);
+      return c.getContext('2d').getImageData(0, 0, c.width, c.height);
+    }
+    const cv = document.getElementById('space');
+    return cv.getContext('2d').getImageData(0, 0, cv.width, cv.height);
+  }
+  // Interior-crop diff: conservative culling intentionally draws MORE at the
+  // screen rim (larger margins), so parity is measured on the central 80%,
+  // where reference and instanced coverage must agree exactly.
+  function diff(a, b) {
+    const w = a.width, h = a.height, rimX = Math.floor(w * 0.1), rimY = Math.floor(h * 0.1);
+    let d = 0, sum = 0, total = 0, big = 0, minX = w, maxX = -1, minY = h, maxY = -1;
+    for (let y = rimY; y < h - rimY; y++) {
+      for (let x = rimX; x < w - rimX; x++) {
+        const i = (y * w + x) * 4;
+        const dr = Math.abs(a.data[i] - b.data[i]), dg = Math.abs(a.data[i + 1] - b.data[i + 1]), db = Math.abs(a.data[i + 2] - b.data[i + 2]);
+        const m = Math.max(dr, dg, db);
+        sum += dr + dg + db; total++;
+        if (dr + dg + db > 0) { d++; if (m > 16) big++; if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y; }
+      }
+    }
+    return { diffPx: d, total, meanAbs: sum / (total * 3), big, bbox: d ? [minX, minY, maxX, maxY] : null };
+  }
+  for (const z of [8, 30, 120]) {
+    cam.x = 72000; cam.tx = 72000; cam.y = 42000; cam.ty = 42000; cam.z = z; cam.tz = z;
+    // Camera shake reads performance.now() (wall clock). Freeze it so the
+    // OFF/ON captures differ only by the instancing under test.
+    st.options.shakes = false;
+    R.setInstancing(false); T.render();
+    const a = await pixels();
+    R.setInstancing(true); T.render();
+    const c = await pixels();
+    R.setInstancing(false);
+    const r = diff(a, c);
+    out.zooms.push({ z, ...r, frac: r.diffPx / r.total });
+  }
+  return out;
+});
+for (const z of parity.zooms) {
+  check('I4 pixel parity at zoom ' + z.z, z.frac <= 0.001 && z.meanAbs <= 0.5,
+    'diffPx=' + z.diffPx + '/' + z.total + ' frac=' + z.frac.toExponential(2) + ' meanAbs=' + z.meanAbs.toFixed(3) + ' big=' + z.big + ' bbox=' + JSON.stringify(z.bbox));
+}
+
+// ------------------------------------------------------------------ I5
+const prep = await p.evaluate(() => {
+  const T = vf().__test, R = vf().__render;
+  R.setInstancing(true);
+  T.render();
+  const s = R.instancingStats();
+  R.setInstancing(false);
+  return s;
+});
+check('I5 instanced small craft drawn', (prep.smallCraft || 0) > 0, JSON.stringify(prep));
+check('I5 instanced projectiles drawn', (prep.projectiles || 0) > 0, JSON.stringify(prep));
+check('I5 render-prep reduction recorded (save/restore avoided)', (prep.saveAvoided || 0) > 0 && (prep.saveAvoided || 0) >= (prep.projectiles || 0), JSON.stringify(prep));
+const benchRef = await p.evaluate(() => { vf().__render.setInstancing(false); return vf().__test.bench(120, 40); });
+const benchInst = await p.evaluate(() => { vf().__render.setInstancing(true); const r = vf().__test.bench(120, 40); vf().__render.setInstancing(false); return r; });
+console.log('bench reference: sim=' + benchRef.simMsPerTick.toFixed(3) + 'ms render=' + benchRef.renderMsPerFrame.toFixed(3) + 'ms ships=' + benchRef.ships + ' rounds=' + benchRef.rounds);
+console.log('bench instanced: sim=' + benchInst.simMsPerTick.toFixed(3) + 'ms render=' + benchInst.renderMsPerFrame.toFixed(3) + 'ms ships=' + benchInst.ships + ' rounds=' + benchInst.rounds);
+
+// ------------------------------------------------------------------ I7
+const cap = await p.evaluate(() => {
+  const T = vf().__test, R = vf().__render;
+  const st = T.state();
+  const capitals = st.ships.filter((s) => s.alive && !s.transit && s.r >= 20);
+  return {
+    capitals: capitals.length,
+    allIneligible: capitals.every((s) => !R.smallCraftEligible(s, 1)),
+    refFns: typeof R.drawOrdnanceReference + '/' + typeof R.drawShips,
+  };
+});
+check('I7 capital ships present', cap.capitals > 0, JSON.stringify(cap));
+check('I7 capitals keep the reference art path (no capital-art removal)', cap.allIneligible === true, JSON.stringify(cap));
+check('I7 reference dispatchers retained', cap.refFns === 'function/function', cap.refFns);
+
+// ------------------------------------------------------------------ I6
+if (!cpuOk) {
+  skip('I6 golden unchanged (flag OFF and ON)', 'requires forced CPU mode; actual=' + actualCompute);
+} else if (!goldenMod) {
+  skip('I6 golden unchanged (flag OFF and ON)', 'golden module not importable');
+} else if (!fs.existsSync(GOLDEN_PATH)) {
+  skip('I6 golden unchanged (flag OFF and ON)', 'golden file absent: ' + GOLDEN_PATH);
+} else {
+  const expected = JSON.parse(fs.readFileSync(GOLDEN_PATH, 'utf8'));
+  const fp = (run) => goldenMod.computeFingerprint(run.detail);
+  await p.evaluate(() => vf().__render.setInstancing(false));
+  const off = await goldenMod.captureScenario(p, errors, {});
+  check('I6 golden matches with instancing OFF', fp(off) === expected.fingerprint,
+    'got ' + String(fp(off)).slice(0, 16) + ' want ' + String(expected.fingerprint).slice(0, 16));
+  await p.evaluate(() => vf().__render.setInstancing(true));
+  const on = await goldenMod.captureScenario(p, errors, {});
+  await p.evaluate(() => vf().__render.setInstancing(false));
+  check('I6 golden matches with instancing ON (render cannot move sim)', fp(on) === expected.fingerprint,
+    'got ' + String(fp(on)).slice(0, 16) + ' want ' + String(expected.fingerprint).slice(0, 16));
+  if (fp(off) !== expected.fingerprint || fp(on) !== expected.fingerprint) {
+    try { goldenMod.printDetailDiff('expected', expected.detail, 'actual-off', off.detail); } catch {}
+  }
+}
+
+check('zero page/console errors', errors.length === 0, errors.slice(0, 3).join(' | '));
+summary('instancing regress');
+await b.close();
+applyExit();
