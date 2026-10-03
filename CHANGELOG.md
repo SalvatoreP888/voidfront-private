@@ -1,5 +1,34 @@
 # Voidfront — Changelog
 
+## 2026-10-03 — Perf: VF-010 shared GPU context (GpuContext + ownership + loss guard)
+Branch `perf/vf010`. No simulation change: fixed 1/60 timestep, faction /
+weapon / shield / voxel / wreck / production / refit / warp / manual /
+offscreen rules, ordered CPU iteration / RNG / spawn / shield order untouched;
+golden fingerprint `a80212f3…4ca4d0` bit-identical. All evidence SwiftShader
+software unless labeled otherwise.
+- **GpuContext** (new class inside `modular/js/01-compute.js`, exported as
+  `VoidfrontCompute.GpuContext` + `isGpuContext`): owns adapter / device /
+  feature negotiation, the device-lost forwarding list, and lifecycle
+  (`create` / `onLost` / `loseDevice` / `dispose`, unique `id` per context).
+- **Compat factories**: `ComputeEngine.create(gpu)` keeps the legacy
+  owned-device path; `create(ctx)` / `create(gpu, ctx)` borrows the injected
+  context. Same for `GPUCanvas2D.create(canvas[, ctx])` (falls back to a fresh
+  owned context, then to the legacy adapter path when `GpuContext` is absent).
+  `dispose()` releases the engine's own resources and destroys the device
+  only when the engine owns its context — borrowed devices survive, so
+  switching one backend never kills the peer backend's device.
+- **Loss injection + no-reset-loop guard** (`modular/js/03-main.js`):
+  `__compute.loseDevice()` / `__graphics.loseDevice()` route via the new
+  engine `loseDevice()` hooks; consecutive-loss counters per backend fall back
+  once to CPU / Canvas without touching world state and pause re-selection
+  after 3 losses inside 60 s (success resets the counter; `force` bypasses).
+  Status hooks expose `device.contextId`, `contextId`, and `lossGuard`.
+- **New gate** `tools/regress_context.mjs`: G1 contract shape; G2 all four
+  backend combos; G3 peer-device preservation across switches; G4 injected
+  loss recovers to fallback with no rewind and no loop; G5 borrowed dispose
+  never destroys (spy 0) while owned dispose destroys once. Verified
+  `context regress: 0 fail, 0 skip`, `golden_rounds --expect` match,
+  `regress_alpha` + `regress_rounds` 0 fail / 0 skip (software).
 ## 2026-10-03 — Shipping track VF-030/031/032/033/034 (docs, reproducible build, packaging scaffold, qualification)
 Branch `perf/vf030-vf034-shipping`. No game-code change: `modular/js/*`,
 `modular/index.html`, and `Voidfront_Ancients_Ascendant.html` untouched;

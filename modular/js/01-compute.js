@@ -14,12 +14,49 @@ const VALIDATE_FIELDS=Object.freeze([0,1,2,3,6,7,26,33,34,39,48,52,56,60,70]);
 const VALIDATE_EVERY=16;
 const F=Object.freeze({X:0,Y:1,VX:2,VY:3,R:4,MASS:5,ANGLE:6,SPIN:7,ACC:8,TURN:9,ENGINE:10,STRUCTURE:11,GX:12,GY:13,CRUISE:14,STOP:15,MOVE:16,LIVE:17,ID:18,TEAM:19,FIGHTER:20,SMALL:21,BATTLE:22,TARGET:23,GROUP:24,RETREAT:25,FLAME:26,ROUTEUNTIL:27,ROUTEX:28,ROUTEY:29,HASROUTE:30,SIDE:31,DUE:32,AIVX:33,AIVY:34,HASAI:35,HOLD:36,HOLDX:37,HOLDY:38,OMEGA:39,PX:40,PY:41,PVX:42,PVY:43,SHIELD:44,POWER:45,REGEN:46,DELAY:47,BANKS:48,ONLINE:64,FOCUS:68,SHIELD_ELIGIBLE:69,SHIELDSUM:70,LASTHIT:71,FEDMOD:74,SEPBIAS:75,CONTACTS:73,SYSTEM:77,WARP:76});
 const nextPow=n=>{let p=256;while(p<n)p*=2;return p;};
-class ComputeEngine{
- constructor(device,adapter){this.device=device;this.adapter=adapter;this.ready=false;this.disposed=false;this.busy=false;this.buffers=[];this.motionCapacity=0;this.rockCapacity=0;this.topologyCapacity=0;this.cellCapacity=0;this.jobCapacity=0;this.selfTests=[];this.errors=[];this.metrics={motionDispatches:0,topologyDispatches:0,actors:0,readbackMs:0,dispatchMs:0,motionSubmitMs:0,motionWaitMs:0,topologySubmitMs:0,topologyWaitMs:0,bufferMiB:0,topologyCells:0};this.onLost=null;this.onError=null;this._motionCount=0;this._paramsBuf=null;this._paramsU32=null;this._paramsF32=null;this._rockRev=-1;this._rockLen=-1;this.rockUploads=0;this.rockUploadBytes=0;}
- static async create(gpu){
+let __gpuContextSeq=0;
+// VF-010: GpuContext owns adapter/device negotiation, feature requests, the
+// device-lost forwarding list, and lifecycle. Engines may borrow a context
+// (injected via create()) or own one created internally. dispose() on an
+// engine releases that engine's resources only; the borrowed device is never
+// destroyed — only the owning context destroys it.
+class GpuContext{
+ constructor(adapter,device,opts={}){
+  this.adapter=adapter;this.device=device;
+  this.label=opts.label||'Voidfront device';
+  this.powerPreference=opts.powerPreference||'high-performance';
+  this.owned=opts.owned!==false;this.disposed=false;this.id=++__gpuContextSeq;
+  this._listeners=new Set();
+  const lost=(device&&device.lost)?device.lost:Promise.resolve({reason:'unknown'});
+  this.lost=lost.then(info=>{if(!this.disposed){for(const fn of Array.from(this._listeners)){try{fn(info);}catch{}}}return info;});
+ }
+ static async create(gpu,opts={}){
   if(!gpu)throw new Error('WebGPU API is unavailable.');
-  const adapter=await gpu.requestAdapter({powerPreference:'high-performance'});if(!adapter)throw new Error('No compatible WebGPU adapter.');
-  const device=await adapter.requestDevice({label:'Voidfront compute device'});const e=new ComputeEngine(device,adapter);
+  const powerPreference=opts.powerPreference||'high-performance',label=opts.label||'Voidfront device';
+  const adapter=await gpu.requestAdapter({powerPreference});
+  if(!adapter)throw new Error('No compatible WebGPU adapter.');
+  const device=await adapter.requestDevice({label});
+  return new GpuContext(adapter,device,{label,powerPreference,owned:true});
+ }
+ onLost(fn){if(typeof fn!=='function')return ()=>{};this._listeners.add(fn);return ()=>{this._listeners.delete(fn);};}
+ // Test/hook injection path: drops the underlying device so the owners'
+ // device-lost handlers run their normal fallback exactly once.
+ loseDevice(){if(this.disposed)return;try{this.device.destroy();}catch{}}
+ dispose(){if(this.disposed)return;this.disposed=true;this._listeners.clear();if(this.owned){try{this.device.destroy();}catch{}}}
+}
+function isGpuContext(o){return !!o&&typeof o==='object'&&(o instanceof GpuContext||(o.device&&o.adapter&&typeof o.dispose==='function'&&typeof o.onLost==='function'&&typeof o.loseDevice==='function'));}
+class ComputeEngine{
+ constructor(device,adapter,ctx=null){this.device=device;this.adapter=adapter;this._ctx=ctx||null;this._ownsDevice=!ctx;this.ready=false;this.disposed=false;this.busy=false;this.buffers=[];this.motionCapacity=0;this.rockCapacity=0;this.topologyCapacity=0;this.cellCapacity=0;this.jobCapacity=0;this.selfTests=[];this.errors=[];this.metrics={motionDispatches:0,topologyDispatches:0,actors:0,readbackMs:0,dispatchMs:0,motionSubmitMs:0,motionWaitMs:0,topologySubmitMs:0,topologyWaitMs:0,bufferMiB:0,topologyCells:0};this.onLost=null;this.onError=null;this._motionCount=0;this._paramsBuf=null;this._paramsU32=null;this._paramsF32=null;this._rockRev=-1;this._rockLen=-1;this.rockUploads=0;this.rockUploadBytes=0;}
+ // VF-010 compat factory: create(gpu) keeps the legacy owned-device path;
+ // create(ctx) or create(gpu, ctx) borrows the injected context and never
+ // destroys its device on dispose().
+ static async create(gpuOrCtx,maybeCtx){
+  const borrowed=isGpuContext(maybeCtx)?maybeCtx:(isGpuContext(gpuOrCtx)?gpuOrCtx:null);
+  if(borrowed){const e=new ComputeEngine(borrowed.device,borrowed.adapter,borrowed);e._ownsDevice=false;
+   try{await e.init();await e.selfTest();e.ready=true;return e;}catch(err){e.dispose();throw err;}}
+  const gpu=gpuOrCtx;
+  if(!gpu)throw new Error('WebGPU API is unavailable.');
+  const ctx=await GpuContext.create(gpu,{label:'Voidfront compute device'});const e=new ComputeEngine(ctx.device,ctx.adapter,ctx);e._ownsDevice=true;
   try{await e.init();await e.selfTest();e.ready=true;return e;}catch(err){e.dispose();throw err;}
  }
  async shader(code,label){
@@ -133,10 +170,14 @@ class ComputeEngine{
   const cases=[{nx:4,ny:3,nz:2,mat:new Uint8Array([1,1,0,0,0,1,0,2,0,0,0,2,1,0,0,0,0,0,0,0,0,0,0,2])},{nx:3,ny:3,nz:1,mat:new Uint8Array(9)},{nx:1,ny:1,nz:1,mat:new Uint8Array([1])}];const connected=await this.components(cases);for(let j=0;j<cases.length;j++){const expected=referenceComponents(cases[j]);check('Voxel BFS parity '+(j+1),JSON.stringify(connected[j])===JSON.stringify(expected));}
   this.selfTests=tests;return tests;
  }
- status(){let info={};try{const i=this.adapter.info;info={vendor:i?.vendor||'',architecture:i?.architecture||'',device:i?.device||'',description:i?.description||'',isFallbackAdapter:!!i?.isFallbackAdapter};}catch{}return{ready:this.ready,disposed:this.disposed,adapter:info,tests:this.selfTests.slice(),metrics:{...this.metrics,rockUploads:this.rockUploads,rockUploadBytes:this.rockUploadBytes},errors:this.errors.slice(),limits:(()=>{try{return{maxStorageBufferBindingSize:this.device.limits.maxStorageBufferBindingSize,maxBufferSize:this.device.limits.maxBufferSize};}catch{return{};}})()};}
- dispose(){if(this.disposed)return;this.disposed=true;this.ready=false;for(const b of this.buffers)try{b.destroy();}catch{}this.buffers=[];try{this.device.destroy();}catch{}}
+ status(){let info={};try{const i=this.adapter.info;info={vendor:i?.vendor||'',architecture:i?.architecture||'',device:i?.device||'',description:i?.description||'',isFallbackAdapter:!!i?.isFallbackAdapter};}catch{}try{if(this._ctx)info.contextId=this._ctx.id;}catch{}return{ready:this.ready,disposed:this.disposed,adapter:info,contextId:this._ctx?this._ctx.id:null,ownsDevice:this._ownsDevice,tests:this.selfTests.slice(),metrics:{...this.metrics,rockUploads:this.rockUploads,rockUploadBytes:this.rockUploadBytes},errors:this.errors.slice(),limits:(()=>{try{return{maxStorageBufferBindingSize:this.device.limits.maxStorageBufferBindingSize,maxBufferSize:this.device.limits.maxBufferSize};}catch{return{};}})()};}
+ // VF-010 injection hook: drops the device so the lost handler runs once.
+ loseDevice(){if(this.disposed)return;try{this.device.destroy();}catch{}}
+ // VF-010: release engine resources; destroy the device only when this
+ // engine owns its context. Borrowed contexts survive engine disposal.
+ dispose(){if(this.disposed)return;this.disposed=true;this.ready=false;for(const b of this.buffers)try{b.destroy();}catch{}this.buffers=[];const c=this._ctx;this._ctx=null;if(c){if(this._ownsDevice){try{c.dispose();}catch{}}}else{try{this.device.destroy();}catch{}}}
 }
 function referenceComponents(v){const {nx,ny,nz,mat}=v,plane=nx*ny,seen=new Uint8Array(mat.length),queue=new Int32Array(mat.length),out=[];for(let i=0;i<mat.length;i++){if(!mat[i]||seen[i])continue;let head=0,tail=0;queue[tail++]=i;seen[i]=1;const cells=[];while(head<tail){const k=queue[head++];cells.push(k);const z=(k/plane)|0,p=k-z*plane,y=(p/nx)|0,x=p-y*nx;const push=j=>{if(mat[j]&&!seen[j]){seen[j]=1;queue[tail++]=j;}};if(x)push(k-1);if(x<nx-1)push(k+1);if(y)push(k-nx);if(y<ny-1)push(k+nx);if(z)push(k-plane);if(z<nz-1)push(k+plane);}out.push(cells);}return out;}
-window.VoidfrontCompute={ComputeEngine,F,STRIDE,shaders:{motion:MOTION,topology:TOPOLOGY},referenceComponents,version:'2.0.0'};
+window.VoidfrontCompute={ComputeEngine,F,STRIDE,GpuContext,isGpuContext,shaders:{motion:MOTION,topology:TOPOLOGY},referenceComponents,version:'2.0.0'};
 })();
 
