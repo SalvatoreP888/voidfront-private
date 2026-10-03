@@ -1,6 +1,6 @@
 # Voidfront — Changelog
 
-## 2026-10-03 — Perf: VF-005–VF-007 (roster counters, reusable staging, safe scratch buffers, stable projectile compaction)
+## 2026-10-03 — Perf: VF-005–VF-008 (roster counters, reusable staging, stable projectile compaction, generation-safe pool)
 Second assignment from the master plan (branch `perf/vf005-vf009-lowrisk`, pre-change baseline `acd1cb8` / tag `pre-vf005`). Behavior-preservation gate: `regress_rounds` golden fingerprint `a80212f3…` identical pre/post change (CPU, SwiftShader software env).
 - **VF-005 — shared roster / production counters**: incrementally maintained
   `unitRoster` (alive fighter counts + alive bastion Sets per team); `countFighters()`
@@ -27,9 +27,18 @@ Second assignment from the master plan (branch `perf/vf005-vf009-lowrisk`, pre-c
   `updateRounds` replaced with `_gone` tombstones + one stable in-place compaction
   before `flushDamage()`; interception sweep still scans full length; `emitFragments`
   96-cap count ignores tombstoned/intercepted fragments. `rounds.splice` 3 → 0.
+- **VF-008 — generation-safe projectile pool**: dead rounds quarantine for ~1 sim-second
+  in `roundsRetired`, then recycle through `roundPool` (cap 4096) at the next
+  `updateRounds` compaction; all **13** creation sites wrap in `pooledRound(...)`;
+  reuse scrubs 74 lazily-written fields + `physical/mass/bounces` so `initRound`
+  fully re-runs (fresh path byte-identical); the only three holders that can outlive
+  a tick (terran/escalation/ancient mount targets) get generation captures + guards
+  (`m.targetGen`). Test-only `__test.poolStats()`; new gate `tools/regress_pool.mjs`
+  (heavy battle: 2,303 reuses; golden parity + warmed-pool self-consistency pass).
 - New gates committed: `tools/regress_rounds.mjs` + `tools/golden_rounds.mjs` +
-  `tools/golden/rounds_cpu.json` (captured pre-change), `tools/regress_recovery.mjs`.
-  All suites green, 0 fail / 0 skip: alpha, imperium, probe, rounds, recovery.
+  `tools/golden/rounds_cpu.json` (captured pre-change), `tools/regress_recovery.mjs`,
+  `tools/regress_roster.mjs`, `tools/regress_pool.mjs`.
+  All suites green, 0 fail / 0 skip: alpha, imperium, probe, rounds, recovery, roster, pool.
 
 ## 2026-10-03 — Perf foundation: VF-001–VF-004 (inventory, portable harness, bounded recorder, probe isolation)
 First assignment from the master plan / agent handoff (`65d0735` reviewed baseline → `9a48df5` HEAD + 9 commits). Branch: `perf/vf001-vf004-foundation`. No weapon/AI/timestep/ordering changes.
