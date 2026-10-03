@@ -1,5 +1,38 @@
 # Voidfront — Changelog
 
+## 2026-10-03 — Perf: VF-027 engine worker fallback + VF-028 resident gate + VF-029 device-loss reconstruction
+
+Branch `perf/vf027-vf029-worker`. Additive only (`modular/js/03-main.js` via
+`_scratch/apply_vf027.py` H1–H3; no sim math, timestep, order, RNG, spawn,
+shield, or balance change). Golden fingerprint `a80212f3…4ca4d0` verified
+bit-identical post-change (golden --expect, --repeat, regress_rounds). All
+evidence SwiftShader software unless labeled otherwise; hardware unverified.
+- **VF-027 — engine worker / main-thread fallback**: `surface()` routes
+  through `createSurfaceCanvas` (OffscreenCanvas opt-in, default
+  document-backed — byte-identical); `__worker.support()` reports the
+  runtime honestly and stays `main-thread` until VF-010 shared GPU context
+  + VF-019 DOM-free core land; `__worker.boundary()` audits the five DOM
+  touchpoints (sprite-baking behind provider, input/audio/prefs main-thread
+  by design, core extraction blocked on VF-019).
+- **VF-028 — resident graduation gate**: `__resident.status()` reports
+  `graduated:false, experimental:true` with the four unmet slices
+  (VF-021/VF-023/VF-024/VF-029); `request()` refuses loudly, moves no state.
+- **VF-029 — committed-tick checkpoints + journal, no silent rollback**:
+  `__recovery.checkpoint()` (committed tick only, epoch + roster-digest
+  validation), `restore()` (exact-match validates; any divergence returns
+  `{restored:false, reason}` with live state untouched — never rewinds),
+  bounded journal (64) + checkpoint ring (8); compute device-loss path now
+  journals a `device-loss` entry with a pre-fallback checkpoint and keeps
+  the existing continue-from-live-state CPU fallback (no rewind).
+- Gates: `tools/regress_worker.mjs` exit 0 (0 fail / 0 skip: probe honesty,
+  boundary, provider default, cpu fallback with exact +30 tick / +30/60 sim
+  advance, latency smoke 1.3 ms/tick software, resident refusal, checkpoint
+  validate + diverged-refuse without rewind, journal consistency, injected
+  device-loss fallback to cpu with journal + monotonic tick, zero errors).
+  Adjacent suites green: alpha, rounds, recovery (all 0/0). Known limit: no
+  cross-tick time travel pre-VF-020 SaveCodec integration — restore proves
+  validation + refusal, continuity proves no rollback.
+
 ## 2026-10-03 — Perf: VF-013/014/015 instanced mass rendering + visibility lists
 
 Branch `perf/vf013`. Flag-guarded (default OFF) render substitution; no sim
