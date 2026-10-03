@@ -297,13 +297,15 @@ if (!cpuOk) {
   if (fp(off) !== expected.fingerprint || fp(on) !== expected.fingerprint) {
     try { goldenMod.printDetailDiff('expected', expected.detail, 'actual-off', off.detail); } catch {}
   }
+  const off2 = await goldenMod.captureScenario(p, errors, {});
+  check('I6 golden --repeat self-consistency (OFF twice identical)', fp(off2) === fp(off),
+    'run1=' + String(fp(off)).slice(0, 16) + ' run2=' + String(fp(off2)).slice(0, 16));
 }
 // ------------------------------------------------------------------ W1
-// WebGPU fast-path gate (SwiftShader/hardware where available): the blit
-// path is bit-exact by construction (same JS-double corners through the
-// live canvas transform, fp32 upload, same shader/batches), verified here
-// by snapshot parity plus engine prep stats. Skipped when WebGPU will not
-// activate on this runner (canvas parity above still gates).
+// WebGPU fast-path gate: the blit path is bit-exact by construction (same
+// JS-double corners through the live canvas transform, fp32 upload, same
+// shader/batches), verified here by snapshot parity plus engine prep
+// stats. Skipped when WebGPU will not activate on this runner.
 let webgpuActive = false;
 try {
   const st = await selectRenderBackend(p, 'webgpu');
@@ -315,6 +317,15 @@ if (!webgpuActive) {
 } else {
   const w = await p.evaluate(async () => {
     const T = vf().__test, R = vf().__render, st = T.state(), cam = st.camera;
+    st.options.shakes = false;
+    cam.x = 72000; cam.tx = 72000; cam.y = 42000; cam.ty = 42000; cam.z = 30; cam.tz = 30;
+    async function pixels() {
+      const blob = await vf().__graphics.snapshot();
+      const bmp = await createImageBitmap(blob);
+      const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
+      const g = c.getContext('2d'); g.drawImage(bmp, 0, 0);
+      return g.getImageData(0, 0, c.width, c.height);
+    }
     function diff(a, b) {
       const w = a.width, h = a.height, rx = Math.floor(w * 0.1), ry = Math.floor(h * 0.1);
       let d = 0, big = 0, minX = w, maxX = -1, minY = h, maxY = -1;
