@@ -219,12 +219,49 @@ const VALIDATE_FIELDS=Object.freeze([0,1,2,3,6,7,26,33,34,39,48,52,56,60,70]);
 const VALIDATE_EVERY=16;
 const F=Object.freeze({X:0,Y:1,VX:2,VY:3,R:4,MASS:5,ANGLE:6,SPIN:7,ACC:8,TURN:9,ENGINE:10,STRUCTURE:11,GX:12,GY:13,CRUISE:14,STOP:15,MOVE:16,LIVE:17,ID:18,TEAM:19,FIGHTER:20,SMALL:21,BATTLE:22,TARGET:23,GROUP:24,RETREAT:25,FLAME:26,ROUTEUNTIL:27,ROUTEX:28,ROUTEY:29,HASROUTE:30,SIDE:31,DUE:32,AIVX:33,AIVY:34,HASAI:35,HOLD:36,HOLDX:37,HOLDY:38,OMEGA:39,PX:40,PY:41,PVX:42,PVY:43,SHIELD:44,POWER:45,REGEN:46,DELAY:47,BANKS:48,ONLINE:64,FOCUS:68,SHIELD_ELIGIBLE:69,SHIELDSUM:70,LASTHIT:71,FEDMOD:74,SEPBIAS:75,CONTACTS:73,SYSTEM:77,WARP:76});
 const nextPow=n=>{let p=256;while(p<n)p*=2;return p;};
-class ComputeEngine{
- constructor(device,adapter){this.device=device;this.adapter=adapter;this.ready=false;this.disposed=false;this.busy=false;this.buffers=[];this.motionCapacity=0;this.rockCapacity=0;this.topologyCapacity=0;this.cellCapacity=0;this.jobCapacity=0;this.selfTests=[];this.errors=[];this.metrics={motionDispatches:0,topologyDispatches:0,actors:0,readbackMs:0,dispatchMs:0,motionSubmitMs:0,motionWaitMs:0,topologySubmitMs:0,topologyWaitMs:0,bufferMiB:0,topologyCells:0};this.onLost=null;this.onError=null;this._motionCount=0;this._paramsBuf=null;this._paramsU32=null;this._paramsF32=null;this._rockRev=-1;this._rockLen=-1;this.rockUploads=0;this.rockUploadBytes=0;}
- static async create(gpu){
+let __gpuContextSeq=0;
+// VF-010: GpuContext owns adapter/device negotiation, feature requests, the
+// device-lost forwarding list, and lifecycle. Engines may borrow a context
+// (injected via create()) or own one created internally. dispose() on an
+// engine releases that engine's resources only; the borrowed device is never
+// destroyed — only the owning context destroys it.
+class GpuContext{
+ constructor(adapter,device,opts={}){
+  this.adapter=adapter;this.device=device;
+  this.label=opts.label||'Voidfront device';
+  this.powerPreference=opts.powerPreference||'high-performance';
+  this.owned=opts.owned!==false;this.disposed=false;this.id=++__gpuContextSeq;
+  this._listeners=new Set();
+  const lost=(device&&device.lost)?device.lost:Promise.resolve({reason:'unknown'});
+  this.lost=lost.then(info=>{if(!this.disposed){for(const fn of Array.from(this._listeners)){try{fn(info);}catch{}}}return info;});
+ }
+ static async create(gpu,opts={}){
   if(!gpu)throw new Error('WebGPU API is unavailable.');
-  const adapter=await gpu.requestAdapter({powerPreference:'high-performance'});if(!adapter)throw new Error('No compatible WebGPU adapter.');
-  const device=await adapter.requestDevice({label:'Voidfront compute device'});const e=new ComputeEngine(device,adapter);
+  const powerPreference=opts.powerPreference||'high-performance',label=opts.label||'Voidfront device';
+  const adapter=await gpu.requestAdapter({powerPreference});
+  if(!adapter)throw new Error('No compatible WebGPU adapter.');
+  const device=await adapter.requestDevice({label});
+  return new GpuContext(adapter,device,{label,powerPreference,owned:true});
+ }
+ onLost(fn){if(typeof fn!=='function')return ()=>{};this._listeners.add(fn);return ()=>{this._listeners.delete(fn);};}
+ // Test/hook injection path: drops the underlying device so the owners'
+ // device-lost handlers run their normal fallback exactly once.
+ loseDevice(){if(this.disposed)return;try{this.device.destroy();}catch{}}
+ dispose(){if(this.disposed)return;this.disposed=true;this._listeners.clear();if(this.owned){try{this.device.destroy();}catch{}}}
+}
+function isGpuContext(o){return !!o&&typeof o==='object'&&(o instanceof GpuContext||(o.device&&o.adapter&&typeof o.dispose==='function'&&typeof o.onLost==='function'&&typeof o.loseDevice==='function'));}
+class ComputeEngine{
+ constructor(device,adapter,ctx=null){this.device=device;this.adapter=adapter;this._ctx=ctx||null;this._ownsDevice=!ctx;this.ready=false;this.disposed=false;this.busy=false;this.buffers=[];this.motionCapacity=0;this.rockCapacity=0;this.topologyCapacity=0;this.cellCapacity=0;this.jobCapacity=0;this.selfTests=[];this.errors=[];this.metrics={motionDispatches:0,topologyDispatches:0,actors:0,readbackMs:0,dispatchMs:0,motionSubmitMs:0,motionWaitMs:0,topologySubmitMs:0,topologyWaitMs:0,bufferMiB:0,topologyCells:0};this.onLost=null;this.onError=null;this._motionCount=0;this._paramsBuf=null;this._paramsU32=null;this._paramsF32=null;this._rockRev=-1;this._rockLen=-1;this.rockUploads=0;this.rockUploadBytes=0;}
+ // VF-010 compat factory: create(gpu) keeps the legacy owned-device path;
+ // create(ctx) or create(gpu, ctx) borrows the injected context and never
+ // destroys its device on dispose().
+ static async create(gpuOrCtx,maybeCtx){
+  const borrowed=isGpuContext(maybeCtx)?maybeCtx:(isGpuContext(gpuOrCtx)?gpuOrCtx:null);
+  if(borrowed){const e=new ComputeEngine(borrowed.device,borrowed.adapter,borrowed);e._ownsDevice=false;
+   try{await e.init();await e.selfTest();e.ready=true;return e;}catch(err){e.dispose();throw err;}}
+  const gpu=gpuOrCtx;
+  if(!gpu)throw new Error('WebGPU API is unavailable.');
+  const ctx=await GpuContext.create(gpu,{label:'Voidfront compute device'});const e=new ComputeEngine(ctx.device,ctx.adapter,ctx);e._ownsDevice=true;
   try{await e.init();await e.selfTest();e.ready=true;return e;}catch(err){e.dispose();throw err;}
  }
  async shader(code,label){
@@ -338,11 +375,15 @@ class ComputeEngine{
   const cases=[{nx:4,ny:3,nz:2,mat:new Uint8Array([1,1,0,0,0,1,0,2,0,0,0,2,1,0,0,0,0,0,0,0,0,0,0,2])},{nx:3,ny:3,nz:1,mat:new Uint8Array(9)},{nx:1,ny:1,nz:1,mat:new Uint8Array([1])}];const connected=await this.components(cases);for(let j=0;j<cases.length;j++){const expected=referenceComponents(cases[j]);check('Voxel BFS parity '+(j+1),JSON.stringify(connected[j])===JSON.stringify(expected));}
   this.selfTests=tests;return tests;
  }
- status(){let info={};try{const i=this.adapter.info;info={vendor:i?.vendor||'',architecture:i?.architecture||'',device:i?.device||'',description:i?.description||'',isFallbackAdapter:!!i?.isFallbackAdapter};}catch{}return{ready:this.ready,disposed:this.disposed,adapter:info,tests:this.selfTests.slice(),metrics:{...this.metrics,rockUploads:this.rockUploads,rockUploadBytes:this.rockUploadBytes},errors:this.errors.slice(),limits:(()=>{try{return{maxStorageBufferBindingSize:this.device.limits.maxStorageBufferBindingSize,maxBufferSize:this.device.limits.maxBufferSize};}catch{return{};}})()};}
- dispose(){if(this.disposed)return;this.disposed=true;this.ready=false;for(const b of this.buffers)try{b.destroy();}catch{}this.buffers=[];try{this.device.destroy();}catch{}}
+ status(){let info={};try{const i=this.adapter.info;info={vendor:i?.vendor||'',architecture:i?.architecture||'',device:i?.device||'',description:i?.description||'',isFallbackAdapter:!!i?.isFallbackAdapter};}catch{}try{if(this._ctx)info.contextId=this._ctx.id;}catch{}return{ready:this.ready,disposed:this.disposed,adapter:info,contextId:this._ctx?this._ctx.id:null,ownsDevice:this._ownsDevice,tests:this.selfTests.slice(),metrics:{...this.metrics,rockUploads:this.rockUploads,rockUploadBytes:this.rockUploadBytes},errors:this.errors.slice(),limits:(()=>{try{return{maxStorageBufferBindingSize:this.device.limits.maxStorageBufferBindingSize,maxBufferSize:this.device.limits.maxBufferSize};}catch{return{};}})()};}
+ // VF-010 injection hook: drops the device so the lost handler runs once.
+ loseDevice(){if(this.disposed)return;try{this.device.destroy();}catch{}}
+ // VF-010: release engine resources; destroy the device only when this
+ // engine owns its context. Borrowed contexts survive engine disposal.
+ dispose(){if(this.disposed)return;this.disposed=true;this.ready=false;for(const b of this.buffers)try{b.destroy();}catch{}this.buffers=[];const c=this._ctx;this._ctx=null;if(c){if(this._ownsDevice){try{c.dispose();}catch{}}}else{try{this.device.destroy();}catch{}}}
 }
 function referenceComponents(v){const {nx,ny,nz,mat}=v,plane=nx*ny,seen=new Uint8Array(mat.length),queue=new Int32Array(mat.length),out=[];for(let i=0;i<mat.length;i++){if(!mat[i]||seen[i])continue;let head=0,tail=0;queue[tail++]=i;seen[i]=1;const cells=[];while(head<tail){const k=queue[head++];cells.push(k);const z=(k/plane)|0,p=k-z*plane,y=(p/nx)|0,x=p-y*nx;const push=j=>{if(mat[j]&&!seen[j]){seen[j]=1;queue[tail++]=j;}};if(x)push(k-1);if(x<nx-1)push(k+1);if(y)push(k-nx);if(y<ny-1)push(k+nx);if(z)push(k-plane);if(z<nz-1)push(k+plane);}out.push(cells);}return out;}
-window.VoidfrontCompute={ComputeEngine,F,STRIDE,shaders:{motion:MOTION,topology:TOPOLOGY},referenceComponents,version:'2.0.0'};
+window.VoidfrontCompute={ComputeEngine,F,STRIDE,GpuContext,isGpuContext,shaders:{motion:MOTION,topology:TOPOLOGY},referenceComponents,version:'2.0.0'};
 })();
 
 
@@ -416,8 +457,8 @@ class LinearPaint{
  addColorStop(offset,color){this.stops.push([clamp(Number(offset),0,1),color]);this.stops.sort((a,b)=>a[0]-b[0]);}
 }
 class GPUCanvas2D{
- constructor(canvas,device,format,context){
-  this.canvas=canvas;this.device=device;this.format=format;this.context=context;this.ready=false;this.disposed=false;
+ constructor(canvas,device,format,context,ctx=null){
+  this.canvas=canvas;this.device=device;this.format=format;this.context=context;this._ctx=ctx||null;this._ownsDevice=!ctx;this.ready=false;this.disposed=false;
   this.m=[1,0,0,1,0,0];this.stack=[];this.paths=[];this.path=null;
   this.fillStyle='#000';this.strokeStyle='#000';this.globalAlpha=1;this.globalCompositeOperation='source-over';this.lineWidth=1;this.lineCap='butt';this.font='10px sans-serif';this.textAlign='start';this.imageSmoothingEnabled=true;this.dashes=[];
   this.vertices=new Float32Array(9*16384);this.used=0;this.batches=[];this.frame=0;this.totalFrames=0;
@@ -425,16 +466,43 @@ class GPUCanvas2D{
   this.textCache=new Map();this.gradientCache=new Map();this.measureCanvas=document.createElement('canvas');this.measure=this.measureCanvas.getContext('2d');
   this.stats={frames:0,triangles:0,drawCalls:0,sprites:0,textureUploads:0,atlasMiB:0,cpuSubmitMs:0};
  }
- static async create(canvas){
+ // VF-010 compat factory: create(canvas) keeps the legacy owned-device path;
+ // create(canvas, ctx) borrows the injected context and never destroys its
+ // device on dispose(). ctx is a VoidfrontCompute.GpuContext when available,
+ // else any {adapter, device, dispose/onLost/loseDevice} triple.
+ static async create(canvas,maybeCtx){
+  const C=(typeof window!=='undefined'&&window.VoidfrontCompute)||null;
+  const borrowed=(C&&typeof C.isGpuContext==='function'&&C.isGpuContext(maybeCtx))?maybeCtx:((maybeCtx&&maybeCtx.device&&maybeCtx.adapter&&typeof maybeCtx.dispose==='function')?maybeCtx:null);
+  if(borrowed){
+   let renderer;
+   try{
+    const context=canvas.getContext('webgpu');if(!context)throw new Error('Could not create the WebGPU canvas context.');
+    const gpu=(typeof navigator!=='undefined'&&navigator.gpu)||null;
+    renderer=new GPUCanvas2D(canvas,borrowed.device,gpu?gpu.getPreferredCanvasFormat():'bgra8unorm',context,borrowed);renderer._ownsDevice=false;
+    renderer.adapterInfo=borrowed.adapter.info?{vendor:borrowed.adapter.info.vendor||'',architecture:borrowed.adapter.info.architecture||'',description:borrowed.adapter.info.description||'',fallback:!!borrowed.adapter.info.isFallbackAdapter,contextId:borrowed.id}:{};
+    await renderer.initialize();return renderer;
+   }catch(e){if(renderer)renderer.dispose();throw e;}
+  }
   if(!globalThis.isSecureContext)throw new Error('WebGPU needs a trusted origin. Use HTTPS or the included localhost launcher.');
   if(!navigator.gpu)throw new Error('This browser does not expose WebGPU. Canvas 2D remains available.');
+  let ctx=null,renderer;
+  try{
+   if(C&&C.GpuContext)ctx=await C.GpuContext.create(navigator.gpu,{label:'Voidfront rendering device'});
+  }catch(e){ctx=null;}
+  if(ctx){
+   try{
+    const context=canvas.getContext('webgpu');if(!context)throw new Error('Could not create the WebGPU canvas context.');
+    renderer=new GPUCanvas2D(canvas,ctx.device,navigator.gpu.getPreferredCanvasFormat(),context,ctx);renderer._ownsDevice=true;
+    renderer.adapterInfo=ctx.adapter.info?{vendor:ctx.adapter.info.vendor||'',architecture:ctx.adapter.info.architecture||'',description:ctx.adapter.info.description||'',fallback:!!ctx.adapter.info.isFallbackAdapter,contextId:ctx.id}:{};
+    await renderer.initialize();return renderer;
+   }catch(e){if(renderer)renderer.dispose();else ctx.dispose();throw e;}
+  }
   const adapter=await navigator.gpu.requestAdapter({powerPreference:'high-performance'});
   if(!adapter)throw new Error('No WebGPU adapter was available. Canvas 2D remains active.');
   const device=await adapter.requestDevice({label:'Voidfront rendering device'});
-  let renderer;
   try{
    const context=canvas.getContext('webgpu');if(!context)throw new Error('Could not create the WebGPU canvas context.');
-   renderer=new GPUCanvas2D(canvas,device,navigator.gpu.getPreferredCanvasFormat(),context);
+   renderer=new GPUCanvas2D(canvas,device,navigator.gpu.getPreferredCanvasFormat(),context,null);
    renderer.adapterInfo=adapter.info?{vendor:adapter.info.vendor||'',architecture:adapter.info.architecture||'',description:adapter.info.description||'',fallback:!!adapter.info.isFallbackAdapter}:{};
    await renderer.initialize();return renderer;
   }catch(e){if(renderer)renderer.dispose();else device.destroy();throw e;}
@@ -591,7 +659,12 @@ class GPUCanvas2D{
    const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(new ImageData(pixels,w,h),0,0);return await new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(new Error('PNG encoding failed.')),'image/png'));
   }finally{try{buffer.unmap();}catch{}buffer.destroy();}
  }
- dispose(){if(this.disposed)return;this.disposed=true;this.ready=false;try{this.context.unconfigure();}catch{}for(const p of this.pages)p.texture.destroy();this.pages=[];this.target?.destroy();this.msaa?.destroy();this.vertexBuffer?.destroy();this.viewBuffer?.destroy();this.textCache.clear();this.gradientCache.clear();this.entries=new WeakMap();this.device.destroy();}
+ // VF-010 injection hook: drops the device so the lost handler runs once.
+ loseDevice(){if(this.disposed)return;try{this.device.destroy();}catch{}}
+ // VF-010: release renderer resources; destroy the device only when this
+ // renderer owns its context. Borrowed contexts survive renderer disposal,
+ // so switching one backend never kills the peer backend's device.
+ dispose(){if(this.disposed)return;this.disposed=true;this.ready=false;try{this.context.unconfigure();}catch{}for(const p of this.pages)try{p.texture.destroy();}catch{}this.pages=[];try{this.target?.destroy();}catch{}try{this.msaa?.destroy();}catch{}try{this.vertexBuffer?.destroy();}catch{}try{this.viewBuffer?.destroy();}catch{}this.textCache.clear();this.gradientCache.clear();this.entries=new WeakMap();const c=this._ctx;this._ctx=null;if(c){if(this._ownsDevice){try{c.dispose();}catch{}}}else{try{this.device.destroy();}catch{}}}
 }
 window.VoidfrontGPU={GPUCanvas2D,shader:SHADER,version:'1.0.0'};
 })();
@@ -612,6 +685,14 @@ rendererCanvas.id='webgpuSpace';rendererCanvas.setAttribute('aria-hidden','true'
 rendererCanvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none;';
 canvas.parentElement.insertBefore(rendererCanvas,canvas);
 const graphics={preference:'auto',active:'canvas',engine:null,token:0,checking:false,reason:'Checking WebGPU availability…',errors:[],disposed:false};
+// VF-010: consecutive device-loss counters + no-reset-loop guard. Each loss
+// falls back once to the CPU/Canvas path without touching world state; when
+// losses repeat inside the window the backends stay on the fallback with an
+// explanatory reason instead of churning tokens/devices. Successful init
+// resets the counter for that backend.
+const backendLoss={compute:{count:0,first:0},graphics:{count:0,first:0}};
+function noteBackendLoss(kind){const g=backendLoss[kind],now=performance.now();if(!g.first||now-g.first>60000){g.first=now;g.count=0;}g.count++;return g.count;}
+function resetBackendLoss(kind){backendLoss[kind].count=0;backendLoss[kind].first=0;}
 function graphicsUI(){
  const select=$('rendererSelect'),status=$('rendererStatus'),detail=$('rendererDetail');if(!select||!status||!detail)return;
  select.value=graphics.preference;status.dataset.backend=graphics.active;
@@ -627,25 +708,27 @@ function useCanvas(reason,error=null){
  if(error){graphics.errors.push(String(error.message||error));if(graphics.errors.length>12)graphics.errors.shift();}
  if(old)old.dispose();graphicsUI();
 }
-async function selectRenderer(preference='auto'){
+async function selectRenderer(preference='auto',injectedCtx=null){
  if(graphics.disposed)return;graphics.preference=['auto','webgpu','canvas'].includes(preference)?preference:'auto';
  const token=++graphics.token;
  if(graphics.preference==='canvas'){useCanvas('Canvas renderer selected. All gameplay features stay active.');return;}
- if(graphics.engine?.ready){graphicsUI();return;}
+ if(graphics.engine?.ready&&!injectedCtx){graphicsUI();return;}
+ if(!injectedCtx&&backendLoss.graphics.count>=3&&performance.now()-backendLoss.graphics.first<60000){graphics.checking=false;graphics.reason='WebGPU rendering paused after repeated device losses. The battle continues in Canvas 2D; press Retry WebGPU to reconnect.';graphicsUI();return;}
  graphics.checking=true;graphics.reason='Requesting a WebGPU device…';graphicsUI();
  if(!window.isSecureContext||!navigator.gpu){useCanvas(!window.isSecureContext?'WebGPU requires a trusted origin. Use the included localhost launcher or HTTPS; the full game still runs in Canvas 2D.':'WebGPU is unavailable in this browser or device. Canvas 2D keeps the game playable.');return;}
  let candidate=null,expired=false;
  const trialCanvas=rendererCanvas.cloneNode(false);
- const pending=window.VoidfrontGPU.GPUCanvas2D.create(trialCanvas);
+ const pending=window.VoidfrontGPU.GPUCanvas2D.create(trialCanvas,injectedCtx);
  pending.then(engine=>{if(expired||graphics.disposed||token!==graphics.token)engine.dispose();},()=>{});
  let timer;
  try{
   candidate=await Promise.race([pending,new Promise((_,reject)=>{timer=setTimeout(()=>{expired=true;reject(new Error('WebGPU initialization timed out; Canvas 2D remains available.'));},15000);})]);
   if(token!==graphics.token||graphics.disposed){candidate.dispose();return;}
+  const previous=graphics.engine;
   rendererCanvas.replaceWith(trialCanvas);rendererCanvas=trialCanvas;
-  graphics.engine=candidate;graphics.checking=false;graphics.reason='WebGPU rendering enabled. Simulation backend is selected separately.';
-  candidate.device.lost.then(info=>{if(graphics.engine===candidate&&!graphics.disposed){graphics.token++;useCanvas('The GPU device was lost. Switched to Canvas 2D without resetting the battle. Press Retry WebGPU to reconnect.',new Error(info.message||'GPU device lost'));}});
-  candidate.device.addEventListener('uncapturederror',e=>{e.preventDefault();if(graphics.engine===candidate){graphics.token++;useCanvas('A WebGPU rendering error occurred. The battle continues in Canvas 2D.',e.error);}});
+  graphics.engine=candidate;graphics.checking=false;graphics.reason='WebGPU rendering enabled. Simulation backend is selected separately.';resetBackendLoss('graphics');previous?.dispose();
+  candidate.device.lost.then(info=>{if(graphics.engine===candidate&&!graphics.disposed){graphics.token++;const n=noteBackendLoss('graphics');useCanvas(n>1?'The GPU device was lost again ('+n+' consecutive). Staying on Canvas 2D without resetting the battle; press Retry WebGPU to reconnect.':'The GPU device was lost. Switched to Canvas 2D without resetting the battle. Press Retry WebGPU to reconnect.',new Error(info.message||'GPU device lost'));}});
+  candidate.device.addEventListener('uncapturederror',e=>{e.preventDefault();if(graphics.engine===candidate){graphics.token++;noteBackendLoss('graphics');useCanvas('A WebGPU rendering error occurred. The battle continues in Canvas 2D.',e.error);}});
   render();graphicsUI();
  }catch(e){if(token===graphics.token&&!graphics.disposed)useCanvas('WebGPU could not start: '+String(e.message||e),e);if(candidate&&graphics.engine!==candidate)candidate.dispose();}
  finally{clearTimeout(timer);}
@@ -2363,20 +2446,21 @@ function cpuSimulation(reason,error=null){
  if(previous){simulation.lastDiagnostics=previous.status?.()||null;previous.dispose?.();}
  simulationUI();
 }
-async function selectSimulation(preference='auto',force=false){
- if(simulation.disposed)return;if(shouldDeferGameAction()){return new Promise(resolve=>deferGameAction(()=>resolve(selectSimulation(preference,force))));}
+async function selectSimulation(preference='auto',force=false,injectedCtx=null){
+ if(simulation.disposed)return;if(shouldDeferGameAction()){return new Promise(resolve=>deferGameAction(()=>resolve(selectSimulation(preference,force,injectedCtx))));}
  simulation.preference=['auto','webgpu','cpu'].includes(preference)?preference:'auto';const token=++simulation.token;resetAutoTrial();
  if(simulation.preference==='cpu'){cpuSimulation('Compatibility simulation selected. All factions, shields, damage and construction are preserved.');return;}
- if(simulation.engine?.ready&&!force){if(simulation.preference==='webgpu'&&simulation.active!=='webgpu'){simulation.active='webgpu';simulation.checking=false;simulation.reason='WebGPU compute selected. Complete weapon/campaign rules remain active.';simulation.lastSim=sim;}simulationUI();return;}
+ if(simulation.engine?.ready&&!force&&!injectedCtx){if(simulation.preference==='webgpu'&&simulation.active!=='webgpu'){simulation.active='webgpu';simulation.checking=false;simulation.reason='WebGPU compute selected. Complete weapon/campaign rules remain active.';simulation.lastSim=sim;}simulationUI();return;}
+ if(!injectedCtx&&!force&&backendLoss.compute.count>=3&&performance.now()-backendLoss.compute.first<60000){simulation.checking=false;simulation.reason='WebGPU compute paused after repeated device losses. The complete CPU simulation continues; use Run device checks to reconnect.';simulationUI();return;}
  simulation.checking=true;simulation.reason='Compiling WGSL and running device-side physics fixtures…';simulationUI();
  if(!isSecureContext||!navigator.gpu){cpuSimulation(!isSecureContext?'A trusted origin is required for compute. Use the included localhost launcher or HTTPS. All existing gameplay remains available here.':'This browser does not expose WebGPU. The complete compatibility simulation remains active.');return;}
  let candidate=null,timer,expired=false;
- const pending=window.VoidfrontCompute.ComputeEngine.create(navigator.gpu);pending.then(e=>{if(expired||token!==simulation.token||simulation.disposed)e.dispose();},()=>{});
+ const pending=window.VoidfrontCompute.ComputeEngine.create(injectedCtx||navigator.gpu);pending.then(e=>{if(expired||token!==simulation.token||simulation.disposed)e.dispose();},()=>{});
  try{
   candidate=await Promise.race([pending,new Promise((_,reject)=>{timer=setTimeout(()=>{expired=true;reject(new Error('Compute initialization did not complete within 30 seconds.'));},30000);})]);
   if(token!==simulation.token||simulation.disposed){candidate.dispose();return;}
-  const previous=simulation.engine;simulation.engine=candidate;simulation.active='webgpu';simulation.checking=false;simulation.reason='Validated WebGPU compute pipelines active.';simulation.lastDiagnostics=candidate.status();resetAutoTrial();previous?.dispose();
-  const failed=e=>{if(simulation.engine!==candidate||simulation.disposed)return;if(simulation.inFlight){simulation.reason='GPU error detected; finishing the current transaction on the reference path.';simulationUI();}else cpuSimulation('Compute device failed; the complete CPU simulation continues without resetting the sector.',e);};
+  const previous=simulation.engine;simulation.engine=candidate;simulation.active='webgpu';simulation.checking=false;simulation.reason='Validated WebGPU compute pipelines active.';simulation.lastDiagnostics=candidate.status();resetAutoTrial();resetBackendLoss('compute');previous?.dispose();
+  const failed=e=>{if(simulation.engine!==candidate||simulation.disposed)return;const n=noteBackendLoss('compute');if(simulation.inFlight){simulation.reason='GPU error detected; finishing the current transaction on the reference path.';simulationUI();}else cpuSimulation(n>1?'Compute device failed again ('+n+' consecutive). The complete CPU simulation continues without resetting the sector.':'Compute device failed; the complete CPU simulation continues without resetting the sector.',e);};
   candidate.onLost=info=>failed(new Error(info.message||'GPU device lost'));candidate.onError=failed;simulation.lastSim=sim;simulationUI();
  }catch(e){if(candidate&&candidate!==simulation.engine)candidate.dispose();if(token===simulation.token&&!simulation.disposed)cpuSimulation('Compute unavailable: '+String(e.message||e)+'. The current battle is unchanged.',e);}
  finally{clearTimeout(timer);}
@@ -5355,9 +5439,9 @@ setupLivingUI();setupTriadUI();setupDebrisCleanup();setupComputeUI();loadPrefs()
 // Inspection hooks for deterministic simulation and browser regression tests.
 root.__biters={options:biterOptions,spec:BITER,stats:biterStats,state(){return biters;},spawnBroodship:spawnBiterBroodship,hatch:hatchBiter,damage:damageBiter,end:endBiter,update:updateBiterBroods,contact:biterBlockContact,impact:biterImpact,support:broodSupport,online:hatchOnline,trial:loadBiterTrial,sync(){rebuildBiterGrid();for(const p of biters){p._biterTick=tick;p._biterX=p.x;p._biterY=p.y;p._biterVx=p.vx;p._biterVy=p.vy;p._biterCos=Math.cos(p.biter.angle);p._biterSin=Math.sin(p.biter.angle);}}};
 root.__wingSupport={placement:dronePlacement,place:placeRamDrones,spawnAt:spawnRamDroneAt,focus:focusRamDrones,armPlacement:armDronePlacement,insideSystem:insideDroneSystem,noWarp:noWarpUnit,options:fighterBalance,stats:wingUpgradeStats,kit:AERO_KIT,droneSpec:RAM_DRONE,state(){return ramDrones;},spawnTender:spawnDroneTender,isTender:isDroneTender,trial:loadDroneTrial,launchDrone:launchRamDrone,damageDrone,updateDrones:updateRamDrones,proximity:seekerProximity,droneContact:droneBlockContact,dispatch:dispatchSelectedDrones,reset:resetWingUpgrade};
-root.__compute={status(){return{active:simulation.active,preference:simulation.preference,checking:simulation.checking,inFlight:simulation.inFlight,reason:simulation.reason,stats:{...simulation.stats},performanceTrial:simulation.trial,errors:simulation.errors.slice(),device:simulation.engine?.status?.()||simulation.lastDiagnostics};},select:selectSimulation,async step(n=1){if(simulation.inFlight)throw new Error('Wait for the current compute step.');for(let i=0;i<n;i++)await computeTick();updateHUD();simulationUI();},loseDevice(){simulation.engine?.device.destroy();},diagnostics:exportComputeDiagnostics};
+root.__compute={status(){return{active:simulation.active,preference:simulation.preference,checking:simulation.checking,inFlight:simulation.inFlight,reason:simulation.reason,stats:{...simulation.stats},performanceTrial:simulation.trial,errors:simulation.errors.slice(),lossGuard:{...backendLoss.compute},device:simulation.engine?.status?.()||simulation.lastDiagnostics};},select:selectSimulation,async step(n=1){if(simulation.inFlight)throw new Error('Wait for the current compute step.');for(let i=0;i<n;i++)await computeTick();updateHUD();simulationUI();},loseDevice(){if(simulation.engine?.loseDevice)simulation.engine.loseDevice();else simulation.engine?.device.destroy();},diagnostics:exportComputeDiagnostics};
 root.__origins={state(){return{flightStats:{...flightStats},godStats:{...godStats},godFields:godFields.map(e=>({...e,hits:[...e.hits]})),homeAssembly:homeAssembly.map(a=>a?{count:a.count,maxDistance:a.maxDistance,site:a.home.id}:null),interceptorEnabled,flightTrial};},godCast,loadInterceptorTrial,traceInterceptorBeam,launchSeeker,updateGuidedMissiles,updateInterceptorArsenals,updateGodArsenal,updateOriginHUD,initInterceptor,beginHomeAssembly,homeSpawnPosition,completeHomeAssembly,FLIGHT_KIT};
-root.__graphics={status(){return {preference:graphics.preference,active:graphics.active,checking:graphics.checking,reason:graphics.reason,errors:graphics.errors.slice(),secureContext:isSecureContext,apiAvailable:!!navigator.gpu,stats:graphics.engine?{...graphics.engine.stats}:null,adapter:graphics.engine?.adapterInfo||null};},select:selectRenderer,snapshot:battlefieldPNG,loseDevice(){graphics.engine?.device.destroy();}};
+root.__graphics={status(){return {preference:graphics.preference,active:graphics.active,checking:graphics.checking,reason:graphics.reason,errors:graphics.errors.slice(),secureContext:isSecureContext,apiAvailable:!!navigator.gpu,stats:graphics.engine?{...graphics.engine.stats}:null,adapter:graphics.engine?.adapterInfo||null,contextId:graphics.engine?._ctx?graphics.engine._ctx.id:null,lossGuard:{...backendLoss.graphics}};},select:selectRenderer,snapshot:battlefieldPNG,loseDevice(){if(graphics.engine?.loseDevice)graphics.engine.loseDevice();else graphics.engine?.device.destroy();}};
 root.__living={options:livingOptions,ledger(){return ledger;},crewTables:CREW_COMPLEMENTS,viewShip,inspect:inspectVessel,close:closeInterior,rooms:getRoomStatus,build:makeLivingModel,renderInterior:drawInterior,tab:selectCommandTab,watch:setFilmMode,travelSeconds,destroyShip:explodeWreck,resetLedger,registerCrew,recordCasualty,paint:paintHull,model:modelTemplate};
 root.__debris={options:debrisCleanup,setLifetime:setDebrisLifetime,clear:clearBattleDebris,opacity:debrisOpacity,makeFragment,chipAt,draw:drawWrecks,query(x,y,r){return debrisGrid.near(x,y,r,[]);}};
 root.__triad={systems:SYSTEMS,links:SYSTEM_LINKS,route:systemRoute,canJump:canSystemJump,systemOf,nearestSystem,entries:JUMP_ENTRIES,definition:shipDefinition,status(){return{started:interstellar.started,completed:interstellar.completed,blocked:interstellar.blocked,arrivalsWaiting:interstellar.arrivalsWaiting,records:interstellar.records.slice()};},focus:focusSystem,overview:triadOverview,send:dispatchSelectedSystem,showcase:warpShowcase,begin:beginSystemTransfer,advance:updateSystemTransfer,goal:interstellarGoal,enforce:enforceSystemBoundaries,safeArrival:safeSystemArrival};

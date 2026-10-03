@@ -66,8 +66,8 @@ class LinearPaint{
  addColorStop(offset,color){this.stops.push([clamp(Number(offset),0,1),color]);this.stops.sort((a,b)=>a[0]-b[0]);}
 }
 class GPUCanvas2D{
- constructor(canvas,device,format,context){
-  this.canvas=canvas;this.device=device;this.format=format;this.context=context;this.ready=false;this.disposed=false;
+ constructor(canvas,device,format,context,ctx=null){
+  this.canvas=canvas;this.device=device;this.format=format;this.context=context;this._ctx=ctx||null;this._ownsDevice=!ctx;this.ready=false;this.disposed=false;
   this.m=[1,0,0,1,0,0];this.stack=[];this.paths=[];this.path=null;
   this.fillStyle='#000';this.strokeStyle='#000';this.globalAlpha=1;this.globalCompositeOperation='source-over';this.lineWidth=1;this.lineCap='butt';this.font='10px sans-serif';this.textAlign='start';this.imageSmoothingEnabled=true;this.dashes=[];
   this.vertices=new Float32Array(9*16384);this.used=0;this.batches=[];this.frame=0;this.totalFrames=0;
@@ -75,16 +75,43 @@ class GPUCanvas2D{
   this.textCache=new Map();this.gradientCache=new Map();this.measureCanvas=document.createElement('canvas');this.measure=this.measureCanvas.getContext('2d');
   this.stats={frames:0,triangles:0,drawCalls:0,sprites:0,textureUploads:0,atlasMiB:0,cpuSubmitMs:0};
  }
- static async create(canvas){
+ // VF-010 compat factory: create(canvas) keeps the legacy owned-device path;
+ // create(canvas, ctx) borrows the injected context and never destroys its
+ // device on dispose(). ctx is a VoidfrontCompute.GpuContext when available,
+ // else any {adapter, device, dispose/onLost/loseDevice} triple.
+ static async create(canvas,maybeCtx){
+  const C=(typeof window!=='undefined'&&window.VoidfrontCompute)||null;
+  const borrowed=(C&&typeof C.isGpuContext==='function'&&C.isGpuContext(maybeCtx))?maybeCtx:((maybeCtx&&maybeCtx.device&&maybeCtx.adapter&&typeof maybeCtx.dispose==='function')?maybeCtx:null);
+  if(borrowed){
+   let renderer;
+   try{
+    const context=canvas.getContext('webgpu');if(!context)throw new Error('Could not create the WebGPU canvas context.');
+    const gpu=(typeof navigator!=='undefined'&&navigator.gpu)||null;
+    renderer=new GPUCanvas2D(canvas,borrowed.device,gpu?gpu.getPreferredCanvasFormat():'bgra8unorm',context,borrowed);renderer._ownsDevice=false;
+    renderer.adapterInfo=borrowed.adapter.info?{vendor:borrowed.adapter.info.vendor||'',architecture:borrowed.adapter.info.architecture||'',description:borrowed.adapter.info.description||'',fallback:!!borrowed.adapter.info.isFallbackAdapter,contextId:borrowed.id}:{};
+    await renderer.initialize();return renderer;
+   }catch(e){if(renderer)renderer.dispose();throw e;}
+  }
   if(!globalThis.isSecureContext)throw new Error('WebGPU needs a trusted origin. Use HTTPS or the included localhost launcher.');
   if(!navigator.gpu)throw new Error('This browser does not expose WebGPU. Canvas 2D remains available.');
+  let ctx=null,renderer;
+  try{
+   if(C&&C.GpuContext)ctx=await C.GpuContext.create(navigator.gpu,{label:'Voidfront rendering device'});
+  }catch(e){ctx=null;}
+  if(ctx){
+   try{
+    const context=canvas.getContext('webgpu');if(!context)throw new Error('Could not create the WebGPU canvas context.');
+    renderer=new GPUCanvas2D(canvas,ctx.device,navigator.gpu.getPreferredCanvasFormat(),context,ctx);renderer._ownsDevice=true;
+    renderer.adapterInfo=ctx.adapter.info?{vendor:ctx.adapter.info.vendor||'',architecture:ctx.adapter.info.architecture||'',description:ctx.adapter.info.description||'',fallback:!!ctx.adapter.info.isFallbackAdapter,contextId:ctx.id}:{};
+    await renderer.initialize();return renderer;
+   }catch(e){if(renderer)renderer.dispose();else ctx.dispose();throw e;}
+  }
   const adapter=await navigator.gpu.requestAdapter({powerPreference:'high-performance'});
   if(!adapter)throw new Error('No WebGPU adapter was available. Canvas 2D remains active.');
   const device=await adapter.requestDevice({label:'Voidfront rendering device'});
-  let renderer;
   try{
    const context=canvas.getContext('webgpu');if(!context)throw new Error('Could not create the WebGPU canvas context.');
-   renderer=new GPUCanvas2D(canvas,device,navigator.gpu.getPreferredCanvasFormat(),context);
+   renderer=new GPUCanvas2D(canvas,device,navigator.gpu.getPreferredCanvasFormat(),context,null);
    renderer.adapterInfo=adapter.info?{vendor:adapter.info.vendor||'',architecture:adapter.info.architecture||'',description:adapter.info.description||'',fallback:!!adapter.info.isFallbackAdapter}:{};
    await renderer.initialize();return renderer;
   }catch(e){if(renderer)renderer.dispose();else device.destroy();throw e;}
@@ -241,7 +268,12 @@ class GPUCanvas2D{
    const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(new ImageData(pixels,w,h),0,0);return await new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(new Error('PNG encoding failed.')),'image/png'));
   }finally{try{buffer.unmap();}catch{}buffer.destroy();}
  }
- dispose(){if(this.disposed)return;this.disposed=true;this.ready=false;try{this.context.unconfigure();}catch{}for(const p of this.pages)p.texture.destroy();this.pages=[];this.target?.destroy();this.msaa?.destroy();this.vertexBuffer?.destroy();this.viewBuffer?.destroy();this.textCache.clear();this.gradientCache.clear();this.entries=new WeakMap();this.device.destroy();}
+ // VF-010 injection hook: drops the device so the lost handler runs once.
+ loseDevice(){if(this.disposed)return;try{this.device.destroy();}catch{}}
+ // VF-010: release renderer resources; destroy the device only when this
+ // renderer owns its context. Borrowed contexts survive renderer disposal,
+ // so switching one backend never kills the peer backend's device.
+ dispose(){if(this.disposed)return;this.disposed=true;this.ready=false;try{this.context.unconfigure();}catch{}for(const p of this.pages)try{p.texture.destroy();}catch{}this.pages=[];try{this.target?.destroy();}catch{}try{this.msaa?.destroy();}catch{}try{this.vertexBuffer?.destroy();}catch{}try{this.viewBuffer?.destroy();}catch{}this.textCache.clear();this.gradientCache.clear();this.entries=new WeakMap();const c=this._ctx;this._ctx=null;if(c){if(this._ownsDevice){try{c.dispose();}catch{}}}else{try{this.device.destroy();}catch{}}}
 }
 window.VoidfrontGPU={GPUCanvas2D,shader:SHADER,version:'1.0.0'};
 })();

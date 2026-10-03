@@ -1,5 +1,67 @@
 # Voidfront — Changelog
 
+## 2026-10-03 — Perf: VF-010 shared GPU context (GpuContext + ownership + loss guard)
+Branch `perf/vf010`. No simulation change: fixed 1/60 timestep, faction /
+weapon / shield / voxel / wreck / production / refit / warp / manual /
+offscreen rules, ordered CPU iteration / RNG / spawn / shield order untouched;
+golden fingerprint `a80212f3…4ca4d0` bit-identical. All evidence SwiftShader
+software unless labeled otherwise.
+- **GpuContext** (new class inside `modular/js/01-compute.js`, exported as
+  `VoidfrontCompute.GpuContext` + `isGpuContext`): owns adapter / device /
+  feature negotiation, the device-lost forwarding list, and lifecycle
+  (`create` / `onLost` / `loseDevice` / `dispose`, unique `id` per context).
+- **Compat factories**: `ComputeEngine.create(gpu)` keeps the legacy
+  owned-device path; `create(ctx)` / `create(gpu, ctx)` borrows the injected
+  context. Same for `GPUCanvas2D.create(canvas[, ctx])` (falls back to a fresh
+  owned context, then to the legacy adapter path when `GpuContext` is absent).
+  `dispose()` releases the engine's own resources and destroys the device
+  only when the engine owns its context — borrowed devices survive, so
+  switching one backend never kills the peer backend's device.
+- **Loss injection + no-reset-loop guard** (`modular/js/03-main.js`):
+  `__compute.loseDevice()` / `__graphics.loseDevice()` route via the new
+  engine `loseDevice()` hooks; consecutive-loss counters per backend fall back
+  once to CPU / Canvas without touching world state and pause re-selection
+  after 3 losses inside 60 s (success resets the counter; `force` bypasses).
+  Status hooks expose `device.contextId`, `contextId`, and `lossGuard`.
+- **New gate** `tools/regress_context.mjs`: G1 contract shape; G2 all four
+  backend combos; G3 peer-device preservation across switches; G4 injected
+  loss recovers to fallback with no rewind and no loop; G5 borrowed dispose
+  never destroys (spy 0) while owned dispose destroys once. Verified
+  `context regress: 0 fail, 0 skip`, `golden_rounds --expect` match,
+  `regress_alpha` + `regress_rounds` 0 fail / 0 skip (software).
+
+## 2026-10-03 — Shipping track VF-030/031/032/033/034 (docs, reproducible build, packaging scaffold, qualification)
+Branch `perf/vf030-vf034-shipping`. No game-code change: `modular/js/*`,
+`modular/index.html`, and `Voidfront_Ancients_Ascendant.html` untouched;
+golden fingerprint `a80212f3…4ca4d0` unaffected. All evidence SwiftShader
+software unless labeled otherwise; no governor change (500/1,000 intact).
+- **VF-030 — public-source readiness docs**: root `README.md`,
+  `CONTRIBUTING.md`, `SECURITY.md`; `LICENSE_DEFERRED.md` placeholder that
+  explicitly defers the MIT-vs-GPLv3 choice to the owner with a readiness
+  checklist (no `LICENSE` added, no publication, no history rewrite);
+  `docs/ARCHITECTURE.md`, `PERFORMANCE.md`, `FIDELITY.md`, `RELEASING.md`;
+  `docs/DEPENDENCY_AUDIT.md` (zero runtime deps; `puppeteer-core` Apache-2.0
+  tooling-only; `tools/package.json` ISC placeholder flagged) and
+  `docs/SECRET_AUDIT.md` (no credentials/keys/PII; sole `token` hits are an
+  in-memory probe-generation counter); `.github/` functional CI (software
+  SwiftShader, labeled) + issue/PR templates.
+- **VF-031 — reproducible build + parity**: `tools/build_monolith.py` gains
+  `--check` (exit 1 on stale artifact), `--manifest`, `--output`, with
+  LF-normalized I/O so Windows/Unix builds are byte-identical (the old
+  default wrote CRLF on Windows) and a fixed INPUTS table later build steps
+  (e.g. VF-012 WGSL) can extend. Committed `tools/build_manifest.json`
+  SHA-256 parity record; `--check` exit 0 against the committed monolith.
+  Both-entrypoints gate verified: `regress_alpha` 0 fail / 0 skip on
+  `modular/` and on the monolith served as `index.html` (pristine-HEAD
+  worktree, ports 8745/8746), plus `golden_rounds --expect` fingerprint match.
+- **VF-032 — thin desktop scaffold**: `electron/` (`package.json`,
+  `main.js`, `preload.js`, `README.md`) — packaging only, zero runtime
+  dependencies, security-first defaults (context isolation, sandbox, no Node
+  integration, restricted navigation, minimal preload bridge); no speed
+  claim; save integration explicitly pending VF-020 `SaveCodec`.
+- **VF-033/034 — qualification docs**: `docs/ALPHA_ENVELOPE.md` (measured
+  SwiftShader state + hardware/save/package/soak/license blockers) and
+  `docs/LARGE_BATTLE_GATES.md` (tier promotion gates; governors unchanged).
 ## 2026-10-03 — Remaining-work handoff (docs only)
 - `docs/VOIDFRONT_REMAINING_WORK_HANDOFF.md` — full handoff for the 25 open
   master-plan items (VF-010 → VF-034): current verified state, tooling map, run
