@@ -191,16 +191,19 @@ function sampleSimulationSpeed(wall,advanced){
 class Grid{constructor(cell){this.cell=cell;this.cells=new Map();this.active=[];}key(x,y){return y*16384+x;}build(items){for(const a of this.active)a.length=0;this.active.length=0;for(const q of items){if(q.alive===false||q.transit)continue;const k=this.key(Math.floor(q.x/this.cell),Math.floor(q.y/this.cell));let bucket=this.cells.get(k);if(!bucket){bucket=[];this.cells.set(k,bucket);}if(!bucket.length)this.active.push(bucket);bucket.push(q);}
  // Release abandoned buckets from visited-but-now-empty cells so the Map cannot grow with the world's
  // traversed area. Live buckets stay untouched (same rule as the biter grid's prune).
- if(this.cells.size>Math.max(256,this.active.length*4)){const live=new Map();for(const a of this.active)if(a.length)live.set(this.key(Math.floor(a[0].x/this.cell),Math.floor(a[0].y/this.cell)),a);this.cells=live;}}insert(q){if(q.alive===false||q.transit)return;const k=this.key(Math.floor(q.x/this.cell),Math.floor(q.y/this.cell));let a=this.cells.get(k);if(!a){a=[];this.cells.set(k,a);}if(!a.length)this.active.push(a);a.push(q);}near(x,y,r,out=[]){out.length=0;const c=this.cell;for(let iy=Math.floor((y-r)/c);iy<=Math.floor((y+r)/c);iy++)for(let ix=Math.floor((x-r)/c);ix<=Math.floor((x+r)/c);ix++){const b=this.cells.get(this.key(ix,iy));if(b)for(const q of b)out.push(q);}return out;}}
+ if(this.cells.size>Math.max(256,this.active.length*4)){const live=new Map();for(const a of this.active)if(a.length)live.set(this.key(Math.floor(a[0].x/this.cell),Math.floor(a[0].y/this.cell)),a);this.cells=live;}}insert(q){if(q.alive===false||q.transit)return;const k=this.key(Math.floor(q.x/this.cell),Math.floor(q.y/this.cell));let a=this.cells.get(k);if(!a){a=[];this.cells.set(k,a);}if(!a.length)this.active.push(a);a.push(q);}near(x,y,r,out=[]){out.length=0;const c=this.cell,iy0=Math.floor((y-r)/c),iy1=Math.floor((y+r)/c),ix0=Math.floor((x-r)/c),ix1=Math.floor((x+r)/c);for(let iy=iy0;iy<=iy1;iy++)for(let ix=ix0;ix<=ix1;ix++){const b=this.cells.get(this.key(ix,iy));if(b)for(const q of b)out.push(q);}return out;}}
 // Radius-aware static broadphase: bodies occupy all intersecting buckets, rather
 // than enlarging every query to the diameter of the largest planet.
 class StaticGrid {
  constructor(cell){this.cell=cell;this.cells=new Map();this.serial=0;}
  build(items){this.cells.clear();for(const q of items){if(q.alive===false)continue;const r=q.r,c=this.cell;for(let iy=Math.floor((q.y-r)/c);iy<=Math.floor((q.y+r)/c);iy++)for(let ix=Math.floor((q.x-r)/c);ix<=Math.floor((q.x+r)/c);ix++){const key=iy*16384+ix;let a=this.cells.get(key);if(!a){a=[];this.cells.set(key,a);}a.push(q);}}}
- near(x,y,r,out=[]){out.length=0;const mark=++this.serial,c=this.cell;for(let iy=Math.floor((y-r)/c);iy<=Math.floor((y+r)/c);iy++)for(let ix=Math.floor((x-r)/c);ix<=Math.floor((x+r)/c);ix++){const a=this.cells.get(iy*16384+ix);if(!a)continue;for(const q of a){if(q._staticMark===mark)continue;q._staticMark=mark;if(q.x+q.r>=x-r&&q.x-q.r<=x+r&&q.y+q.r>=y-r&&q.y-q.r<=y+r)out.push(q);}}return out;}
+ near(x,y,r,out=[]){out.length=0;const mark=++this.serial,c=this.cell,iy0=Math.floor((y-r)/c),iy1=Math.floor((y+r)/c),ix0=Math.floor((x-r)/c),ix1=Math.floor((x+r)/c),x0=x-r,x1=x+r,y0=y-r,y1=y+r;for(let iy=iy0;iy<=iy1;iy++)for(let ix=ix0;ix<=ix1;ix++){const a=this.cells.get(iy*16384+ix);if(!a)continue;for(const q of a){if(q._staticMark===mark)continue;q._staticMark=mark;if(q.x+q.r>=x0&&q.x-q.r<=x1&&q.y+q.r>=y0&&q.y-q.r<=y1)out.push(q);}}return out;}
 }
 
-const sg=new Grid(220),rg=new StaticGrid(360),scratch=[],scratch2=[],hitScratch=[],goalScratch=[];
+const sg=new Grid(220),rg=new StaticGrid(360),scratch=[],scratch2=[],hitScratch=[],goalScratch=[],reclaimScratch=[],clearA=[],clearB=[];
+// Hoisted membership sets: these literals sat inside per-ship/per-tick loops and allocated
+// a fresh array on every evaluation. Same members, same predicate, never iterated.
+const CARRIER_CLASSES=new Set(['carrier','flagship','bastion']),LINE_SHIPS=new Set(['frigate','destroyer','cruiser','battleship']),MAJOR_HULLS=new Set(['cruiser','battleship','carrier','flagship','bastion']),REPAIRABLE=new Set(['shipyard','fortress','hive']),HEAVY_KINDS=new Set(['rail','gauss']),BIO_KINDS=new Set(['spore','sporelet','bioplasma']);
 function segCircle(x,y,ex,ey,cx,cy,r){const dx=ex-x,dy=ey-y,ox=x-cx,oy=y-cy,A=dx*dx+dy*dy,C=ox*ox+oy*oy-r*r;if(C<-.001)return 0;if(A<1e-14)return Infinity;const B=ox*dx+oy*dy;if(B>=0)return Infinity;const det=B*B-A*C;if(det<0)return Infinity;const t=(-B-Math.sqrt(det))/A;return t>=-1e-7&&t<=1?Math.max(0,t):Infinity;}
 
 
@@ -899,7 +902,7 @@ function siteThreats(){
  for(const n of sites)n.contested=n.strength[0]>0&&n.strength[1]>0;
 }
 function updateSupply(){siteCounts=[0,0];for(const n of sites){n.supply=[false,false];if(n.owner>=0)siteCounts[n.owner]++;}for(let t=0;t<2;t++){const roots=sites.filter(n=>n.home===t&&n.owner===t);if(!roots.length){const emergency=sites.find(n=>n.owner===t&&n.type==='shipyard');if(emergency)roots.push(emergency);}const queue=[...roots];for(const n of queue)n.supply[t]=true;for(let i=0;i<queue.length;i++)for(const k of queue[i].links){const n=sites[k];if(n.owner===t&&!n.supply[t]){n.supply[t]=true;queue.push(n);}}}}
-function nearestRepair(s){let best=null,score=Infinity;for(const n of sites){if(n.owner!==s.team||!n.supply[s.team]||n.force[1-s.team]>n.force[s.team]+5)continue;if(!['shipyard','fortress','hive'].includes(n.type))continue;const d=(n.x-s.x)**2+(n.y-s.y)**2;if(d<score){best=n;score=d;}}return best||sites.find(n=>n.owner===s.team)||sites[s.team?16:0];}
+function nearestRepair(s){let best=null,score=Infinity;for(const n of sites){if(n.owner!==s.team||!n.supply[s.team]||n.force[1-s.team]>n.force[s.team]+5)continue;if(!REPAIRABLE.has(n.type))continue;const d=(n.x-s.x)**2+(n.y-s.y)**2;if(d<score){best=n;score=d;}}return best||sites.find(n=>n.owner===s.team)||sites[s.team?16:0];}
 function frontFor(team){return triadFrontFor(team);}
 function thinkCommanders(){triadCommanders();}
 function assignSpawn(s,parent=null){
@@ -915,7 +918,7 @@ function legacyGoalFor(s){const ancientGoal=ancientObjectiveGoal(s);if(ancientGo
  const small=s.r<20,gr=s.group,phase=gr?gr.phase:s.id*.71;
  if(small){if(s.type==='fighter'&&s.escortId&&!s.target){const e=shipsById.get(s.escortId);if(e&&e.alive&&!e.transit&&Math.hypot(e.x-n.x,e.y-n.y)<3600&&s.id%3===0){s.aiMode='ESCORT / CARRIER';return{x:e.x+Math.cos(phase+sim*.07)*(factionChoice[s.team]==='federation'?330:470),y:e.y+Math.sin(phase+sim*.07)*(factionChoice[s.team]==='federation'?330:470)};}}
   const a=phase+sim*.025,rr=n.r+(factionChoice[s.team]==='federation'?150:210)+(s.id%5)*(factionChoice[s.team]==='federation'?24:35);return{x:n.x+Math.cos(a)*rr,y:n.y+Math.sin(a)*rr};}
- if(!s.target&&!s.team&&s.r>=20&&!s.retreating&&!s.order&&!s.transit&&SOLAR.doctrine!=='defend'&&['frigate','destroyer','cruiser','battleship'].includes(s.type)){
+ if(!s.target&&!s.team&&s.r>=20&&!s.retreating&&!s.order&&!s.transit&&SOLAR.doctrine!=='defend'&&LINE_SHIPS.has(s.type)){
   const seekR=Math.min(6000,s.d.sensor*2),sys=systemOf(s);let prey=null,pd=Infinity;
   for(const o of tactical.near(s.x,s.y,seekR,scratch)){if(o.team===s.team||!o.alive||o.transit||o.warp>0||o.r<20||systemOf(o)!==sys)continue;const ddx=s.x-o.x,ddy=s.y-o.y,dd=ddx*ddx+ddy*ddy;if(dd<seekR*seekR&&dd<pd){pd=dd;prey=o;}}
   if(prey){s.aiMode='SEEK / '+hullName(prey).toUpperCase();return{x:prey.x,y:prey.y};}
@@ -986,7 +989,7 @@ function scanTarget(s){
   if(s.type==='battleship'||s.type==='bomber')w=o.r<20?5:o.type==='carrier'?.60:o.type==='battleship'?.80:1.1;
   else if(s.type==='fighter'||s.type==='frigate')w=o.type==='bomber'?.34:o.type==='fighter'?.52:o.type==='frigate'?.78:o.type==='carrier'?1.10:1.50;
   else w=o.r<20?1.6:o.type==='cruiser'?.8:1;
-  if(s.type==='fighter'&&o.type==='bomber')w*=(factionChoice[s.team]==='federation'?.61:.72);if(o.type==='flagship'||o.type==='bastion')w*=s.type==='fighter'?0.96:0.52;if(s.type==='fighter'&&o.target&&['carrier','flagship','bastion'].includes(o.target.type)&&o.target.team===s.team)w*=.52;if(o===s.target)w*=.72;if(o.target&&(['carrier','flagship','bastion'].includes(o.target.type))&&o.target.team===s.team)w*=.65;if(s.factionKey==='imperium'&&o.r>=20&&(s.type==='fighter'||s.type==='bomber'||s.type==='frigate'))w*=.60;
+  if(s.type==='fighter'&&o.type==='bomber')w*=(factionChoice[s.team]==='federation'?.61:.72);if(o.type==='flagship'||o.type==='bastion')w*=s.type==='fighter'?0.96:0.52;if(s.type==='fighter'&&o.target&&CARRIER_CLASSES.has(o.target.type)&&o.target.team===s.team)w*=.52;if(o===s.target)w*=.72;if(o.target&&(CARRIER_CLASSES.has(o.target.type))&&o.target.team===s.team)w*=.65;if(s.factionKey==='imperium'&&o.r>=20&&(s.type==='fighter'||s.type==='bomber'||s.type==='frigate'))w*=.60;
   const reservation=claims.get(o.id)||0;
   const val=dd*w*(.75+.25*o.structure)*(1+Math.max(0,reservation-o.hp*.75)/Math.max(80,o.hp));
   if(val<score){score=val;best=o;}
@@ -1010,13 +1013,14 @@ function obstacleGoal(s,gx,gy){
 const MACHINE_RECLAIM={range:600,channel:20};
 function machineConstruction(s){
  if(factionChoice[s.team]!=='machine'||!options.production||s.retreating||s.transit||s.warp>0)return;
- if(ships.filter(o=>o.alive&&o.team===s.team&&o.type==='bastion').length>=3){s.construct=60+rand(10,20);return;}
- if(['cruiser','battleship','carrier','flagship','bastion'].includes(s.type)&&s.structure<.85){const w=debrisGrid.near(s.x,s.y,600,[]).find(w=>w.alive&&w.life>1);if(w){s.reclaimT=(s.reclaimT||0)+DT;s.aiMode='RECLAIMING MASS '+Math.ceil(MACHINE_RECLAIM.channel-s.reclaimT)+'s';if(s.reclaimT>=MACHINE_RECLAIM.channel){s.reclaimT=0;w.life=0;repairHull(s);}}else s.reclaimT=0;}
- if(!['carrier','flagship','bastion'].includes(s.type))return;
+ let bc=0;for(const o of ships)if(o.alive&&o.team===s.team&&o.type==='bastion'&&++bc>=3)break;
+ if(bc>=3){s.construct=60+rand(10,20);return;}
+ if(MAJOR_HULLS.has(s.type)&&s.structure<.85){const w=debrisGrid.near(s.x,s.y,600,reclaimScratch).find(w=>w.alive&&w.life>1);if(w){s.reclaimT=(s.reclaimT||0)+DT;s.aiMode='RECLAIMING MASS '+Math.ceil(MACHINE_RECLAIM.channel-s.reclaimT)+'s';if(s.reclaimT>=MACHINE_RECLAIM.channel){s.reclaimT=0;w.life=0;repairHull(s);}}else s.reclaimT=0;}
+ if(!CARRIER_CLASSES.has(s.type))return;
  s.construct=(s.construct??rand(40,70))-DT*(s.type==='bastion'?.7:1);
  if(s.construct>0)return;
  const objective=sites[s.objective]||sites[16];
- const near=ships.filter(o=>o.alive&&!o.transit&&o.team===s.team&&o.type==='bastion'&&Math.hypot(o.x-objective.x,o.y-objective.y)<1800).length;
+ let near=0;for(const o of ships)if(o.alive&&!o.transit&&o.team===s.team&&o.type==='bastion'&&Math.hypot(o.x-objective.x,o.y-objective.y)<1800&&++near>=2)break;
  if(near>=2&&s.type!=='bastion'){s.construct=18+rand(6,12);return;}
  const ang=s.angle+(s.deploys%2?.95:-.95),distOut=s.r+320+(s.deploys%3)*60,x=s.x+Math.cos(ang)*distOut,y=s.y+Math.sin(ang)*distOut;
  if(clearAt(x,y,DEF.bastion.r,false)){
@@ -1065,7 +1069,7 @@ function moveShip(s){
    else if(dd<(s.factionKey==='imperium'?Math.max(110,t.r+30):Math.max(155,t.r+55))){const a=s.angle+s.side*.7;s.passUntil=sim+(s.factionKey==='imperium'?1.9:3.2);s.passX=s.x+Math.cos(a)*450;s.passY=s.y+Math.sin(a)*450;goal={x:s.passX,y:s.passY};s.aiMode='BREAK / REFORM';warCounters.formationRegroups++;}
    else{const predict=clamp(dd/(d.v+20),.3,2.2),a=Math.atan2(t.y-s.y,t.x-s.x);goal={x:t.x+t.vx*predict-Math.sin(a)*s.side*75,y:t.y+t.vy*predict+Math.cos(a)*s.side*75};s.aiMode=s.type==='bomber'?'BOMBING RUN':'INTERCEPT / ATTACK PASS';}
   }else if(s.type!=='carrier'){
-   const standoff=s.factionKey==='imperium'&&s.team===0&&s.r>=20?.34:s.team===0&&s.r>=20&&['frigate','destroyer','cruiser','battleship'].includes(s.type)?.5:.72;
+   const standoff=s.factionKey==='imperium'&&s.team===0&&s.r>=20?.34:s.team===0&&s.r>=20&&LINE_SHIPS.has(s.type)?.5:.72;
    const range=d.range*standoff,nx=(s.x-t.x)/(dd||1),ny=(s.y-t.y)/(dd||1);
    goal={x:t.x+nx*range,y:t.y+ny*range,stop:true};s.aiMode='STANDOFF / '+hullName(t).toUpperCase();
   }
@@ -1187,7 +1191,7 @@ function drawFort(sc){if(labMode)return;const overview=camera.z<3.2;
 }
 let cachedStationPic=null;function paintCachedStation(){if(!cachedStationPic)cachedStationPic=stationSprite();return cachedStationPic;}
 function drawTransfers(sc){drawSystemTransfers(sc);}
-function drawStrategicUnits(sc){if(camera.z>4||labMode)return;for(const s of ships){if(!s.alive||s.transit||s.r<20||!visible(s.x,s.y,60/sc))continue;const p=s.r*sc;if(p>5)continue;ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.angle);ctx.strokeStyle=COLORS[s.team];ctx.fillStyle=COLORS[s.team]+'5c';ctx.lineWidth=.9/sc;const rr=3.3/sc;ctx.beginPath();ctx.moveTo(rr,0);ctx.lineTo(-rr*.8,rr*.62);ctx.lineTo(-rr*.45,0);ctx.lineTo(-rr*.8,-rr*.62);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}}
+function drawStrategicUnits(sc){if(camera.z>4||labMode)return;for(const s of ships){if(!s.alive||s.transit||s.r<20)continue;const p=s.r*sc;if(p>5||!visible(s.x,s.y,60/sc))continue;ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.angle);ctx.strokeStyle=COLORS[s.team];ctx.fillStyle=COLORS[s.team]+'5c';ctx.lineWidth=.9/sc;const rr=3.3/sc;ctx.beginPath();ctx.moveTo(rr,0);ctx.lineTo(-rr*.8,rr*.62);ctx.lineTo(-rr*.45,0);ctx.lineTo(-rr*.8,-rr*.62);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}}
 function drawMap(){triadMap();}
 
 function focusStronghold(id,zoom=true){if(labMode){notice('Reset the fracture lab to return to the solar campaign.');return;}const n=sites[id];if(!n)return;focusSite=id;manualCamera();if(zoom){camera.x=camera.tx=n.x;camera.y=camera.ty=n.y;camera.z=camera.tz=7.5*SPACE_SCALE;syncZoom();}updateHUD();}
@@ -1623,7 +1627,7 @@ function updateWrecks(){
 }
 function drawOrdnance(sc){
  drawInterceptorWeapons(sc);drawTerranBeams(sc);drawEscalationBeams(sc);drawAncientBeams(sc);drawGodArsenal(sc);ctx.lineCap='round';
- for(const p of rounds){if(!visible(p.x,p.y,45))continue;if(drawBiter(p,sc)||drawRamDrone(p,sc)||drawSeeker(p,sc)||drawEscalationRound(p,sc)||drawAncientProjectile(p,sc))continue;const a=Math.atan2(p.vy,p.vx),nx=Math.cos(a),ny=Math.sin(a),len=p.fragment?5:['rail','gauss'].includes(p.kind)?24:p.kind==='fort'?30:12,w=Math.max(p.r||1,.65/sc);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(a);
+ for(const p of rounds){if(!visible(p.x,p.y,45))continue;if(drawBiter(p,sc)||drawRamDrone(p,sc)||drawSeeker(p,sc)||drawEscalationRound(p,sc)||drawAncientProjectile(p,sc))continue;const a=Math.atan2(p.vy,p.vx),nx=Math.cos(a),ny=Math.sin(a),len=p.fragment?5:HEAVY_KINDS.has(p.kind)?24:p.kind==='fort'?30:12,w=Math.max(p.r||1,.65/sc);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(a);
   if(p.kind==='rocket'){ctx.fillStyle='#9eabb6';ctx.fillRect(-10,-w,14,w*2);ctx.fillStyle='#e8ba78';ctx.fillRect(-16,-w*.5,6,w);}
   else if(p.kind==='crystal'){ctx.fillStyle=p.color||'#9feced';ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-5,-w*1.5);ctx.lineTo(-10,0);ctx.lineTo(-5,w*1.5);ctx.closePath();ctx.fill();}
   else if(p.kind==='corrosive'){ctx.fillStyle='#446947';ctx.fillRect(-5,-w,w*3,w*2);ctx.fillStyle=p.color;ctx.fillRect(0,-w*.6,w,w*1.2);}
@@ -1762,7 +1766,7 @@ function prepareComputeRecord(s){
    else if(dd<(s.factionKey==='imperium'?Math.max(110,t.r+30):Math.max(155,t.r+55))){const a=s.angle+s.side*.7;s.passUntil=sim+(s.factionKey==='imperium'?1.9:3.2);s.passX=s.x+Math.cos(a)*450;s.passY=s.y+Math.sin(a)*450;goal={x:s.passX,y:s.passY};s.aiMode='BREAK / REFORM';warCounters.formationRegroups++;}
    else{const predict=clamp(dd/(d.v+20),.3,2.2),a=Math.atan2(t.y-s.y,t.x-s.x);goal={x:t.x+t.vx*predict-Math.sin(a)*s.side*75,y:t.y+t.vy*predict+Math.cos(a)*s.side*75};s.aiMode=s.type==='bomber'?'BOMBING RUN':'INTERCEPT / ATTACK PASS';}
   }else if(s.type!=='carrier'){
-   const standoff=s.factionKey==='imperium'&&s.team===0&&s.r>=20?.34:s.team===0&&s.r>=20&&['frigate','destroyer','cruiser','battleship'].includes(s.type)?.5:.72;
+   const standoff=s.factionKey==='imperium'&&s.team===0&&s.r>=20?.34:s.team===0&&s.r>=20&&LINE_SHIPS.has(s.type)?.5:.72;
    const range=d.range*standoff,nx=(s.x-t.x)/(dd||1),ny=(s.y-t.y)/(dd||1);
    goal={x:t.x+nx*range,y:t.y+ny*range,stop:true};s.aiMode='STANDOFF / '+hullName(t).toUpperCase();
   }
@@ -2164,7 +2168,7 @@ function updateHumanArsenals(){
  updateBiterBroods();updateGodArsenal();updateGuidedMissiles();updateInterceptorArsenals();updateRamDrones();
  terranProjectileClaims.clear();terranTargetClaims.clear();terranTargets.length=0;
  // One broadphase build per tick, not a scan of every projectile for every gun.
- for(const p of rounds){if(p._gone||p._intercepted)continue;if(!p.pd&&!p.fragment&&!['rail','gauss'].includes(p.kind)&&Math.hypot(p.vx,p.vy)<1550){p._pdX=p.x;p._pdY=p.y;p._pdVx=p.vx;p._pdVy=p.vy;p._pdTick=tick;terranTargets.push(p);}}
+ for(const p of rounds){if(p._gone||p._intercepted)continue;if(!p.pd&&!p.fragment&&!HEAVY_KINDS.has(p.kind)&&Math.hypot(p.vx,p.vy)<1550){p._pdX=p.x;p._pdY=p.y;p._pdVx=p.vx;p._pdVy=p.vy;p._pdTick=tick;terranTargets.push(p);}}
  terranIncoming.build(terranTargets);
  if(!terranOptions.enabled)return;
  for(const s of ships){
@@ -2561,7 +2565,7 @@ function drawEscalationRound(p,sc){
  if(!p.extraWeapon)return false;const a=Math.atan2(p.vy,p.vx),w=Math.max(p.r,.60/sc);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(a);
  if(p.kind==='rail'||p.kind==='gauss'){
   ctx.fillStyle=p.color;ctx.globalAlpha=.35;ctx.fillRect(-32,-w*.55,28,w*1.1);ctx.globalAlpha=1;ctx.fillRect(-10,-w*.45,12,w*.9);ctx.fillStyle='#f6ffff';ctx.fillRect(-1,-w*.30,5,w*.60);
- }else if(['spore','sporelet','bioplasma'].includes(p.kind)){
+ }else if(BIO_KINDS.has(p.kind)){
   const large=p.kind==='bioplasma',r=(large?2.3:1.35)*w;ctx.fillStyle=large?'#61835b':'#735370';ctx.beginPath();ctx.ellipse(0,0,r*1.6,r,0,0,TAU);ctx.fill();ctx.fillStyle=p.color;ctx.beginPath();ctx.ellipse(r*.25,-r*.10,r*.8,r*.65,0,0,TAU);ctx.fill();ctx.strokeStyle='#f0d5b6';ctx.lineWidth=.65/sc;for(const s of [-1,1]){ctx.beginPath();ctx.moveTo(-r*.2,s*r*.65);ctx.lineTo(-r*2,s*r*.95);ctx.stroke();}if(large){ctx.save();ctx.globalCompositeOperation='screen';drawGlow(0,0,r*3,.40);ctx.restore();}
  }else if(p.kind==='bone'||p.kind==='spine'){
   ctx.fillStyle=p.color;ctx.beginPath();ctx.moveTo(w*5,0);ctx.lineTo(-w*3,-w);ctx.lineTo(-w*.8,0);ctx.lineTo(-w*3,w);ctx.closePath();ctx.fill();
@@ -3197,13 +3201,16 @@ function updateLivingHUD(){
  if(!$('souls0'))return;
  for(let team=0;team<2;team++){$('souls'+team).textContent=ledger.teams[team].lost.toLocaleString();$('soulLabel'+team).textContent=FACTIONS[team].toUpperCase();$('lossShips'+team).textContent=ledger.teams[team].ships.toLocaleString()+' ships lost';}
  $('soulScope').textContent=labMode?'TRIAL LEDGER':'CAMPAIGN LEDGER';$('cinemaLosses').textContent=FACTIONS[0]+' '+ledger.teams[0].lost.toLocaleString()+'  /  '+FACTIONS[1]+' '+ledger.teams[1].lost.toLocaleString()+'  SOULS LOST';
- const corps=ships.filter(s=>s.alive),transiting=corps.filter(s=>s.transit),engaged=corps.filter(s=>s.battle&&!s.transit);
- $('warStage').textContent=labMode?'TEST THEATER':engaged.length?'CONTACT / '+engaged.length+' SHIPS ENGAGED':transiting.length?'TRANSIT / '+transiting.length+' HULLS UNDERWAY':sim<16?'HOMEWORLD MUSTER':'FLEET MANEUVERS';
+ // Single pass: these three arrays were only ever read for .length, and the reduce below
+ // summed the same set. One accumulation replaces four array traversals per frame.
+ let corpsN=0,transitN=0,engagedN=0,complementTotal=0;
+ for(const s of ships){if(!s.alive)continue;corpsN++;complementTotal+=s.complement||0;if(s.transit)transitN++;else if(s.battle)engagedN++;}
+ $('warStage').textContent=labMode?'TEST THEATER':engagedN?'CONTACT / '+engagedN+' SHIPS ENGAGED':transitN?'TRANSIT / '+transitN+' HULLS UNDERWAY':sim<16?'HOMEWORLD MUSTER':'FLEET MANEUVERS';
  const watching=followId?shipsById.get(followId):options.director&&filmSubject?.id?shipsById.get(filmSubject.id):null;
  $('filmCaption').textContent=watching?(watching.transit?'IN TRANSIT · ':'')+(watching.vesselName||hullName(watching)):'SOL SYSTEM · '+(W/1000).toFixed(0)+'k × '+(H/1000).toFixed(0)+'k UNITS';
  $('filmMode').textContent=options.director?'DIRECTOR':followId?'FOLLOW CAM':'FREE CAMERA';$('filmDirector').setAttribute('aria-pressed',String(options.director));$('watchDirector').setAttribute('aria-pressed',String(options.director));
  $('filmPause').textContent=paused?'Resume':'Pause';$('filmSpeed').textContent=speedText(options.speed);$('filmClock').textContent=formatTime(sim);$('contactJump').textContent=fastForward?'Stop fast-forward':'Fast-forward to contact';
- const total=corps.reduce((n,s)=>n+(s.complement||0),0);$('livingComplement').textContent=total.toLocaleString();$('activeTransit').textContent=transiting.length.toLocaleString();
+ const total=complementTotal;$('livingComplement').textContent=total.toLocaleString();$('activeTransit').textContent=transitN.toLocaleString();
  const sel=[...selected].map(i=>shipsById.get(i)).filter(s=>s?.alive);const sign=sel.map(s=>s.id).join(',');
  if(sign!==lastSelectedSignature){lastSelectedSignature=sign;if(sel.length&&livingOptions.tab!=='weapons'&&$('interiorDialog').hidden)selectCommandTab('fleet');}
  $('fleetEmpty').hidden=!!sel.length;
@@ -3449,7 +3456,7 @@ function triadCommanders(){
    if(defend){if(enemy>2)value=45+enemy*.38-friendly*.14+(n.home>=0?100:0);}
    else if(ALPHA_TRIAD.has(n.id))value=44+(n.owner<0?12:0)+(n.id===6?8:0)+((s.team===0?n.id===7:n.id===8)?6:0)-enemy*(s.team?.16:.20);
    else if(n.links.some(k=>sites[k].owner===s.team))value=34+(n.owner<0?10:0)+(n.system===1?7:0)+(n.type==='shipyard'?9:0)+(n.home>=0?25:0)-enemy*(s.team?.14:.22);
-   if(!s.team&&s.r>=20&&enemy>0&&['frigate','destroyer','cruiser','battleship'].includes(s.type))value+=Math.min(enemy,25)*.8;
+   if(!s.team&&s.r>=20&&enemy>0&&LINE_SHIPS.has(s.type))value+=Math.min(enemy,25)*.8;
    if(!Number.isFinite(value))continue;
    value-=campaignDistance(s,n)/2200;value-=n.assigned[s.team]*.075;
    if(n.id===s.objective)value+=4;
@@ -4339,7 +4346,7 @@ function ancientMountOnline(s,m){return s.alive&&!s.transit&&s.warp<=0&&s.system
 function ancientTarget(s,m){
  const spec=ANCIENT_WEAPONS[m.kind],range=spec.range*(s.type==='flagship'?1.17:1),origin=terranMountPose(s,m);let target=null,best=Infinity,targetKind='ship';
  if(m.kind==='corona')for(const p of rounds){
-  if(p.team===s.team||p._gone||p._intercepted||p.pd||p.fragment||['rail','gauss'].includes(p.kind))continue;
+  if(p.team===s.team||p._gone||p._intercepted||p.pd||p.fragment||HEAVY_KINDS.has(p.kind))continue;
   const dx=p.x-origin.x,dy=p.y-origin.y;if(Math.abs(dx)>range||Math.abs(dy)>range)continue;const distance=Math.hypot(dx,dy);if(distance>range)continue;
   const vx=p.vx-s.vx,vy=p.vy-s.vy,t=-(dx*vx+dy*vy)/(vx*vx+vy*vy||1);if(t<0||t>2.3||Math.hypot(dx+vx*t,dy+vy*t)>s.r+190)continue;
   const score=distance*(t<.65?.10:.25)+(ancientClaims.get(p)||0)*100;if(score<best){best=score;target=p;targetKind='round';}

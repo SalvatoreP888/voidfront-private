@@ -1,5 +1,29 @@
 # Voidfront — Changelog
 
+## 2026-10-02 — Perf pass 1: broadphase hoists, allocation removal (no measurable win)
+- `Grid.near` / `StaticGrid.near` (`03-main.js:194`, `:200`): hoisted the four cell bounds
+  (previously re-evaluated in every loop *condition*) and, for `StaticGrid`, the four query
+  edges that were recomputed once per *candidate* rather than once per query.
+- Membership tests on array literals hoisted to module `Set`s — `CARRIER_CLASSES`,
+  `LINE_SHIPS`, `MAJOR_HULLS`, `REPAIRABLE`, `HEAVY_KINDS`, `BIO_KINDS`. These literals sat
+  inside per-ship/per-tick loops (`machineConstruction`, `scanTarget`, `ancientTarget`,
+  `updateHumanArsenals`, `nearestRepair`, `drawEscalationRound`, `drawOrdnance`).
+- `machineConstruction` ran `ships.filter(...).length` twice per ship per tick — O(N²)/tick
+  with a throwaway array. Replaced with early-exit counting loops (same predicate, same bound).
+- `updateLivingHUD` walked `ships` four times per frame and allocated three arrays, all read
+  only for `.length` (plus one `reduce`). Now one accumulation pass.
+- `drawStrategicUnits` evaluated the 3-division `visible()` cull before the cheap `r>5` test
+  that rejects most capital ships anyway; guards reordered.
+- **Measured result: no certifiable win.** Interleaved A/B (4 paired trials, `tools/ab_perf.mjs`)
+  gives `simMsPerTick` +7.3%, `renderMsPerFrame` −13.5%, `hudMsPerCall` −26% — but within-trial
+  spread was ±25% on every metric, and the host's load average was ~15 throughout, so none of
+  these is distinguishable from noise. The changes are landed for the allocation reduction
+  (which is a static fact) and for code clarity, NOT on a measured speedup.
+- Correctness: ship count after 720 ticks is byte-identical between old and new (367 = 367)
+  in the same paired run; regression 23/23, zero console errors, both backends.
+- Measurement caveat recorded in `PERF.md`: `tools/perf_bench.mjs`'s committed baseline is
+  currently unusable — the same code measures 1.04 ms and 2.74 ms depending on host load.
+
 ## 2026-10-02 — Debris clears in 3 seconds
 - Debris lifetime default lowered 20s → 3s, and the DEBRIS CLEANUP slider range
   extended from 15–30s down to 3–30s so 3s is reachable without removing the control
