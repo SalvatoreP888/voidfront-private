@@ -1,7 +1,7 @@
 # Voidfront — Perf status: second assignment (VF-005 – VF-009)
 
 Branch `perf/vf005-vf009-lowrisk` · pre-change baseline `acd1cb8` (tag `pre-vf005`) → final `1be8a64`
-· all changes committed + pushed, **not merged to main** (awaiting authorization).
+· all changes committed + pushed; **merged to `main` (fast-forward) 2026-10-03**.
 Behavior gate throughout: `regress_rounds` golden fingerprint `a80212f3907adca4b8972b58666e7c5f7ec482a518ce158d2196152674dca4d0` — identical at `acd1cb8`, `d72fc10`, `940ae74`, `fbd9568`, `8acbbc5`, `1be8a64` (CPU-forced, deterministic scenario).
 
 ## Work-item status

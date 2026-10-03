@@ -2,8 +2,8 @@
 
 Written 2026-10-03 ~08:42 EDT · Repo `C:/Users/sal/Desktop/New folder` · Branch `perf/vf001-vf004-foundation` · HEAD `9a48df5` (9 commits ahead of reviewed baseline `65d0735`).
 
-**Tree state:** every VF-001–VF-004 change is currently **uncommitted worktree state** (13 dirty entries — full list below). Nothing pushed or merged. Commit step still pending.
-**Scope:** VF-005+ **not started** — the handoff's first assignment is VF-001–004 only ("First assignment: VF-001 through VF-004"; "Finish this assignment before starting VF-005").
+**Tree state (updated 2026-10-03):** all VF-001–VF-004 changes are committed (`438a811` + `acd1cb8` on `perf/vf001-vf004-foundation`), pushed, and fast-forward merged into `main` together with the second assignment (`perf/vf005-vf009-lowrisk`, head `4b4f766`). The original "uncommitted worktree state" note this document carried is superseded.
+**Scope:** this document covers the first assignment (VF-001–004). VF-005–VF-009 completed afterward — see `docs/VF005_VF009_STATUS.md`.
 **Environment honesty:** all live runs are headless Chrome 154 with `--no-sandbox --disable-gpu-sandbox --enable-unsafe-swiftshader` (SwiftShader) — **software rendering/compute**. The adapter string "rdna-3" is what SwiftShader reports; every suite header prints "software … NOT hardware GPU". **No hardware-GPU performance exists in this evidence set; all perf numbers are software-relative, and performance-based default changes remain gated.**
 Context: `_scratch/vf_status.md` is the earlier pre-fix grading snapshot; the VF-002/VF-004 gaps it lists were closed and re-verified (evidence below).
 
@@ -63,8 +63,8 @@ Monolith rebuild (repo root): `python tools/build_monolith.py`.
 
 ## Rollback path
 
-- Branch: `perf/vf001-vf004-foundation` (HEAD `9a48df5`). All VF-001–VF-004 changes are uncommitted; nothing is pushed or merged, and no performance-based default changes were made — rollback is behavior-neutral.
-- Roll back = discard the worktree delta (`git checkout -- .` for the modified files + remove the new untracked `docs/` and `tools/` additions) or delete the local branch. The 9 pre-existing commits above baseline are untouched by the VF work.
+- Branch: `perf/vf001-vf004-foundation` (created at `9a48df5`, head `acd1cb8`). All changes committed + pushed, fast-forward merged into `main` (2026-10-03); no performance-based default changes were made — rollback is behavior-neutral.
+- Roll back = `git revert` the relevant commits (or reset `main` to `9a48df5`). The 9 pre-existing commits above baseline are unaffected.
 
 ## Recommended next measured bottleneck (next measurement target — not a ranking)
 

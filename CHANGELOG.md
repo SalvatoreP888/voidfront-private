@@ -1,7 +1,7 @@
 # Voidfront — Changelog
 
 ## 2026-10-03 — Perf: VF-005–VF-009 (roster counters, reusable staging, projectile compaction + pool, revisioned obstacle uploads)
-Second assignment from the master plan (branch `perf/vf005-vf009-lowrisk`, pre-change baseline `acd1cb8` / tag `pre-vf005`). Behavior-preservation gate: `regress_rounds` golden fingerprint `a80212f3…` identical pre/post change (CPU, SwiftShader software env).
+Second assignment from the master plan (branch `perf/vf005-vf009-lowrisk`, pre-change baseline `acd1cb8` / tag `pre-vf005`; merged to `main` fast-forward 2026-10-03). Behavior-preservation gate: `regress_rounds` golden fingerprint `a80212f3…` identical pre/post change (CPU, SwiftShader software env).
 - **VF-005 — shared roster / production counters**: incrementally maintained
   `unitRoster` (alive fighter counts + alive bastion Sets per team); `countFighters()`
   O(1) copy from the roster (10-tick cadence and all readers untouched);
