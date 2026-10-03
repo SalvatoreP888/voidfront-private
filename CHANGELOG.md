@@ -1,5 +1,35 @@
 # Voidfront — Changelog
 
+## 2026-10-03 — Perf: VF-019 engine boundaries + VF-020 SaveCodec (new modules + gate, one additive hook)
+
+Branch `perf/vf019`. Pure extraction + save format; no simulation, render,
+production, projectile, timestep, or balance change. Golden fingerprint
+`a80212f3…4ca4d0` verified bit-identical post-change (`golden_rounds --expect`
+match) and `regress_alpha` 0 fail / 0 skip. All evidence SwiftShader software
+unless labeled otherwise.
+- **VF-019 — pure engine/state/command boundaries**: new `modular/js/04-engine-core.js`
+  (+ `.d.ts` TS-first interface) with command constructors/validators
+  (move/attack/spawn/deploy mirroring `orderAt`/`spawn`/`deployAt`), snapshot
+  canonicalization, committed-tick descriptor, and ship/group/site entity-ref
+  + resource-key conventions. DOM-free (gated). The `03-main.js` entrypoint
+  stays the compatibility facade; all `__test` hooks keep working.
+- **VF-020 — SaveCodec** (`modular/js/05-save-codec.js` + `.d.ts`): `VF-SAVE`
+  schema 1 / game-versioned battle snapshots — seed/RNG, factions, campaign
+  sites, timers, stable IDs + mount generations, ships, full shield banks,
+  voxel instances + per-type template bases (guns/massProps/mounts intact),
+  projectiles, wrecks (`vox === model` preserved), orders, pending actions,
+  wing counters, closure extras (warp/nextWave/zone/serials/campaign/director).
+  Capture at a committed tick (paused + CPU idle); derived indices (shipsById,
+  roster, spatial grids, claims) reconstructed on load, never serialized.
+  One additive `__test.__save` accessor hunk in `03-main.js` (scalar/mapping
+  setters only; zero logic change); monolith rebuilt via `tools/build_monolith.py`.
+- **Gate `tools/regress_save.mjs`** (exit 0, 0 fail / 0 skip): U1 boundary +
+  DOM-free checks, U2 synthetic round-trip (byte-identical re-encode, refs,
+  typed arrays, generations), U3 malformed inputs (coded `VF_SAVE_*` errors),
+  U4 v0→v1 migration + future-schema rejection, L1 live committed-tick
+  round-trip, L2 load smoke (finite + clean roster audit), L3 strict
+  continuation (reset+apply+600 ticks fingerprint-identical across arms).
+
 ## 2026-10-03 — Perf: VF-016/017/018 (spatial: static revision + grid comparison + island repair)
 
 Branch `perf/vf016-vf018-spatial`. Host-only, behavior-preserving
