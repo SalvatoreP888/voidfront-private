@@ -15,7 +15,7 @@ const VALIDATE_EVERY=16;
 const F=Object.freeze({X:0,Y:1,VX:2,VY:3,R:4,MASS:5,ANGLE:6,SPIN:7,ACC:8,TURN:9,ENGINE:10,STRUCTURE:11,GX:12,GY:13,CRUISE:14,STOP:15,MOVE:16,LIVE:17,ID:18,TEAM:19,FIGHTER:20,SMALL:21,BATTLE:22,TARGET:23,GROUP:24,RETREAT:25,FLAME:26,ROUTEUNTIL:27,ROUTEX:28,ROUTEY:29,HASROUTE:30,SIDE:31,DUE:32,AIVX:33,AIVY:34,HASAI:35,HOLD:36,HOLDX:37,HOLDY:38,OMEGA:39,PX:40,PY:41,PVX:42,PVY:43,SHIELD:44,POWER:45,REGEN:46,DELAY:47,BANKS:48,ONLINE:64,FOCUS:68,SHIELD_ELIGIBLE:69,SHIELDSUM:70,LASTHIT:71,FEDMOD:74,SEPBIAS:75,CONTACTS:73,SYSTEM:77,WARP:76});
 const nextPow=n=>{let p=256;while(p<n)p*=2;return p;};
 class ComputeEngine{
- constructor(device,adapter){this.device=device;this.adapter=adapter;this.ready=false;this.disposed=false;this.busy=false;this.buffers=[];this.motionCapacity=0;this.rockCapacity=0;this.topologyCapacity=0;this.cellCapacity=0;this.jobCapacity=0;this.selfTests=[];this.errors=[];this.metrics={motionDispatches:0,topologyDispatches:0,actors:0,readbackMs:0,dispatchMs:0,motionSubmitMs:0,motionWaitMs:0,topologySubmitMs:0,topologyWaitMs:0,bufferMiB:0,topologyCells:0};this.onLost=null;this.onError=null;this._motionCount=0;this._paramsBuf=null;this._paramsU32=null;this._paramsF32=null;}
+ constructor(device,adapter){this.device=device;this.adapter=adapter;this.ready=false;this.disposed=false;this.busy=false;this.buffers=[];this.motionCapacity=0;this.rockCapacity=0;this.topologyCapacity=0;this.cellCapacity=0;this.jobCapacity=0;this.selfTests=[];this.errors=[];this.metrics={motionDispatches:0,topologyDispatches:0,actors:0,readbackMs:0,dispatchMs:0,motionSubmitMs:0,motionWaitMs:0,topologySubmitMs:0,topologyWaitMs:0,bufferMiB:0,topologyCells:0};this.onLost=null;this.onError=null;this._motionCount=0;this._paramsBuf=null;this._paramsU32=null;this._paramsF32=null;this._rockRev=-1;this._rockLen=-1;this.rockUploads=0;this.rockUploadBytes=0;}
  static async create(gpu){
   if(!gpu)throw new Error('WebGPU API is unavailable.');
   const adapter=await gpu.requestAdapter({powerPreference:'high-performance'});if(!adapter)throw new Error('No compatible WebGPU adapter.');
@@ -70,14 +70,14 @@ class ComputeEngine{
   try{await Promise.race([buffer.mapAsync(GPUMapMode.READ,0,size),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('GPU readback timed out; the CPU reference can finish the step.')),15000);})]);const copy=new Type(buffer.getMappedRange(0,size).slice(0));buffer.unmap();this.metrics.readbackMs=performance.now()-begin;return copy;}
   catch(e){try{buffer.unmap();}catch{}throw e;}finally{clearTimeout(timer);}
  }
- async motion(data,obstacles,{time=0,width=72000,height=42000,maxRadius=248,collisionPasses=3}={}){
+ async motion(data,obstacles,{time=0,width=72000,height=42000,maxRadius=248,collisionPasses=3,rockRevision=-1}={}){
   if(this.disposed)throw new Error('Compute device has been disposed.');if(this.busy)throw new Error('Overlapping compute submissions are not allowed.');
   const n=data.length/STRIDE,r=obstacles.length/4;if(!Number.isInteger(n)||!Number.isInteger(r))throw new Error('Invalid packed scene shape.');if(!n)return data.slice();
   this.busy=true;const begin=performance.now();
   try{
    const cell=220,gw=Math.ceil(width/cell),gh=Math.ceil(height/cell),cells=gw*gh;this.ensureMotion(n,r,cells);
    const bytes=n*STRIDE*4;if(!this._paramsBuf){this._paramsBuf=new ArrayBuffer(64);this._paramsU32=new Uint32Array(this._paramsBuf);this._paramsF32=new Float32Array(this._paramsBuf);}const params=this._paramsBuf,u=this._paramsU32,f=this._paramsF32;u[0]=n;u[1]=r;u[2]=cells;u[3]=gw;u[4]=gh;f[5]=cell;f[6]=DT;f[7]=time;f[8]=width;f[9]=height;f[10]=maxRadius;
-   const d=this.device;d.queue.writeBuffer(this.params,0,params);d.queue.writeBuffer(this.a,0,data);if(obstacles.length)d.queue.writeBuffer(this.rockBuffer,0,obstacles);
+   const d=this.device;d.queue.writeBuffer(this.params,0,params);d.queue.writeBuffer(this.a,0,data);if(obstacles.length&&(rockRevision!==this._rockRev||obstacles.length!==this._rockLen)){d.queue.writeBuffer(this.rockBuffer,0,obstacles);this._rockRev=rockRevision;this._rockLen=obstacles.length;this.rockUploads++;this.rockUploadBytes+=obstacles.byteLength;}
    const submitBegin=performance.now();const enc=d.createCommandEncoder({label:'Voidfront fixed-step compute'});let index=0;
    // Heads are generation-stamped: rebuild = one tick kernel + one insertion per
    // actor. The full clear only runs once per 4096-rebuild generation cycle, when
@@ -133,7 +133,7 @@ class ComputeEngine{
   const cases=[{nx:4,ny:3,nz:2,mat:new Uint8Array([1,1,0,0,0,1,0,2,0,0,0,2,1,0,0,0,0,0,0,0,0,0,0,2])},{nx:3,ny:3,nz:1,mat:new Uint8Array(9)},{nx:1,ny:1,nz:1,mat:new Uint8Array([1])}];const connected=await this.components(cases);for(let j=0;j<cases.length;j++){const expected=referenceComponents(cases[j]);check('Voxel BFS parity '+(j+1),JSON.stringify(connected[j])===JSON.stringify(expected));}
   this.selfTests=tests;return tests;
  }
- status(){let info={};try{const i=this.adapter.info;info={vendor:i?.vendor||'',architecture:i?.architecture||'',device:i?.device||'',description:i?.description||'',isFallbackAdapter:!!i?.isFallbackAdapter};}catch{}return{ready:this.ready,disposed:this.disposed,adapter:info,tests:this.selfTests.slice(),metrics:{...this.metrics},errors:this.errors.slice(),limits:(()=>{try{return{maxStorageBufferBindingSize:this.device.limits.maxStorageBufferBindingSize,maxBufferSize:this.device.limits.maxBufferSize};}catch{return{};}})()};}
+ status(){let info={};try{const i=this.adapter.info;info={vendor:i?.vendor||'',architecture:i?.architecture||'',device:i?.device||'',description:i?.description||'',isFallbackAdapter:!!i?.isFallbackAdapter};}catch{}return{ready:this.ready,disposed:this.disposed,adapter:info,tests:this.selfTests.slice(),metrics:{...this.metrics,rockUploads:this.rockUploads,rockUploadBytes:this.rockUploadBytes},errors:this.errors.slice(),limits:(()=>{try{return{maxStorageBufferBindingSize:this.device.limits.maxStorageBufferBindingSize,maxBufferSize:this.device.limits.maxBufferSize};}catch{return{};}})()};}
  dispose(){if(this.disposed)return;this.disposed=true;this.ready=false;for(const b of this.buffers)try{b.destroy();}catch{}this.buffers=[];try{this.device.destroy();}catch{}}
 }
 function referenceComponents(v){const {nx,ny,nz,mat}=v,plane=nx*ny,seen=new Uint8Array(mat.length),queue=new Int32Array(mat.length),out=[];for(let i=0;i<mat.length;i++){if(!mat[i]||seen[i])continue;let head=0,tail=0;queue[tail++]=i;seen[i]=1;const cells=[];while(head<tail){const k=queue[head++];cells.push(k);const z=(k/plane)|0,p=k-z*plane,y=(p/nx)|0,x=p-y*nx;const push=j=>{if(mat[j]&&!seen[j]){seen[j]=1;queue[tail++]=j;}};if(x)push(k-1);if(x<nx-1)push(k+1);if(y)push(k-nx);if(y<ny-1)push(k+nx);if(z)push(k-plane);if(z<nz-1)push(k+plane);}out.push(cells);}return out;}

@@ -1737,7 +1737,7 @@ const simulation={preference:'auto',active:'cpu',engine:null,checking:false,toke
  inFlight:false,executing:false,disposed:false,deferTopology:false,epoch:0,
  reason:'Checking compute capability…',errors:[],actions:[],topology:new WeakMap(),
  stats:{gpuTicks:0,cpuRecoveryTicks:0,safetyCorrections:0,topologyVolumes:0,queuedCommands:0,lastTickMs:0},
- packed:null,obstaclePacked:null,obstacleSource:null,lastSim:0,lastDiagnostics:null,trial:{samples:[],decision:null,reprobing:false}};
+ packed:null,obstaclePacked:null,obstacleSource:null,rockRev:0,lastSim:0,lastDiagnostics:null,trial:{samples:[],decision:null,reprobing:false}};
 // VF-004 probe isolation: while true, prepareComputeRecord must not advance
 // gameplay (no warp transfers, no hull-effect damage). Per-ship timer/aim churn
 // is snapshot-restored by benchmarkReferenceMotion; see its field list.
@@ -1871,7 +1871,7 @@ function packComputeRecords(jobs){
  return data;
 }
 function computeObstacles(){
- if(simulation.obstacleSource!==statics){simulation.obstacleSource=statics;simulation.obstaclePacked=new Float32Array(statics.length*4);for(let i=0;i<statics.length;i++){const o=statics[i];simulation.obstaclePacked.set([o.x,o.y,o.r,0],i*4);}}
+ if(simulation.obstacleSource!==statics){simulation.obstacleSource=statics;simulation.rockRev++;simulation.obstaclePacked=new Float32Array(statics.length*4);for(let i=0;i<statics.length;i++){const o=statics[i];simulation.obstaclePacked.set([o.x,o.y,o.r,0],i*4);}}
  return simulation.obstaclePacked;
 }
 const COMPUTE_FINITE_FIELDS=[0,1,2,3,6,7,26,27,28,29,30,31,33,34,39,48,52,56,60,64,65,66,67,70];
@@ -1975,7 +1975,7 @@ async function maybeReprobeGPU(){
   restoreNow();
   probeIsolation=false;
   const gpuStart=performance.now();
-  await simulation.engine.motion(packComputeRecords(jobs),computeObstacles(),{time:sim,width:W,height:H,maxRadius:MAX_R});
+  await simulation.engine.motion(packComputeRecords(jobs),computeObstacles(),{time:sim,width:W,height:H,maxRadius:MAX_R,rockRevision:simulation.rockRev});
   const gpuMs=performance.now()-gpuStart;
   if(simulation.disposed||simulation.active!=='cpu'||simulation.preference!=='auto'||epochSaved!==simulation.epoch)return;
   const keep=gpuMs<=Math.max(cpuMs*1.2,cpuMs+.5);
@@ -1996,7 +1996,7 @@ async function computeTick(){
   const perfHostT0=performance.now();computeJobCount=0;jobs=[];for(let i=0,n=ships.length;i<n;i++)if(ships[i].alive)jobs.push(prepareComputeRecord(ships[i]));perfRecorder.record('hostPrepare',performance.now()-perfHostT0);
   let result,cpuProbe=null,gpuStart=0,gpuElapsed=0;
   if(simulation.preference==='auto'&&simulation.trial.samples.length<3)cpuProbe=benchmarkReferenceMotion(jobs);
-  try{gpuStart=performance.now();const perfPackT0=performance.now();const packed=packComputeRecords(jobs);perfRecorder.record('pack',performance.now()-perfPackT0);const obstacles=computeObstacles();simulation.executing=false;const perfMotionT0=performance.now();result=await engine.motion(packed,obstacles,{time:sim,width:W,height:H,maxRadius:MAX_R});perfRecorder.record('motionAwait',performance.now()-perfMotionT0);gpuElapsed=performance.now()-gpuStart;if(forceRecoveryPending){forceRecoveryPending=false;result=undefined;throw new Error('forced recovery probe');}}
+  try{gpuStart=performance.now();const perfPackT0=performance.now();const packed=packComputeRecords(jobs);perfRecorder.record('pack',performance.now()-perfPackT0);const obstacles=computeObstacles();simulation.executing=false;const perfMotionT0=performance.now();result=await engine.motion(packed,obstacles,{time:sim,width:W,height:H,maxRadius:MAX_R,rockRevision:simulation.rockRev});perfRecorder.record('motionAwait',performance.now()-perfMotionT0);gpuElapsed=performance.now()-gpuStart;if(forceRecoveryPending){forceRecoveryPending=false;result=undefined;throw new Error('forced recovery probe');}}
   catch(e){recordComputeError('Motion fell back to reference: '+String(e.message||e));}
   if(simulation.disposed||epoch!==simulation.epoch)return;
   simulation.executing=true;

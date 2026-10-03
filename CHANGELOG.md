@@ -1,6 +1,6 @@
 # Voidfront — Changelog
 
-## 2026-10-03 — Perf: VF-005–VF-008 (roster counters, reusable staging, stable projectile compaction, generation-safe pool)
+## 2026-10-03 — Perf: VF-005–VF-009 (roster counters, reusable staging, projectile compaction + pool, revisioned obstacle uploads)
 Second assignment from the master plan (branch `perf/vf005-vf009-lowrisk`, pre-change baseline `acd1cb8` / tag `pre-vf005`). Behavior-preservation gate: `regress_rounds` golden fingerprint `a80212f3…` identical pre/post change (CPU, SwiftShader software env).
 - **VF-005 — shared roster / production counters**: incrementally maintained
   `unitRoster` (alive fighter counts + alive bastion Sets per team); `countFighters()`
@@ -35,10 +35,20 @@ Second assignment from the master plan (branch `perf/vf005-vf009-lowrisk`, pre-c
   a tick (terran/escalation/ancient mount targets) get generation captures + guards
   (`m.targetGen`). Test-only `__test.poolStats()`; new gate `tools/regress_pool.mjs`
   (heavy battle: 2,303 reuses; golden parity + warmed-pool self-consistency pass).
+- **VF-009 — static-obstacle revisioned uploads** (`modular/js/01-compute.js` +
+  `modular/js/03-main.js`): `ComputeEngine.motion()` skips the rockBuffer write when
+  the caller's `rockRevision` and obstacle count both match the last upload. Safe
+  because `obstaclePacked` is written only by the repack block and the revision
+  strictly increases on every repack (identity alone is not trusted). New counters
+  `metrics.rockUploads/rockUploadBytes`; host bumps `simulation.rockRev` in
+  `computeObstacles()` and passes it at both motion call sites. Gate
+  `tools/regress_obstacles.mjs`: 720 GPU ticks with only the 2 legitimate uploads
+  (600 idle ticks frozen at baseline), reset re-upload 2→3 at identical obstacle
+  count, invariants finite.
 - New gates committed: `tools/regress_rounds.mjs` + `tools/golden_rounds.mjs` +
   `tools/golden/rounds_cpu.json` (captured pre-change), `tools/regress_recovery.mjs`,
-  `tools/regress_roster.mjs`, `tools/regress_pool.mjs`.
-  All suites green, 0 fail / 0 skip: alpha, imperium, probe, rounds, recovery, roster, pool.
+  `tools/regress_roster.mjs`, `tools/regress_pool.mjs`, `tools/regress_obstacles.mjs`.
+  All suites green, 0 fail / 0 skip: alpha, imperium, probe, rounds, recovery, roster, pool, obstacles.
 
 ## 2026-10-03 — Perf foundation: VF-001–VF-004 (inventory, portable harness, bounded recorder, probe isolation)
 First assignment from the master plan / agent handoff (`65d0735` reviewed baseline → `9a48df5` HEAD + 9 commits). Branch: `perf/vf001-vf004-foundation`. No weapon/AI/timestep/ordering changes.
