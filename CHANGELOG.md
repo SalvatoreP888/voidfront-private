@@ -1,5 +1,39 @@
 # Voidfront — Changelog
 
+## 2026-10-03 — Perf: VF-016/017/018 (spatial: static revision + grid comparison + island repair)
+
+Branch `perf/vf016-vf018-spatial`. Host-only, behavior-preserving
+(`modular/js/03-main.js` + new gate suite; no GPU-path, render, production,
+projectile, timestep, or balance change). Golden fingerprint
+`a80212f3…4ca4d0` verified bit-identical pre/post (`golden_rounds --expect`).
+All evidence SwiftShader software unless labeled otherwise.
+- **VF-016 — static broadphase revision + swept candidates**: `StaticGrid`
+  gains `revision`/`count` (bumped per `build()`; world geometry is still built
+  once per revision in `triadMakeWorld`); new `staticSweptCandidates()`
+  conservative swept-bounds query used by the unchanged `staticHit()` (same
+  arithmetic, same order, same strict-`<` first-wins tie rule, now documented
+  as deterministic); new test-only `bruteStaticHit()` exact reference.
+- **VF-017 — dynamic grid comparison**: `Grid` gains `builds`/`maxOccupancy`/
+  `totalCandidates`/`lastCandidates` instrumentation (no iteration change, no
+  truncation — storage is never capped); new `CompactGrid` count/prefix-sum/
+  scatter implementation with the same build/near contract and insertion-order
+  preservation; new `benchmarkGridLayouts()` harness comparing candidate sets
+  exactly at dense/sparse densities and 64/220/360 size-class cells.
+- **VF-018 — contact-island safety repair**: `validateCommittedMotion()` keeps
+  its existing scan policy and now routes repair through
+  `repairContactIsland()` — full connected-component island under the solve
+  predicate, scoped solve with char-identical pairwise math and ships order,
+  snapshot + global-`separateShips()` fallback that is bit-identical to the
+  pre-VF-018 repair (never worse than the baseline); new
+  `safetyScans`/`safetyIslands`/`safetyIslandShips`/`safetyFallbacks` counters
+  plus `spatialStats()` and `root.__spatial` hooks.
+- New gate `tools/regress_spatial.mjs` (S0 hooks RED-first; S1 static coverage
+  grazing/fast-sweep/giant/boundary/warp with no missed candidates vs the
+  brute reference; S2 tie determinism; S3 dense/sparse grid parity; S4 live
+  dense-pile/capital-fighter/zero-distance island repair with never-worse
+  residuals, fallback/global equality, determinism, and bit-exact restore; S5
+  instrumentation; S6 zero errors): exit 0, 0 fail / 0 skip.
+
  ## 2026-10-03 — Perf: VF-011 oversubscribed-atlas pinning (safe submit boundaries + fallback + versioning)
  Branch `perf/vf011`. Renderer-only (`modular/js/02-renderer.js` atlas paths:
  `texture()` / `newPage()` / `beginFrame()` / `endFrame()`): fixed 1/60
