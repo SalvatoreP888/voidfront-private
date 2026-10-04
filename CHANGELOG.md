@@ -1,5 +1,42 @@
 # Voidfront — Changelog
 
+## 2026-10-04 — UX v2, Aurora Covenant, and individual ship pilots
+
+- Added a persistent top-bar UX v2 switch. The alternate interface prioritizes
+  live fleet counts, a mission briefing, frontline/fleet actions, and readable
+  command panels. It preserves the current battle when switched, supports
+  keyboard tab navigation, and fits 1440/390/320 px viewports.
+- Added the playable Aurora Covenant defending faction: ivory/violet physical
+  split-wing hulls, class-specific names, escort-heavy reinforcements, deeper
+  shields, and Lumen ion ordnance trading hull damage for shield pressure.
+- Individual pilots are now the default. Each ship has deterministic role,
+  temperament, target commitment, and maneuver memory. Fighters finish escape
+  passes; capitals hold firing lanes with a distance deadband; escorts retain
+  formation slots. Arrival damping and filtered steering reduce indecision.
+  Local combat delays autonomous jumps; manual orders and withdrawal win.
+- Systems retains Classic steering as a separately selectable reference.
+  The fixed 1/60 timestep, existing faction definitions, and simulation RNG
+  consumption in Classic are unchanged. Tactical outcomes intentionally differ.
+  Tactical steering is computed on the host for both backends; GPU motion,
+  shields, and contacts stay available. Probe snapshots preserve pilot memory.
+  SaveCodec carries pilot memory and restores the chosen intelligence mode.
+- Added `regress_pilots.mjs`: UI state preservation, Aurora assets/armament,
+  committed maneuvers, target release, manual arrival, GPU packing, two identical
+  real tactical battle runs, and live save/load continuation. The historical
+  golden helper selects Classic by default and pauses before reset to avoid a
+  stray animation tick between reset and its manual-step fixture.
+- Validation (software / SwiftShader flags): pilots, imperium, roster, and save
+  passed without skips; alpha passed with one unavailable-WebGPU skip. Browser
+  QA passed identity, nonblank content, console health, keyboard/control flows,
+  responsive layout, persisted preferences, and modular/monolith interactions.
+  Monolith and input manifest rebuilt through `build_monolith.py`; parity passes.
+- Existing limitation: Classic repeatedly produces `bdf78c31…31a3be5`, identical
+  to the onboarding baseline, rather than the checked-in `a80212f3…4ca4d0`.
+  Golden/rounds and pool parity therefore remain failed; the golden is unchanged.
+  GPU obstacle checks cannot pass without a working WebGPU device (3 failures,
+  4 skips); recovery has 5 GPU-only skips. Probe isolation's live GPU suite is
+  unrun. No hardware-GPU or performance claims are made.
+
 ## 2026-10-03 — Integration: VF-010→VF-034 serial merge + full battery
 All 25 items merged serially to `main` (VF-030, VF-010, VF-012, VF-011,
 VF-016/017/018, VF-019/020, VF-021/022, VF-023–026, VF-013, VF-027–029;

@@ -111,6 +111,11 @@ export async function readFingerprintDetail(page) {
 // Resets the sector, plants the mirrored battle, runs exactly `steps` fixed ticks
 // in `chunk`-sized calls and returns the fingerprint payload plus run metadata.
 export async function captureScenario(page, errors, opts = {}) {
+  // Classic is the historical golden; new tactical fixtures opt in explicitly.
+  await page.evaluate((mode) => {
+    vf().__test.pause(true);
+    vf().__test.setPilotMode(mode);
+  }, opts.pilots === 'tactical' ? 'tactical' : 'classic');
   const steps = opts.steps || SCENARIO.steps;
   const chunk = opts.chunk || SCENARIO.chunk;
   // 1. Fresh deterministic sector via the real UI reset hook (#reset -> reset()).

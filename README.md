@@ -18,6 +18,20 @@ Double-click `Voidfront.cmd` (or `python modular/launcher.py`). It serves
 Loopback is required: WebGPU only initializes in a secure context, so opening
 `index.html` directly falls back to Canvas 2D.
 
+The **UX v2** switch in the header enables the mission overview, live fleet
+counts, and responsive command tabs. Switching interfaces keeps the current
+battle; the preference is remembered on this browser.
+
+Choose **Command → Defending faction → Aurora Covenant** for an ivory-and-violet
+escort fleet with split-wing hulls, deeper shields, and shield-focused Lumen
+ion weapons. Changing either faction restarts the sector.
+
+Ships use **Individual pilots** by default: persistent targets, committed
+attack passes, stable firing lanes, and smoother arrivals. Select a vessel to
+see its role and current reasoning. **Systems → Ship intelligence → Classic
+steering** restores the reference behavior without restarting. Manual orders
+take priority in either mode. UX v2 and ship intelligence are independent.
+
 ## Build
 
 `Voidfront_Ancients_Ascendant.html` is generated — **never hand-edit it**:
@@ -43,7 +57,22 @@ node tools/regress_roster.mjs      # roster parity + ≤3-bastion rule
 node tools/regress_recovery.mjs    # forced-failure recovery
 node tools/regress_pool.mjs        # pool reuse + golden re-check
 node tools/regress_obstacles.mjs   # revisioned static-obstacle uploads
+node tools/regress_pilots.mjs      # UX v2, Aurora, pilot tactics + save/load
 ```
+
+On Linux, the Node server's root is currently a hard-coded Windows path. Use
+`python modular/launcher.py --no-browser`, then set `VF_BASE_URL` to its printed
+loopback origin and `CHROME_BIN` to the installed Chromium executable before
+running suites. For example, with port 8099:
+
+```bash
+export VF_BASE_URL=http://127.0.0.1:8099/
+export CHROME_BIN=/usr/bin/chromium
+node tools/regress_pilots.mjs
+```
+
+The historical golden scenario selects Classic steering explicitly; tactical
+battle fixtures opt in with `captureScenario(..., {pilots: 'tactical'})`.
 
 Rules: run suites **foreground, one at a time** (background launch on Windows
 can fail with `stdin is not a tty`); kill the server when done. Software flags
