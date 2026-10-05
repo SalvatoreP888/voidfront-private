@@ -1,16 +1,16 @@
 {
   "builder": "vf031-1",
   "inputs": {
-    "modular/index.html": "2606a014885fc017dc5a0b9ece95555c48578ac5fb28b2822041592c374f92be",
+    "modular/index.html": "a0af3d251629793ddaf39651a3b59896b45ed6169eaeee6a258b590088efc927",
     "modular/css/01-voidfront.css": "11885524a0b1deaf416e1c475b5eb6f43a286c48bc62168691c9d08897264d1c",
-    "modular/css/02-living-fleets.css": "751eceb091520b4069a4d76fa8f1d6a49f76163222f56da5b8acb895e8be01bf",
+    "modular/css/02-living-fleets.css": "388e9658680f7b51858b72f6daf45352d08aff7fe0db0529ae0fd33b92239793",
     "modular/js/01-compute.js": "9677f58299218cea8d5870c5019de84c0b628c349bbc65ba3c10430043f2dc59",
     "modular/js/02-renderer.js": "a6df42751e50e09035270736956771aff8ca45a905c2f6cdcb3f108f0b6f8c35",
-    "modular/js/03-main.js": "7e64461916b2b0bf2cc2c29c2d0a40d16f5535688a376726b5f8b0cc5d7bc024"
+    "modular/js/03-main.js": "b7d759a57fac26d6275d9e30a9990a24ba14297b1bc01f1ef081d37bd55e6fd7"
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "f89d6ea136b954e690551ce826e5755cbb129dcac4ff25afe4d7f90b44744a0d",
-    "chars": 773809
+    "sha256": "2af4bccfb27c4b102ffe2f15155961e14bb20aee2ca5950d1529c98bf124b356",
+    "chars": 780496
   }
 }

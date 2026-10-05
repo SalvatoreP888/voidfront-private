@@ -1,6 +1,8 @@
 // Browser-serializable, fixed-seed battle. No caps, balance overrides or camera
 // shortcuts: both builds run the same real weapons, collisions and wreck rules.
-export function setupSwarmBattle() {
+export function setupSwarmBattle({ships = 460} = {}) {
+  if (!Number.isInteger(ships) || ships < 62 || ships % 2) throw new Error("Swarm size must be an even integer >= 62");
+  const fightersPerTeam = ships / 2 - 30;
   const t = document.getElementById('vf').__test;
   t.pause(true);
   document.getElementById('reset').click();
@@ -21,7 +23,7 @@ export function setupSwarmBattle() {
       if (!s) throw new Error('Swarm fixture could not place escort ' + team + ':' + i);
       fleets[team].push(s);
     }
-    for (let i = 0; i < 200; i++) {
+    for (let i = 0; i < fightersPerTeam; i++) {
       const s = t.spawn(team, 'fighter', 72000 - dir * (500 + Math.floor(i / 40) * 40), 42000 + (i % 40 - 19.5) * 52, false);
       if (!s) throw new Error('Swarm fixture could not place fighter ' + team + ':' + i);
       fleets[team].push(s);
@@ -41,5 +43,5 @@ export function setupSwarmBattle() {
   }
   t.refreshSpatialIndex();
   Object.assign(st.camera, {x:72000, tx:72000, y:42000, ty:42000, z:12, tz:12});
-  return {ships:fleets[0].length + fleets[1].length, fighters:400, escorts:36, bombers:24};
+  return {ships:fleets[0].length + fleets[1].length, fighters:fightersPerTeam * 2, escorts:36, bombers:24};
 }

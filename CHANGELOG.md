@@ -1,5 +1,37 @@
 # Voidfront — Changelog
 
+## 2026-10-05 — VF-037: optional performance panel and huge-battle gates
+
+- Added an opt-in Perf button to Classic and UX v2. Independent bounded timing
+  buffers show rolling FPS, uncapped frame p95/p99, simulation and scene costs,
+  actual versus requested speed, live population/ordnance and actual backends.
+  It highlights the largest measured simulation stage without changing combat.
+  Mobile controls occupy their own row, keeping the title readable; close
+  restores keyboard focus and cinema hides the panel.
+- Added exact 500-, 1,000- and 2,000-ship real-combat fixtures and blocking CI
+  gates for complete SaveCodec parity, finite physics, live ordnance, clean
+  rosters and large save/load smoke checks. All 18 paired local software samples
+  matched the existing baseline state; all three load checks passed. Added
+  telemetry tests for on/off state and canvas parity, full combat continuation,
+  genuine frame spikes, bounded buffers and independent harness recording.
+- Profiled AI/movement as the largest cost in the 2,000-ship opening: about
+  21.2 ms/tick versus 2.3 ms/scene during real playback. Achieved simulation
+  speeds were roughly 0.98×, 0.66× and 0.40× on this headless software machine.
+  These are diagnostic findings, not a new optimization or hardware FPS claim.
+  Five paired 1,000-ship checks with telemetry off showed no observed normal-play
+  slowdown (18.398 baseline versus 17.633 candidate ms/tick), with all ten states
+  identical. Timing variability still does not justify a new speedup claim.
+  Raw measurements, exact settings, limitations and rollback instructions are
+  in docs/VF037_BATTLE_TELEMETRY.md.
+- Modular and rebuilt monolith passed Perf, keyboard/focus, Classic/v2, cinema
+  and desktop/mobile checks at 1440/1024/768/390/320 px with no app errors.
+  Pilots, Militia, save (including strict continuation) and telemetry gates
+  passed with zero failures/skips. Alpha passed with one unavailable-WebGPU
+  skip. The reproducible build, source syntax and workflow YAML checks pass.
+  Existing balance, timestep, production governors and historical golden
+  evidence remain unchanged. Hardware WebGPU and sustained campaign growth
+  remain unverified.
+
 ## 2026-10-05 — VF-036: large-battle performance, civilian Militia, and CI repair
 
 - Profiled movement, steering and projectile broadphase work in a 460-ship

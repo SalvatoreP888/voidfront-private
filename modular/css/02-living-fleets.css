@@ -250,3 +250,17 @@ html,body{margin:0;background:#050b10;color:#d7e2e4;min-height:100%;font-family:
 .militia-brief strong{display:block;font-size:13px}.militia-brief p{font-size:11px;line-height:1.65;color:#bdb9a9;margin:8px 0}
 .militia-weapons{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0}.militia-weapons span{font-size:9px;padding:4px 6px;border-radius:4px;background:#ffffff09;color:#a9d4c0}
 .militia-brief small{font-size:9px;line-height:1.6;color:#c5aa80;display:block}
+
+/* Opt-in telemetry is readable without intercepting battlefield gestures. */
+#vf .battle-performance{position:absolute;z-index:12;right:14px;top:62px;width:250px;max-width:calc(100% - 28px);box-sizing:border-box;padding:12px;background:#0a1425f5;border:1px solid #7993ae70;border-radius:10px;color:#ccd8e6;font:10px system-ui;pointer-events:none;box-shadow:0 8px 24px #0005}
+#vf .battle-performance[hidden]{display:none}
+#vf .battle-performance header{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:9px;letter-spacing:.08em}
+#vf .battle-performance header button{pointer-events:auto;font-size:18px;min-width:36px;padding:2px}
+#vf .performance-headline{display:flex;align-items:baseline;gap:6px;margin:6px 0 10px;font-variant-numeric:tabular-nums}
+#vf .performance-headline strong{font-size:26px;color:#bce6db}
+#vf .performance-headline small{margin-left:auto;font:10px ui-monospace,monospace}
+#vf .battle-performance dl{display:grid;grid-template-columns:1fr auto;gap:7px 8px;margin:0;font-variant-numeric:tabular-nums}
+#vf .battle-performance dt{color:#9eb1c7}#vf .battle-performance dd{margin:0;font-family:ui-monospace,monospace;text-align:right}
+#vf .battle-performance p{margin:10px 0 0;line-height:1.5}#vf .battle-performance>small{display:block;margin-top:9px;color:#8fa4bd;line-height:1.5;font-size:9px}
+#vf.cinema .battle-performance{display:none}
+@media(max-width:740px){#vf .top,#vf.ux-v2 .top{display:flex}#vf .top .brand,#vf.ux-v2 .top .brand{flex:1 1 100%}#vf .top .tops{flex:1 1 100%;flex-wrap:wrap;justify-content:flex-start}#vf .battle-performance{right:10px;top:60px;max-width:calc(100% - 20px)}}
