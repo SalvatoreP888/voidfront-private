@@ -1,0 +1,35 @@
+PASS modular page identity VOIDFRONT — Ancients Ascendant
+PASS modular meaningful screen 
+PASS modular toggles performance 
+PASS modular v2 1440px layout {"brandClear":true,"page":true,"panel":true,"button":true}
+PASS modular v2 1024px layout {"brandClear":true,"page":true,"panel":true,"button":true}
+PASS modular v2 768px layout {"brandClear":true,"page":true,"panel":true,"button":true}
+PASS modular v2 390px layout {"brandClear":true,"page":true,"panel":true,"button":true}
+PASS modular v2 320px layout {"brandClear":true,"page":true,"panel":true,"button":true}
+PASS modular classic 1440px layout {"brandClear":true,"page":true,"panel":true,"button":true}
+PASS modular classic 1024px layout {"brandClear":true,"page":true,"panel":true,"button":true}
+PASS modular classic 768px layout {"brandClear":true,"page":true,"panel":true,"button":true}
+PASS modular classic 390px layout {"brandClear":true,"page":true,"panel":true,"button":true}
+PASS modular classic 320px layout {"brandClear":true,"page":true,"panel":true,"button":true}
+PASS modular close focus 
+PASS modular keyboard opens 
+PASS modular cinema hides telemetry 
+PASS modular cinema returns telemetry 
+PASS monolith page identity VOIDFRONT — Ancients Ascendant
+PASS monolith meaningful screen 
+PASS monolith toggles performance 
+PASS monolith v2 1440px layout {"brandClear":true,"page":true,"panel":true,"button":true}
+PASS monolith v2 1024px layout {"brandClear":true,"page":true,"panel":true,"button":true}
+PASS monolith v2 768px layout {"brandClear":true,"page":true,"panel":true,"button":true}
+PASS monolith v2 390px layout {"brandClear":true,"page":true,"panel":true,"button":true}
+PASS monolith v2 320px layout {"brandClear":true,"page":true,"panel":true,"button":true}
+PASS monolith classic 1440px layout {"brandClear":true,"page":true,"panel":true,"button":true}
+PASS monolith classic 1024px layout {"brandClear":true,"page":true,"panel":true,"button":true}
+PASS monolith classic 768px layout {"brandClear":true,"page":true,"panel":true,"button":true}
+PASS monolith classic 390px layout {"brandClear":true,"page":true,"panel":true,"button":true}
+PASS monolith classic 320px layout {"brandClear":true,"page":true,"panel":true,"button":true}
+PASS monolith close focus 
+PASS monolith keyboard opens 
+PASS monolith cinema hides telemetry 
+PASS monolith cinema returns telemetry 
+PASS No console/page errors []

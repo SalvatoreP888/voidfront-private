@@ -12,7 +12,7 @@ jobs:
       VF_BASE_URL: http://127.0.0.1:8742/
       VF_BASELINE_URL: http://127.0.0.1:8743/
       VF_REPEAT: 1
-      VF_BASELINE_COMMIT: 7cd1ba0e29fb894e18d8b561ccaaa62065c4b748
+      VF_BASELINE_COMMIT: 3879977c0794b175b6a34d69ff4deb7125c259a5
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,10 +30,10 @@ jobs:
       - name: Install harness deps from committed lockfile
         working-directory: tools
         run: npm ci
-      - name: Serve candidate and accepted battle telemetry baseline
+      - name: Serve candidate and accepted faction / formation baseline
         run: |
           New-Item -ItemType Directory -Force _scratch/baseline | Out-Null
-          git archive --format=tar --output=_scratch/baseline.tar 7cd1ba0e29fb894e18d8b561ccaaa62065c4b748 modular
+          git archive --format=tar --output=_scratch/baseline.tar 3879977c0794b175b6a34d69ff4deb7125c259a5 modular
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           tar -xf _scratch/baseline.tar -C _scratch/baseline
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -45,6 +45,19 @@ jobs:
         run: node tools/regress_pilots.mjs
       - name: Militia fleet and weapon regression
         run: node tools/regress_militia.mjs
+      - name: All 15 factions / hulls / live weapons
+        run: node tools/regress_factions.mjs
+      - name: Stable formations / carrier escorts / all-class manual orders
+        run: node tools/regress_formations.mjs
+      - name: Formation reservation isolation during host probes (mock engine)
+        run: node tools/regress_formation_probe.mjs
+      - name: Strict save continuation
+        run: node tools/regress_save.mjs
+      - name: Spatial and roster consistency
+        run: |
+          node tools/regress_spatial.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/regress_roster.mjs
       - name: Optional performance overlay fidelity and controls
         run: node tools/regress_telemetry.mjs
       - name: 500 / 1000 / 2000 ship scale and save-load checks
@@ -55,7 +68,7 @@ jobs:
         env:
           VF_SUSTAINED_TICKS: 3600
         run: node tools/regress_sustained_battle.mjs
-      - name: Full-state fidelity against accepted battle telemetry baseline
+      - name: Full-state fidelity against accepted CPU gameplay reference
         run: node tools/regress_battle_perf.mjs
       - name: Capture Classic reference from the accepted baseline on this runner
         run: |
@@ -77,9 +90,16 @@ jobs:
             tools/perf_evidence/vf037-battle-scale.json
             tools/perf_evidence/vf038-steering-cases.json
             tools/perf_evidence/vf038-sustained.json
+            tools/perf_evidence/vf039-factions.json
+            tools/perf_evidence/vf039-formations.json
+            tools/perf_evidence/vf039-probe.json
             _scratch/baseline-rounds.json
 # The historical a80212f3 golden remains unchanged. Its mismatch already exists
-# before 7cd1ba0 (documented in CHANGELOG). The blocking gates compare full live
-# battle state and Classic outcomes with that accepted commit on this same
+# before 7cd1ba0 (documented in CHANGELOG). VF-039 intentionally fixes Imperial
+# definitions, Concord mounts/roster and tactical formations. Its implementation
+# commit is the new reference after explicit gameplay validation, rather than
+# claiming those changes are bit-identical to old tactical battles. The original
+# Classic golden remains untouched. Blocking gates compare full live battle
+# state and Classic outcomes with the accepted implementation on this same
 # runner. The legacy golden is an explicit advisory audit, never silently reset.
 # SwiftShader measurements are SOFTWARE only, never hardware-GPU evidence.

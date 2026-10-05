@@ -1,0 +1,985 @@
+## factions
+PASS All 15 faction choices are present — [["aegis","martian","helios","nomad","aurora","militia","federation","imperium"],["xenohive","machine","reavers","choir","crystal","pirates","ancients"]]
+PASS aegis: opening fleet follows its roster — ["carrier","battleship","cruiser","destroyer","frigate","fighter","bomber","flagship","spear","dronetender"]
+PASS aegis/fighter: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS aegis/fighter: finite hull, faction and weapon
+PASS aegis/fighter: deployment option follows roster — {"type":"fighter","disabled":false,"hidden":false,"label":"Aegis interceptor · wing of 12"}
+PASS aegis/bomber: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS aegis/bomber: finite hull, faction and weapon
+PASS aegis/bomber: deployment option follows roster — {"type":"bomber","disabled":false,"hidden":false,"label":"Hammer bomber · wing of 6"}
+PASS aegis/frigate: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS aegis/frigate: finite hull, faction and weapon
+PASS aegis/frigate: configured physical batteries — {"actual":{"main":2,"pd":2,"beam":0},"expected":{"main":2,"pd":2,"beam":0}}
+PASS aegis/frigate: deployment option follows roster — {"type":"frigate","disabled":false,"hidden":false,"label":"Ward frigate"}
+PASS aegis/destroyer: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS aegis/destroyer: finite hull, faction and weapon
+PASS aegis/destroyer: configured physical batteries — {"actual":{"main":3,"pd":2,"beam":0},"expected":{"main":3,"pd":2,"beam":0}}
+PASS aegis/destroyer: deployment option follows roster — {"type":"destroyer","disabled":false,"hidden":false,"label":"Bulwark destroyer"}
+PASS aegis/cruiser: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS aegis/cruiser: finite hull, faction and weapon
+PASS aegis/cruiser: configured physical batteries — {"actual":{"main":4,"pd":4,"beam":1},"expected":{"main":4,"pd":4,"beam":1}}
+PASS aegis/cruiser: deployment option follows roster — {"type":"cruiser","disabled":false,"hidden":false,"label":"Phalanx cruiser"}
+PASS aegis/battleship: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS aegis/battleship: finite hull, faction and weapon
+PASS aegis/battleship: configured physical batteries — {"actual":{"main":6,"pd":6,"beam":1},"expected":{"main":6,"pd":6,"beam":1}}
+PASS aegis/battleship: deployment option follows roster — {"type":"battleship","disabled":false,"hidden":false,"label":"Aegis battleship"}
+PASS aegis/carrier: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS aegis/carrier: finite hull, faction and weapon
+PASS aegis/carrier: configured physical batteries — {"actual":{"main":2,"pd":8,"beam":0},"expected":{"main":2,"pd":8,"beam":0}}
+PASS aegis/carrier: deployment option follows roster — {"type":"carrier","disabled":false,"hidden":false,"label":"Bastion carrier"}
+PASS aegis/flagship: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS aegis/flagship: finite hull, faction and weapon
+PASS aegis/flagship: configured physical batteries — {"actual":{"main":8,"pd":8,"beam":2},"expected":{"main":8,"pd":8,"beam":2}}
+PASS aegis/flagship: deployment option follows roster — {"type":"flagship","disabled":false,"hidden":false,"label":"Solaris command ark"}
+PASS aegis/bastion: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS aegis/bastion: finite hull, faction and weapon
+PASS aegis/bastion: configured physical batteries — {"actual":{"main":6,"pd":8,"beam":2},"expected":{"main":6,"pd":8,"beam":2}}
+PASS aegis/bastion: deployment option follows roster — {"type":"bastion","disabled":false,"hidden":false,"label":"Aegis bastion"}
+PASS aegis/spear: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS aegis/spear: finite hull, faction and weapon
+PASS aegis/spear: configured physical batteries — {"actual":{"main":1,"pd":2,"beam":0},"expected":{"main":1,"pd":2,"beam":0}}
+PASS aegis/spear: deployment option follows roster — {"type":"spear","disabled":false,"hidden":false,"label":"Aegis spear"}
+PASS aegis/dronetender: specialist entry restriction — {"type":"dronetender","expected":true,"spawned":true,"error":null}
+PASS aegis/biterbroodship: specialist entry restriction — {"type":"biterbroodship","expected":false,"spawned":false,"error":null}
+PASS aegis/biter: specialist entry restriction — {"type":"biter","expected":false,"spawned":false,"error":null}
+PASS aegis/ramdrone: specialist entry restriction — {"type":"ramdrone","expected":false,"spawned":false,"error":null}
+PASS aegis: finite fixed-step continuation and clean roster — []
+PASS aegis: real six-second weapons engagement — {"maxRounds":132,"firingShips":8}
+PASS aegis: refit controls follow faction roster — AEGIS DEFENSE BATTERIES
+PASS martian: opening fleet follows its roster — ["carrier","battleship","cruiser","destroyer","frigate","fighter","bomber","flagship","spear","dronetender"]
+PASS martian/fighter: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS martian/fighter: finite hull, faction and weapon
+PASS martian/fighter: deployment option follows roster — {"type":"fighter","disabled":false,"hidden":false,"label":"Pike interceptor · wing of 12"}
+PASS martian/bomber: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS martian/bomber: finite hull, faction and weapon
+PASS martian/bomber: deployment option follows roster — {"type":"bomber","disabled":false,"hidden":false,"label":"Javelin bomber · wing of 6"}
+PASS martian/frigate: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS martian/frigate: finite hull, faction and weapon
+PASS martian/frigate: configured physical batteries — {"actual":{"main":2,"pd":2,"beam":0},"expected":{"main":2,"pd":2,"beam":0}}
+PASS martian/frigate: deployment option follows roster — {"type":"frigate","disabled":false,"hidden":false,"label":"Areion frigate"}
+PASS martian/destroyer: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS martian/destroyer: finite hull, faction and weapon
+PASS martian/destroyer: configured physical batteries — {"actual":{"main":3,"pd":2,"beam":0},"expected":{"main":3,"pd":2,"beam":0}}
+PASS martian/destroyer: deployment option follows roster — {"type":"destroyer","disabled":false,"hidden":false,"label":"Dustwolf destroyer"}
+PASS martian/cruiser: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS martian/cruiser: finite hull, faction and weapon
+PASS martian/cruiser: configured physical batteries — {"actual":{"main":4,"pd":4,"beam":1},"expected":{"main":4,"pd":4,"beam":1}}
+PASS martian/cruiser: deployment option follows roster — {"type":"cruiser","disabled":false,"hidden":false,"label":"Olympus cruiser"}
+PASS martian/battleship: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS martian/battleship: finite hull, faction and weapon
+PASS martian/battleship: configured physical batteries — {"actual":{"main":6,"pd":6,"beam":1},"expected":{"main":6,"pd":6,"beam":1}}
+PASS martian/battleship: deployment option follows roster — {"type":"battleship","disabled":false,"hidden":false,"label":"Red Horizon battleship"}
+PASS martian/carrier: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS martian/carrier: finite hull, faction and weapon
+PASS martian/carrier: configured physical batteries — {"actual":{"main":2,"pd":8,"beam":0},"expected":{"main":2,"pd":8,"beam":0}}
+PASS martian/carrier: deployment option follows roster — {"type":"carrier","disabled":false,"hidden":false,"label":"Forge carrier"}
+PASS martian/flagship: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS martian/flagship: finite hull, faction and weapon
+PASS martian/flagship: configured physical batteries — {"actual":{"main":8,"pd":8,"beam":2},"expected":{"main":8,"pd":8,"beam":2}}
+PASS martian/flagship: deployment option follows roster — {"type":"flagship","disabled":false,"hidden":false,"label":"Olympus prime"}
+PASS martian/bastion: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS martian/bastion: finite hull, faction and weapon
+PASS martian/bastion: configured physical batteries — {"actual":{"main":6,"pd":8,"beam":2},"expected":{"main":6,"pd":8,"beam":2}}
+PASS martian/bastion: deployment option follows roster — {"type":"bastion","disabled":false,"hidden":false,"label":"Redoubt foundry"}
+PASS martian/spear: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS martian/spear: finite hull, faction and weapon
+PASS martian/spear: configured physical batteries — {"actual":{"main":1,"pd":2,"beam":0},"expected":{"main":1,"pd":2,"beam":0}}
+PASS martian/spear: deployment option follows roster — {"type":"spear","disabled":false,"hidden":false,"label":"Redline spear"}
+PASS martian/dronetender: specialist entry restriction — {"type":"dronetender","expected":true,"spawned":true,"error":null}
+PASS martian/biterbroodship: specialist entry restriction — {"type":"biterbroodship","expected":false,"spawned":false,"error":null}
+PASS martian/biter: specialist entry restriction — {"type":"biter","expected":false,"spawned":false,"error":null}
+PASS martian/ramdrone: specialist entry restriction — {"type":"ramdrone","expected":false,"spawned":false,"error":null}
+PASS martian: finite fixed-step continuation and clean roster — []
+PASS martian: real six-second weapons engagement — {"maxRounds":145,"firingShips":8}
+PASS martian: refit controls follow faction roster — MARTIAN ASSAULT BATTERIES
+PASS helios: opening fleet follows its roster — ["carrier","battleship","cruiser","destroyer","frigate","fighter","bomber","flagship","spear","dronetender"]
+PASS helios/fighter: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS helios/fighter: finite hull, faction and weapon
+PASS helios/fighter: deployment option follows roster — {"type":"fighter","disabled":false,"hidden":false,"label":"Sunlance interceptor · wing of 12"}
+PASS helios/bomber: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS helios/bomber: finite hull, faction and weapon
+PASS helios/bomber: deployment option follows roster — {"type":"bomber","disabled":false,"hidden":false,"label":"Flare bomber · wing of 6"}
+PASS helios/frigate: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS helios/frigate: finite hull, faction and weapon
+PASS helios/frigate: configured physical batteries — {"actual":{"main":2,"pd":2,"beam":0},"expected":{"main":2,"pd":2,"beam":0}}
+PASS helios/frigate: deployment option follows roster — {"type":"frigate","disabled":false,"hidden":false,"label":"Mercury frigate"}
+PASS helios/destroyer: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS helios/destroyer: finite hull, faction and weapon
+PASS helios/destroyer: configured physical batteries — {"actual":{"main":3,"pd":2,"beam":0},"expected":{"main":3,"pd":2,"beam":0}}
+PASS helios/destroyer: deployment option follows roster — {"type":"destroyer","disabled":false,"hidden":false,"label":"Helion destroyer"}
+PASS helios/cruiser: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS helios/cruiser: finite hull, faction and weapon
+PASS helios/cruiser: configured physical batteries — {"actual":{"main":4,"pd":4,"beam":1},"expected":{"main":4,"pd":4,"beam":1}}
+PASS helios/cruiser: deployment option follows roster — {"type":"cruiser","disabled":false,"hidden":false,"label":"Radiant cruiser"}
+PASS helios/battleship: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS helios/battleship: finite hull, faction and weapon
+PASS helios/battleship: configured physical batteries — {"actual":{"main":6,"pd":6,"beam":1},"expected":{"main":6,"pd":6,"beam":1}}
+PASS helios/battleship: deployment option follows roster — {"type":"battleship","disabled":false,"hidden":false,"label":"Auric battleship"}
+PASS helios/carrier: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS helios/carrier: finite hull, faction and weapon
+PASS helios/carrier: configured physical batteries — {"actual":{"main":2,"pd":8,"beam":0},"expected":{"main":2,"pd":8,"beam":0}}
+PASS helios/carrier: deployment option follows roster — {"type":"carrier","disabled":false,"hidden":false,"label":"Daystar carrier"}
+PASS helios/flagship: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS helios/flagship: finite hull, faction and weapon
+PASS helios/flagship: configured physical batteries — {"actual":{"main":8,"pd":8,"beam":2},"expected":{"main":8,"pd":8,"beam":2}}
+PASS helios/flagship: deployment option follows roster — {"type":"flagship","disabled":false,"hidden":false,"label":"Helios sovereign"}
+PASS helios/bastion: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS helios/bastion: finite hull, faction and weapon
+PASS helios/bastion: configured physical batteries — {"actual":{"main":6,"pd":8,"beam":2},"expected":{"main":6,"pd":8,"beam":2}}
+PASS helios/bastion: deployment option follows roster — {"type":"bastion","disabled":false,"hidden":false,"label":"Sunforge bastion"}
+PASS helios/spear: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS helios/spear: finite hull, faction and weapon
+PASS helios/spear: configured physical batteries — {"actual":{"main":1,"pd":2,"beam":0},"expected":{"main":1,"pd":2,"beam":0}}
+PASS helios/spear: deployment option follows roster — {"type":"spear","disabled":false,"hidden":false,"label":"Daystar spear"}
+PASS helios/dronetender: specialist entry restriction — {"type":"dronetender","expected":true,"spawned":true,"error":null}
+PASS helios/biterbroodship: specialist entry restriction — {"type":"biterbroodship","expected":false,"spawned":false,"error":null}
+PASS helios/biter: specialist entry restriction — {"type":"biter","expected":false,"spawned":false,"error":null}
+PASS helios/ramdrone: specialist entry restriction — {"type":"ramdrone","expected":false,"spawned":false,"error":null}
+PASS helios: finite fixed-step continuation and clean roster — []
+PASS helios: real six-second weapons engagement — {"maxRounds":136,"firingShips":9}
+PASS helios: refit controls follow faction roster — HELIOS SIEGE BATTERIES
+PASS nomad: opening fleet follows its roster — ["carrier","battleship","cruiser","destroyer","frigate","fighter","bomber","flagship","spear","dronetender"]
+PASS nomad/fighter: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS nomad/fighter: finite hull, faction and weapon
+PASS nomad/fighter: deployment option follows roster — {"type":"fighter","disabled":false,"hidden":false,"label":"Swift interceptor · wing of 12"}
+PASS nomad/bomber: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS nomad/bomber: finite hull, faction and weapon
+PASS nomad/bomber: deployment option follows roster — {"type":"bomber","disabled":false,"hidden":false,"label":"Sling bomber · wing of 6"}
+PASS nomad/frigate: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS nomad/frigate: finite hull, faction and weapon
+PASS nomad/frigate: configured physical batteries — {"actual":{"main":2,"pd":2,"beam":0},"expected":{"main":2,"pd":2,"beam":0}}
+PASS nomad/frigate: deployment option follows roster — {"type":"frigate","disabled":false,"hidden":false,"label":"Wayfarer frigate"}
+PASS nomad/destroyer: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS nomad/destroyer: finite hull, faction and weapon
+PASS nomad/destroyer: configured physical batteries — {"actual":{"main":3,"pd":2,"beam":0},"expected":{"main":3,"pd":2,"beam":0}}
+PASS nomad/destroyer: deployment option follows roster — {"type":"destroyer","disabled":false,"hidden":false,"label":"Rook destroyer"}
+PASS nomad/cruiser: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS nomad/cruiser: finite hull, faction and weapon
+PASS nomad/cruiser: configured physical batteries — {"actual":{"main":4,"pd":4,"beam":1},"expected":{"main":4,"pd":4,"beam":1}}
+PASS nomad/cruiser: deployment option follows roster — {"type":"cruiser","disabled":false,"hidden":false,"label":"Hearth cruiser"}
+PASS nomad/battleship: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS nomad/battleship: finite hull, faction and weapon
+PASS nomad/battleship: configured physical batteries — {"actual":{"main":6,"pd":6,"beam":1},"expected":{"main":6,"pd":6,"beam":1}}
+PASS nomad/battleship: deployment option follows roster — {"type":"battleship","disabled":false,"hidden":false,"label":"Longroad battleship"}
+PASS nomad/carrier: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS nomad/carrier: finite hull, faction and weapon
+PASS nomad/carrier: configured physical batteries — {"actual":{"main":2,"pd":8,"beam":0},"expected":{"main":2,"pd":8,"beam":0}}
+PASS nomad/carrier: deployment option follows roster — {"type":"carrier","disabled":false,"hidden":false,"label":"Harbor carrier"}
+PASS nomad/flagship: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS nomad/flagship: finite hull, faction and weapon
+PASS nomad/flagship: configured physical batteries — {"actual":{"main":8,"pd":8,"beam":2},"expected":{"main":8,"pd":8,"beam":2}}
+PASS nomad/flagship: deployment option follows roster — {"type":"flagship","disabled":false,"hidden":false,"label":"Pilgrim citadel"}
+PASS nomad/bastion: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS nomad/bastion: finite hull, faction and weapon
+PASS nomad/bastion: configured physical batteries — {"actual":{"main":6,"pd":8,"beam":2},"expected":{"main":6,"pd":8,"beam":2}}
+PASS nomad/bastion: deployment option follows roster — {"type":"bastion","disabled":false,"hidden":false,"label":"Waystation bastion"}
+PASS nomad/spear: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS nomad/spear: finite hull, faction and weapon
+PASS nomad/spear: configured physical batteries — {"actual":{"main":1,"pd":2,"beam":0},"expected":{"main":1,"pd":2,"beam":0}}
+PASS nomad/spear: deployment option follows roster — {"type":"spear","disabled":false,"hidden":false,"label":"Wayfarer spear"}
+PASS nomad/dronetender: specialist entry restriction — {"type":"dronetender","expected":true,"spawned":true,"error":null}
+PASS nomad/biterbroodship: specialist entry restriction — {"type":"biterbroodship","expected":false,"spawned":false,"error":null}
+PASS nomad/biter: specialist entry restriction — {"type":"biter","expected":false,"spawned":false,"error":null}
+PASS nomad/ramdrone: specialist entry restriction — {"type":"ramdrone","expected":false,"spawned":false,"error":null}
+PASS nomad: finite fixed-step continuation and clean roster — []
+PASS nomad: real six-second weapons engagement — {"maxRounds":156,"firingShips":8}
+PASS nomad: refit controls follow faction roster — NOMAD ESCORT BATTERIES
+PASS imperium: opening fleet follows its roster — ["carrier","battleship","cruiser","destroyer","fighter","bomber","flagship","spear","frigate","dronetender"]
+PASS imperium/fighter: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS imperium/fighter: finite hull, faction and weapon
+PASS imperium/fighter: deployment option follows roster — {"type":"fighter","disabled":false,"hidden":false,"label":"Fury interceptor · wing of 12"}
+PASS imperium/bomber: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS imperium/bomber: finite hull, faction and weapon
+PASS imperium/bomber: deployment option follows roster — {"type":"bomber","disabled":false,"hidden":false,"label":"Pyre bomber · wing of 6"}
+PASS imperium/frigate: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS imperium/frigate: finite hull, faction and weapon
+PASS imperium/frigate: configured physical batteries — {"actual":{"main":2,"pd":2,"beam":0},"expected":{"main":2,"pd":2,"beam":0}}
+PASS imperium/frigate: deployment option follows roster — {"type":"frigate","disabled":false,"hidden":false,"label":"Psalm frigate"}
+PASS imperium/destroyer: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS imperium/destroyer: finite hull, faction and weapon
+PASS imperium/destroyer: configured physical batteries — {"actual":{"main":3,"pd":2,"beam":0},"expected":{"main":3,"pd":2,"beam":0}}
+PASS imperium/destroyer: deployment option follows roster — {"type":"destroyer","disabled":false,"hidden":false,"label":"Crusader destroyer"}
+PASS imperium/cruiser: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS imperium/cruiser: finite hull, faction and weapon
+PASS imperium/cruiser: configured physical batteries — {"actual":{"main":4,"pd":4,"beam":1},"expected":{"main":4,"pd":4,"beam":1}}
+PASS imperium/cruiser: deployment option follows roster — {"type":"cruiser","disabled":false,"hidden":false,"label":"Cathedral cruiser"}
+PASS imperium/battleship: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS imperium/battleship: finite hull, faction and weapon
+PASS imperium/battleship: configured physical batteries — {"actual":{"main":6,"pd":6,"beam":1},"expected":{"main":6,"pd":6,"beam":1}}
+PASS imperium/battleship: deployment option follows roster — {"type":"battleship","disabled":false,"hidden":false,"label":"Basilica battleship"}
+PASS imperium/carrier: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS imperium/carrier: finite hull, faction and weapon
+PASS imperium/carrier: configured physical batteries — {"actual":{"main":2,"pd":8,"beam":0},"expected":{"main":2,"pd":8,"beam":0}}
+PASS imperium/carrier: deployment option follows roster — {"type":"carrier","disabled":false,"hidden":false,"label":"Reliquary carrier"}
+PASS imperium/flagship: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS imperium/flagship: finite hull, faction and weapon
+PASS imperium/flagship: configured physical batteries — {"actual":{"main":8,"pd":8,"beam":2},"expected":{"main":8,"pd":8,"beam":2}}
+PASS imperium/flagship: deployment option follows roster — {"type":"flagship","disabled":false,"hidden":false,"label":"Gilded Throne command ark"}
+PASS imperium/bastion: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS imperium/bastion: finite hull, faction and weapon
+PASS imperium/bastion: configured physical batteries — {"actual":{"main":6,"pd":8,"beam":2},"expected":{"main":6,"pd":8,"beam":2}}
+PASS imperium/bastion: deployment option follows roster — {"type":"bastion","disabled":false,"hidden":false,"label":"Throne bastion"}
+PASS imperium/spear: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS imperium/spear: finite hull, faction and weapon
+PASS imperium/spear: configured physical batteries — {"actual":{"main":1,"pd":2,"beam":0},"expected":{"main":1,"pd":2,"beam":0}}
+PASS imperium/spear: deployment option follows roster — {"type":"spear","disabled":false,"hidden":false,"label":"Judgement spear"}
+PASS imperium/dronetender: specialist entry restriction — {"type":"dronetender","expected":true,"spawned":true,"error":null}
+PASS imperium/biterbroodship: specialist entry restriction — {"type":"biterbroodship","expected":false,"spawned":false,"error":null}
+PASS imperium/biter: specialist entry restriction — {"type":"biter","expected":false,"spawned":false,"error":null}
+PASS imperium/ramdrone: specialist entry restriction — {"type":"ramdrone","expected":false,"spawned":false,"error":null}
+PASS imperium: finite fixed-step continuation and clean roster — []
+PASS imperium: real six-second weapons engagement — {"maxRounds":161,"firingShips":7}
+PASS imperium: refit controls follow faction roster — GILDED COVENANT BROADSIDES
+PASS aurora: opening fleet follows its roster — ["carrier","battleship","cruiser","destroyer","frigate","fighter","bomber","flagship","spear","dronetender"]
+PASS aurora/fighter: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS aurora/fighter: finite hull, faction and weapon
+PASS aurora/fighter: deployment option follows roster — {"type":"fighter","disabled":false,"hidden":false,"label":"Wisp interceptor · wing of 12"}
+PASS aurora/bomber: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS aurora/bomber: finite hull, faction and weapon
+PASS aurora/bomber: deployment option follows roster — {"type":"bomber","disabled":false,"hidden":false,"label":"Comet bomber · wing of 6"}
+PASS aurora/frigate: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS aurora/frigate: finite hull, faction and weapon
+PASS aurora/frigate: configured physical batteries — {"actual":{"main":2,"pd":2,"beam":0},"expected":{"main":2,"pd":2,"beam":0}}
+PASS aurora/frigate: deployment option follows roster — {"type":"frigate","disabled":false,"hidden":false,"label":"Veil escort"}
+PASS aurora/destroyer: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS aurora/destroyer: finite hull, faction and weapon
+PASS aurora/destroyer: configured physical batteries — {"actual":{"main":3,"pd":2,"beam":0},"expected":{"main":3,"pd":2,"beam":0}}
+PASS aurora/destroyer: deployment option follows roster — {"type":"destroyer","disabled":false,"hidden":false,"label":"Prism destroyer"}
+PASS aurora/cruiser: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS aurora/cruiser: finite hull, faction and weapon
+PASS aurora/cruiser: configured physical batteries — {"actual":{"main":4,"pd":4,"beam":1},"expected":{"main":4,"pd":4,"beam":1}}
+PASS aurora/cruiser: deployment option follows roster — {"type":"cruiser","disabled":false,"hidden":false,"label":"Halo cruiser"}
+PASS aurora/battleship: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS aurora/battleship: finite hull, faction and weapon
+PASS aurora/battleship: configured physical batteries — {"actual":{"main":6,"pd":6,"beam":1},"expected":{"main":6,"pd":6,"beam":1}}
+PASS aurora/battleship: deployment option follows roster — {"type":"battleship","disabled":false,"hidden":false,"label":"Solstice battleship"}
+PASS aurora/carrier: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS aurora/carrier: finite hull, faction and weapon
+PASS aurora/carrier: configured physical batteries — {"actual":{"main":2,"pd":8,"beam":0},"expected":{"main":2,"pd":8,"beam":0}}
+PASS aurora/carrier: deployment option follows roster — {"type":"carrier","disabled":false,"hidden":false,"label":"Dawnkeeper carrier"}
+PASS aurora/flagship: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS aurora/flagship: finite hull, faction and weapon
+PASS aurora/flagship: configured physical batteries — {"actual":{"main":8,"pd":8,"beam":2},"expected":{"main":8,"pd":8,"beam":2}}
+PASS aurora/flagship: deployment option follows roster — {"type":"flagship","disabled":false,"hidden":false,"label":"Northern Light command ark"}
+PASS aurora/bastion: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS aurora/bastion: finite hull, faction and weapon
+PASS aurora/bastion: configured physical batteries — {"actual":{"main":6,"pd":8,"beam":2},"expected":{"main":6,"pd":8,"beam":2}}
+PASS aurora/bastion: deployment option follows roster — {"type":"bastion","disabled":false,"hidden":false,"label":"Aurora sanctuary"}
+PASS aurora/spear: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS aurora/spear: finite hull, faction and weapon
+PASS aurora/spear: configured physical batteries — {"actual":{"main":1,"pd":2,"beam":0},"expected":{"main":1,"pd":2,"beam":0}}
+PASS aurora/spear: deployment option follows roster — {"type":"spear","disabled":false,"hidden":false,"label":"Lumen spear"}
+PASS aurora/dronetender: specialist entry restriction — {"type":"dronetender","expected":true,"spawned":true,"error":null}
+PASS aurora/biterbroodship: specialist entry restriction — {"type":"biterbroodship","expected":false,"spawned":false,"error":null}
+PASS aurora/biter: specialist entry restriction — {"type":"biter","expected":false,"spawned":false,"error":null}
+PASS aurora/ramdrone: specialist entry restriction — {"type":"ramdrone","expected":false,"spawned":false,"error":null}
+PASS aurora: finite fixed-step continuation and clean roster — []
+PASS aurora: real six-second weapons engagement — {"maxRounds":161,"firingShips":8}
+PASS aurora: refit controls follow faction roster — AURORA ION BATTERIES
+PASS militia: opening fleet follows its roster — ["cruiser","destroyer","frigate","fighter","bomber"]
+PASS militia/fighter: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS militia/fighter: finite hull, faction and weapon
+PASS militia/fighter: deployment option follows roster — {"type":"fighter","disabled":false,"hidden":false,"label":"Firefly shuttle · wing of 12"}
+PASS militia/bomber: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS militia/bomber: finite hull, faction and weapon
+PASS militia/bomber: deployment option follows roster — {"type":"bomber","disabled":false,"hidden":false,"label":"Powderkeg hauler · wing of 6"}
+PASS militia/frigate: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS militia/frigate: finite hull, faction and weapon
+PASS militia/frigate: configured physical batteries — {"actual":{"main":2,"pd":1,"beam":0},"expected":{"main":2,"pd":1,"beam":0}}
+PASS militia/frigate: deployment option follows roster — {"type":"frigate","disabled":false,"hidden":false,"label":"Latchkey tug"}
+PASS militia/destroyer: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS militia/destroyer: finite hull, faction and weapon
+PASS militia/destroyer: configured physical batteries — {"actual":{"main":2,"pd":2,"beam":0},"expected":{"main":2,"pd":2,"beam":0}}
+PASS militia/destroyer: deployment option follows roster — {"type":"destroyer","disabled":false,"hidden":false,"label":"Junkyard cutter"}
+PASS militia/cruiser: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS militia/cruiser: finite hull, faction and weapon
+PASS militia/cruiser: configured physical batteries — {"actual":{"main":3,"pd":2,"beam":0},"expected":{"main":3,"pd":2,"beam":0}}
+PASS militia/cruiser: deployment option follows roster — {"type":"cruiser","disabled":false,"hidden":false,"label":"Hearth mining cruiser"}
+PASS militia/battleship: roster legality — {"allowed":false,"spawned":false,"error":null}
+PASS militia/battleship: deployment option follows roster — {"type":"battleship","disabled":true,"hidden":true,"label":"Battleship"}
+PASS militia/carrier: roster legality — {"allowed":false,"spawned":false,"error":null}
+PASS militia/carrier: deployment option follows roster — {"type":"carrier","disabled":true,"hidden":true,"label":"Fleet carrier"}
+PASS militia/flagship: roster legality — {"allowed":false,"spawned":false,"error":null}
+PASS militia/flagship: deployment option follows roster — {"type":"flagship","disabled":true,"hidden":true,"label":"Flagship"}
+PASS militia/bastion: roster legality — {"allowed":false,"spawned":false,"error":null}
+PASS militia/bastion: deployment option follows roster — {"type":"bastion","disabled":true,"hidden":true,"label":"Mobile bastion"}
+PASS militia/spear: roster legality — {"allowed":false,"spawned":false,"error":null}
+PASS militia/spear: deployment option follows roster — {"type":"spear","disabled":true,"hidden":true,"label":"Spear railgun"}
+PASS militia/dronetender: specialist entry restriction — {"type":"dronetender","expected":false,"spawned":false,"error":null}
+PASS militia/biterbroodship: specialist entry restriction — {"type":"biterbroodship","expected":false,"spawned":false,"error":null}
+PASS militia/biter: specialist entry restriction — {"type":"biter","expected":false,"spawned":false,"error":null}
+PASS militia/ramdrone: specialist entry restriction — {"type":"ramdrone","expected":false,"spawned":false,"error":null}
+PASS militia: finite fixed-step continuation and clean roster — []
+PASS militia: real six-second weapons engagement — {"maxRounds":43,"firingShips":3}
+PASS militia: refit controls follow faction roster — CIVILIAN WORKSHOPS
+PASS federation: opening fleet follows its roster — ["carrier","battleship","cruiser","destroyer","frigate","flagship","spear","dronetender"]
+PASS federation/fighter: roster legality — {"allowed":false,"spawned":false,"error":null}
+PASS federation/fighter: deployment option follows roster — {"type":"fighter","disabled":true,"hidden":true,"label":"Rapier interceptor · wing of 12"}
+PASS federation/bomber: roster legality — {"allowed":false,"spawned":false,"error":null}
+PASS federation/bomber: deployment option follows roster — {"type":"bomber","disabled":true,"hidden":true,"label":"Photon bomber · wing of 6"}
+PASS federation/frigate: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS federation/frigate: finite hull, faction and weapon
+PASS federation/frigate: configured physical batteries — {"actual":{"main":3,"pd":3,"beam":0},"expected":{"main":3,"pd":3,"beam":0}}
+PASS federation/frigate: deployment option follows roster — {"type":"frigate","disabled":false,"hidden":false,"label":"Nova frigate"}
+PASS federation/destroyer: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS federation/destroyer: finite hull, faction and weapon
+PASS federation/destroyer: configured physical batteries — {"actual":{"main":4,"pd":3,"beam":0},"expected":{"main":4,"pd":3,"beam":0}}
+PASS federation/destroyer: deployment option follows roster — {"type":"destroyer","disabled":false,"hidden":false,"label":"Cestus destroyer"}
+PASS federation/cruiser: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS federation/cruiser: finite hull, faction and weapon
+PASS federation/cruiser: configured physical batteries — {"actual":{"main":5,"pd":4,"beam":1},"expected":{"main":5,"pd":4,"beam":1}}
+PASS federation/cruiser: deployment option follows roster — {"type":"cruiser","disabled":false,"hidden":false,"label":"Concord cruiser"}
+PASS federation/battleship: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS federation/battleship: finite hull, faction and weapon
+PASS federation/battleship: configured physical batteries — {"actual":{"main":7,"pd":6,"beam":1},"expected":{"main":7,"pd":6,"beam":1}}
+PASS federation/battleship: deployment option follows roster — {"type":"battleship","disabled":false,"hidden":false,"label":"Zenith battleship"}
+PASS federation/carrier: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS federation/carrier: finite hull, faction and weapon
+PASS federation/carrier: configured physical batteries — {"actual":{"main":4,"pd":8,"beam":0},"expected":{"main":4,"pd":8,"beam":0}}
+PASS federation/carrier: deployment option follows roster — {"type":"carrier","disabled":false,"hidden":false,"label":"Ambassador carrier"}
+PASS federation/flagship: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS federation/flagship: finite hull, faction and weapon
+PASS federation/flagship: configured physical batteries — {"actual":{"main":8,"pd":8,"beam":2},"expected":{"main":8,"pd":8,"beam":2}}
+PASS federation/flagship: deployment option follows roster — {"type":"flagship","disabled":false,"hidden":false,"label":"Sovereign Concord"}
+PASS federation/bastion: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS federation/bastion: finite hull, faction and weapon
+PASS federation/bastion: configured physical batteries — {"actual":{"main":6,"pd":8,"beam":2},"expected":{"main":6,"pd":8,"beam":2}}
+PASS federation/bastion: deployment option follows roster — {"type":"bastion","disabled":false,"hidden":false,"label":"Concord bastion"}
+PASS federation/spear: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS federation/spear: finite hull, faction and weapon
+PASS federation/spear: configured physical batteries — {"actual":{"main":1,"pd":2,"beam":0},"expected":{"main":1,"pd":2,"beam":0}}
+PASS federation/spear: deployment option follows roster — {"type":"spear","disabled":false,"hidden":false,"label":"Trident spear"}
+PASS federation/dronetender: specialist entry restriction — {"type":"dronetender","expected":true,"spawned":true,"error":null}
+PASS federation/biterbroodship: specialist entry restriction — {"type":"biterbroodship","expected":false,"spawned":false,"error":null}
+PASS federation/biter: specialist entry restriction — {"type":"biter","expected":false,"spawned":false,"error":null}
+PASS federation/ramdrone: specialist entry restriction — {"type":"ramdrone","expected":false,"spawned":false,"error":null}
+PASS federation: finite fixed-step continuation and clean roster — []
+PASS federation: real six-second weapons engagement — {"maxRounds":128,"firingShips":8}
+PASS federation: refit controls follow faction roster — CONCORD PHASER BATTERIES
+PASS xenohive: opening fleet follows its roster — ["carrier","cruiser","destroyer","frigate","fighter","bomber","flagship","biterbroodship"]
+PASS xenohive/fighter: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS xenohive/fighter: finite hull, faction and weapon
+PASS xenohive/fighter: deployment option follows roster — {"type":"fighter","disabled":false,"hidden":false,"label":"Ripper swarm · wing of 12"}
+PASS xenohive/bomber: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS xenohive/bomber: finite hull, faction and weapon
+PASS xenohive/bomber: deployment option follows roster — {"type":"bomber","disabled":false,"hidden":false,"label":"Spore crone · wing of 6"}
+PASS xenohive/frigate: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS xenohive/frigate: finite hull, faction and weapon
+PASS xenohive/frigate: deployment option follows roster — {"type":"frigate","disabled":false,"hidden":false,"label":"Skitterer"}
+PASS xenohive/destroyer: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS xenohive/destroyer: finite hull, faction and weapon
+PASS xenohive/destroyer: deployment option follows roster — {"type":"destroyer","disabled":false,"hidden":false,"label":"Ravener destroyer"}
+PASS xenohive/cruiser: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS xenohive/cruiser: finite hull, faction and weapon
+PASS xenohive/cruiser: deployment option follows roster — {"type":"cruiser","disabled":false,"hidden":false,"label":"Carapace cruiser"}
+PASS xenohive/battleship: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS xenohive/battleship: finite hull, faction and weapon
+PASS xenohive/battleship: deployment option follows roster — {"type":"battleship","disabled":false,"hidden":false,"label":"Hive tyrant dreadnought"}
+PASS xenohive/carrier: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS xenohive/carrier: finite hull, faction and weapon
+PASS xenohive/carrier: deployment option follows roster — {"type":"carrier","disabled":false,"hidden":false,"label":"Brood nest carrier"}
+PASS xenohive/flagship: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS xenohive/flagship: finite hull, faction and weapon
+PASS xenohive/flagship: deployment option follows roster — {"type":"flagship","disabled":false,"hidden":false,"label":"Worldbreaker matriarch"}
+PASS xenohive/bastion: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS xenohive/bastion: finite hull, faction and weapon
+PASS xenohive/bastion: deployment option follows roster — {"type":"bastion","disabled":false,"hidden":false,"label":"Brood bastion"}
+PASS xenohive/spear: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS xenohive/spear: finite hull, faction and weapon
+PASS xenohive/spear: deployment option follows roster — {"type":"spear","disabled":false,"hidden":false,"label":"Spear railgun"}
+PASS xenohive/dronetender: specialist entry restriction — {"type":"dronetender","expected":false,"spawned":false,"error":null}
+PASS xenohive/biterbroodship: specialist entry restriction — {"type":"biterbroodship","expected":true,"spawned":true,"error":null}
+PASS xenohive/biter: specialist entry restriction — {"type":"biter","expected":false,"spawned":false,"error":null}
+PASS xenohive/ramdrone: specialist entry restriction — {"type":"ramdrone","expected":false,"spawned":false,"error":null}
+PASS xenohive: finite fixed-step continuation and clean roster — []
+PASS xenohive: real six-second weapons engagement — {"maxRounds":179,"firingShips":8}
+PASS machine: opening fleet follows its roster — ["bastion","carrier","battleship","cruiser","destroyer","frigate","fighter","bomber","flagship"]
+PASS machine/fighter: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS machine/fighter: finite hull, faction and weapon
+PASS machine/fighter: deployment option follows roster — {"type":"fighter","disabled":false,"hidden":false,"label":"Needle drone · wing of 12"}
+PASS machine/bomber: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS machine/bomber: finite hull, faction and weapon
+PASS machine/bomber: deployment option follows roster — {"type":"bomber","disabled":false,"hidden":false,"label":"Siege drone · wing of 6"}
+PASS machine/frigate: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS machine/frigate: finite hull, faction and weapon
+PASS machine/frigate: deployment option follows roster — {"type":"frigate","disabled":false,"hidden":false,"label":"Array escort"}
+PASS machine/destroyer: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS machine/destroyer: finite hull, faction and weapon
+PASS machine/destroyer: deployment option follows roster — {"type":"destroyer","disabled":false,"hidden":false,"label":"Vector destroyer"}
+PASS machine/cruiser: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS machine/cruiser: finite hull, faction and weapon
+PASS machine/cruiser: deployment option follows roster — {"type":"cruiser","disabled":false,"hidden":false,"label":"Logic cruiser"}
+PASS machine/battleship: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS machine/battleship: finite hull, faction and weapon
+PASS machine/battleship: deployment option follows roster — {"type":"battleship","disabled":false,"hidden":false,"label":"Terminus platform"}
+PASS machine/carrier: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS machine/carrier: finite hull, faction and weapon
+PASS machine/carrier: deployment option follows roster — {"type":"carrier","disabled":false,"hidden":false,"label":"Assembler carrier"}
+PASS machine/flagship: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS machine/flagship: finite hull, faction and weapon
+PASS machine/flagship: deployment option follows roster — {"type":"flagship","disabled":false,"hidden":false,"label":"Prime lattice"}
+PASS machine/bastion: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS machine/bastion: finite hull, faction and weapon
+PASS machine/bastion: deployment option follows roster — {"type":"bastion","disabled":false,"hidden":false,"label":"Forge bastion"}
+PASS machine/spear: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS machine/spear: finite hull, faction and weapon
+PASS machine/spear: deployment option follows roster — {"type":"spear","disabled":false,"hidden":false,"label":"Spear railgun"}
+PASS machine/dronetender: specialist entry restriction — {"type":"dronetender","expected":false,"spawned":false,"error":null}
+PASS machine/biterbroodship: specialist entry restriction — {"type":"biterbroodship","expected":false,"spawned":false,"error":null}
+PASS machine/biter: specialist entry restriction — {"type":"biter","expected":false,"spawned":false,"error":null}
+PASS machine/ramdrone: specialist entry restriction — {"type":"ramdrone","expected":false,"spawned":false,"error":null}
+PASS machine: finite fixed-step continuation and clean roster — []
+PASS machine: real six-second weapons engagement — {"maxRounds":134,"firingShips":8}
+PASS reavers: opening fleet follows its roster — ["carrier","cruiser","destroyer","frigate","fighter","bomber","flagship"]
+PASS reavers/fighter: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS reavers/fighter: finite hull, faction and weapon
+PASS reavers/fighter: deployment option follows roster — {"type":"fighter","disabled":false,"hidden":false,"label":"Fang skiff · wing of 12"}
+PASS reavers/bomber: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS reavers/bomber: finite hull, faction and weapon
+PASS reavers/bomber: deployment option follows roster — {"type":"bomber","disabled":false,"hidden":false,"label":"Raze bomber · wing of 6"}
+PASS reavers/frigate: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS reavers/frigate: finite hull, faction and weapon
+PASS reavers/frigate: deployment option follows roster — {"type":"frigate","disabled":false,"hidden":false,"label":"Talon cutter"}
+PASS reavers/destroyer: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS reavers/destroyer: finite hull, faction and weapon
+PASS reavers/destroyer: deployment option follows roster — {"type":"destroyer","disabled":false,"hidden":false,"label":"Marauder"}
+PASS reavers/cruiser: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS reavers/cruiser: finite hull, faction and weapon
+PASS reavers/cruiser: deployment option follows roster — {"type":"cruiser","disabled":false,"hidden":false,"label":"Pillage cruiser"}
+PASS reavers/battleship: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS reavers/battleship: finite hull, faction and weapon
+PASS reavers/battleship: deployment option follows roster — {"type":"battleship","disabled":false,"hidden":false,"label":"Reaver hulk"}
+PASS reavers/carrier: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS reavers/carrier: finite hull, faction and weapon
+PASS reavers/carrier: deployment option follows roster — {"type":"carrier","disabled":false,"hidden":false,"label":"Raid mother"}
+PASS reavers/flagship: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS reavers/flagship: finite hull, faction and weapon
+PASS reavers/flagship: deployment option follows roster — {"type":"flagship","disabled":false,"hidden":false,"label":"Bloodmoon throne"}
+PASS reavers/bastion: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS reavers/bastion: finite hull, faction and weapon
+PASS reavers/bastion: deployment option follows roster — {"type":"bastion","disabled":false,"hidden":false,"label":"War barge"}
+PASS reavers/spear: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS reavers/spear: finite hull, faction and weapon
+PASS reavers/spear: deployment option follows roster — {"type":"spear","disabled":false,"hidden":false,"label":"Spear railgun"}
+PASS reavers/dronetender: specialist entry restriction — {"type":"dronetender","expected":false,"spawned":false,"error":null}
+PASS reavers/biterbroodship: specialist entry restriction — {"type":"biterbroodship","expected":false,"spawned":false,"error":null}
+PASS reavers/biter: specialist entry restriction — {"type":"biter","expected":false,"spawned":false,"error":null}
+PASS reavers/ramdrone: specialist entry restriction — {"type":"ramdrone","expected":false,"spawned":false,"error":null}
+PASS reavers: finite fixed-step continuation and clean roster — []
+PASS reavers: real six-second weapons engagement — {"maxRounds":184,"firingShips":7}
+PASS choir: opening fleet follows its roster — ["carrier","battleship","cruiser","destroyer","frigate","fighter","bomber","flagship"]
+PASS choir/fighter: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS choir/fighter: finite hull, faction and weapon
+PASS choir/fighter: deployment option follows roster — {"type":"fighter","disabled":false,"hidden":false,"label":"Cantor shard · wing of 12"}
+PASS choir/bomber: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS choir/bomber: finite hull, faction and weapon
+PASS choir/bomber: deployment option follows roster — {"type":"bomber","disabled":false,"hidden":false,"label":"Psalm lance · wing of 6"}
+PASS choir/frigate: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS choir/frigate: finite hull, faction and weapon
+PASS choir/frigate: deployment option follows roster — {"type":"frigate","disabled":false,"hidden":false,"label":"Chorus escort"}
+PASS choir/destroyer: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS choir/destroyer: finite hull, faction and weapon
+PASS choir/destroyer: deployment option follows roster — {"type":"destroyer","disabled":false,"hidden":false,"label":"Resonance destroyer"}
+PASS choir/cruiser: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS choir/cruiser: finite hull, faction and weapon
+PASS choir/cruiser: deployment option follows roster — {"type":"cruiser","disabled":false,"hidden":false,"label":"Cadenza cruiser"}
+PASS choir/battleship: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS choir/battleship: finite hull, faction and weapon
+PASS choir/battleship: deployment option follows roster — {"type":"battleship","disabled":false,"hidden":false,"label":"Oratorio dreadnought"}
+PASS choir/carrier: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS choir/carrier: finite hull, faction and weapon
+PASS choir/carrier: deployment option follows roster — {"type":"carrier","disabled":false,"hidden":false,"label":"Cathedral carrier"}
+PASS choir/flagship: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS choir/flagship: finite hull, faction and weapon
+PASS choir/flagship: deployment option follows roster — {"type":"flagship","disabled":false,"hidden":false,"label":"Eventide chorus"}
+PASS choir/bastion: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS choir/bastion: finite hull, faction and weapon
+PASS choir/bastion: deployment option follows roster — {"type":"bastion","disabled":false,"hidden":false,"label":"Canticle bastion"}
+PASS choir/spear: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS choir/spear: finite hull, faction and weapon
+PASS choir/spear: deployment option follows roster — {"type":"spear","disabled":false,"hidden":false,"label":"Spear railgun"}
+PASS choir/dronetender: specialist entry restriction — {"type":"dronetender","expected":false,"spawned":false,"error":null}
+PASS choir/biterbroodship: specialist entry restriction — {"type":"biterbroodship","expected":false,"spawned":false,"error":null}
+PASS choir/biter: specialist entry restriction — {"type":"biter","expected":false,"spawned":false,"error":null}
+PASS choir/ramdrone: specialist entry restriction — {"type":"ramdrone","expected":false,"spawned":false,"error":null}
+PASS choir: finite fixed-step continuation and clean roster — []
+PASS choir: real six-second weapons engagement — {"maxRounds":142,"firingShips":7}
+PASS crystal: opening fleet follows its roster — ["carrier","battleship","cruiser","destroyer","frigate","fighter","bomber","flagship"]
+PASS crystal/fighter: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS crystal/fighter: finite hull, faction and weapon
+PASS crystal/fighter: deployment option follows roster — {"type":"fighter","disabled":false,"hidden":false,"label":"Shard dart · wing of 12"}
+PASS crystal/bomber: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS crystal/bomber: finite hull, faction and weapon
+PASS crystal/bomber: deployment option follows roster — {"type":"bomber","disabled":false,"hidden":false,"label":"Fracture lance · wing of 6"}
+PASS crystal/frigate: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS crystal/frigate: finite hull, faction and weapon
+PASS crystal/frigate: deployment option follows roster — {"type":"frigate","disabled":false,"hidden":false,"label":"Facet escort"}
+PASS crystal/destroyer: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS crystal/destroyer: finite hull, faction and weapon
+PASS crystal/destroyer: deployment option follows roster — {"type":"destroyer","disabled":false,"hidden":false,"label":"Cleaver"}
+PASS crystal/cruiser: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS crystal/cruiser: finite hull, faction and weapon
+PASS crystal/cruiser: deployment option follows roster — {"type":"cruiser","disabled":false,"hidden":false,"label":"Geode cruiser"}
+PASS crystal/battleship: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS crystal/battleship: finite hull, faction and weapon
+PASS crystal/battleship: deployment option follows roster — {"type":"battleship","disabled":false,"hidden":false,"label":"Obelisk dreadnought"}
+PASS crystal/carrier: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS crystal/carrier: finite hull, faction and weapon
+PASS crystal/carrier: deployment option follows roster — {"type":"carrier","disabled":false,"hidden":false,"label":"Prism carrier"}
+PASS crystal/flagship: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS crystal/flagship: finite hull, faction and weapon
+PASS crystal/flagship: deployment option follows roster — {"type":"flagship","disabled":false,"hidden":false,"label":"Monolith progenitor"}
+PASS crystal/bastion: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS crystal/bastion: finite hull, faction and weapon
+PASS crystal/bastion: deployment option follows roster — {"type":"bastion","disabled":false,"hidden":false,"label":"Prism bastion"}
+PASS crystal/spear: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS crystal/spear: finite hull, faction and weapon
+PASS crystal/spear: deployment option follows roster — {"type":"spear","disabled":false,"hidden":false,"label":"Spear railgun"}
+PASS crystal/dronetender: specialist entry restriction — {"type":"dronetender","expected":false,"spawned":false,"error":null}
+PASS crystal/biterbroodship: specialist entry restriction — {"type":"biterbroodship","expected":false,"spawned":false,"error":null}
+PASS crystal/biter: specialist entry restriction — {"type":"biter","expected":false,"spawned":false,"error":null}
+PASS crystal/ramdrone: specialist entry restriction — {"type":"ramdrone","expected":false,"spawned":false,"error":null}
+PASS crystal: finite fixed-step continuation and clean roster — []
+PASS crystal: real six-second weapons engagement — {"maxRounds":121,"firingShips":5}
+PASS pirates: opening fleet follows its roster — ["carrier","battleship","cruiser","destroyer","frigate","fighter","bomber","flagship"]
+PASS pirates/fighter: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS pirates/fighter: finite hull, faction and weapon
+PASS pirates/fighter: deployment option follows roster — {"type":"fighter","disabled":false,"hidden":false,"label":"Cutlass skiff · wing of 12"}
+PASS pirates/bomber: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS pirates/bomber: finite hull, faction and weapon
+PASS pirates/bomber: deployment option follows roster — {"type":"bomber","disabled":false,"hidden":false,"label":"Powder keg · wing of 6"}
+PASS pirates/frigate: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS pirates/frigate: finite hull, faction and weapon
+PASS pirates/frigate: deployment option follows roster — {"type":"frigate","disabled":false,"hidden":false,"label":"Sloop escort"}
+PASS pirates/destroyer: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS pirates/destroyer: finite hull, faction and weapon
+PASS pirates/destroyer: deployment option follows roster — {"type":"destroyer","disabled":false,"hidden":false,"label":"Corsair destroyer"}
+PASS pirates/cruiser: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS pirates/cruiser: finite hull, faction and weapon
+PASS pirates/cruiser: deployment option follows roster — {"type":"cruiser","disabled":false,"hidden":false,"label":"Galleon cruiser"}
+PASS pirates/battleship: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS pirates/battleship: finite hull, faction and weapon
+PASS pirates/battleship: deployment option follows roster — {"type":"battleship","disabled":false,"hidden":false,"label":"Dreadlord battleship"}
+PASS pirates/carrier: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS pirates/carrier: finite hull, faction and weapon
+PASS pirates/carrier: deployment option follows roster — {"type":"carrier","disabled":false,"hidden":false,"label":"Haven carrier"}
+PASS pirates/flagship: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS pirates/flagship: finite hull, faction and weapon
+PASS pirates/flagship: deployment option follows roster — {"type":"flagship","disabled":false,"hidden":false,"label":"Black Tide sovereign"}
+PASS pirates/bastion: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS pirates/bastion: finite hull, faction and weapon
+PASS pirates/bastion: deployment option follows roster — {"type":"bastion","disabled":false,"hidden":false,"label":"Freeport barge"}
+PASS pirates/spear: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS pirates/spear: finite hull, faction and weapon
+PASS pirates/spear: deployment option follows roster — {"type":"spear","disabled":false,"hidden":false,"label":"Spear railgun"}
+PASS pirates/dronetender: specialist entry restriction — {"type":"dronetender","expected":false,"spawned":false,"error":null}
+PASS pirates/biterbroodship: specialist entry restriction — {"type":"biterbroodship","expected":false,"spawned":false,"error":null}
+PASS pirates/biter: specialist entry restriction — {"type":"biter","expected":false,"spawned":false,"error":null}
+PASS pirates/ramdrone: specialist entry restriction — {"type":"ramdrone","expected":false,"spawned":false,"error":null}
+PASS pirates: finite fixed-step continuation and clean roster — []
+PASS pirates: real six-second weapons engagement — {"maxRounds":182,"firingShips":6}
+PASS ancients: opening fleet follows its roster — ["flagship","carrier","battleship","bastion","cruiser"]
+PASS ancients/fighter: roster legality — {"allowed":false,"spawned":false,"error":null}
+PASS ancients/fighter: deployment option follows roster — {"type":"fighter","disabled":true,"hidden":true,"label":"Fighter · wing of 12"}
+PASS ancients/bomber: roster legality — {"allowed":false,"spawned":false,"error":null}
+PASS ancients/bomber: deployment option follows roster — {"type":"bomber","disabled":true,"hidden":true,"label":"Strike bomber · wing of 6"}
+PASS ancients/frigate: roster legality — {"allowed":false,"spawned":false,"error":null}
+PASS ancients/frigate: deployment option follows roster — {"type":"frigate","disabled":true,"hidden":true,"label":"Escort frigate"}
+PASS ancients/destroyer: roster legality — {"allowed":false,"spawned":false,"error":null}
+PASS ancients/destroyer: deployment option follows roster — {"type":"destroyer","disabled":true,"hidden":true,"label":"Destroyer"}
+PASS ancients/cruiser: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS ancients/cruiser: finite hull, faction and weapon
+PASS ancients/cruiser: deployment option follows roster — {"type":"cruiser","disabled":false,"hidden":false,"label":"Seraph Sentinel"}
+PASS ancients/battleship: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS ancients/battleship: finite hull, faction and weapon
+PASS ancients/battleship: deployment option follows roster — {"type":"battleship","disabled":false,"hidden":false,"label":"Judicator"}
+PASS ancients/carrier: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS ancients/carrier: finite hull, faction and weapon
+PASS ancients/carrier: deployment option follows roster — {"type":"carrier","disabled":false,"hidden":false,"label":"Aegis Reliquary"}
+PASS ancients/flagship: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS ancients/flagship: finite hull, faction and weapon
+PASS ancients/flagship: deployment option follows roster — {"type":"flagship","disabled":false,"hidden":false,"label":"Throne of Eternity"}
+PASS ancients/bastion: roster legality — {"allowed":true,"spawned":true,"error":null}
+PASS ancients/bastion: finite hull, faction and weapon
+PASS ancients/bastion: deployment option follows roster — {"type":"bastion","disabled":false,"hidden":false,"label":"Sepulcher Monolith"}
+PASS ancients/spear: roster legality — {"allowed":false,"spawned":false,"error":null}
+PASS ancients/spear: deployment option follows roster — {"type":"spear","disabled":true,"hidden":true,"label":"Spear railgun"}
+PASS ancients/dronetender: specialist entry restriction — {"type":"dronetender","expected":false,"spawned":false,"error":null}
+PASS ancients/biterbroodship: specialist entry restriction — {"type":"biterbroodship","expected":false,"spawned":false,"error":null}
+PASS ancients/biter: specialist entry restriction — {"type":"biter","expected":false,"spawned":false,"error":null}
+PASS ancients/ramdrone: specialist entry restriction — {"type":"ramdrone","expected":false,"spawned":false,"error":null}
+PASS ancients: finite fixed-step continuation and clean roster — []
+PASS ancients: real six-second weapons engagement — {"maxRounds":23,"firingShips":1}
+PASS Imperial definitions survive faction-switch cache history — frigate:793, destroyer:1736, cruiser:4032, battleship:8840, carrier:7316, flagship:18850
+PASS Imperial definitions survive faction-switch cache history — frigate:793, destroyer:1736, cruiser:4032, battleship:8840, carrier:7316, flagship:18850
+PASS Imperial definitions survive faction-switch cache history — frigate:793, destroyer:1736, cruiser:4032, battleship:8840, carrier:7316, flagship:18850
+PASS Imperial definitions survive faction-switch cache history — frigate:793, destroyer:1736, cruiser:4032, battleship:8840, carrier:7316, flagship:18850
+PASS No console or page errors
+all-faction regress: 0 fail, 0 skip
+
+## formations
+PASS 280 mixed guard ships have unique hull-aware slots — {"min":41.385438199983184,"overlaps":0,"unique":280}
+PASS 80 fighter/bomber escorts have unique safe slots — {"min":48,"overlaps":0,"unique":80}
+PASS Representative guard and escort fleets need no crowded-space fallback — {"guard":0,"escort":0}
+PASS Goals stay stable across repeated calls and unrelated fleet changes
+PASS Returning to an objective cannot reclaim an occupied slot — {"min":41.385438199983184,"overlaps":0,"unique":281}
+PASS Manual hold, retreat and cross-system intent take priority
+PASS Escort slots translate with their carrier without reshuffling
+PASS Goals are finite, stationary and retain clean roster bookkeeping
+PASS Save/load retains formation and pilot memory — {"ships":284,"rounds":0,"wrecks":0,"resolved":0,"missing":0,"scalars":true}
+PASS fighter: real manual move arrives and settles — {"type":"fighter","x":66110.99953031169,"y":41000,"distance":9.000469688311568,"speed":0.0005166571427253076,"drift":0}
+PASS bomber: real manual move arrives and settles — {"type":"bomber","x":67917.90183009587,"y":41000,"distance":2.0981699041294632,"speed":2.6321645305153502e-194,"drift":0}
+PASS frigate: real manual move arrives and settles — {"type":"frigate","x":69719.34823200571,"y":41000,"distance":0.6517679942917312,"speed":1.557972233902299e-92,"drift":0}
+PASS destroyer: real manual move arrives and settles — {"type":"destroyer","x":71517.2377027312,"y":41000,"distance":2.7622972687968286,"speed":1.5137180451437958e-88,"drift":0}
+PASS cruiser: real manual move arrives and settles — {"type":"cruiser","x":73315.5504234061,"y":41000,"distance":4.449576593906386,"speed":8.637693752196683e-84,"drift":0}
+PASS battleship: real manual move arrives and settles — {"type":"battleship","x":66114.0683918539,"y":42800,"distance":5.931608146100189,"speed":3.24907738245833e-76,"drift":0}
+PASS carrier: real manual move arrives and settles — {"type":"carrier","x":67913.55896839274,"y":42800,"distance":6.441031607260811,"speed":1.0858487188501806e-72,"drift":0}
+PASS flagship: real manual move arrives and settles — {"type":"flagship","x":69713.05496774349,"y":42800,"distance":6.945032256509876,"speed":8.805782678842513e-67,"drift":0}
+PASS bastion: real manual move arrives and settles — {"type":"bastion","x":71512.65291998725,"y":42800,"distance":7.347080012754304,"speed":2.2372572854118462e-59,"drift":0}
+PASS spear: real manual move arrives and settles — {"type":"spear","x":73313.83347915935,"y":42800,"distance":6.166520840648445,"speed":1.8635193925062193e-73,"drift":0}
+PASS All-class manual integration stays finite with a clean roster
+PASS No console or page errors
+formation regress: 0 fail, 0 skip
+
+## pilots
+PASS UX toggle changes presentation without resetting the battle — {"off":true,"on":true,"same":true}
+PASS Aurora is a playable defending faction — {"key":"aurora","name":"Aurora Covenant","shield":true,"shape":true,"weapon":{"label":"Lumen ion-coil battery","kind":"rail","color":"#d3baff","speed":1.18,"damage":0.93,"shield":1.35,"penetration":1.2,"pellets":1,"splash":0,"ricochet":false,"shards":0},"palette":"#c4acff"}
+PASS Aurora has physical split-wing hulls and deeper shields
+PASS Aurora ion weapon trades hull damage for shield damage
+PASS Fighters finish their break maneuver instead of flipping goals
+PASS Capital firing lanes ignore small target movements
+PASS Ships have individual role memories and finite goals — {"lane":true,"hold":true,"roles":["Interceptor","Line captain"],"finite":true}
+PASS Target commitment survives decoys and releases destroyed targets — {"committed":true,"releases":true,"withdraw":true,"decoy":334}
+PASS Withdrawing pilots release their target
+PASS Manual move arrives and settles without oscillating — {"distance":9.000481470837258,"speed":0.0005296179209835829,"drift":0,"manual":true,"gpuHostSteering":true,"finite":true}
+PASS Manual commands take priority over autonomous tactics
+PASS GPU packing reuses tactical steering and keeps integration active
+PASS Real fixed-step simulation stays finite
+PASS Tactical battle 1 produces real combat and finite state — {"maxRounds":144,"overlaps":0}
+PASS Tactical battle 2 produces real combat and finite state — {"maxRounds":144,"overlaps":0}
+PASS Independent tactical battle resets are deterministic — 3781ee2d8d8023bf5a932af3d40abe7e35e7b974345575e8ebc8f41d6d232c7c / 3781ee2d8d8023bf5a932af3d40abe7e35e7b974345575e8ebc8f41d6d232c7c
+PASS Save/load preserves individual pilot memory and intelligence mode — {"roundtrip":true,"memory":true,"mode":true,"finite":true,"roster":0}
+PASS Restored tactical battle continues with finite state and a clean roster
+PASS No console or page errors
+pilot regress: 0 fail, 0 skip
+
+## save
+PASS U1 move/attack valid
+PASS U1 spawn/deploy valid
+PASS U1 invalid commands rejected
+PASS U1 canonicalize key order stable
+PASS U1 entity refs
+PASS U1 resource keys
+PASS U1 04-engine-core.js DOM-free — 04-engine-core.js
+PASS U1 05-save-codec.js DOM-free — 05-save-codec.js
+PASS U2 round-trip byte-identical — len 6724
+PASS U2 doc identity
+PASS U2 ship refs+order
+PASS U2 shield banks+systems
+PASS U2 mount targetGen preserved
+PASS U2 vox typed arrays
+PASS U2 templates keyed
+PASS U2 round/wreck/pending refs
+PASS U2 apply restores refs
+PASS U3 unparseable JSON — got VF_SAVE_JSON
+PASS U3 bad magic — got VF_SAVE_MAGIC
+PASS U3 future schema — got VF_SAVE_SCHEMA
+PASS U3 missing sections — got VF_SAVE_SECTION
+PASS U3 bad ship entity — got VF_SAVE_ENTITY
+PASS U4 v0 legacy migrates
+PASS U4 current passes through
+save regress (forced CPU) — http://127.0.0.1:8792/ — /usr/bin/chromium
+flags: --no-sandbox --disable-gpu-sandbox --enable-unsafe-swiftshader
+rendering claim: software (SwiftShader flags in use — NOT hardware GPU)
+browser: Chrome/151.0.7922.173 viewport={"w":800,"h":600} dpr=1
+actual compute backend: cpu — actual render backend: canvas (software (SwiftShader flags in use — NOT hardware GPU))
+rendererStatus: CANVAS 2D ACTIVE
+simulationStatus: COMPATIBILITY SIMULATION
+simulationCoverage: CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.
+adapter: unknown (requestAdapter returned null)
+compute reason: Compatibility simulation selected. All factions, shields, damage and construction are preserved.
+render reason: WebGPU could not start: No WebGPU adapter was available. Canvas 2D remains active.
+PASS L0 compute backend is cpu (forced CPU mode) — actual=cpu
+PASS L0 scenario ran — captureScenario threw
+PASS L0 scenario invariants finite — {"finite":true,"minRock":66.3183652482958,"projectileDrift":0,"validVelocityEvents":true,"visualOverlapPairs":0,"ships":542,"rounds":139,"sim":39.99999999999901}
+PASS L1 round-trip byte-identical — bytes 7225006
+PASS L1 counts match live — {"tick":[2400,2400],"ships":[542,542],"rounds":[139,139]}
+PASS L1 spot fields match — {"id":1,"team":0,"type":"carrier","x":23561.90581544324,"hp":6608}
+PASS L1 battle is non-trivial — rounds=139 wrecks=50
+PASS L2 apply counts match snapshot — {"ships":542,"rounds":139,"wrecks":50,"resolved":567,"missing":123,"scalars":true}
+PASS L2 post-load ticks finite — {"finite":true,"minRock":null,"projectileDrift":0,"validVelocityEvents":true,"visualOverlapPairs":0,"ships":549,"rounds":98,"sim":44.99999999999873}
+PASS L2 roster audit clean
+PASS L3 continuation fingerprints match — A=4e49e6b602d614d8 B=4e49e6b602d614d8
+PASS zero console/page errors
+save regress: 0 fail, 0 skip
+
+## steering
+PASS baseline: finite velocities in all steering cases — 7200 cases
+PASS candidate: finite velocities in all steering cases — 7200 cases
+PASS Exact baseline steering, smoothing memory and route parity — 7200 cases, two steering calls each
+PASS No page/console errors
+steering edge cases: 0 fail, 0 skip
+
+## scale-final
+PASS 500: placed every requested ship — {"ships":500,"fighters":440,"escorts":36,"bombers":24}
+PASS 500 baseline 1: full state matches baseline — 3f211b6adbd8bd41861e8aee3c829d1ffcf966ab1cb05e5d4f744b2053114191
+PASS 500 baseline: save codec byte-stable — 8487721 bytes
+PASS 500 baseline 1: finite live combat and clean roster — {"simMsPerTick":7.591666666666667,"renderMsPerFrame":7.988333333345751,"hudMsPerCall":0.7599999999627471,"ships":499,"wrecks":59,"rounds":299,"world":[144000,84000]}
+PASS 500: placed every requested ship — {"ships":500,"fighters":440,"escorts":36,"bombers":24}
+PASS 500 candidate 1: full state matches baseline — 3f211b6adbd8bd41861e8aee3c829d1ffcf966ab1cb05e5d4f744b2053114191
+PASS 500 candidate: save codec byte-stable — 8487721 bytes
+PASS 500 candidate 1: finite live combat and clean roster — {"simMsPerTick":7.1577777777695,"renderMsPerFrame":7.785000000024835,"hudMsPerCall":0.8,"ships":499,"wrecks":59,"rounds":299,"world":[144000,84000]}
+PASS 500: placed every requested ship — {"ships":500,"fighters":440,"escorts":36,"bombers":24}
+PASS 500: real playback captured frame intervals and sim work — {"wallMs":5040.099999997765,"advancedSeconds":4.966666666666654}
+PASS 500: restored battle counts and 60 post-load ticks — {"counts":{"ships":500,"rounds":296,"wrecks":58},"rep":{"ships":500,"rounds":296,"wrecks":58,"resolved":622,"missing":78,"scalars":true},"finite":true,"roster":[]}
+{"size":500,"baseline":{"simMsPerTick":7.591666666666667,"renderMsPerFrame":7.988333333345751,"hudMsPerCall":0.7599999999627471},"candidate":{"simMsPerTick":7.1577777777695,"renderMsPerFrame":7.785000000024835,"hudMsPerCall":0.8}}
+PASS 1000: placed every requested ship — {"ships":1000,"fighters":940,"escorts":36,"bombers":24}
+PASS 1000 baseline 1: full state matches baseline — 109f77bc5bc5be6d5e2b1b4a0c4faaf838adc03ee67a868a0b7c15ac021435d6
+PASS 1000 baseline: save codec byte-stable — 9616319 bytes
+PASS 1000 baseline 1: finite live combat and clean roster — {"simMsPerTick":16.825,"renderMsPerFrame":8.205000000012417,"hudMsPerCall":0.8349999999627471,"ships":1000,"wrecks":59,"rounds":236,"world":[144000,84000]}
+PASS 1000: placed every requested ship — {"ships":1000,"fighters":940,"escorts":36,"bombers":24}
+PASS 1000 candidate 1: full state matches baseline — 109f77bc5bc5be6d5e2b1b4a0c4faaf838adc03ee67a868a0b7c15ac021435d6
+PASS 1000 candidate: save codec byte-stable — 9616319 bytes
+PASS 1000 candidate 1: finite live combat and clean roster — {"simMsPerTick":15.896666666679085,"renderMsPerFrame":8.389999999975165,"hudMsPerCall":0.965000000037253,"ships":1000,"wrecks":59,"rounds":236,"world":[144000,84000]}
+PASS 1000: placed every requested ship — {"ships":1000,"fighters":940,"escorts":36,"bombers":24}
+PASS 1000: real playback captured frame intervals and sim work — {"wallMs":5032.099999997765,"advancedSeconds":3.8333333333333246}
+PASS 1000: restored battle counts and 60 post-load ticks — {"counts":{"ships":1000,"rounds":160,"wrecks":8},"rep":{"ships":1000,"rounds":160,"wrecks":8,"resolved":1119,"missing":78,"scalars":true},"finite":true,"roster":[]}
+{"size":1000,"baseline":{"simMsPerTick":16.825,"renderMsPerFrame":8.205000000012417,"hudMsPerCall":0.8349999999627471},"candidate":{"simMsPerTick":15.896666666679085,"renderMsPerFrame":8.389999999975165,"hudMsPerCall":0.965000000037253}}
+PASS 2000: placed every requested ship — {"ships":2000,"fighters":1940,"escorts":36,"bombers":24}
+PASS 2000 baseline 1: full state matches baseline — 5ec97337b1af4a3c3f16478e900733ea7fb245ff3a2eef87cffc3263fe7af4b6
+PASS 2000 baseline: save codec byte-stable — 11394916 bytes
+PASS 2000 baseline 1: finite live combat and clean roster — {"simMsPerTick":32.362777777781915,"renderMsPerFrame":9.676666666629414,"hudMsPerCall":1.0650000000372528,"ships":2000,"wrecks":59,"rounds":198,"world":[144000,84000]}
+PASS 2000: placed every requested ship — {"ships":2000,"fighters":1940,"escorts":36,"bombers":24}
+PASS 2000 candidate 1: full state matches baseline — 5ec97337b1af4a3c3f16478e900733ea7fb245ff3a2eef87cffc3263fe7af4b6
+PASS 2000 candidate: save codec byte-stable — 11394916 bytes
+PASS 2000 candidate 1: finite live combat and clean roster — {"simMsPerTick":32.239444444432024,"renderMsPerFrame":9.825,"hudMsPerCall":1.015000000037253,"ships":2000,"wrecks":59,"rounds":198,"world":[144000,84000]}
+PASS 2000: placed every requested ship — {"ships":2000,"fighters":1940,"escorts":36,"bombers":24}
+PASS 2000: real playback captured frame intervals and sim work — {"wallMs":5080,"advancedSeconds":2.3499999999999965}
+PASS 2000: restored battle counts and 60 post-load ticks — {"counts":{"ships":2000,"rounds":31,"wrecks":0},"rep":{"ships":2000,"rounds":31,"wrecks":0,"resolved":2032,"missing":69,"scalars":true},"finite":true,"roster":[]}
+{"size":2000,"baseline":{"simMsPerTick":32.362777777781915,"renderMsPerFrame":9.676666666629414,"hudMsPerCall":1.0650000000372528},"candidate":{"simMsPerTick":32.239444444432024,"renderMsPerFrame":9.825,"hudMsPerCall":1.015000000037253}}
+PASS No console/page errors
+large battle scale / telemetry: 0 fail, 0 skip
+
+## rounds
+rounds regress (forced CPU) — http://127.0.0.1:8792/ — /usr/bin/chromium
+flags: --no-sandbox --disable-gpu-sandbox --enable-unsafe-swiftshader
+rendering claim: software (SwiftShader flags in use — NOT hardware GPU)
+browser: Chrome/151.0.7922.173 viewport={"w":800,"h":600} dpr=1
+actual compute backend: cpu — actual render backend: canvas (software (SwiftShader flags in use — NOT hardware GPU))
+rendererStatus: CANVAS 2D ACTIVE
+simulationStatus: COMPATIBILITY SIMULATION
+simulationCoverage: CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.
+adapter: unknown (requestAdapter returned null)
+compute reason: Compatibility simulation selected. All factions, shields, damage and construction are preserved.
+render reason: WebGPU could not start: No WebGPU adapter was available. Canvas 2D remains active.
+PASS C1 compute backend is cpu (forced CPU mode) — actual=cpu
+PASS C1 deterministic scenario ran (reset, mirrored battle, 2400 ticks in 300-tick chunks)
+PASS C1 18 units planted (3 capitals + 6 fighters per side) — [324,325,326,327,328,329,330,331,332,333,334,335,336,337,338,339,340,341]
+PASS C1 rounds.length > 0 mid-run (live ordnance sampled) — maxRounds=208 zeroSamples=0/8
+PASS C1 all ship + projectile positions finite — {"finite":true,"minRock":66.3183652482958,"projectileDrift":0,"validVelocityEvents":true,"visualOverlapPairs":0,"ships":542,"rounds":139,"sim":39.99999999999901}
+PASS C1 zero visual overlap pairs — pairs=0
+PASS C1 zero console/page errors
+PASS C2 ricochets > 0 (combatStats.ricochets) — combat={"ricochets":26,"penetrations":127,"shieldHits":265,"shieldBreaks":6,"explosions":343,"spall":969}
+PASS C2 penetrations > 0 (combatStats.penetrations) — penetrations=127
+PASS C2 fragments fired (combatStats.spall > 0) — spall=969 chips=236
+PASS C3 fingerprint matches accepted baseline on this runner — actual=bdf78c316f3d14a3cf746a399ad7f7b122e8fe588334aea6b20d536f931a3be5 expected=bdf78c316f3d14a3cf746a399ad7f7b122e8fe588334aea6b20d536f931a3be5
+     fingerprint: bdf78c316f3d14a3cf746a399ad7f7b122e8fe588334aea6b20d536f931a3be5
+rounds regress: 0 fail, 0 skip
+
+## battle-perf
+PASS baseline sample 1 preserves the complete baseline battle state — 3a1df97290fb443aed20eae94869b592ffcf1824f157fa14d702b4ed49911566
+PASS baseline sample 1 has live ordnance and finite physics — {"simMsPerTick":7.701666666666667,"renderMsPerFrame":7.990000000006209,"hudMsPerCall":0.715000000037253,"ships":458,"wrecks":90,"rounds":249,"world":[144000,84000]}
+PASS candidate sample 1 preserves the complete baseline battle state — 3a1df97290fb443aed20eae94869b592ffcf1824f157fa14d702b4ed49911566
+PASS candidate sample 1 has live ordnance and finite physics — {"simMsPerTick":8.021666666666667,"renderMsPerFrame":8.5625,"hudMsPerCall":0.715000000037253,"ships":458,"wrecks":90,"rounds":249,"world":[144000,84000]}
+PASS No console or page errors
+{"baseline":{"simMsPerTick":7.701666666666667,"renderMsPerFrame":7.990000000006209,"hudMsPerCall":0.715000000037253},"candidate":{"simMsPerTick":8.021666666666667,"renderMsPerFrame":8.5625,"hudMsPerCall":0.715000000037253},"simulationGainPercent":-4.154944817139139,"evidence":"/workspace/voidfront-private/tools/perf_evidence/vf036-swarm-paired.json"}
+battle performance / fidelity: 0 fail, 0 skip
+
+## militia
+PASS Militia is selectable with an opening civilian swarm — {"key":"militia","name":"The Militia","count":186,"fighters":158,"types":["cruiser","destroyer","frigate","fighter","bomber"],"legal":true,"volunteers":true,"brief":true,"counter":"escorts","focusedCruiser":true,"weapons":true}
+PASS Every opening vessel is fighter through cruiser sized
+PASS Ships have volunteer crews, civilian names, working mounts and a command cruiser
+PASS Militia identity and ship limits are shown in the UI
+PASS Heavy hulls are blocked at spawn and deployment, with no retry backlog — {"blocked":true,"unchanged":true,"noPending":true,"ui":true,"rngBefore":1128625346}
+PASS Capital deployment options remain hidden and disabled after HUD updates
+PASS Volunteer convoy deploys six escorts, 36 fighters and six bombers — {"escorts":6,"fighters":36,"bombers":6,"legal":true}
+PASS Shipyards and relief waves grow the civilian fleet without capitals — {"initial":186,"live":290,"legal":true,"finite":true,"roster":[],"pending":0}
+PASS Campaign remains finite with a correct fighter roster
+PASS Crew reference table and command camera describe civilian hulls — {"cruiser":"180","command":"Civilian command cruiser"}
+PASS All five classes have distinct connected physical civilian hulls
+PASS Each class has unique real ammunition; shuttles use scrapshot rather than navy refits — [{"type":"fighter","material":294,"style":"militia","weapon":{"label":"Scrapshot rivet repeater","kind":"autocannon","color":"#f3c77d","speed":1.12,"damage":0.85,"shield":0.75,"penetration":0.35,"pellets":1,"splash":0,"ricochet":true,"shards":0},"interceptor":false,"shields":0,"mounts":[],"special":[]},{"type":"bomber","material":367,"style":"militia","weapon":{"label":"Quarry demolition charge","kind":"cannon","color":"#ef9868","speed":0.85,"damage":1,"shield":0.8,"penetration":0.2,"pellets":1,"splash":56,"ricochet":false,"shards":3},"interceptor":false,"shields":0,"mounts":[],"special":[]},{"type":"frigate","material":2068,"style":"militia","weapon":{"label":"Salvaged cable-coil gun","kind":"rail","color":"#a5d7be","speed":1.4,"damage":0.8,"shield":0.85,"penetration":1.8,"pellets":1,"splash":0,"ricochet":true,"shards":0},"interceptor":false,"shields":0,"mounts":["main","main","pd"],"special":["scrapfan"]},{"type":"destroyer","material":2680,"style":"militia","weapon":{"label":"Jury-rigged scatter battery","kind":"canister","color":"#e5b87b","speed":1.05,"damage":0.75,"shield":0.8,"penetration":0.4,"pellets":3,"splash":0,"ricochet":true,"shards":0},"interceptor":false,"shields":411.12499999999994,"mounts":["main","main","pd","pd"],"special":["bottlepod","scrapfan"]},{"type":"cruiser","material":3578,"style":"militia","weapon":{"label":"Freight-rail mass driver","kind":"rail","color":"#a5e2cc","speed":1.3,"damage":0.8,"shield":1,"penetration":2.1,"pellets":1,"splash":0,"ricochet":true,"shards":1},"interceptor":false,"shields":948.7499999999999,"mounts":["main","main","main","pd","pd"],"special":["quarrybeam","bottlepod"]}]
+PASS Cutter and cruiser mount their salvage rockets and mining cutter
+PASS Militia arsenal duel fires real specialist weapons with finite physics — {"legal":true,"shots":226,"normal":{"mainRounds":54,"pdRounds":248,"intercepted":40,"beamBursts":0,"beamTicks":0,"beamHullEnergy":0,"beamShieldEnergy":0,"blockedBeams":0,"disabledMounts":1},"finite":true}
+PASS Militia humanTrial trial uses legal hulls
+PASS Militia interceptorTrial trial uses legal hulls
+PASS Militia lab trial uses legal hulls
+PASS Militia save/load retains the faction, legal fleet and finite continuation — {"faction":"militia","finite":true,"legal":true}
+PASS Switching back restores the conventional navy and deployment controls — {"available":true,"capital":true,"brief":true,"refit":true}
+PASS No console or page errors
+militia regress: 0 fail, 0 skip
+
+## imperium
+imperium regress — http://127.0.0.1:8792/ — /usr/bin/chromium
+flags: --no-sandbox --disable-gpu-sandbox --enable-unsafe-swiftshader
+rendering claim: software (SwiftShader flags in use — NOT hardware GPU)
+browser: Chrome/151.0.7922.173 viewport={"w":800,"h":600} dpr=1
+actual compute backend: cpu — actual render backend: canvas (software (SwiftShader flags in use — NOT hardware GPU))
+rendererStatus: CANVAS 2D ACTIVE
+simulationStatus: COMPATIBILITY SIMULATION
+simulationCoverage: CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.
+adapter: unknown (requestAdapter returned null)
+compute reason: Compute unavailable: No compatible WebGPU adapter.. The current battle is unchanged.
+render reason: WebGPU could not start: No WebGPU adapter was available. Canvas 2D remains active.
+PASS compute backend reported — actual=cpu
+PASS render backend reported separately — actual=canvas
+PASS humanFaction select drives imperium reset — change event dispatched
+PASS factionChoice is imperium — imperium
+PASS paused
+PASS imperium fighter armament is bolt cannon — Avenger bolt cannon
+PASS imperium battleship armament is nova — Nova cannon
+PASS armament labels unique per class — Avenger bolt cannon / Nova cannon
+PASS destroyer escalation mounts melta — [["melta",1],["macro",1]]
+PASS battleship escalation mounts nova — [["nova",2],["adeptas",1]]
+PASS flagship escalation is nova+lance multi-gun — [["nova",3],["adeptas",2]]
+PASS ESC_GUNS melta/nova defs exist — melta:true nova:true lance:Adeptas lance
+PASS weaponInfo HUD names flak/adeptas, not Solace — Nova cannon · independent 4-barrel batteries, flak sponson turrets, adeptas lance batteries. All mounts require surviving hull support.
+PASS templateStats cruiser imperium differs from aegis — imperium:{"count":6390,"matSum":17489} aegis:{"count":4264,"matSum":10691}
+PASS 1200 CPU steps invariants finite + 0 overlaps — {"finite":true,"minRock":null,"projectileDrift":0,"validVelocityEvents":true,"visualOverlapPairs":0,"ships":362,"rounds":0,"sim":20.01666666666681}
+PASS imperium escalation fired — probeSteps:200 imperium-attributed:80 armed:true byFaction:{"imperium":40,"xenohive":1}
+PASS imperium capitals brawl forward — mode:BRAWL (sampled)
+PASS zero console/page errors
+imperium regress: 0 fail, 0 skip
+
+## spatial
+spatial regress (VF-016/017/018) — http://127.0.0.1:8792/ — /usr/bin/chromium
+flags: --no-sandbox --disable-gpu-sandbox --enable-unsafe-swiftshader
+rendering claim: software (SwiftShader flags in use — NOT hardware GPU)
+browser: Chrome/151.0.7922.173 viewport={"w":800,"h":600} dpr=1
+actual compute backend: cpu — actual render backend: canvas (software (SwiftShader flags in use — NOT hardware GPU))
+rendererStatus: CANVAS 2D ACTIVE
+simulationStatus: COMPATIBILITY SIMULATION
+simulationCoverage: CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.
+adapter: unknown (requestAdapter returned null)
+compute reason: Compute unavailable: No compatible WebGPU adapter.. The current battle is unchanged.
+render reason: WebGPU could not start: No WebGPU adapter was available. Canvas 2D remains active.
+PASS S0 __spatial hooks exist (RED pre-implementation) — {"Grid":"function","StaticGrid":"function","CompactGrid":"function","benchmarkGridLayouts":"function","staticHit":"function","staticSweptCandidates":"function","bruteStaticHit":"function","segCircle":"function","separateShips":"function","collectContactIsland":"function","solveContactIsland":"function","repairContactIsland":"function","spatialStats":"function"}
+PASS S1 no missed candidates (through-giant) — hitters=1 cand=3 missed=0
+PASS S1 nearest-hit agreement (through-giant) — tAgree=true sameWinner=true
+PASS S1 no missed candidates (grazing) — hitters=1 cand=1 missed=0
+PASS S1 nearest-hit agreement (grazing) — tAgree=true sameWinner=true
+PASS S1 no missed candidates (fast-sweep) — hitters=3 cand=486 missed=0
+PASS S1 nearest-hit agreement (fast-sweep) — tAgree=true sameWinner=true
+PASS S1 no missed candidates (boundary) — hitters=1 cand=1 missed=0
+PASS S1 nearest-hit agreement (boundary) — tAgree=true sameWinner=true
+PASS S1 no missed candidates (warp-arrival) — hitters=1 cand=1 missed=0
+PASS S1 nearest-hit agreement (warp-arrival) — tAgree=true sameWinner=true
+PASS S1 no missed candidates (short-hop) — hitters=1 cand=1 missed=0
+PASS S1 nearest-hit agreement (short-hop) — tAgree=true sameWinner=true
+PASS S2 tie determinism evaluated — t=0.46464075484210604
+PASS S2 repeated staticHit agrees (null/object/t) — null=true obj=true t=true
+PASS S3 candidate agreement (dense-64) — base=13451 compact=13451
+PASS S3 max occupancy exposed+equal (dense-64) — occ=10/10 baseMs=0.5 compactMs=0.6
+PASS S3 candidate agreement (dense-220) — base=20944 compact=20944
+PASS S3 max occupancy exposed+equal (dense-220) — occ=48/48 baseMs=0.1 compactMs=0.6
+PASS S3 candidate agreement (dense-360) — base=27394 compact=27394
+PASS S3 max occupancy exposed+equal (dense-360) — occ=108/108 baseMs=0.8 compactMs=0.4
+PASS S3 candidate agreement (sparse-64) — base=26 compact=26
+PASS S3 max occupancy exposed+equal (sparse-64) — occ=2/2 baseMs=0.1 compactMs=0.3
+PASS S3 candidate agreement (sparse-220) — base=43 compact=43
+PASS S3 max occupancy exposed+equal (sparse-220) — occ=2/2 baseMs=0 compactMs=0
+PASS S3 candidate agreement (sparse-360) — base=49 compact=49
+PASS S3 max occupancy exposed+equal (sparse-360) — occ=3/3 baseMs=0 compactMs=0
+PASS S4 island collected (dense pile+capital+zero-distance) — island=13 verdict=fallback/fallback rIsland=12 rGlobal=12 restored=true
+PASS S4 never worse than global solver (residuals) — island=13 verdict=fallback/fallback rIsland=12 rGlobal=12 restored=true
+PASS S4 fallback equals global / island fully resolves — island=13 verdict=fallback/fallback rIsland=12 rGlobal=12 restored=true
+PASS S4 deterministic (same pile, same result) — island=13 verdict=fallback/fallback rIsland=12 rGlobal=12 restored=true
+PASS S4 positions restored bit-exactly — island=13 verdict=fallback/fallback rIsland=12 rGlobal=12 restored=true
+PASS S4 verdict island or fallback — island=13 verdict=fallback/fallback rIsland=12 rGlobal=12 restored=true
+PASS S5 spatialStats evaluated — {"ok":true,"sgBuilds":36,"sgOcc":20,"rgRev":5,"rgCount":486,"staticsLen":486,"scans":2,"islands":2,"keys":"debris,fighter,rg,safety,sg,tactical"}
+PASS S5 dynamic grids tracked (builds/occupancy) — builds=36 occ=20
+PASS S5 static revision tracked (count matches world) — rev=5 count=486/486
+PASS S5 safety counters present — scans=2 islands=2 keys=debris,fighter,rg,safety,sg,tactical
+PASS S6 zero console/page errors
+spatial regress: 0 fail, 0 skip
+
+## roster
+roster regress (VF-005) — http://127.0.0.1:8792/ — /usr/bin/chromium
+flags: --no-sandbox --disable-gpu-sandbox --enable-unsafe-swiftshader
+rendering claim: software (SwiftShader flags in use — NOT hardware GPU)
+browser: Chrome/151.0.7922.173 viewport={"w":800,"h":600} dpr=1
+actual compute backend: cpu — actual render backend: canvas (software (SwiftShader flags in use — NOT hardware GPU))
+rendererStatus: CANVAS 2D ACTIVE
+simulationStatus: COMPATIBILITY SIMULATION
+simulationCoverage: CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.
+adapter: unknown (requestAdapter returned null)
+compute reason: Compute unavailable: No compatible WebGPU adapter.. The current battle is unchanged.
+render reason: WebGPU could not start: No WebGPU adapter was available. Canvas 2D remains active.
+PASS compute backend reported — actual=cpu
+PASS render backend reported separately — actual=canvas
+PASS C1 __test.rosterAudit hook exists (expected FAIL before VF-005 hunks land) — present
+PASS C1 rosterAudit returns {fighters,bastions,mismatches} — probe mismatches=0
+PASS C2 opening fixture (aegis vs xenohive): zero roster mismatches after every 300-tick chunk (3300 ticks) — chunks=11/11 fighter-mismatches=0 bastion-mismatches=0
+PASS C2 opening fixture uses the default factions — {"0":"aegis","1":"xenohive"} trace=humanFaction:kept,enemyFaction:kept
+PASS C3 machine scenario applied enemy faction 'machine' via #enemyFaction — {"0":"aegis","1":"machine"}
+PASS C3 machine scenario: zero roster mismatches after every 300-tick chunk (bastions + fighters) — chunks=12/12 bastion-mismatches=0 bastionSpawned=true carrierSpawned=true
+PASS C3 machine construction respects the at-most-3-bastions rule while alive (live team-1 bastion count <= 3 every chunk) — start=3 max=3 min=3 end=3 samples=12 reinforceOff=true
+PASS C4 invariant safety: all ship positions finite after stepping (opening + machine runs) — [{"name":"opening","allFinite":true,"invariantFinite":true},{"name":"machine","allFinite":true,"invariantFinite":true}]
+PASS zero console/page errors
+roster regress (VF-005): 0 fail, 0 skip
+
+## telemetry
+PASS Overlay is opt-in
+PASS Toggling telemetry preserves complete gameplay state — {"state":true,"pixels":true,"independent":true,"overlayDisabled":true,"beforeBytes":4401086,"pixelsBeforeBytes":260914}
+PASS Overlay leaves battlefield canvas pixels unchanged
+PASS Closing overlay preserves independent harness recording
+PASS 180 combat ticks with overlay off preserve full state — 2364791e2d71b228024541394ebe2645e69a9f97dd0dd20f1e9405a0ac4f27fc
+PASS 180 combat ticks with overlay on preserve full state — 2364791e2d71b228024541394ebe2645e69a9f97dd0dd20f1e9405a0ac4f27fc
+PASS Perf button opens accessible panel
+PASS Frame spikes retain uncapped wall time — {"count":16,"n":16,"totalMs":483.4,"p50":16.7,"p95":233.3,"p99":233.3,"max":233.3}
+PASS Telemetry buffers are bounded
+PASS Paused display distinguishes speed from frame rate
+PASS Close returns focus to Perf and stops recording
+PASS Classic layout opens the same telemetry
+PASS UX v2 switch retains telemetry visibility
+PASS Visibility change clears old frame samples
+PASS No page/console errors
+battle telemetry: 0 fail, 0 skip
+
+## alpha
+alpha regress — http://127.0.0.1:8792/ — /usr/bin/chromium
+flags: --no-sandbox --disable-gpu-sandbox --enable-unsafe-swiftshader
+rendering claim: software (SwiftShader flags in use — NOT hardware GPU)
+browser: Chrome/151.0.7922.173 viewport={"w":800,"h":600} dpr=1
+PASS site count 21 — got 21
+PASS id0 GAIA SHIELD
+PASS id6 central command
+PASS id7 west gate
+PASS id8 east gate
+PASS id16 HIVE SPIRE
+PASS alpha is exactly 3 sites
+PASS triad neutral at start
+PASS gate chain
+PASS no orphan alpha sites
+PASS jump entries remapped — [["0:1",7],["2:1",8],["1:0",5],["1:2",9]]
+PASS CPU invariants — {"finite":true,"minRock":null,"projectileDrift":0,"validVelocityEvents":true,"visualOverlapPairs":0,"ships":345,"rounds":0,"sim":20.050000000000143}
+PASS humans contest the triad — {"triadObjectives":{"0":51,"1":134},"owner":[-1,-1,-1]}
+PASS attackers contest the triad — {"triadObjectives":{"0":51,"1":134},"owner":[-1,-1,-1]}
+PASS humans stage at WEST gate — {"0":{"7":95},"1":{"8":228}}
+PASS attackers stage at EAST gate — {"0":{"7":95},"1":{"8":228}}
+actual compute backend: cpu — actual render backend: canvas (software (SwiftShader flags in use — NOT hardware GPU))
+rendererStatus: CANVAS 2D ACTIVE
+simulationStatus: COMPATIBILITY SIMULATION
+simulationCoverage: CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.
+adapter: unknown (requestAdapter returned null)
+compute reason: Compute unavailable: No compatible WebGPU adapter.. The current battle is unchanged.
+render reason: WebGPU could not start: No WebGPU adapter was available. Canvas 2D remains active.
+SKIP compute backend is webgpu (as requested) — actual compute=cpu (Compute unavailable: No compatible WebGPU adapter.. The current battle is unchanged.). SwiftShader run — labeled software, not hardware GPU.
+PASS render backend reported separately — actual render=canvas — rendererStatus: CANVAS 2D ACTIVE
+PASS WebGPU 600 steps clean — {"ok":true,"iv":{"finite":true,"minRock":null,"projectileDrift":0,"validVelocityEvents":true,"visualOverlapPairs":0,"ships":341,"rounds":0,"sim":15.000000000000325}}
+PASS debris default 3s — got 3
+PASS debris slider spans 3-30 — 3-30
+PASS debris slider shows 3s — got 3
+PASS debris fades in the last second — {"full":1,"mid":0.5,"end":0}
+PASS debris lifetime clamps to 3-30 — {"lo":3,"hi":30,"below":3,"above":30}
+PASS zero console/page errors
+alpha regress: 0 fail, 1 skip

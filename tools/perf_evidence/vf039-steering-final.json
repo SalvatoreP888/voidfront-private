@@ -1,0 +1,19 @@
+{
+  "capturedAt": "2026-10-05T03:49:22.261Z",
+  "fixture": "canonical motion inputs; includes synthetic Concord legacy small craft",
+  "software": true,
+  "browser": "Chrome/151.0.7922.173",
+  "baselineCommit": "3879977c0794b175b6a34d69ff4deb7125c259a5",
+  "sources": {
+    "baseline": "4653227bb1d2780a4bd5846307a86de3c5af22948d085273038f10b93aba8a03",
+    "candidate": "3a26efe1509a20f7a95fdaef619687de8a04e477aecf04504e6a26e184c59e31"
+  },
+  "resultSHA256": {
+    "baseline": "ec09236fb8d4fd4cfecae91b88417637c2cae8da60cbee31525b731542bc022e",
+    "candidate": "ec09236fb8d4fd4cfecae91b88417637c2cae8da60cbee31525b731542bc022e"
+  },
+  "cases": 7200,
+  "equal": true,
+  "difference": null,
+  "errors": []
+}

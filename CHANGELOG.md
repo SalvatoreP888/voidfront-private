@@ -26,6 +26,18 @@
 - Deployment menus use faction ship names and the same eligibility rules as
   spawn. All eight defender refit briefs describe their current kits; Concord
   fighter controls/trials and Militia navy refits are unavailable as appropriate.
+- Final faction, formation, pilot, strict-save, steering, Classic-round and
+  large-battle gates pass. Guards/escorts have 280/80 unique tested slots with
+  no overlapping goals; all ten standard classes settle after manual movement.
+  Three 120-second growth fixtures pass with peaks of 1,642 ships, 2,462 rounds
+  and 2,763 wreck fragments. Modular/monolith rendered checks pass at five
+  desktop/mobile widths in Classic/v2, with no app errors.
+- New tactical formations intentionally change old battle states once ships
+  return to guard; CI pins the validated new gameplay reference. The original
+  historical golden stays unchanged. Raw timing windows are retained, including
+  a slower 1,000-ship window and its smaller repeat difference; this pass makes
+  no speedup or hardware FPS claim. Hardware WebGPU and remote Actions completion
+  remain unverified; the mock probe gate validates host isolation only.
 - Plan and validation details: [VF-039 faction/fleet plan](docs/VF039_FACTION_FLEET_PLAN.md).
 
 ## 2026-10-04 (ET) — VF-038: conservative steering optimization and sustained gates

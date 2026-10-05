@@ -1,0 +1,67 @@
+{
+  "baselineCommit": "096a014f8045c076a6f94ac3fb5da8bc8e7bf4fc",
+  "candidateCommit": "db78a1777ce544ac43b10ebe12a8dac06c6b8281",
+  "fixture": "500 ships, swarm fixture, first differing ten-tick checkpoint",
+  "firstDifferentCheckpoint": 250,
+  "explanation": "Guard formation memory and motion intentionally change when a ship returns to guard after its attack order ends. Changes propagate to contacts and firing angles. Not an unchanged-state optimization.",
+  "firstDifferences": [
+    {
+      "path": "ships.0.pilot.formationCrowded",
+      "candidate": false
+    },
+    {
+      "path": "ships.0.pilot.formationKey",
+      "candidate": "0:1:guard:6"
+    },
+    {
+      "path": "ships.0.pilot.formationX",
+      "candidate": -855
+    },
+    {
+      "path": "ships.0.pilot.formationY",
+      "candidate": 0
+    },
+    {
+      "path": "ships.2.arsenal.mounts.0.angle",
+      "baseline": 0.027449219634252838,
+      "candidate": 0.02744151346846147
+    },
+    {
+      "path": "ships.2.arsenal.mounts.1.angle",
+      "baseline": 0.024176928126920648,
+      "candidate": 0.024169212256034397
+    },
+    {
+      "path": "ships.10.arsenal.mounts.2.angle",
+      "baseline": 0.06791404318323686,
+      "candidate": 0.0679140431857168
+    },
+    {
+      "path": "ships.13.arsenal.mounts.2.angle",
+      "baseline": -0.27194746877561976,
+      "candidate": -0.2719474922936589
+    },
+    {
+      "path": "ships.18.aiVel.vx",
+      "baseline": 83.28741742889768,
+      "candidate": 58.47767189981771
+    },
+    {
+      "path": "ships.18.aiVel.vy",
+      "baseline": 40.493221394019955,
+      "candidate": 23.52620128981234
+    },
+    {
+      "path": "ships.18.angle",
+      "baseline": -0.1375742274475562,
+      "candidate": -0.1420085919031788
+    },
+    {
+      "path": "ships.18.omega",
+      "baseline": 0.29518719812528516,
+      "candidate": 0.16117871274541284
+    }
+  ],
+  "baselineSourceSHA256": "40336bc8cddab7e77481da6ef6cef03f2f7b73af213dd24dedcba53b24ad486a",
+  "candidateSourceSHA256": "25d6b960915e39c5a1a271ee65991a21bfdcc05990368c1d06ad098521cd6758"
+}
