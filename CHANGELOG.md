@@ -1,5 +1,30 @@
 # Voidfront — Changelog
 
+## 2026-10-04 (ET) — VF-039: faction consistency and stable fleet fan-out
+
+- Audited all 15 factions and 150 standard faction/hull combinations, plus
+  specialist deployment restrictions. Every faction also runs a live weapon
+  engagement. Healthy hull statistics and existing faction identities remain.
+- Fixed the shared human-stat cache taking precedence over the Gilded Covenant's
+  existing capital definitions after faction switches. Six Imperial classes
+  now receive their configured armor, speed, turn and damage values consistently.
+- Unified physical spawn and deployment roster decisions. Concord fighter and
+  bomber placement is blocked consistently; Militia remains fighter-to-cruiser
+  only, Ancients capital only, and broodships Hive only. Unsupported ship types
+  return without throwing; drones and Biters retain their ordnance entry paths.
+- Restored configured Concord battery counts on actual voxel supports for its
+  frigate, destroyer, cruiser, battleship and carrier. These and the Imperial
+  cache correction are intentional gameplay fixes, not balance-neutral speedups.
+- Tactical guards and escorts receive persistent, hull-aware formation slots
+  rather than repeated id-modulo offsets. Slots follow carriers, respect local
+  system/static limits, retain manual and retreat priority, survive saves and
+  release reservations when an objective changes. Crowded allocation retains
+  the ship's position with an explicit inspector reason; no actors are dropped.
+- Deployment menus use faction ship names and the same eligibility rules as
+  spawn. All eight defender refit briefs describe their current kits; Concord
+  fighter controls/trials and Militia navy refits are unavailable as appropriate.
+- Plan and validation details: [VF-039 faction/fleet plan](docs/VF039_FACTION_FLEET_PLAN.md).
+
 ## 2026-10-04 (ET) — VF-038: conservative steering optimization and sustained gates
 
 - Profiled the 2,000-ship CPU movement path and added conservative axis bounds

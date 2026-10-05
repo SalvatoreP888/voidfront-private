@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter} from './harness.mjs';
 const baseline=process.env.VF_BASELINE_URL;if(!baseline)throw new Error('VF_BASELINE_URL required');
+const filename=process.env.VF_EVIDENCE_NAME||'vf038-steering-cases.json';
+if(!/^[\w-]+\.json$/.test(filename))throw new Error('Invalid evidence filename');
 const {browser}=await launchBrowser(),{page,errors}=await openAppPage(browser),{check,summary,applyExit}=createReporter();
 const variants={},sources={};
 try{
@@ -16,9 +18,20 @@ try{
     const select=document.getElementById('humanFaction');select.value=faction;select.dispatchEvent(new Event('change'));t.pause(true);
     for(const mode of ['classic','tactical'])for(const type of ['fighter','bomber','frigate','cruiser']){
      const st=t.state();for(const ship of st.ships)ship.alive=false;t.__save.syncRoster(st.ships);t.refreshSpatialIndex();t.setPilotMode(mode);
-     const s=t.spawn(0,type,72000,42000,false),peer=t.spawn(1,'cruiser',72500,42000,false);if(!s||!peer)throw new Error('steering setup');
+     // Steering is a mathematical gate, independent of faction balance and
+     // spawn legality. Concord legacy small craft remain covered as synthetic
+     // host records; the all-faction gate tests the actual allowed roster.
+     const craft=(type,x,y,group=null)=>{
+      const legacy=faction==='federation'&&(type==='fighter'||type==='bomber');
+      const o=t.spawn(legacy?1:0,type,x,y,false,group);if(!o)return null;
+      if(legacy){o.team=0;o.factionKey=faction;o.d=vf().__triad.definition(0,type);}
+      return o;
+     };
+     const s=craft(type,72000,42000),peer=t.spawn(1,'cruiser',72500,42000,false);if(!s||!peer)throw new Error('steering setup');
+     const motion={fighter:{v:130,a:76},bomber:{v:64,a:26},frigate:{v:37,a:9},cruiser:{v:18,a:3}}[type];
+     s.d={...s.d,...motion};
      const group={id:90001,members:[],phase:0};s.group=group;const flock=[];
-     for(let i=0;i<25;i++){const p=t.spawn(0,'fighter',72000+i*40,42500,false,group);if(!p)throw new Error('flock setup');flock.push(p);}
+     for(let i=0;i<25;i++){const p=craft('fighter',72000+i*40,42500,group);if(!p)throw new Error('flock setup');flock.push(p);}
      for(const battle of [false,true])for(const arriving of [false,true])for(const radius of [16,80,420])for(const edge of ['close','predictive','cohesion','far','coincident'])for(const delta of [-1e-7,0,1e-7]){
       s.x=72000;s.y=42000;s.vx=80;s.vy=-20;s.battle=battle;s.warp=0;s.route=null;s.order=null;s.retreating=false;s.target=battle?peer:null;delete s.pilot;s.aiVel=null;
       peer.r=radius;peer.alive=true;peer.transit=null;peer.warp=arriving?1:0;peer.vx=-80;peer.vy=20;
@@ -38,6 +51,6 @@ try{
  const a=variants.baseline,b=variants.candidate;let difference=null;for(let i=0;i<Math.max(a.length,b.length);i++)if(JSON.stringify(a[i])!==JSON.stringify(b[i])){difference={index:i,baseline:a[i],candidate:b[i]};break;}
  check('Exact baseline steering, smoothing memory and route parity',!difference,difference?JSON.stringify(difference):`${a.length} cases, two steering calls each`);
  check('No page/console errors',errors.length===0,errors.join(' | '));summary('steering edge cases');
- fs.writeFileSync(new URL('./perf_evidence/vf038-steering-cases.json',import.meta.url),JSON.stringify({capturedAt:new Date().toISOString(),software:true,browser:await browser.version(),baselineCommit:process.env.VF_BASELINE_COMMIT||'unspecified',sources,resultSHA256:Object.fromEntries(Object.entries(variants).map(([k,v])=>[k,crypto.createHash('sha256').update(JSON.stringify(v)).digest('hex')])),cases:a.length,equal:!difference,difference,errors},null,2)+'\n');
+ fs.writeFileSync(new URL(`./perf_evidence/${filename}`,import.meta.url),JSON.stringify({capturedAt:new Date().toISOString(),fixture:'canonical motion inputs; includes synthetic Concord legacy small craft',software:true,browser:await browser.version(),baselineCommit:process.env.VF_BASELINE_COMMIT||'unspecified',sources,resultSHA256:Object.fromEntries(Object.entries(variants).map(([k,v])=>[k,crypto.createHash('sha256').update(JSON.stringify(v)).digest('hex')])),cases:a.length,equal:!difference,difference,errors},null,2)+'\n');
 }finally{await browser.close();}
 applyExit();
