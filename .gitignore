@@ -2,9 +2,6 @@ __pycache__/
 *.pyc
 *.bak.html
 node_modules/
-package-lock.json
-node_modules/
-package-lock.json
 .audit/
 _scratch/
 .hermes/

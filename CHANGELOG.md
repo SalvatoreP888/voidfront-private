@@ -1,5 +1,46 @@
 # Voidfront — Changelog
 
+## 2026-10-05 — VF-036: large-battle performance, civilian Militia, and CI repair
+
+- Profiled movement, steering and projectile broadphase work in a 460-ship
+  close-combat fixture. Reused steering neighborhoods and aim solutions,
+  cached exact full-engine damping, skipped interior-only boundary lengths,
+  and conservatively filtered impossible hull/projectile candidates without
+  changing their ordered contact path. Existing timestep, balance, population
+  governors, visuals and off-screen simulation remain intact.
+- Added The Militia as a playable defender: five physical civilian hull styles,
+  fighter through cruiser only, patched cargo pods and salvage trusses, volunteer
+  crews and civilian names. Opening wings, relief convoys and faster civilian
+  shipyards favor swarms. No carriers, battleships, flagships, bastions, spears or
+  Drone Tenders can enter through deployment or production. The camera follows
+  a mining command cruiser; trials substitute legal civilian vessels.
+- Added class-specific scrapshot, demolition charges, salvage coilguns, scatter
+  batteries and freight mass drivers, plus physical bottle-rocket and quarry
+  cutter specialist mounts. Militia fighters retain repeaters rather than navy
+  beam/seeker refits. Faction UI describes the roster, weapons and restrictions;
+  counters and crew tables show civilian escorts and volunteers accurately.
+- Committed the npm lockfile and made the test server root portable. CI starts
+  detached servers with explicit readiness checks, uses reproducible npm ci,
+  and compares the candidate against archived accepted UX v2 commit 90ac3eb.
+  Classic projectile parity, complete battle-state parity, pilots, core
+  invariants and Militia tests block regressions. The unchanged historical
+  golden discrepancy remains an explicitly advisory audit, with raw evidence
+  uploaded; missing supplied references fail rather than silently skip.
+- Added paired real-combat performance/fidelity and Militia regression suites.
+  Five paired samples reduced median combat simulation time from 10.109 to
+  8.155 ms/tick (19.3%) with identical complete saved state in all ten runs.
+  Validation results and raw timing samples are in docs/VF036_PERFORMANCE.md.
+  Modular and rebuilt monolith passed rendered identity/control flows, desktop
+  and 390/320 px layouts with no page/console errors. A 460-ship combat Canvas
+  image matched the accepted baseline pixel-for-pixel at the same tick.
+- CPU checks: pilots, Militia, imperium, roster, save, spatial and Classic rounds
+  against accepted baseline passed without skips. Alpha passed with one
+  unavailable-WebGPU skip. Impact suite has the same four failures on baseline
+  and candidate: two historical-golden mismatches and two empty-last-tick fault
+  injection assumptions. Contact equivalence, ordering, topology, fracture
+  bookkeeping and finite-state checks pass. No hardware WebGPU device is
+  available; GPU and sustained multi-thousand-ship performance are unverified.
+
 ## 2026-10-04 — UX v2, Aurora Covenant, and individual ship pilots
 
 - Added a persistent top-bar UX v2 switch. The alternate interface prioritizes

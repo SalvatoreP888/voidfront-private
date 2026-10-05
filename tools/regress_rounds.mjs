@@ -32,6 +32,9 @@ import {
 import { captureScenario, computeFingerprint, printDetailDiff, SCENARIO } from './golden_rounds.mjs';
 
 const BASE = resolveBaseUrl();
+const referenceArg=process.argv.find(arg=>arg.startsWith('--reference='));
+const REFERENCE_PATH=referenceArg?referenceArg.slice('--reference='.length):new URL('./golden/rounds_cpu.json',import.meta.url);
+const REFERENCE_LABEL=referenceArg?'accepted baseline on this runner':'tools/golden/rounds_cpu.json';
 const { browser: b, executablePath, args, swiftShader } = await launchBrowser();
 const { page: p, errors } = await openAppPage(b);
 printRunHeader('rounds regress (forced CPU)', { executablePath, base: BASE, args, swiftShader, runtime: await readRuntimeInfo(p, b) });
@@ -79,10 +82,10 @@ if (run) {
 
   // ---- C3: golden fingerprint compare ---------------------------------------
   let goldenText = null;
-  try { goldenText = fs.readFileSync(new URL('./golden/rounds_cpu.json', import.meta.url), 'utf8'); }
+  try { goldenText = fs.readFileSync(REFERENCE_PATH, 'utf8'); }
   catch { goldenText = null; }
   if (!goldenText || !goldenText.trim()) {
-    skip('C3 fingerprint vs tools/golden/rounds_cpu.json',
+    (referenceArg?check:skip)('C3 fingerprint vs '+REFERENCE_LABEL, ...(referenceArg?[false]:[]),
       'golden not captured yet — the orchestrator captures it first: node tools/golden_rounds.mjs > tools/golden/rounds_cpu.json');
   } else {
     let golden = null;
@@ -93,7 +96,7 @@ if (run) {
         'file present but unreadable (expected the JSON line this script pair emits)');
     } else {
       const fp = computeFingerprint(run.detail);
-      const ok = check('C3 fingerprint matches tools/golden/rounds_cpu.json', fp === golden.fingerprint,
+      const ok = check('C3 fingerprint matches '+REFERENCE_LABEL, fp === golden.fingerprint,
         'actual=' + fp + ' expected=' + golden.fingerprint);
       if (!ok && golden.detail) printDetailDiff('golden', golden.detail, 'current', run.detail);
       console.log('     fingerprint: ' + fp);

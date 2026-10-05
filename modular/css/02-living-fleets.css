@@ -242,3 +242,11 @@ html,body{margin:0;background:#050b10;color:#d7e2e4;min-height:100%;font-family:
  #vf.ux-v2 .film-dock button{padding:6px 5px;min-height:40px}
  #vf.ux-v2 .foot .perf{display:none}
 }
+
+/* Civilian fleet identity stays compact in both command layouts. */
+.militia-brief{margin:12px 0;padding:14px;border:1px solid #e4b87545;border-radius:10px;background:linear-gradient(145deg,#342b1e99,#14262180);color:#e9dfcd}
+.militia-brief[hidden]{display:none}
+.militia-tag{display:block;font:9px ui-monospace,monospace;letter-spacing:.12em;color:#e4b875;margin-bottom:8px}
+.militia-brief strong{display:block;font-size:13px}.militia-brief p{font-size:11px;line-height:1.65;color:#bdb9a9;margin:8px 0}
+.militia-weapons{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0}.militia-weapons span{font-size:9px;padding:4px 6px;border-radius:4px;background:#ffffff09;color:#a9d4c0}
+.militia-brief small{font-size:9px;line-height:1.6;color:#c5aa80;display:block}

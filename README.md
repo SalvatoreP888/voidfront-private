@@ -26,6 +26,8 @@ Choose **Command → Defending faction → Aurora Covenant** for an ivory-and-vi
 escort fleet with split-wing hulls, deeper shields, and shield-focused Lumen
 ion weapons. Changing either faction restarts the sector.
 
+Choose **Command → Defending faction → The Militia** for a civilian swarm: Firefly shuttles, Powderkeg haulers, Latchkey tugs, Junkyard cutters and Hearth mining cruisers. Their scrapshot, salvage coilguns, bottle rockets and repurposed quarry cutters defend shallow-shielded civilian hulls. Shipyards and relief convoys reinforce volunteer wings; capital ships are unavailable.
+
 Ships use **Individual pilots** by default: persistent targets, committed
 attack passes, stable firing lanes, and smoother arrivals. Select a vessel to
 see its role and current reasoning. **Systems → Ship intelligence → Classic
@@ -58,15 +60,13 @@ node tools/regress_recovery.mjs    # forced-failure recovery
 node tools/regress_pool.mjs        # pool reuse + golden re-check
 node tools/regress_obstacles.mjs   # revisioned static-obstacle uploads
 node tools/regress_pilots.mjs      # UX v2, Aurora, pilot tactics + save/load
+node tools/regress_militia.mjs     # legal civilian fleet, weapons, production, save/load
 ```
 
-On Linux, the Node server's root is currently a hard-coded Windows path. Use
-`python modular/launcher.py --no-browser`, then set `VF_BASE_URL` to its printed
-loopback origin and `CHROME_BIN` to the installed Chromium executable before
-running suites. For example, with port 8099:
+Install the harness dependencies with `npm ci --prefix tools`; its lockfile is committed. The Node server resolves `modular/` relative to its own file on Windows and Linux. `VF_SERVE_ROOT` can point to a separate baseline checkout. On Linux, set the Chromium path and server URL before running suites. For example, with `node tools/serve.mjs 8742`:
 
 ```bash
-export VF_BASE_URL=http://127.0.0.1:8099/
+export VF_BASE_URL=http://127.0.0.1:8742/
 export CHROME_BIN=/usr/bin/chromium
 node tools/regress_pilots.mjs
 ```
@@ -79,7 +79,9 @@ can fail with `stdin is not a tty`); kill the server when done. Software flags
 are on by default — label every run **software (SwiftShader)**, never hardware.
 
 Behavior gate: golden fingerprint `a80212f3…4ca4d0`
-(`tools/golden/rounds_cpu.json`) must stay bit-identical across every change.
+(`tools/golden/rounds_cpu.json`) must stay bit-identical across every change. The accepted UX v2 baseline already differs from that historical file (see CHANGELOG). CI retains the historical audit and separately blocks on Classic parity and complete battle-state parity against `90ac3eb` on the same runner; it never regenerates the historical golden.
+
+For paired large-battle measurements, serve that baseline separately, set `VF_BASELINE_URL`, then run `node tools/regress_battle_perf.mjs`. It alternates five samples per build and writes raw evidence under `tools/perf_evidence/`. See [VF-036 performance evidence](docs/VF036_PERFORMANCE.md).
 
 ## Repository map
 
