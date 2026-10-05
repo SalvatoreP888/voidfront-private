@@ -10,6 +10,7 @@ if(!baseline)throw new Error('VF_BASELINE_URL is required');
 const sizes=(process.env.VF_BATTLE_SIZES||'500,1000,2000').split(',').map(Number);
 const repeats=Number(process.env.VF_REPEAT||3),profile=process.env.VF_PROFILE!=='0';
 const tacticsOff=process.env.VF_TACTICS_OFF==='1';
+const autonomous=process.env.VF_AUTONOMOUS==='1';
 const evidenceName=process.env.VF_EVIDENCE_NAME||'vf037-battle-scale.json';
 if(!/^[a-zA-Z0-9_-]+\.json$/.test(evidenceName))throw new Error('Invalid evidence filename');
 if(!sizes.every(n=>Number.isInteger(n)&&n>=62&&n%2===0)||!Number.isInteger(repeats)||repeats<1)throw new Error('Invalid size / repeat count');
@@ -17,14 +18,19 @@ const {browser,args}=await launchBrowser(),{page,errors}=await openAppPage(brows
 const codec=fs.readFileSync(new URL('../modular/js/05-save-codec.js',import.meta.url),'utf8');
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 const median=a=>a.slice().sort((a,b)=>a-b)[Math.floor(a.length/2)];
-const evidence={capturedAt:new Date().toISOString(),baselineCommit:process.env.VF_BASELINE_COMMIT||'unspecified',candidateCommit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),dirtyWorktree:!!execFileSync('git',['status','--porcelain'],{encoding:'utf8'}).trim(),browser:await browser.version(),args,software:true,viewport:{width:1280,height:800,dpr:1},fixture:'exact-size swarm battle',tacticsOff,metadataExclusion:tacticsOff?'globals.extras.factionTactics=false only (new persisted choice); all gameplay fields retained':null,seed:79321,warmupSteps:120,simSteps:180,renderFrames:60,repeats,stageProfiling:profile,battles:[],errors};
+const evidence={capturedAt:new Date().toISOString(),baselineCommit:process.env.VF_BASELINE_COMMIT||'unspecified',candidateCommit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),dirtyWorktree:!!execFileSync('git',['status','--porcelain'],{encoding:'utf8'}).trim(),browser:await browser.version(),args,software:true,viewport:{width:1280,height:800,dpr:1},fixture:'exact-size swarm battle',autonomous,tacticsOff,metadataExclusion:tacticsOff?'globals.extras.factionTactics=false only (new persisted choice); all gameplay fields retained':null,seed:79321,warmupSteps:120,simSteps:180,renderFrames:60,repeats,stageProfiling:profile,battles:[],errors};
+async function setup(size){
+ const placed=await page.evaluate(setupSwarmBattle,{ships:size});
+ if(autonomous)await page.evaluate(()=>{for(const s of vf().__test.state().ships)s.order=null;});
+ return placed;
+}
 async function prepare(url,size){
  await gotoApp(page,url);await waitAppReady(page);await selectComputeBackend(page,'cpu');await selectRenderBackend(page,'canvas');
  await page.evaluate(()=>{vf().__test.pause(true);vf().__test.setPilotMode('tactical');});await page.evaluate(codec);
  if(tacticsOff)await page.evaluate(()=>{const t=vf().__test;t.setFactionTactics?.(false);if(t.experience.factionTactics===true)throw Error('Failed to disable faction tactics');});
- const setup=await page.evaluate(setupSwarmBattle,{ships:size});
- check(`${size}: placed every requested ship`,setup.ships===size&&await page.evaluate(()=>vf().__test.state().ships.filter(s=>s.alive).length)===size,JSON.stringify(setup));
- return setup;
+ const placed=await setup(size);
+ check(`${size}: placed every requested ship`,placed.ships===size&&await page.evaluate(()=>vf().__test.state().ships.filter(s=>s.alive).length)===size,JSON.stringify(placed));
+ return placed;
 }
 // Hash canonical SaveCodec state in the browser to avoid shipping huge hull
 // documents across CDP. Only the codec's transient static query stamp is omitted.
@@ -44,7 +50,7 @@ try{
   const battle={ships:size,variants:{baseline:{url:baseline,samples:[]},candidate:{url:resolveBaseUrl(),samples:[]}}};let reference=null;
   for(let run=0;run<repeats;run++)for(const key of run%2?['candidate','baseline']:['baseline','candidate']){
    const v=battle.variants[key];v.setup=await prepare(v.url,size);
-   await page.evaluate(()=>vf().__test.bench(30,2));await page.evaluate(setupSwarmBattle,{ships:size});
+   await page.evaluate(()=>vf().__test.bench(30,2));await setup(size);
    await page.evaluate(profile=>vf().__test.perf(profile),profile);
    const bench=await page.evaluate(()=>vf().__test.bench(180,60));
    const state=await capture(run===0);reference??=state.fingerprint;

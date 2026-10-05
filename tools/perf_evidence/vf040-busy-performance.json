@@ -1,0 +1,185 @@
+{
+  "capturedAt": "2026-10-05T10:36:46.168Z",
+  "baselineCommit": "b8ef02308de611da125d9b8c8ec59abf73aadf13",
+  "candidateCommit": "f034b1954934299080bc8e8f93551a944790e165",
+  "dirtyWorktree": true,
+  "browser": "Chrome/151.0.7922.173",
+  "software": true,
+  "args": [
+    "--no-sandbox",
+    "--disable-gpu-sandbox",
+    "--enable-unsafe-swiftshader"
+  ],
+  "viewport": {
+    "width": 1280,
+    "height": 800,
+    "dpr": 1
+  },
+  "fixture": "loaded mixed battle at tick 1800",
+  "snapshot": {
+    "bytes": 37264601,
+    "tick": 1800,
+    "ships": 999,
+    "rounds": 943,
+    "wrecks": 2763,
+    "SHA256": "0cef29947ce904c5ae5cada3f4aa4d88d1f47169157c1c6f74965652291e0420"
+  },
+  "warmupTicks": 120,
+  "timedTicks": 180,
+  "repeats": 5,
+  "variants": {
+    "baseline": {
+      "url": "http://127.0.0.1:8803/",
+      "samples": [
+        {
+          "simMsPerTick": 27.578888888905446,
+          "renderMsPerFrame": 11.068333333358169,
+          "hudMsPerCall": 12.225,
+          "ships": 989,
+          "wrecks": 2769,
+          "rounds": 977,
+          "world": [
+            144000,
+            84000
+          ],
+          "fingerprint": "c082a28afc3805a2f318a8a0f99fc1e092649e3714c1682ad3187bb8e8763fe9"
+        },
+        {
+          "simMsPerTick": 32.79499999996688,
+          "renderMsPerFrame": 12.098333333432674,
+          "hudMsPerCall": 12.779999999701976,
+          "ships": 989,
+          "wrecks": 2769,
+          "rounds": 977,
+          "world": [
+            144000,
+            84000
+          ],
+          "fingerprint": "c082a28afc3805a2f318a8a0f99fc1e092649e3714c1682ad3187bb8e8763fe9"
+        },
+        {
+          "simMsPerTick": 29.891666666666666,
+          "renderMsPerFrame": 11.518333333358168,
+          "hudMsPerCall": 12.479999999701977,
+          "ships": 989,
+          "wrecks": 2769,
+          "rounds": 977,
+          "world": [
+            144000,
+            84000
+          ],
+          "fingerprint": "c082a28afc3805a2f318a8a0f99fc1e092649e3714c1682ad3187bb8e8763fe9"
+        },
+        {
+          "simMsPerTick": 29.395555555572113,
+          "renderMsPerFrame": 12.310000000024836,
+          "hudMsPerCall": 13.625,
+          "ships": 989,
+          "wrecks": 2769,
+          "rounds": 977,
+          "world": [
+            144000,
+            84000
+          ],
+          "fingerprint": "c082a28afc3805a2f318a8a0f99fc1e092649e3714c1682ad3187bb8e8763fe9"
+        },
+        {
+          "simMsPerTick": 31.116111111102832,
+          "renderMsPerFrame": 13.126666666691502,
+          "hudMsPerCall": 5.240000000223517,
+          "ships": 989,
+          "wrecks": 2769,
+          "rounds": 977,
+          "world": [
+            144000,
+            84000
+          ],
+          "fingerprint": "c082a28afc3805a2f318a8a0f99fc1e092649e3714c1682ad3187bb8e8763fe9"
+        }
+      ],
+      "mainSHA256": "3a26efe1509a20f7a95fdaef619687de8a04e477aecf04504e6a26e184c59e31",
+      "median": {
+        "simMsPerTick": 29.891666666666666,
+        "renderMsPerFrame": 12.098333333432674,
+        "hudMsPerCall": 12.479999999701977
+      }
+    },
+    "candidate": {
+      "url": "http://127.0.0.1:8804/",
+      "samples": [
+        {
+          "simMsPerTick": 29.136666666674945,
+          "renderMsPerFrame": 11.948333333308499,
+          "hudMsPerCall": 12.635000000149011,
+          "ships": 989,
+          "wrecks": 2769,
+          "rounds": 977,
+          "world": [
+            144000,
+            84000
+          ],
+          "fingerprint": "c082a28afc3805a2f318a8a0f99fc1e092649e3714c1682ad3187bb8e8763fe9"
+        },
+        {
+          "simMsPerTick": 30.3422222222305,
+          "renderMsPerFrame": 12.65,
+          "hudMsPerCall": 12.764999999850989,
+          "ships": 989,
+          "wrecks": 2769,
+          "rounds": 977,
+          "world": [
+            144000,
+            84000
+          ],
+          "fingerprint": "c082a28afc3805a2f318a8a0f99fc1e092649e3714c1682ad3187bb8e8763fe9"
+        },
+        {
+          "simMsPerTick": 27.573333333308497,
+          "renderMsPerFrame": 10.939999999975164,
+          "hudMsPerCall": 12.280000000074505,
+          "ships": 989,
+          "wrecks": 2769,
+          "rounds": 977,
+          "world": [
+            144000,
+            84000
+          ],
+          "fingerprint": "c082a28afc3805a2f318a8a0f99fc1e092649e3714c1682ad3187bb8e8763fe9"
+        },
+        {
+          "simMsPerTick": 29.789444444452723,
+          "renderMsPerFrame": 11.984999999900658,
+          "hudMsPerCall": 12.770000000298023,
+          "ships": 989,
+          "wrecks": 2769,
+          "rounds": 977,
+          "world": [
+            144000,
+            84000
+          ],
+          "fingerprint": "c082a28afc3805a2f318a8a0f99fc1e092649e3714c1682ad3187bb8e8763fe9"
+        },
+        {
+          "simMsPerTick": 26.324444444436168,
+          "renderMsPerFrame": 11.106666666641832,
+          "hudMsPerCall": 12.294999999925494,
+          "ships": 989,
+          "wrecks": 2769,
+          "rounds": 977,
+          "world": [
+            144000,
+            84000
+          ],
+          "fingerprint": "c082a28afc3805a2f318a8a0f99fc1e092649e3714c1682ad3187bb8e8763fe9"
+        }
+      ],
+      "mainSHA256": "b305e8895620b3452653e59ea4236ff11edcf01fe678597a941b89e4a8df0596",
+      "median": {
+        "simMsPerTick": 29.136666666674945,
+        "renderMsPerFrame": 11.948333333308499,
+        "hudMsPerCall": 12.635000000149011
+      }
+    }
+  },
+  "errors": []
+}

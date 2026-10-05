@@ -1,0 +1,58 @@
+{
+  "label": "historical advisory audit after CLI argument correction",
+  "args": [
+    "--expect=tools/golden/rounds_cpu.json"
+  ],
+  "exitCode": 1,
+  "sourceSHA256": "71c006d5b940d90443da2b84fc971996d91b48f51731f98f6be3fa1e359f8c2a",
+  "harnessSHA256": "00a302d5086b19b77d6c9ccc5a72fc4357dfbc3b4c4ec881b69a752717a9cbff",
+  "goldenFileSHA256": "73146c98fec67caae286493d35d9ab3838756c5e5b63c91d4c28fe152f6dc216",
+  "report": {
+    "ok": false,
+    "fingerprints": [
+      "bdf78c316f3d14a3cf746a399ad7f7b122e8fe588334aea6b20d536f931a3be5"
+    ],
+    "expected": "a80212f3907adca4b8972b58666e7c5f7ec482a518ce158d2196152674dca4d0",
+    "problems": [
+      "run 1: bdf78c316f3d14a3cf746a399ad7f7b122e8fe588334aea6b20d536f931a3be5 != expected a80212f3907adca4b8972b58666e7c5f7ec482a518ce158d2196152674dca4d0"
+    ],
+    "detail": {
+      "kills": [
+        95,
+        21
+      ],
+      "combat": {
+        "ricochets": 26,
+        "penetrations": 127,
+        "shieldHits": 265,
+        "shieldBreaks": 6,
+        "explosions": 343,
+        "spall": 969
+      },
+      "wing": {
+        "proximityBursts": 17,
+        "seekerShieldHits": 13,
+        "droneImpacts": 0,
+        "missilesIntercepted": 0,
+        "seekerHits": 277
+      },
+      "escalation": {
+        "shots": 657,
+        "railShots": 29,
+        "bioShots": 628,
+        "clusters": 22,
+        "children": 132,
+        "combos": 0,
+        "machineIntercepts": 0,
+        "cancelled": 10
+      },
+      "rounds": 139,
+      "wrecks": 50,
+      "chips": 236,
+      "ships": 542,
+      "shipsAlive": 542,
+      "sim": 40,
+      "rngState": 11902739
+    }
+  }
+}

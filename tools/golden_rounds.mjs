@@ -183,7 +183,9 @@ async function main() {
   //   node tools/golden_rounds.mjs > tools/golden/rounds_cpu.json
   // (harness.mjs loggers use console.log; redirect them here.)
   console.log = (...args) => console.error(...args);
-  const argv = process.argv.slice(2);
+  // Accept the equals form used by the workflow as well as the documented
+  // separate argument. Previously --expect=path silently ran capture mode.
+  const argv = process.argv.slice(2).flatMap(arg => arg.startsWith('--expect=') ? ['--expect', arg.slice('--expect='.length)] : [arg]);
   const expectIdx = argv.indexOf('--expect');
   const expectPath = expectIdx >= 0 ? argv[expectIdx + 1] : null;
   if (expectIdx >= 0 && (!expectPath || expectPath.startsWith('--'))) { usage(); process.exit(2); }

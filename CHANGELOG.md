@@ -22,6 +22,19 @@
   role tactics, and Classic bypasses faction tactics. New tactics intentionally
   change autonomous battles; compatibility and new gameplay are checked
   separately. Player battle presets are excluded from this release.
+- Five alternating CPU/Canvas timing pairs measured 5.69% / 1.91% / 7.61%
+  median simulation reductions at 500 / 1,000 / 2,000 ships with exact saved-state
+  parity. A separate loaded battle with projectiles/wreckage measured 2.53%.
+  Raw windows, intermediate attempts and slower samples are retained; these
+  software results are not hardware FPS or a guarantee for every battle.
+- All 15 factions, physical tactics, manual orders, saves, formations and
+  rendered desktop/mobile builds pass local blocking gates. Three 120-second
+  growth battles pass all 72 full-state checkpoints and battlefield pixels,
+  peaking at 1,650 ships / 2,241 rounds / 2,771 wreck fragments. Classic matches
+  the accepted runner reference; the historical golden remains unchanged.
+- Corrected the historical audit CLI ignoring `--expect=path`; both forms now
+  compare the original golden. The known mismatch stays advisory and the file
+  is preserved. Remote Actions status remains inaccessible (API Forbidden).
 - Plan, provenance and validation: [VF-040 performance/tactics plan](docs/VF040_PERFORMANCE_TACTICS_PLAN.md).
 
 ## 2026-10-04 (ET) — VF-039: faction consistency and stable fleet fan-out
