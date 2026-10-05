@@ -57,6 +57,10 @@ jobs:
         env:
           VF_EVIDENCE_NAME: vf044-v2-selection-ci.json
         run: node tools/regress_v2_selection.mjs
+      - name: V2 physical heavy hits, shields and friendly obstruction
+        env:
+          VF_EVIDENCE_NAME: vf045-v2-impacts-ci.json
+        run: node tools/regress_v2_impacts.mjs
       - name: Standalone V2 workspace, slots and embedded compression worker
         env:
           VF_BASE_URL: http://127.0.0.1:8745/
@@ -74,6 +78,12 @@ jobs:
           VF_APP_PATH: Voidfront_Ancients_Ascendant.html
           VF_EVIDENCE_NAME: vf044-v2-selection-standalone-ci.json
         run: node tools/regress_v2_selection.mjs
+      - name: Standalone V2 physical impacts
+        env:
+          VF_BASE_URL: http://127.0.0.1:8745/
+          VF_APP_PATH: Voidfront_Ancients_Ascendant.html
+          VF_EVIDENCE_NAME: vf045-v2-impacts-standalone-ci.json
+        run: node tools/regress_v2_impacts.mjs
       - name: V2 sustained growth and portable complete continuation
         env:
           VF_SUSTAINED_TICKS: 3600

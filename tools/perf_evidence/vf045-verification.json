@@ -1,0 +1,123 @@
+{
+  "capturedAt": "2026-10-05T21:24:09.814622+00:00",
+  "label": "software CPU/Canvas correctness; no physical-GPU FPS qualification",
+  "baselineCommit": "ef13d8e8c424dfc3cdc62c7970d1c8a1308aadfc",
+  "candidate": "tested working tree identified by source SHA256",
+  "sourceSHA256": {
+    "modular/js/03-main.js": "ba89c005baf7efe2664ed2090f4c4b302477e4fa65b757d8bcf823cdefc3dfeb",
+    "modular/js/05-save-codec.js": "21e818689f8a46064618704d1b70313845bfc368154a3c734cff815986f68fa0",
+    "tools/regress_v2_impacts.mjs": "0e641ec890b263a74b0f42521acaefe8842019b9c246a197121c9742c0c40894",
+    "tools/regress_v2_save.cjs": "58f89b3cc59557ab80b1b6077c2fed3379f6a4d257fb247ddfc52adbf6b278f9",
+    "Voidfront_Ancients_Ascendant.html": "502c5a5d1d0d3cdfa550cf63e2b613ec791268a9580d3b66fb2e464618a3c77d"
+  },
+  "checks": [
+    {
+      "evidence": "vf045-v2-impacts.json",
+      "result": {
+        "fails": 0,
+        "skips": 0,
+        "completed": true,
+        "fatalError": null
+      }
+    },
+    {
+      "evidence": "vf045-v2-impacts-standalone.json",
+      "result": {
+        "fails": 0,
+        "skips": 0,
+        "completed": true,
+        "fatalError": null
+      }
+    },
+    {
+      "evidence": "vf045-v2-player.json",
+      "result": {
+        "fails": 0,
+        "skips": 0
+      }
+    },
+    {
+      "evidence": "vf045-v2-player-standalone.json",
+      "result": {
+        "fails": 0,
+        "skips": 0
+      }
+    },
+    {
+      "evidence": "vf045-militia-continuation.json",
+      "result": {
+        "fails": 0,
+        "skips": 0,
+        "completed": true,
+        "fatalError": null
+      }
+    },
+    {
+      "evidence": "vf045-v2-sustained.json",
+      "result": {
+        "fails": 0,
+        "skips": 0,
+        "completed": true,
+        "fatalError": null
+      }
+    },
+    {
+      "evidence": "vf045-v1-rounds.json",
+      "result": {
+        "fails": 0,
+        "skips": 0,
+        "checks": 11
+      }
+    },
+    {
+      "evidence": "vf045-v1-scale.json",
+      "result": {
+        "fails": 0,
+        "skips": 0,
+        "checks": 34
+      }
+    }
+  ],
+  "nodeChecks": {
+    "core": 6,
+    "compactSave": 8,
+    "legacySave": 24,
+    "fails": 0,
+    "skips": 0
+  },
+  "build": "fresh monolith and manifest match; node syntax, workflow YAML and git diff checks pass",
+  "combatAssertionsPerBuild": 314,
+  "sustainedCoverage": {
+    "ticksPerCase": 3600,
+    "simulatedSecondsPerCase": 60,
+    "cases": [
+      "mixed",
+      "militia",
+      "capital",
+      "machine"
+    ],
+    "productionAndRelief": true,
+    "exactImmediateLoadAnd120TickContinuation": true
+  },
+  "retainedDiagnosis": [
+    {
+      "evidence": "vf045-impacts-before.json",
+      "explanation": "Expected failures on unmodified ef13d8e: outpost/main battery contact centers outside tiny hulls and fixed craters lose heavy-shot energy."
+    },
+    {
+      "evidence": "vf045-sustained-before-savefix.json",
+      "explanation": "Initial physics candidate: Militia physical continuation matched, but two voxel dirty flags differed after redraw."
+    },
+    {
+      "evidence": "vf045-sustained-before-cachefix.json",
+      "explanation": "Canonical delta-base correction alone did not remove redraw-cache differences. Compact snapshots now omit dirty with sprite; physical state assertions remain unchanged."
+    }
+  ],
+  "compatibility": "Intentional V2 impact correction. V1 ordered state and accepted classic fingerprint preserved. Older compact saves still load; new compact captures omit drawing-cache warmth. Historical golden and evidence unchanged.",
+  "rollback": "Choose V1 in the battle workspace, or revert the VF-045 commit without rewriting history.",
+  "limitations": [
+    "Software rendering only; physical GPU/browser combinations are unqualified.",
+    "Single paired V1 scale sample per size; performance figures are diagnostics, not a speedup claim.",
+    "V2 outcomes intentionally differ from baseline under the corrected physical damage rules."
+  ]
+}

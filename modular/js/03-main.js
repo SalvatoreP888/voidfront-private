@@ -1965,7 +1965,13 @@ function damageHull(s,wx,wy,energy,dx=1,dy=0,kind='shell',by=-1,opts={}){if(shou
  if(energy<=0)return 0;
  const v=editableHull(s),q=toHull(s,wx,wy),ca=Math.cos(s.angle),sa=Math.sin(s.angle),vl=Math.hypot(dx,dy)||1,nx=(dx*ca+dy*sa)/vl,ny=(-dx*sa+dy*ca)/vl;
  const cut=kind==='cut',internal=kind==='internal',AP=!!opts.penetrating;
- const R=cut?Math.max(.7,energy/v.cs):clamp(1.0+Math.sqrt(energy)*.13,1.2,8.5);
+ const localRadius=clamp(1.0+Math.sqrt(energy)*.13,1.2,8.5);
+ // VF-045: heavy impacts must couple to a small hull's physical volume.
+ // A fixed voxel-radius crater discarded almost all overmatching energy.
+ // Grow the shock footprint only when a live V2 hull takes >= half its rated
+ // hull strength; shields and incidence have already reduced this energy.
+ const overmatch=gameEdition==='v2'&&!s.isWreck&&!cut&&energy>=s.d.hp*.5;
+ const R=cut?Math.max(.7,energy/v.cs):overmatch?Math.max(localRadius,Math.min(Math.hypot(v.nx,v.ny),v.nx*.5*Math.sqrt(energy/s.d.hp))):localRadius;
  const longitudinal=AP?R*1.6:R,lateral=AP?Math.max(.72,R*.45):R;
  const cx=q.x+(cut||internal?0:nx*longitudinal*.42),cy=q.y+(cut||internal?0:ny*longitudinal*.42),cz=Math.min(v.nz-1.5,1.5+R*.3);
  const candidates=[],extent=Math.max(longitudinal,lateral);let weights=0;
@@ -2051,14 +2057,19 @@ function impactProjectile(p,s,h){
  if(p.improvedSeeker)wingUpgradeStats.seekerHits++;if(p.ramDrone)recordRamImpact(p);
  primerInteraction(p,s);
  const rvx=p.vx-s.vx,rvy=p.vy-s.vy,speed=Math.hypot(rvx,rvy)||1,n=localSurfaceNormal(s,h,rvx,rvy),cos=clamp(-(rvx*n.nx+rvy*n.ny)/speed,0,1),v=hullData(s),material=v.mat[h.i],weapon=p.weapon;
+ // The wide swept contact is at the projectile perimeter. Its center may be
+ // entirely outside a fighter. Couple damage to the actual contacted voxel,
+ // while leaving projectile position, normals and flight on the swept path.
+ const solidContact=(gameEdition==='v2'||p.improvedSeeker||p.ramDrone)?hullWorld(s,h.x+.5,h.y+.5):null;
+ const mx=solidContact?solidContact.x:p.x,my=solidContact?solidContact.y:p.y;
  const ricochet=weapon.ricochet&&material===VX.ARMOR&&cos<.27&&p.bounces<1&&p.penLeft<2.5;
  if(ricochet){
   const dot=rvx*n.nx+rvy*n.ny,newX=(rvx-2*dot*n.nx)*.66+s.vx,newY=(rvy-2*dot*n.ny)*.66+s.vy;
-  damageHull(s,p.x,p.y,p.damage*.12,p.vx,p.vy,'glance',p.team,{defer:true,bypassShield:true});impactImpulse(s,p.x,p.y,(p.vx-newX)*p.mass,(p.vy-newY)*p.mass);
+  const gx=gameEdition==='v2'?mx:p.x,gy=gameEdition==='v2'?my:p.y;
+  damageHull(s,gx,gy,p.damage*.12,p.vx,p.vy,'glance',p.team,{defer:true,bypassShield:true});impactImpulse(s,gx,gy,(p.vx-newX)*p.mass,(p.vy-newY)*p.mass);
   changeFlight(p,newX,newY,'armor ricochet');p.damage*=.5;p.bounces++;p.x+=n.nx*(p.r+1);p.y+=n.ny*(p.r+1);p.penLeft=0;combatStats.ricochets++;combatEffect('spark',p.x,p.y,19,'#f4db94');return true;
  }
  const armor=(ARMOR_RESIST[material]||1),effective=p.damage*(material===VX.ARMOR?(.45+.55*cos):1),penetrating=p.penLeft>=armor;
- const specialContact=p.improvedSeeker||p.ramDrone;const solidContact=specialContact?hullWorld(s,h.x+.5,h.y+.5):null;const mx=solidContact?solidContact.x:p.x,my=solidContact?solidContact.y:p.y;
  damageHull(s,mx,my,effective,p.vx,p.vy,p.kind,p.team,{defer:true,bypassShield:true,penetrating,sourceId:p.source});
  const momentum=p.mass*speed*(penetrating?.38:1),ux=rvx/speed,uy=rvy/speed;impactImpulse(s,mx,my,ux*momentum,uy*momentum);
  addHullEffect(s,p,mx,my);p.directHit=s.id;

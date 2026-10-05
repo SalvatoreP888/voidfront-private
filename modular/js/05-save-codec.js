@@ -294,7 +294,9 @@
     if (!m) return null;
     var o = {};
     for (var k of Object.keys(m)) {
-      if (k === 'sprite') continue;
+      // A compact snapshot has no sprite, so cache warmth is meaningless.
+      // Keeping dirty would make equivalent battles differ after a redraw.
+      if (k === 'sprite' || compactCapture && k === 'dirty') continue;
       var f = freezePlain(m[k]);
       if (f !== undefined) o[k] = f;
     }
@@ -315,7 +317,7 @@
     if (!v || !base || v.nx !== base.nx || v.ny !== base.ny || v.nz !== base.nz) return freezeTemplate(v);
     var fields = {}, chunks = {};
     for (var k of Object.keys(v)) {
-      if (k === 'sprite' || k === 'mat' || k === 'hp' || k === 'top' || k === 'role') continue;
+      if (k === 'sprite' || k === 'dirty' || k === 'mat' || k === 'hp' || k === 'top' || k === 'role') continue;
       if (v[k] !== base[k]) fields[k] = freezePlain(v[k]);
     }
     for (var name of ['mat', 'hp', 'top', 'role']) {
@@ -377,7 +379,11 @@
     o.order = freezeOrder(s.order);
     o.aiVel = freezeAiVel(s.aiVel);
     o.homeStart = freezeHomeStart(s.homeStart);
-    o.vox = compactCapture ? freezeDamage(s.vox, s.model) : freezeTemplate(s.vox);
+    // A recreated template can be byte-identical but have different redraw
+    // metadata. Delta fields must compare with the base actually saved for
+    // this class, rather than a second live instance owned by the vessel.
+    var damageBase = compactContext && compactContext.bases.get(s.team + ':' + s.type);
+    o.vox = compactCapture ? freezeDamage(s.vox, damageBase || s.model) : freezeTemplate(s.vox);
     o.shieldBanks = Array.isArray(s.shieldBanks) ? s.shieldBanks.map(function (b) {
       return { energy: b.energy, cap: b.cap, lastHit: b.lastHit, rebootUntil: b.rebootUntil, online: b.online, pulse: b.pulse };
     }) : null;
@@ -485,6 +491,7 @@
       var key = team + ':' + type;
       if (seen[key] || !model) return;
       seen[key] = 1;
+      if (compactContext) compactContext.bases.set(key, model);
       templates[key] = freezeTemplate(model);
     }
     for (var i = 0; i < st.ships.length; i++) {
@@ -562,7 +569,7 @@
   function captureCompact(st, aux) {
     if (!v2) fail('VF_SAVE_ENCODING', 'compact codec unavailable');
     var previous = compactCapture, previousContext = compactContext; compactCapture = true;
-    compactContext = { active: new Set(st.ships), activeGroups:new Set(st.groups||[]), ships: new Map(), rounds: new Map(),groups:new Map() };
+    compactContext = { active: new Set(st.ships), activeGroups:new Set(st.groups||[]), ships: new Map(), rounds: new Map(),groups:new Map(),bases:new Map() };
     try {
       var doc = capture(st, aux);
       doc.schema = COMPACT_SCHEMA_VERSION; doc.encoding = COMPACT_ENCODING;

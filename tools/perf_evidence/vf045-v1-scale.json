@@ -1,0 +1,1484 @@
+{
+  "capturedAt": "2026-10-05T21:21:15.822Z",
+  "baselineCommit": "ef13d8e8c424dfc3cdc62c7970d1c8a1308aadfc",
+  "candidateCommit": "ef13d8e8c424dfc3cdc62c7970d1c8a1308aadfc",
+  "dirtyWorktree": true,
+  "browser": "Chrome/151.0.7922.173",
+  "args": [
+    "--no-sandbox",
+    "--disable-gpu-sandbox",
+    "--enable-unsafe-swiftshader"
+  ],
+  "software": true,
+  "viewport": {
+    "width": 1280,
+    "height": 800,
+    "dpr": 1
+  },
+  "fixture": "exact-size swarm battle",
+  "autonomous": false,
+  "tacticsOff": false,
+  "sandboxOff": false,
+  "metadataExclusion": null,
+  "seed": 79321,
+  "warmupSteps": 120,
+  "simSteps": 180,
+  "renderFrames": 60,
+  "repeats": 1,
+  "stageProfiling": true,
+  "battles": [
+    {
+      "ships": 500,
+      "variants": {
+        "baseline": {
+          "url": "http://127.0.0.1:52632/",
+          "samples": [
+            {
+              "simMsPerTick": 7.276111111127668,
+              "renderMsPerFrame": 7.311666666716337,
+              "hudMsPerCall": 0.9,
+              "ships": 500,
+              "wrecks": 42,
+              "rounds": 268,
+              "world": [
+                144000,
+                84000
+              ],
+              "stages": {
+                "enabled": true,
+                "cap": 512,
+                "requested": 0.75,
+                "actual": null,
+                "stages": {
+                  "movement": {
+                    "count": 300,
+                    "n": 300,
+                    "totalMs": 807.2,
+                    "p50": 2.4,
+                    "p95": 4.3,
+                    "p99": 7.6,
+                    "max": 9.7
+                  },
+                  "shipContacts": {
+                    "count": 300,
+                    "n": 300,
+                    "totalMs": 192.1,
+                    "p50": 0.4,
+                    "p95": 1.6,
+                    "p99": 2.5,
+                    "max": 2.8
+                  },
+                  "arsenals": {
+                    "count": 300,
+                    "n": 300,
+                    "totalMs": 448.4,
+                    "p50": 1.4,
+                    "p95": 3.1,
+                    "p99": 5.2,
+                    "max": 8.8
+                  },
+                  "updateRounds": {
+                    "count": 300,
+                    "n": 300,
+                    "totalMs": 260.6,
+                    "p50": 0.3,
+                    "p95": 2.7,
+                    "p99": 4.4,
+                    "max": 6.3
+                  },
+                  "updateWrecks": {
+                    "count": 300,
+                    "n": 300,
+                    "totalMs": 7.5,
+                    "p50": 0,
+                    "p95": 0.1,
+                    "p99": 0.3,
+                    "max": 0.6
+                  },
+                  "step": {
+                    "count": 300,
+                    "n": 300,
+                    "totalMs": 1757.5,
+                    "p50": 4.9,
+                    "p95": 10.9,
+                    "p99": 16.6,
+                    "max": 19.9
+                  },
+                  "renderScene": {
+                    "count": 64,
+                    "n": 64,
+                    "totalMs": 451.2,
+                    "p50": 2.5,
+                    "p95": 28,
+                    "p99": 29.4,
+                    "max": 29.4
+                  },
+                  "updateHUD": {
+                    "count": 1,
+                    "n": 1,
+                    "totalMs": 1.6,
+                    "p50": 1.6,
+                    "p95": 1.6,
+                    "p99": 1.6,
+                    "max": 1.6
+                  }
+                }
+              },
+              "fingerprint": "ce9a5c02db9ba9970b116ce78f69e66b0c419c741eb7d70518a634a03fae57df",
+              "save": {
+                "stable": true,
+                "bytes": 10797256
+              }
+            }
+          ],
+          "setup": {
+            "ships": 500,
+            "fighters": 440,
+            "escorts": 36,
+            "bombers": 24
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "cpu",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0,
+                "cpuTickMs": 24.421500009422505
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [
+                "No compatible WebGPU adapter."
+              ],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null
+            },
+            "graphics": {
+              "preference": "canvas",
+              "active": "canvas",
+              "checking": false,
+              "reason": "Canvas renderer selected. All gameplay features stay active.",
+              "errors": [
+                "No WebGPU adapter was available. Canvas 2D remains active."
+              ],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "COMPATIBILITY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+              "simulationBadge": "CPU SIM",
+              "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          },
+          "mainSHA256": "bd15046f7ee15f459eeae8642652e6fa048f51ef936a373e0e4dd14c7f9655f9",
+          "median": {
+            "simMsPerTick": 7.276111111127668,
+            "renderMsPerFrame": 7.311666666716337,
+            "hudMsPerCall": 0.9
+          }
+        },
+        "candidate": {
+          "url": "http://127.0.0.1:52631/",
+          "samples": [
+            {
+              "simMsPerTick": 7.906111111160782,
+              "renderMsPerFrame": 7.771666666616996,
+              "hudMsPerCall": 0.9649999998509884,
+              "ships": 500,
+              "wrecks": 42,
+              "rounds": 268,
+              "world": [
+                144000,
+                84000
+              ],
+              "stages": {
+                "enabled": true,
+                "cap": 512,
+                "requested": 0.75,
+                "actual": null,
+                "stages": {
+                  "movement": {
+                    "count": 300,
+                    "n": 300,
+                    "totalMs": 897.4,
+                    "p50": 2.6,
+                    "p95": 4.9,
+                    "p99": 8.9,
+                    "max": 28.2
+                  },
+                  "shipContacts": {
+                    "count": 300,
+                    "n": 300,
+                    "totalMs": 190.9,
+                    "p50": 0.4,
+                    "p95": 1.7,
+                    "p99": 2.5,
+                    "max": 2.9
+                  },
+                  "arsenals": {
+                    "count": 300,
+                    "n": 300,
+                    "totalMs": 468.4,
+                    "p50": 1.4,
+                    "p95": 3.6,
+                    "p99": 4.6,
+                    "max": 5.8
+                  },
+                  "updateRounds": {
+                    "count": 300,
+                    "n": 300,
+                    "totalMs": 280,
+                    "p50": 0.3,
+                    "p95": 3.1,
+                    "p99": 4.6,
+                    "max": 6.6
+                  },
+                  "updateWrecks": {
+                    "count": 300,
+                    "n": 300,
+                    "totalMs": 8.1,
+                    "p50": 0,
+                    "p95": 0.1,
+                    "p99": 0.3,
+                    "max": 0.7
+                  },
+                  "step": {
+                    "count": 300,
+                    "n": 300,
+                    "totalMs": 1887.4,
+                    "p50": 5.2,
+                    "p95": 12.8,
+                    "p99": 16.3,
+                    "max": 32.7
+                  },
+                  "renderScene": {
+                    "count": 64,
+                    "n": 64,
+                    "totalMs": 480.8,
+                    "p50": 2.6,
+                    "p95": 30.4,
+                    "p99": 34.8,
+                    "max": 34.8
+                  },
+                  "updateHUD": {
+                    "count": 1,
+                    "n": 1,
+                    "totalMs": 2.1,
+                    "p50": 2.1,
+                    "p95": 2.1,
+                    "p99": 2.1,
+                    "max": 2.1
+                  }
+                }
+              },
+              "fingerprint": "ce9a5c02db9ba9970b116ce78f69e66b0c419c741eb7d70518a634a03fae57df",
+              "save": {
+                "stable": true,
+                "bytes": 10797256
+              }
+            }
+          ],
+          "setup": {
+            "ships": 500,
+            "fighters": 440,
+            "escorts": 36,
+            "bombers": 24
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "cpu",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0,
+                "cpuTickMs": 19.94066666945815
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [
+                "No compatible WebGPU adapter."
+              ],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null
+            },
+            "graphics": {
+              "preference": "canvas",
+              "active": "canvas",
+              "checking": false,
+              "reason": "Canvas renderer selected. All gameplay features stay active.",
+              "errors": [
+                "No WebGPU adapter was available. Canvas 2D remains active."
+              ],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "COMPATIBILITY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+              "simulationBadge": "CPU SIM",
+              "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          },
+          "mainSHA256": "ba89c005baf7efe2664ed2090f4c4b302477e4fa65b757d8bcf823cdefc3dfeb",
+          "median": {
+            "simMsPerTick": 7.906111111160782,
+            "renderMsPerFrame": 7.771666666616996,
+            "hudMsPerCall": 0.9649999998509884
+          }
+        }
+      },
+      "playback": {
+        "wallMs": 5024.4000000059605,
+        "advancedSeconds": 5.016666666666654,
+        "telemetry": {
+          "enabled": true,
+          "cap": 240,
+          "requested": 1,
+          "actual": 0.9999354880330267,
+          "stages": {
+            "movement": {
+              "count": 301,
+              "n": 240,
+              "totalMs": 1003.8,
+              "p50": 3.2,
+              "p95": 5,
+              "p99": 6.9,
+              "max": 9.7
+            },
+            "shipContacts": {
+              "count": 301,
+              "n": 240,
+              "totalMs": 196.2,
+              "p50": 0.5,
+              "p95": 1.6,
+              "p99": 2,
+              "max": 2.8
+            },
+            "arsenals": {
+              "count": 301,
+              "n": 240,
+              "totalMs": 547.6,
+              "p50": 1.8,
+              "p95": 3.9,
+              "p99": 5.8,
+              "max": 6.9
+            },
+            "updateRounds": {
+              "count": 301,
+              "n": 240,
+              "totalMs": 263.5,
+              "p50": 0.8,
+              "p95": 2.7,
+              "p99": 3.3,
+              "max": 3.9
+            },
+            "updateWrecks": {
+              "count": 301,
+              "n": 240,
+              "totalMs": 8.2,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.2,
+              "max": 0.2
+            },
+            "step": {
+              "count": 301,
+              "n": 240,
+              "totalMs": 2109.3,
+              "p50": 7.2,
+              "p95": 11,
+              "p99": 15.8,
+              "max": 36.5
+            },
+            "frameSteps": {
+              "count": 265,
+              "n": 240,
+              "totalMs": 2111.7,
+              "p50": 6.9,
+              "p95": 18.7,
+              "p99": 19.8,
+              "max": 36.5
+            },
+            "renderScene": {
+              "count": 265,
+              "n": 240,
+              "totalMs": 629.5,
+              "p50": 1.5,
+              "p95": 7.9,
+              "p99": 10.9,
+              "max": 18.4
+            },
+            "frameInterval": {
+              "count": 264,
+              "n": 240,
+              "totalMs": 4983.1,
+              "p50": 16.7,
+              "p95": 33.4,
+              "p99": 33.4,
+              "max": 50.1
+            },
+            "updateHUD": {
+              "count": 24,
+              "n": 24,
+              "totalMs": 37.2,
+              "p50": 1.5,
+              "p95": 2,
+              "p99": 2.7,
+              "max": 2.7
+            }
+          }
+        },
+        "text": "BATTLE PERFORMANCE\n×\n55\nFPS\n18.3 ms / frame\nFrame p95 / p99\n33.3 ms / 33.4 ms\nSimulation / tick\n7.1 ms\nRender / frame\n2.2 ms\nInterface / refresh\n1.6 ms\nActual / target speed\n1× / 1×\n\n500 ships · 308 rounds · 34 wrecks\n\nCPU simulation · Canvas 2D rendering\n\nLargest measured sim stage: AI / movement · 3.3 ms/tick\n\nRecent timings · milliseconds. Render is host submission time; GPU work may finish later.",
+        "ships": 500
+      },
+      "load": {
+        "counts": {
+          "ships": 500,
+          "rounds": 266,
+          "wrecks": 42
+        },
+        "rep": {
+          "ships": 500,
+          "rounds": 266,
+          "wrecks": 42,
+          "resolved": 12470,
+          "missing": 0,
+          "scalars": true
+        },
+        "finite": true,
+        "roster": []
+      }
+    },
+    {
+      "ships": 1000,
+      "variants": {
+        "baseline": {
+          "url": "http://127.0.0.1:52632/",
+          "samples": [
+            {
+              "simMsPerTick": 16.034999999983444,
+              "renderMsPerFrame": 8.55499999995033,
+              "hudMsPerCall": 1.1800000004470348,
+              "ships": 1000,
+              "wrecks": 58,
+              "rounds": 210,
+              "world": [
+                144000,
+                84000
+              ],
+              "stages": {
+                "enabled": true,
+                "cap": 512,
+                "requested": 0.75,
+                "actual": null,
+                "stages": {
+                  "renderScene": {
+                    "count": 65,
+                    "n": 65,
+                    "totalMs": 533.3,
+                    "p50": 3.1,
+                    "p95": 27.3,
+                    "p99": 34.9,
+                    "max": 34.9
+                  },
+                  "movement": {
+                    "count": 300,
+                    "n": 300,
+                    "totalMs": 2017.8,
+                    "p50": 5.9,
+                    "p95": 10.1,
+                    "p99": 12.4,
+                    "max": 18.2
+                  },
+                  "shipContacts": {
+                    "count": 300,
+                    "n": 300,
+                    "totalMs": 837.4,
+                    "p50": 2.8,
+                    "p95": 3.7,
+                    "p99": 4.9,
+                    "max": 5.4
+                  },
+                  "arsenals": {
+                    "count": 300,
+                    "n": 300,
+                    "totalMs": 860.3,
+                    "p50": 2.7,
+                    "p95": 5.6,
+                    "p99": 7.5,
+                    "max": 7.7
+                  },
+                  "updateRounds": {
+                    "count": 300,
+                    "n": 300,
+                    "totalMs": 274,
+                    "p50": 0.2,
+                    "p95": 3.1,
+                    "p99": 4.2,
+                    "max": 5
+                  },
+                  "updateWrecks": {
+                    "count": 300,
+                    "n": 300,
+                    "totalMs": 16.9,
+                    "p50": 0,
+                    "p95": 0.2,
+                    "p99": 0.6,
+                    "max": 5.7
+                  },
+                  "step": {
+                    "count": 300,
+                    "n": 300,
+                    "totalMs": 4080.4,
+                    "p50": 11.6,
+                    "p95": 21.3,
+                    "p99": 24.7,
+                    "max": 26.4
+                  },
+                  "updateHUD": {
+                    "count": 1,
+                    "n": 1,
+                    "totalMs": 1.6,
+                    "p50": 1.6,
+                    "p95": 1.6,
+                    "p99": 1.6,
+                    "max": 1.6
+                  }
+                }
+              },
+              "fingerprint": "46829fb8de525deba51692a03b3b8e9df4bc9375e9cecca337e4b52a86d7fb2a",
+              "save": {
+                "stable": true,
+                "bytes": 11074505
+              }
+            }
+          ],
+          "setup": {
+            "ships": 1000,
+            "fighters": 940,
+            "escorts": 36,
+            "bombers": 24
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "cpu",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0,
+                "cpuTickMs": 15.600000008940697
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [
+                "No compatible WebGPU adapter."
+              ],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null
+            },
+            "graphics": {
+              "preference": "canvas",
+              "active": "canvas",
+              "checking": false,
+              "reason": "Canvas renderer selected. All gameplay features stay active.",
+              "errors": [
+                "No WebGPU adapter was available. Canvas 2D remains active."
+              ],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "COMPATIBILITY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+              "simulationBadge": "CPU SIM",
+              "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          },
+          "mainSHA256": "bd15046f7ee15f459eeae8642652e6fa048f51ef936a373e0e4dd14c7f9655f9",
+          "median": {
+            "simMsPerTick": 16.034999999983444,
+            "renderMsPerFrame": 8.55499999995033,
+            "hudMsPerCall": 1.1800000004470348
+          }
+        },
+        "candidate": {
+          "url": "http://127.0.0.1:52631/",
+          "samples": [
+            {
+              "simMsPerTick": 16.45611111116078,
+              "renderMsPerFrame": 8.825,
+              "hudMsPerCall": 1.175,
+              "ships": 1000,
+              "wrecks": 58,
+              "rounds": 210,
+              "world": [
+                144000,
+                84000
+              ],
+              "stages": {
+                "enabled": true,
+                "cap": 512,
+                "requested": 0.75,
+                "actual": null,
+                "stages": {
+                  "renderScene": {
+                    "count": 65,
+                    "n": 65,
+                    "totalMs": 546.2,
+                    "p50": 3.4,
+                    "p95": 29.4,
+                    "p99": 33.2,
+                    "max": 33.2
+                  },
+                  "movement": {
+                    "count": 300,
+                    "n": 300,
+                    "totalMs": 2052.3,
+                    "p50": 6.3,
+                    "p95": 10,
+                    "p99": 14.3,
+                    "max": 17.1
+                  },
+                  "shipContacts": {
+                    "count": 300,
+                    "n": 300,
+                    "totalMs": 892.7,
+                    "p50": 3,
+                    "p95": 4,
+                    "p99": 4.8,
+                    "max": 5.1
+                  },
+                  "arsenals": {
+                    "count": 300,
+                    "n": 300,
+                    "totalMs": 892.7,
+                    "p50": 2.8,
+                    "p95": 6,
+                    "p99": 7.2,
+                    "max": 7.7
+                  },
+                  "updateRounds": {
+                    "count": 300,
+                    "n": 300,
+                    "totalMs": 300.6,
+                    "p50": 0.3,
+                    "p95": 3.5,
+                    "p99": 4,
+                    "max": 7.6
+                  },
+                  "updateWrecks": {
+                    "count": 300,
+                    "n": 300,
+                    "totalMs": 11.7,
+                    "p50": 0,
+                    "p95": 0.2,
+                    "p99": 0.4,
+                    "max": 0.6
+                  },
+                  "step": {
+                    "count": 300,
+                    "n": 300,
+                    "totalMs": 4225,
+                    "p50": 12.6,
+                    "p95": 22.3,
+                    "p99": 25,
+                    "max": 25.8
+                  },
+                  "updateHUD": {
+                    "count": 1,
+                    "n": 1,
+                    "totalMs": 1.9,
+                    "p50": 1.9,
+                    "p95": 1.9,
+                    "p99": 1.9,
+                    "max": 1.9
+                  }
+                }
+              },
+              "fingerprint": "46829fb8de525deba51692a03b3b8e9df4bc9375e9cecca337e4b52a86d7fb2a",
+              "save": {
+                "stable": true,
+                "bytes": 11074505
+              }
+            }
+          ],
+          "setup": {
+            "ships": 1000,
+            "fighters": 940,
+            "escorts": 36,
+            "bombers": 24
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "cpu",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0,
+                "cpuTickMs": 10.508114996643961
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [
+                "No compatible WebGPU adapter."
+              ],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null
+            },
+            "graphics": {
+              "preference": "canvas",
+              "active": "canvas",
+              "checking": false,
+              "reason": "Canvas renderer selected. All gameplay features stay active.",
+              "errors": [
+                "No WebGPU adapter was available. Canvas 2D remains active."
+              ],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "COMPATIBILITY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+              "simulationBadge": "CPU SIM",
+              "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          },
+          "mainSHA256": "ba89c005baf7efe2664ed2090f4c4b302477e4fa65b757d8bcf823cdefc3dfeb",
+          "median": {
+            "simMsPerTick": 16.45611111116078,
+            "renderMsPerFrame": 8.825,
+            "hudMsPerCall": 1.175
+          }
+        }
+      },
+      "playback": {
+        "wallMs": 5044.5,
+        "advancedSeconds": 4.0666666666666575,
+        "telemetry": {
+          "enabled": true,
+          "cap": 240,
+          "requested": 1,
+          "actual": 0.5624296962879625,
+          "stages": {
+            "movement": {
+              "count": 244,
+              "n": 240,
+              "totalMs": 1771.2,
+              "p50": 6.8,
+              "p95": 10.3,
+              "p99": 12.5,
+              "max": 21.4
+            },
+            "shipContacts": {
+              "count": 244,
+              "n": 240,
+              "totalMs": 678.9,
+              "p50": 2.7,
+              "p95": 4.1,
+              "p99": 5.5,
+              "max": 6.5
+            },
+            "arsenals": {
+              "count": 244,
+              "n": 240,
+              "totalMs": 782,
+              "p50": 3,
+              "p95": 6.4,
+              "p99": 8.8,
+              "max": 14.1
+            },
+            "updateRounds": {
+              "count": 244,
+              "n": 240,
+              "totalMs": 146.6,
+              "p50": 0.2,
+              "p95": 2.4,
+              "p99": 2.9,
+              "max": 3.2
+            },
+            "updateWrecks": {
+              "count": 244,
+              "n": 240,
+              "totalMs": 4.1,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.2,
+              "max": 0.2
+            },
+            "step": {
+              "count": 244,
+              "n": 240,
+              "totalMs": 3472.9,
+              "p50": 13.3,
+              "p95": 21,
+              "p99": 24.9,
+              "max": 30.7
+            },
+            "frameSteps": {
+              "count": 192,
+              "n": 192,
+              "totalMs": 3474.8,
+              "p50": 17,
+              "p95": 25.8,
+              "p99": 30.7,
+              "max": 43.8
+            },
+            "renderScene": {
+              "count": 192,
+              "n": 192,
+              "totalMs": 432.9,
+              "p50": 1.7,
+              "p95": 7.2,
+              "p99": 12.2,
+              "max": 14.9
+            },
+            "frameInterval": {
+              "count": 191,
+              "n": 191,
+              "totalMs": 5016.4,
+              "p50": 33.3,
+              "p95": 33.4,
+              "p99": 50.1,
+              "max": 50.1
+            },
+            "updateHUD": {
+              "count": 23,
+              "n": 23,
+              "totalMs": 38.5,
+              "p50": 1.6,
+              "p95": 2.3,
+              "p99": 2.4,
+              "max": 2.4
+            }
+          }
+        },
+        "text": "BATTLE PERFORMANCE\n×\n39\nFPS\n25.9 ms / frame\nFrame p95 / p99\n33.4 ms / 50.1 ms\nSimulation / tick\n14.0 ms\nRender / frame\n2.1 ms\nInterface / refresh\n1.7 ms\nActual / target speed\n0.65× / 1×\n\n1,000 ships · 189 rounds · 18 wrecks\n\nCPU simulation · Canvas 2D rendering\n\nLargest measured sim stage: AI / movement · 7.2 ms/tick\n\nRecent timings · milliseconds. Render is host submission time; GPU work may finish later.",
+        "ships": 1000
+      },
+      "load": {
+        "counts": {
+          "ships": 1000,
+          "rounds": 234,
+          "wrecks": 27
+        },
+        "rep": {
+          "ships": 1000,
+          "rounds": 234,
+          "wrecks": 27,
+          "resolved": 24818,
+          "missing": 0,
+          "scalars": true
+        },
+        "finite": true,
+        "roster": []
+      }
+    },
+    {
+      "ships": 2000,
+      "variants": {
+        "baseline": {
+          "url": "http://127.0.0.1:52632/",
+          "samples": [
+            {
+              "simMsPerTick": 32.38222222220566,
+              "renderMsPerFrame": 10.463333333283662,
+              "hudMsPerCall": 1.5700000002980232,
+              "ships": 1999,
+              "wrecks": 73,
+              "rounds": 209,
+              "world": [
+                144000,
+                84000
+              ],
+              "stages": {
+                "enabled": true,
+                "cap": 512,
+                "requested": 0.75,
+                "actual": null,
+                "stages": {
+                  "movement": {
+                    "count": 300,
+                    "n": 300,
+                    "totalMs": 4526.5,
+                    "p50": 13.9,
+                    "p95": 21.3,
+                    "p99": 28,
+                    "max": 36.6
+                  },
+                  "shipContacts": {
+                    "count": 300,
+                    "n": 300,
+                    "totalMs": 1979.6,
+                    "p50": 6.7,
+                    "p95": 8,
+                    "p99": 11.8,
+                    "max": 12.4
+                  },
+                  "arsenals": {
+                    "count": 300,
+                    "n": 300,
+                    "totalMs": 1439,
+                    "p50": 4.8,
+                    "p95": 9.8,
+                    "p99": 13.9,
+                    "max": 15.8
+                  },
+                  "updateRounds": {
+                    "count": 300,
+                    "n": 300,
+                    "totalMs": 376,
+                    "p50": 0.4,
+                    "p95": 4.4,
+                    "p99": 5.1,
+                    "max": 5.5
+                  },
+                  "updateWrecks": {
+                    "count": 300,
+                    "n": 300,
+                    "totalMs": 16.5,
+                    "p50": 0,
+                    "p95": 0.3,
+                    "p99": 0.4,
+                    "max": 0.7
+                  },
+                  "step": {
+                    "count": 300,
+                    "n": 300,
+                    "totalMs": 8475.4,
+                    "p50": 26.3,
+                    "p95": 42.2,
+                    "p99": 48,
+                    "max": 52.6
+                  },
+                  "renderScene": {
+                    "count": 64,
+                    "n": 64,
+                    "totalMs": 646.5,
+                    "p50": 4.5,
+                    "p95": 25.9,
+                    "p99": 30.9,
+                    "max": 30.9
+                  },
+                  "updateHUD": {
+                    "count": 1,
+                    "n": 1,
+                    "totalMs": 2.5,
+                    "p50": 2.5,
+                    "p95": 2.5,
+                    "p99": 2.5,
+                    "max": 2.5
+                  }
+                }
+              },
+              "fingerprint": "67b6d958076539e0dc4989c5871872bb148521b86a562d85b9139032e61b1868",
+              "save": {
+                "stable": true,
+                "bytes": 14355776
+              }
+            }
+          ],
+          "setup": {
+            "ships": 2000,
+            "fighters": 1940,
+            "escorts": 36,
+            "bombers": 24
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "cpu",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0,
+                "cpuTickMs": 10.291909997804462
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [
+                "No compatible WebGPU adapter."
+              ],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null
+            },
+            "graphics": {
+              "preference": "canvas",
+              "active": "canvas",
+              "checking": false,
+              "reason": "Canvas renderer selected. All gameplay features stay active.",
+              "errors": [
+                "No WebGPU adapter was available. Canvas 2D remains active."
+              ],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "COMPATIBILITY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+              "simulationBadge": "CPU SIM",
+              "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          },
+          "mainSHA256": "bd15046f7ee15f459eeae8642652e6fa048f51ef936a373e0e4dd14c7f9655f9",
+          "median": {
+            "simMsPerTick": 32.38222222220566,
+            "renderMsPerFrame": 10.463333333283662,
+            "hudMsPerCall": 1.5700000002980232
+          }
+        },
+        "candidate": {
+          "url": "http://127.0.0.1:52631/",
+          "samples": [
+            {
+              "simMsPerTick": 32.859444444461005,
+              "renderMsPerFrame": 10.378333333383004,
+              "hudMsPerCall": 1.2199999995529651,
+              "ships": 1999,
+              "wrecks": 73,
+              "rounds": 209,
+              "world": [
+                144000,
+                84000
+              ],
+              "stages": {
+                "enabled": true,
+                "cap": 512,
+                "requested": 0.75,
+                "actual": null,
+                "stages": {
+                  "renderScene": {
+                    "count": 65,
+                    "n": 65,
+                    "totalMs": 642.8,
+                    "p50": 4.1,
+                    "p95": 28.1,
+                    "p99": 31.8,
+                    "max": 31.8
+                  },
+                  "updateHUD": {
+                    "count": 2,
+                    "n": 2,
+                    "totalMs": 4.5,
+                    "p50": 2.3,
+                    "p95": 2.3,
+                    "p99": 2.3,
+                    "max": 2.3
+                  },
+                  "movement": {
+                    "count": 300,
+                    "n": 300,
+                    "totalMs": 4559.6,
+                    "p50": 14.1,
+                    "p95": 21.1,
+                    "p99": 32.1,
+                    "max": 37.4
+                  },
+                  "shipContacts": {
+                    "count": 300,
+                    "n": 300,
+                    "totalMs": 2089,
+                    "p50": 6.9,
+                    "p95": 9.6,
+                    "p99": 11.1,
+                    "max": 11.7
+                  },
+                  "arsenals": {
+                    "count": 300,
+                    "n": 300,
+                    "totalMs": 1432.1,
+                    "p50": 4.6,
+                    "p95": 9.9,
+                    "p99": 14.5,
+                    "max": 17.1
+                  },
+                  "updateRounds": {
+                    "count": 300,
+                    "n": 300,
+                    "totalMs": 365.7,
+                    "p50": 0.4,
+                    "p95": 4,
+                    "p99": 4.6,
+                    "max": 4.8
+                  },
+                  "updateWrecks": {
+                    "count": 300,
+                    "n": 300,
+                    "totalMs": 13.2,
+                    "p50": 0,
+                    "p95": 0.2,
+                    "p99": 0.3,
+                    "max": 0.5
+                  },
+                  "step": {
+                    "count": 300,
+                    "n": 300,
+                    "totalMs": 8597.8,
+                    "p50": 27,
+                    "p95": 41.7,
+                    "p99": 48.3,
+                    "max": 52.3
+                  }
+                }
+              },
+              "fingerprint": "67b6d958076539e0dc4989c5871872bb148521b86a562d85b9139032e61b1868",
+              "save": {
+                "stable": true,
+                "bytes": 14355776
+              }
+            }
+          ],
+          "setup": {
+            "ships": 2000,
+            "fighters": 1940,
+            "escorts": 36,
+            "bombers": 24
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "cpu",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0,
+                "cpuTickMs": 13.466000000238418
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [
+                "No compatible WebGPU adapter."
+              ],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null
+            },
+            "graphics": {
+              "preference": "canvas",
+              "active": "canvas",
+              "checking": false,
+              "reason": "Canvas renderer selected. All gameplay features stay active.",
+              "errors": [
+                "No WebGPU adapter was available. Canvas 2D remains active."
+              ],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "COMPATIBILITY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+              "simulationBadge": "CPU SIM",
+              "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          },
+          "mainSHA256": "ba89c005baf7efe2664ed2090f4c4b302477e4fa65b757d8bcf823cdefc3dfeb",
+          "median": {
+            "simMsPerTick": 32.859444444461005,
+            "renderMsPerFrame": 10.378333333383004,
+            "hudMsPerCall": 1.2199999995529651
+          }
+        }
+      },
+      "playback": {
+        "wallMs": 5037.29999999702,
+        "advancedSeconds": 2.3166666666666633,
+        "telemetry": {
+          "enabled": true,
+          "cap": 240,
+          "requested": 1,
+          "actual": 0.43752734545908945,
+          "stages": {
+            "movement": {
+              "count": 139,
+              "n": 139,
+              "totalMs": 2216.9,
+              "p50": 14.7,
+              "p95": 21.5,
+              "p99": 34,
+              "max": 69.3
+            },
+            "shipContacts": {
+              "count": 139,
+              "n": 139,
+              "totalMs": 923.3,
+              "p50": 6.8,
+              "p95": 9.2,
+              "p99": 22.2,
+              "max": 22.6
+            },
+            "arsenals": {
+              "count": 139,
+              "n": 139,
+              "totalMs": 513.6,
+              "p50": 3.4,
+              "p95": 7.1,
+              "p99": 12.7,
+              "max": 26.8
+            },
+            "updateRounds": {
+              "count": 139,
+              "n": 139,
+              "totalMs": 29.6,
+              "p50": 0.2,
+              "p95": 0.4,
+              "p99": 0.9,
+              "max": 1.5
+            },
+            "updateWrecks": {
+              "count": 139,
+              "n": 139,
+              "totalMs": 0.6,
+              "p50": 0,
+              "p95": 0,
+              "p99": 0.1,
+              "max": 0.1
+            },
+            "step": {
+              "count": 139,
+              "n": 139,
+              "totalMs": 3796.5,
+              "p50": 26.6,
+              "p95": 38.6,
+              "p99": 52,
+              "max": 119.5
+            },
+            "frameSteps": {
+              "count": 139,
+              "n": 139,
+              "totalMs": 3798.4,
+              "p50": 26.7,
+              "p95": 38.6,
+              "p99": 52,
+              "max": 119.5
+            },
+            "renderScene": {
+              "count": 139,
+              "n": 139,
+              "totalMs": 305.3,
+              "p50": 2,
+              "p95": 3.7,
+              "p99": 6,
+              "max": 7.4
+            },
+            "frameInterval": {
+              "count": 138,
+              "n": 138,
+              "totalMs": 4999.8,
+              "p50": 33.3,
+              "p95": 50.1,
+              "p99": 66.6,
+              "max": 133.4
+            },
+            "updateHUD": {
+              "count": 22,
+              "n": 22,
+              "totalMs": 43.7,
+              "p50": 1.9,
+              "p95": 2.6,
+              "p99": 2.7,
+              "max": 2.7
+            }
+          }
+        },
+        "text": "BATTLE PERFORMANCE\n×\n28\nFPS\n36.0 ms / frame\nFrame p95 / p99\n50.1 ms / 66.6 ms\nSimulation / tick\n27.2 ms\nRender / frame\n2.2 ms\nInterface / refresh\n2.0 ms\nActual / target speed\n0.42× / 1×\n\n2,000 ships · 41 rounds · 0 wrecks\n\nCPU simulation · Canvas 2D rendering\n\nLargest measured sim stage: AI / movement · 15.9 ms/tick\n\nRecent timings · milliseconds. Render is host submission time; GPU work may finish later.",
+        "ships": 2000
+      },
+      "load": {
+        "counts": {
+          "ships": 2000,
+          "rounds": 47,
+          "wrecks": 0
+        },
+        "rep": {
+          "ships": 2000,
+          "rounds": 47,
+          "wrecks": 0,
+          "resolved": 44919,
+          "missing": 0,
+          "scalars": true
+        },
+        "finite": true,
+        "roster": []
+      }
+    }
+  ],
+  "errors": []
+}

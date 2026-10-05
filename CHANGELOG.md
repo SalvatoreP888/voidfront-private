@@ -1,5 +1,29 @@
 # Voidfront — Changelog
 
+## 2026-10-05 — VF-045: heavy hits against small craft
+
+- Fixed V2 swept hits applying damage outside the hull when a projectile's
+  center had not entered it. Damage now couples to the actual contacted voxel,
+  including ricochet chips and impact torque.
+- Overmatching V2 impacts expand their physical footprint according to hull
+  dimensions and post-shield energy. Direct outpost/fortress shells and heavy
+  capital rounds can destroy small craft instead of clearing a tiny patch and
+  discarding the remaining energy. Original ship/weapon stats are unchanged.
+- Added all-faction, both-side physical combat gates, real site/main-battery
+  launches, rotated/moving/offscreen targets, light-fire survival, bank overflow,
+  ricochets, holes and friendly blocking to modular and standalone CI. V1 keeps
+  its original path. V2 saves continue under the corrected damage rules.
+- Fixed compact damage pages comparing metadata against a recreated hull
+  instance instead of the actual saved base. This surfaced after destruction
+  in sustained Militia combat. Compact saves omit drawing-cache warmth with
+  the already omitted sprite; actual damage metadata remains exact across
+  redraws and reconstruction. Existing compact and legacy saves still load.
+- Passed 314 impact checks on each shipped build, all four 60-second sustained
+  battle/portable-continuation cases, both player suites, and exact V1 classic
+  plus 500/1,000/2,000-ship comparisons. Rebuilt the single-file game;
+  [VF-045 verification](tools/perf_evidence/vf045-verification.json) retains
+  the original failure and save-cache diagnosis alongside final results.
+
 ## 2026-10-05 — VF-044: enable V2 selection
 
 - Hull geometry now offers V2 on first use and after preference reload. The

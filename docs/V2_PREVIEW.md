@@ -49,6 +49,33 @@ escorts coordinate with local foundries and locally detected targets. Each
 attacker still needs its own sensor contact. Manual orders, withdrawal, transit
 and warp retain priority.
 
+## Heavy impacts — VF-045
+
+V2 projectile damage is applied to the solid voxel that the swept projectile
+actually contacts. A projectile's center can remain outside a small ship at
+first contact; previously, outpost shells and large main-battery rounds could
+hit but excavate empty space, leaving the ship unharmed.
+
+When the energy remaining after shields and incidence is at least half the
+target's rated hull HP, the damage footprint grows with the energy-to-hull
+ratio and hull dimensions, up to the physical volume's diagonal. This avoids
+discarding an overwhelming shot's energy after excavating a tiny fixed crater.
+Material resistance, directional penetration and actual voxel/system damage
+still determine the result. Direct 350/730-point site shells and heavy capital
+shots now destroy fighters and bombers in the controlled all-faction fixtures.
+Light fire remains localized; shields, ricochets, misses, holes, friendly
+obstruction, warp/transit and offscreen combat retain their physical rules.
+
+This is an intentional V2 damage correction. V1 keeps its original damage
+path. Existing V2 saves load normally, then continue with the corrected rules;
+their future battle outcomes can differ from earlier builds. No ship stats,
+production limits, debris lifetimes or timestep values changed.
+Compact damage pages now compare against the actual base stored in the save,
+including when destruction and later production recreate a class template.
+Sprite cache warmth (`dirty`) is omitted alongside the sprite itself; sprites
+rebuild on demand after loading. Physical voxel bytes and system metadata
+remain exact, independently of which hull drawing caches were previously warm.
+
 Agile V2 fighters retain acceleration-limited integration and physical aiming.
 An analytic intercept lead and a short hold on tiny reversed steering requests
 reduce course oscillation. Large corrections and immediate obstacle avoidance

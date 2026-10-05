@@ -2,6 +2,13 @@
 
 From master plan §2, condensed as the working gate list:
 
+VF-045 applies the user's requested heavy-impact correction to V2 only:
+contact damage uses the actual swept voxel, and overmatching energy expands
+the physical damage footprint (see `docs/V2_PREVIEW.md`). V2 outcomes are
+intentionally different from `ef13d8e`; V1 must preserve its complete ordered
+state against that accepted baseline. The original historical golden remains
+untouched; its already documented baseline mismatch is not a new regression.
+
 1. Fixed `1/60` timestep and current subsystem cadences. Render
    interpolation may change presentation, never authoritative combat state.
 2. Preserve factions, weapon behavior, directional shields, shield surges,

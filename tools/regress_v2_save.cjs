@@ -11,7 +11,7 @@ assert.equal(document.schema,2);assert.equal(document.ships[2].vox.__hullDelta,1
 assert.equal(codec.encode(codec.decode(encoded)),encoded);
 const live={...world,ships:[],rounds:[],wrecks:[],chips:[],groups:[],sites:[],bodies:[],rocks:[],statics:[],pending:[],factionChoice:{0:'aegis',1:'machine'}};
 codec.apply(codec.decode(encoded),live,{def:()=>({hp:1000,mass:10})});
-assert.equal(live.ships[0].model,live.ships[1].model);assert.equal(live.ships[2].vox.mat,live.ships[0].model.mat);assert.notEqual(live.ships[2].vox.hp,live.ships[0].model.hp);assert.notEqual(live.ships[2].vox.top,live.ships[0].model.top);assert.equal(live.ships[2].vox.hp[19],241);assert.equal(live.ships[3].vox.mat[120],0);assert.equal(live.ships[0].model.mat[120],1);assert.equal(live.ships[3].vox.dirty,false);assert.equal(live.ships[3].pilot.flightBearing,Math.PI);assert.equal(live.wrecks[0].d.hp,121.72);
+assert.equal(live.ships[0].model,live.ships[1].model);assert.equal(live.ships[2].vox.mat,live.ships[0].model.mat);assert.notEqual(live.ships[2].vox.hp,live.ships[0].model.hp);assert.notEqual(live.ships[2].vox.top,live.ships[0].model.top);assert.equal(live.ships[2].vox.hp[19],241);assert.equal(live.ships[3].vox.mat[120],0);assert.equal(live.ships[0].model.mat[120],1);assert.equal(live.ships[3].vox.sprite,null);assert.equal(live.ships[3].pilot.flightBearing,Math.PI);assert.equal(live.wrecks[0].d.hp,121.72);
 const recaptured=codec.captureCompact(live,{rng:12345,idNext:5});assert.equal(codec.encode(recaptured),encoded);
 assert.deepEqual(document.wrecks[0].hp,{__number:'NaN'});assert.ok(Number.isNaN(live.wrecks[0].hp));
 assert.ok(Number.isNaN(live.wrecks[0].vox.version));assert.ok(Number.isNaN(live.wrecks[0].proxyVersion));
@@ -69,4 +69,22 @@ assert.equal(cacheLive.ships[0].arsenal.integrityRef,cacheLive.ships[0].vox);ass
 assert.equal(codec.encode(codec.captureCompact(cacheLive,{rng:1,idNext:31})),cacheJSON);
 for(const mutate of [d=>d.ships[0].arsenal.integrityRef.__hullRef='sprite',d=>d.ships[0].vox=null]){const bad=JSON.parse(cacheJSON);mutate(bad);assert.throws(()=>codec.decode(bad));}
 console.log('PASS Weapon integrity caches preserve aliases and immutable snapshots without rendered images');
+// Cache eviction/recreation can leave two pristine models of one class with
+// different redraw metadata. Damage pages must reference the base actually
+// stored in the document, not another instance owned by this ship.
+const recreatedBase={...base,dirty:true},recreatedVox=core.forkHull(recreatedBase);recreatedVox.hp[21]=219;
+const recreated=ship(82,recreatedVox);recreated.model=recreatedBase;
+const recreatedWorld={...world,ships:[ship(81),recreated],wrecks:[],groups:[],pending:[]};
+const recreatedDoc=codec.captureCompact(recreatedWorld,{rng:1,idNext:83}),recreatedLive={...live,ships:[],groups:[],rounds:[],wrecks:[],pending:[]};
+codec.apply(codec.decode(codec.encode(recreatedDoc)),recreatedLive,{def:()=>({hp:1000,mass:10})});
+assert.equal(recreatedLive.ships[1].vox.sprite,null);
+assert.equal(recreatedLive.ships[1].vox.hp[21],219);
+assert.equal(codec.encode(codec.captureCompact(recreatedLive,{rng:1,idNext:83})),codec.encode(recreatedDoc));
+// Drawing can warm either the base or its damaged copy independently. This
+// changes no physical state and must not change a portable battle snapshot.
+recreatedLive.ships[0].model.dirty=false;recreatedLive.ships[1].vox.dirty=true;
+assert.equal(codec.encode(codec.captureCompact(recreatedLive,{rng:1,idNext:83})),codec.encode(recreatedDoc));
+recreatedLive.ships[1].vox.dirty=false;
+assert.equal(codec.encode(codec.captureCompact(recreatedLive,{rng:1,idNext:83})),codec.encode(recreatedDoc));
+console.log('PASS Recreated models retain exact damage independently of drawing-cache warmth');
 console.log('V2 save data tests passed');
