@@ -1,5 +1,53 @@
 # Voidfront — Changelog
 
+## 2026-10-05 (UTC) — VF-041: fleet sandbox and Machine Intelligence
+
+- All 15 factions can fight on either side, including mirror battles. Faction
+  identity governs geometry, physical weapons, shields and specialist rosters;
+  side identity governs allegiance and home bases. Militia stays a civilian
+  fighter-to-cruiser swarm, with no major capital hulls.
+- Command adds independent home/shipyard reinforcement switches and reports the
+  existing master switch. Supplied, uncontested Concord opens forward warp
+  arrivals for its owner on either route. Transfers already committed finish
+  their journey when control changes; safe arrival reservations remain active.
+- Optional agile fighters accelerate and turn faster without changing their
+  top speed, collisions or physical aiming. Bomber wings share strike windows;
+  fighters cover them and regroup after carrier loss. Manual orders and
+  withdrawals retain priority. Classic keeps the original handling path.
+- Rebuilt Machine Intelligence with connected graphite lattice hulls, Vector
+  needles, Anchor foundries, Root intelligence and Axiom accelerators. Physical
+  gauss slugs, Clockwork interceptors and Breach induction pods arm shieldless
+  chassis. Siege hulls coordinate detected focus within their own sensors while
+  individual interceptors protect foundries. Wreck reclaim/construction remain.
+- Added optional selected-fleet paths, ranges and threat marks, faction engine
+  and procedural sound signatures, and a saved battle chronicle with actual
+  hull damage, losses, Concord captures and named contributors. Contributor
+  selection uses a linear top-three pass; unchanged status text avoids DOM
+  recreation. There is no new mission system or actor/projectile/effect cut.
+- Repaired saved infinite fuses, later-ship/round weapon references, cadenced
+  arsenal candidates and station collision references. Deep snapshots preserve
+  chronicle totals. Restored specialist registries resume Ancient emitters and
+  guided Biters/ram drones, retaining serials and network cadence.
+- Tender placement/trials honor an eligible side and target opponents. Backend
+  timing probes isolate squadron/circuit indexes and restore live strike
+  reviews before awaiting the device, verified by an 800-ship mock host test.
+- Focused buttons accept Space without triggering the global pause shortcut.
+  Master-wave status updates while paused, trial restrictions refresh for either
+  faction, and Militia escort labels work on both sides. Observer/help copy
+  describes the sandbox and Concord's actual forward arrival rule.
+- A movement optimization attempt had mixed timings and was discarded. Raw
+  attempt data is retained. CPU/Canvas measurements do not establish hardware
+  performance or promise real-time playback for every large battle.
+- Four 120-second growth scenarios match 48 paired state checkpoints and all
+  battlefield images, peaking at 1,670 ships / 2,329 rounds / 2,670 wreck fragments.
+  A fixture count error is corrected and all four CI-sized reruns pass. CPU
+  faction, battle, save, control and desktop/mobile gates pass; Classic matches
+  the accepted reference. The original golden mismatch and GPU limitation remain.
+- Plan, compatibility gates, validation and limits:
+  [VF-041 sandbox plan](docs/VF041_SANDBOX_PLAN.md). Historical golden data and
+  prior performance evidence remain unchanged. GitHub Actions API access and
+  physical GPU availability are separate from a successful Git push.
+
 ## 2026-10-05 (ET) — VF-040: dense-fleet queries and faction tactics
 
 - Profiled the current 2,000-ship CPU battle. Steering reuses exact ordered

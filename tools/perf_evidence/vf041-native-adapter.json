@@ -1,0 +1,32 @@
+{
+  "capturedAt": "2026-10-05T14:16:32.111Z",
+  "status": "blocked",
+  "headless": true,
+  "args": [
+    "--no-sandbox"
+  ],
+  "base": "http://127.0.0.1:8802/",
+  "seconds": 60,
+  "requestedSizes": [
+    1000,
+    2000
+  ],
+  "commit": "6b3ae566050616c2feb1a98a234975e3557dcd7f",
+  "dirtyWorktree": true,
+  "harnessSHA256": "e6eb9214ed7b8422a7e7e423bb9a66e5a11e9428b30b58ce88ebb987b0907641",
+  "host": {
+    "platform": "linux",
+    "release": "6.18.44",
+    "arch": "x64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor"
+  },
+  "cases": [],
+  "errors": [],
+  "browser": "Chrome/151.0.7922.173",
+  "sourceSHA256": "46b21607d0c3b49775d32ae7cc85c704f5d4876a67deca67ee5f7b66757f37a4",
+  "adapter": {
+    "available": false,
+    "reason": "No native WebGPU adapter"
+  },
+  "reason": "Physical GPU unavailable or adapter identity undisclosed. No hardware timing claimed."
+}

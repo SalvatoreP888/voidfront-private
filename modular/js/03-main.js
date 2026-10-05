@@ -129,7 +129,7 @@ function applyFactionSettings(resetPressure=false){
   if($('pressure')){$('pressure').value=String(SOLAR.wavePeriod);$('pressureValue').textContent=SOLAR.wavePeriod+'s';}
   root.style.setProperty('--blue',COLORS[0]);root.style.setProperty('--red',COLORS[1]);for(const team of [0,1]){const label=root.querySelector(team?'.score .red .label':'.score .blue .label');if(label)label.textContent=' '+faction(team).name.toUpperCase();}
   const blurb=$('factionBlurb'); if(blurb)blurb.textContent=faction(0).descriptor+'  VS  '+faction(1).descriptor;
-  for(const b of root.querySelectorAll('[data-team]')){const team=Number(b.dataset.team),f=faction(team);b.textContent=f.deployLabel;}
+  for(const b of root.querySelectorAll('[data-team]')){const team=Number(b.dataset.team),f=faction(team);b.textContent=(team?'Attacker':'Defender')+' · '+f.name;}
 }
 function setFaction(team,key,hardReset=true){if(shouldDeferGameAction()){const args=Array.from(arguments);deferGameAction(()=>setFaction(...args));return ;}if(!FACTION_LIBRARY[team][key])return;factionChoice[team]=key;if(team===0){SOLAR.doctrine=faction(0).defaultDoctrine||SOLAR.doctrine;$('doctrine').value=SOLAR.doctrine;}if(team===1){SOLAR.wavePeriod=faction(1).pressure||SOLAR.wavePeriod;$('pressure').value=String(SOLAR.wavePeriod);$('pressureValue').textContent=SOLAR.wavePeriod+'s';}
   applyFactionSettings();
@@ -1018,7 +1018,7 @@ function zoomTo(z,x=cw/2,y=ch/2){const world=screenToWorld(x,y);camera.z=camera.
 function fit(){manualCamera();camera.tx=camera.x=CX;camera.ty=camera.y=CY;camera.tz=camera.z=.96;syncZoom();}
 function pause(){paused=!paused;accum=0;resetSpeedMeter();updateSpeedHUD();$('pause').textContent=paused?'Resume':'Pause';$('pause').setAttribute('aria-pressed',String(paused));}
 let cinemaPrevious=false;function cinema(){const entering=!root.classList.contains('cinema');if(entering){cinemaPrevious=options.director;options.director=true;followId=null;directorTimer=0;directorTarget=null;}else options.director=cinemaPrevious;$('director').checked=options.director;root.classList.toggle('cinema');$('cinema').setAttribute('aria-pressed',String(entering));resize();}
-function updateHUD(){updateDebrisCleanupHUD();graphicsUI();updateSpeedHUD();updateFractureHUD();updateCombatHUD();const counts=[{big:0,f:0,b:0},{big:0,f:0,b:0}];for(const s of ships){if(!s.alive)continue;if(s.type==='fighter')counts[s.team].f++;else if(s.type==='bomber')counts[s.team].b++;else counts[s.team].big++;}for(let i=0;i<2;i++){const p=i?'red':'blue';$(p+'N').textContent=counts[i].big.toLocaleString();$(p+'F').textContent=' · '+(counts[i].f+counts[i].b).toLocaleString()+' craft';$(p+'N').parentElement.title=counts[i].big+' capital ships, '+counts[i].f+' fighters, '+counts[i].b+' bombers';}$('clock').textContent=formatTime(sim);$('controlText').textContent=labMode?(biterTrial?'BITER SWARM TRIAL':droneTrial?'DRONE TENDER TRIAL':arsenalTrial?'ARSENAL DUEL':humanTrial?'HUMAN DEFENSE TRIAL':combatRange?'GUNNERY RANGE':'FRACTURE LAB'):'BATTERY / '+(owner<0?'NEUTRAL':FACTIONS[owner]);$('controlText').style.color=owner<0?'#d6e3eb':COLORS[owner];const bar=$('capBar');bar.style.background=capture>=0?COLORS[0]:COLORS[1];bar.style.left=capture>=0?'50%':(50+capture*.5)+'%';bar.style.width=Math.abs(capture)*.5+'%';$('controlDetail').textContent=zone[0]+zone[1]>0?Math.round(zone[0])+' '+teamWord(0)+' / '+Math.round(zone[1])+' '+teamWord(1)+' in orbit · '+fortFired+' shells fired':(labMode?'Drag the cutter through a ship':'Hold the inner orbital perimeter');$('mode').textContent=mode==='cut'?'HULL CUTTER / DRAG TO SEVER':mode==='deploy'?'PLACE '+$('shiptype').value.toUpperCase():mode==='move'?'CLICK MOVE DESTINATION':followId?'FOLLOWING SHIP '+followId:options.director?'CINEMATIC DIRECTOR':'OBSERVER';$('perf').textContent=Math.round(fps)+' FPS · '+rounds.length.toLocaleString()+' rounds'+(lastLoad<.6&&!paused?' · sim under load':'');
+function updateHUD(){updateDebrisCleanupHUD();graphicsUI();updateSpeedHUD();updateFractureHUD();updateCombatHUD();const counts=[{big:0,f:0,b:0},{big:0,f:0,b:0}];for(const s of ships){if(!s.alive)continue;if(s.type==='fighter')counts[s.team].f++;else if(s.type==='bomber')counts[s.team].b++;else counts[s.team].big++;}for(let i=0;i<2;i++){const p=i?'red':'blue';$(p+'N').textContent=counts[i].big.toLocaleString();$(p+'F').textContent=' · '+(counts[i].f+counts[i].b).toLocaleString()+' craft';$(p+'N').parentElement.title=counts[i].big+(isMilitiaSide(i)?' escort hulls, ':' capital ships, ')+counts[i].f+' fighters, '+counts[i].b+' bombers';}$('clock').textContent=formatTime(sim);$('controlText').textContent=labMode?(biterTrial?'BITER SWARM TRIAL':droneTrial?'DRONE TENDER TRIAL':arsenalTrial?'ARSENAL DUEL':humanTrial?'HUMAN DEFENSE TRIAL':combatRange?'GUNNERY RANGE':'FRACTURE LAB'):'BATTERY / '+(owner<0?'NEUTRAL':FACTIONS[owner]);$('controlText').style.color=owner<0?'#d6e3eb':COLORS[owner];const bar=$('capBar');bar.style.background=capture>=0?COLORS[0]:COLORS[1];bar.style.left=capture>=0?'50%':(50+capture*.5)+'%';bar.style.width=Math.abs(capture)*.5+'%';$('controlDetail').textContent=zone[0]+zone[1]>0?Math.round(zone[0])+' '+teamWord(0)+' / '+Math.round(zone[1])+' '+teamWord(1)+' in orbit · '+fortFired+' shells fired':(labMode?'Drag the cutter through a ship':'Hold the inner orbital perimeter');$('mode').textContent=mode==='cut'?'HULL CUTTER / DRAG TO SEVER':mode==='deploy'?'PLACE '+$('shiptype').value.toUpperCase():mode==='move'?'CLICK MOVE DESTINATION':followId?'FOLLOWING SHIP '+followId:options.director?'CINEMATIC DIRECTOR':'OBSERVER';$('perf').textContent=Math.round(fps)+' FPS · '+rounds.length.toLocaleString()+' rounds'+(lastLoad<.6&&!paused?' · sim under load':'');
 const sel=[...selected].map(i=>shipsById.get(i)).filter(s=>s&&s.alive);$('inspect').hidden=!sel.length;if(sel.length){const s=sel[0];$('shipName').textContent=sel.length===1?hullName(s)+' '+String(s.id).padStart(3,'0'):sel.length+' ships selected';$('shipName').style.color=sel.length===1?COLORS[s.team]:'#dbe9f2';const hp=sel.reduce((a,s)=>a+s.hp,0),total=sel.reduce((a,s)=>a+s.d.hp,0);$('shipHP').style.width=hp/total*100+'%';$('shipDetail').textContent=Math.ceil(hp).toLocaleString()+' / '+total.toLocaleString()+' hull integrity'+(sel.length===1&&s.shieldCap?' · shields '+Math.ceil(s.shield).toLocaleString()+'/'+s.shieldCap.toLocaleString():'')+(sel.length===1?' · '+Math.hypot(s.vx,s.vy).toFixed(1)+' u/s':'');$('shipOrder').textContent=s.warp>0?'Warp arrival stabilizing':s.order?s.order.kind.toUpperCase()+' ORDER':s.battle?'ENGAGING '+(s.target?.d.label||'HOSTILES').toUpperCase():(s.type==='carrier'||s.type==='flagship'||s.type==='bastion')?'LAUNCHING SQUADRONS / BUILDING':s.r<20?'SQUADRON TRANSIT':(s.hp/s.d.hp<.3?'CRIPPLED / LIMPING':'FLEET ADVANCE');$('follow').textContent=followId===s.id?'Unfollow':'Follow';}updateCampaignHUD();updateOriginHUD();updateLivingHUD();updateAncientHUD();updateExperienceHUD();}
 function pick(x,y){const p=screenToWorld(x,y);let result=null,best=Infinity;for(const s of sg.near(p.x,p.y,MAX_R+16/(base*camera.z),[])){if(!s.alive||s.transit)continue;const d=Math.hypot(p.x-s.x,p.y-s.y),rad=Math.max(s.r,10/(base*camera.z));if(d<=rad&&d/(s.r+5)<best){result=s;best=d/(s.r+5);}}return result;}
 
@@ -1045,12 +1045,12 @@ $('deploy').onclick=()=>{$('cut').setAttribute('aria-pressed','false');mode=mode
 $('timescale').oninput=e=>setSimulationSpeed(e.target.value);
 for(const b of speedPresets)b.onclick=()=>setSimulationSpeed(b.dataset.speed);
 $('zoomrange').oninput=e=>{manualCamera();zoomTo(.55*Math.pow(224/.55,Number(e.target.value)/100));};
-for(const key of ['director','production','reinforce','shakes','xray'])$(key).onchange=e=>{options[key]=e.target.checked;if(key==='director'){followId=null;directorTimer=0;}};
+for(const key of ['director','production','reinforce','shakes','xray'])$(key).onchange=e=>{options[key]=e.target.checked;if(key==='director'){followId=null;directorTimer=0;}if(key==='reinforce')sandboxControls();};
 $('interval').oninput=e=>{options.interval=Number(e.target.value);$('intervalValue').textContent=options.interval+'s';};
 $('quality').onchange=e=>{quality=e.target.value==='high';resize();};$('sound').onchange=e=>{options.sound=e.target.checked;if(options.sound)initAudio();};
 $('follow').onclick=followSelected;$('hold').onclick=()=>{for(const i of selected){const s=shipsById.get(i);if(s){s.order={kind:'hold',x:s.x,y:s.y};s.route=null;s.routeTimer=0;s.aiVel=null;s.retreating=false;}}updateHUD();};$('auto').onclick=()=>{for(const i of selected){const s=shipsById.get(i);if(s){s.order=null;s.route=null;s.aiVel=null;s.aiNext=0;}}updateHUD();};$('move').onclick=()=>{if(!selected.size)return;mode='move';notice('Click a destination for the selected ships');canvas.focus();};$('remove').onclick=()=>{for(const i of selected){const s=shipsById.get(i);if(s)destroy(s);}selected.clear();sg.build(ships);updateHUD();};
 $('reset').onclick=()=>{reset();notice('Sector reset. Sol and Nidus fleets are mustering at home.');};$('photo').onclick=async()=>{try{const blob=await battlefieldPNG();if(!blob){notice('Unable to create image in this browser.');return;}const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='Voidfront-'+formatTime(sim).replace(':','-')+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);notice('Battlefield image saved');}catch(e){notice('Image capture failed: '+e.message);}};
-function onKey(e){if(!root.isConnected)return;const tag=e.target.tagName;if(['INPUT','SELECT','TEXTAREA'].includes(tag)||(!root.contains(document.activeElement)&&document.activeElement!==document.body))return;const k=e.key.toLowerCase();if(k==='escape'){mode='observe';$('cut').setAttribute('aria-pressed','false');$('deploy').textContent='Place reinforcements';$('help').hidden=true;selected.clear();if(root.classList.contains('cinema'))cinema();root.classList.remove('expanded');resize();updateHUD();return;}if(!e.repeat){if(k===' '){e.preventDefault();pause();}else if(k==='c')cinema();else if(k==='f')followSelected();else if(k==='x')toggleCutter();else if(k==='home'){e.preventDefault();fit();}else if(k==='+'||k==='='){manualCamera();zoomTo(camera.z*1.25);}else if(k==='-'){manualCamera();zoomTo(camera.z/1.25);}else if(k==='h')$('help').hidden=!$('help').hidden;}if(['w','a','s','d','arrowleft','arrowright','arrowup','arrowdown'].includes(k)){e.preventDefault();keys.add(k);manualCamera();}}
+function onKey(e){if(!root.isConnected)return;const tag=e.target.tagName;if(['INPUT','SELECT','TEXTAREA'].includes(tag)||(tag==='BUTTON'&&e.key===' ')||(!root.contains(document.activeElement)&&document.activeElement!==document.body))return;const k=e.key.toLowerCase();if(k==='escape'){mode='observe';$('cut').setAttribute('aria-pressed','false');$('deploy').textContent='Place reinforcements';$('help').hidden=true;selected.clear();if(root.classList.contains('cinema'))cinema();root.classList.remove('expanded');resize();updateHUD();return;}if(!e.repeat){if(k===' '){e.preventDefault();pause();}else if(k==='c')cinema();else if(k==='f')followSelected();else if(k==='x')toggleCutter();else if(k==='home'){e.preventDefault();fit();}else if(k==='+'||k==='='){manualCamera();zoomTo(camera.z*1.25);}else if(k==='-'){manualCamera();zoomTo(camera.z/1.25);}else if(k==='h')$('help').hidden=!$('help').hidden;}if(['w','a','s','d','arrowleft','arrowright','arrowup','arrowdown'].includes(k)){e.preventDefault();keys.add(k);manualCamera();}}
 const onUp=e=>keys.delete(e.key.toLowerCase()),onBlur=()=>{keys.clear();drag=null;pinch=null;pointers.clear();},onVisibility=()=>{performanceOverlay.previousFrame=null;performanceOverlay.recorder.reset();last=0;accum=0;resetSpeedMeter();updateSpeedHUD();};window.addEventListener('keydown',onKey);window.addEventListener('keyup',onUp);window.addEventListener('blur',onBlur);document.addEventListener('visibilitychange',onVisibility);
 
 function updateFractureHUD(){
@@ -2845,6 +2845,8 @@ async function maybeReprobeGPU(){
  // result is discarded when the world moved on (epoch guard).
  trial.reprobing=true;trial.samples=[];
  const seedSaved=seed,claimsSaved=new Map(claims),regroupsSaved=warCounters.formationRegroups,interceptsSaved=warCounters.intercepts,epochSaved=simulation.epoch,formationCacheSaved=pilotFormationCache;
+ const squadronIndexSaved=squadronIndex,machineCircuitSaved=machineCircuit;
+ const savedStrikes=[...new Set([...groups,...ships.map(s=>s.group).filter(Boolean)])].map(g=>({g,present:Object.hasOwn(g,'strike'),strike:g.strike}));
  // Snapshot BEFORE prepare: prepareComputeRecord itself advances scan/target/aim
  // state, so the benchmark's post-prepare snapshot cannot undo it. Restored
  // synchronously right after the benchmark (before the GPU await) so real ticks
@@ -2855,10 +2857,11 @@ async function maybeReprobeGPU(){
  const restoreNow=()=>{if(restored)return;restored=true;
   for(const e of savedShips){const {s,values,present,banks}=e;restoreFields.forEach((k,i)=>{if(present[i])s[k]=values[i];else delete s[k];});if(banks)for(let i=0;i<4;i++)Object.assign(s.shieldBanks[i],banks[i]);}
   seed=seedSaved;claims.clear();for(const [k,v] of claimsSaved)claims.set(k,v);warCounters.formationRegroups=regroupsSaved;warCounters.intercepts=interceptsSaved;pilotFormationCache=formationCacheSaved;
+  for(const e of savedStrikes){if(e.present)e.g.strike=e.strike;else delete e.g.strike;}squadronIndex=squadronIndexSaved;machineCircuit=machineCircuitSaved;
  };
  probeIsolation=true;
  // Probe reservations belong to its snapshot and must not consume live slots.
- pilotFormationCache=null;
+ pilotFormationCache=null;squadronIndex=null;machineCircuit=null;
  try{
   computeJobCount=0;const jobs=[];for(let i=0,n=ships.length;i<n;i++)if(ships[i].alive)jobs.push(prepareComputeRecord(ships[i]));
   if(!jobs.length||simulation.active!=='cpu')return;
@@ -4281,7 +4284,7 @@ function selectCommandTab(tab){
  $('sidebarTitle').textContent={watch:'Observe the war',fleet:'Fleet registry',command:'Fleet command',weapons:'Arsenal & intervention',settings:'Systems & presentation'}[tab];
  $('sidebarSubtitle').textContent={watch:'Every ship carries a story.',fleet:'Inspect hulls. Meet the crew.',command:'Homeworlds, strongholds, reinforcements.',weapons:'The complete arsenal. Nothing stripped away.',settings:'Tune the simulation to your machine.'}[tab];
  root.querySelector('aside').scrollTop=0;if(tab==='fleet')updateRoster(true);
- if(experience.uxV2&&tab==='watch'){$('sidebarTitle').textContent='Battle overview';$('sidebarSubtitle').textContent='Your fleet. Your next move.';}
+ if(experience.uxV2&&tab==='watch'){$('sidebarTitle').textContent='Battle overview';$('sidebarSubtitle').textContent='Watch the fleets. Follow the battle.';}
  if(experience.uxV2&&tab==='settings')$('sidebarSubtitle').textContent='Ship intelligence, graphics, and preferences.';
 }
 function viewShip(s,follow=false){
@@ -4380,7 +4383,7 @@ function updateExperienceHUD(){
  $('v2BattleState').textContent=paused?'Paused':inCombat?'Battle in progress':'Fleets mobilizing';
  $('v2BattleState').dataset.state=paused?'paused':inCombat?'combat':'ready';
  $('v2Objective').textContent=labMode?'Sandbox active':sites[0]?.owner!==0?'Fleet battle in Sol':siteCounts[0]>9?'Fleets across the theater':'Fleet battle sandbox';
- $('v2BriefDetail').textContent=labMode?'Inspect a ship, test its weapons, or reset to return to the campaign.':inCombat?inCombat+' ships engaging. Select a vessel to inspect its plan.':'Follow a fleet or jump to the front to see your defenders in action.';
+ $('v2BriefDetail').textContent=labMode?'Inspect a ship, test its weapons, or reset to return to the campaign.':inCombat?inCombat+(inCombat===1?' ship engaging. Select it to inspect its plan.':' ships engaging. Select a vessel to inspect its plan.'):'Follow a fleet or jump to the front to see your fleets in action.';
  for(const team of [0,1]){
   $('v2Units'+team).textContent=units[team].toLocaleString();
  }
@@ -4794,7 +4797,7 @@ function updateTriadHUD(){
 }
 function setupTriadUI(){
  const watch=root.querySelector('[data-command-panel="watch"]'),section=document.createElement('section');section.className='triad-navigation';
- section.innerHTML='<div class="section-title">THREE-SYSTEM CAMPAIGN</div><div id="systemStrip">'+SYSTEMS.map(g=>'<button id="systemTab'+g.id+'" aria-pressed="false"><b>'+g.name+'</b><small>…</small></button>').join('')+'</div><div class="triad-count-legend">STRONGHOLDS: HUMAN / NEUTRAL / ATTACKER</div><div class="triad-route">SOL <span>↔</span> ALPHA <span>↔</span> NIDUS</div><div class="two"><button id="triadOverview">All three systems</button><button id="warpShowcase">Follow a warp</button></div><p id="jumpTotals" class="hint mono"></p><p class="hint">Alpha Centauri starts neutral: Earth fleets warp to the west gate, the attacker tide to the east gate — hold them, then seize the central command. Neither side can bypass it. Ships use ordinary engines inside a system. Drones never warp; local launches and sandbox placements are not jumps.</p>';
+ section.innerHTML='<div class="section-title">THREE-SYSTEM THEATER</div><div id="systemStrip">'+SYSTEMS.map(g=>'<button id="systemTab'+g.id+'" aria-pressed="false"><b>'+g.name+'</b><small>…</small></button>').join('')+'</div><div class="triad-count-legend">STRONGHOLDS: DEFENDER / NEUTRAL / ATTACKER</div><div class="triad-route">SOL <span>↔</span> ALPHA <span>↔</span> NIDUS</div><div class="two"><button id="triadOverview">All three systems</button><button id="warpShowcase">Follow a warp</button></div><p id="jumpTotals" class="hint mono"></p><p class="hint">Alpha Centauri starts neutral. Fleets normally arrive at their side’s gate. Supplied, uncontested Concord control opens forward arrivals for its owner. Ships use ordinary engines inside a system. Drones never warp; local launches and sandbox placements are not jumps.</p>';
  watch.insertBefore(section,watch.firstChild);
  const commands=root.querySelector('[data-command-panel="command"]');const orders=document.createElement('section');orders.className='triad-route-panel';orders.innerHTML='<div class="section-title">INTER-SYSTEM ORDERS</div><p id="systemRouteInfo" class="hint mono"></p><div class="hint">Send the selected ships to:</div><div class="triad-send">'+SYSTEMS.map(s=>'<button data-send-system="'+s.id+'">'+(s.id===1?'Alpha':s.id===2?'Nidus':'Sol')+'</button>').join('')+'</div><p class="hint">A Sol → Nidus command completes two real jumps with a collision-safe Alpha arrival and a 12-second stabilization period. Disabling warp blocks cross-system travel; it never teleports ships.</p>';
  commands.insertBefore(orders,commands.firstChild);
@@ -5053,7 +5056,8 @@ function focusRamDrones(){
  manualCamera();camera.x=camera.tx=center.x;camera.y=camera.ty=center.y;camera.z=camera.tz=clamp(Math.max(camera.z,1.6/base),.55,1024);syncZoom();updateHUD();
 }
 function armDronePlacement(){
- deployTeam=0;for(const b of root.querySelectorAll('[data-team]'))b.setAttribute('aria-pressed',String(Number(b.dataset.team)===0));
+ const team=eligibleDeploymentSide('ramdrone');if(team<0){notice('Choose an eligible human faction on either side to place ram drones.');return;}
+ deployTeam=team;for(const b of root.querySelectorAll('[data-team]'))b.setAttribute('aria-pressed',String(Number(b.dataset.team)===team));syncAncientDeployment();
  $('shiptype').value='ramdrone';$('quantity').value=$('dronePlaceCount').value;
  $('cut').setAttribute('aria-pressed','false');cutLast=null;mode='deploy';$('deploy').textContent='Click battlefield · Esc cancels';
  manualCamera();notice('Click inside a star system to place '+$('quantity').value+' human ram drones. No carrier or preselected target required. Shift-click repeats.');canvas.focus();updateHUD();
@@ -5327,22 +5331,22 @@ function spawnDroneTender(team,x,y,warp=false,group=null){
  s.hangar.length=0;rosterRevision++;return s;
 }
 function armTenderPlacement(){
- if(isMilitiaSide(0)){notice('The Militia has no carrier-sized Drone Tenders. Choose a volunteer convoy.');return;}
- deployTeam=0;for(const b of root.querySelectorAll('[data-team]'))b.setAttribute('aria-pressed',String(Number(b.dataset.team)===0));
+ const team=eligibleDeploymentSide('dronetender');if(team<0){notice('Choose an eligible human faction on either side to place a Drone Tender.');return;}
+ deployTeam=team;for(const b of root.querySelectorAll('[data-team]'))b.setAttribute('aria-pressed',String(Number(b.dataset.team)===team));syncAncientDeployment();
  $('shiptype').value='dronetender';$('quantity').value='1';$('cut').setAttribute('aria-pressed','false');mode='deploy';$('deploy').textContent='Click battlefield · Esc cancels';manualCamera();canvas.focus();notice('Place the tender inside a star system. Only this ship launches ram drones when enemies approach.');
 }
 function focusDroneTender(){const s=ships.find(s=>isDroneTender(s)&&!s.transit)||ships.find(isDroneTender);if(!s){notice('No Drone Tender is active. Place one from Arsenal.');return;}viewShip(s,true);camera.z=camera.tz=clamp(cw/(1600*base),1,256);selectCommandTab('weapons');$('droneActiveCount').scrollIntoView({block:'center'});}
 function loadDroneTrial(){
- if(isMilitiaSide(0)){notice('The Militia uses volunteer wings and salvage ships. Choose another defender for the Drone Tender trial.');return;}
  if(shouldDeferGameAction()){deferGameAction(loadDroneTrial);return;}
- if(isAncientSide(1)){notice('The Drone Tender trial needs a conventional enemy. The Ancients field no small-craft escorts.');return;}
+ const team=eligibleDeploymentSide('dronetender');if(team<0){notice('Choose an eligible human faction on either side for the Drone Tender trial.');return;}
+ if(isAncientSide(1-team)){notice('The Drone Tender trial needs a conventional enemy. The Ancients field no small-craft escorts.');return;}
  const saved={...options};fractureLab();labOptions=saved;
  ships=[];groups=[];rounds=[];wrecks=[];chips=[];pending=[];particles=[];selected.clear();shipsById.clear();sg.build([]);tactical.build([]);debrisGrid.build([]);damageBatch.clear();resetBiters();resetWingUpgrade();resetTerranCombat();resetEscalation();
  unitRoster.fighters=[0,0];unitRoster.bastions=[new Set(),new Set()];droneTrial=true;humanTrial=true;combatRange=true;rangeShooter=rangeTarget=null;rangeTimer=1000;rememberTrialFlags();fighterBalance.drones=true;$('ramDronesEnabled').checked=true;
- const host=spawnDroneTender(0,CX-820,CY,false),foe=spawn(1,trialHull(1,'frigate'),CX-20,CY-160,false),support=spawn(1,trialHull(1,'frigate'),CX+180,CY+260,false);
- for(const s of [host,foe,support])if(s){s.order={kind:'hold',x:s.x,y:s.y};s.angle=s.turret=s.team?Math.PI:0;s.target=s.team?foe:host;s.scan=999;s.aiNext=999;}
+ const dir=team?1:-1,opponent=1-team,host=spawnDroneTender(team,CX+dir*820,CY,false),foe=spawn(opponent,trialHull(opponent,'frigate'),CX+dir*20,CY-160,false),support=spawn(opponent,trialHull(opponent,'frigate'),CX-dir*180,CY+260,false);
+ for(const s of [host,foe,support])if(s){s.order={kind:'hold',x:s.x,y:s.y};s.angle=s.turret=s.team?Math.PI:0;s.target=s.team===team?foe:host;s.scan=999;s.aiNext=999;}
  if(!host){notice('The Drone Tender could not deploy at the trial range. Reset the sector and try again.');return;}
- const gr=squad(1,'fighter',CX+200,CY+180,8,false);for(const f of gr.members){f.target=host;f.scan=999;f.aiNext=999;f.angle=Math.PI;}
+ const gr=squad(opponent,'fighter',CX-dir*200,CY+180,8,false);for(const f of gr.members){f.target=host;f.scan=999;f.aiNext=999;f.angle=opponent?Math.PI:0;}
  sg.build(ships);tactical.build(ships);selected.add(host.id);followId=null;const trialZoom=clamp(cw/(2150*base),1,256);camera={x:CX,y:CY,z:trialZoom,tx:CX,ty:CY,tz:trialZoom};syncZoom();mode='observe';$('cut').setAttribute('aria-pressed','false');paused=false;setSimulationSpeed(.75);$('pause').textContent='Pause';
  selectCommandTab('weapons');notice('Live Drone Tender trial replaces this sector. Only the tender launches drones. Reset sector restores the campaign.');updateHUD();$('droneActiveCount').scrollIntoView({block:'center'});
 }
@@ -5771,19 +5775,20 @@ const DEFENDER_REFIT_BRIEFS={
  federation:['CONCORD PHASER BATTERIES','Overlapping phaser banks and point defense protect a capital-only shield line. Deep directional reserves and shield surges support sustained defense.']
 };
 function updateAncientHUD(){
- syncAncientDeployment();const militia=isMilitiaSide(0);
- if(defenderHUDMode!==factionChoice[0]){defenderHUDMode=factionChoice[0];
+ syncAncientDeployment();const militia=isMilitiaSide(0),refitChoice=factionChoice[0]+':'+factionChoice[1];
+ if(defenderHUDMode!==refitChoice){defenderHUDMode=refitChoice;
   const f=faction(0),noInterceptors=militia||!!f.noFighters||!humanFaction(factionChoice[0])||isAncientSide(0),brief=DEFENDER_REFIT_BRIEFS[factionChoice[0]]||[f.name.toUpperCase()+' ARSENAL',f.descriptor];
-  $('militiaBrief').hidden=!militia;$('blueN').nextSibling.textContent=militia?' escorts':' capitals';
-  if($('watchHumanFlag')){$('watchHumanFlag').textContent=militia?'Civilian command cruiser':f.names.flagship;$('watchHumanFlag').title=f.names[f.commandHull||'flagship'];}
+  $('militiaBrief').hidden=!militia;
   $('interceptorEnabled').disabled=noInterceptors;$('fighterParity').disabled=noInterceptors;
   $('interceptorTrial').disabled=!factionHullAllowed(0,'fighter')||!factionHullAllowed(1,'fighter');
   $('interceptorTrial').textContent=militia?'Volunteer dogfight trial':'Interceptor trial · live dogfight';
   $('militiaFlightNote').hidden=!noInterceptors;
-  $('militiaFlightNote').textContent=militia?'Militia shuttles keep their scrapshot repeaters. Volunteer pilots use the selected ship intelligence; navy beam and seeker refits are unavailable.':'The Concord fields capital hulls without fighter or bomber wings. Use the capital defense trial to inspect its shields and phaser batteries.';
+  $('militiaFlightNote').textContent=militia?'Militia shuttles keep their scrapshot repeaters. Volunteer pilots use the selected ship intelligence; navy beam and seeker refits are unavailable.':f.noFighters?'This fleet fields capital hulls without fighter or bomber wings. Use a capital trial to inspect its weapons and shields.':'This faction uses its own weapons. Navy fighter beam and seeker refits apply to eligible human fleets.';
   $('terranRefitTitle').textContent=brief[0];$('terranRefitNote').textContent=brief[1];
-  for(const key of ['placeTender','droneTrial','placeRamDrones','ramDronesEnabled'])$(key).disabled=militia;
  }
+ for(const team of [0,1]){const label=$(team?'redN':'blueN').nextSibling,text=isMilitiaSide(team)?' escorts':' capitals';if(label.nodeType===3&&label.textContent!==text)label.textContent=text;const f=faction(team),watch=$(team?'watchAlienFlag':'watchHumanFlag'),name=f.names[f.commandHull||'flagship']||f.names.cruiser||'Command ship';if(watch&&watch.textContent!==name){watch.textContent=name;watch.title=(team?'Attacker':'Defender')+' command ship · '+f.name;}}
+ const tenderTeam=eligibleDeploymentSide('dronetender');$('placeTender').disabled=tenderTeam<0;$('ramDronesEnabled').disabled=tenderTeam<0;
+ $('placeRamDrones').disabled=eligibleDeploymentSide('ramdrone')<0;$('droneTrial').disabled=tenderTeam<0||isAncientSide(1-tenderTeam);
  const active=isAncientSide(0)||isAncientSide(1);$('ancientCodex').hidden=!active;$('ancientAwaken').hidden=active;
  if(active){const live=ships.filter(s=>isAncient(s)&&s.alive).length;$('ancientRosterSummary').textContent=live+' RELIC VESSELS · NO SMALL CRAFT';$('ancientStats').textContent=ancientStats.mainCycles+' Judgement cycles · '+ancientStats.pdIntercepts+' Corona interceptions\n'+Math.round(ancientStats.linkedEnergy).toLocaleString()+' shield energy shared · '+Math.round(ancientStats.wardDissipated).toLocaleString()+' damage damped';}
  const chosen=[...selected].map(i=>shipsById.get(i)).filter(s=>s?.alive),s=chosen.length===1?chosen[0]:null,a=s?.ancient,panel=$('ancientInspector');panel.hidden=!a;
@@ -5820,6 +5825,7 @@ function setupAncientUI(){
 // VF-041: fleet sandbox controls. Presentation never advances combat.
 function trialHull(team,type){return factionHullAllowed(team,type)?type:'cruiser';}
 function hiveSide(){return factionChoice[deployTeam]==='xenohive'?deployTeam:factionChoice[1]==='xenohive'?1:factionChoice[0]==='xenohive'?0:-1;}
+function eligibleDeploymentSide(type){return factionCanDeploy(deployTeam,type)?deployTeam:factionCanDeploy(0,type)?0:factionCanDeploy(1,type)?1:-1;}
 function reinforcementsEnabled(team){return options.reinforce&&(team?options.reinforceAttacker:options.reinforceDefender);}
 function concordArrival(team){const n=sites[6];return experience.concordWarp&&n?.owner===team&&n.supply[team]&&!n.contested?n:null;}
 function fighterAgility(s){return experience.pilots==='tactical'&&experience.agileFighters&&s.type==='fighter';}
@@ -5900,13 +5906,18 @@ function updateChronicleControl(){
 function sandboxControls(){
  for(const key of ['agileFighters','squadrons','concordWarp','combatGuides','factionCues'])if($(key)){$(key).checked=experience[key];$(key).disabled=['agileFighters','squadrons'].includes(key)&&experience.pilots==='classic';}
  for(const key of ['reinforceDefender','reinforceAttacker'])if($(key))$(key).checked=options[key];
+ if($('reinforcementStatus')){const text=options.reinforce?'Home waves and shipyards: defender '+(options.reinforceDefender?'on':'off')+' · attacker '+(options.reinforceAttacker?'on':'off')+'.':'The global reinforcement switch is off in Systems. Enable it to resume the selected sides.';if($('reinforcementStatus').textContent!==text)$('reinforcementStatus').textContent=text;}
  if($('concordStatus')){const n=sites[6],ready=n&&concordArrival(n.owner);
-  $('concordStatus').textContent=n?.owner>=0?FACTIONS[n.owner]+' controls Concord · '+(ready?'forward warp arrivals open':n.contested?'contested · arrivals closed':!experience.concordWarp?'forward warps disabled':'supply link required'):'Capture Concord to open forward warp arrivals.';
+  const text=n?.owner>=0?FACTIONS[n.owner]+' controls Concord · '+(ready?'forward warp arrivals open':n.contested?'contested · arrivals closed':!experience.concordWarp?'forward warps disabled':'supply link required'):'Capture Concord to open forward warp arrivals.';
+  if($('concordStatus').textContent!==text)$('concordStatus').textContent=text;
  }
 }
 function updateChronicleHUD(){
  if(!$('battleChronicle'))return;
- const heroes=Object.values(battleChronicle.heroes).sort((a,b)=>b.damage-a.damage).slice(0,3);
+ // Only three leaders are displayed. Preserve stable ties without sorting
+ // every contributor in a growing battle on every HUD update.
+ const heroes=[];
+ for(const id in battleChronicle.heroes){const h=battleChronicle.heroes[id];let i=0;while(i<heroes.length&&heroes[i].damage>=h.damage)i++;if(i<3){heroes.splice(i,0,h);if(heroes.length>3)heroes.pop();}}
  const text=FACTIONS.map((name,i)=>name+' · '+battleChronicle.losses[i]+' ships lost · '+Math.round(battleChronicle.damage[i]).toLocaleString()+' hull damage').join('\n')+'\n'+heroes.map(h=>h.name+' · '+Math.round(h.damage).toLocaleString()+' damage · '+h.kills+' decisive hits'+(shipsById.get(h.id)?.alive?' · surviving':' · lost')).join('\n');
  if($('chronicleTotals').textContent!==text)$('chronicleTotals').textContent=text;
  const entries=battleChronicle.events.slice(0,8),sig=JSON.stringify(entries);
@@ -6028,7 +6039,7 @@ function setupSandboxUI(){
  const catalog={...FACTION_LIBRARY[0],...FACTION_LIBRARY[1]};Object.assign(FACTION_LIBRARY[0],catalog);Object.assign(FACTION_LIBRARY[1],catalog);
  for(const [team,id]of [[0,'humanFaction'],[1,'enemyFaction']]){$(id).replaceChildren(...Object.entries(catalog).map(([key,f])=>{const o=document.createElement('option');o.value=key;o.textContent=f.name;return o;}));$(id).value=factionChoice[team];const label=root.querySelector('label[for="'+id+'"]');if(label)label.textContent=team?'Attacker faction':'Defender faction';}
  const controls=document.createElement('section');controls.className='sandbox-controls';controls.dataset.commandPanel='command';
- controls.innerHTML='<div class="section-title">FLEET SANDBOX</div><p class="hint">Choose any faction on either side, including mirror battles. Changing factions starts a new battle.</p><div class="sandbox-switches"><label><input id="reinforceDefender" type="checkbox" checked> Defender reinforcements</label><label><input id="reinforceAttacker" type="checkbox" checked> Attacker reinforcements</label></div><p class="hint">Pause each side’s home waves and shipyard relief independently. Carrier production is controlled separately in Systems. Existing carrier governors: 500 defender / 1,000 attacker fighters.</p><label><input id="concordWarp" type="checkbox" checked> Concord forward warps</label><p id="concordStatus" class="hint" role="status"></p><button id="sendConcord" class="wide">Send selected fleet to Concord</button><p class="hint">Supplied, uncontested control opens arrivals near Concord. Select ships from either side to give orders. Fleets already in transit complete their committed journey.</p>';
+ controls.innerHTML='<div class="section-title">FLEET SANDBOX</div><p class="hint">Choose any faction on either side, including mirror battles. Changing factions starts a new battle.</p><div class="sandbox-switches"><label><input id="reinforceDefender" type="checkbox" checked> Defender reinforcements</label><label><input id="reinforceAttacker" type="checkbox" checked> Attacker reinforcements</label></div><p id="reinforcementStatus" class="hint" role="status"></p><p class="hint">Pause each side’s home waves and shipyard relief independently. Carrier production is controlled separately in Systems. Existing carrier governors: 500 defender / 1,000 attacker fighters.</p><label><input id="concordWarp" type="checkbox" checked> Concord forward warps</label><p id="concordStatus" class="hint" role="status"></p><button id="sendConcord" class="wide">Send selected fleet to Concord</button><p class="hint">Supplied, uncontested control opens arrivals near Concord. Select ships from either side to give orders. Fleets already in transit complete their committed journey.</p>';
  root.querySelector('aside').prepend(controls);
  const settings=document.createElement('section');settings.className='sandbox-controls';settings.innerHTML='<div class="section-title">FLEET BEHAVIOR &amp; VIEW</div><label><input id="agileFighters" type="checkbox" checked> Agile fighters</label><p class="hint">Faster acceleration and turning response for individual fighter pilots. Top speed and physical weapons are unchanged.</p><label><input id="squadrons" type="checkbox" checked> Squadron coordination</label><p class="hint">Shared bombing windows, fighter cover and regrouping after carrier loss. Your orders and withdrawal take priority.</p><label><input id="combatGuides" type="checkbox"> Selected fleet combat guides</label><p class="hint">Order paths, weapon ranges and threats targeting selected ships. Hidden in cinema.</p><label><input id="factionCues" type="checkbox" checked> Faction engine &amp; sound signatures</label><p class="hint">Distinct engine colors and weapon tones. Enable Sound to hear them.</p>';
  root.querySelector('.living-settings').append(settings);

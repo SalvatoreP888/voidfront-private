@@ -25,6 +25,19 @@ try {
   });
   check('UX toggle changes presentation without resetting the battle',toggle.off&&toggle.on&&toggle.same,JSON.stringify(toggle));
 
+  await page.focus('#uxV2Toggle');
+  await page.keyboard.press('Space');
+  const keyboard=await page.evaluate(()=>({off:!vf().classList.contains('ux-v2'),paused:vf().__test.state().paused}));
+  await page.keyboard.press('Space');
+  keyboard.on=await page.evaluate(()=>vf().classList.contains('ux-v2'));
+  check('Space activates the focused UX switch without consuming the pause shortcut',keyboard.off&&keyboard.on&&keyboard.paused,JSON.stringify(keyboard));
+
+  const master=await page.evaluate(()=>{const input=document.getElementById('reinforce');input.checked=false;input.dispatchEvent(new Event('change'));const off=/global reinforcement switch is off/.test(document.getElementById('reinforcementStatus').textContent);input.checked=true;input.dispatchEvent(new Event('change'));return off&&/defender on.*attacker on/.test(document.getElementById('reinforcementStatus').textContent);});
+  check('Master reinforcement status updates immediately while paused',master);
+
+  const restrictions=await page.evaluate(()=>{const t=vf().__test;t.setFaction(1,'federation',true);t.pause(true);const blocked=document.getElementById('interceptorTrial').disabled;t.setFaction(1,'xenohive',true);t.pause(true);return{blocked,enabled:!document.getElementById('interceptorTrial').disabled};});
+  check('Changing only the attacker refreshes small-craft trial eligibility',restrictions.blocked&&restrictions.enabled,JSON.stringify(restrictions));
+
   const aurora=await page.evaluate(()=>{
     const t=vf().__test,select=document.getElementById('humanFaction');
     const before=t.state().ships.find(s=>s.team===0&&s.type==='cruiser');

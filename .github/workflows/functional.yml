@@ -12,7 +12,7 @@ jobs:
       VF_BASE_URL: http://127.0.0.1:8742/
       VF_BASELINE_URL: http://127.0.0.1:8743/
       VF_REPEAT: 1
-      VF_BASELINE_COMMIT: f034b1954934299080bc8e8f93551a944790e165
+      VF_BASELINE_COMMIT: 6b3ae566050616c2feb1a98a234975e3557dcd7f
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,15 +30,15 @@ jobs:
       - name: Install harness deps from committed lockfile
         working-directory: tools
         run: npm ci
-      - name: Serve candidate, validated tactics reference and original-pilot reference
+      - name: Serve candidate, validated sandbox reference and VF-040 reference
         run: |
           New-Item -ItemType Directory -Force _scratch/baseline | Out-Null
-          git archive --format=tar --output=_scratch/baseline.tar f034b1954934299080bc8e8f93551a944790e165 modular
+          git archive --format=tar --output=_scratch/baseline.tar 6b3ae566050616c2feb1a98a234975e3557dcd7f modular
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           tar -xf _scratch/baseline.tar -C _scratch/baseline
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           New-Item -ItemType Directory -Force _scratch/original | Out-Null
-          git archive --format=tar --output=_scratch/original.tar b8ef02308de611da125d9b8c8ec59abf73aadf13 modular
+          git archive --format=tar --output=_scratch/original.tar d4cc0975ddb85b93a4ae1b3c12be19a46f5811c9 modular
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           tar -xf _scratch/original.tar -C _scratch/original
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -49,23 +49,31 @@ jobs:
       - name: UX v2 and pilot regression
         run: node tools/regress_pilots.mjs
       - name: Faction tactics / manual priority / legacy-save choice
+        env:
+          VF_EVIDENCE_NAME: vf041-faction-tactics.json
         run: node tools/regress_faction_tactics.mjs
       - name: Ordered steering query cache lifecycle
+        env:
+          VF_EVIDENCE_NAME: vf041-steering-cache.json
         run: node tools/regress_steering_cache.mjs
       - name: Militia fleet and weapon regression
         run: node tools/regress_militia.mjs
       - name: All 15 factions / hulls / live weapons
         env:
-          VF_EVIDENCE_NAME: vf040-factions.json
+          VF_EVIDENCE_NAME: vf041-factions.json
         run: node tools/regress_factions.mjs
       - name: Stable formations / carrier escorts / all-class manual orders
         env:
-          VF_EVIDENCE_NAME: vf040-formations.json
+          VF_EVIDENCE_NAME: vf041-formations.json
         run: node tools/regress_formations.mjs
       - name: Formation reservation isolation during host probes (mock engine)
         env:
-          VF_EVIDENCE_NAME: vf040-probe.json
+          VF_EVIDENCE_NAME: vf041-probe.json
         run: node tools/regress_formation_probe.mjs
+      - name: Sandbox controls / Concord / agile wings / Machine intelligence
+        run: node tools/regress_sandbox.mjs
+      - name: Loaded Ancients / Biters / ram drones remain active
+        run: node tools/regress_specialist_save.mjs
       - name: Strict save continuation
         run: node tools/regress_save.mjs
       - name: Spatial and roster consistency
@@ -78,35 +86,36 @@ jobs:
       - name: 500 / 1000 / 2000 ship scale and save-load checks
         env:
           VF_AUTONOMOUS: '1'
-          VF_EVIDENCE_NAME: vf040-scale-tactics.json
+          VF_EVIDENCE_NAME: vf041-scale-tactics.json
         run: node tools/regress_battle_scale.mjs
-      - name: Original individual-pilot compatibility with tactics disabled
+      - name: VF-040 compatibility with new sandbox behaviors disabled
         env:
           VF_BASELINE_URL: http://127.0.0.1:8744/
-          VF_BASELINE_COMMIT: b8ef02308de611da125d9b8c8ec59abf73aadf13
-          VF_TACTICS_OFF: '1'
-          VF_EVIDENCE_NAME: vf040-tactics-off-ci.json
+          VF_BASELINE_COMMIT: d4cc0975ddb85b93a4ae1b3c12be19a46f5811c9
+          VF_SANDBOX_OFF: '1'
+          VF_EVIDENCE_NAME: vf041-sandbox-off-ci.json
         run: node tools/regress_battle_scale.mjs
-      - name: Autonomous original-pilot compatibility with tactics disabled
+      - name: Autonomous VF-040 compatibility with new sandbox behaviors disabled
         env:
           VF_BASELINE_URL: http://127.0.0.1:8744/
-          VF_BASELINE_COMMIT: b8ef02308de611da125d9b8c8ec59abf73aadf13
-          VF_TACTICS_OFF: '1'
+          VF_BASELINE_COMMIT: d4cc0975ddb85b93a4ae1b3c12be19a46f5811c9
+          VF_SANDBOX_OFF: '1'
           VF_AUTONOMOUS: '1'
-          VF_EVIDENCE_NAME: vf040-tactics-off-autonomous-ci.json
+          VF_EVIDENCE_NAME: vf041-sandbox-off-autonomous-ci.json
         run: node tools/regress_battle_scale.mjs
       - name: Exact steering edge cases against accepted baseline
         env:
-          VF_EVIDENCE_NAME: vf040-steering-tactics.json
+          VF_EVIDENCE_NAME: vf041-steering-tactics.json
         run: node tools/regress_steering.mjs
-      - name: Sustained growth / Militia / capital fidelity (software)
+      - name: Sustained growth / Militia / capital / Machine fidelity (software)
         env:
           VF_SUSTAINED_TICKS: 3600
-          VF_EVIDENCE_NAME: vf040-sustained-ci.json
+          VF_SUSTAINED_KINDS: mixed,militia,capital,machine
+          VF_EVIDENCE_NAME: vf041-sustained-ci.json
         run: node tools/regress_sustained_battle.mjs
       - name: Full-state fidelity against accepted CPU gameplay reference
         env:
-          VF_EVIDENCE_NAME: vf040-swarm-tactics.json
+          VF_EVIDENCE_NAME: vf041-swarm-tactics.json
         run: node tools/regress_battle_perf.mjs
       - name: Capture Classic reference from the accepted baseline on this runner
         run: |
@@ -124,14 +133,13 @@ jobs:
         with:
           name: software-fidelity-evidence
           path: |
-            tools/perf_evidence/vf040-*.json
+            tools/perf_evidence/vf041-*.json
             _scratch/baseline-rounds.json
-# The historical a80212f3 golden remains unchanged. Its mismatch already exists
-# before 7cd1ba0 (documented in CHANGELOG). VF-040 intentionally adds faction
-# tactics. Its independently validated implementation is the new reference. A
-# separate blocking gate disables tactics and compares all gameplay fields with
-# VF-039, excluding only the newly persisted explicit false choice. The original
-# Classic golden remains untouched. Blocking gates compare full live battle
-# state and Classic outcomes with the accepted implementation on this same
-# runner. The legacy golden is an explicit advisory audit, never silently reset.
+# The historical a80212f3 fingerprint remains unchanged. Its already known
+# discrepancy is advisory. Blocking gates compare Classic and full battle
+# outcomes with the independently validated VF-041 implementation on the same
+# runner. Separate gates disable new sandbox behavior and compare all gameplay
+# with VF-040, omitting only newly added preferences/accounting/null arrival
+# metadata. Machine balance, either-side factions and enabled handling/coordination
+# are intentional feature changes, covered by independent behavior tests.
 # SwiftShader measurements are SOFTWARE only, never hardware-GPU evidence.

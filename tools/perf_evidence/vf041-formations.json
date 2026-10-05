@@ -1,7 +1,7 @@
 {
   "label": "software CPU/Canvas functional coverage, not hardware GPU",
   "base": "http://127.0.0.1:8802/",
-  "mainSHA256": "b0419cc88d8b1c43ff32862c3f6f60fe9b32ac6bff3e11267c662bf80c5fa9d5",
+  "mainSHA256": "50b6d2202a5a92ee4ce1318b707526bf22b9c071af087ab26143416d8953537c",
   "browser": "Chrome/151.0.7922.173",
   "args": [
     "--no-sandbox",

@@ -14,9 +14,9 @@ try{
   const result=await page.evaluate(async probe=>{
    const root=document.getElementById('vf'),t=root.__test;t.pause(true);t.fractureLab();t.pause(true);t.setPilotMode('tactical');
    for(const s of t.state().ships)s.alive=false;t.__save.syncRoster(t.state().ships);t.refreshSpatialIndex();
-   const n=t.state().sites.find(n=>n.system===1),fleet=[];
+   const n=t.state().sites.find(n=>n.system===1),fleet=[],wing={id:900001,team:0,type:'bomber',members:[],x:66000,y:39000,commandSite:n.id};t.state().groups.push(wing);
    for(let i=0;i<800;i++){
-    const s=t.spawn(0,'fighter',66000+(i%40)*70,39000+Math.floor(i/40)*70,false);
+    const s=t.spawn(0,i<16?'bomber':'fighter',66000+(i%40)*70,39000+Math.floor(i/40)*70,false,i<16?wing:null);
     if(!s)throw Error('Probe fixture spawn '+i);
     s.objective=n.id;s.systemId=1;s.homeStart=null;s.order=null;s.escortId=null;s.target=null;s.scan=s.aiNext=9999;fleet.push(s);
    }
@@ -32,7 +32,8 @@ try{
    // selecting CPU, exactly as a slower GPU leaves the real device warm.
    for(let i=0;i<3;i++)t.finishAutoTrial(.01,100,1);
    const armed=t.autoTrial();
-   const snapshot=()=>JSON.stringify({sim:t.state().sim,tick:t.state().tick,rng:t.rngState(),ships:fleet.map(s=>({id:s.id,x:s.x,y:s.y,vx:s.vx,vy:s.vy,angle:s.angle,scan:s.scan,target:s.target?.id||null,pilot:s.pilot||null,shield:s.shield,banks:s.shieldBanks})),counters:t.state().warCounters,rounds:t.state().rounds.length});
+   wing.strike.reviewAt=-1; // A probe must not consume the live wing's next decision.
+   const snapshot=()=>JSON.stringify({sim:t.state().sim,tick:t.state().tick,rng:t.rngState(),wing:wing.strike,ships:fleet.map(s=>({id:s.id,x:s.x,y:s.y,vx:s.vx,vy:s.vy,angle:s.angle,scan:s.scan,target:s.target?.id||null,pilot:s.pilot||null,shield:s.shield,banks:s.shieldBanks})),counters:t.state().warCounters,rounds:t.state().rounds.length});
    const before=snapshot();if(probe)await t.runReprobe();const same=before===snapshot();
    const goals=fleet.map(s=>({id:s.id,goal:t.pilotTransitGoal(s,{x:n.x,y:n.y,stop:true}),pilot:s.pilot}));
    await root.__compute.select('cpu');

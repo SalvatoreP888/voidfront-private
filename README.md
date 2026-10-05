@@ -5,8 +5,8 @@ strongholds. Choose either fleet and watch their ships fight. Fixed-step simulat
 CPU reference path plus WebGPU-accelerated motion/contact paths, Canvas 2D
 fallback renderer, deterministic regression fixtures.
 
-> **Status (2026-10-03):** private pre-release. All performance evidence so far
-> was collected with **software rendering (SwiftShader)** — no hardware-GPU
+> **Status (2026-10-05):** private pre-release. Performance evidence uses
+> **CPU/Canvas or software rendering (SwiftShader)** — no hardware-GPU
 > numbers exist yet. Do not quote FPS or battle-size support claims beyond
 > `docs/ALPHA_ENVELOPE.md`. No open-source license has been chosen yet; see
 > `LICENSE_DEFERRED.md` — **do not redistribute** until the owner picks one.
@@ -87,6 +87,8 @@ node tools/regress_pool.mjs        # pool reuse + golden re-check
 node tools/regress_obstacles.mjs   # revisioned static-obstacle uploads
 node tools/regress_pilots.mjs      # UX v2, Aurora, pilot tactics + save/load
 node tools/regress_militia.mjs     # legal civilian fleet, weapons, production, save/load
+node tools/regress_sandbox.mjs     # both sides, waves, Concord, agile wings, Machine kits
+node tools/regress_specialist_save.mjs # restored Ancient emitters, Biters and ram drones
 ```
 
 Install the harness dependencies with `npm ci --prefix tools`; its lockfile is committed. The Node server resolves `modular/` relative to its own file on Windows and Linux. `VF_SERVE_ROOT` can point to a separate baseline checkout. On Linux, set the Chromium path and server URL before running suites. For example, with `node tools/serve.mjs 8742`:

@@ -43,10 +43,12 @@ try{
    const s=t.spawn(0,'fighter',68000,39500,false);s.homeStart=false;s.vx=s.d.v;s.angle=0;s.order={kind:'move',x:s.x-1500,y:s.y};s.scan=999;
    const start=s.x;let maxDisplacement=0,maxTurn=0;
    for(let i=0;i<60;i++){const x=s.x,y=s.y,a=s.angle;t.step(1);maxDisplacement=Math.max(maxDisplacement,Math.hypot(s.x-x,s.y-y));maxTurn=Math.max(maxTurn,Math.abs(Math.atan2(Math.sin(s.angle-a),Math.cos(s.angle-a))));}
-   flights.push({agile,xTravel:s.x-start,vx:s.vx,maxDisplacement,maxTurn,speed:s.d.v,accel:t.flightAcceleration(s),turn:t.flightTurn(s)});
+   const packed=t.packComputeRecords([t.prepareComputeRecord(s)]);
+   flights.push({agile,xTravel:s.x-start,vx:s.vx,maxDisplacement,maxTurn,speed:s.d.v,accel:t.flightAcceleration(s),turn:t.flightTurn(s),hostAccel:packed[8],hostTurn:packed[9]});
   }
   check('Agile fighter changes direction faster in real integration',flights[1].vx<flights[0].vx&&flights[1].xTravel<flights[0].xTravel,flights);
   check('Agile fighters retain finite sublight movement',flights.every(f=>f.maxDisplacement<=f.speed*1.1/60&&Number.isFinite(f.vx)),flights);
+  check('Host compute packing preserves agile and original drive values',flights.every(f=>Math.abs(f.accel-f.hostAccel)<0.001&&Math.abs(f.turn-f.hostTurn)<0.001),flights);
   pair();t.setSandboxOption('squadrons',true);t.setSandboxOption('agileFighters',true);
   const group={id:900001,team:0,type:'bomber',members:[],x:69000,y:39000,commandSite:6};t.state().groups.push(group);
   const b1=t.spawn(0,'bomber',69000,39000,false,group),b2=t.spawn(0,'bomber',69200,39100,false,group),f=t.spawn(0,'fighter',68900,39000,false),enemy=t.spawn(1,'cruiser',70100,39000,false);
@@ -61,6 +63,17 @@ try{
   for(const team of [0,1]){const host=vf().__biters.spawnBroodship(team,68000+team*1400,39000,false),foe=t.spawn(1-team,'fighter',host.x+(team?-1:1)*500,host.y,false);const p=vf().__biters.hatch(host,foe);check('Broodship hatch allegiance on side '+team,!!p&&p.team===team&&p.source===host.id&&p.biter.target.team!==team);}
   pair('aegis','aegis');
   for(const team of [0,1]){const host=vf().__wingSupport.spawnTender(team,68000+team*1400,39000,false),foe=t.spawn(1-team,'frigate',host.x+(team?-1:1)*600,host.y,false);const p=vf().__wingSupport.launchDrone(host,foe);check('Tender launch allegiance on side '+team,!!p&&p.team===team&&p.ramDrone.target.team!==team);}
+  for(const team of [0,1]){
+   pair(team?'xenohive':'aegis',team?'aegis':'xenohive');document.querySelector('[data-team="'+team+'"]').click();
+   document.getElementById('placeTender').click();check('Tender placement arms the eligible side '+team,document.querySelector('[data-team="'+team+'"]').getAttribute('aria-pressed')==='true'&&document.getElementById('shiptype').value==='dronetender');
+   vf().__wingSupport.trial();t.pause(true);const host=t.state().ships.find(s=>s.alive&&s.droneTender);
+   check('Tender trial honors chosen allegiance and hostile targets on side '+team,host?.team===team&&t.state().ships.filter(s=>s.alive&&s.target).every(s=>s.target.team!==s.team));
+   let sawHostile=false;for(let i=0;i<300;i++){t.step(1);if(vf().__wingSupport.state().some(p=>p.team===team&&p.ramDrone.target?.team!==team))sawHostile=true;}
+   check('Tender trial physically launches hostile drones on side '+team,sawHostile&&vf().__wingSupport.stats.dronesLaunched>0,{launched:vf().__wingSupport.stats.dronesLaunched,sawHostile,live:vf().__wingSupport.state().length,hostAlive:host?.alive,enabled:vf().__wingSupport.options.drones});
+  }
+  pair('militia','aegis');document.querySelector('[data-team="0"]').click();document.getElementById('placeRamDrones').click();
+  check('Militia defender can place eligible attacker drones',document.querySelector('[data-team="1"]').getAttribute('aria-pressed')==='true'&&document.getElementById('shiptype').value==='ramdrone');
+  pair('machine','xenohive');check('Fleets without human specialist kits disable those controls',document.getElementById('placeTender').disabled&&document.getElementById('placeRamDrones').disabled&&document.getElementById('droneTrial').disabled);
   pair('machine','machine');t.setSandboxOption('squadrons',false);
   const circuits=[];
   for(const team of [0,1]){

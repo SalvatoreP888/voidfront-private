@@ -1,6 +1,6 @@
 {
   "label": "software CPU/Canvas functional coverage",
-  "mainSHA256": "440660a641514bde432dba1f2b79834202ef8f7fb22a9f70ad5fb8e15fd8618f",
+  "mainSHA256": "50b6d2202a5a92ee4ce1318b707526bf22b9c071af087ab26143416d8953537c",
   "browser": "Chrome/151.0.7922.173",
   "args": [
     "--no-sandbox",
@@ -25,7 +25,7 @@
         "safetyIslands": 0,
         "safetyIslandShips": 0,
         "safetyFallbacks": 0,
-        "cpuTickMs": 20.26949999767542
+        "cpuTickMs": 25.065396998088364
       },
       "performanceTrial": {
         "samples": [],
@@ -191,7 +191,9 @@
           "maxTurn": 0,
           "speed": 156,
           "accel": 98,
-          "turn": 4.8
+          "turn": 4.8,
+          "hostAccel": 98,
+          "hostTurn": 4.800000190734863
         },
         {
           "agile": true,
@@ -201,7 +203,9 @@
           "maxTurn": 0.11599999999999999,
           "speed": 156,
           "accel": 156.8,
-          "turn": 6.96
+          "turn": 6.96,
+          "hostAccel": 156.8000030517578,
+          "hostTurn": 6.960000038146973
         }
       ]
     },
@@ -217,7 +221,9 @@
           "maxTurn": 0,
           "speed": 156,
           "accel": 98,
-          "turn": 4.8
+          "turn": 4.8,
+          "hostAccel": 98,
+          "hostTurn": 4.800000190734863
         },
         {
           "agile": true,
@@ -227,7 +233,39 @@
           "maxTurn": 0.11599999999999999,
           "speed": 156,
           "accel": 156.8,
-          "turn": 6.96
+          "turn": 6.96,
+          "hostAccel": 156.8000030517578,
+          "hostTurn": 6.960000038146973
+        }
+      ]
+    },
+    {
+      "name": "Host compute packing preserves agile and original drive values",
+      "ok": true,
+      "detail": [
+        {
+          "agile": false,
+          "xTravel": 106.18333333331975,
+          "vx": 57.99999999999987,
+          "maxDisplacement": 2.5727777777792653,
+          "maxTurn": 0,
+          "speed": 156,
+          "accel": 98,
+          "turn": 4.8,
+          "hostAccel": 98,
+          "hostTurn": 4.800000190734863
+        },
+        {
+          "agile": true,
+          "xTravel": 76.29333333333489,
+          "vx": -0.7999999999999723,
+          "maxDisplacement": 2.5564444444462424,
+          "maxTurn": 0.11599999999999999,
+          "speed": 156,
+          "accel": 156.8,
+          "turn": 6.96,
+          "hostAccel": 156.8000030517578,
+          "hostTurn": 6.960000038146973
         }
       ]
     },
@@ -293,6 +331,52 @@
       "ok": true
     },
     {
+      "name": "Tender placement arms the eligible side 0",
+      "ok": true
+    },
+    {
+      "name": "Tender trial honors chosen allegiance and hostile targets on side 0",
+      "ok": true
+    },
+    {
+      "name": "Tender trial physically launches hostile drones on side 0",
+      "ok": true,
+      "detail": {
+        "launched": 1,
+        "sawHostile": true,
+        "live": 0,
+        "hostAlive": true,
+        "enabled": true
+      }
+    },
+    {
+      "name": "Tender placement arms the eligible side 1",
+      "ok": true
+    },
+    {
+      "name": "Tender trial honors chosen allegiance and hostile targets on side 1",
+      "ok": true
+    },
+    {
+      "name": "Tender trial physically launches hostile drones on side 1",
+      "ok": true,
+      "detail": {
+        "launched": 1,
+        "sawHostile": true,
+        "live": 0,
+        "hostAlive": true,
+        "enabled": true
+      }
+    },
+    {
+      "name": "Militia defender can place eligible attacker drones",
+      "ok": true
+    },
+    {
+      "name": "Fleets without human specialist kits disable those controls",
+      "ok": true
+    },
+    {
       "name": "Machine siege shares a detected hostile focus on side 0",
       "ok": true
     },
@@ -352,8 +436,8 @@
       "ok": true,
       "detail": {
         "damage": [
-          747.8242006694192,
-          828.1406457158489
+          890.1779257511282,
+          917.0883346574111
         ],
         "heroes": 4
       }
@@ -362,27 +446,27 @@
       "name": "Machine battle and chronicle exact gameplay continuation (pool identities excluded)",
       "ok": true,
       "detail": {
-        "controlBytes": 3172156,
-        "loadedBytes": 3172093,
+        "controlBytes": 4439973,
+        "loadedBytes": 4439974,
         "differences": [],
         "initial": {
           "immediate": [],
           "first": [],
           "rng": [
-            3822200228,
-            3822200228
+            1944323183,
+            1944323183
           ],
           "missing": {
-            "explosions": 7,
-            "fracturePasses": 109,
-            "impulses": 256,
-            "penetrations": 68,
+            "explosions": 8,
+            "fracturePasses": 117,
+            "impulses": 253,
+            "penetrations": 62,
             "ricochets": 2,
             "satContacts": 0,
             "satTests": 0,
             "shieldBreaks": 0,
             "shieldHits": 0,
-            "spall": 68
+            "spall": 70
           },
           "targets": [
             {

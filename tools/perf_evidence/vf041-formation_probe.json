@@ -1,6 +1,6 @@
 {
   "label": "mock-engine host isolation only; no shaders or hardware GPU exercised",
-  "sourceSHA256": "b0419cc88d8b1c43ff32862c3f6f60fe9b32ac6bff3e11267c662bf80c5fa9d5",
+  "sourceSHA256": "50b6d2202a5a92ee4ce1318b707526bf22b9c071af087ab26143416d8953537c",
   "browser": "Chrome/151.0.7922.173",
   "runs": [
     {
@@ -28,7 +28,7 @@
       },
       "same": true,
       "finite": true,
-      "goalsSHA256": "df6f8a457bf4cebf2ecc935fce2fa09f2aa1a02f102ad7640f1d5f11c808da9c"
+      "goalsSHA256": "47b9c1e5dc8e00125c30ea9ab65842a2031c4fb19943dfcc4143ca83cf29a759"
     },
     {
       "probe": true,
@@ -55,7 +55,7 @@
       },
       "same": true,
       "finite": true,
-      "goalsSHA256": "df6f8a457bf4cebf2ecc935fce2fa09f2aa1a02f102ad7640f1d5f11c808da9c"
+      "goalsSHA256": "47b9c1e5dc8e00125c30ea9ab65842a2031c4fb19943dfcc4143ca83cf29a759"
     }
   ],
   "equal": true,

@@ -19,7 +19,7 @@ try{
   for(const key of (kind==='militia'?['candidate','baseline']:['baseline','candidate'])){
    const url=key==='baseline'?baseline:resolveBaseUrl();await gotoApp(page,url);await waitAppReady(page);await selectComputeBackend(page,'cpu');await selectRenderBackend(page,'canvas');
    await page.evaluate(()=>{vf().__test.pause(true);vf().__test.setPilotMode('tactical');});await page.evaluate(codec);
-   const setup=await page.evaluate(setupSustainedBattle,{kind});check(`${kind} ${key}: complete legal fleet in three systems with growth enabled`,setup.ships===(kind==='mixed'?1000:kind==='militia'?600:180)&&setup.perSystem.every(n=>n>0)&&setup.production&&setup.reinforce,JSON.stringify(setup));
+   const setup=await page.evaluate(setupSustainedBattle,{kind});check(`${kind} ${key}: complete legal fleet in three systems with growth enabled`,setup.ships===(kind==='capital'?180:kind==='militia'?600:1000)&&setup.perSystem.every(n=>n>0)&&setup.production&&setup.reinforce,JSON.stringify(setup));
    const samples=[];
    for(let offset=0;offset<ticks;offset+=600){
     const sample=await page.evaluate(async({offset,maxInitialId})=>{

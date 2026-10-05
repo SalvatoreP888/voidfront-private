@@ -1,6 +1,6 @@
 {
   "label": "CPU/Canvas restored specialist registry and physical continuation",
-  "mainSHA256": "440660a641514bde432dba1f2b79834202ef8f7fb22a9f70ad5fb8e15fd8618f",
+  "mainSHA256": "50b6d2202a5a92ee4ce1318b707526bf22b9c071af087ab26143416d8953537c",
   "rows": [
     {
       "name": "xenohive physical specialist exists on side 0",
@@ -8,6 +8,10 @@
     },
     {
       "name": "xenohive physical specialist exists on side 1",
+      "ok": true
+    },
+    {
+      "name": "xenohive saved specialist serials and cadence survive load",
       "ok": true
     },
     {
@@ -42,6 +46,10 @@
     },
     {
       "name": "aegis physical specialist exists on side 1",
+      "ok": true
+    },
+    {
+      "name": "aegis saved specialist serials and cadence survive load",
       "ok": true
     },
     {

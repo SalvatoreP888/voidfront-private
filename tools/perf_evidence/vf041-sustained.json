@@ -1,0 +1,3035 @@
+{
+  "capturedAt": "2026-10-05T13:24:21.942Z",
+  "baselineCommit": "6b3ae566050616c2feb1a98a234975e3557dcd7f",
+  "candidateCommit": "6b3ae566050616c2feb1a98a234975e3557dcd7f",
+  "dirtyWorktree": true,
+  "browser": "Chrome/151.0.7922.173",
+  "software": true,
+  "args": [
+    "--no-sandbox",
+    "--disable-gpu-sandbox",
+    "--enable-unsafe-swiftshader"
+  ],
+  "viewport": {
+    "width": 1280,
+    "height": 800,
+    "dpr": 1
+  },
+  "ticks": 7200,
+  "chunkTicks": 600,
+  "cases": [
+    {
+      "kind": "mixed",
+      "variants": {
+        "baseline": {
+          "url": "http://127.0.0.1:8804/",
+          "setup": {
+            "kind": "mixed",
+            "ships": 1000,
+            "perSystem": [
+              334,
+              334,
+              332
+            ],
+            "production": true,
+            "reinforce": true,
+            "debrisSeconds": 30,
+            "maxInitialId": 1323,
+            "launched": [
+              529,
+              661
+            ]
+          },
+          "samples": [
+            {
+              "tick": 600,
+              "wallMs": 11140.60000000149,
+              "msPerTick": 18.56766666666915,
+              "fingerprint": "3664a57432448c004c73add7ac5b59ece8d7fbd3f49779f9b9382becf89d6194",
+              "ships": 1093,
+              "rounds": 1052,
+              "wrecks": 814,
+              "chips": 1598,
+              "launched": [
+                600,
+                747
+              ],
+              "warWave": 1,
+              "transfers": {
+                "started": 0,
+                "completed": 0
+              },
+              "newShips": 157,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 1200,
+              "wallMs": 15862.69999999553,
+              "msPerTick": 26.437833333325884,
+              "fingerprint": "fb7c610a5a27555cc41d70f387225a3ae3940534b984d4f5420ec3efe884f2de",
+              "ships": 1056,
+              "rounds": 1013,
+              "wrecks": 1829,
+              "chips": 1595,
+              "launched": [
+                663,
+                854
+              ],
+              "warWave": 1,
+              "transfers": {
+                "started": 32,
+                "completed": 0
+              },
+              "newShips": 326,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 1800,
+              "wallMs": 18321.69999999553,
+              "msPerTick": 30.536166666659216,
+              "fingerprint": "d7f314664574c42c5c2ac32de65f15a7a52f157051fbca9db4622b072c4364b0",
+              "ships": 1016,
+              "rounds": 1017,
+              "wrecks": 2651,
+              "chips": 1594,
+              "launched": [
+                721,
+                969
+              ],
+              "warWave": 1,
+              "transfers": {
+                "started": 71,
+                "completed": 0
+              },
+              "newShips": 482,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 2400,
+              "wallMs": 18063.79999999702,
+              "msPerTick": 30.106333333328365,
+              "fingerprint": "45b0b1441ba5649c56cc90b21b76870f7ded2999f10f1869a31abfd7ce4f9730",
+              "ships": 1033,
+              "rounds": 1076,
+              "wrecks": 2670,
+              "chips": 1599,
+              "launched": [
+                806,
+                1083
+              ],
+              "warWave": 1,
+              "transfers": {
+                "started": 115,
+                "completed": 0
+              },
+              "newShips": 619,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 3000,
+              "wallMs": 18927.79999999702,
+              "msPerTick": 31.546333333328366,
+              "fingerprint": "f13af29d884e556684745cfdaf81c737d6fe1c909a3e55852854f4e5ca27bf62",
+              "ships": 1090,
+              "rounds": 1231,
+              "wrecks": 2480,
+              "chips": 1598,
+              "launched": [
+                885,
+                1228
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 127,
+                "completed": 40
+              },
+              "newShips": 770,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 3600,
+              "wallMs": 18957.79999999702,
+              "msPerTick": 31.596333333328367,
+              "fingerprint": "6742897688aff26394dc777b798aa6361961d0f0a99d1ea830f0f0f71349570f",
+              "ships": 1078,
+              "rounds": 1202,
+              "wrecks": 2386,
+              "chips": 1597,
+              "launched": [
+                966,
+                1311
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 182,
+                "completed": 77
+              },
+              "newShips": 838,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 4200,
+              "wallMs": 16708.29999999702,
+              "msPerTick": 27.8471666666617,
+              "fingerprint": "36a01359a676edfbaaacf21c06108e2fbe1b06bb9b9f40549ec459b4f4e9319f",
+              "ships": 1074,
+              "rounds": 1151,
+              "wrecks": 2090,
+              "chips": 1594,
+              "launched": [
+                1026,
+                1371
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 245,
+                "completed": 118
+              },
+              "newShips": 871,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 4800,
+              "wallMs": 18082.29999999702,
+              "msPerTick": 30.1371666666617,
+              "fingerprint": "48bc3661b6dfbbaaab445324a587ef7dece0aab302c34026d7dfb6a2638d36ca",
+              "ships": 1072,
+              "rounds": 1040,
+              "wrecks": 1805,
+              "chips": 1591,
+              "launched": [
+                1093,
+                1416
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 308,
+                "completed": 131
+              },
+              "newShips": 889,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 5400,
+              "wallMs": 13892.5,
+              "msPerTick": 23.154166666666665,
+              "fingerprint": "bca0c33706d0b1f934824cf479843adab01f05ac8211305c42894b30071cdc8f",
+              "ships": 1042,
+              "rounds": 828,
+              "wrecks": 1478,
+              "chips": 1599,
+              "launched": [
+                1125,
+                1444
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 384,
+                "completed": 200
+              },
+              "newShips": 869,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 6000,
+              "wallMs": 14415.89999999851,
+              "msPerTick": 24.026499999997515,
+              "fingerprint": "0defeb23242a6e56166076149314b8db19d5e2f73c3e5a337670e20d265b524f",
+              "ships": 1078,
+              "rounds": 868,
+              "wrecks": 1290,
+              "chips": 1597,
+              "launched": [
+                1145,
+                1530
+              ],
+              "warWave": 3,
+              "transfers": {
+                "started": 454,
+                "completed": 268
+              },
+              "newShips": 915,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 6600,
+              "wallMs": 13319.79999999702,
+              "msPerTick": 22.1996666666617,
+              "fingerprint": "0175bbbaa7e21c0d525967f14069996f48323bd2042bec92a663f1b660ba7ec6",
+              "ships": 1054,
+              "rounds": 871,
+              "wrecks": 1127,
+              "chips": 1593,
+              "launched": [
+                1187,
+                1545
+              ],
+              "warWave": 3,
+              "transfers": {
+                "started": 536,
+                "completed": 332
+              },
+              "newShips": 896,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 7200,
+              "wallMs": 12261.89999999851,
+              "msPerTick": 20.436499999997515,
+              "fingerprint": "7e7bffdfe8fcd3ae26afeb2c16cd34e2f1db91b53cce3f68abc7d1f062b1ca92",
+              "ships": 1081,
+              "rounds": 901,
+              "wrecks": 901,
+              "chips": 1599,
+              "launched": [
+                1209,
+                1592
+              ],
+              "warWave": 3,
+              "transfers": {
+                "started": 665,
+                "completed": 396
+              },
+              "newShips": 928,
+              "finite": true,
+              "roster": []
+            }
+          ],
+          "saved": {
+            "stable": true,
+            "bytes": 25696033
+          },
+          "pixelHash": "4918d0301e1edbbb086ddc276af615167efba507b5fe2ffac09083f9f16549f6",
+          "load": {
+            "counts": {
+              "ships": 1081,
+              "rounds": 901,
+              "wrecks": 901
+            },
+            "rep": {
+              "ships": 1081,
+              "rounds": 901,
+              "wrecks": 901,
+              "resolved": 8071,
+              "missing": 194,
+              "scalars": true
+            },
+            "finite": true,
+            "roster": []
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "cpu",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0,
+                "cpuTickMs": 25.695100000210108
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [
+                "No compatible WebGPU adapter."
+              ],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null
+            },
+            "graphics": {
+              "preference": "canvas",
+              "active": "canvas",
+              "checking": false,
+              "reason": "Canvas renderer selected. All gameplay features stay active.",
+              "errors": [
+                "No WebGPU adapter was available. Canvas 2D remains active."
+              ],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "COMPATIBILITY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+              "simulationBadge": "CPU SIM",
+              "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          },
+          "mainSHA256": "f18fec3f6f582d98d64a4899e1867ac5d5f3d5d8379064735263b7e919278234"
+        },
+        "candidate": {
+          "url": "http://127.0.0.1:8802/",
+          "setup": {
+            "kind": "mixed",
+            "ships": 1000,
+            "perSystem": [
+              334,
+              334,
+              332
+            ],
+            "production": true,
+            "reinforce": true,
+            "debrisSeconds": 30,
+            "maxInitialId": 1323,
+            "launched": [
+              529,
+              661
+            ]
+          },
+          "samples": [
+            {
+              "tick": 600,
+              "wallMs": 10350.59999999404,
+              "msPerTick": 17.250999999990064,
+              "fingerprint": "3664a57432448c004c73add7ac5b59ece8d7fbd3f49779f9b9382becf89d6194",
+              "ships": 1093,
+              "rounds": 1052,
+              "wrecks": 814,
+              "chips": 1598,
+              "launched": [
+                600,
+                747
+              ],
+              "warWave": 1,
+              "transfers": {
+                "started": 0,
+                "completed": 0
+              },
+              "newShips": 157,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 1200,
+              "wallMs": 15649.60000000149,
+              "msPerTick": 26.08266666666915,
+              "fingerprint": "fb7c610a5a27555cc41d70f387225a3ae3940534b984d4f5420ec3efe884f2de",
+              "ships": 1056,
+              "rounds": 1013,
+              "wrecks": 1829,
+              "chips": 1595,
+              "launched": [
+                663,
+                854
+              ],
+              "warWave": 1,
+              "transfers": {
+                "started": 32,
+                "completed": 0
+              },
+              "newShips": 326,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 1800,
+              "wallMs": 16912.79999999702,
+              "msPerTick": 28.187999999995032,
+              "fingerprint": "d7f314664574c42c5c2ac32de65f15a7a52f157051fbca9db4622b072c4364b0",
+              "ships": 1016,
+              "rounds": 1017,
+              "wrecks": 2651,
+              "chips": 1594,
+              "launched": [
+                721,
+                969
+              ],
+              "warWave": 1,
+              "transfers": {
+                "started": 71,
+                "completed": 0
+              },
+              "newShips": 482,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 2400,
+              "wallMs": 17292.69999999553,
+              "msPerTick": 28.821166666659217,
+              "fingerprint": "45b0b1441ba5649c56cc90b21b76870f7ded2999f10f1869a31abfd7ce4f9730",
+              "ships": 1033,
+              "rounds": 1076,
+              "wrecks": 2670,
+              "chips": 1599,
+              "launched": [
+                806,
+                1083
+              ],
+              "warWave": 1,
+              "transfers": {
+                "started": 115,
+                "completed": 0
+              },
+              "newShips": 619,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 3000,
+              "wallMs": 18301.79999999702,
+              "msPerTick": 30.502999999995033,
+              "fingerprint": "f13af29d884e556684745cfdaf81c737d6fe1c909a3e55852854f4e5ca27bf62",
+              "ships": 1090,
+              "rounds": 1231,
+              "wrecks": 2480,
+              "chips": 1598,
+              "launched": [
+                885,
+                1228
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 127,
+                "completed": 40
+              },
+              "newShips": 770,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 3600,
+              "wallMs": 19300.70000000298,
+              "msPerTick": 32.1678333333383,
+              "fingerprint": "6742897688aff26394dc777b798aa6361961d0f0a99d1ea830f0f0f71349570f",
+              "ships": 1078,
+              "rounds": 1202,
+              "wrecks": 2386,
+              "chips": 1597,
+              "launched": [
+                966,
+                1311
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 182,
+                "completed": 77
+              },
+              "newShips": 838,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 4200,
+              "wallMs": 18043.70000000298,
+              "msPerTick": 30.072833333338302,
+              "fingerprint": "36a01359a676edfbaaacf21c06108e2fbe1b06bb9b9f40549ec459b4f4e9319f",
+              "ships": 1074,
+              "rounds": 1151,
+              "wrecks": 2090,
+              "chips": 1594,
+              "launched": [
+                1026,
+                1371
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 245,
+                "completed": 118
+              },
+              "newShips": 871,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 4800,
+              "wallMs": 16427.19999999553,
+              "msPerTick": 27.378666666659218,
+              "fingerprint": "48bc3661b6dfbbaaab445324a587ef7dece0aab302c34026d7dfb6a2638d36ca",
+              "ships": 1072,
+              "rounds": 1040,
+              "wrecks": 1805,
+              "chips": 1591,
+              "launched": [
+                1093,
+                1416
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 308,
+                "completed": 131
+              },
+              "newShips": 889,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 5400,
+              "wallMs": 16399,
+              "msPerTick": 27.331666666666667,
+              "fingerprint": "bca0c33706d0b1f934824cf479843adab01f05ac8211305c42894b30071cdc8f",
+              "ships": 1042,
+              "rounds": 828,
+              "wrecks": 1478,
+              "chips": 1599,
+              "launched": [
+                1125,
+                1444
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 384,
+                "completed": 200
+              },
+              "newShips": 869,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 6000,
+              "wallMs": 14703.69999999553,
+              "msPerTick": 24.506166666659215,
+              "fingerprint": "0defeb23242a6e56166076149314b8db19d5e2f73c3e5a337670e20d265b524f",
+              "ships": 1078,
+              "rounds": 868,
+              "wrecks": 1290,
+              "chips": 1597,
+              "launched": [
+                1145,
+                1530
+              ],
+              "warWave": 3,
+              "transfers": {
+                "started": 454,
+                "completed": 268
+              },
+              "newShips": 915,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 6600,
+              "wallMs": 13975.5,
+              "msPerTick": 23.2925,
+              "fingerprint": "0175bbbaa7e21c0d525967f14069996f48323bd2042bec92a663f1b660ba7ec6",
+              "ships": 1054,
+              "rounds": 871,
+              "wrecks": 1127,
+              "chips": 1593,
+              "launched": [
+                1187,
+                1545
+              ],
+              "warWave": 3,
+              "transfers": {
+                "started": 536,
+                "completed": 332
+              },
+              "newShips": 896,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 7200,
+              "wallMs": 11735.79999999702,
+              "msPerTick": 19.5596666666617,
+              "fingerprint": "7e7bffdfe8fcd3ae26afeb2c16cd34e2f1db91b53cce3f68abc7d1f062b1ca92",
+              "ships": 1081,
+              "rounds": 901,
+              "wrecks": 901,
+              "chips": 1599,
+              "launched": [
+                1209,
+                1592
+              ],
+              "warWave": 3,
+              "transfers": {
+                "started": 665,
+                "completed": 396
+              },
+              "newShips": 928,
+              "finite": true,
+              "roster": []
+            }
+          ],
+          "saved": {
+            "stable": true,
+            "bytes": 25696033
+          },
+          "pixelHash": "4918d0301e1edbbb086ddc276af615167efba507b5fe2ffac09083f9f16549f6",
+          "load": {
+            "counts": {
+              "ships": 1081,
+              "rounds": 901,
+              "wrecks": 901
+            },
+            "rep": {
+              "ships": 1081,
+              "rounds": 901,
+              "wrecks": 901,
+              "resolved": 8071,
+              "missing": 194,
+              "scalars": true
+            },
+            "finite": true,
+            "roster": []
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "cpu",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0,
+                "cpuTickMs": 15.434197499911491
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [
+                "No compatible WebGPU adapter."
+              ],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null
+            },
+            "graphics": {
+              "preference": "canvas",
+              "active": "canvas",
+              "checking": false,
+              "reason": "Canvas renderer selected. All gameplay features stay active.",
+              "errors": [
+                "No WebGPU adapter was available. Canvas 2D remains active."
+              ],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "COMPATIBILITY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+              "simulationBadge": "CPU SIM",
+              "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          },
+          "mainSHA256": "50b6d2202a5a92ee4ce1318b707526bf22b9c071af087ab26143416d8953537c"
+        }
+      }
+    },
+    {
+      "kind": "militia",
+      "variants": {
+        "candidate": {
+          "url": "http://127.0.0.1:8802/",
+          "setup": {
+            "kind": "militia",
+            "ships": 600,
+            "perSystem": [
+              200,
+              200,
+              200
+            ],
+            "production": true,
+            "reinforce": true,
+            "debrisSeconds": 30,
+            "maxInitialId": 1014,
+            "launched": [
+              412,
+              452
+            ]
+          },
+          "samples": [
+            {
+              "tick": 600,
+              "wallMs": 5460.79999999702,
+              "msPerTick": 9.101333333328366,
+              "fingerprint": "1966199a51f0ddd11c97813b9a44acc1bda1b4ded60cf11902bfbe05257e6375",
+              "ships": 495,
+              "rounds": 510,
+              "wrecks": 630,
+              "chips": 1594,
+              "launched": [
+                412,
+                452
+              ],
+              "warWave": 1,
+              "transfers": {
+                "started": 0,
+                "completed": 0
+              },
+              "newShips": 0,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 1200,
+              "wallMs": 7233.9000000059605,
+              "msPerTick": 12.056500000009935,
+              "fingerprint": "7352aa7aaace2381d7484ec9a796dd9ab6ead1e347be4de442223f9502359696",
+              "ships": 373,
+              "rounds": 736,
+              "wrecks": 1175,
+              "chips": 1596,
+              "launched": [
+                412,
+                452
+              ],
+              "warWave": 1,
+              "transfers": {
+                "started": 1,
+                "completed": 0
+              },
+              "newShips": 0,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 1800,
+              "wallMs": 6407.9000000059605,
+              "msPerTick": 10.679833333343268,
+              "fingerprint": "9e498136779b404243cee2485e83ddfd19c4c43b92aa00fbc33d8d6107778840",
+              "ships": 350,
+              "rounds": 530,
+              "wrecks": 1310,
+              "chips": 1594,
+              "launched": [
+                412,
+                452
+              ],
+              "warWave": 1,
+              "transfers": {
+                "started": 28,
+                "completed": 0
+              },
+              "newShips": 0,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 2400,
+              "wallMs": 6580.69999999553,
+              "msPerTick": 10.967833333325883,
+              "fingerprint": "fe8fea74fa1cbc9b852542ad5b8be59ae1016608e42523526445e6adbdc1272e",
+              "ships": 356,
+              "rounds": 446,
+              "wrecks": 783,
+              "chips": 1587,
+              "launched": [
+                412,
+                468
+              ],
+              "warWave": 1,
+              "transfers": {
+                "started": 32,
+                "completed": 0
+              },
+              "newShips": 16,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 3000,
+              "wallMs": 6018.5,
+              "msPerTick": 10.030833333333334,
+              "fingerprint": "de6f6232619efdf724d3462a338834bc1ad6dcdf8e9a36924667c65cf747c547",
+              "ships": 470,
+              "rounds": 411,
+              "wrecks": 362,
+              "chips": 1598,
+              "launched": [
+                464,
+                533
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 43,
+                "completed": 1
+              },
+              "newShips": 142,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 3600,
+              "wallMs": 5099.30000000447,
+              "msPerTick": 8.498833333340784,
+              "fingerprint": "f6237fe6fb574c49b699216567d5476b31effee50ddb87be7206c16f954f22e4",
+              "ships": 491,
+              "rounds": 445,
+              "wrecks": 347,
+              "chips": 1599,
+              "launched": [
+                480,
+                551
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 72,
+                "completed": 27
+              },
+              "newShips": 176,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 4200,
+              "wallMs": 4887.10000000149,
+              "msPerTick": 8.14516666666915,
+              "fingerprint": "4a87a1b7b291d961517c75f6d588aac85599312cbc51236859a02e6282a8294e",
+              "ships": 478,
+              "rounds": 408,
+              "wrecks": 332,
+              "chips": 1596,
+              "launched": [
+                480,
+                552
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 171,
+                "completed": 32
+              },
+              "newShips": 175,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 4800,
+              "wallMs": 4116.70000000298,
+              "msPerTick": 6.861166666671633,
+              "fingerprint": "79fa2f0ab2a9cacbdcc7c64eae6135ee3ded4292c65dd0cbee9d07f0937af95e",
+              "ships": 503,
+              "rounds": 416,
+              "wrecks": 317,
+              "chips": 1588,
+              "launched": [
+                496,
+                574
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 193,
+                "completed": 45
+              },
+              "newShips": 211,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 5400,
+              "wallMs": 3692.2000000029802,
+              "msPerTick": 6.153666666671634,
+              "fingerprint": "434b89ea7615d002a4e38738575ba50f0bb474c6a0f3c5a2de146f1a330cb29c",
+              "ships": 535,
+              "rounds": 397,
+              "wrecks": 291,
+              "chips": 1596,
+              "launched": [
+                496,
+                611
+              ],
+              "warWave": 3,
+              "transfers": {
+                "started": 215,
+                "completed": 81
+              },
+              "newShips": 252,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 6000,
+              "wallMs": 4996.29999999702,
+              "msPerTick": 8.3271666666617,
+              "fingerprint": "e285ac14849e0069f00cbc5acc37c3553854ac8d43dd1c7ebfc910994f830488",
+              "ships": 582,
+              "rounds": 391,
+              "wrecks": 301,
+              "chips": 1569,
+              "launched": [
+                532,
+                635
+              ],
+              "warWave": 3,
+              "transfers": {
+                "started": 283,
+                "completed": 175
+              },
+              "newShips": 309,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 6600,
+              "wallMs": 4205.20000000298,
+              "msPerTick": 7.008666666671633,
+              "fingerprint": "5cf48d2665c0c78049bdf967bff98a6c7c83e6dd9125057bdbbeb7f7afe6b01f",
+              "ships": 614,
+              "rounds": 419,
+              "wrecks": 250,
+              "chips": 1448,
+              "launched": [
+                548,
+                657
+              ],
+              "warWave": 3,
+              "transfers": {
+                "started": 418,
+                "completed": 193
+              },
+              "newShips": 342,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 7200,
+              "wallMs": 3565.9000000059605,
+              "msPerTick": 5.943166666676601,
+              "fingerprint": "f4fa28801b0d7342bf37d62d93721d07d450e98d5c72b491d83eb3ad1c3a3f17",
+              "ships": 633,
+              "rounds": 340,
+              "wrecks": 252,
+              "chips": 1366,
+              "launched": [
+                564,
+                673
+              ],
+              "warWave": 3,
+              "transfers": {
+                "started": 466,
+                "completed": 220
+              },
+              "newShips": 368,
+              "finite": true,
+              "roster": []
+            }
+          ],
+          "saved": {
+            "stable": true,
+            "bytes": 43771813
+          },
+          "pixelHash": "87e40a2cb89acb615a66847233bbad21b6a4a12a6f49b0bd412f760fd7b02574",
+          "load": {
+            "counts": {
+              "ships": 633,
+              "rounds": 340,
+              "wrecks": 252
+            },
+            "rep": {
+              "ships": 633,
+              "rounds": 340,
+              "wrecks": 252,
+              "resolved": 3284,
+              "missing": 87,
+              "scalars": true
+            },
+            "finite": true,
+            "roster": []
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "cpu",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0,
+                "cpuTickMs": 13.730100004449488
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [
+                "No compatible WebGPU adapter."
+              ],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null
+            },
+            "graphics": {
+              "preference": "canvas",
+              "active": "canvas",
+              "checking": false,
+              "reason": "Canvas renderer selected. All gameplay features stay active.",
+              "errors": [
+                "No WebGPU adapter was available. Canvas 2D remains active."
+              ],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "COMPATIBILITY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+              "simulationBadge": "CPU SIM",
+              "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          },
+          "mainSHA256": "50b6d2202a5a92ee4ce1318b707526bf22b9c071af087ab26143416d8953537c"
+        },
+        "baseline": {
+          "url": "http://127.0.0.1:8804/",
+          "setup": {
+            "kind": "militia",
+            "ships": 600,
+            "perSystem": [
+              200,
+              200,
+              200
+            ],
+            "production": true,
+            "reinforce": true,
+            "debrisSeconds": 30,
+            "maxInitialId": 1014,
+            "launched": [
+              412,
+              452
+            ]
+          },
+          "samples": [
+            {
+              "tick": 600,
+              "wallMs": 5276.10000000149,
+              "msPerTick": 8.793500000002483,
+              "fingerprint": "1966199a51f0ddd11c97813b9a44acc1bda1b4ded60cf11902bfbe05257e6375",
+              "ships": 495,
+              "rounds": 510,
+              "wrecks": 630,
+              "chips": 1594,
+              "launched": [
+                412,
+                452
+              ],
+              "warWave": 1,
+              "transfers": {
+                "started": 0,
+                "completed": 0
+              },
+              "newShips": 0,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 1200,
+              "wallMs": 7029,
+              "msPerTick": 11.715,
+              "fingerprint": "7352aa7aaace2381d7484ec9a796dd9ab6ead1e347be4de442223f9502359696",
+              "ships": 373,
+              "rounds": 736,
+              "wrecks": 1175,
+              "chips": 1596,
+              "launched": [
+                412,
+                452
+              ],
+              "warWave": 1,
+              "transfers": {
+                "started": 1,
+                "completed": 0
+              },
+              "newShips": 0,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 1800,
+              "wallMs": 6301.70000000298,
+              "msPerTick": 10.5028333333383,
+              "fingerprint": "9e498136779b404243cee2485e83ddfd19c4c43b92aa00fbc33d8d6107778840",
+              "ships": 350,
+              "rounds": 530,
+              "wrecks": 1310,
+              "chips": 1594,
+              "launched": [
+                412,
+                452
+              ],
+              "warWave": 1,
+              "transfers": {
+                "started": 28,
+                "completed": 0
+              },
+              "newShips": 0,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 2400,
+              "wallMs": 6154.19999999553,
+              "msPerTick": 10.25699999999255,
+              "fingerprint": "fe8fea74fa1cbc9b852542ad5b8be59ae1016608e42523526445e6adbdc1272e",
+              "ships": 356,
+              "rounds": 446,
+              "wrecks": 783,
+              "chips": 1587,
+              "launched": [
+                412,
+                468
+              ],
+              "warWave": 1,
+              "transfers": {
+                "started": 32,
+                "completed": 0
+              },
+              "newShips": 16,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 3000,
+              "wallMs": 5025.89999999851,
+              "msPerTick": 8.376499999997517,
+              "fingerprint": "de6f6232619efdf724d3462a338834bc1ad6dcdf8e9a36924667c65cf747c547",
+              "ships": 470,
+              "rounds": 411,
+              "wrecks": 362,
+              "chips": 1598,
+              "launched": [
+                464,
+                533
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 43,
+                "completed": 1
+              },
+              "newShips": 142,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 3600,
+              "wallMs": 5971.39999999851,
+              "msPerTick": 9.95233333333085,
+              "fingerprint": "f6237fe6fb574c49b699216567d5476b31effee50ddb87be7206c16f954f22e4",
+              "ships": 491,
+              "rounds": 445,
+              "wrecks": 347,
+              "chips": 1599,
+              "launched": [
+                480,
+                551
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 72,
+                "completed": 27
+              },
+              "newShips": 176,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 4200,
+              "wallMs": 6021.19999999553,
+              "msPerTick": 10.035333333325882,
+              "fingerprint": "4a87a1b7b291d961517c75f6d588aac85599312cbc51236859a02e6282a8294e",
+              "ships": 478,
+              "rounds": 408,
+              "wrecks": 332,
+              "chips": 1596,
+              "launched": [
+                480,
+                552
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 171,
+                "completed": 32
+              },
+              "newShips": 175,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 4800,
+              "wallMs": 4302.10000000149,
+              "msPerTick": 7.17016666666915,
+              "fingerprint": "79fa2f0ab2a9cacbdcc7c64eae6135ee3ded4292c65dd0cbee9d07f0937af95e",
+              "ships": 503,
+              "rounds": 416,
+              "wrecks": 317,
+              "chips": 1588,
+              "launched": [
+                496,
+                574
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 193,
+                "completed": 45
+              },
+              "newShips": 211,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 5400,
+              "wallMs": 3902.5,
+              "msPerTick": 6.504166666666666,
+              "fingerprint": "434b89ea7615d002a4e38738575ba50f0bb474c6a0f3c5a2de146f1a330cb29c",
+              "ships": 535,
+              "rounds": 397,
+              "wrecks": 291,
+              "chips": 1596,
+              "launched": [
+                496,
+                611
+              ],
+              "warWave": 3,
+              "transfers": {
+                "started": 215,
+                "completed": 81
+              },
+              "newShips": 252,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 6000,
+              "wallMs": 4487.30000000447,
+              "msPerTick": 7.478833333340784,
+              "fingerprint": "e285ac14849e0069f00cbc5acc37c3553854ac8d43dd1c7ebfc910994f830488",
+              "ships": 582,
+              "rounds": 391,
+              "wrecks": 301,
+              "chips": 1569,
+              "launched": [
+                532,
+                635
+              ],
+              "warWave": 3,
+              "transfers": {
+                "started": 283,
+                "completed": 175
+              },
+              "newShips": 309,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 6600,
+              "wallMs": 4489.30000000447,
+              "msPerTick": 7.482166666674117,
+              "fingerprint": "5cf48d2665c0c78049bdf967bff98a6c7c83e6dd9125057bdbbeb7f7afe6b01f",
+              "ships": 614,
+              "rounds": 419,
+              "wrecks": 250,
+              "chips": 1448,
+              "launched": [
+                548,
+                657
+              ],
+              "warWave": 3,
+              "transfers": {
+                "started": 418,
+                "completed": 193
+              },
+              "newShips": 342,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 7200,
+              "wallMs": 3581,
+              "msPerTick": 5.968333333333334,
+              "fingerprint": "f4fa28801b0d7342bf37d62d93721d07d450e98d5c72b491d83eb3ad1c3a3f17",
+              "ships": 633,
+              "rounds": 340,
+              "wrecks": 252,
+              "chips": 1366,
+              "launched": [
+                564,
+                673
+              ],
+              "warWave": 3,
+              "transfers": {
+                "started": 466,
+                "completed": 220
+              },
+              "newShips": 368,
+              "finite": true,
+              "roster": []
+            }
+          ],
+          "saved": {
+            "stable": true,
+            "bytes": 43771813
+          },
+          "pixelHash": "87e40a2cb89acb615a66847233bbad21b6a4a12a6f49b0bd412f760fd7b02574",
+          "load": {
+            "counts": {
+              "ships": 633,
+              "rounds": 340,
+              "wrecks": 252
+            },
+            "rep": {
+              "ships": 633,
+              "rounds": 340,
+              "wrecks": 252,
+              "resolved": 3284,
+              "missing": 87,
+              "scalars": true
+            },
+            "finite": true,
+            "roster": []
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "cpu",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0,
+                "cpuTickMs": 16.8401216513567
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [
+                "No compatible WebGPU adapter."
+              ],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null
+            },
+            "graphics": {
+              "preference": "canvas",
+              "active": "canvas",
+              "checking": false,
+              "reason": "Canvas renderer selected. All gameplay features stay active.",
+              "errors": [
+                "No WebGPU adapter was available. Canvas 2D remains active."
+              ],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "COMPATIBILITY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+              "simulationBadge": "CPU SIM",
+              "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          },
+          "mainSHA256": "f18fec3f6f582d98d64a4899e1867ac5d5f3d5d8379064735263b7e919278234"
+        }
+      }
+    },
+    {
+      "kind": "capital",
+      "variants": {
+        "baseline": {
+          "url": "http://127.0.0.1:8804/",
+          "setup": {
+            "kind": "capital",
+            "ships": 180,
+            "perSystem": [
+              60,
+              60,
+              60
+            ],
+            "production": true,
+            "reinforce": true,
+            "debrisSeconds": 30,
+            "maxInitialId": 503,
+            "launched": [
+              74,
+              206
+            ]
+          },
+          "samples": [
+            {
+              "tick": 600,
+              "wallMs": 6805.10000000149,
+              "msPerTick": 11.341833333335817,
+              "fingerprint": "6845f8459c869d9b29ccb9847d98f8f082d4a95ecf2731f16aee1db1e0de3fbd",
+              "ships": 628,
+              "rounds": 1083,
+              "wrecks": 292,
+              "chips": 1598,
+              "launched": [
+                321,
+                427
+              ],
+              "warWave": 1,
+              "transfers": {
+                "started": 0,
+                "completed": 0
+              },
+              "newShips": 468,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 1200,
+              "wallMs": 12444,
+              "msPerTick": 20.74,
+              "fingerprint": "f19e2781ca0252ca31fb705a3c8fff86acf3c143b3b9c9d8eea3add12b320597",
+              "ships": 1064,
+              "rounds": 1426,
+              "wrecks": 389,
+              "chips": 1596,
+              "launched": [
+                577,
+                614
+              ],
+              "warWave": 1,
+              "transfers": {
+                "started": 138,
+                "completed": 0
+              },
+              "newShips": 911,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 1800,
+              "wallMs": 15883.70000000298,
+              "msPerTick": 26.4728333333383,
+              "fingerprint": "23881d8421d8774df54ada76ac109a6247a83aac4ac98e4fd74f24c823732b52",
+              "ships": 1146,
+              "rounds": 1126,
+              "wrecks": 1184,
+              "chips": 1599,
+              "launched": [
+                577,
+                836
+              ],
+              "warWave": 1,
+              "transfers": {
+                "started": 483,
+                "completed": 0
+              },
+              "newShips": 997,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 2400,
+              "wallMs": 14636.40000000596,
+              "msPerTick": 24.394000000009935,
+              "fingerprint": "f00a2f7efdf9bde7d48e6310d9bee3902d63d60fd1b84871a4d84716bb8882cd",
+              "ships": 1359,
+              "rounds": 1413,
+              "wrecks": 944,
+              "chips": 1584,
+              "launched": [
+                577,
+                1054
+              ],
+              "warWave": 1,
+              "transfers": {
+                "started": 845,
+                "completed": 0
+              },
+              "newShips": 1215,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 3000,
+              "wallMs": 15108.69999999553,
+              "msPerTick": 25.181166666659216,
+              "fingerprint": "f7ee5c500b28b27209dbac35f40fca55e8946c460be3efed5e6a406571e91431",
+              "ships": 1665,
+              "rounds": 1715,
+              "wrecks": 1014,
+              "chips": 1589,
+              "launched": [
+                577,
+                1367
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 1029,
+                "completed": 180
+              },
+              "newShips": 1528,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 3600,
+              "wallMs": 23528.29999999702,
+              "msPerTick": 39.21383333332837,
+              "fingerprint": "9842719d7f062037b905611a181d1e5feac6a65bd60205531c545f4406f7bdca",
+              "ships": 1670,
+              "rounds": 1898,
+              "wrecks": 706,
+              "chips": 1596,
+              "launched": [
+                605,
+                1416
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 1175,
+                "completed": 529
+              },
+              "newShips": 1536,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 4200,
+              "wallMs": 24631.5,
+              "msPerTick": 41.0525,
+              "fingerprint": "1396ab279edcc695cff0ba67c77c272250a19acf62db0ecc6e1378c7989c2d03",
+              "ships": 1653,
+              "rounds": 2241,
+              "wrecks": 1197,
+              "chips": 1599,
+              "launched": [
+                636,
+                1466
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 1357,
+                "completed": 867
+              },
+              "newShips": 1525,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 4800,
+              "wallMs": 26310.90000000596,
+              "msPerTick": 43.851500000009935,
+              "fingerprint": "b4177fe4a19ed917dc5ebd05c4a1970328404658453bda4382efc025ecfbb6fd",
+              "ships": 1649,
+              "rounds": 2181,
+              "wrecks": 1667,
+              "chips": 1595,
+              "launched": [
+                693,
+                1529
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 1652,
+                "completed": 1056
+              },
+              "newShips": 1529,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 5400,
+              "wallMs": 24368.39999999851,
+              "msPerTick": 40.61399999999752,
+              "fingerprint": "e522d9605ffb64e8f3bcfd8c437c8ca504b870fe7d34d65562785f5668af5db3",
+              "ships": 1636,
+              "rounds": 2153,
+              "wrecks": 1750,
+              "chips": 1598,
+              "launched": [
+                712,
+                1603
+              ],
+              "warWave": 3,
+              "transfers": {
+                "started": 1884,
+                "completed": 1197
+              },
+              "newShips": 1524,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 6000,
+              "wallMs": 26419.59999999404,
+              "msPerTick": 44.03266666665673,
+              "fingerprint": "921d7959a3e7609762bc09aaf817dbb470861b3b31897ab223e0af4e3bc5e932",
+              "ships": 1586,
+              "rounds": 2185,
+              "wrecks": 1752,
+              "chips": 1595,
+              "launched": [
+                762,
+                1627
+              ],
+              "warWave": 3,
+              "transfers": {
+                "started": 1935,
+                "completed": 1393
+              },
+              "newShips": 1479,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 6600,
+              "wallMs": 26408,
+              "msPerTick": 44.013333333333335,
+              "fingerprint": "877aa2cbaee120784108b5ae54d1131f4f573070a42da2dea97b4616aca37d52",
+              "ships": 1508,
+              "rounds": 2329,
+              "wrecks": 1795,
+              "chips": 1598,
+              "launched": [
+                797,
+                1657
+              ],
+              "warWave": 3,
+              "transfers": {
+                "started": 1973,
+                "completed": 1731
+              },
+              "newShips": 1405,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 7200,
+              "wallMs": 25944.70000000298,
+              "msPerTick": 43.24116666667163,
+              "fingerprint": "8b4c91d1b110246de7a46ea2b3e56b9476acc78ea1c9310691b148113db2967c",
+              "ships": 1447,
+              "rounds": 2129,
+              "wrecks": 1719,
+              "chips": 1600,
+              "launched": [
+                848,
+                1657
+              ],
+              "warWave": 3,
+              "transfers": {
+                "started": 2084,
+                "completed": 1885
+              },
+              "newShips": 1347,
+              "finite": true,
+              "roster": []
+            }
+          ],
+          "saved": {
+            "stable": true,
+            "bytes": 37353900
+          },
+          "pixelHash": "16fe973ac87f2f291673e0939130a3352a3004edc211516421c538d30aa63013",
+          "load": {
+            "counts": {
+              "ships": 1447,
+              "rounds": 2129,
+              "wrecks": 1719
+            },
+            "rep": {
+              "ships": 1447,
+              "rounds": 2129,
+              "wrecks": 1719,
+              "resolved": 9882,
+              "missing": 758,
+              "scalars": true
+            },
+            "finite": true,
+            "roster": []
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "cpu",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0,
+                "cpuTickMs": 20.135900002058595
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [
+                "No compatible WebGPU adapter."
+              ],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null
+            },
+            "graphics": {
+              "preference": "canvas",
+              "active": "canvas",
+              "checking": false,
+              "reason": "Canvas renderer selected. All gameplay features stay active.",
+              "errors": [
+                "No WebGPU adapter was available. Canvas 2D remains active."
+              ],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "COMPATIBILITY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+              "simulationBadge": "CPU SIM",
+              "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          },
+          "mainSHA256": "f18fec3f6f582d98d64a4899e1867ac5d5f3d5d8379064735263b7e919278234"
+        },
+        "candidate": {
+          "url": "http://127.0.0.1:8802/",
+          "setup": {
+            "kind": "capital",
+            "ships": 180,
+            "perSystem": [
+              60,
+              60,
+              60
+            ],
+            "production": true,
+            "reinforce": true,
+            "debrisSeconds": 30,
+            "maxInitialId": 503,
+            "launched": [
+              74,
+              206
+            ]
+          },
+          "samples": [
+            {
+              "tick": 600,
+              "wallMs": 6088.89999999851,
+              "msPerTick": 10.148166666664183,
+              "fingerprint": "6845f8459c869d9b29ccb9847d98f8f082d4a95ecf2731f16aee1db1e0de3fbd",
+              "ships": 628,
+              "rounds": 1083,
+              "wrecks": 292,
+              "chips": 1598,
+              "launched": [
+                321,
+                427
+              ],
+              "warWave": 1,
+              "transfers": {
+                "started": 0,
+                "completed": 0
+              },
+              "newShips": 468,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 1200,
+              "wallMs": 12334.39999999851,
+              "msPerTick": 20.55733333333085,
+              "fingerprint": "f19e2781ca0252ca31fb705a3c8fff86acf3c143b3b9c9d8eea3add12b320597",
+              "ships": 1064,
+              "rounds": 1426,
+              "wrecks": 389,
+              "chips": 1596,
+              "launched": [
+                577,
+                614
+              ],
+              "warWave": 1,
+              "transfers": {
+                "started": 138,
+                "completed": 0
+              },
+              "newShips": 911,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 1800,
+              "wallMs": 13843.29999999702,
+              "msPerTick": 23.0721666666617,
+              "fingerprint": "23881d8421d8774df54ada76ac109a6247a83aac4ac98e4fd74f24c823732b52",
+              "ships": 1146,
+              "rounds": 1126,
+              "wrecks": 1184,
+              "chips": 1599,
+              "launched": [
+                577,
+                836
+              ],
+              "warWave": 1,
+              "transfers": {
+                "started": 483,
+                "completed": 0
+              },
+              "newShips": 997,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 2400,
+              "wallMs": 16536.89999999851,
+              "msPerTick": 27.561499999997515,
+              "fingerprint": "f00a2f7efdf9bde7d48e6310d9bee3902d63d60fd1b84871a4d84716bb8882cd",
+              "ships": 1359,
+              "rounds": 1413,
+              "wrecks": 944,
+              "chips": 1584,
+              "launched": [
+                577,
+                1054
+              ],
+              "warWave": 1,
+              "transfers": {
+                "started": 845,
+                "completed": 0
+              },
+              "newShips": 1215,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 3000,
+              "wallMs": 16106.70000000298,
+              "msPerTick": 26.844500000004967,
+              "fingerprint": "f7ee5c500b28b27209dbac35f40fca55e8946c460be3efed5e6a406571e91431",
+              "ships": 1665,
+              "rounds": 1715,
+              "wrecks": 1014,
+              "chips": 1589,
+              "launched": [
+                577,
+                1367
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 1029,
+                "completed": 180
+              },
+              "newShips": 1528,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 3600,
+              "wallMs": 22888.20000000298,
+              "msPerTick": 38.147000000004965,
+              "fingerprint": "9842719d7f062037b905611a181d1e5feac6a65bd60205531c545f4406f7bdca",
+              "ships": 1670,
+              "rounds": 1898,
+              "wrecks": 706,
+              "chips": 1596,
+              "launched": [
+                605,
+                1416
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 1175,
+                "completed": 529
+              },
+              "newShips": 1536,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 4200,
+              "wallMs": 25732.89999999851,
+              "msPerTick": 42.88816666666418,
+              "fingerprint": "1396ab279edcc695cff0ba67c77c272250a19acf62db0ecc6e1378c7989c2d03",
+              "ships": 1653,
+              "rounds": 2241,
+              "wrecks": 1197,
+              "chips": 1599,
+              "launched": [
+                636,
+                1466
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 1357,
+                "completed": 867
+              },
+              "newShips": 1525,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 4800,
+              "wallMs": 26022.69999999553,
+              "msPerTick": 43.371166666659214,
+              "fingerprint": "b4177fe4a19ed917dc5ebd05c4a1970328404658453bda4382efc025ecfbb6fd",
+              "ships": 1649,
+              "rounds": 2181,
+              "wrecks": 1667,
+              "chips": 1595,
+              "launched": [
+                693,
+                1529
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 1652,
+                "completed": 1056
+              },
+              "newShips": 1529,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 5400,
+              "wallMs": 24932.39999999851,
+              "msPerTick": 41.553999999997515,
+              "fingerprint": "e522d9605ffb64e8f3bcfd8c437c8ca504b870fe7d34d65562785f5668af5db3",
+              "ships": 1636,
+              "rounds": 2153,
+              "wrecks": 1750,
+              "chips": 1598,
+              "launched": [
+                712,
+                1603
+              ],
+              "warWave": 3,
+              "transfers": {
+                "started": 1884,
+                "completed": 1197
+              },
+              "newShips": 1524,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 6000,
+              "wallMs": 27055.89999999851,
+              "msPerTick": 45.09316666666418,
+              "fingerprint": "921d7959a3e7609762bc09aaf817dbb470861b3b31897ab223e0af4e3bc5e932",
+              "ships": 1586,
+              "rounds": 2185,
+              "wrecks": 1752,
+              "chips": 1595,
+              "launched": [
+                762,
+                1627
+              ],
+              "warWave": 3,
+              "transfers": {
+                "started": 1935,
+                "completed": 1393
+              },
+              "newShips": 1479,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 6600,
+              "wallMs": 30260.10000000149,
+              "msPerTick": 50.43350000000248,
+              "fingerprint": "877aa2cbaee120784108b5ae54d1131f4f573070a42da2dea97b4616aca37d52",
+              "ships": 1508,
+              "rounds": 2329,
+              "wrecks": 1795,
+              "chips": 1598,
+              "launched": [
+                797,
+                1657
+              ],
+              "warWave": 3,
+              "transfers": {
+                "started": 1973,
+                "completed": 1731
+              },
+              "newShips": 1405,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 7200,
+              "wallMs": 26281.19999999553,
+              "msPerTick": 43.801999999992546,
+              "fingerprint": "8b4c91d1b110246de7a46ea2b3e56b9476acc78ea1c9310691b148113db2967c",
+              "ships": 1447,
+              "rounds": 2129,
+              "wrecks": 1719,
+              "chips": 1600,
+              "launched": [
+                848,
+                1657
+              ],
+              "warWave": 3,
+              "transfers": {
+                "started": 2084,
+                "completed": 1885
+              },
+              "newShips": 1347,
+              "finite": true,
+              "roster": []
+            }
+          ],
+          "saved": {
+            "stable": true,
+            "bytes": 37353900
+          },
+          "pixelHash": "16fe973ac87f2f291673e0939130a3352a3004edc211516421c538d30aa63013",
+          "load": {
+            "counts": {
+              "ships": 1447,
+              "rounds": 2129,
+              "wrecks": 1719
+            },
+            "rep": {
+              "ships": 1447,
+              "rounds": 2129,
+              "wrecks": 1719,
+              "resolved": 9882,
+              "missing": 758,
+              "scalars": true
+            },
+            "finite": true,
+            "roster": []
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "cpu",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0,
+                "cpuTickMs": 12.481065188455343
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [
+                "No compatible WebGPU adapter."
+              ],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null
+            },
+            "graphics": {
+              "preference": "canvas",
+              "active": "canvas",
+              "checking": false,
+              "reason": "Canvas renderer selected. All gameplay features stay active.",
+              "errors": [
+                "No WebGPU adapter was available. Canvas 2D remains active."
+              ],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "COMPATIBILITY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+              "simulationBadge": "CPU SIM",
+              "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          },
+          "mainSHA256": "50b6d2202a5a92ee4ce1318b707526bf22b9c071af087ab26143416d8953537c"
+        }
+      }
+    },
+    {
+      "kind": "machine",
+      "variants": {
+        "baseline": {
+          "url": "http://127.0.0.1:8804/",
+          "setup": {
+            "kind": "machine",
+            "ships": 1000,
+            "perSystem": [
+              334,
+              334,
+              332
+            ],
+            "production": true,
+            "reinforce": true,
+            "debrisSeconds": 30,
+            "maxInitialId": 1212,
+            "launched": [
+              541,
+              541
+            ]
+          },
+          "samples": [
+            {
+              "tick": 600,
+              "wallMs": 9596.89999999851,
+              "msPerTick": 15.994833333330849,
+              "fingerprint": "e4868c10a4b9e90c51b538a35ac154553fc77c8c1c6ff807f1092948491e6c8d",
+              "ships": 1108,
+              "rounds": 305,
+              "wrecks": 555,
+              "chips": 1598,
+              "launched": [
+                611,
+                610
+              ],
+              "warWave": 1,
+              "transfers": {
+                "started": 0,
+                "completed": 0
+              },
+              "newShips": 139,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 1200,
+              "wallMs": 16570.20000000298,
+              "msPerTick": 27.617000000004968,
+              "fingerprint": "21ffe9db81cb54dca3df887347d250c59bb1945f60ce236ca4636924b12724f6",
+              "ships": 1194,
+              "rounds": 417,
+              "wrecks": 913,
+              "chips": 1599,
+              "launched": [
+                652,
+                675
+              ],
+              "warWave": 1,
+              "transfers": {
+                "started": 23,
+                "completed": 0
+              },
+              "newShips": 248,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 1800,
+              "wallMs": 17004.89999999851,
+              "msPerTick": 28.341499999997517,
+              "fingerprint": "9dd5c642f7f2bbd92b7aa6fca3a92d760e3b3e987c7aecf6c39650f2f0e894fc",
+              "ships": 1282,
+              "rounds": 427,
+              "wrecks": 1259,
+              "chips": 1595,
+              "launched": [
+                660,
+                779
+              ],
+              "warWave": 1,
+              "transfers": {
+                "started": 53,
+                "completed": 0
+              },
+              "newShips": 363,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 2400,
+              "wallMs": 17015.60000000149,
+              "msPerTick": 28.359333333335815,
+              "fingerprint": "f6d555098c5942a0bd09850e88018303b2399fd1e7a98f08147145b6945a9e15",
+              "ships": 1349,
+              "rounds": 509,
+              "wrecks": 1016,
+              "chips": 1598,
+              "launched": [
+                675,
+                859
+              ],
+              "warWave": 1,
+              "transfers": {
+                "started": 68,
+                "completed": 0
+              },
+              "newShips": 458,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 3000,
+              "wallMs": 18786.10000000149,
+              "msPerTick": 31.31016666666915,
+              "fingerprint": "43b67e472a1e542c6287ada46ee0ad080331758890a4b088c06c0bf891f70764",
+              "ships": 1479,
+              "rounds": 534,
+              "wrecks": 976,
+              "chips": 1593,
+              "launched": [
+                691,
+                997
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 103,
+                "completed": 29
+              },
+              "newShips": 622,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 3600,
+              "wallMs": 20451,
+              "msPerTick": 34.085,
+              "fingerprint": "88064338146fb2e8550b2a2fa4e241a8c1aa28b49b87da63ea2295d8aa185d2f",
+              "ships": 1540,
+              "rounds": 515,
+              "wrecks": 953,
+              "chips": 1594,
+              "launched": [
+                703,
+                1075
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 133,
+                "completed": 55
+              },
+              "newShips": 710,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 4200,
+              "wallMs": 20284.79999999702,
+              "msPerTick": 33.80799999999503,
+              "fingerprint": "35764ba04cfe015e41aadb8fde1d214df06203abe1a669bb51c4b4a1cbb5ecb9",
+              "ships": 1658,
+              "rounds": 503,
+              "wrecks": 1011,
+              "chips": 1598,
+              "launched": [
+                718,
+                1216
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 154,
+                "completed": 70
+              },
+              "newShips": 861,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 4800,
+              "wallMs": 21962.60000000149,
+              "msPerTick": 36.604333333335816,
+              "fingerprint": "e4af736c03197c3ce6a445f9891ea83fc67a9bc093976cdb0735ce8b525485b5",
+              "ships": 1662,
+              "rounds": 564,
+              "wrecks": 967,
+              "chips": 1597,
+              "launched": [
+                735,
+                1233
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 160,
+                "completed": 107
+              },
+              "newShips": 887,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 5400,
+              "wallMs": 21947.5,
+              "msPerTick": 36.579166666666666,
+              "fingerprint": "924adb508459a10376a191c1a132e501ece9ff906ac11f28d09130232584ef62",
+              "ships": 1654,
+              "rounds": 624,
+              "wrecks": 965,
+              "chips": 1595,
+              "launched": [
+                748,
+                1237
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 181,
+                "completed": 135
+              },
+              "newShips": 895,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 6000,
+              "wallMs": 22246.29999999702,
+              "msPerTick": 37.0771666666617,
+              "fingerprint": "3c6e45160b86da519bf97e22e920b7aeab1d0ec82ab8cbd57b803f1a381de7a6",
+              "ships": 1649,
+              "rounds": 669,
+              "wrecks": 872,
+              "chips": 1598,
+              "launched": [
+                760,
+                1245
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 235,
+                "completed": 153
+              },
+              "newShips": 906,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 6600,
+              "wallMs": 22664,
+              "msPerTick": 37.77333333333333,
+              "fingerprint": "9a6e75f5ba359ac8297ee7d5565cd352b7358b35355d8310b411378b0ff4e2f2",
+              "ships": 1647,
+              "rounds": 634,
+              "wrecks": 813,
+              "chips": 1594,
+              "launched": [
+                778,
+                1252
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 252,
+                "completed": 159
+              },
+              "newShips": 923,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 7200,
+              "wallMs": 22699.60000000149,
+              "msPerTick": 37.83266666666915,
+              "fingerprint": "c50ab6dfc923c5303eaaa948a43d03445ee0a1b69b07531fd09dca79a782fc74",
+              "ships": 1641,
+              "rounds": 668,
+              "wrecks": 828,
+              "chips": 1592,
+              "launched": [
+                800,
+                1260
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 253,
+                "completed": 181
+              },
+              "newShips": 944,
+              "finite": true,
+              "roster": []
+            }
+          ],
+          "saved": {
+            "stable": true,
+            "bytes": 118910410
+          },
+          "pixelHash": "a6637aebb3e2132b8e5731feaf5436e5f516139078b2c0820ba38806ab308510",
+          "load": {
+            "counts": {
+              "ships": 1641,
+              "rounds": 668,
+              "wrecks": 828
+            },
+            "rep": {
+              "ships": 1641,
+              "rounds": 668,
+              "wrecks": 828,
+              "resolved": 18569,
+              "missing": 259,
+              "scalars": true
+            },
+            "finite": true,
+            "roster": []
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "cpu",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0,
+                "cpuTickMs": 9.953216501198229
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [
+                "No compatible WebGPU adapter."
+              ],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null
+            },
+            "graphics": {
+              "preference": "canvas",
+              "active": "canvas",
+              "checking": false,
+              "reason": "Canvas renderer selected. All gameplay features stay active.",
+              "errors": [
+                "No WebGPU adapter was available. Canvas 2D remains active."
+              ],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "COMPATIBILITY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+              "simulationBadge": "CPU SIM",
+              "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          },
+          "mainSHA256": "f18fec3f6f582d98d64a4899e1867ac5d5f3d5d8379064735263b7e919278234"
+        },
+        "candidate": {
+          "url": "http://127.0.0.1:8802/",
+          "setup": {
+            "kind": "machine",
+            "ships": 1000,
+            "perSystem": [
+              334,
+              334,
+              332
+            ],
+            "production": true,
+            "reinforce": true,
+            "debrisSeconds": 30,
+            "maxInitialId": 1212,
+            "launched": [
+              541,
+              541
+            ]
+          },
+          "samples": [
+            {
+              "tick": 600,
+              "wallMs": 10029.30000000447,
+              "msPerTick": 16.715500000007452,
+              "fingerprint": "e4868c10a4b9e90c51b538a35ac154553fc77c8c1c6ff807f1092948491e6c8d",
+              "ships": 1108,
+              "rounds": 305,
+              "wrecks": 555,
+              "chips": 1598,
+              "launched": [
+                611,
+                610
+              ],
+              "warWave": 1,
+              "transfers": {
+                "started": 0,
+                "completed": 0
+              },
+              "newShips": 139,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 1200,
+              "wallMs": 13886.5,
+              "msPerTick": 23.144166666666667,
+              "fingerprint": "21ffe9db81cb54dca3df887347d250c59bb1945f60ce236ca4636924b12724f6",
+              "ships": 1194,
+              "rounds": 417,
+              "wrecks": 913,
+              "chips": 1599,
+              "launched": [
+                652,
+                675
+              ],
+              "warWave": 1,
+              "transfers": {
+                "started": 23,
+                "completed": 0
+              },
+              "newShips": 248,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 1800,
+              "wallMs": 16007.60000000149,
+              "msPerTick": 26.679333333335816,
+              "fingerprint": "9dd5c642f7f2bbd92b7aa6fca3a92d760e3b3e987c7aecf6c39650f2f0e894fc",
+              "ships": 1282,
+              "rounds": 427,
+              "wrecks": 1259,
+              "chips": 1595,
+              "launched": [
+                660,
+                779
+              ],
+              "warWave": 1,
+              "transfers": {
+                "started": 53,
+                "completed": 0
+              },
+              "newShips": 363,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 2400,
+              "wallMs": 15906.20000000298,
+              "msPerTick": 26.510333333338302,
+              "fingerprint": "f6d555098c5942a0bd09850e88018303b2399fd1e7a98f08147145b6945a9e15",
+              "ships": 1349,
+              "rounds": 509,
+              "wrecks": 1016,
+              "chips": 1598,
+              "launched": [
+                675,
+                859
+              ],
+              "warWave": 1,
+              "transfers": {
+                "started": 68,
+                "completed": 0
+              },
+              "newShips": 458,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 3000,
+              "wallMs": 17631.10000000149,
+              "msPerTick": 29.38516666666915,
+              "fingerprint": "43b67e472a1e542c6287ada46ee0ad080331758890a4b088c06c0bf891f70764",
+              "ships": 1479,
+              "rounds": 534,
+              "wrecks": 976,
+              "chips": 1593,
+              "launched": [
+                691,
+                997
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 103,
+                "completed": 29
+              },
+              "newShips": 622,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 3600,
+              "wallMs": 17797.79999999702,
+              "msPerTick": 29.662999999995034,
+              "fingerprint": "88064338146fb2e8550b2a2fa4e241a8c1aa28b49b87da63ea2295d8aa185d2f",
+              "ships": 1540,
+              "rounds": 515,
+              "wrecks": 953,
+              "chips": 1594,
+              "launched": [
+                703,
+                1075
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 133,
+                "completed": 55
+              },
+              "newShips": 710,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 4200,
+              "wallMs": 20058.89999999851,
+              "msPerTick": 33.43149999999752,
+              "fingerprint": "35764ba04cfe015e41aadb8fde1d214df06203abe1a669bb51c4b4a1cbb5ecb9",
+              "ships": 1658,
+              "rounds": 503,
+              "wrecks": 1011,
+              "chips": 1598,
+              "launched": [
+                718,
+                1216
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 154,
+                "completed": 70
+              },
+              "newShips": 861,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 4800,
+              "wallMs": 20494.5,
+              "msPerTick": 34.1575,
+              "fingerprint": "e4af736c03197c3ce6a445f9891ea83fc67a9bc093976cdb0735ce8b525485b5",
+              "ships": 1662,
+              "rounds": 564,
+              "wrecks": 967,
+              "chips": 1597,
+              "launched": [
+                735,
+                1233
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 160,
+                "completed": 107
+              },
+              "newShips": 887,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 5400,
+              "wallMs": 21042.5,
+              "msPerTick": 35.07083333333333,
+              "fingerprint": "924adb508459a10376a191c1a132e501ece9ff906ac11f28d09130232584ef62",
+              "ships": 1654,
+              "rounds": 624,
+              "wrecks": 965,
+              "chips": 1595,
+              "launched": [
+                748,
+                1237
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 181,
+                "completed": 135
+              },
+              "newShips": 895,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 6000,
+              "wallMs": 21854.40000000596,
+              "msPerTick": 36.42400000000993,
+              "fingerprint": "3c6e45160b86da519bf97e22e920b7aeab1d0ec82ab8cbd57b803f1a381de7a6",
+              "ships": 1649,
+              "rounds": 669,
+              "wrecks": 872,
+              "chips": 1598,
+              "launched": [
+                760,
+                1245
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 235,
+                "completed": 153
+              },
+              "newShips": 906,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 6600,
+              "wallMs": 20337.10000000149,
+              "msPerTick": 33.89516666666915,
+              "fingerprint": "9a6e75f5ba359ac8297ee7d5565cd352b7358b35355d8310b411378b0ff4e2f2",
+              "ships": 1647,
+              "rounds": 634,
+              "wrecks": 813,
+              "chips": 1594,
+              "launched": [
+                778,
+                1252
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 252,
+                "completed": 159
+              },
+              "newShips": 923,
+              "finite": true,
+              "roster": []
+            },
+            {
+              "tick": 7200,
+              "wallMs": 20027.60000000149,
+              "msPerTick": 33.379333333335815,
+              "fingerprint": "c50ab6dfc923c5303eaaa948a43d03445ee0a1b69b07531fd09dca79a782fc74",
+              "ships": 1641,
+              "rounds": 668,
+              "wrecks": 828,
+              "chips": 1592,
+              "launched": [
+                800,
+                1260
+              ],
+              "warWave": 2,
+              "transfers": {
+                "started": 253,
+                "completed": 181
+              },
+              "newShips": 944,
+              "finite": true,
+              "roster": []
+            }
+          ],
+          "saved": {
+            "stable": true,
+            "bytes": 118910410
+          },
+          "pixelHash": "a6637aebb3e2132b8e5731feaf5436e5f516139078b2c0820ba38806ab308510",
+          "load": {
+            "counts": {
+              "ships": 1641,
+              "rounds": 668,
+              "wrecks": 828
+            },
+            "rep": {
+              "ships": 1641,
+              "rounds": 668,
+              "wrecks": 828,
+              "resolved": 18569,
+              "missing": 259,
+              "scalars": true
+            },
+            "finite": true,
+            "roster": []
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "cpu",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0,
+                "cpuTickMs": 13.494060723822788
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [
+                "No compatible WebGPU adapter."
+              ],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null
+            },
+            "graphics": {
+              "preference": "canvas",
+              "active": "canvas",
+              "checking": false,
+              "reason": "Canvas renderer selected. All gameplay features stay active.",
+              "errors": [
+                "No WebGPU adapter was available. Canvas 2D remains active."
+              ],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "COMPATIBILITY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+              "simulationBadge": "CPU SIM",
+              "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          },
+          "mainSHA256": "50b6d2202a5a92ee4ce1318b707526bf22b9c071af087ab26143416d8953537c"
+        }
+      }
+    }
+  ],
+  "errors": []
+}
