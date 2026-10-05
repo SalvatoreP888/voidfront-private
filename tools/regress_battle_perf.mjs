@@ -8,6 +8,7 @@ import {setupSwarmBattle} from './swarm_fixture.mjs';
 const baseline=process.env.VF_BASELINE_URL;
 if(!baseline)throw new Error('VF_BASELINE_URL must point to the unmodified baseline app');
 const repeats=Number(process.env.VF_REPEAT||5), candidate=resolveBaseUrl();
+const kernelFlags=process.env.VF_V2_KERNELS?(process.env.VF_V2_KERNELS==='1'?{queryCache:true,topology:true,lazyMaterial:true}:JSON.parse(process.env.VF_V2_KERNELS)):null;
 const evidenceName=process.env.VF_EVIDENCE_NAME||'vf036-swarm-paired.json';
 if(!/^[\w-]+\.json$/.test(evidenceName))throw Error('Invalid evidence filename');
 const {browser,args}=await launchBrowser(),{page,errors}=await openAppPage(browser),{check,summary,applyExit}=createReporter();
@@ -30,6 +31,7 @@ try {
   for(let run=0;run<repeats;run++)for(const key of run%2?['candidate','baseline']:['baseline','candidate']){
     const v=variants[key];await gotoApp(page,v.url);await waitAppReady(page);await selectComputeBackend(page,'cpu');
     await page.evaluate(()=>{const t=vf().__test;t.pause(true);t.setPilotMode('tactical');});
+    if(key==='candidate'&&kernelFlags)await page.evaluate(flags=>vf().__v2.kernels({queryCache:false,topology:false,lazyMaterial:false,...flags}),kernelFlags);
     await page.evaluate(codec);
     v.setup=await page.evaluate(setupSwarmBattle);
     // Same independent warm-up, followed by a fresh fixture in every sample.
@@ -46,11 +48,12 @@ try {
     check(`${key} sample ${run+1} has live ordnance and finite physics`,bench.rounds>100&&iv.finite,JSON.stringify(bench));
     v.backends=await readBackendStatus(page);
     v.mainSHA256=hash(await(await fetch(new URL('js/03-main.js',v.url))).text());
+    if(key==='candidate'&&kernelFlags)v.kernelExperiment=await page.evaluate(()=>({flags:vf().__v2.status().engine,counters:{...VF2Core.metrics}}));
   }
   check('No console or page errors',errors.length===0,errors.join(' | '));
   const median=a=>a.slice().sort((a,b)=>a-b)[Math.floor(a.length/2)];
   for(const v of Object.values(variants))v.median=Object.fromEntries(['simMsPerTick','renderMsPerFrame','hudMsPerCall'].map(k=>[k,median(v.samples.map(s=>s[k]))]));
-  const result={capturedAt:new Date().toISOString(),candidateCommit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),dirtyWorktree:!!execFileSync('git',['status','--porcelain'],{encoding:'utf8'}).trim(),browser:await browser.version(),args,software:true,viewport:{width:1280,height:800,dpr:1},fixture:'swarm-battle',seed:79321,simSteps:300,warmupSteps:120,renderFrames:120,repeats,variants,errors};
+  const result={capturedAt:new Date().toISOString(),candidateCommit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),dirtyWorktree:!!execFileSync('git',['status','--porcelain'],{encoding:'utf8'}).trim(),browser:await browser.version(),args,software:true,viewport:{width:1280,height:800,dpr:1},fixture:'swarm-battle',seed:79321,simSteps:300,warmupSteps:120,renderFrames:120,repeats,modules:Object.fromEntries(['06-v2-core.js','07-v2-assets.js','08-v2-ui.js','05-save-codec.js'].map(name=>[name,hash(fs.readFileSync(new URL('../modular/js/'+name,import.meta.url)))])),variants,errors};
   fs.mkdirSync(new URL('./perf_evidence/',import.meta.url),{recursive:true});
   const path=new URL('./perf_evidence/'+evidenceName,import.meta.url);fs.writeFileSync(path,JSON.stringify(result,null,2)+'\n');
   console.log(JSON.stringify({baseline:variants.baseline.median,candidate:variants.candidate.median,simulationGainPercent:(1-variants.candidate.median.simMsPerTick/variants.baseline.median.simMsPerTick)*100,evidence:path.pathname}));

@@ -41,7 +41,9 @@ try {
   const cruiser=rows.find(r=>r.cells[0].textContent==='Heavy cruiser');
   return {cruiser:cruiser?.cells[1].textContent,command:document.getElementById('watchHumanFlag').textContent};
  });
- check('Crew reference table and command camera describe civilian hulls',complements.cruiser==='180'&&complements.command==='Civilian command cruiser',JSON.stringify(complements));
+ // VF-041 already names this command hull Hearth; verify the actual civilian
+ // complement and faction-specific name rather than the superseded UI label.
+ check('Crew reference table and command camera describe civilian hulls',complements.cruiser==='180'&&complements.command==='Hearth mining cruiser',JSON.stringify(complements));
  const styles=await page.evaluate(()=>{
   const t=vf().__test;t.fractureLab();t.pause(true);const st=t.state();for(const s of st.ships)s.alive=false;t.__save.syncRoster(st.ships);t.refreshSpatialIndex();
   const types=['fighter','bomber','frigate','destroyer','cruiser'],ships=types.map((type,i)=>t.spawn(0,type,70000+i*400,42000,false));

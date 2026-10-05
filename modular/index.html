@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VOIDFRONT — Ancients Ascendant</title><link rel="icon" href="data:,">
 <link rel="stylesheet" href="css/01-voidfront.css">
 <link rel="stylesheet" href="css/02-living-fleets.css">
+<link rel="stylesheet" href="css/03-v2.css">
 
 </head><body>
 <div id="vf">
@@ -21,5 +22,10 @@
 <div id="interiorDialog" class="interior-dialog" role="dialog" aria-modal="true" aria-labelledby="interiorName" hidden><div class="interior-window"><header class="interior-top"><div><h2 id="interiorName">Vessel interior</h2><div id="interiorClass"></div></div><div class="interior-actions"><button id="interiorCutaway" aria-pressed="true">Cutaway</button><button id="interiorExterior" aria-pressed="false">Exterior</button><button id="deckZoomOut" aria-label="Zoom out interior">−</button><button id="deckZoomIn" aria-label="Zoom in interior">+</button><button id="deckOverview">Overview</button><button id="interiorClose" aria-label="Close vessel interior">Close ×</button></div></header><div class="interior-main"><div class="interior-scene"><canvas id="interiorCanvas" aria-label="Live ship cutaway: occupied hull cells, compartments and representative crew"></canvas></div><section class="interior-sidebar"><div class="interior-numbers"><div><strong id="interiorComplement">0</strong><small id="interiorLifeLabel">crew complement</small></div><div><strong id="interiorHull">100%</strong><small>STRUCTURE</small></div></div><div id="interiorStatus">SHIP OPERATIONAL</div><div id="roomStatusRows"></div></section></div><footer class="interior-bottom"><p>Cutaway reflects real hull damage. Crew markers represent groups, not individually simulated people. Full complement is counted as lost only when the ship is destroyed.</p><button id="interiorFollow">Follow this vessel</button></footer></div></div></div>
 <script src="js/01-compute.js"></script>
 <script src="js/02-renderer.js"></script>
+<script src="js/04-engine-core.js"></script>
+<script src="js/06-v2-core.js"></script>
+<script src="js/05-save-codec.js"></script>
+<script src="js/07-v2-assets.js"></script>
 <script src="js/03-main.js"></script>
+<script src="js/08-v2-ui.js"></script>
 </body></html>

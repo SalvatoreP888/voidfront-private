@@ -1,5 +1,44 @@
 # Voidfront — Changelog
 
+## 2026-10-05 (UTC) — VF-043: playable V2 preview
+
+- Added a player workspace with an explicit V1/V2 battle choice, either-side
+  faction previews, seeded named setups, per-side reinforcement controls,
+  browser save slots, portable import/export and camera bookmarks.
+- Rebuilt all 138 legal faction/class hulls with original connected material
+  grammars, layered decks and faction silhouettes. Existing physical weapons,
+  shields, specialist rosters and destruction use these volumes. Militia stays
+  fighter–cruiser only; Machine retains foundries and its unique physical kit.
+- V2 bomber groups retain independent strike plans. Fighters commit to local
+  wings and Machine escorts coordinate with local foundries and targets within
+  their own sensors. Manual orders and withdrawal take priority. Analytic lead
+  and bounded steering requests reduce tiny course reversals for agile fighters.
+- V2 hull textures consume 68–71% fewer RGBA bytes in five sampled Aegis classes,
+  with full physical voxel resolution retained. Replaced the fleet registry's
+  first-seventy limit with forty-row pagination and stable focused rows.
+- Added lossless schema-2 typed-byte saves and damage pages, shared loaded
+  templates and native worker gzip. Player saves preserve actual reinforcement
+  counters, combat settings, fragment definitions, reference order and the
+  projectile allocator. Retained dead targets, recycled rounds and retired
+  hangar wings preserve object identity without becoming active again; brief
+  target claims resume too. Integrity caches preserve hull aliases without
+  copying rendered images; wreck fragments never replace a class's base hull.
+  Compact JSON is 85.3% smaller in the real 120-actor damage fixture before
+  worker gzip. Schema-1 and legacy migration remain readable.
+- Extracted exact ordered topology/spatial kernels and lazy-material ownership
+  experiments. Repeated full-state comparisons pass, but macro timings are
+  mixed/slower; all new kernels remain disabled by default. There is no proven
+  general simulation speedup, combat-worker migration or hardware FPS claim.
+- Modular/standalone player controls, real file export/import, all-faction
+  physical checks and V1 compatibility pass. Four 60-second V2 growth battles
+  retain exact complete save continuation after switching to another V1 fight,
+  with recorded peaks of 1,679 live ships and 2,246 projectiles. V1 scale checks
+  also pass at 500/1,000/2,000 ships. The physical GPU adapter check is skipped.
+- Preserved V1 at `65394667862d3e2902cd180d34242e3c6c3d2770`, retained the
+  original historical golden, and rebuilt the single-file distribution from
+  its source modules. Research decisions, evidence, verification and rollback:
+  [V2 preview](docs/V2_PREVIEW.md).
+
 ## 2026-10-05 (UTC) — VF-041: fleet sandbox and Machine Intelligence
 
 - All 15 factions can fight on either side, including mirror battles. Faction

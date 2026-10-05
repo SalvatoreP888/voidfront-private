@@ -1,0 +1,72 @@
+// Exact compact data reconstruction and invalid-document rejection, DOM-free.
+const assert=require('node:assert/strict'),codec=require('../modular/js/05-save-codec.js'),core=require('../modular/js/06-v2-core.js');
+const nx=8,ny=8,nz=3,n=nx*ny*nz,base={nx,ny,nz,cs:2,plane:nx*ny,count:n,totalHP:n*255,dirty:false,version:0,team:0,type:'cruiser',mat:new Uint8Array(n).fill(1),hp:new Uint8Array(n).fill(255),top:new Int8Array(nx*ny).fill(nz-1),role:new Uint8Array(n),roles:Uint32Array.of(n,0,0,0,0,0,0,0),compartments:{roomAt:new Int8Array(nx*ny).fill(2),areas:[]},guns:[],massProps:{raw:n,cx:0,cy:0,polar:1000}};
+const ship=(id,vox=null)=>({id,type:'cruiser',team:0,model:base,vox,alive:true,x:id*100,y:200,vx:Math.PI,vy:-Math.PI,angle:.1,hp:1000,group:null,target:null,order:null,pilot:{flightBearing:Math.PI,turnUntil:10,wingId:2},d:{hp:1000,mass:10}});
+const hpOnly=core.forkHull(base);hpOnly.hp[19]=241;
+const broken=core.forkHull(base);core.writableMaterial(broken)[120]=0;broken.hp[120]=0;broken.top[56]=0;broken.count--;broken.version=1;broken.dirty=false;
+const world={ships:[ship(1),ship(2),ship(3,hpOnly),ship(4,broken)],rounds:[],wrecks:[{id:1,type:'cruiser',team:0,x:10,y:20,vx:1,vy:1,angle:0,hp:NaN,alive:true,isWreck:true,model:base,vox:base,d:{hp:121.72}}],chips:[],groups:[],sites:[],bodies:[],rocks:[],statics:[],pending:[],selected:[],options:{production:false},warWave:7,sim:10,tick:600,factionChoice:{0:'aegis',1:'machine'}};
+world.wrecks[0].model=world.wrecks[0].vox={...base,version:NaN};world.wrecks[0].proxyVersion=NaN;
+const document=codec.captureCompact(world,{rng:12345,idNext:5}),encoded=codec.encode(document);
+assert.equal(document.schema,2);assert.equal(document.ships[2].vox.__hullDelta,1);assert.equal(document.ships[3].vox.__hullDelta,1);assert.equal(document.ships[2].vox.chunks.mat,undefined);assert.ok(document.ships[3].vox.chunks.mat.length);
+assert.equal(codec.encode(codec.decode(encoded)),encoded);
+const live={...world,ships:[],rounds:[],wrecks:[],chips:[],groups:[],sites:[],bodies:[],rocks:[],statics:[],pending:[],factionChoice:{0:'aegis',1:'machine'}};
+codec.apply(codec.decode(encoded),live,{def:()=>({hp:1000,mass:10})});
+assert.equal(live.ships[0].model,live.ships[1].model);assert.equal(live.ships[2].vox.mat,live.ships[0].model.mat);assert.notEqual(live.ships[2].vox.hp,live.ships[0].model.hp);assert.notEqual(live.ships[2].vox.top,live.ships[0].model.top);assert.equal(live.ships[2].vox.hp[19],241);assert.equal(live.ships[3].vox.mat[120],0);assert.equal(live.ships[0].model.mat[120],1);assert.equal(live.ships[3].vox.dirty,false);assert.equal(live.ships[3].pilot.flightBearing,Math.PI);assert.equal(live.wrecks[0].d.hp,121.72);
+const recaptured=codec.captureCompact(live,{rng:12345,idNext:5});assert.equal(codec.encode(recaptured),encoded);
+assert.deepEqual(document.wrecks[0].hp,{__number:'NaN'});assert.ok(Number.isNaN(live.wrecks[0].hp));
+assert.ok(Number.isNaN(live.wrecks[0].vox.version));assert.ok(Number.isNaN(live.wrecks[0].proxyVersion));
+console.log('PASS Compact pages, shared models, exact precision and fragment damage definition');
+const mutations=[d=>d.ships[1].id=d.ships[0].id,d=>d.savedAt.tick=-1,d=>d.ships[0].x=Infinity,d=>d.ships[0].x={__number:'NaN'},d=>d.wrecks[0].hp=NaN,d=>d.ships[3].vox.chunks.mat[0][0]=10000,d=>d.ships[3].vox.fields.nx=9,d=>d.ships[3].vox.chunks.mat[0][1].base64='???=',d=>d.templates['0:cruiser'].hp.length=1,d=>d.encoding='unknown'];
+for(const mutate of mutations){const damaged=JSON.parse(encoded);mutate(damaged);assert.throws(()=>codec.decode(damaged));}
+console.log('PASS Invalid compact shapes, byte counts, ranges, coordinates, identities and versions');
+// A gun can retain a removed vessel and a pooled round with an older generation.
+// They must stay reachable without being revived into active actor arrays.
+const removed=ship(99);removed.alive=false;
+const pooled={x:10,y:20,vx:30,vy:40,damage:15,team:1,_gen:7,_impactId:14,_gone:true,fuse:Infinity};
+const active=ship(1);active.arsenal={scan:.2,nearby:[removed],cfg:{},mounts:[{target:removed,targetType:'ship'},{target:pooled,targetType:'round',targetGen:6}]};
+const graph={...world,ships:[active],groups:[{id:1,team:0,type:'cruiser',members:[active,removed]}]};active.group=graph.groups[0];removed.group=graph.groups[0];
+const runtime={version:1,pool:[[7,14]],retired:[],created:1,reused:0,cap:100,nextImpactProjId:15};
+const retainedDoc=codec.captureCompact(graph,{rng:1,idNext:100,runtime,roundObjects:{pool:[pooled],retired:[]}}),fresh={...live,ships:[],groups:[],rounds:[],wrecks:[]};
+let retainedRound;
+codec.apply(codec.decode(codec.encode(retainedDoc)),fresh,{def:()=>({hp:1000,mass:10}),access:{setScalars(){},setRuntime(rt,rounds){assert.deepEqual(rt.poolReferences,[[0,0]]);retainedRound=rounds[0];},setExtra(){},syncShips(){},syncRoster(){},setSelected(){},clearClaims(){}}});
+assert.equal(fresh.ships.length,1);assert.equal(fresh.rounds.length,0);assert.equal(fresh.ships[0].arsenal.mounts[0].target.id,99);assert.equal(fresh.ships[0].arsenal.mounts[0].target.alive,false);assert.equal(fresh.ships[0].arsenal.nearby[0],fresh.groups[0].members[1]);assert.equal(fresh.ships[0].arsenal.mounts[1].target,retainedRound);assert.equal(fresh.ships[0].arsenal.mounts[1].targetGen,6);assert.equal(retainedRound._gen,7);
+for(const mutate of [d=>d.retainedShips[0].alive=true,d=>d.retainedShips[0].id=d.ships[0].id,d=>d.runtime.poolReferences=[[0,99]]]){const bad=JSON.parse(codec.encode(retainedDoc));mutate(bad);assert.throws(()=>codec.decode(bad));}
+console.log('PASS Removed targets and recycled rounds retain identity without respawning');
+const unlistedGroup=graph.groups[0],unlisted={...graph,groups:[],pending:[{team:0,type:'fighter',x:1,y:2,gr:unlistedGroup}]};
+const unlistedDoc=codec.captureCompact(unlisted,{rng:1,idNext:100}),restored={...fresh,ships:[],groups:[],rounds:[],wrecks:[],pending:[]};
+codec.apply(codec.decode(codec.encode(unlistedDoc)),restored,{def:()=>({hp:1000,mass:10})});
+assert.equal(restored.groups.length,0);assert.equal(restored.ships[0].group.id,1);assert.equal(restored.pending[0].gr,restored.ships[0].group);assert.equal(restored.ships[0].group.members[0],restored.ships[0]);
+console.log('PASS Delayed wings keep removed group references outside active groups');
+// A completed launch can leave a retired wing only in a carrier's hangar.
+// Preserve that graph even when no live ship or pending request points at it.
+const carrier=ship(70),retiredWing={id:41,team:0,type:'fighter',members:[]};
+carrier.hangar=[retiredWing,retiredWing];
+const hangarWorld={...world,ships:[carrier],groups:[],pending:[]},hangarDoc=codec.captureCompact(hangarWorld,{rng:1,idNext:71}),hangarLive={...live,ships:[],groups:[],rounds:[],wrecks:[],pending:[]};
+assert.equal(hangarDoc.retainedGroups.length,1);
+codec.apply(codec.decode(codec.encode(hangarDoc)),hangarLive,{def:()=>({hp:1000,mass:10})});
+assert.equal(hangarLive.groups.length,0);assert.equal(hangarLive.ships[0].hangar.length,2);assert.equal(hangarLive.ships[0].hangar[0].id,41);assert.equal(hangarLive.ships[0].hangar[0],hangarLive.ships[0].hangar[1]);
+assert.equal(codec.encode(codec.captureCompact(hangarLive,{rng:1,idNext:71})),codec.encode(hangarDoc));
+console.log('PASS Retired wings referenced only by hangars retain identity');
+// All active ships of a class can be gone while a gun still retains a dead
+// target and one of its smaller fragments. The fragment is not its base hull.
+const lastCruiser=ship(199,hpOnly);lastCruiser.alive=false;
+const observer=ship(12);observer.type='fighter';observer.model={...base,type:'fighter'};observer.target=lastCruiser;
+const fragment={...base,nx:4,ny:4,nz:1,plane:16,count:16,totalHP:4080,mat:new Uint8Array(16).fill(1),hp:new Uint8Array(16).fill(255),role:new Uint8Array(16),top:new Int8Array(16).fill(0)};
+const extinction={...world,ships:[observer],groups:[],pending:[],wrecks:[{...world.wrecks[0],model:fragment,vox:fragment}]},extinctionDoc=codec.captureCompact(extinction,{rng:1,idNext:200}),extinctionLive={...live,ships:[],groups:[],rounds:[],wrecks:[],pending:[]};
+assert.equal(extinctionDoc.templates['0:cruiser'].nx,base.nx);
+codec.apply(codec.decode(codec.encode(extinctionDoc)),extinctionLive,{def:()=>({hp:1000,mass:10})});
+assert.equal(extinctionLive.ships.length,1);assert.equal(extinctionLive.ships[0].target.model.nx,base.nx);assert.equal(extinctionLive.ships[0].target.vox.hp[19],241);assert.equal(extinctionLive.wrecks[0].vox.nx,4);
+assert.equal(codec.encode(codec.captureCompact(extinctionLive,{rng:1,idNext:200})),codec.encode(extinctionDoc));
+console.log('PASS A wiped-out class retains its pristine base separately from fragments');
+const cachedVox=core.forkHull(base),staleVox=core.forkHull(base);cachedVox.hp[19]=241;staleVox.hp[20]=227;
+staleVox.sprite={canvas:{},width:100};cachedVox.sprite={canvas:{},width:200};
+const cached=ship(30,cachedVox);cached.arsenal={scan:.2,mounts:[],integrityRef:cachedVox,integrityVersion:0};cached.extraArsenal={scan:.3,mounts:[],integrityRef:staleVox,integrityVersion:0};
+const cacheWorld={...world,ships:[cached],groups:[],wrecks:[],pending:[]},cacheDoc=codec.captureCompact(cacheWorld,{rng:1,idNext:31}),cacheJSON=codec.encode(cacheDoc),cacheLive={...live,ships:[],groups:[],rounds:[],wrecks:[],pending:[]};
+assert.deepEqual(cacheDoc.ships[0].arsenal.integrityRef,{__hullRef:'vox'});assert.equal(cacheDoc.ships[0].extraArsenal.integrityRef.sprite,undefined);
+cachedVox.hp[19]=0;staleVox.hp[20]=0;assert.equal(codec.encode(cacheDoc),cacheJSON);
+codec.apply(codec.decode(cacheJSON),cacheLive,{def:()=>({hp:1000,mass:10})});
+assert.equal(cacheLive.ships[0].arsenal.integrityRef,cacheLive.ships[0].vox);assert.notEqual(cacheLive.ships[0].extraArsenal.integrityRef,cacheLive.ships[0].vox);assert.equal(cacheLive.ships[0].extraArsenal.integrityRef.hp[20],227);
+assert.equal(codec.encode(codec.captureCompact(cacheLive,{rng:1,idNext:31})),cacheJSON);
+for(const mutate of [d=>d.ships[0].arsenal.integrityRef.__hullRef='sprite',d=>d.ships[0].vox=null]){const bad=JSON.parse(cacheJSON);mutate(bad);assert.throws(()=>codec.decode(bad));}
+console.log('PASS Weapon integrity caches preserve aliases and immutable snapshots without rendered images');
+console.log('V2 save data tests passed');

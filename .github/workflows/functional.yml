@@ -12,7 +12,7 @@ jobs:
       VF_BASE_URL: http://127.0.0.1:8742/
       VF_BASELINE_URL: http://127.0.0.1:8743/
       VF_REPEAT: 1
-      VF_BASELINE_COMMIT: 6b3ae566050616c2feb1a98a234975e3557dcd7f
+      VF_BASELINE_COMMIT: 65394667862d3e2902cd180d34242e3c6c3d2770
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,7 +33,7 @@ jobs:
       - name: Serve candidate, validated sandbox reference and VF-040 reference
         run: |
           New-Item -ItemType Directory -Force _scratch/baseline | Out-Null
-          git archive --format=tar --output=_scratch/baseline.tar 6b3ae566050616c2feb1a98a234975e3557dcd7f modular
+          git archive --format=tar --output=_scratch/baseline.tar 65394667862d3e2902cd180d34242e3c6c3d2770 modular
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           tar -xf _scratch/baseline.tar -C _scratch/baseline
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -42,10 +42,33 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           tar -xf _scratch/original.tar -C _scratch/original
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node -e "const {spawn}=require('node:child_process'); const path=require('node:path'); for(const [port,root] of [[8742,'modular'],[8743,'_scratch/baseline/modular'],[8744,'_scratch/original/modular']]) { const p=spawn(process.execPath,['tools/serve.mjs',String(port)],{detached:true,stdio:'ignore',env:{...process.env,VF_SERVE_ROOT:path.resolve(root)}}); p.unref(); }"
-          node tools/wait_server.mjs $env:VF_BASE_URL $env:VF_BASELINE_URL http://127.0.0.1:8744/
+          node -e "const {spawn}=require('node:child_process'); const path=require('node:path'); for(const [port,root] of [[8742,'modular'],[8743,'_scratch/baseline/modular'],[8744,'_scratch/original/modular'],[8745,'.']]) { const p=spawn(process.execPath,['tools/serve.mjs',String(port)],{detached:true,stdio:'ignore',env:{...process.env,VF_SERVE_ROOT:path.resolve(root)}}); p.unref(); }"
+          node tools/wait_server.mjs $env:VF_BASE_URL $env:VF_BASELINE_URL http://127.0.0.1:8744/ http://127.0.0.1:8745/Voidfront_Ancients_Ascendant.html
       - name: Alpha regression (software / SwiftShader)
         run: node tools/regress_alpha.mjs
+      - name: V2 deterministic kernels and compact data (node)
+        run: |
+          node tools/regress_v2_core.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/regress_v2_save.cjs
+      - name: V2 workspace, exact continuation and responsive controls
+        run: node tools/regress_v2.mjs
+      - name: Standalone V2 workspace, slots and embedded compression worker
+        env:
+          VF_BASE_URL: http://127.0.0.1:8745/
+          VF_APP_PATH: Voidfront_Ancients_Ascendant.html
+          VF_EVIDENCE_NAME: vf043-v2-standalone-ci.json
+        run: node tools/regress_v2.mjs
+      - name: V2 all-faction physical hulls and live weapons
+        env:
+          VF_V2_CONTENT: '1'
+          VF_EVIDENCE_NAME: vf043-v2-factions-ci.json
+        run: node tools/regress_factions.mjs
+      - name: V2 sustained growth and portable complete continuation
+        env:
+          VF_SUSTAINED_TICKS: 3600
+          VF_EVIDENCE_NAME: vf043-v2-sustained-ci.json
+        run: node tools/regress_v2_sustained.mjs
       - name: UX v2 and pilot regression
         run: node tools/regress_pilots.mjs
       - name: Faction tactics / manual priority / legacy-save choice
@@ -134,6 +157,7 @@ jobs:
           name: software-fidelity-evidence
           path: |
             tools/perf_evidence/vf041-*.json
+            tools/perf_evidence/vf043-*.json
             _scratch/baseline-rounds.json
 # The historical a80212f3 fingerprint remains unchanged. Its already known
 # discrepancy is advisory. Blocking gates compare Classic and full battle

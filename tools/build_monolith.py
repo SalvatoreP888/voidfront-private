@@ -1,7 +1,7 @@
 """Regenerate the self-contained monolith from the modular app.
 
 Voidfront_Ancients_Ascendant.html must stay byte-equivalent in behaviour to
-modular/index.html: inline the two stylesheets in <link> order and the three
+modular/index.html: inline the stylesheets in <link> order and the
 scripts in <script> order. Run from the repo root: python tools/build_monolith.py
 
 VF-031 reproducible-build modes (no behaviour change to the default output):
@@ -32,7 +32,7 @@ import json
 import pathlib
 import sys
 
-BUILDER_VERSION = "vf031-1"
+BUILDER_VERSION = "vf043-1"
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 INDEX = ROOT / "modular" / "index.html"
@@ -42,9 +42,15 @@ OUT = ROOT / "Voidfront_Ancients_Ascendant.html"
 INPUTS = [
     ("css", "css/01-voidfront.css", '<link rel="stylesheet" href="{rel}">'),
     ("css", "css/02-living-fleets.css", '<link rel="stylesheet" href="{rel}">'),
+    ("css", "css/03-v2.css", '<link rel="stylesheet" href="{rel}">'),
     ("js", "js/01-compute.js", '<script src="{rel}"></script>'),
     ("js", "js/02-renderer.js", '<script src="{rel}"></script>'),
+    ("js", "js/04-engine-core.js", '<script src="{rel}"></script>'),
+    ("js", "js/06-v2-core.js", '<script src="{rel}"></script>'),
+    ("js", "js/05-save-codec.js", '<script src="{rel}"></script>'),
+    ("js", "js/07-v2-assets.js", '<script src="{rel}"></script>'),
     ("js", "js/03-main.js", '<script src="{rel}"></script>'),
+    ("js", "js/08-v2-ui.js", '<script src="{rel}"></script>'),
 ]
 
 

@@ -20,10 +20,12 @@
  *
  * Deliberately omitted (purely visual / per-tick transients, rebuilt):
  *   spatial grids (sg/tactical/rg/debrisGrid — rebuilt via
- *   __test.refreshSpatialIndex), shipsById (rebuilt), targeting claims
- *   (cleared), damageBatch (empty at a committed tick), particles/events
+ *   __test.refreshSpatialIndex), shipsById (rebuilt), damageBatch (empty at
+ *   a committed tick), particles/events
  *   (visual/log), hitEffects/combatRange overlays, mount `nearby`/`livePD`
  *   scratch, site `_staticMark`, template cache identity.
+ * Schema-2 player saves retain targeting claims and reachable removed
+ * ships/groups/projectiles without restoring them into active actor arrays.
  * Static definitions (ship `d`, shared model templates) are re-resolved by
  * (team,type) key at load; per-battle template voxel bases ride in
  * `templates` so loads never depend on cache warmth.
@@ -34,16 +36,27 @@
  */
 (function (root, factory) {
   'use strict';
-  var api = factory(root && root.VFEngineCore);
+  var v2 = root && root.VF2Core;
+  if (!v2 && typeof module !== 'undefined' && module.exports) v2 = require('./06-v2-core.js');
+  var api = factory(root && root.VFEngineCore, v2);
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else if (typeof define === 'function' && define.amd) define([], function () { return api; });
   else root.VFSaveCodec = api;
-}(typeof globalThis !== 'undefined' ? globalThis : this, function (core) {
+}(typeof globalThis !== 'undefined' ? globalThis : this, function (core, v2) {
   'use strict';
 
   var MAGIC = 'VF-SAVE';
   var SCHEMA_VERSION = 1;
   var GAME_VERSION = 'Voidfront Terran Bulwark 1.0';
+  var COMPACT_SCHEMA_VERSION = 2;
+  var COMPACT_ENCODING = 'le-base64-chunks-1';
+  var compactCapture = false, compactContext = null;
+  function noteRetainedShip(v) {
+    if (compactContext && v && v.alive === false && !v.isWreck && v.model && v.d && Number.isSafeInteger(v.id) && !compactContext.active.has(v)) compactContext.ships.set(v.id, v);
+  }
+  function noteRetainedGroup(v) {
+    if(compactContext&&v&&Number.isSafeInteger(v.id)&&Array.isArray(v.members)&&!compactContext.activeGroups.has(v))compactContext.groups.set(v.id,v);
+  }
 
   function canonicalize(v) {
     if (core && core.canonicalize) return core.canonicalize(v);
@@ -87,6 +100,7 @@
     if (typeof Uint16Array !== 'undefined' && a instanceof Uint16Array) return 'u16';
     if (typeof Int16Array !== 'undefined' && a instanceof Int16Array) return 'i16';
     if (typeof Uint32Array !== 'undefined' && a instanceof Uint32Array) return 'u32';
+    if (typeof Int32Array !== 'undefined' && a instanceof Int32Array) return 'i32';
     if (typeof Float32Array !== 'undefined' && a instanceof Float32Array) return 'f32';
     if (typeof Float64Array !== 'undefined' && a instanceof Float64Array) return 'f64';
     return 'u8';
@@ -94,10 +108,11 @@
   function freezePlain(v) {
     if (v === null || v === undefined) return null;
     var t = typeof v;
-    if (t === 'number') { if (v === Infinity) return { __number: 'Infinity' }; if (v === -Infinity) return { __number: '-Infinity' }; return v; }
+    if (t === 'number') { if (v === Infinity) return { __number: 'Infinity' }; if (v === -Infinity) return { __number: '-Infinity' }; if (compactCapture && Number.isNaN(v)) return { __number: 'NaN' }; return v; }
     if (t === 'string' || t === 'boolean') return v;
     if (t === 'function') return undefined;
     if (typeof ArrayBuffer !== 'undefined' && ArrayBuffer.isView(v)) {
+      if (compactCapture) return v2.encodeTyped(v, typedName(v));
       return { __typed: typedName(v), data: Array.from(v) };
     }
     if (Array.isArray(v)) {
@@ -115,7 +130,7 @@
     }
     if (v instanceof Map) return undefined; // transient index: rebuilt, never stored
     if (t === 'object') {
-      if (isEntityLike(v)) return makeRef(entityKindOf(v), v.id);
+      if (isEntityLike(v)) { noteRetainedShip(v);noteRetainedGroup(v); return makeRef(entityKindOf(v), v.id); }
       var o = {}, ks = Object.keys(v);
       for (var k = 0; k < ks.length; k++) {
         var fv = freezePlain(v[ks[k]]);
@@ -126,12 +141,17 @@
     return undefined;
   }
   function thawTyped(m) {
+    if (typeof m.base64 === 'string') {
+      if (!v2) fail('VF_SAVE_ENCODING', 'compact codec unavailable');
+      return v2.decodeTyped(m);
+    }
     var d = m.data || [];
     switch (m.__typed) {
       case 'i8': return Int8Array.from(d);
       case 'u16': return Uint16Array.from(d);
       case 'i16': return Int16Array.from(d);
       case 'u32': return Uint32Array.from(d);
+      case 'i32': return Int32Array.from(d);
       case 'f32': return Float32Array.from(d);
       case 'f64': return Float64Array.from(d);
       default: return Uint8Array.from(d);
@@ -147,7 +167,8 @@
     if (t === 'object') {
       if (v.__number === 'Infinity') return Infinity;
       if (v.__number === '-Infinity') return -Infinity;
-      if (typeof v.__typed === 'string' && Array.isArray(v.data)) return thawTyped(v);
+      if (v.__number === 'NaN') return NaN;
+      if (typeof v.__typed === 'string' && (Array.isArray(v.data) || typeof v.base64 === 'string')) return thawTyped(v);
       if (Array.isArray(v.__set)) return new Set(v.__set);
       if (v.__ref === 'ship' || v.__ref === 'group' || v.__ref === 'site') {
         return (resolve ? resolve(v.__ref, v.id) : null);
@@ -234,6 +255,11 @@
       if (k === 'nearby' || k === 'livePD') continue; // per-tick scratch: rebuilt
       if (k === 'target') {
         if (roundIndices && roundIndices.has(m.target)) o.targetRoundIndex = roundIndices.get(m.target);
+        else if (compactContext && m.target && typeof m.target.damage === 'number' && Number.isFinite(m.target.x)) {
+          if (!compactContext.rounds.has(m.target)) compactContext.rounds.set(m.target, compactContext.rounds.size);
+          o.targetRetainedRoundIndex = compactContext.rounds.get(m.target);
+        }
+        noteRetainedShip(m.target);
         o.targetId = (m.target && typeof m.target === 'object') ? (typeof m.target.id === 'number' ? m.target.id : null) : (m.target || null);
         continue;
       }
@@ -244,12 +270,20 @@
     if (typeof m.targetId === 'number' && typeof o.targetId === 'undefined') o.targetId = m.targetId;
     return o;
   }
-  function freezeArsenal(a, roundIndices) {
+  function freezeArsenal(a, roundIndices, owner) {
     if (!a) return null;
-    var o = { scan: a.scan, nearby: Array.isArray(a.nearby) ? a.nearby.map(function (s) { return makeRef('ship', s.id); }) : [] };
+    var o = { scan: a.scan, nearby: Array.isArray(a.nearby) ? a.nearby.map(function (s) { noteRetainedShip(s); return makeRef('ship', s.id); }) : [] };
     if (a.cfg !== undefined) o.cfg = freezePlain(a.cfg);
     if (Array.isArray(a.mounts)) o.mounts = a.mounts.map(function (m) { return freezeMount(m, roundIndices); });
-    if (typeof a.integrityRef !== 'undefined') o.integrityRef = a.integrityRef;
+    if (typeof a.integrityRef !== 'undefined') {
+      // This is an identity cache, not another hull or a rendered image.
+      // Retain the live alias; a stale pre-repair hull stays independently
+      // frozen so it still invalidates the cache at the same time after load.
+      if (!compactCapture) o.integrityRef = a.integrityRef;
+      else if (a.integrityRef && a.integrityRef === owner.vox) o.integrityRef = { __hullRef: 'vox' };
+      else if (a.integrityRef && a.integrityRef === owner.model) o.integrityRef = { __hullRef: 'model' };
+      else o.integrityRef = freezeTemplate(a.integrityRef);
+    }
     if (typeof a.integrityVersion !== 'undefined') o.integrityVersion = a.integrityVersion;
     return o;
   }
@@ -274,6 +308,49 @@
     if (Object.prototype.hasOwnProperty.call(m, 'dirty')) o.dirty = !!o.dirty;
     return o;
   }
+  // Damage pages reference the single saved base hull. They preserve exact
+  // bytes and live metadata while avoiding copies of compartments and mounts
+  // for every damaged vessel. Wrecks retain their independent full volumes.
+  function freezeDamage(v, base) {
+    if (!v || !base || v.nx !== base.nx || v.ny !== base.ny || v.nz !== base.nz) return freezeTemplate(v);
+    var fields = {}, chunks = {};
+    for (var k of Object.keys(v)) {
+      if (k === 'sprite' || k === 'mat' || k === 'hp' || k === 'top' || k === 'role') continue;
+      if (v[k] !== base[k]) fields[k] = freezePlain(v[k]);
+    }
+    for (var name of ['mat', 'hp', 'top', 'role']) {
+      var a = v[name], b = base[name];
+      if (!a || !b || a.length !== b.length) return freezeTemplate(v);
+      if (a === b) continue;
+      var pages = [];
+      for (var start = 0; start < a.length; start += 256) {
+        var end = Math.min(a.length, start + 256), changed = false;
+        for (var j = start; j < end; j++) if (a[j] !== b[j]) { changed = true; break; }
+        if (changed) pages.push([start, v2.encodeTyped(a.subarray(start, end), typedName(a))]);
+      }
+      if (pages.length) chunks[name] = pages;
+    }
+    return { __hullDelta: 1, fields: fields, chunks: chunks };
+  }
+  function thawDamage(m, base, resolve) {
+    if (!m || m.__hullDelta !== 1) return thawTemplate(m, resolve);
+    if (!base) fail('VF_SAVE_TEMPLATE', 'damage pages have no base hull');
+    var o = Object.assign({}, base, thawPlain(m.fields, resolve), { sprite: null });
+    // HP/top are always writable. Material is shared until a removal occurs.
+    o.hp = base.hp.slice(); o.top = base.top.slice(); o.mat = base.mat; o.role = base.role;
+    for (var name of Object.keys(m.chunks)) {
+      if (!['mat', 'hp', 'top', 'role'].includes(name)) fail('VF_SAVE_VOX', 'unknown damage page field');
+      if (name === 'mat' || name === 'role') o[name] = base[name].slice();
+      var last = 0;
+      for (var page of m.chunks[name]) {
+        var offset = page[0], values = thawTyped(page[1]);
+        if (!Number.isSafeInteger(offset) || offset < last || offset + values.length > o[name].length) fail('VF_SAVE_VOX', 'damage page outside hull');
+        o[name].set(values, offset); last = offset + values.length;
+      }
+    }
+    Object.defineProperty(o, 'materialShared', { value: o.mat === base.mat, writable: true, configurable: true });
+    return o;
+  }
   function freezeShip(s, roundIndices) {
     assertFinite(s.x, 'ship#' + s.id + '.x'); assertFinite(s.y, 'ship#' + s.id + '.y');
     assertFinite(s.vx, 'ship#' + s.id + '.vx'); assertFinite(s.vy, 'ship#' + s.id + '.vy');
@@ -286,25 +363,29 @@
       if (v && typeof v === 'object' && !Array.isArray(v) &&
         !(typeof ArrayBuffer !== 'undefined' && ArrayBuffer.isView(v)) &&
         !(v instanceof Set) && isEntityLike(v)) {
+        noteRetainedShip(v);noteRetainedGroup(v);
         extraRefs.push({ key: k, kind: entityKindOf(v), id: v.id });
         continue;
       }
       var f = freezePlain(v);
       if (f !== undefined) o[k] = f;
     }
+    noteRetainedShip(s.target);
     o.targetId = (s.target && typeof s.target === 'object') ? s.target.id : null;
+    noteRetainedGroup(s.group);
     o.groupId = (s.group && typeof s.group === 'object') ? s.group.id : (typeof s.group === 'number' ? s.group : null);
     o.order = freezeOrder(s.order);
     o.aiVel = freezeAiVel(s.aiVel);
     o.homeStart = freezeHomeStart(s.homeStart);
-    o.vox = freezeTemplate(s.vox);
+    o.vox = compactCapture ? freezeDamage(s.vox, s.model) : freezeTemplate(s.vox);
     o.shieldBanks = Array.isArray(s.shieldBanks) ? s.shieldBanks.map(function (b) {
       return { energy: b.energy, cap: b.cap, lastHit: b.lastHit, rebootUntil: b.rebootUntil, online: b.online, pulse: b.pulse };
     }) : null;
     o.systems = freezePlain(s.systems);
-    o.arsenal = freezeArsenal(s.arsenal, roundIndices);
-    o.extraArsenal = freezeArsenal(s.extraArsenal, roundIndices);
+    o.arsenal = freezeArsenal(s.arsenal, roundIndices, s);
+    o.extraArsenal = freezeArsenal(s.extraArsenal, roundIndices, s);
     o.hangar = Array.isArray(s.hangar) ? s.hangar.map(function (e) {
+      noteRetainedShip(e); noteRetainedGroup(e);
       if (e && typeof e === 'object' && typeof e.id === 'number') return makeRef(entityKindOf(e), e.id);
       return freezePlain(e);
     }) : [];
@@ -326,6 +407,7 @@
     }
     o.targetId = typeof p.targetId === 'number' ? p.targetId : null;
     var st = p.seekerTarget;
+    noteRetainedShip(st); noteRetainedShip(p.target);
     o.seekerTargetId = (st && typeof st === 'object') ? (typeof st.id === 'number' ? st.id : null) : (typeof st === 'number' ? st : null);
     if (p.target && typeof p.target === 'object' && typeof p.target.id === 'number' && o.targetId === null) {
       o.targetId = p.target.id;
@@ -343,6 +425,7 @@
       if (f !== undefined) o[k] = f;
     }
     var vm = w.vox || w.model; // live invariant: wreck.vox === wreck.model
+    if (compactCapture && w.d) o.definition = freezePlain(w.d);
     o.vox = freezeTemplate(vm);
     o.modelKey = (w.model && w.model.team !== undefined) ? { type: w.type, team: w.team } : { type: w.type, team: w.team };
     return o;
@@ -357,6 +440,7 @@
       if (f !== undefined) o[k] = f;
     }
     o.members = Array.isArray(g.members) ? g.members.map(function (m) {
+      noteRetainedShip(m);
       return (m && typeof m === 'object' && typeof m.id === 'number') ? m.id : m;
     }) : [];
     return o;
@@ -370,6 +454,7 @@
       var f = freezePlain(v);
       if (f !== undefined) o[k] = f;
     }
+    noteRetainedShip(n.target);
     o.targetId = (n.target && typeof n.target === 'object' && typeof n.target.id === 'number') ? n.target.id : null;
     return o;
   }
@@ -382,6 +467,7 @@
       if (f !== undefined) o[k] = f;
     }
     var gr = e.gr;
+    noteRetainedGroup(gr);
     o.groupId = (gr && typeof gr === 'object' && typeof gr.id === 'number') ? gr.id : (typeof gr === 'number' ? gr : null);
     return o;
   }
@@ -407,7 +493,9 @@
     }
     for (var w = 0; w < (st.wrecks || []).length; w++) {
       var wr = st.wrecks[w];
-      if (wr && wr.model) noteTemplate(wr.team, wr.type, wr.model);
+      // Compact wrecks already own their full volume. A smaller fragment
+      // must never occupy the pristine base slot of a wiped-out ship class.
+      if (!compactCapture && wr && wr.model) noteTemplate(wr.team, wr.type, wr.model);
     }
     var maxId = 0;
     function track(id) { if (typeof id === 'number' && id > maxId) maxId = id; }
@@ -456,7 +544,35 @@
       statics: (st.statics || []).map(function (r) { return r && r.station && typeof r.id === 'number' ? makeRef('site', r.id) : freezePlain(r); }),
       pending: (st.pending || []).map(freezePending),
     };
+    if (compactContext) {
+      doc.retainedShips = []; doc.retainedRounds = [];doc.retainedGroups=[];
+      // References can lead to further removed ships. Save the reachable graph,
+      // but keep every removed object outside the active simulation arrays.
+      while (doc.retainedShips.length < compactContext.ships.size || doc.retainedRounds.length < compactContext.rounds.size || doc.retainedGroups.length<compactContext.groups.size) {
+        for (var retainedShip of Array.from(compactContext.ships.values()).slice(doc.retainedShips.length)) {
+          noteTemplate(retainedShip.team, retainedShip.type, retainedShip.model);
+          doc.retainedShips.push(freezeShip(retainedShip, roundIndices));
+        }
+        for (var retainedRound of Array.from(compactContext.rounds.keys()).slice(doc.retainedRounds.length)) doc.retainedRounds.push(freezeRound(retainedRound));
+        for(var retainedGroup of Array.from(compactContext.groups.values()).slice(doc.retainedGroups.length))doc.retainedGroups.push(freezeGroup(retainedGroup));
+      }
+    }
     return canonicalize(doc);
+  }
+  function captureCompact(st, aux) {
+    if (!v2) fail('VF_SAVE_ENCODING', 'compact codec unavailable');
+    var previous = compactCapture, previousContext = compactContext; compactCapture = true;
+    compactContext = { active: new Set(st.ships), activeGroups:new Set(st.groups||[]), ships: new Map(), rounds: new Map(),groups:new Map() };
+    try {
+      var doc = capture(st, aux);
+      doc.schema = COMPACT_SCHEMA_VERSION; doc.encoding = COMPACT_ENCODING;
+      if (aux && aux.runtime) doc.runtime = freezePlain(aux.runtime);
+      if (doc.runtime && aux.roundObjects) for (var name of ['pool','retired']) {
+        doc.runtime[name+'References'] = [];
+        (aux.roundObjects[name] || []).forEach(function(p,i){if(compactContext.rounds.has(p))doc.runtime[name+'References'].push([i,compactContext.rounds.get(p)]);});
+      }
+      return doc;
+    } finally { compactCapture = previous; compactContext = previousContext; }
   }
 
   // ---- encode / decode / validate / migrate ---------------------------------------
@@ -466,20 +582,103 @@
   function validate(doc) {
     if (!doc || typeof doc !== 'object' || Array.isArray(doc)) fail('VF_SAVE_SECTION', 'document is not an object');
     if (doc.magic !== MAGIC) fail('VF_SAVE_MAGIC', 'bad magic ' + JSON.stringify(doc.magic));
-    if (doc.schema !== SCHEMA_VERSION) fail('VF_SAVE_SCHEMA', 'unsupported schema ' + JSON.stringify(doc.schema));
+    if (doc.schema !== SCHEMA_VERSION && doc.schema !== COMPACT_SCHEMA_VERSION) fail('VF_SAVE_SCHEMA', 'unsupported schema ' + JSON.stringify(doc.schema));
+    if (doc.schema === COMPACT_SCHEMA_VERSION && doc.encoding !== COMPACT_ENCODING) fail('VF_SAVE_ENCODING', 'unsupported compact encoding');
     if (typeof doc.game !== 'string') fail('VF_SAVE_SECTION', 'game version missing');
-    if (typeof doc.rng !== 'number') fail('VF_SAVE_SECTION', 'rng missing');
-    if (typeof doc.idNext !== 'number') fail('VF_SAVE_SECTION', 'idNext missing');
+    if (!Number.isSafeInteger(doc.rng)) fail('VF_SAVE_SECTION', 'rng missing');
+    if (!Number.isSafeInteger(doc.idNext) || doc.idNext < 1) fail('VF_SAVE_SECTION', 'idNext missing');
+    if (!doc.savedAt || !Number.isSafeInteger(doc.savedAt.tick) || doc.savedAt.tick < 0 || !Number.isFinite(doc.savedAt.sim) || doc.savedAt.sim < 0) fail('VF_SAVE_SECTION', 'invalid committed tick');
     var sections = ['ships', 'rounds', 'wrecks', 'chips', 'groups', 'sites', 'bodies', 'rocks', 'statics', 'pending'];
     for (var i = 0; i < sections.length; i++) {
       if (!Array.isArray(doc[sections[i]])) fail('VF_SAVE_SECTION', sections[i] + ' is not an array');
     }
     if (!doc.globals || typeof doc.globals !== 'object') fail('VF_SAVE_SECTION', 'globals missing');
     if (!doc.templates || typeof doc.templates !== 'object') fail('VF_SAVE_SECTION', 'templates missing');
-    for (var s = 0; s < doc.ships.length; s++) {
-      var sh = doc.ships[s];
-      if (typeof sh.id !== 'number' || typeof sh.type !== 'string' || (sh.team !== 0 && sh.team !== 1)) {
+    for (var extraSection of ['retainedShips','retainedRounds','retainedGroups']) if (doc[extraSection] !== undefined && !Array.isArray(doc[extraSection])) fail('VF_SAVE_SECTION','invalid '+extraSection);
+    // Validate before rebuilding or touching live state. Binary records are
+    // checked again when decoded; page ranges cannot change a base hull's shape.
+    var sizes = {u8:1,i8:1,u16:2,i16:2,u32:4,i32:4,f32:4,f64:8};
+    function walk(value, depth, path) {
+      if (depth > 128) fail('VF_SAVE_SECTION', 'nested data too deep');
+      if (typeof value === 'number' && !Number.isFinite(value)) fail('VF_SAVE_FINITE', 'non-finite saved value at ' + path);
+      if (!value || typeof value !== 'object') return;
+      // Old wreck damage writes unused HP and cache versions as NaN. Keep
+      // those exact metadata values; never permit a marker in live physics.
+      if (value.__number === 'NaN' && !/^\$\.wrecks\.\d+\.(hp|proxyVersion|vox\.version)$/.test(path) && !/^\$\.templates\.[01]:[a-z]+\.version$/.test(path)) fail('VF_SAVE_FINITE', 'NaN marker outside legacy wreck metadata at ' + path);
+      if (value.__typed) {
+        if (!sizes[value.__typed]) fail('VF_SAVE_VOX', 'unknown array type');
+        if (typeof value.base64 === 'string') {
+          var pad = value.base64.endsWith('==') ? 2 : value.base64.endsWith('=') ? 1 : 0;
+          if (!Number.isSafeInteger(value.length) || value.length < 0 || value.base64.length % 4 || value.base64.length / 4 * 3 - pad !== value.length * sizes[value.__typed] || /[^A-Za-z0-9+/]/.test(value.base64.slice(0,value.base64.length-pad))) fail('VF_SAVE_VOX', 'invalid binary array');
+        } else if (!Array.isArray(value.data) || value.data.some(function(n){return !Number.isFinite(n);})) fail('VF_SAVE_VOX', 'invalid numeric array');
+        return;
+      }
+      for (var key of Object.keys(value)) {
+        if (key === '__proto__' || key === 'constructor' || key === 'prototype') fail('VF_SAVE_SECTION', 'invalid data key');
+        walk(value[key], depth + 1, path + '.' + key);
+      }
+    }
+    walk(doc, 0, '$');
+    function lengthOf(a) { return a && (Array.isArray(a.data) ? a.data.length : a.length); }
+    function volume(v) {
+      if (!v || !v.mat) return; // Legacy unit fixtures may contain a model stub.
+      var size = v.nx * v.ny * v.nz;
+      if (![v.nx,v.ny,v.nz,size].every(function(n){return Number.isSafeInteger(n)&&n>0;}) || v.plane !== v.nx*v.ny || !(v.cs>0) || lengthOf(v.mat)!==size || lengthOf(v.hp)!==size || lengthOf(v.role)!==size || lengthOf(v.top)!==v.plane) fail('VF_SAVE_VOX', 'invalid hull volume');
+      if(v.mat.__typed!=='u8'||v.role.__typed!=='u8'||v.top.__typed!=='i8'||!['u8','u16'].includes(v.hp.__typed)) fail('VF_SAVE_VOX','invalid physical array types');
+    }
+    for (var model of Object.values(doc.templates)) volume(model);
+    var ids = new Set();
+    var savedShips = doc.ships.concat(doc.schema===COMPACT_SCHEMA_VERSION ? doc.retainedShips || [] : []);
+    for (var s = 0; s < savedShips.length; s++) {
+      var sh = savedShips[s];
+      if (s>=doc.ships.length && sh.alive!==false) fail('VF_SAVE_ENTITY','retained ship is not destroyed');
+      if (!Number.isSafeInteger(sh.id) || sh.id < 1 || ids.has(sh.id) || typeof sh.type !== 'string' || (sh.team !== 0 && sh.team !== 1)) {
         fail('VF_SAVE_ENTITY', 'ship[' + s + '] has bad id/team/type');
+      }
+      ids.add(sh.id);
+      for (var arsenal of [sh.arsenal,sh.extraArsenal]) if (arsenal && arsenal.integrityRef && arsenal.integrityRef.__hullRef !== undefined) {
+        var hullRef=arsenal.integrityRef.__hullRef;
+        if (doc.schema!==COMPACT_SCHEMA_VERSION || !['vox','model'].includes(hullRef) || hullRef==='vox'&&!sh.vox) fail('VF_SAVE_VOX','invalid weapon integrity hull reference');
+      }
+      for (var axis of ['x','y','vx','vy']) assertFinite(sh[axis], 'ship.' + axis);
+      if (sh.vox && sh.vox.__hullDelta === 1) {
+        var base = doc.templates[sh.team+':'+sh.type], delta = sh.vox;
+        if (!base || !base.mat || !delta.fields || !delta.chunks) fail('VF_SAVE_VOX', 'damage pages missing base');
+        for (var shape of ['nx','ny','nz','cs','plane','assetId','assetRevision']) if (Object.hasOwn(delta.fields,shape) && delta.fields[shape] !== base[shape]) fail('VF_SAVE_VOX', 'damage pages changed base identity');
+        for (var name of Object.keys(delta.chunks)) {
+          if (!VOX_ARRAYS.includes(name) || !Array.isArray(delta.chunks[name])) fail('VF_SAVE_VOX','invalid damage field');
+          var end = 0;
+          for (var page of delta.chunks[name]) {
+            if (!Array.isArray(page) || page.length!==2 || !Number.isSafeInteger(page[0]) || page[0]<end || !page[1] || page[1].__typed!==base[name].__typed || !(lengthOf(page[1])>0) || page[0]+lengthOf(page[1])>lengthOf(base[name])) fail('VF_SAVE_VOX','invalid damage range');
+            end = page[0]+lengthOf(page[1]);
+          }
+        }
+      } else volume(sh.vox);
+    }
+    for (var wreck of doc.wrecks) volume(wreck.vox);
+    for (var round of (doc.rounds || []).concat(doc.retainedRounds || [])) for (var axis of ['x','y','vx','vy']) assertFinite(round[axis], 'round.'+axis);
+    for (var section of ['groups','sites']) {
+      var seenIds = new Set();
+      for (var entity of doc[section].concat(section==='groups'&&doc.schema===COMPACT_SCHEMA_VERSION ? doc.retainedGroups||[] : [])) {
+        if (!Number.isSafeInteger(entity.id) || seenIds.has(entity.id)) fail('VF_SAVE_ENTITY','duplicate or invalid '+section+' id');
+        seenIds.add(entity.id);
+      }
+    }
+    if (doc.runtime) {
+      var rt=doc.runtime;
+      if(rt.version!==1||!Array.isArray(rt.pool)||!Array.isArray(rt.retired)||!Number.isSafeInteger(rt.nextImpactProjId)||rt.nextImpactProjId<1||!Number.isSafeInteger(rt.cap)||rt.cap<1||rt.pool.length>rt.cap) fail('VF_SAVE_SECTION','invalid projectile allocator');
+      for(var list of [rt.pool,rt.retired]) for(var entry of list) {
+        if(!Array.isArray(entry)||entry.length!==(list===rt.pool?2:3)||entry.slice(0,2).some(function(v){return v!==null&&(!Number.isSafeInteger(v)||v<0);})||list===rt.retired&&(!Number.isFinite(entry[2])||entry[2]<0||entry[2]>doc.savedAt.sim)) fail('VF_SAVE_SECTION','invalid projectile reuse identity');
+      }
+      if(!Number.isSafeInteger(rt.created)||rt.created<0||!Number.isSafeInteger(rt.reused)||rt.reused<0) fail('VF_SAVE_SECTION','invalid projectile counters');
+      var referencedRounds=new Set();
+      for(var name of ['pool','retired']){
+        var refs=rt[name+'References'];if(refs===undefined)continue;
+        if(!Array.isArray(refs))fail('VF_SAVE_SECTION','invalid projectile references');
+        var locations=new Set();for(var ref of refs){
+          if(!Array.isArray(ref)||ref.length!==2||!ref.every(Number.isSafeInteger)||ref[0]<0||ref[0]>=rt[name].length||ref[1]<0||ref[1]>=(doc.retainedRounds||[]).length||locations.has(ref[0])||referencedRounds.has(ref[1]))fail('VF_SAVE_SECTION','invalid projectile reference identity');
+          locations.add(ref[0]);referencedRounds.add(ref[1]);
+        }
       }
     }
     return doc;
@@ -498,7 +697,7 @@
   function migrate(doc) {
     if (!doc || typeof doc !== 'object' || Array.isArray(doc)) fail('VF_SAVE_SECTION', 'document is not an object');
     if (doc.magic !== MAGIC) fail('VF_SAVE_MAGIC', 'bad magic ' + JSON.stringify(doc.magic));
-    if (doc.schema === SCHEMA_VERSION) return { doc: doc, migrated: false, migrations: [] };
+    if (doc.schema === SCHEMA_VERSION || doc.schema === COMPACT_SCHEMA_VERSION) return { doc: doc, migrated: false, migrations: [] };
     if (doc.schema === undefined && doc.version === 0) {
       var out = canonicalize(doc);
       out.magic = MAGIC;
@@ -536,8 +735,9 @@
   function apply(doc, st, api) {
     validate(doc);
     api = api || {};
-    // Definitions must see the saved faction before ship construction.
-    if (st.factionChoice && doc.globals.factionChoice) assignInto(st.factionChoice, doc.globals.factionChoice);
+    // Hosts can resolve definitions from the saved faction without changing
+    // the running battle before the new world has been rebuilt successfully.
+    if (!api.savedFactionDefinitions && st.factionChoice && doc.globals.factionChoice) assignInto(st.factionChoice, doc.globals.factionChoice);
     var report = { ships: 0, rounds: 0, wrecks: 0, resolved: 0, missing: 0, scalars: !!api.access };
     function resolve(kind, id) {
       var o = null;
@@ -547,31 +747,38 @@
       if (o) report.resolved++; else report.missing++;
       return o;
     }
-    var byShip = new Map(), byGroup = new Map(), bySite = new Map(), storedShips = new Map(doc.ships.map(function (m) { return [m.id, m]; }));
+    var shipRecords=doc.ships.concat(doc.schema===COMPACT_SCHEMA_VERSION ? doc.retainedShips || [] : []),activeIds=new Set(doc.ships.map(function(m){return m.id;}));
+    var groupRecords=doc.groups.concat(doc.schema===COMPACT_SCHEMA_VERSION ? doc.retainedGroups||[] : []),activeGroupIds=new Set(doc.groups.map(function(g){return g.id;}));
+    var byShip = new Map(), byGroup = new Map(), bySite = new Map(), sharedModels = new Map(), storedShips = new Map(shipRecords.map(function (m) { return [m.id, m]; }));
     function thawMount(m) {
       if (!m || typeof m !== 'object') return m;
       var o = {};
       for (var k of Object.keys(m)) {
-        if (k === 'targetId' || k === 'targetRoundIndex') continue;
+        if (k === 'targetId' || k === 'targetRoundIndex' || k === 'targetRetainedRoundIndex') continue;
         o[k] = thawPlain(m[k], null);
       }
       o.target = null;
       o._saveTargetId = typeof m.targetId === 'number' ? m.targetId : null;
       o._saveTargetRoundIndex = Number.isInteger(m.targetRoundIndex) ? m.targetRoundIndex : null;
+      o._saveTargetRetainedRoundIndex = Number.isInteger(m.targetRetainedRoundIndex) ? m.targetRetainedRoundIndex : null;
       if (typeof m.targetGen !== 'undefined') o.targetGen = m.targetGen;
       return o;
     }
-    function thawArsenal(a) {
+    function thawArsenal(a, owner) {
       if (!a) return null;
       var o = { scan: a.scan, mounts: [], nearby: [], _saveNearby: a.nearby || [], livePD: [] };
       if (a.cfg !== undefined) o.cfg = thawPlain(a.cfg, null);
       if (Array.isArray(a.mounts)) o.mounts = a.mounts.map(thawMount);
-      if (typeof a.integrityRef !== 'undefined') o.integrityRef = a.integrityRef;
+      if (typeof a.integrityRef !== 'undefined') {
+        if (doc.schema !== COMPACT_SCHEMA_VERSION) o.integrityRef = a.integrityRef;
+        else if (a.integrityRef && a.integrityRef.__hullRef) o.integrityRef = owner[a.integrityRef.__hullRef];
+        else o.integrityRef = thawTemplate(a.integrityRef, null);
+      }
       if (typeof a.integrityVersion !== 'undefined') o.integrityVersion = a.integrityVersion;
       return o;
     }
     // Pass 1: groups (empty members), sites keyed, ships keyed.
-    var groups = doc.groups.map(function (g) {
+    var groups = groupRecords.map(function (g) {
       var o = thawPlain(g, null);
       o.members = [];
       byGroup.set(o.id, o);
@@ -588,7 +795,7 @@
       bySite.set(o.id, o);
       return o;
     });
-    var ships = doc.ships.map(function (m) {
+    var ships = shipRecords.map(function (m) {
       var o = {};
       for (var k of Object.keys(m)) {
         if (k === 'targetId' || k === 'groupId' || k === 'order' || k === 'aiVel' ||
@@ -596,10 +803,14 @@
           k === 'arsenal' || k === 'extraArsenal' || k === 'hangar' || k === '__refs') continue;
         o[k] = thawPlain(m[k], resolve);
       }
-      o.d = api.def ? api.def(o.team, o.type) : { team: o.team, type: o.type };
+      o.d = api.def ? api.def(o.team, o.type, doc.globals.factionChoice && doc.globals.factionChoice[o.team]) : { team: o.team, type: o.type };
       var tkey = o.team + ':' + o.type;
       var tm = doc.templates && doc.templates[tkey];
-      o.model = tm ? thawTemplate(tm, resolve) : null;
+      // Undamaged models are immutable simulation assets. Preserve the same
+      // team/type sharing as a freshly constructed fleet; damaged voxels below
+      // remain independently owned by their vessel.
+      if (tm && !sharedModels.has(tkey)) sharedModels.set(tkey, thawTemplate(tm, resolve));
+      o.model = sharedModels.get(tkey) || null;
       o.order = m.order ? Object.assign({}, m.order) : null;
       o.aiVel = m.aiVel ? { vx: m.aiVel.vx, vy: m.aiVel.vy } : null;
       o.homeStart = m.homeStart ? Object.assign({}, m.homeStart) : null;
@@ -607,13 +818,13 @@
         return { energy: b.energy, cap: b.cap, lastHit: b.lastHit, rebootUntil: b.rebootUntil, online: b.online, pulse: b.pulse };
       }) : null;
       o.systems = m.systems ? thawPlain(m.systems, null) : null;
-      o.arsenal = thawArsenal(m.arsenal);
-      o.extraArsenal = thawArsenal(m.extraArsenal);
+      o.vox = m.vox ? thawDamage(m.vox, o.model, resolve) : null;
+      o.arsenal = thawArsenal(m.arsenal, o);
+      o.extraArsenal = thawArsenal(m.extraArsenal, o);
       o.hangar = Array.isArray(m.hangar) ? m.hangar.map(function (e) {
         if (e && typeof e === 'object' && (e.__ref === 'ship' || e.__ref === 'group')) return resolve(e.__ref, e.id);
         return thawPlain(e, resolve);
       }).filter(function (e) { return e !== null && e !== undefined; }) : [];
-      o.vox = m.vox ? thawTemplate(m.vox, resolve) : null;
       o._saveRefs = m.__refs || null;
       o._saveGroupId = (typeof m.groupId === 'number') ? m.groupId : null;
       o._saveTargetId = (typeof m.targetId === 'number') ? m.targetId : null;
@@ -648,8 +859,8 @@
     }
     // Pass 2b: group member lists authoritative from snapshot (id order).
     var memberByGroup = {};
-    for (var gi = 0; gi < doc.groups.length; gi++) {
-      memberByGroup[doc.groups[gi].id] = doc.groups[gi].members || [];
+    for (var gi = 0; gi < groupRecords.length; gi++) {
+      memberByGroup[groupRecords[gi].id] = groupRecords[gi].members || [];
     }
     for (var gj = 0; gj < groups.length; gj++) {
       var g = groups[gj], want = memberByGroup[g.id] || [];
@@ -661,7 +872,7 @@
       }
     }
     // Pass 3: rounds / wrecks / chips / pending (all ids resolvable now).
-    var rounds = doc.rounds.map(function (m) {
+    function thawRound(m) {
       var o = {};
       for (var k of Object.keys(m)) {
         if (k === 'targetId' || k === 'seekerTargetId') continue;
@@ -673,27 +884,29 @@
       o.seekerTarget = (typeof m.seekerTargetId === 'number') ? (byShip.get(m.seekerTargetId) || null) : null;
       if (typeof m.seekerTargetId === 'number') { if (o.seekerTarget) report.resolved++; else report.missing++; }
       return o;
-    });
+    }
+    var rounds=doc.rounds.map(thawRound),retainedRounds=(doc.retainedRounds||[]).map(thawRound);
     // All hulls and ordered rounds now exist. Restore battery targets only here.
     for (var ship of ships) for (var arsenal of [ship.arsenal, ship.extraArsenal]) {
       if (!arsenal) continue;
       arsenal.nearby = arsenal._saveNearby.map(function (ref) { return resolve(ref.__ref, ref.id); }).filter(Boolean); delete arsenal._saveNearby;
       for (var mount of arsenal.mounts) {
         var savedIndex = mount._saveTargetRoundIndex;
-        var target = savedIndex !== null ? rounds[savedIndex] : byShip.get(mount._saveTargetId);
-        if (savedIndex !== null && target && typeof mount.targetGen === 'number' && mount.targetGen !== (target._gen || 0)) target = null;
+        var retainedIndex=mount._saveTargetRetainedRoundIndex;
+        var target = savedIndex !== null ? rounds[savedIndex] : retainedIndex!==null ? retainedRounds[retainedIndex] : byShip.get(mount._saveTargetId);
+        if (doc.schema!==COMPACT_SCHEMA_VERSION && savedIndex !== null && target && typeof mount.targetGen === 'number' && mount.targetGen !== (target._gen || 0)) target = null;
         mount.target = target || null;
         if (target) report.resolved++; else if (savedIndex !== null || mount._saveTargetId !== null) report.missing++;
-        delete mount._saveTargetId; delete mount._saveTargetRoundIndex;
+        delete mount._saveTargetId; delete mount._saveTargetRoundIndex;delete mount._saveTargetRetainedRoundIndex;
       }
     }
     var wrecks = doc.wrecks.map(function (m) {
       var o = {};
       for (var k of Object.keys(m)) {
-        if (k === 'vox' || k === 'modelKey') continue;
+        if (k === 'vox' || k === 'modelKey' || k === 'definition') continue;
         o[k] = thawPlain(m[k], resolve);
       }
-      o.d = api.def ? api.def(o.team, o.type) : { team: o.team, type: o.type };
+      o.d = m.definition ? thawPlain(m.definition, null) : api.def ? api.def(o.team, o.type, doc.globals.factionChoice && doc.globals.factionChoice[o.team]) : { team: o.team, type: o.type };
       var one = m.vox ? thawTemplate(m.vox, resolve) : null;
       o.vox = one; o.model = one; // live invariant: wreck.vox === wreck.model
       return o;
@@ -723,11 +936,11 @@
     });
 
     // Commit into the live world in place (keeps existing refs valid).
-    replaceArray(st.ships, ships);
+    replaceArray(st.ships, ships.filter(function(s){return activeIds.has(s.id);}));
     replaceArray(st.rounds, rounds);
     replaceArray(st.wrecks, wrecks);
     replaceArray(st.chips, chips);
-    replaceArray(st.groups, groups);
+    replaceArray(st.groups, groups.filter(function(g){return activeGroupIds.has(g.id);}));
     replaceArray(st.sites, sites);
     replaceArray(st.bodies, bodies);
     replaceArray(st.rocks, rocks);
@@ -772,7 +985,8 @@
       // Full scalar + index restore. Accessors run inside the 03-main.js
       // closure (see _scratch/apply_vf019.py hunk): sets the `let` bindings
       // (sim/tick/seed/id/mode/labMode) that live refs cannot reach, rebuilds
-      api.access.setScalars({ sim: scalars.sim, tick: scalars.tick, seed: scalars.seed, id: scalars.id, mode: G.mode, labMode: !!G.labMode });
+      api.access.setScalars(Object.assign({}, G, scalars, { labMode: !!G.labMode }));
+      if (doc.runtime && api.access.setRuntime) api.access.setRuntime(thawPlain(doc.runtime, null), retainedRounds);
       api.access.setExtra(G.extras);
       api.access.syncShips(st.ships);
       api.access.syncRoster(st.ships);
@@ -785,15 +999,17 @@
       report.scalars = false;
     }
     if (api.refreshSpatial) { try { api.refreshSpatial(); } catch (e) { /* non-fatal */ } }
-    report.ships = ships.length; report.rounds = rounds.length; report.wrecks = wrecks.length;
+    report.ships = st.ships.length; report.rounds = rounds.length; report.wrecks = wrecks.length;
     return report;
   }
 
   return {
     MAGIC: MAGIC,
     SCHEMA_VERSION: SCHEMA_VERSION,
+    COMPACT_SCHEMA_VERSION: COMPACT_SCHEMA_VERSION,
     GAME_VERSION: GAME_VERSION,
     capture: capture,
+    captureCompact: captureCompact,
     encode: encode,
     decode: decode,
     validate: validate,

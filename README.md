@@ -22,6 +22,13 @@ The **UX v2** switch in the header enables the fleet overview, live fleet
 counts, and responsive command tabs. Switching interfaces keeps the current
 battle; the preference is remembered on this browser.
 
+Open **V2 Preview** in the header, select **V2 · rebuilt hulls preview**, and
+start a battle to try 138 rebuilt physical hull designs across all fifteen
+factions, local strike wings and smoother fighter turns. The workspace also
+offers named battle setups, browser save slots, portable exports/imports,
+camera bookmarks and contributor follow buttons. V1 remains available.
+See [V2 preview and validation](docs/V2_PREVIEW.md) for implementation and limits.
+
 All **15 factions can fight on either side**, including mirror battles. Choose
 them in **Command → Defender faction / Attacker faction**. Changing either
 faction starts a new battle.
@@ -89,6 +96,9 @@ node tools/regress_pilots.mjs      # UX v2, Aurora, pilot tactics + save/load
 node tools/regress_militia.mjs     # legal civilian fleet, weapons, production, save/load
 node tools/regress_sandbox.mjs     # both sides, waves, Concord, agile wings, Machine kits
 node tools/regress_specialist_save.mjs # restored Ancient emitters, Biters and ram drones
+node tools/regress_v2_core.cjs     # exact kernels, typed data and 138 connected hull designs
+node tools/regress_v2_save.cjs     # compact pages, sharing and invalid-save rejection
+node tools/regress_v2.mjs          # player workspace, exact continuation, slots and mobile UI
 ```
 
 Install the harness dependencies with `npm ci --prefix tools`; its lockfile is committed. The Node server resolves `modular/` relative to its own file on Windows and Linux. `VF_SERVE_ROOT` can point to a separate baseline checkout. On Linux, set the Chromium path and server URL before running suites. For example, with `node tools/serve.mjs 8742`:
@@ -107,7 +117,7 @@ can fail with `stdin is not a tty`); kill the server when done. Software flags
 are on by default — label every run **software (SwiftShader)**, never hardware.
 
 Behavior gate: golden fingerprint `a80212f3…4ca4d0`
-(`tools/golden/rounds_cpu.json`) must stay bit-identical across every change. The accepted UX v2 baseline already differs from that historical file (see CHANGELOG). CI retains the historical audit and separately blocks on Classic parity and complete battle-state parity against `90ac3eb` on the same runner; it never regenerates the historical golden.
+(`tools/golden/rounds_cpu.json`) must stay bit-identical across every change. The accepted V1 baseline already differs from that historical file (see CHANGELOG). CI retains the historical audit and separately blocks on Classic parity and complete battle-state parity against `65394667862d3e2902cd180d34242e3c6c3d2770` on the same runner; it never regenerates the historical golden.
 
 For paired large-battle measurements, serve that baseline separately, set `VF_BASELINE_URL`, then run `node tools/regress_battle_perf.mjs`. It alternates five samples per build and writes raw evidence under `tools/perf_evidence/`. See [VF-036 performance evidence](docs/VF036_PERFORMANCE.md).
 
@@ -126,6 +136,7 @@ For paired large-battle measurements, serve that baseline separately, set `VF_BA
 
 ## Docs
 
+- `docs/V2_PREVIEW.md` — playable V2, measured texture savings and promotion gates
 - `docs/VOIDFRONT_MASTER_PLAN.md` — the 34-item plan (VF-001 → VF-034)
 - `docs/ARCHITECTURE.md` — module map and backend boundaries
 - `docs/PERFORMANCE.md` — how to measure (fixtures, recorder, protocol)

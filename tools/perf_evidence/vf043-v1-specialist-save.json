@@ -1,0 +1,105 @@
+{
+  "label": "CPU/Canvas restored specialist registry and physical continuation",
+  "mainSHA256": "fa539ad204f6495be92565cb58e8a4e8afb104d43c07d466c5744eb60dbb26ac",
+  "rows": [
+    {
+      "name": "xenohive physical specialist exists on side 0",
+      "ok": true
+    },
+    {
+      "name": "xenohive physical specialist exists on side 1",
+      "ok": true
+    },
+    {
+      "name": "xenohive saved specialist serials and cadence survive load",
+      "ok": true
+    },
+    {
+      "name": "xenohive restored registry holds every restored actor in order",
+      "ok": true,
+      "detail": {
+        "registry": 2,
+        "rounds": 2
+      }
+    },
+    {
+      "name": "xenohive loaded specialists resume actual guided steering",
+      "ok": true,
+      "detail": {
+        "before": [
+          0.2311476090008061,
+          0.3861476090008061
+        ],
+        "after": [
+          1.233335122170183,
+          1.2393389574010214
+        ]
+      }
+    },
+    {
+      "name": "xenohive load retains finite physics and allegiance",
+      "ok": true
+    },
+    {
+      "name": "aegis physical specialist exists on side 0",
+      "ok": true
+    },
+    {
+      "name": "aegis physical specialist exists on side 1",
+      "ok": true
+    },
+    {
+      "name": "aegis saved specialist serials and cadence survive load",
+      "ok": true
+    },
+    {
+      "name": "aegis restored registry holds every restored actor in order",
+      "ok": true,
+      "detail": {
+        "registry": 2,
+        "rounds": 2
+      }
+    },
+    {
+      "name": "aegis loaded specialists resume actual guided steering",
+      "ok": true,
+      "detail": {
+        "before": [
+          0.4636476090008061,
+          0.4636476090008061
+        ],
+        "after": [
+          1.235590434862611,
+          1.235590434862611
+        ]
+      }
+    },
+    {
+      "name": "aegis load retains finite physics and allegiance",
+      "ok": true
+    },
+    {
+      "name": "Ancient registry points at restored relic hulls",
+      "ok": true,
+      "detail": {
+        "nodes": 2,
+        "restored": 2
+      }
+    },
+    {
+      "name": "Loaded Ancients resume real emitter cycles",
+      "ok": true,
+      "detail": {
+        "before": 4,
+        "after": 22
+      }
+    },
+    {
+      "name": "Loaded relics preserve finite physics and roster",
+      "ok": true
+    }
+  ],
+  "errors": [],
+  "fails": 0,
+  "skips": 0
+}

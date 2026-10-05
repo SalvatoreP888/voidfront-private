@@ -1,0 +1,105 @@
+/* V2 battle workspace. The game keeps its existing camera and command deck. */
+#vf #v2Workspace{color:#d6f2e8;border-color:#627c83;white-space:nowrap}
+#vf #v2Workspace[data-active=true]{background:#24443f;border-color:#8ccabc}
+#vf .v2-dialog{width:min(970px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;border:1px solid #586477;border-radius:16px;background:#101923;color:#e8edf3;box-shadow:0 24px 100px #000a;overflow:auto;font:14px/1.5 system-ui,sans-serif}
+#vf .v2-dialog::backdrop{background:#04090ed9;backdrop-filter:blur(6px)}
+#vf .v2-dialog:not([open]){display:none}
+#vf .v2-dialog-top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding:28px 30px 22px;background:linear-gradient(115deg,#20312f,#161f2c 72%)}
+#vf .v2-dialog-top h2{font-size:26px;line-height:1.15;letter-spacing:-.025em;margin:8px 0 0;font-weight:560}
+#vf .v2-kicker{font:10px/1.4 ui-monospace,monospace;letter-spacing:.13em;color:#b4c8c8}
+#vf .v2-dialog button{min-height:42px;font-size:13px;border-radius:8px;transition:background .15s}
+#vf .v2-dialog button:disabled{opacity:.48;cursor:default}
+#vf .v2-dialog button:focus-visible,#vf .v2-dialog input:focus-visible,#vf .v2-dialog select:focus-visible{outline:2px solid #c4e7db;outline-offset:3px}
+#vf .v2-work-tabs{display:flex;gap:22px;border-bottom:1px solid #354251;padding:0 30px;background:#141e2a;position:sticky;top:0;z-index:2}
+#vf .v2-work-tabs button{border:0;border-radius:0;background:none;min-height:52px;padding:0 0;color:#a2afbd;border-bottom:2px solid transparent}
+#vf .v2-work-tabs button[aria-selected=true]{color:#daf1e7;border-bottom-color:#a5d9c5}
+#vf .v2-work-body{padding:25px 30px 10px}
+#vf .v2-work-body [hidden]{display:none!important}
+#vf .v2-dialog h3{font-size:20px;font-weight:550;line-height:1.25;margin:0 0 8px;letter-spacing:-.015em}
+#vf .v2-dialog h4{font-size:14px;font-weight:550;margin:4px 0 8px}
+#vf .v2-dialog p{color:#aeb9c7;font-size:13px;margin:0 0 14px}
+#vf .v2-setup-intro{display:flex;justify-content:space-between;gap:24px;align-items:flex-start}
+#vf .v2-field{display:flex;flex-direction:column;gap:7px;font-size:12px;color:#b8c7d4;min-width:0;flex:1}
+#vf .v2-dialog select,#vf .v2-dialog input:not([type=checkbox]):not([type=file]){width:100%;height:44px;min-width:0;border:1px solid #455368;border-radius:7px;padding:9px 12px;background:#192534;color:#eef2f6;font-size:14px}
+#vf .v2-edition{flex:0 1 250px}
+#vf p.v2-preview-note{font-size:12px;padding:12px 15px;background:#202c36;border:1px solid #3e505d;border-radius:8px;margin:12px 0 22px}
+#vf .v2-matchup{display:grid;grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr);align-items:center;gap:8px}
+#vf .v2-faction-card{padding:20px;border:1px solid #405a63;border-radius:12px;background:linear-gradient(150deg,#1c2d33,#17212d);min-width:0}
+#vf .v2-faction-card:last-child{border-color:#68524b;background:linear-gradient(150deg,#332a2b,#17212d)}
+#vf .v2-faction-card .v2-field{margin-top:13px}
+#vf .v2-faction-card canvas{display:block;max-width:100%;width:100%;height:auto;margin:14px 0 0}
+#vf .v2-faction-card p{min-height:40px;font-size:12px;color:#b8c2cf}
+#vf button.v2-swap{border:0;background:transparent;font-size:25px;padding:0;min-width:32px;align-self:center}
+#vf .v2-check{display:flex;align-items:center;gap:9px;font-size:13px;cursor:pointer}
+#vf .v2-check input{accent-color:#9fceb9;width:17px;height:17px;flex-shrink:0;margin:0}
+#vf .v2-battle-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 24px;padding:20px 0 14px}
+#vf p.v2-muted{color:#98a7b8;font-size:12px;line-height:1.5}
+#vf .v2-seed-row{display:flex;align-items:flex-end;gap:12px;padding:6px 0 21px;border-bottom:1px solid #364354}
+#vf .v2-seed-row .v2-field{flex:0 1 165px}
+#vf .v2-seed-row p{margin:0 0 4px;max-width:260px}
+#vf .v2-inline{display:flex;align-items:flex-end;gap:10px;margin:16px 0}
+#vf .v2-preset-details{border-bottom:1px solid #364354;padding:18px 0}
+#vf .v2-dialog summary{font-size:13px;color:#c2d2dd;cursor:pointer}
+#vf .v2-start-row{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 0 12px}
+#vf .v2-start-row p{font-size:12px;max-width:390px;margin:0}
+#vf .v2-dialog button.v2-primary{background:#b9dcc9;color:#13241e;border-color:#b9dcc9;font-weight:650;min-height:46px;padding-inline:20px}
+#vf .v2-dialog button.v2-primary:hover{background:#d2eddd;border-color:#d2eddd}
+#vf .v2-primary span{margin-left:16px}
+#vf .v2-work-status{padding:8px 30px 18px;font-size:13px;color:#b8ddc8;min-height:38px}
+#vf .v2-work-status[data-error=true]{color:#f4baa6}
+#vf .v2-import-row{display:flex;gap:16px;align-items:center;padding:4px 0 20px;border-bottom:1px solid #374556}
+#vf .v2-import-row p{margin:0;flex:1}
+#vf .v2-file{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border:1px solid #576479;border-radius:8px;font-size:13px;cursor:pointer;background:#202d3c;overflow:hidden}
+#vf .v2-file input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+#vf .v2-file:focus-within{outline:2px solid #c4e7db;outline-offset:3px}
+#vf .v2-saved-list{display:flex;flex-direction:column;gap:12px;margin:20px 0}
+#vf .v2-save-card{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px;border:1px solid #3e4c60;background:#192532;border-radius:10px}
+#vf .v2-save-card>div:first-child{min-width:0;flex:1}
+#vf .v2-save-card h4{overflow-wrap:anywhere}
+#vf .v2-save-card p{font-size:12px;margin:3px 0}
+#vf .v2-save-card small{color:#9dacbd;font-size:11px}
+#vf .v2-card-actions{display:flex;gap:6px;flex-wrap:wrap}
+#vf .v2-bookmarks{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 24px}
+#vf .v2-bookmark{display:flex;max-width:100%;border:1px solid #4b5c6b;border-radius:8px;overflow:hidden}
+#vf .v2-bookmark button{border:0;border-radius:0;overflow-wrap:anywhere}
+#vf .v2-bookmark button:last-child{font-size:20px;border-left:1px solid #4b5c6b}
+#vf .v2-contributor{display:flex;justify-content:space-between;gap:15px;width:100%;text-align:left;margin:8px 0;padding:14px 16px;align-items:center}
+#vf .v2-contributor strong{font-weight:550;overflow-wrap:anywhere}
+#vf .v2-contributor span{color:#aab9c9;font-size:12px;text-align:right}
+#vf .v2-empty{border:1px dashed #405263;border-radius:8px;padding:22px;text-align:center;width:100%}
+#vf .v2-diagnostics{margin-top:26px;border-top:1px solid #3d4b5b;padding-top:18px}
+#vf .v2-diagnostics pre{white-space:pre-wrap;font:12px/1.7 ui-monospace,monospace;color:#b4c8d4}
+#vf .fleet-pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0}
+#vf .fleet-pager button{font-size:10px;padding:5px 8px;min-height:36px}
+#vf .fleet-pager span{font-size:10px;color:#a9bbcb;white-space:nowrap}
+@media(max-width:1100px){#vf .top .tops{gap:4px}#vf .top .tops button{padding-inline:7px}}
+@media(max-width:660px){
+ #vf .v2-dialog{width:calc(100vw - 16px);max-height:calc(100dvh - 16px);border-radius:12px}
+ #vf .v2-dialog-top{padding:22px 18px 18px;gap:10px}
+ #vf .v2-dialog-top h2{font-size:22px}
+ #vf .v2-dialog-top>button{font-size:12px;white-space:nowrap;padding-inline:10px}
+ #vf .v2-work-tabs{padding:0 18px;gap:20px}
+ #vf .v2-work-tabs button{font-size:12px}
+ #vf .v2-work-body{padding:20px 18px 8px}
+ #vf .v2-setup-intro{flex-direction:column;gap:4px}
+ #vf .v2-edition{flex:auto;width:100%}
+ #vf .v2-matchup{grid-template-columns:1fr;gap:6px}
+ #vf .v2-faction-card{padding:18px}
+ #vf .v2-faction-card canvas{max-height:110px;object-fit:contain}
+ #vf .v2-faction-card p{min-height:0}
+ #vf button.v2-swap{justify-self:center;transform:rotate(90deg);min-height:32px}
+ #vf .v2-battle-options{gap:14px 8px}
+ #vf .v2-check{font-size:12px}
+ #vf .v2-seed-row{flex-wrap:wrap}
+ #vf .v2-seed-row p{max-width:100%;flex:1 1 100%}
+ #vf .v2-inline{flex-wrap:wrap}
+ #vf .v2-inline .v2-field{flex:1 1 100%}
+ #vf .v2-start-row{flex-direction:column;align-items:stretch;gap:15px}
+ #vf .v2-start-row p{max-width:100%}
+ #vf .v2-work-status{padding-inline:18px}
+ #vf .v2-save-card{flex-direction:column;align-items:stretch;padding:15px}
+ #vf .v2-contributor{flex-direction:column;align-items:flex-start;gap:5px}
+ #vf .v2-contributor span{text-align:left}
+ #vf .v2-import-row{flex-wrap:wrap;gap:12px}
+ #vf .v2-import-row p{flex:1 1 100%}
+}
