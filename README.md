@@ -1,7 +1,7 @@
 # VOIDFRONT — Ancients Ascendant
 
-A browser-based three-system fleet campaign: hold the inner system against the
-swarm across 21 connected strongholds. Fixed-step simulation (`1/60` s tick),
+A browser-based fleet battle sandbox across three systems and 21 connected
+strongholds. Choose either fleet and watch their ships fight. Fixed-step simulation (`1/60` s tick),
 CPU reference path plus WebGPU-accelerated motion/contact paths, Canvas 2D
 fallback renderer, deterministic regression fixtures.
 
@@ -18,15 +18,41 @@ Double-click `Voidfront.cmd` (or `python modular/launcher.py`). It serves
 Loopback is required: WebGPU only initializes in a secure context, so opening
 `index.html` directly falls back to Canvas 2D.
 
-The **UX v2** switch in the header enables the mission overview, live fleet
+The **UX v2** switch in the header enables the fleet overview, live fleet
 counts, and responsive command tabs. Switching interfaces keeps the current
 battle; the preference is remembered on this browser.
 
-Choose **Command → Defending faction → Aurora Covenant** for an ivory-and-violet
-escort fleet with split-wing hulls, deeper shields, and shield-focused Lumen
-ion weapons. Changing either faction restarts the sector.
+All **15 factions can fight on either side**, including mirror battles. Choose
+them in **Command → Defender faction / Attacker faction**. Changing either
+faction starts a new battle.
 
-Choose **Command → Defending faction → The Militia** for a civilian swarm: Firefly shuttles, Powderkeg haulers, Latchkey tugs, Junkyard cutters and Hearth mining cruisers. Their scrapshot, salvage coilguns, bottle rockets and repurposed quarry cutters defend shallow-shielded civilian hulls. Shipyards and relief convoys reinforce volunteer wings; capital ships are unavailable.
+Choose **Aurora Covenant** for an ivory-and-violet
+escort fleet with split-wing hulls, deeper shields, and shield-focused Lumen
+ion weapons.
+
+Choose **The Militia** for a civilian swarm: Firefly shuttles, Powderkeg haulers, Latchkey tugs, Junkyard cutters and Hearth mining cruisers. Their scrapshot, salvage coilguns, bottle rockets and repurposed quarry cutters defend shallow-shielded civilian hulls. Shipyards and relief convoys reinforce volunteer wings; capital ships are unavailable.
+
+Choose **Machine Intelligence** for connected graphite lattice hulls with teal
+cores: Vector needles, Link escorts, Array siege cruisers and Anchor foundries.
+Axiom gauss slugs, Clockwork interceptors and Breach induction pods travel and
+hit physically. Foundries assemble support and reclaim wreck mass; individual
+interceptors protect them while siege hulls share detected targets within their
+own sensors. Machine hulls have no shields.
+
+**Command** has independent defender and attacker reinforcement switches.
+These pause home waves and shipyard relief; carrier hangars remain controlled
+by **Systems → Production**. Capturing supplied, uncontested **Concord** opens
+forward warp arrivals for its owner. Select a fleet and use **Send selected
+fleet to Concord**. Existing transfers finish their committed journeys if
+control changes.
+
+**Systems → Fleet behavior & view** offers agile fighters, squadron coordination,
+selected-fleet combat guides and faction engine/sound signatures. Agile fighters
+accelerate and turn faster while retaining their top speed and physical aiming.
+Bombers share strike windows, fighters cover them, and surviving wings regroup
+after carrier loss. These options preserve your orders and withdrawals.
+Enable Sound to hear faction signatures. **Overview → Battle chronicle** tracks
+actual hull damage, losses, Concord captures and standout ships.
 
 Ships use **Individual pilots** by default: persistent targets, committed
 attack passes, stable firing lanes, and smoother arrivals. Select a vessel to

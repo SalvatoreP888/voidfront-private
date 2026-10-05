@@ -1,6 +1,6 @@
 {
   "label": "software CPU/Canvas functional coverage",
-  "mainSHA256": "b0419cc88d8b1c43ff32862c3f6f60fe9b32ac6bff3e11267c662bf80c5fa9d5",
+  "mainSHA256": "440660a641514bde432dba1f2b79834202ef8f7fb22a9f70ad5fb8e15fd8618f",
   "browser": "Chrome/151.0.7922.173",
   "args": [
     "--no-sandbox",
@@ -25,7 +25,7 @@
         "safetyIslands": 0,
         "safetyIslandShips": 0,
         "safetyFallbacks": 0,
-        "cpuTickMs": 15.348843827456896
+        "cpuTickMs": 20.26949999767542
       },
       "performanceTrial": {
         "samples": [],
@@ -362,8 +362,8 @@
       "name": "Machine battle and chronicle exact gameplay continuation (pool identities excluded)",
       "ok": true,
       "detail": {
-        "controlBytes": 3171637,
-        "loadedBytes": 3171574,
+        "controlBytes": 3172156,
+        "loadedBytes": 3172093,
         "differences": [],
         "initial": {
           "immediate": [],

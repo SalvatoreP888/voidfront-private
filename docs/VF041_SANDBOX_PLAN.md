@@ -73,5 +73,9 @@ and browser logs stay in `/tmp`.
 
 ## Execution evidence
 
-To be completed with actual results, source hashes and limitations before
-release. A successful Git push does not establish a successful Actions run.
+The first movement optimization attempt matched all 30 full-state comparisons
+in five alternating pairs at 500/1,000/2,000 ships, but simulation timings were
+mixed (-7.53% / +3.13% / -2.28% reductions). It was discarded. Raw attempt data
+is retained in `tools/perf_evidence/vf041-autonomous-paired.json`; it is not
+evidence for a shipped speedup. Remaining final checks and limitations follow
+before release. A successful Git push does not establish a successful Actions run.
