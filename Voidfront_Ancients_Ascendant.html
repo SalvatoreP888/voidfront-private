@@ -2035,7 +2035,7 @@ $('clearWrecks').onclick=()=>{wrecks=[];chips=[];notice('Wreckage cleared. All a
 
 function updateCamera(dt){updatedCamera(dt);}
 let raf=0,disposed=false;const ro=new ResizeObserver(resize);ro.observe(canvas.parentElement);
-function cleanup(){if(disposed)return;disposed=true;godKeyAbort.abort();uiAbort.abort();closeInterior();disposeCompute();disposeGraphics();cancelAnimationFrame(raf);ro.disconnect();window.removeEventListener('keydown',onKey);window.removeEventListener('keyup',onUp);window.removeEventListener('blur',onBlur);document.removeEventListener('fullscreenchange',onFullscreen);document.removeEventListener('visibilitychange',onVisibility);if(audio)audio.close().catch(()=>{});}
+function cleanup(){if(disposed)return;disposed=true;pilotFormationCache=null;godKeyAbort.abort();uiAbort.abort();closeInterior();disposeCompute();disposeGraphics();cancelAnimationFrame(raf);ro.disconnect();window.removeEventListener('keydown',onKey);window.removeEventListener('keyup',onUp);window.removeEventListener('blur',onBlur);document.removeEventListener('fullscreenchange',onFullscreen);document.removeEventListener('visibilitychange',onVisibility);if(audio)audio.close().catch(()=>{});}
 function frame(now){
  if(performanceOverlay.enabled&&!document.hidden){const previous=performanceOverlay.previousFrame;if(previous!==null&&now>previous)performanceOverlay.recorder.record('frameInterval',now-previous);performanceOverlay.previousFrame=now;}
  if(!root.isConnected){cleanup();return;}if(!last)last=now;
@@ -2464,7 +2464,7 @@ function moveShip(s){
 
 let labOptions=null;
 function makeWorld(){triadMakeWorld();}
-function reset(){if(shouldDeferGameAction()){const args=Array.from(arguments);deferGameAction(()=>reset(...args));return ;}simulation.epoch++;resetAutoTrial();
+function reset(){if(shouldDeferGameAction()){const args=Array.from(arguments);deferGameAction(()=>reset(...args));return ;}simulation.epoch++;pilotFormationCache=null;resetAutoTrial();
  accum=0;resetSpeedMeter();
  resetCombat();
  if(labMode&&labOptions){Object.assign(options,labOptions);labOptions=null;options.production=options.reinforce=true;for(const k of ['production','reinforce','director'])$(k).checked=options[k];$('timescale').value=options.speed;$('speedValue').textContent=options.speed+'×';}
