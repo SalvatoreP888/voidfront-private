@@ -9,7 +9,7 @@ existing faction balance, projectile ordering or contact policy was changed.
 ## Source identity and measurement
 
 Baseline: `90ac3eb2fb4282482dc8aacbb3fa180c2c2ad35a` (accepted UX v2 build).
-Candidate: implementation commit recorded in the validation follow-up.
+Candidate: [`1bdbfca51c8330f926fa67b96c6ee42f8ea5bd56`](https://github.com/SalvatoreP888/voidfront-private/commit/1bdbfca51c8330f926fa67b96c6ee42f8ea5bd56).
 The captured working-tree main-module SHA-256 is `7e64461916b2b0bf2cc2c29c2d0a40d16f5535688a376726b5f8b0cc5d7bc024`.
 Baseline main-module SHA-256: `9bf69b8ca8e77f2302d49682fe0fde1054e340997c3cea9b3ab10fce7fcd2a92`. Both served files were checked
 against their corresponding sources after measurement. The raw file records the
