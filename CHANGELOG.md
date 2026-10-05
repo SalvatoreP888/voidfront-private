@@ -21,6 +21,8 @@
   release reservations when an objective changes. Crowded allocation retains
   the ship's position with an explicit inspector reason; no actors are dropped.
   Reset and disposal release the derived formation cache and its prior fleet.
+  GPU growth probes use temporary reservations and restore the live cache before
+  awaiting the device; an 800-ship mock-engine host gate covers this isolation.
 - Deployment menus use faction ship names and the same eligibility rules as
   spawn. All eight defender refit briefs describe their current kits; Concord
   fighter controls/trials and Militia navy refits are unavailable as appropriate.

@@ -63,6 +63,7 @@ try {
         refitTitle:document.getElementById('terranRefitTitle').textContent,interceptorDisabled:document.getElementById('interceptorEnabled').disabled};
     },{team,key,classes});
     rows.push(report);
+    check(`${key}: opening fleet follows its roster`,report.opening.length>0&&report.opening.every(type=>report.cases.find(r=>r.type===type)?.allowed||report.specialist.find(r=>r.type===type)?.expected),JSON.stringify([...new Set(report.opening)]));
     for(const row of report.cases){
       check(`${key}/${row.type}: roster legality`,!row.error&&row.spawned===row.allowed,JSON.stringify({allowed:row.allowed,spawned:row.spawned,error:row.error}));
       if(row.spawned){
@@ -74,7 +75,7 @@ try {
     }
     for(const row of report.specialist)check(`${key}/${row.type}: specialist entry restriction`,!row.error&&row.spawned===row.expected,JSON.stringify(row));
     check(`${key}: finite fixed-step continuation and clean roster`,report.finite&&report.roster.length===0,JSON.stringify(report.roster));
-    check(`${key}: real six-second weapons engagement`,report.maxRounds>0&&(key==='ancients'||report.firingShips>0),JSON.stringify({maxRounds:report.maxRounds,firingShips:report.firingShips}));
+    check(`${key}: real six-second weapons engagement`,report.maxRounds>0&&report.firingShips>0,JSON.stringify({maxRounds:report.maxRounds,firingShips:report.firingShips}));
     if(team===0)check(`${key}: refit controls follow faction roster`,report.interceptorDisabled===['militia','federation'].includes(key)&&!!report.refitTitle,report.refitTitle);
   }
   const imperial=await page.evaluate(()=>{
