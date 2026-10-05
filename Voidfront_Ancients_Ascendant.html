@@ -2305,9 +2305,18 @@ function steeringVelocity(s,goal,cruise,small){
  // Arriving ships still participate in that check, as in the reference path.
  let closeObstacle=false;
  for(const o of near){if(o===s||!o.alive||o.transit)continue;
-  if(experience.pilots==='tactical'&&!closeObstacle&&dist(s,o)<s.r+o.r+22)closeObstacle=true;
+  const ox=s.x-o.x,oy=s.y-o.y,safe=s.r+o.r+(fighter?(s.battle?70:26):(small&&s.battle?50:24));
+  // VF-038: coarse buckets include distant ships. Every steering influence is
+  // inside safe+180, except cohesion's fixed 240 radius. The extra unit makes
+  // this axis-only rejection conservative at floating-point boundaries. Keep
+  // original candidate order and exact hypot/squared-distance tests below;
+  // arriving ships still participate in the smoothing safety check.
+  const reach=Math.max(small?240:0,safe+180)+1;
+  if(Math.abs(ox)>reach||Math.abs(oy)>reach)continue;
+  const closeReach=s.r+o.r+22;
+  if(experience.pilots==='tactical'&&!closeObstacle&&Math.abs(ox)<=closeReach+1&&Math.abs(oy)<=closeReach+1&&dist(s,o)<closeReach)closeObstacle=true;
   if(o.warp>0)continue;
-  const ox=s.x-o.x,oy=s.y-o.y,d2=ox*ox+oy*oy,safe=s.r+o.r+(fighter?(s.battle?70:26):(small&&s.battle?50:24));
+  const d2=ox*ox+oy*oy;
   if(d2<safe*safe){const od=Math.sqrt(d2)||.1,f=(safe-od)/safe;sepX+=ox/od*f;sepY+=oy/od*f;}
   const rvx=s.vx-o.vx,rvy=s.vy-o.vy,rv2=rvx*rvx+rvy*rvy;
   if(rv2>1&&d2<(safe+180)**2){const tau=clamp(-(ox*rvx+oy*rvy)/rv2,0,2.3),xx=ox+rvx*tau,yy=oy+rvy*tau,dd2=xx*xx+yy*yy;

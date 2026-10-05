@@ -1,0 +1,18 @@
+{
+  "capturedAt": "2026-10-05T01:35:16.388Z",
+  "software": true,
+  "browser": "Chrome/151.0.7922.173",
+  "baselineCommit": "7cd1ba0e29fb894e18d8b561ccaaa62065c4b748",
+  "sources": {
+    "baseline": "b7d759a57fac26d6275d9e30a9990a24ba14297b1bc01f1ef081d37bd55e6fd7",
+    "candidate": "40336bc8cddab7e77481da6ef6cef03f2f7b73af213dd24dedcba53b24ad486a"
+  },
+  "resultSHA256": {
+    "baseline": "de53f7586cef38ea2bb5bfc418596d41120e220a734ba426d33f43aa4e94849d",
+    "candidate": "de53f7586cef38ea2bb5bfc418596d41120e220a734ba426d33f43aa4e94849d"
+  },
+  "cases": 7200,
+  "equal": true,
+  "difference": null,
+  "errors": []
+}

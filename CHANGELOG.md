@@ -1,5 +1,36 @@
 # Voidfront — Changelog
 
+## 2026-10-04 (ET) — VF-038: conservative steering optimization and sustained gates
+
+- Profiled the 2,000-ship CPU movement path and added conservative axis bounds
+  inside steering to reject impossible influences and close-obstacle checks.
+  Ordered neighbors and all contributing arithmetic remain unchanged, including
+  arriving ships, cohort limits and individual pilot memory. No new ship,
+  projectile or event caps, cadence changes, balance edits or visual reductions.
+- Five paired unprofiled samples per population reduced median simulation time
+  by 6.2% at 500 ships, 10.0% at 1,000 and 9.2% at 2,000. All 30 complete saved
+  states matched the accepted VF-037 reference. These are headless software
+  measurements, not hardware GPU or guaranteed 60 FPS claims.
+- Added 7,200 adversarial steering comparisons and 120-second sustained mixed,
+  Militia and capital-opening battles across all three systems. Production,
+  reinforcement waves, autonomous pilots, manual travel, camera movement and
+  the existing 30-second debris option run normally. All 72 checkpoints matched
+  state; final Canvas pixels, saves and load continuation matched/passed. The
+  capital opening grew from 180 ships to a peak of 1,590; mixed wreckage peaked
+  at 2,874 fragments. Existing default debris lifetime remains unchanged.
+- Retained the mixed sustained run's 3.5% slower timing rather than hiding it.
+  Five alternating pairs at a fixed busy checkpoint did not reproduce that
+  slowdown: 28.210 baseline versus 25.802 candidate ms/tick, all ten full states
+  identical. No sustained-phase-wide performance guarantee is made.
+- Existing targeted CPU regression suites passed; Alpha retained one unavailable
+  WebGPU skip. Modular and monolith rendered checks passed at five viewport
+  widths, including Classic/v2, keyboard focus and cinema telemetry behavior.
+- CI pins the accepted VF-037 baseline and adds exact steering and shorter
+  sustained-growth gates while keeping existing fidelity checks and the
+  unchanged historical-golden advisory audit. Raw profiles, timings, settings,
+  coverage limits and rollback instructions are in docs/VF038_AI_MOVEMENT.md.
+
+
 ## 2026-10-05 — VF-037: optional performance panel and huge-battle gates
 
 - Added an opt-in Perf button to Classic and UX v2. Independent bounded timing

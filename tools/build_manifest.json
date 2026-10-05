@@ -6,11 +6,11 @@
     "modular/css/02-living-fleets.css": "388e9658680f7b51858b72f6daf45352d08aff7fe0db0529ae0fd33b92239793",
     "modular/js/01-compute.js": "9677f58299218cea8d5870c5019de84c0b628c349bbc65ba3c10430043f2dc59",
     "modular/js/02-renderer.js": "a6df42751e50e09035270736956771aff8ca45a905c2f6cdcb3f108f0b6f8c35",
-    "modular/js/03-main.js": "b7d759a57fac26d6275d9e30a9990a24ba14297b1bc01f1ef081d37bd55e6fd7"
+    "modular/js/03-main.js": "40336bc8cddab7e77481da6ef6cef03f2f7b73af213dd24dedcba53b24ad486a"
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "2af4bccfb27c4b102ffe2f15155961e14bb20aee2ca5950d1529c98bf124b356",
-    "chars": 780496
+    "sha256": "d1e2b587f537073c1016b0c1af52ef0dc46040b132fe0b7054b1912288a48ebc",
+    "chars": 781075
   }
 }
