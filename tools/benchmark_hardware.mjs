@@ -6,7 +6,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import puppeteer from 'puppeteer-core';
 import {execFileSync} from 'node:child_process';
-import {resolveChrome,resolveBaseUrl,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,readBackendStatus} from './harness.mjs';
+import {resolveChrome,resolveBaseUrl,openAppPage,gotoApp,waitAppReady,waitForComputeIdle,selectComputeBackend,selectRenderBackend,readBackendStatus} from './harness.mjs';
 import {setupSustainedBattle} from './sustained_fixture.mjs';
 
 const sizes=(process.env.VF_BATTLE_SIZES||'1000,2000').split(',').map(Number);
@@ -47,7 +47,7 @@ try{
     try{await new Promise(r=>setTimeout(r,seconds*1000));}finally{t.pause(true);clearInterval(timer);take();}
     return{wallMs:performance.now()-start,advancedSeconds:t.state().sim-simStart,requestedSpeed:1,samples,telemetry:t.performanceSnapshot(),finite:t.invariants().finite,roster:t.rosterAudit().mismatches};
    },seconds);
-   const finalBackends=await readBackendStatus(page);
+   await waitForComputeIdle(page);const finalBackends=await readBackendStatus(page);
    result.cases.push({ships:size,setup,backendsBefore:backends,backendsAfter:finalBackends,...data});
    if(!data.finite||data.roster.length||finalBackends.graphics.active!=='webgpu')throw Error('Hardware run lost finite state, roster consistency or renderer; inspect retained case.');
   }

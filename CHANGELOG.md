@@ -12,6 +12,16 @@
   combat. It records actual backends, adapter identity, frame distributions
   and workload counts, and reports unavailable/undisclosed hardware explicitly.
   This cloud workspace has no physical GPU; hardware timings remain unverified.
+- Added distinct autonomous tactics for all 15 factions: siege ranges, committed
+  flanks, escort interception, Concord shield lines, Militia civilian protection
+  and Imperial/Pirate broadside alignment. Fore artillery retains its heading.
+  Existing hull stats, weapons and production stay intact. Manual orders and
+  withdrawal take priority; Systems exposes the tactics choice and current
+  faction brief, and the inspector names each pilot's doctrine.
+- Saves and local preferences retain the choice. Older saves retain original
+  role tactics, and Classic bypasses faction tactics. New tactics intentionally
+  change autonomous battles; compatibility and new gameplay are checked
+  separately. Player battle presets are excluded from this release.
 - Plan, provenance and validation: [VF-040 performance/tactics plan](docs/VF040_PERFORMANCE_TACTICS_PLAN.md).
 
 ## 2026-10-04 (ET) — VF-039: faction consistency and stable fleet fan-out

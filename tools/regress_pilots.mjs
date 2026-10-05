@@ -38,7 +38,9 @@ try {
   check('Aurora ion weapon trades hull damage for shield damage',aurora.weapon.shield>1&&aurora.weapon.damage<1&&/ion/.test(aurora.weapon.label));
 
   const maneuver=await page.evaluate(()=>{
-    const t=vf().__test;t.fractureLab();t.pause(true);t.setPilotMode('tactical');
+    // Verify the unchanged individual role layer; faction-specific choices
+    // are exercised independently by regress_faction_tactics.mjs.
+    const t=vf().__test,tactics=t.experience.factionTactics;t.setFactionTactics(false);t.fractureLab();t.pause(true);t.setPilotMode('tactical');
     const st=t.state();for(const s of st.ships)s.alive=false;t.__save.syncRoster(st.ships);t.refreshSpatialIndex();
     const ship=t.spawn(0,'fighter',72000,42000,false),target=t.spawn(1,'carrier',72000+ship.r+210,42000,false);
     ship.target=target;ship.x=target.x-target.r-40;
@@ -52,7 +54,7 @@ try {
     const a=t.pilotCombatGoal(captain,foe,captain.d);foe.x+=8;
     const b=t.pilotCombatGoal(captain,foe,captain.d);
     const hold=a.x===b.x&&a.y===b.y&&a.stop&&brain.phase==='Hold range';
-    return{lane,hold,roles:[p.role,brain.role],finite:[first.x,first.y,a.x,a.y].every(Number.isFinite)};
+    t.setFactionTactics(tactics);return{lane,hold,roles:[p.role,brain.role],finite:[first.x,first.y,a.x,a.y].every(Number.isFinite)};
   });
   check('Fighters finish their break maneuver instead of flipping goals',maneuver.lane);
   check('Capital firing lanes ignore small target movements',maneuver.hold);
