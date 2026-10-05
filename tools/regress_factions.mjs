@@ -1,4 +1,4 @@
-// VF-039: real faction switches, every standard hull and specialist restrictions.
+// VF-041: all 15 factions on both sides, physical hulls, weapons and restrictions.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import {launchBrowser, openAppPage, gotoApp, waitAppReady, selectComputeBackend,
@@ -6,8 +6,9 @@ import {launchBrowser, openAppPage, gotoApp, waitAppReady, selectComputeBackend,
 
 const defenders=['aegis','martian','helios','nomad','imperium','aurora','militia','federation'];
 const attackers=['xenohive','machine','reavers','choir','crystal','pirates','ancients'];
+const factions=[...defenders,...attackers];
 const classes=['fighter','bomber','frigate','destroyer','cruiser','battleship','carrier','flagship','bastion','spear'];
-const evidenceName=process.env.VF_EVIDENCE_NAME||'vf039-factions.json';
+const evidenceName=process.env.VF_EVIDENCE_NAME||'vf041-factions.json';
 if(!/^[a-zA-Z0-9_-]+\.json$/.test(evidenceName))throw new Error('Invalid evidence name');
 const {browser,args}=await launchBrowser(),{page,errors}=await openAppPage(browser);
 const reporter=createReporter(),{check,summary,applyExit}=reporter,rows=[];
@@ -16,8 +17,8 @@ try {
   await selectComputeBackend(page,'cpu');await selectRenderBackend(page,'canvas');
   await page.evaluate(()=>vf().__test.pause(true));
   const options=await page.evaluate(()=>['humanFaction','enemyFaction'].map(id=>[...document.getElementById(id).options].map(o=>o.value)));
-  check('All 15 faction choices are present',options.every((list,i)=>JSON.stringify(list.slice().sort())===JSON.stringify([defenders,attackers][i].slice().sort())),JSON.stringify(options));
-  for(const [team,keys] of [[0,defenders],[1,attackers]])for(const key of keys){
+  check('All 15 faction choices are present',options.every((list,i)=>JSON.stringify(list.slice().sort())===JSON.stringify(factions.slice().sort())),JSON.stringify(options));
+  for(const [team,keys] of [[0,factions],[1,factions]])for(const key of keys){
     const report=await page.evaluate(({team,key,classes})=>{
       const t=vf().__test,sel=document.getElementById(team?'enemyFaction':'humanFaction');
       sel.value=key;sel.dispatchEvent(new Event('change'));t.pause(true);
@@ -48,7 +49,7 @@ try {
       const specialist=[];
       for(const type of ['dronetender','biterbroodship','biter','ramdrone']){
         let s=null,error=null;try{s=t.spawn(team,type,76000,45000+specialist.length*1200,false);}catch(e){error=String(e);}
-        const expected=type==='dronetender'?team===0&&key!=='militia':type==='biterbroodship'?team===1&&key==='xenohive':false;
+        const expected=type==='dronetender'?['aegis','martian','helios','nomad','imperium','aurora','federation'].includes(key):type==='biterbroodship'?key==='xenohive':false;
         specialist.push({type,expected,spawned:!!s,error});
       }
       for(const s of combatants){
@@ -60,7 +61,7 @@ try {
       t.refreshSpatialIndex();let maxRounds=0;const sources=new Set();
       for(let i=0;i<6;i++){t.step(60);maxRounds=Math.max(maxRounds,t.state().rounds.length);for(const p of t.state().rounds)if(combatants.some(s=>s.id===p.source))sources.add(p.source);}
       return{team,key,opening,deploy,cases,specialist,maxRounds,firingShips:sources.size,finite:t.invariants().finite,roster:t.rosterAudit().mismatches,
-        refitTitle:document.getElementById('terranRefitTitle').textContent,interceptorDisabled:document.getElementById('interceptorEnabled').disabled};
+        ancientBeamTicks:vf().__ancients?.stats?.beamCycles||0,ancientHullPackets:vf().__ancients?.stats?.damagePackets||0,refitTitle:document.getElementById('terranRefitTitle').textContent,interceptorDisabled:document.getElementById('interceptorEnabled').disabled};
     },{team,key,classes});
     rows.push(report);
     check(`${key}: opening fleet follows its roster`,report.opening.length>0&&report.opening.every(type=>report.cases.find(r=>r.type===type)?.allowed||report.specialist.find(r=>r.type===type)?.expected),JSON.stringify([...new Set(report.opening)]));
@@ -75,8 +76,8 @@ try {
     }
     for(const row of report.specialist)check(`${key}/${row.type}: specialist entry restriction`,!row.error&&row.spawned===row.expected,JSON.stringify(row));
     check(`${key}: finite fixed-step continuation and clean roster`,report.finite&&report.roster.length===0,JSON.stringify(report.roster));
-    check(`${key}: real six-second weapons engagement`,report.maxRounds>0&&report.firingShips>0,JSON.stringify({maxRounds:report.maxRounds,firingShips:report.firingShips}));
-    if(team===0)check(`${key}: refit controls follow faction roster`,report.interceptorDisabled===['militia','federation'].includes(key)&&!!report.refitTitle,report.refitTitle);
+    check(`${key}: real six-second weapons engagement`,report.maxRounds>0&&report.firingShips>0||report.ancientBeamTicks>0,JSON.stringify({maxRounds:report.maxRounds,firingShips:report.firingShips,ancientBeamTicks:report.ancientBeamTicks}));
+    if(team===0)check(`${key}: refit controls follow faction roster`,report.interceptorDisabled===!['aegis','martian','helios','nomad','imperium','aurora'].includes(key)&&!!report.refitTitle,report.refitTitle);
   }
   const imperial=await page.evaluate(()=>{
     const t=vf().__test,sel=document.getElementById('humanFaction'),runs=[];

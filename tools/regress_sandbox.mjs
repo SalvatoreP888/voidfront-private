@@ -1,0 +1,97 @@
+// VF-041: sandbox behavior, both allegiances and strict save continuation.
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter,readBackendStatus} from './harness.mjs';
+const {browser,args}=await launchBrowser(),{page,errors}=await openAppPage(browser),r=createReporter(),rows=[];
+try{
+ await gotoApp(page,resolveBaseUrl());await waitAppReady(page);await selectComputeBackend(page,'cpu');await selectRenderBackend(page,'canvas');
+ await page.evaluate(fs.readFileSync(new URL('../modular/js/05-save-codec.js',import.meta.url),'utf8'));await page.evaluate(()=>vf().__test.pause(true));
+ const report=await page.evaluate(()=>{
+  const t=vf().__test,tri=vf().__triad,checks=[];
+  const check=(name,ok,detail)=>checks.push({name,ok:!!ok,detail});
+  function clear(){for(const s of t.state().ships)s.alive=false;t.state().rounds.length=0;t.state().pending.length=0;t.__save.syncRoster(t.state().ships);t.refreshSpatialIndex();}
+  function pair(a='aegis',b='xenohive'){t.setFaction(0,a,true);t.setFaction(1,b,true);t.pause(true);t.state().options.production=false;t.state().options.reinforce=true;clear();}
+  pair();
+  for(const disabled of [0,1]){
+   const st=t.state();st.options.reinforceDefender=disabled!==0;st.options.reinforceAttacker=disabled!==1;st.homeTimer[0]=st.homeTimer[1]=0;
+   for(const n of st.sites)n.build=0;
+   const before=st.ships.length;t.campaignProduction();const born=st.ships.slice(before);
+   check('Side '+disabled+' receives no home or shipyard reinforcement',born.length>0&&born.every(s=>s.team!==disabled),{born:born.length,teams:[...new Set(born.map(s=>s.team))]});
+   const timer=st.homeTimer[disabled];for(let i=0;i<100;i++)t.campaignProduction();check('Disabled wave timer stays frozen',st.homeTimer[disabled]===timer);
+   clear();
+  }
+  t.state().options.reinforceDefender=t.state().options.reinforceAttacker=true;t.state().options.reinforce=false;t.state().homeTimer[0]=t.state().homeTimer[1]=0;
+  const n=t.state().ships.length;t.campaignProduction();check('Master reinforcement switch still gates both sides',n===t.state().ships.length);
+  for(const team of [0,1]){
+   pair();const st=t.state(),home=st.sites[team?16:0],c=st.sites[6];st.options.reinforce=false;
+   t.setSandboxOption('concordWarp',true);c.owner=team;c.supply[team]=true;c.contested=false;
+   const s=t.spawn(team,'frigate',home.x+(team?-1:1)*2200,home.y+1700,false);s.homeStart=false;s.lastDanger=-100;s.jumpCooldown=0;s.objective=6;
+   check('Side '+team+' can warp to controlled Concord',tri.begin(s,{x:c.x,y:c.y})&&s.transit?.arrivalSite===6,{arrival:s.transit&&[s.transit.x1,s.transit.y1],gate:tri.entries[(team?2:0)+':1']});
+   const committed=[s.transit.x1,s.transit.y1];c.owner=1-team;c.supply[team]=false;
+   for(let i=0;i<2400&&s.transit;i++)t.step(1);
+   check('Committed warp survives Concord ownership change',!s.transit&&tri.systemOf(s)===1&&Math.hypot(s.x-committed[0],s.y-committed[1])<1500&&Number.isFinite(s.x),{x:s.x,y:s.y,system:tri.systemOf(s)});
+   clear();const deny=t.spawn(team,'frigate',home.x+(team?-1:1)*2200,home.y+1700,false);deny.homeStart=false;deny.lastDanger=-100;deny.jumpCooldown=0;
+   check('Enemy control keeps ordinary gate arrival',tri.begin(deny,{x:c.x,y:c.y})&&deny.transit.arrivalSite===null);
+   deny.transit=null;c.owner=team;c.supply[team]=true;c.contested=true;deny.jumpCooldown=0;
+   check('Contested Concord closes forward arrivals',tri.begin(deny,{x:c.x,y:c.y})&&deny.transit.arrivalSite===null);
+   deny.transit=null;c.contested=false;c.supply[team]=false;deny.jumpCooldown=0;
+   check('Unsupplied Concord closes forward arrivals',tri.begin(deny,{x:c.x,y:c.y})&&deny.transit.arrivalSite===null);
+  }
+  const flights=[];
+  for(const agile of [false,true]){
+   pair();t.setSandboxOption('agileFighters',agile);t.setSandboxOption('squadrons',false);t.state().options.reinforce=false;
+   const s=t.spawn(0,'fighter',68000,39500,false);s.homeStart=false;s.vx=s.d.v;s.angle=0;s.order={kind:'move',x:s.x-1500,y:s.y};s.scan=999;
+   const start=s.x;let maxDisplacement=0,maxTurn=0;
+   for(let i=0;i<60;i++){const x=s.x,y=s.y,a=s.angle;t.step(1);maxDisplacement=Math.max(maxDisplacement,Math.hypot(s.x-x,s.y-y));maxTurn=Math.max(maxTurn,Math.abs(Math.atan2(Math.sin(s.angle-a),Math.cos(s.angle-a))));}
+   flights.push({agile,xTravel:s.x-start,vx:s.vx,maxDisplacement,maxTurn,speed:s.d.v,accel:t.flightAcceleration(s),turn:t.flightTurn(s)});
+  }
+  check('Agile fighter changes direction faster in real integration',flights[1].vx<flights[0].vx&&flights[1].xTravel<flights[0].xTravel,flights);
+  check('Agile fighters retain finite sublight movement',flights.every(f=>f.maxDisplacement<=f.speed*1.1/60&&Number.isFinite(f.vx)),flights);
+  pair();t.setSandboxOption('squadrons',true);t.setSandboxOption('agileFighters',true);
+  const group={id:900001,team:0,type:'bomber',members:[],x:69000,y:39000,commandSite:6};t.state().groups.push(group);
+  const b1=t.spawn(0,'bomber',69000,39000,false,group),b2=t.spawn(0,'bomber',69200,39100,false,group),f=t.spawn(0,'fighter',68900,39000,false),enemy=t.spawn(1,'cruiser',70100,39000,false);
+  for(const s of [b1,b2,f]){s.objective=6;s.target=enemy;s.scan=999;s.homeStart=false;s.aiNext=999;}
+  const target=t.pilotTarget(b2),g1=t.pilotCombatGoal(b1,enemy,b1.d),g2=t.pilotCombatGoal(b2,enemy,b2.d);
+  check('Bombers share an actual target and launch window',target===enemy&&group.strike.targetId===enemy.id&&b1.pilot.phase==='Rally strike'&&b2.pilot.phase==='Rally strike',{plan:group.strike,g1,g2});
+  t.pilotCombatGoal(f,enemy,f.d);check('Fighter covers the strike wing',f.pilot.phase==='Cover strike');
+  f.order={kind:'move',x:f.x+500,y:f.y};check('Manual order bypasses coordination',t.squadronGoal(f,enemy)===null);f.order=null;f.retreating=true;check('Withdrawal bypasses coordination',t.squadronGoal(f,enemy)===null);f.retreating=false;
+  b1.retreating=true;t.step(1);t.pilotCombatGoal(f,enemy,f.d);check('Fighter covers a withdrawing wing',f.pilot.phase==='Cover withdrawal');b1.retreating=false;
+  const carrier=t.spawn(0,'carrier',67700,39000,false);f.escortId=carrier.id;carrier.alive=false;t.__save.syncRoster(t.state().ships);t.pilotCombatGoal(f,enemy,f.d);check('Carrier loss creates a committed regroup',f.pilot.phase==='Regroup'&&f.pilot.regroupUntil>t.state().sim);
+  pair('xenohive','xenohive');vf().__biters.options.enabled=true;
+  for(const team of [0,1]){const host=vf().__biters.spawnBroodship(team,68000+team*1400,39000,false),foe=t.spawn(1-team,'fighter',host.x+(team?-1:1)*500,host.y,false);const p=vf().__biters.hatch(host,foe);check('Broodship hatch allegiance on side '+team,!!p&&p.team===team&&p.source===host.id&&p.biter.target.team!==team);}
+  pair('aegis','aegis');
+  for(const team of [0,1]){const host=vf().__wingSupport.spawnTender(team,68000+team*1400,39000,false),foe=t.spawn(1-team,'frigate',host.x+(team?-1:1)*600,host.y,false);const p=vf().__wingSupport.launchDrone(host,foe);check('Tender launch allegiance on side '+team,!!p&&p.team===team&&p.ramDrone.target.team!==team);}
+  pair('machine','machine');t.setSandboxOption('squadrons',false);
+  const circuits=[];
+  for(const team of [0,1]){
+   const x=66500+team*5000,foundry=t.spawn(team,'carrier',x,38500,false),screen=t.spawn(team,'fighter',x+150,38500,false),siege=t.spawn(team,'battleship',x+300,38800,false),foe=t.spawn(1-team,'cruiser',x+850,38500,false);
+   foundry.target=foe;for(const s of [foundry,screen,siege,foe]){s.homeStart=false;s.scan=999;s.aiNext=999;}circuits.push({team,foundry,screen,siege,foe});
+  }
+  t.refreshSpatialIndex();t.step(1);
+  for(const {team,foundry,screen,siege,foe} of circuits){
+   check('Machine siege shares a detected hostile focus on side '+team,t.pilotTarget(siege)===foe);
+   t.pilotCombatGoal(screen,foe,screen.d);check('Machine interceptor screens its own foundry on side '+team,screen.pilot.phase==='Lattice screen'&&foundry.team===screen.team);
+   siege.d.sensor=1;check('Machine shared focus respects each hull sensor on side '+team,t.pilotTarget(siege)===null);
+   screen.order={kind:'move',x:screen.x+500,y:screen.y};screen.pilot.phase='Manual';t.pilotCombatGoal(screen,foe,screen.d);check('Machine manual order bypasses lattice screen on side '+team,screen.pilot.phase!=='Lattice screen');screen.order=null;
+   screen.retreating=true;screen.pilot.phase='Withdraw';t.pilotCombatGoal(screen,foe,screen.d);check('Machine withdrawal bypasses lattice screen on side '+team,screen.pilot.phase!=='Lattice screen');
+  }
+  pair('machine','machine');t.setSandboxOption('squadrons',true);const stats=[];
+  for(const team of [0,1]){const s=t.spawn(team,'battleship',68000+team*1900,39000,false),foe=t.spawn(1-team,'cruiser',s.x+(team?-1:1)*900,s.y,false);s.target=foe;s.order={kind:'hold',x:s.x,y:s.y};s.angle=s.turret=team?Math.PI:0;s.scan=999;s.aiNext=999;for(const m of s.extraArsenal.mounts)m.cooldown=0;stats.push(s);}
+  t.refreshSpatialIndex();const weapons=new Set();for(let i=0;i<600;i++){t.step(1);for(const p of t.state().rounds)if(p.factionKey==='machine')weapons.add(p.weapon?.label);}
+  check('Machine rebuild fires its physical Axiom/Breach kits',weapons.has('Axiom gauss slug')&&weapons.has('Breach induction pod'),[...weapons]);
+  check('Machine targets stay hostile in mirror battles',stats.every(s=>(s.extraArsenal?.mounts||[]).every(m=>!m.target||m.target.team!==s.team)));
+  const chron=t.chronicle();check('Chronicle records actual enemy hull damage',chron.damage.some(d=>d>0)&&Object.values(chron.heroes).some(h=>h.damage>0),{damage:chron.damage,heroes:Object.keys(chron.heroes).length});
+  const capture=()=>VFSaveCodec.encode(VFSaveCodec.capture(t.state(),{rng:t.rngState(),extras:t.__save.getExtra(),wing:vf().__wingSupport.stats}));
+  const bytes=capture();const apply=()=>VFSaveCodec.apply(VFSaveCodec.decode(bytes),t.state(),{def:tri.definition,updateMass:t.updateMassProperties,refreshSpatial:t.refreshSpatialIndex,access:t.__save});
+  t.step(1);const firstControl=capture();t.step(119);const control=capture();apply();const restored=capture();t.step(1);const firstLoaded=capture();t.step(119);const loaded=capture();
+  const differences=[];function diff(a,b,path=''){if(differences.length>=12)return;if(typeof a!==typeof b||a===null||b===null){if(a!==b)differences.push({path,a,b});return;}if(typeof a!=='object'){if(a!==b)differences.push({path,a,b});return;}for(const k of [...new Set([...Object.keys(a),...Object.keys(b)])].sort((a,b)=>(['savedAt','rng','globals','ships','rounds','chips'].indexOf(a)+100)%100-(['savedAt','rng','globals','ships','rounds','chips'].indexOf(b)+100)%100)){if(['_staticMark','_gen','_impactId','targetGen'].includes(k))continue;diff(a[k],b[k],path+'.'+k);}}diff(JSON.parse(control),JSON.parse(loaded));
+  check('Machine battle and chronicle exact gameplay continuation (pool identities excluded)',differences.length===0,{controlBytes:control.length,loadedBytes:loaded.length,differences,initial:(()=>{const a=JSON.parse(bytes),b=JSON.parse(restored);const before=differences.splice(0);diff(a,b);const immediate=differences.splice(0);diff(JSON.parse(firstControl),JSON.parse(firstLoaded));const first=differences.splice(0);differences.push(...before);return{immediate,first,rng:[a.rng,b.rng],missing:JSON.parse(loaded).globals.combat,targets:a.ships.map((s,i)=>({id:s.id,before:s.extraArsenal?.mounts.map(m=>m.targetId),after:b.ships[i]?.extraArsenal?.mounts.map(m=>m.targetId)}))};})()});
+  t.__save.setExtra({pilotMode:'tactical',factionTactics:true});check('Legacy saves preserve original handling and waves',!t.experience.agileFighters&&!t.experience.squadrons&&!t.experience.concordWarp&&t.state().options.reinforceDefender&&t.state().options.reinforceAttacker);
+  check('Restored projectile target generation guards remain valid',t.state().ships.every(s=>[s.arsenal,s.extraArsenal].every(a=>!a||a.mounts.every(m=>m.targetType!=='round'||!m.target||m.targetGen===(m.target._gen||0)))));
+  check('Live invariants and roster remain valid',t.invariants().finite&&t.rosterAudit().mismatches.length===0);
+  return checks;
+ });
+ rows.push(...report);for(const row of rows)r.check(row.name,row.ok,JSON.stringify(row.detail));r.check('No page or console errors',errors.length===0,errors.join(' | '));r.summary('sandbox regress');
+ const main=await(await fetch(new URL('js/03-main.js',resolveBaseUrl()))).text();
+ fs.writeFileSync(new URL('./perf_evidence/vf041-sandbox.json',import.meta.url),JSON.stringify({label:'software CPU/Canvas functional coverage',mainSHA256:crypto.createHash('sha256').update(main).digest('hex'),browser:await browser.version(),args,backends:await readBackendStatus(page),rows,errors,fails:r.fails,skips:r.skips},null,2)+'\n');
+}finally{await browser.close();}r.applyExit();

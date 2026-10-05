@@ -264,3 +264,12 @@ html,body{margin:0;background:#050b10;color:#d7e2e4;min-height:100%;font-family:
 #vf .battle-performance p{margin:10px 0 0;line-height:1.5}#vf .battle-performance>small{display:block;margin-top:9px;color:#8fa4bd;line-height:1.5;font-size:9px}
 #vf.cinema .battle-performance{display:none}
 @media(max-width:740px){#vf .top,#vf.ux-v2 .top{display:flex}#vf .top .brand,#vf.ux-v2 .top .brand{flex:1 1 100%}#vf .top .tops{flex:1 1 100%;flex-wrap:wrap;justify-content:flex-start}#vf .battle-performance{right:10px;top:60px;max-width:calc(100% - 20px)}}
+
+/* Fleet sandbox controls share the native keyboard/focus treatment. */
+#vf .sandbox-controls{margin:14px 0;padding:14px;border:1px solid #91a9c42e;border-radius:12px;background:#101c2880;}
+#vf .sandbox-controls label{display:flex;align-items:center;gap:9px;line-height:1.5;margin:10px 0;}
+#vf .sandbox-controls input[type=checkbox]{flex:none;accent-color:#98d5e7;width:16px;height:16px;}
+#vf .sandbox-switches{display:grid;gap:2px;}
+#vf .chronicle-totals{white-space:pre-line;overflow-wrap:anywhere;}
+#vf .chronicle-events{list-style:none;margin:12px 0 0;padding:0;color:#c9d8e7;font-size:12px;}
+#vf .chronicle-events li{padding:8px 0;border-top:1px solid #91a9c421;line-height:1.5;overflow-wrap:anywhere;}

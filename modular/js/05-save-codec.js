@@ -94,7 +94,8 @@
   function freezePlain(v) {
     if (v === null || v === undefined) return null;
     var t = typeof v;
-    if (t === 'number' || t === 'string' || t === 'boolean') return v;
+    if (t === 'number') { if (v === Infinity) return { __number: 'Infinity' }; if (v === -Infinity) return { __number: '-Infinity' }; return v; }
+    if (t === 'string' || t === 'boolean') return v;
     if (t === 'function') return undefined;
     if (typeof ArrayBuffer !== 'undefined' && ArrayBuffer.isView(v)) {
       return { __typed: typedName(v), data: Array.from(v) };
@@ -144,6 +145,8 @@
     if (t === 'number' || t === 'string' || t === 'boolean') return v;
     if (Array.isArray(v)) return v.map(function (x) { return thawPlain(x, resolve); });
     if (t === 'object') {
+      if (v.__number === 'Infinity') return Infinity;
+      if (v.__number === '-Infinity') return -Infinity;
       if (typeof v.__typed === 'string' && Array.isArray(v.data)) return thawTyped(v);
       if (Array.isArray(v.__set)) return new Set(v.__set);
       if (v.__ref === 'ship' || v.__ref === 'group' || v.__ref === 'site') {
@@ -224,13 +227,14 @@
       site: (h.site && typeof h.site === 'object') ? h.site.id : h.site,
     };
   }
-  function freezeMount(m) {
+  function freezeMount(m, roundIndices) {
     if (!m) return null;
     var o = {};
     for (var k of Object.keys(m)) {
       if (k === 'nearby' || k === 'livePD') continue; // per-tick scratch: rebuilt
       if (k === 'target') {
-        o.targetId = (m.target && typeof m.target === 'object') ? m.target.id : (m.target || null);
+        if (roundIndices && roundIndices.has(m.target)) o.targetRoundIndex = roundIndices.get(m.target);
+        o.targetId = (m.target && typeof m.target === 'object') ? (typeof m.target.id === 'number' ? m.target.id : null) : (m.target || null);
         continue;
       }
       var f = freezePlain(m[k]);
@@ -240,11 +244,11 @@
     if (typeof m.targetId === 'number' && typeof o.targetId === 'undefined') o.targetId = m.targetId;
     return o;
   }
-  function freezeArsenal(a) {
+  function freezeArsenal(a, roundIndices) {
     if (!a) return null;
-    var o = { scan: a.scan };
+    var o = { scan: a.scan, nearby: Array.isArray(a.nearby) ? a.nearby.map(function (s) { return makeRef('ship', s.id); }) : [] };
     if (a.cfg !== undefined) o.cfg = freezePlain(a.cfg);
-    if (Array.isArray(a.mounts)) o.mounts = a.mounts.map(freezeMount);
+    if (Array.isArray(a.mounts)) o.mounts = a.mounts.map(function (m) { return freezeMount(m, roundIndices); });
     if (typeof a.integrityRef !== 'undefined') o.integrityRef = a.integrityRef;
     if (typeof a.integrityVersion !== 'undefined') o.integrityVersion = a.integrityVersion;
     return o;
@@ -267,10 +271,10 @@
     var o = {};
     for (var k of Object.keys(m)) o[k] = thawPlain(m[k], resolve);
     if (!o.sprite) o.sprite = null;
-    o.dirty = !!o.dirty;
+    if (Object.prototype.hasOwnProperty.call(m, 'dirty')) o.dirty = !!o.dirty;
     return o;
   }
-  function freezeShip(s) {
+  function freezeShip(s, roundIndices) {
     assertFinite(s.x, 'ship#' + s.id + '.x'); assertFinite(s.y, 'ship#' + s.id + '.y');
     assertFinite(s.vx, 'ship#' + s.id + '.vx'); assertFinite(s.vy, 'ship#' + s.id + '.vy');
     var o = {};
@@ -298,8 +302,8 @@
       return { energy: b.energy, cap: b.cap, lastHit: b.lastHit, rebootUntil: b.rebootUntil, online: b.online, pulse: b.pulse };
     }) : null;
     o.systems = freezePlain(s.systems);
-    o.arsenal = freezeArsenal(s.arsenal);
-    o.extraArsenal = freezeArsenal(s.extraArsenal);
+    o.arsenal = freezeArsenal(s.arsenal, roundIndices);
+    o.extraArsenal = freezeArsenal(s.extraArsenal, roundIndices);
     o.hangar = Array.isArray(s.hangar) ? s.hangar.map(function (e) {
       if (e && typeof e === 'object' && typeof e.id === 'number') return makeRef(entityKindOf(e), e.id);
       return freezePlain(e);
@@ -388,6 +392,7 @@
   function capture(st, aux) {
     aux = aux || {};
     if (!st || !Array.isArray(st.ships)) fail('VF_SAVE_SECTION', 'state.ships missing');
+    var roundIndices = new Map(); (st.rounds || []).forEach(function (p, i) { roundIndices.set(p, i); });
     var templates = {};
     var seen = {};
     function noteTemplate(team, type, model) {
@@ -436,11 +441,11 @@
         selected: (st.selected || []).slice(),
         camera: st.camera ? { x: st.camera.x, y: st.camera.y, z: st.camera.z, tx: st.camera.tx, ty: st.camera.ty, tz: st.camera.tz } : null,
         interstellar: freezePlain(st.interstellar),
-        extras: (aux.extras && typeof aux.extras === 'object') ? Object.assign({}, aux.extras) : null,
+        extras: (aux.extras && typeof aux.extras === 'object') ? freezePlain(aux.extras) : null,
         wing: aux.wing ? freezePlain(aux.wing) : null,
       },
       templates: templates,
-      ships: st.ships.map(freezeShip),
+      ships: st.ships.map(function (s) { return freezeShip(s, roundIndices); }),
       rounds: (st.rounds || []).map(freezeRound),
       wrecks: (st.wrecks || []).map(freezeWreck),
       chips: (st.chips || []).map(function (c) { return freezePlain(c); }),
@@ -448,7 +453,7 @@
       sites: (st.sites || []).map(freezeSite),
       bodies: (st.bodies || []).map(function (b) { return freezePlain(b); }),
       rocks: (st.rocks || []).map(function (r) { return freezePlain(r); }),
-      statics: (st.statics || []).map(function (r) { return freezePlain(r); }),
+      statics: (st.statics || []).map(function (r) { return r && r.station && typeof r.id === 'number' ? makeRef('site', r.id) : freezePlain(r); }),
       pending: (st.pending || []).map(freezePending),
     };
     return canonicalize(doc);
@@ -531,6 +536,8 @@
   function apply(doc, st, api) {
     validate(doc);
     api = api || {};
+    // Definitions must see the saved faction before ship construction.
+    if (st.factionChoice && doc.globals.factionChoice) assignInto(st.factionChoice, doc.globals.factionChoice);
     var report = { ships: 0, rounds: 0, wrecks: 0, resolved: 0, missing: 0, scalars: !!api.access };
     function resolve(kind, id) {
       var o = null;
@@ -540,22 +547,23 @@
       if (o) report.resolved++; else report.missing++;
       return o;
     }
-    var byShip = new Map(), byGroup = new Map(), bySite = new Map();
+    var byShip = new Map(), byGroup = new Map(), bySite = new Map(), storedShips = new Map(doc.ships.map(function (m) { return [m.id, m]; }));
     function thawMount(m) {
       if (!m || typeof m !== 'object') return m;
       var o = {};
       for (var k of Object.keys(m)) {
-        if (k === 'targetId') continue;
+        if (k === 'targetId' || k === 'targetRoundIndex') continue;
         o[k] = thawPlain(m[k], null);
       }
-      o.target = (typeof m.targetId === 'number') ? (byShip.get(m.targetId) || null) : null;
-      if (o.target) report.resolved++; else if (typeof m.targetId === 'number') report.missing++;
+      o.target = null;
+      o._saveTargetId = typeof m.targetId === 'number' ? m.targetId : null;
+      o._saveTargetRoundIndex = Number.isInteger(m.targetRoundIndex) ? m.targetRoundIndex : null;
       if (typeof m.targetGen !== 'undefined') o.targetGen = m.targetGen;
       return o;
     }
     function thawArsenal(a) {
       if (!a) return null;
-      var o = { scan: a.scan, mounts: [], nearby: [], livePD: [] };
+      var o = { scan: a.scan, mounts: [], nearby: [], _saveNearby: a.nearby || [], livePD: [] };
       if (a.cfg !== undefined) o.cfg = thawPlain(a.cfg, null);
       if (Array.isArray(a.mounts)) o.mounts = a.mounts.map(thawMount);
       if (typeof a.integrityRef !== 'undefined') o.integrityRef = a.integrityRef;
@@ -616,6 +624,9 @@
     ships.sort(function (a, b) { return a.id - b.id; });
     for (var si = 0; si < ships.length; si++) {
       var s = ships[si];
+      // Nested weapon references may point to later ships in iteration order.
+      var stored = storedShips.get(s.id);
+      for (var field of ['ancient', 'brood', 'interceptor']) if (stored && stored[field]) s[field] = thawPlain(stored[field], resolve);
       s.target = (typeof s._saveTargetId === 'number') ? (byShip.get(s._saveTargetId) || null) : null;
       if (typeof s._saveTargetId === 'number') { if (s.target) report.resolved++; else report.missing++; }
       s.group = (typeof s._saveGroupId === 'number') ? (byGroup.get(s._saveGroupId) || null) : null;
@@ -656,11 +667,26 @@
         if (k === 'targetId' || k === 'seekerTargetId') continue;
         o[k] = thawPlain(m[k], resolve);
       }
+      // Legacy JSON saves converted an infinite fuse to null.
+      if (m.fuse === null) o.fuse = Infinity;
       o.targetId = (typeof m.targetId === 'number') ? m.targetId : null;
       o.seekerTarget = (typeof m.seekerTargetId === 'number') ? (byShip.get(m.seekerTargetId) || null) : null;
       if (typeof m.seekerTargetId === 'number') { if (o.seekerTarget) report.resolved++; else report.missing++; }
       return o;
     });
+    // All hulls and ordered rounds now exist. Restore battery targets only here.
+    for (var ship of ships) for (var arsenal of [ship.arsenal, ship.extraArsenal]) {
+      if (!arsenal) continue;
+      arsenal.nearby = arsenal._saveNearby.map(function (ref) { return resolve(ref.__ref, ref.id); }).filter(Boolean); delete arsenal._saveNearby;
+      for (var mount of arsenal.mounts) {
+        var savedIndex = mount._saveTargetRoundIndex;
+        var target = savedIndex !== null ? rounds[savedIndex] : byShip.get(mount._saveTargetId);
+        if (savedIndex !== null && target && typeof mount.targetGen === 'number' && mount.targetGen !== (target._gen || 0)) target = null;
+        mount.target = target || null;
+        if (target) report.resolved++; else if (savedIndex !== null || mount._saveTargetId !== null) report.missing++;
+        delete mount._saveTargetId; delete mount._saveTargetRoundIndex;
+      }
+    }
     var wrecks = doc.wrecks.map(function (m) {
       var o = {};
       for (var k of Object.keys(m)) {
@@ -689,7 +715,12 @@
     }
     var bodies = (doc.bodies || []).map(function (b) { return thawPlain(b, null); });
     var rocks = (doc.rocks || []).map(function (r) { return thawPlain(r, null); });
-    var statics = (doc.statics || []).map(function (r) { return thawPlain(r, null); });
+    var statics = (doc.statics || []).map(function (r) {
+      // Older saves mislabeled station references as ships. This field only
+      // contains static bodies; resolve legacy station ids against the sites.
+      if (r && r.__ref === 'ship' && bySite.has(r.id)) return bySite.get(r.id);
+      return thawPlain(r, resolve);
+    });
 
     // Commit into the live world in place (keeps existing refs valid).
     replaceArray(st.ships, ships);

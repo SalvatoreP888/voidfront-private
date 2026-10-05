@@ -11,7 +11,7 @@ const variants={},sources={};
 try{
  await page.setViewport({width:1280,height:800});
  for(const [key,url]of [['baseline',baseline],['candidate',resolveBaseUrl()]]){
-  await gotoApp(page,url);await waitAppReady(page);await selectComputeBackend(page,'cpu');await selectRenderBackend(page,'canvas');await page.evaluate(()=>vf().__test.pause(true));
+  await gotoApp(page,url);await waitAppReady(page);await selectComputeBackend(page,'cpu');await selectRenderBackend(page,'canvas');await page.evaluate(off=>{const t=vf().__test;t.pause(true);if(off)for(const key of ['agileFighters','squadrons','concordWarp','combatGuides','factionCues'])t.setSandboxOption?.(key,false);},process.env.VF_SANDBOX_OFF==='1');
   variants[key]=await page.evaluate(()=>{
    const t=vf().__test,out=[];
    for(const faction of ['aegis','militia','aurora','imperium','federation']){

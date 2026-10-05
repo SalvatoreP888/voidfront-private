@@ -3,7 +3,8 @@
 export function setupSustainedBattle({kind='mixed',ships:requestedShips}={}) {
  if(requestedShips!==undefined&&(!Number.isInteger(requestedShips)||requestedShips<62||requestedShips%2))throw new Error('Expected an even fleet size of at least 62');
  const root=document.getElementById('vf'),t=root.__test;t.pause(true);
- const faction=document.getElementById('humanFaction');faction.value=kind==='militia'?'militia':'aegis';faction.dispatchEvent(new Event('change'));t.pause(true);
+ const faction=document.getElementById('humanFaction');faction.value=kind==='machine'?'machine':kind==='militia'?'militia':'aegis';faction.dispatchEvent(new Event('change'));t.pause(true);
+ const attacker=document.getElementById('enemyFaction');attacker.value=kind==='machine'?'machine':'xenohive';attacker.dispatchEvent(new Event('change'));t.pause(true);
  document.getElementById('reset').click();t.pause(true);const st=t.state();
  Object.assign(st.options,{production:true,reinforce:true,director:false,shakes:false,speed:1});
  // Exercise the existing player-selectable maximum debris lifetime without

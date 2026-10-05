@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import {launchBrowser,openAppPage,gotoApp,waitAppReady,resolveBaseUrl,selectComputeBackend,selectRenderBackend,createReporter} from './harness.mjs';
+const evidenceName=process.env.VF_EVIDENCE_NAME||'vf040-steering-cache-lifecycle.json';if(!/^[\w-]+\.json$/.test(evidenceName))throw new Error('Invalid evidence filename');
 const {browser}=await launchBrowser(),{page,errors}=await openAppPage(browser);
 const reporter=createReporter(),{check,summary,applyExit}=reporter;
 try{
@@ -34,6 +35,6 @@ try{
  check('Eviction bounds cache storage, reset/disposal release retained ships',r.stats.entries<=2048&&r.stats.hits>0&&r.reset&&r.disposed);
  check('No console/page errors',errors.length===0,errors.join(' | '));summary('steering query cache');
  const source=await(await fetch(new URL('js/03-main.js',resolveBaseUrl()))).text();
- fs.writeFileSync(new URL('./perf_evidence/vf040-steering-cache-lifecycle.json',import.meta.url),JSON.stringify({label:'CPU cached ordered broadphase lifecycle',sourceSHA256:crypto.createHash('sha256').update(source).digest('hex'),browser:await browser.version(),report:r,errors,result:{fails:reporter.fails,skips:reporter.skips}},null,2)+'\n');
+ fs.writeFileSync(new URL('./perf_evidence/'+evidenceName,import.meta.url),JSON.stringify({label:'CPU cached ordered broadphase lifecycle',sourceSHA256:crypto.createHash('sha256').update(source).digest('hex'),browser:await browser.version(),report:r,errors,result:{fails:reporter.fails,skips:reporter.skips}},null,2)+'\n');
 }finally{await browser.close();}
 applyExit();

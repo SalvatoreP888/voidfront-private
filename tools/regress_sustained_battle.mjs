@@ -7,7 +7,7 @@ import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,sele
 import {setupSustainedBattle} from './sustained_fixture.mjs';
 const baseline=process.env.VF_BASELINE_URL;if(!baseline)throw new Error('VF_BASELINE_URL required');
 const ticks=Number(process.env.VF_SUSTAINED_TICKS||7200),kinds=(process.env.VF_SUSTAINED_KINDS||'mixed,militia,capital').split(',');
-if(!Number.isInteger(ticks)||ticks<600||ticks%600||!kinds.every(k=>['mixed','militia','capital'].includes(k)))throw new Error('Invalid sustained fixture settings');
+if(!Number.isInteger(ticks)||ticks<600||ticks%600||!kinds.every(k=>['mixed','militia','capital','machine'].includes(k)))throw new Error('Invalid sustained fixture settings');
 const filename=process.env.VF_EVIDENCE_NAME||'vf038-sustained.json';if(!/^[\w-]+\.json$/.test(filename))throw new Error('Invalid evidence filename');
 const {browser,args}=await launchBrowser(),{page,errors}=await openAppPage(browser),{check,summary,applyExit}=createReporter();
 const codec=fs.readFileSync(new URL('../modular/js/05-save-codec.js',import.meta.url),'utf8');

@@ -9,7 +9,7 @@ const baseline=process.env.VF_BASELINE_URL;
 if(!baseline)throw new Error('VF_BASELINE_URL is required');
 const sizes=(process.env.VF_BATTLE_SIZES||'500,1000,2000').split(',').map(Number);
 const repeats=Number(process.env.VF_REPEAT||3),profile=process.env.VF_PROFILE!=='0';
-const tacticsOff=process.env.VF_TACTICS_OFF==='1';
+const tacticsOff=process.env.VF_TACTICS_OFF==='1',sandboxOff=process.env.VF_SANDBOX_OFF==='1';
 const autonomous=process.env.VF_AUTONOMOUS==='1';
 const evidenceName=process.env.VF_EVIDENCE_NAME||'vf037-battle-scale.json';
 if(!/^[a-zA-Z0-9_-]+\.json$/.test(evidenceName))throw new Error('Invalid evidence filename');
@@ -18,7 +18,7 @@ const {browser,args}=await launchBrowser(),{page,errors}=await openAppPage(brows
 const codec=fs.readFileSync(new URL('../modular/js/05-save-codec.js',import.meta.url),'utf8');
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 const median=a=>a.slice().sort((a,b)=>a-b)[Math.floor(a.length/2)];
-const evidence={capturedAt:new Date().toISOString(),baselineCommit:process.env.VF_BASELINE_COMMIT||'unspecified',candidateCommit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),dirtyWorktree:!!execFileSync('git',['status','--porcelain'],{encoding:'utf8'}).trim(),browser:await browser.version(),args,software:true,viewport:{width:1280,height:800,dpr:1},fixture:'exact-size swarm battle',autonomous,tacticsOff,metadataExclusion:tacticsOff?'globals.extras.factionTactics=false only (new persisted choice); all gameplay fields retained':null,seed:79321,warmupSteps:120,simSteps:180,renderFrames:60,repeats,stageProfiling:profile,battles:[],errors};
+const evidence={capturedAt:new Date().toISOString(),baselineCommit:process.env.VF_BASELINE_COMMIT||'unspecified',candidateCommit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),dirtyWorktree:!!execFileSync('git',['status','--porcelain'],{encoding:'utf8'}).trim(),browser:await browser.version(),args,software:true,viewport:{width:1280,height:800,dpr:1},fixture:'exact-size swarm battle',autonomous,tacticsOff,sandboxOff,metadataExclusion:sandboxOff?'New sandbox preferences, chronicle accounting, and null arrivalSite metadata only; all authoritative gameplay retained':tacticsOff?'globals.extras.factionTactics=false only (new persisted choice); all gameplay fields retained':null,seed:79321,warmupSteps:120,simSteps:180,renderFrames:60,repeats,stageProfiling:profile,battles:[],errors};
 async function setup(size){
  const placed=await page.evaluate(setupSwarmBattle,{ships:size});
  if(autonomous)await page.evaluate(()=>{for(const s of vf().__test.state().ships)s.order=null;});
@@ -28,22 +28,24 @@ async function prepare(url,size){
  await gotoApp(page,url);await waitAppReady(page);await selectComputeBackend(page,'cpu');await selectRenderBackend(page,'canvas');
  await page.evaluate(()=>{vf().__test.pause(true);vf().__test.setPilotMode('tactical');});await page.evaluate(codec);
  if(tacticsOff)await page.evaluate(()=>{const t=vf().__test;t.setFactionTactics?.(false);if(t.experience.factionTactics===true)throw Error('Failed to disable faction tactics');});
+ if(sandboxOff)await page.evaluate(()=>{const t=vf().__test;for(const key of ['agileFighters','squadrons','concordWarp','combatGuides','factionCues'])t.setSandboxOption?.(key,false);});
  const placed=await setup(size);
  check(`${size}: placed every requested ship`,placed.ships===size&&await page.evaluate(()=>vf().__test.state().ships.filter(s=>s.alive).length)===size,JSON.stringify(placed));
  return placed;
 }
 // Hash canonical SaveCodec state in the browser to avoid shipping huge hull
 // documents across CDP. Only the codec's transient static query stamp is omitted.
-async function capture(roundtrip){return page.evaluate(async ({roundtrip,tacticsOff})=>{
+async function capture(roundtrip){return page.evaluate(async ({roundtrip,tacticsOff,sandboxOff})=>{
  const t=vf().__test,st=t.state();
  const doc=VFSaveCodec.capture(st,{rng:t.rngState(),extras:t.__save.getExtra(),wing:vf().__wingSupport.stats});
  if(tacticsOff){if(t.experience.factionTactics===true)throw Error('Tactics unexpectedly enabled');if(doc.globals.extras?.factionTactics===false)delete doc.globals.extras.factionTactics;}
+ if(sandboxOff){delete doc.globals.extras.sandbox;delete doc.globals.extras.chronicle;delete doc.globals.options.reinforceDefender;delete doc.globals.options.reinforceAttacker;for(const s of doc.ships){delete s.chronicleSource;if(s.transit?.arrivalSite===null)delete s.transit.arrivalSite;}}
  const normalize=v=>Array.isArray(v)?v.map(normalize):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().filter(k=>k!=='_staticMark').map(k=>[k,normalize(v[k])])):v;
  const text=JSON.stringify(normalize(doc));
  const fingerprint=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)))).map(n=>n.toString(16).padStart(2,'0')).join('');
  let save=null;if(roundtrip){const bytes=VFSaveCodec.encode(doc);save={stable:bytes===VFSaveCodec.encode(VFSaveCodec.decode(bytes)),bytes:bytes.length};}
  return{fingerprint,save};
-},{roundtrip,tacticsOff});}
+},{roundtrip,tacticsOff,sandboxOff});}
 try{
  await page.setViewport({width:1280,height:800});
  for(const size of sizes){
