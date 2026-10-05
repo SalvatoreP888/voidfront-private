@@ -1,5 +1,19 @@
 # Voidfront — Changelog
 
+## 2026-10-05 (ET) — VF-040: dense-fleet queries and faction tactics
+
+- Profiled the current 2,000-ship CPU battle. Steering reuses exact ordered
+  bucket queries until a grid build or insertion changes membership, while
+  reading current ship positions/velocities. Cache eviction recomputes the
+  entire query; reset, load and disposal release retained references. Hoisted
+  invariant steering choices and deferred irrelevant relative-motion math.
+  Existing timestep, contributing arithmetic, actors and visual work remain.
+- Added a native-adapter benchmark for growing 1,000/2,000-ship multi-system
+  combat. It records actual backends, adapter identity, frame distributions
+  and workload counts, and reports unavailable/undisclosed hardware explicitly.
+  This cloud workspace has no physical GPU; hardware timings remain unverified.
+- Plan, provenance and validation: [VF-040 performance/tactics plan](docs/VF040_PERFORMANCE_TACTICS_PLAN.md).
+
 ## 2026-10-04 (ET) — VF-039: faction consistency and stable fleet fan-out
 
 - Audited all 15 factions and 150 standard faction/hull combinations, plus

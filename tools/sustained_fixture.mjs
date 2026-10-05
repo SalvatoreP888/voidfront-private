@@ -1,6 +1,7 @@
 // VF-038: legal fleets, three simultaneous system fights, normal growth rules.
 // Only initial placement/orders are scenario-specific; stats and cadences stay.
-export function setupSustainedBattle({kind='mixed'}={}) {
+export function setupSustainedBattle({kind='mixed',ships:requestedShips}={}) {
+ if(requestedShips!==undefined&&(!Number.isInteger(requestedShips)||requestedShips<62||requestedShips%2))throw new Error('Expected an even fleet size of at least 62');
  const root=document.getElementById('vf'),t=root.__test;t.pause(true);
  const faction=document.getElementById('humanFaction');faction.value=kind==='militia'?'militia':'aegis';faction.dispatchEvent(new Event('change'));t.pause(true);
  document.getElementById('reset').click();t.pause(true);const st=t.state();
@@ -9,7 +10,7 @@ export function setupSustainedBattle({kind='mixed'}={}) {
  // changing the game's default or any lifetime rule.
  const debris=document.getElementById('debrisLifetime');debris.value='30';debris.dispatchEvent(new Event('input'));
  for(const s of st.ships)s.alive=false;t.__save.syncRoster(st.ships);t.refreshSpatialIndex();
- const systems=st.systems,fleets=[[],[]],count=kind==='capital'?90:kind==='militia'?300:500;
+ const systems=st.systems,fleets=[[],[]],count=requestedShips!==undefined?requestedShips/2:kind==='capital'?90:kind==='militia'?300:500;
  for(const team of [0,1])for(let i=0;i<count;i++){
   const system=i%3,g=systems[system],slot=Math.floor(i/3),dir=team?-1:1;
   let type;
