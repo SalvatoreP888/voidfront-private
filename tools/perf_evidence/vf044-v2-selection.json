@@ -1,0 +1,23 @@
+{
+  "capturedAt": "2026-10-05T20:37:37.369Z",
+  "label": "software CPU/Canvas; V2 entry point regression",
+  "base": "http://127.0.0.1:52631/",
+  "browser": "Chrome/151.0.7922.173",
+  "args": [
+    "--no-sandbox",
+    "--disable-gpu-sandbox",
+    "--enable-unsafe-swiftshader"
+  ],
+  "modules": {
+    "03-main.js": "bd15046f7ee15f459eeae8642652e6fa048f51ef936a373e0e4dd14c7f9655f9",
+    "08-v2-ui.js": "357391f6a8d825e52014f6cc8764dcfacf6097023d331f5597f166458f4ff1ad"
+  },
+  "bundleSHA256": null,
+  "errors": [],
+  "result": {
+    "fails": 0,
+    "skips": 0,
+    "completed": true,
+    "fatalError": null
+  }
+}

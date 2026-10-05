@@ -53,6 +53,10 @@ jobs:
           node tools/regress_v2_save.cjs
       - name: V2 workspace, exact continuation and responsive controls
         run: node tools/regress_v2.mjs
+      - name: V2 selection, cancellation and preference reload
+        env:
+          VF_EVIDENCE_NAME: vf044-v2-selection-ci.json
+        run: node tools/regress_v2_selection.mjs
       - name: Standalone V2 workspace, slots and embedded compression worker
         env:
           VF_BASE_URL: http://127.0.0.1:8745/
@@ -64,6 +68,12 @@ jobs:
           VF_V2_CONTENT: '1'
           VF_EVIDENCE_NAME: vf043-v2-factions-ci.json
         run: node tools/regress_factions.mjs
+      - name: Standalone V2 selection and return to V1
+        env:
+          VF_BASE_URL: http://127.0.0.1:8745/
+          VF_APP_PATH: Voidfront_Ancients_Ascendant.html
+          VF_EVIDENCE_NAME: vf044-v2-selection-standalone-ci.json
+        run: node tools/regress_v2_selection.mjs
       - name: V2 sustained growth and portable complete continuation
         env:
           VF_SUSTAINED_TICKS: 3600
@@ -158,6 +168,7 @@ jobs:
           path: |
             tools/perf_evidence/vf041-*.json
             tools/perf_evidence/vf043-*.json
+            tools/perf_evidence/vf044-*.json
             _scratch/baseline-rounds.json
 # The historical a80212f3 fingerprint remains unchanged. Its already known
 # discrepancy is advisory. Blocking gates compare Classic and full battle

@@ -4459,7 +4459,7 @@ function setupLivingUI(){
  aside.insertBefore(fleet,sections[0]);fleet.querySelector('#fleetInspectHost').append($('inspect'));
  const pager=document.createElement('nav');pager.className='fleet-pager';pager.setAttribute('aria-label','Fleet registry pages');pager.innerHTML='<button id="fleetPrev" aria-label="Previous fleet page">← Previous</button><span id="fleetPageLabel" aria-live="polite"></span><button id="fleetNext" aria-label="Next fleet page">Next →</button>';
  $('fleetRoster').before(pager);$('fleetPrev').onclick=()=>{rosterPage=Math.max(0,rosterPage-1);updateRoster(true);};$('fleetNext').onclick=()=>{rosterPage++;updateRoster(true);};
- const settings=document.createElement('section');settings.className='section living-settings';settings.dataset.commandPanel='settings';settings.innerHTML=`<div class="section-title">FLEET PRESENTATION</div><label for="hullStyle" class="hint">Hull geometry · restarts sector</label><select id="hullStyle"><option value="rebuilt">Living Fleets · rebuilt assets</option><option value="legacy">Legacy Origin War silhouettes</option></select><label for="travelStyle" class="hint">Strategic travel</label><select id="travelStyle"><option value="deliberate">Deliberate · deep-space transfers</option><option value="classic">Classic · faster transfers</option></select><p class="hint">The theater is 144,000 × 84,000 units—four times the prior area. Combat stays local. Travel time is a gameplay abstraction, not an astronomical model.</p><label class="toggle"><input id="showDeckCrew" type="checkbox" checked>Representative crew in interiors</label><p class="hint">Interior rooms track real hull damage. Crew markers illustrate activity; individual navigation, injuries and evacuation are not simulated.</p>`;
+ const settings=document.createElement('section');settings.className='section living-settings';settings.dataset.commandPanel='settings';settings.innerHTML=`<div class="section-title">FLEET PRESENTATION</div><label for="hullStyle" class="hint">Hull geometry · new battle</label><select id="hullStyle"><option value="rebuilt">Living Fleets · rebuilt assets</option><option value="legacy">Legacy Origin War silhouettes</option><option value="v2">V2 · physical faction hulls</option></select><p class="hint">V2 opens battle setup before replacing this fight.</p><label for="travelStyle" class="hint">Strategic travel</label><select id="travelStyle"><option value="deliberate">Deliberate · deep-space transfers</option><option value="classic">Classic · faster transfers</option></select><p class="hint">The theater is 144,000 × 84,000 units—four times the prior area. Combat stays local. Travel time is a gameplay abstraction, not an astronomical model.</p><label class="toggle"><input id="showDeckCrew" type="checkbox" checked>Representative crew in interiors</label><p class="hint">Interior rooms track real hull damage. Crew markers illustrate activity; individual navigation, injuries and evacuation are not simulated.</p>`;
  aside.insertBefore(settings,sections[0]);
  const nav=document.createElement('nav');nav.className='atlas-nav';nav.setAttribute('aria-label','Command panels');nav.innerHTML=[['watch','Watch','watch'],['fleet','Fleet','fleet'],['command','Command','command'],['weapons','Arsenal','weapons'],['settings','Systems','settings']].map(([id,label,icon])=>`<button data-command-tab="${id}" aria-selected="${id==='watch'}" aria-label="${label}">${svgIcon(icon)}<span>${label}</span></button>`).join('');root.querySelector('.layout').prepend(nav);
  for(const b of nav.children)b.onclick=()=>selectCommandTab(b.dataset.commandTab);
@@ -4479,7 +4479,14 @@ function setupLivingUI(){
  $('interiorFollow').onclick=()=>{if(interiorShip?.alive){const s=interiorShip;closeInterior();viewShip(s,true);}};
  $('interiorCanvas').onclick=e=>{const box=e.target.getBoundingClientRect(),x=e.clientX-box.left,y=e.clientY-box.top;const r=roomHitBoxes.find(r=>x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h);if(r){roomSelected=r.id;drawInterior(true);}};
  $('fleetSearch').oninput=()=>updateRoster(true);$('fleetFilter').onchange=()=>updateRoster(true);$('ledgerExport').onclick=downloadLedger;
- $('hullStyle').onchange=e=>{const v=e.target.value;const action=()=>{livingOptions.art=v;templates.clear();shipSprites.clear();reset();};if(shouldDeferGameAction())deferGameAction(action);else action();};$('travelStyle').onchange=e=>livingOptions.travel=e.target.value;$('showDeckCrew').onchange=e=>livingOptions.crew=e.target.checked;
+ $('hullStyle').onchange=e=>{
+  const v=e.target.value;
+  if(v==='v2'||gameEdition==='v2'){
+   e.target.value=gameEdition==='v2'?'v2':livingOptions.art;
+   root.dispatchEvent(new CustomEvent('vf-open-battle-setup',{detail:{edition:v==='v2'?'v2':'v1',...(v==='v2'?{}:{art:v})}}));return;
+  }
+  const action=()=>{livingOptions.art=v;templates.clear();shipSprites.clear();reset();};if(shouldDeferGameAction())deferGameAction(action);else action();
+ };$('travelStyle').onchange=e=>livingOptions.travel=e.target.value;$('showDeckCrew').onchange=e=>livingOptions.crew=e.target.checked;
  document.addEventListener('keydown',e=>{if(!$('interiorDialog').hidden){if(e.key==='Escape'){closeInterior();e.preventDefault();}else if(e.key==='Tab'){const focusable=[...$('interiorDialog').querySelectorAll('button:not([disabled]),input,select,[tabindex="0"]')].filter(n=>n.getClientRects().length);const first=focusable[0],last=focusable.at(-1);if(e.shiftKey&&(document.activeElement===first||!$('interiorDialog').contains(document.activeElement))){last?.focus();e.preventDefault();}else if(!e.shiftKey&&(document.activeElement===last||!$('interiorDialog').contains(document.activeElement))){first?.focus();e.preventDefault();}}if(!['INPUT','SELECT'].includes(e.target.tagName))e.stopImmediatePropagation();return;}if(e.key.toLowerCase()==='i'&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)){openSelected();e.preventDefault();e.stopImmediatePropagation();}},{capture:true,signal:uiAbort.signal});
  selectCommandTab('watch');
 }
@@ -6178,8 +6185,7 @@ function reflectPrefsToControls(){
  if($('rendererSelect'))$('rendererSelect').value=graphics.preference;
  if($('simulationSelect'))$('simulationSelect').value=simulation.preference;
  if($('hullStyle')){
-  const select=$('hullStyle');if(!select.querySelector('[value="v2"]')){const o=document.createElement('option');o.value='v2';o.disabled=true;o.textContent='V2 · physical faction hulls';select.append(o);}
-  select.disabled=gameEdition==='v2';select.value=gameEdition==='v2'?'v2':livingOptions.art;select.title=gameEdition==='v2'?'Choose V1 in battle setup to use older hull styles.':'';
+  const select=$('hullStyle');select.disabled=false;select.value=gameEdition==='v2'?'v2':livingOptions.art;select.title='V2 opens battle setup before replacing the current fight.';
  }
  if($('travelStyle'))$('travelStyle').value=livingOptions.travel;
  if($('showDeckCrew'))$('showDeckCrew').checked=livingOptions.crew;

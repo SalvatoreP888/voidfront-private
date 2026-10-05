@@ -27,6 +27,9 @@ start a battle to try 138 rebuilt physical hull designs across all fifteen
 factions, local strike wings and smoother fighter turns. The workspace also
 offers named battle setups, browser save slots, portable exports/imports,
 camera bookmarks and contributor follow buttons. V1 remains available.
+You can also choose **Systems → Hull geometry → V2**. This opens New battle
+with V2 selected; press **Start new battle** to apply it. Cancel keeps the
+current fight. The header's **UX v2** switch controls the interface layout.
 See [V2 preview and validation](docs/V2_PREVIEW.md) for implementation and limits.
 
 All **15 factions can fight on either side**, including mirror battles. Choose

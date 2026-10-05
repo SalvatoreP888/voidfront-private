@@ -11,12 +11,12 @@
     "modular/js/06-v2-core.js": "295ff5160bb7a622c5a0da906cafc96fee09a070fc1ce2a2137aff0effe8510a",
     "modular/js/05-save-codec.js": "8a2cacd8fcc9e8eb5cfed2f5be3cf8679dd7ce5efc149b441001b0dc8071aded",
     "modular/js/07-v2-assets.js": "158c1be8981602e07a88c8ef403c34b364d7ee38bcd59c941663b2fbf6608b1e",
-    "modular/js/03-main.js": "fa539ad204f6495be92565cb58e8a4e8afb104d43c07d466c5744eb60dbb26ac",
-    "modular/js/08-v2-ui.js": "e7df2a0c17240924862115ec12863eebba3df099d7d9f70497e60d179c0701d1"
+    "modular/js/03-main.js": "bd15046f7ee15f459eeae8642652e6fa048f51ef936a373e0e4dd14c7f9655f9",
+    "modular/js/08-v2-ui.js": "357391f6a8d825e52014f6cc8764dcfacf6097023d331f5597f166458f4ff1ad"
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "e7796ff1e09bdbcbd74a42922979a60fef7cd546834f882a80118be5d698ea2a",
-    "chars": 966980
+    "sha256": "628cad47ef03d6243dee84381535097c780d6c43b44723ec8c307048c104821a",
+    "chars": 967521
   }
 }

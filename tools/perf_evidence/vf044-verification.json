@@ -1,0 +1,46 @@
+{
+  "capturedAt": "2026-10-05T20:41:32.078962+00:00",
+  "label": "software CPU/Canvas; selection and player regression",
+  "baseV2Commit": "f49e879420869a15e249e3242dc2ffce32b8e5c9",
+  "sourceSHA256": {
+    "modular/js/03-main.js": "bd15046f7ee15f459eeae8642652e6fa048f51ef936a373e0e4dd14c7f9655f9",
+    "modular/js/08-v2-ui.js": "357391f6a8d825e52014f6cc8764dcfacf6097023d331f5597f166458f4ff1ad",
+    "Voidfront_Ancients_Ascendant.html": "628cad47ef03d6243dee84381535097c780d6c43b44723ec8c307048c104821a"
+  },
+  "checks": [
+    {
+      "evidence": "vf044-v2-selection.json",
+      "result": {
+        "fails": 0,
+        "skips": 0,
+        "completed": true,
+        "fatalError": null
+      }
+    },
+    {
+      "evidence": "vf044-v2-selection-standalone.json",
+      "result": {
+        "fails": 0,
+        "skips": 0,
+        "completed": true,
+        "fatalError": null
+      }
+    },
+    {
+      "evidence": "vf044-v2-player.json",
+      "result": {
+        "fails": 0,
+        "skips": 0
+      }
+    },
+    {
+      "evidence": "vf044-v2-player-standalone.json",
+      "result": {
+        "fails": 0,
+        "skips": 0
+      }
+    }
+  ],
+  "beforeFix": "vf044-selection-before.json records the expected missing/disabled option failure on f49e879",
+  "scope": "V2 entry points and publication; simulation, hull assets and save format are unchanged"
+}

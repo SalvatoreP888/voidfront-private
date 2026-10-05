@@ -1,5 +1,18 @@
 # Voidfront — Changelog
 
+## 2026-10-05 — VF-044: enable V2 selection
+
+- Hull geometry now offers V2 on first use and after preference reload. The
+  previous option was missing in fresh sessions and disabled when added later.
+  Selecting V2 opens New battle with V2 selected; the active fight remains
+  intact until Start. Cancelling restores the current choice and focus.
+- V2 Preview in the header selects V2 directly. Choosing older hulls from a
+  V2 battle opens V1 setup and honors the selected style when started.
+- Modular/standalone checks pass for real selectors, keyboard selection,
+  cancellation, remembered preferences and both version transitions. Both
+  player/save suites pass too. Rebuilt the single-file game for publication
+  on `main`; [VF-044 verification](tools/perf_evidence/vf044-verification.json).
+
 ## 2026-10-05 (UTC) — VF-043: playable V2 preview
 
 - Added a player workspace with an explicit V1/V2 battle choice, either-side

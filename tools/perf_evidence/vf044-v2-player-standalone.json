@@ -1,0 +1,235 @@
+{
+  "capturedAt": "2026-10-05T20:39:59.167Z",
+  "label": "software CPU/Canvas functional coverage; not hardware GPU",
+  "base": "http://127.0.0.1:52633/Voidfront_Ancients_Ascendant.html",
+  "bundleSHA256": "628cad47ef03d6243dee84381535097c780d6c43b44723ec8c307048c104821a",
+  "browser": "Chrome/151.0.7922.173",
+  "args": [
+    "--no-sandbox",
+    "--disable-gpu-sandbox",
+    "--enable-unsafe-swiftshader"
+  ],
+  "modules": {
+    "03-main.js": "bd15046f7ee15f459eeae8642652e6fa048f51ef936a373e0e4dd14c7f9655f9",
+    "05-save-codec.js": "8a2cacd8fcc9e8eb5cfed2f5be3cf8679dd7ce5efc149b441001b0dc8071aded",
+    "06-v2-core.js": "295ff5160bb7a622c5a0da906cafc96fee09a070fc1ce2a2137aff0effe8510a",
+    "07-v2-assets.js": "158c1be8981602e07a88c8ef403c34b364d7ee38bcd59c941663b2fbf6608b1e",
+    "08-v2-ui.js": "357391f6a8d825e52014f6cc8764dcfacf6097023d331f5597f166458f4ff1ad"
+  },
+  "backends": {
+    "compute": {
+      "active": "cpu",
+      "preference": "cpu",
+      "checking": false,
+      "inFlight": false,
+      "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+      "stats": {
+        "gpuTicks": 0,
+        "cpuRecoveryTicks": 0,
+        "safetyCorrections": 0,
+        "topologyVolumes": 0,
+        "queuedCommands": 0,
+        "lastTickMs": 0,
+        "safetyScans": 0,
+        "safetyIslands": 0,
+        "safetyIslandShips": 0,
+        "safetyFallbacks": 0,
+        "cpuTickMs": 7.833182475331679
+      },
+      "performanceTrial": {
+        "samples": [],
+        "decision": null,
+        "reprobing": false
+      },
+      "errors": [],
+      "lossGuard": {
+        "count": 0,
+        "first": 0
+      },
+      "device": null
+    },
+    "graphics": {
+      "preference": "canvas",
+      "active": "canvas",
+      "checking": false,
+      "reason": "Canvas renderer selected. All gameplay features stay active.",
+      "errors": [],
+      "secureContext": true,
+      "apiAvailable": true,
+      "stats": null,
+      "adapter": null,
+      "contextId": null,
+      "lossGuard": {
+        "count": 0,
+        "first": 0
+      }
+    },
+    "dom": {
+      "rendererStatusText": "CANVAS 2D ACTIVE",
+      "rendererBackend": "canvas",
+      "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+      "rendererBadge": "CANVAS 2D",
+      "simulationStatusText": "COMPATIBILITY SIMULATION",
+      "simulationEngine": "cpu",
+      "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+      "simulationBadge": "CPU SIM",
+      "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+      "simulationTests": "DEVICE TESTS NOT YET RUN"
+    }
+  },
+  "ownership": {
+    "shared": true,
+    "changed": true,
+    "baseIntact": true,
+    "siblings": true
+  },
+  "taskforces": {
+    "strikeLocal": true,
+    "manual": true,
+    "withdrawal": true,
+    "circuitLocal": true,
+    "machineManual": true,
+    "leaders": [
+      202,
+      205
+    ],
+    "foundries": [
+      202,
+      205
+    ]
+  },
+  "malformed": [
+    {
+      "rejected": true,
+      "intact": true
+    },
+    {
+      "rejected": true,
+      "intact": true
+    },
+    {
+      "rejected": true,
+      "intact": true
+    },
+    {
+      "rejected": true,
+      "intact": true
+    }
+  ],
+  "roster": {
+    "stable": true,
+    "pages": 3,
+    "count": "115 vessels · 81–115",
+    "last": "367"
+  },
+  "mobile": {
+    "width": 356,
+    "left": 17,
+    "right": 373,
+    "innerWidth": 390,
+    "overflow": false,
+    "dialog": true,
+    "scrollable": true
+  },
+  "rows": [
+    {
+      "spriteSizes": {
+        "v1": [
+          {
+            "type": "fighter",
+            "width": 284,
+            "height": 264,
+            "bytes": 299904
+          },
+          {
+            "type": "destroyer",
+            "width": 530,
+            "height": 402,
+            "bytes": 852240
+          },
+          {
+            "type": "cruiser",
+            "width": 594,
+            "height": 450,
+            "bytes": 1069200
+          },
+          {
+            "type": "carrier",
+            "width": 690,
+            "height": 514,
+            "bytes": 1418640
+          },
+          {
+            "type": "flagship",
+            "width": 722,
+            "height": 538,
+            "bytes": 1553744
+          }
+        ],
+        "v2": [
+          {
+            "type": "fighter",
+            "width": 166,
+            "height": 138,
+            "bytes": 91632
+          },
+          {
+            "type": "destroyer",
+            "width": 278,
+            "height": 226,
+            "bytes": 251312
+          },
+          {
+            "type": "cruiser",
+            "width": 310,
+            "height": 250,
+            "bytes": 310000
+          },
+          {
+            "type": "carrier",
+            "width": 366,
+            "height": 290,
+            "bytes": 424560
+          },
+          {
+            "type": "flagship",
+            "width": 398,
+            "height": 314,
+            "bytes": 499888
+          }
+        ]
+      }
+    },
+    {
+      "save": {
+        "compactJSONBytes": 2445127,
+        "legacyJSONBytes": 16620610,
+        "ships": 117,
+        "rounds": 287,
+        "wrecks": 8,
+        "damagePages": 64
+      }
+    },
+    {
+      "continuation": {
+        "control": "430cf2a8aa6ca33bd1defbc43dc35386e4ebb685fe5e87ae6437739a2b92789b",
+        "resumed": "430cf2a8aa6ca33bd1defbc43dc35386e4ebb685fe5e87ae6437739a2b92789b",
+        "difference": null
+      }
+    },
+    {
+      "exportImport": {
+        "gzipBytes": 414162,
+        "documentBytes": 2736771,
+        "exported": "346e439974aeb0f863bc34aa4290240a106f3edb17acd7a84be41c288736bf99",
+        "imported": "346e439974aeb0f863bc34aa4290240a106f3edb17acd7a84be41c288736bf99",
+        "difference": null
+      }
+    }
+  ],
+  "errors": [],
+  "result": {
+    "fails": 0,
+    "skips": 0
+  }
+}

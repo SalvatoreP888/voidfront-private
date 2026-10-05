@@ -1,0 +1,23 @@
+{
+  "capturedAt": "2026-10-05T20:34:03.068Z",
+  "label": "software CPU/Canvas; V2 entry point regression",
+  "base": "http://127.0.0.1:52631/",
+  "browser": "Chrome/151.0.7922.173",
+  "args": [
+    "--no-sandbox",
+    "--disable-gpu-sandbox",
+    "--enable-unsafe-swiftshader"
+  ],
+  "modules": {
+    "03-main.js": "fa539ad204f6495be92565cb58e8a4e8afb104d43c07d466c5744eb60dbb26ac",
+    "08-v2-ui.js": "e7df2a0c17240924862115ec12863eebba3df099d7d9f70497e60d179c0701d1"
+  },
+  "bundleSHA256": null,
+  "errors": [],
+  "result": {
+    "fails": 1,
+    "skips": 0,
+    "completed": false,
+    "fatalError": "Error: V2 option is disabled"
+  }
+}

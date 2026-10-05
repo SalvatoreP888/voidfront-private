@@ -5,6 +5,10 @@ preview**, and start a battle. The same workspace offers V1, personal battle
 setups, saved battles, exports/imports, camera bookmarks and contributor follow
 buttons. Starting or loading a battle replaces the current fight; the workspace
 states this before the action. Loading leaves the battle paused.
+The header preselects V2. **Systems → Hull geometry → V2** opens the same setup;
+V2 is available before and after preference reload. Cancel keeps the current
+battle, and choosing an older style from V2 opens V1 setup before switching.
+The **UX v2** switch controls interface layout separately.
 
 V1 remains the initial game version. The original implementation is preserved
 at commit `65394667862d3e2902cd180d34242e3c6c3d2770`. V2 content has intentional

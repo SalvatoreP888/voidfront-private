@@ -65,7 +65,16 @@
  }
  function refreshPresets(){const select=$('v2Preset'),selected=select.value;select.replaceChildren();for(const item of [...builtins,...readLocal(storage.presets)]){try{game.validateConfiguration(item.config);}catch{continue;}const option=document.createElement('option');option.value=item.id;option.textContent=item.name;select.append(option);}if([...select.options].some(o=>o.value===selected))select.value=selected;}
  function syncEdition(){button.textContent=game.configuration().edition==='v2'?'V2 Battle':'V2 Preview';button.dataset.active=String(game.configuration().edition==='v2');}
- on(button,'click',()=>{lastFocus=document.activeElement;fillConfig(game.configuration());refreshPresets();notify('');activate(tab);dialog.showModal();});
+ function openWorkspace(options={}){
+  if(busy)return;
+  const current=game.configuration(),config={...current,edition:options.edition||'v2'};
+  if(options.art)config.rules={...config.rules,art:options.art};
+  if(!dialog.open)lastFocus=document.activeElement;
+  fillConfig(config);refreshPresets();notify('');activate((options.edition||current.edition==='v1')?'Setup':tab);
+  if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
+ }
+ on(button,'click',()=>openWorkspace());
+ on(root,'vf-open-battle-setup',event=>openWorkspace(event.detail));
  on($('v2Close'),'click',()=>dialog.close());on(dialog,'close',()=>lastFocus?.focus({preventScroll:true}));
  on(dialog,'keydown',event=>{event.stopPropagation();if(event.key==='Escape'&&busy)event.preventDefault();});
  on(dialog.querySelector('.v2-work-tabs'),'click',event=>{const b=event.target.closest('[data-v2-tab]');if(b&&!busy)activate(b.dataset.v2Tab);});
@@ -124,6 +133,6 @@
  // No fleet scans while the workspace is closed.
  const timer=setInterval(()=>{if(!root.isConnected){dispose();return;}if(dialog.open&&tab==='Watch'&&!busy&&!$('v2Contributors').contains(document.activeElement))refreshWatch();},2000);
  function dispose(){abort.abort();clearInterval(timer);worker?.terminate();worker=null;for(const task of requests.values())task.reject(new Error('Battle closed.'));requests.clear();database?.then(db=>db.close()).catch(()=>{});}
- root.__v2UI={open(){button.click();},dispose,compression(){return{worker:!!worker,pending:requests.size};}};
+ root.__v2UI={open:openWorkspace,dispose,compression(){return{worker:!!worker,pending:requests.size};}};
  fillConfig(game.configuration());refreshPresets();syncEdition();
 })();
