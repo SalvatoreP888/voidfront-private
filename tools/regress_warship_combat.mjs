@@ -41,12 +41,12 @@ async function fighterScenario({mode,kind}){
  // Single-battery / flight fixtures isolate the launched physical rounds.
  // The fleet case retains every real weapon and all default hit rules.
  if(kind!=='fleet'){c.arsenal=null;c.extraArsenal=null;c.reload=c.scan=9999;c.target=null;}
- const f=fighters[0],trace=[];let path=0,x=f.x,y=f.y,minSpeed=Infinity,death=null,snapshot=null;
+ const f=fighters[0],trace=[];let path=0,x=f.x,y=f.y,minSpeed=Infinity,death=null,snapshot=null,slowTicks=0,maxSlowTicks=0,speedSum=0,speedTicks=0;
  for(let i=0;i<(kind==='fleet'?120:kind.startsWith('movement')?60:6)*60;i++){
-  t.step(1);if(!snapshot&&mode==='new'&&kind==='cannon'&&f.pilot?.evadeUntil>t.state().sim)snapshot=await v.capture();path+=Math.hypot(f.x-x,f.y-y);x=f.x;y=f.y;if(i>=600&&f.alive)minSpeed=Math.min(minSpeed,Math.hypot(f.vx,f.vy));if(!f.alive&&death===null)death=(i+1)/60;
+  t.step(1);if(!snapshot&&mode==='new'&&kind==='cannon'&&f.pilot?.evadeUntil>t.state().sim)snapshot=await v.capture();path+=Math.hypot(f.x-x,f.y-y);x=f.x;y=f.y;if(i>=600&&f.alive){const speed=Math.hypot(f.vx,f.vy);minSpeed=Math.min(minSpeed,speed);speedSum+=speed;speedTicks++;slowTicks=speed<10?slowTicks+1:0;maxSlowTicks=Math.max(maxSlowTicks,slowTicks);}if(!f.alive&&death===null)death=(i+1)/60;
   if(i%60===0)trace.push({second:(i+1)/60,alive:f.alive,hull:f.hp/f.d.hp,speed:Math.hypot(f.vx,f.vy),x,y,mode:f.aiMode});
  }
- return{snapshot,mode,kind,launch,path,minSpeed:Number.isFinite(minSpeed)?minSpeed:null,death,alive:fighters.filter(f=>f.alive).length,hits:t.state().destruction.impacts,evasions:fighters.reduce((n,f)=>n+(f.pilot?.evasions||0),0),trace};
+ return{snapshot,mode,kind,launch,path,meanSpeed:speedTicks?speedSum/speedTicks:null,longestSlowSeconds:maxSlowTicks/60,minSpeed:Number.isFinite(minSpeed)?minSpeed:null,death,alive:fighters.filter(f=>f.alive).length,hits:t.state().destruction.impacts,evasions:fighters.reduce((n,f)=>n+(f.pilot?.evasions||0),0),trace};
 }
 let completed=false,fatalError=null;
 try{
@@ -67,7 +67,7 @@ try{
  for(const mode of ['classic','new'])for(const kind of ['movement','movementAuto','cannon','flak','fleet']){const row=await page.evaluate(fighterScenario,{mode,kind});if(row.snapshot)evasiveSave=row.snapshot;delete row.snapshot;evidence.fighters.push(row);}
  const result=(mode,kind)=>evidence.fighters.find(r=>r.mode===mode&&r.kind===kind),flight=result('new','movement'),cannon=result('new','cannon'),flak=result('new','flak'),fleet=result('new','fleet');
  record('Ordered fighters keep making attack passes instead of hovering at the avoidance boundary',flight.death===null&&flight.minSpeed>25&&flight.path>result('classic','movement').path*4,{newPath:flight.path,oldPath:result('classic','movement').path,minSpeed:flight.minSpeed});
- const auto=result('new','movementAuto');record('Autonomous fighters keep maneuvering through repeated attack passes',auto.death===null&&auto.minSpeed>25&&auto.path>2000,{path:auto.path,minSpeed:auto.minSpeed});
+ const auto=result('new','movementAuto');record('Autonomous fighters keep maneuvering through repeated attack passes',auto.death===null&&auto.meanSpeed>55&&auto.longestSlowSeconds<1&&auto.path>2000,{path:auto.path,meanSpeed:auto.meanSpeed,longestSlowSeconds:auto.longestSlowSeconds});
  record('Fighter physically evades a real capital volley that killed the previous pilot',cannon.alive===1&&cannon.hits===0&&cannon.evasions>0&&result('classic','cannon').alive===0,{newHits:cannon.hits,previousHits:result('classic','cannon').hits,evasions:cannon.evasions,survived:!!cannon.alive});
  record('Rapid point defense still hits but evasive steering reduces exposure',flak.hits>0&&flak.hits<result('classic','flak').hits&&flak.evasions>0,{newHits:flak.hits,previousHits:result('classic','flak').hits,evasions:flak.evasions,survived:!!flak.alive});
  record('Full-arsenal fighter attack produces actual dodges, fewer impacts and real casualties',fleet.evasions>20&&fleet.hits<result('classic','fleet').hits&&fleet.alive<24,{evasions:fleet.evasions,hits:fleet.hits,previousHits:result('classic','fleet').hits,survivors:fleet.alive});
