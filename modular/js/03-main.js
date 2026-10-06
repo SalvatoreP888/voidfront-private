@@ -6129,7 +6129,6 @@ function v2Committed(action){
 function v2RuleSettings(){return{format:1,...(battlePacing?{pacing:Pacing.VERSION}:{}),...(warshipCombat?{combat:Combat.VERSION}:{}),...(thrusterPhysics?{thrusters:true}:{}),pilots:experience.pilots,factionTactics:experience.factionTactics,travel:livingOptions.travel,art:livingOptions.art,terran:{...terranOptions},escalation:{...escalationOptions},wing:{...fighterBalance},biters:{...biterOptions},...(componentFleet?{components:true}:{})};}
 function v2ValidateRules(rules){
  if(rules?.combat!==undefined&&![Combat.VERSION,'classic'].includes(rules.combat))throw new Error('The combat refinement version is unavailable.');
- if(rules?.combat===Combat.VERSION&&(rules.pacing!==Pacing.VERSION||rules.components!==true))throw new Error('Warship combat requires a paced component fleet.');
  if(rules?.pacing!==undefined&&![Pacing.VERSION,'classic'].includes(rules.pacing))throw new Error('The battle pacing version is unavailable.');
  if(rules?.thrusters!==undefined&&typeof rules.thrusters!=='boolean')throw new Error('The thruster physics option is invalid.');
  if(rules?.components!==undefined&&typeof rules.components!=='boolean')throw new Error('The component fleet option is invalid.');
@@ -6161,6 +6160,7 @@ function v2ValidateBattle(input){
  if(pacing!==undefined&&pacing!==Pacing.VERSION)throw new Error('The saved battle pacing is unavailable.');
  if((pacing===Pacing.VERSION)!==(doc.globals.extras?.player?.rules?.pacing===Pacing.VERSION))throw new Error('The saved battle pacing settings disagree.');
  if(edition!==undefined&&!['v1','v2','v3'].includes(edition))throw new Error('The saved game edition is unavailable.');
+ if(combat===Combat.VERSION&&(edition!=='v3'||doc.globals.extras?.player?.rules?.components!==true))throw new Error('Warship combat requires a paced V3 component fleet.');
  if(edition==='v3'&&(doc.globals.extras?.player?.rules?.components!==true||doc.globals.extras.player.rules.art!=='components'))throw new Error('V3 battles require component fleet rules.');
  if(!choice||!FACTION_LIBRARY[0][choice[0]]||!FACTION_LIBRARY[1][choice[1]])throw new Error('The saved factions are unavailable.');
  if(['v2','v3'].includes(edition)&&doc.globals.extras.v2.assets!==V2Assets.VERSION)throw new Error('This save needs another hull asset version.');
