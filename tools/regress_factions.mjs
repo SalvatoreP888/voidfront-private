@@ -84,12 +84,15 @@ try {
     const t=vf().__test,sel=document.getElementById('humanFaction'),runs=[];
     for(const key of ['aegis','imperium','aurora','imperium','militia','imperium','nomad','imperium']){
       sel.value=key;sel.dispatchEvent(new Event('change'));t.pause(true);
-      runs.push({key,defs:['frigate','destroyer','cruiser','battleship','carrier','flagship'].map(type=>({type,...vf().__triad.definition(0,type)}))});
+      runs.push({key,paced:t.battlePacing?.()===true,defs:['frigate','destroyer','cruiser','battleship','carrier','flagship'].map(type=>({type,...vf().__triad.definition(0,type)}))});
     }
     return runs;
   });
   const imperialHP={frigate:793,destroyer:1736,cruiser:4032,battleship:8840,carrier:7316,flagship:18850};
-  for(const run of imperial.filter(r=>r.key==='imperium'))check('Imperial definitions survive faction-switch cache history',run.defs.every(d=>d.hp===imperialHP[d.type]),run.defs.map(d=>`${d.type}:${d.hp}`).join(', '));
+  // Independent accepted hull values for both rule sets; switching factions
+  // must never reuse a definition belonging to another faction or pacing mode.
+  const heavyImperialHP={frigate:991,destroyer:2604,cruiser:7258,battleship:19448,carrier:14632,flagship:42413};
+  for(const run of imperial.filter(r=>r.key==='imperium'))check('Imperial definitions survive faction-switch cache history',run.defs.every(d=>d.hp===(run.paced?heavyImperialHP:imperialHP)[d.type]),run.defs.map(d=>`${d.type}:${d.hp}`).join(', '));
   check('No console or page errors',errors.length===0,errors.join(' | '));
   summary('all-faction regress');const result={fails:reporter.fails,skips:reporter.skips};
   const main=await(await fetch(new URL('js/03-main.js',resolveBaseUrl()))).text();
