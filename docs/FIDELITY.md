@@ -16,6 +16,15 @@ Direct heavy hits, near explosions, V1, capital hulls and weapon stats retain
 their accepted behavior. V2 battles intentionally change in this damage band;
 implementation fidelity compares the same corrected damage rules.
 
+VF-048 adds the user-requested component-grid fleet as an explicit new battle
+rule. Its new geometry and component failures intentionally change outcomes
+when enabled. Ordinary V1/V2 preserve full state and pixels against the accepted
+references. V2 outcome-sensitive gates now pin VF-047; the original VF-045
+geometry/steering oracles and accepted V1 reference remain independent. Custom
+ships may coexist with native hulls and use distinct blueprint template keys.
+No fighter governors, AI cadences, ordered impact paths or performance kernels
+are replaced. See `docs/COMPONENT-SHIPYARD.md` for compatibility and rollback.
+
 1. Fixed `1/60` timestep and current subsystem cadences. Render
    interpolation may change presentation, never authoritative combat state.
 2. Preserve factions, weapon behavior, directional shields, shield surges,

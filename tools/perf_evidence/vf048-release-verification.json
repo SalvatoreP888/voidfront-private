@@ -1,0 +1,240 @@
+{
+  "label": "Sequential final source checks after optional-component hot-path isolation; software Chromium CPU/Canvas",
+  "sourceSHA256": {
+    "modular/js/01-compute.js": "9677f58299218cea8d5870c5019de84c0b628c349bbc65ba3c10430043f2dc59",
+    "modular/js/02-renderer.js": "a6df42751e50e09035270736956771aff8ca45a905c2f6cdcb3f108f0b6f8c35",
+    "modular/js/03-main.js": "9ad727347fe914c25aff9fe1347311133214ba1a9d99e684fb99afbbe10dd379",
+    "modular/js/04-engine-core.js": "cdaecf2e14a18c72e49423a652a89f14d2b33dc069b3962eefeac17bef452d9e",
+    "modular/js/05-save-codec.js": "9d8b6ff368e6f8e4b6a4f3ae03b3e8fa62f4e2d96068ca110abb5f10d81eab02",
+    "modular/js/06-v2-core.js": "295ff5160bb7a622c5a0da906cafc96fee09a070fc1ce2a2137aff0effe8510a",
+    "modular/js/07-v2-assets.js": "158c1be8981602e07a88c8ef403c34b364d7ee38bcd59c941663b2fbf6608b1e",
+    "modular/js/08-v2-ui.js": "29138e6039ef109e064bd8642081ce54947a4403c827bd2b2a92b537169c8914",
+    "modular/js/09-performance-core.js": "f98d42e44ebd7055f3fc9057077fee606f779ea709c9585092572853f46a41c4",
+    "modular/js/10-component-core.js": "fbd7a025099ab53828266874f4f8979b2d1ccba219b5c8ef13eb56f4e07f1f20",
+    "modular/js/11-shipyard-ui.js": "ea9bd95dbadd5ec2db6b78fc707bc661d9951c3eac0edab39716e7634a737cc0",
+    "modular/css/01-voidfront.css": "11885524a0b1deaf416e1c475b5eb6f43a286c48bc62168691c9d08897264d1c",
+    "modular/css/02-living-fleets.css": "0ffcf1da7032ab6b16d0a38b4a2f70cbf85940a39f6e3f46b8cb7133ef176d3c",
+    "modular/css/03-v2.css": "989f8c9d1ab85c85225dc84540848f02d3ec25f887c2f02e6500a64d39396f64",
+    "modular/css/04-shipyard.css": "ab7cab58e6c8bfecf00fd3ee940340f054a183942cfcec4d72c9109e7cd3bcfe",
+    "modular/index.html": "f0bb58572d1e2bb9cdade4fcf31688db5868b5728cd4c65ee70273e63103f6a8",
+    "Voidfront_Ancients_Ascendant.html": "eeb8b9a9b94fc714b5c34e0677f68ad95f8c8d84534ba6258f01b15371d16e2c"
+  },
+  "checks": [
+    {
+      "name": "shipyard-modular-certified",
+      "script": "regress_shipyard.mjs",
+      "exitCode": 0,
+      "seconds": 9.656,
+      "log": "/tmp/vf048-shipyard-modular-certified.log",
+      "outputTail": [
+        "PASS Component fleet choice lives in the portable battle rules",
+        "PASS Component fleet preference survives browser reload",
+        "PASS No browser or console errors \u2014 []",
+        "Component shipyard: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "shipyard-standalone-certified",
+      "script": "regress_shipyard.mjs",
+      "exitCode": 0,
+      "seconds": 9.596,
+      "log": "/tmp/vf048-shipyard-standalone-certified.log",
+      "outputTail": [
+        "PASS Component fleet choice lives in the portable battle rules",
+        "PASS Component fleet preference survives browser reload",
+        "PASS No browser or console errors \u2014 []",
+        "Component shipyard: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "component-scale-certified",
+      "script": "regress_v2_battle_scale.mjs",
+      "exitCode": 0,
+      "seconds": 378.391,
+      "log": "/tmp/vf048-component-scale-certified.log",
+      "outputTail": [
+        "PASS 5000 pair 3: exact battle and minimap pixels \u2014 {\"baseline\":\"40d6557df50422e438db3c8d7d08c520e8b8da5c143c999fd98f5ff16cbcab35\",\"candidate\":\"40d6557df50422e438db3c8d7d08c520e8b8da5c143c999fd98f5ff16cbcab35\"}",
+        "{\"size\":5000,\"baseline\":{\"simMsPerTick\":81.85388888890544,\"renderMsPerFrame\":19.613333333532015},\"candidate\":{\"simMsPerTick\":63.61500000001656,\"renderMsPerFrame\":20.741666666666667},\"gainPercent\":{\"simMsPerTick\":22.282250894204005,\"renderMsPerFrame\":-5.752889189955246}}",
+        "PASS Zero page and console errors",
+        "paired v2 large battles: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "legacy-scale-certified",
+      "script": "regress_v2_battle_scale.mjs",
+      "exitCode": 0,
+      "seconds": 43.603,
+      "log": "/tmp/vf048-legacy-scale-certified.log",
+      "outputTail": [
+        "PASS 2000 pair 1: exact battle and minimap pixels \u2014 {\"baseline\":\"1dc98bc98687ad392e19a95d21e4dfe95a9c8c457a095ff613c19582a2f14cb7\",\"candidate\":\"1dc98bc98687ad392e19a95d21e4dfe95a9c8c457a095ff613c19582a2f14cb7\"}",
+        "{\"size\":2000,\"baseline\":{\"simMsPerTick\":25.666666666666668,\"renderMsPerFrame\":11.439999999850988},\"candidate\":{\"simMsPerTick\":25.8,\"renderMsPerFrame\":11.213333333283662},\"gainPercent\":{\"simMsPerTick\":-0.5194805194805197,\"renderMsPerFrame\":1.981351980509427}}",
+        "PASS Zero page and console errors",
+        "paired v2 large battles: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "legacy-v1-certified",
+      "script": "regress_v2_battle_scale.mjs",
+      "exitCode": 0,
+      "seconds": 16.161,
+      "log": "/tmp/vf048-legacy-v1-certified.log",
+      "outputTail": [
+        "PASS 1000 pair 1: exact battle and minimap pixels \u2014 {\"baseline\":\"16da45b0736faaf8e3ee37cea4e86429175d47bcbfb1a610901322c8a8ad52a4\",\"candidate\":\"16da45b0736faaf8e3ee37cea4e86429175d47bcbfb1a610901322c8a8ad52a4\"}",
+        "{\"size\":1000,\"baseline\":{\"simMsPerTick\":13.207222222205665,\"renderMsPerFrame\":8.128333333383004},\"candidate\":{\"simMsPerTick\":13.260555555505885,\"renderMsPerFrame\":8.2},\"gainPercent\":{\"simMsPerTick\":-0.40381945879996994,\"renderMsPerFrame\":-0.8816895626396093}}",
+        "PASS Zero page and console errors",
+        "paired v1 large battles: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "legacy-wasm-fallback-certified",
+      "script": "regress_v2_battle_scale.mjs",
+      "exitCode": 0,
+      "seconds": 19.622,
+      "log": "/tmp/vf048-legacy-wasm-fallback-certified.log",
+      "outputTail": [
+        "PASS 1000 pair 1: exact battle and minimap pixels \u2014 {\"baseline\":\"c6cc59cc49da09d9d91a2c6ca50c886777da1ea397105e5009e8742d33b76c21\",\"candidate\":\"c6cc59cc49da09d9d91a2c6ca50c886777da1ea397105e5009e8742d33b76c21\"}",
+        "{\"size\":1000,\"baseline\":{\"simMsPerTick\":16.193333333316776,\"renderMsPerFrame\":9.656666666766007},\"candidate\":{\"simMsPerTick\":17.521111111094555,\"renderMsPerFrame\":9.54500000004967},\"gainPercent\":{\"simMsPerTick\":-8.199533415680138,\"renderMsPerFrame\":1.156368657734086}}",
+        "PASS Zero page and console errors",
+        "paired v2 large battles: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "host-bridge-certified",
+      "script": "regress_steering_bridge.mjs",
+      "exitCode": 0,
+      "seconds": 22.311,
+      "log": "/tmp/vf048-host-bridge-certified.log",
+      "outputTail": [
+        "PASS v2/2000: packet preparation preserves full reference state",
+        "PASS v2/2000: compiled host steering actually exercised \u2014 {\"calls\":82451,\"candidates\":13747167,\"jsCalls\":168,\"invalidations\":0,\"packed\":242000,\"ready\":true,\"active\":false,\"reason\":\"\",\"capacity\":2048,\"packedActors\":2000,\"memoryBytes\":393216,\"rows\":129}",
+        "PASS Zero page and console errors",
+        "exact CPU/GPU host bridge: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "legacy-save-certified",
+      "script": "regress_save.mjs",
+      "exitCode": 0,
+      "seconds": 15.13,
+      "log": "/tmp/vf048-legacy-save-certified.log",
+      "outputTail": [
+        "PASS L2 roster audit clean",
+        "PASS L3 continuation fingerprints match \u2014 A=fda24457fc980088 B=fda24457fc980088",
+        "PASS zero console/page errors",
+        "save regress: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "rounds-certified",
+      "script": "regress_rounds.mjs",
+      "exitCode": 0,
+      "seconds": 9.274,
+      "log": "/tmp/vf048-rounds-certified.log",
+      "outputTail": [
+        "PASS C2 fragments fired (combatStats.spall > 0) \u2014 spall=969 chips=236",
+        "PASS C3 fingerprint matches accepted baseline on this runner \u2014 actual=bdf78c316f3d14a3cf746a399ad7f7b122e8fe588334aea6b20d536f931a3be5 expected=bdf78c316f3d14a3cf746a399ad7f7b122e8fe588334aea6b20d536f931a3be5",
+        "     fingerprint: bdf78c316f3d14a3cf746a399ad7f7b122e8fe588334aea6b20d536f931a3be5",
+        "rounds regress: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "component-impacts-certified",
+      "script": "regress_v2_impacts.mjs",
+      "exitCode": 0,
+      "seconds": 3.133,
+      "log": "/tmp/vf048-component-impacts-certified.log",
+      "outputTail": [
+        "PASS relay: actual site shot kills a fighter \u2014 {\"siteType\":\"relay\",\"packets\":[{\"kind\":\"fort\",\"damage\":350,\"r\":5}],\"target\":{\"id\":202,\"alive\":false,\"hp\":0,\"ratedHP\":62,\"structure\":0,\"shield\":0,\"shieldCap\":0,\"core\":0},\"finite\":true}",
+        "PASS fortress: actual site shot kills a fighter \u2014 {\"siteType\":\"fortress\",\"packets\":[{\"kind\":\"fort\",\"damage\":730,\"r\":5}],\"target\":{\"id\":202,\"alive\":false,\"hp\":0,\"ratedHP\":62,\"structure\":0,\"shield\":0,\"shieldCap\":0,\"core\":0},\"finite\":true}",
+        "PASS No page or console errors",
+        "V2 physical impacts: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "component-factions-certified",
+      "script": "regress_factions.mjs",
+      "exitCode": 0,
+      "seconds": 11.935,
+      "log": "/tmp/vf048-component-factions-certified.log",
+      "outputTail": [
+        "PASS Imperial definitions survive faction-switch cache history \u2014 frigate:793, destroyer:1736, cruiser:4032, battleship:8840, carrier:7316, flagship:18850",
+        "PASS Imperial definitions survive faction-switch cache history \u2014 frigate:793, destroyer:1736, cruiser:4032, battleship:8840, carrier:7316, flagship:18850",
+        "PASS No console or page errors",
+        "all-faction regress: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "component-sustained-certified",
+      "script": "regress_v2_sustained.mjs",
+      "exitCode": 0,
+      "seconds": 79.756,
+      "log": "/tmp/vf048-component-sustained-certified.log",
+      "outputTail": [
+        "PASS machine: complete continuation matches uninterrupted combat \u2014 {\"uninterrupted\":\"67b610b07684364ce71b48aade464543cac127477e15f0188969a1429490dfd6\",\"resumed\":\"67b610b07684364ce71b48aade464543cac127477e15f0188969a1429490dfd6\",\"loadDifference\":null,\"loadDifferences\":[],\"difference\":null,\"shipDifferences\":[],\"firstPhysical\":{\"index\":-1},\"edition\":\"v2\",\"defender\":\"machine\",\"attacker\":\"machine\",\"expectedDefender\":\"machine\",\"expectedAttacker\":\"machine\",\"bytes\":11280538,\"finite\":true,\"roster\":[],\"afterReset\":{\"calls\":0,\"candidates\":0,\"jsCalls\":0,\"invalidations\":0,\"packed\":0,\"ready\":true,\"active\":false,\"reason\":\"\",\"capacity\":0,\"packedActors\":0,\"memoryBytes\":0,\"rows\":0},\"afterLoad\":{\"calls\":0,\"candidates\":0,\"jsCalls\":0,\"invalidations\":0,\"packed\":0,\"ready\":true,\"active\":false,\"reason\":\"\",\"capacity\":0,\"packedActors\":0,\"memoryBytes\":0,\"rows\":0}}",
+        "PASS machine: reset and load release peak packed memory \u2014 {\"reset\":{\"calls\":0,\"candidates\":0,\"jsCalls\":0,\"invalidations\":0,\"packed\":0,\"ready\":true,\"active\":false,\"reason\":\"\",\"capacity\":0,\"packedActors\":0,\"memoryBytes\":0,\"rows\":0},\"load\":{\"calls\":0,\"candidates\":0,\"jsCalls\":0,\"invalidations\":0,\"packed\":0,\"ready\":true,\"active\":false,\"reason\":\"\",\"capacity\":0,\"packedActors\":0,\"memoryBytes\":0,\"rows\":0}}",
+        "PASS No page or console errors",
+        "V2 sustained combat: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "sandbox-certified",
+      "script": "regress_sandbox.mjs",
+      "exitCode": 0,
+      "seconds": 8.829,
+      "log": "/tmp/vf048-sandbox-certified.log",
+      "outputTail": [
+        "PASS Restored projectile target generation guards remain valid",
+        "PASS Live invariants and roster remain valid",
+        "PASS No page or console errors",
+        "sandbox regress: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "specialist-save-certified",
+      "script": "regress_specialist_save.mjs",
+      "exitCode": 0,
+      "seconds": 2.587,
+      "log": "/tmp/vf048-specialist-save-certified.log",
+      "outputTail": [
+        "PASS Loaded Ancients resume real emitter cycles \u2014 {\"before\":4,\"after\":22}",
+        "PASS Loaded relics preserve finite physics and roster",
+        "PASS No app errors",
+        "specialist save regression: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    }
+  ],
+  "summary": {
+    "suites": 14,
+    "failedSuites": 0,
+    "failedChecks": 0,
+    "skippedChecks": 0
+  }
+}

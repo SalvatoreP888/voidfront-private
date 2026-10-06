@@ -1,0 +1,71 @@
+{
+  "label": "Final rendered visual QA; Puppeteer fallback, CPU/Canvas software Chromium",
+  "sourceSHA256": {
+    "modular/js/01-compute.js": "9677f58299218cea8d5870c5019de84c0b628c349bbc65ba3c10430043f2dc59",
+    "modular/js/02-renderer.js": "a6df42751e50e09035270736956771aff8ca45a905c2f6cdcb3f108f0b6f8c35",
+    "modular/js/03-main.js": "9ad727347fe914c25aff9fe1347311133214ba1a9d99e684fb99afbbe10dd379",
+    "modular/js/04-engine-core.js": "cdaecf2e14a18c72e49423a652a89f14d2b33dc069b3962eefeac17bef452d9e",
+    "modular/js/05-save-codec.js": "9d8b6ff368e6f8e4b6a4f3ae03b3e8fa62f4e2d96068ca110abb5f10d81eab02",
+    "modular/js/06-v2-core.js": "295ff5160bb7a622c5a0da906cafc96fee09a070fc1ce2a2137aff0effe8510a",
+    "modular/js/07-v2-assets.js": "158c1be8981602e07a88c8ef403c34b364d7ee38bcd59c941663b2fbf6608b1e",
+    "modular/js/08-v2-ui.js": "29138e6039ef109e064bd8642081ce54947a4403c827bd2b2a92b537169c8914",
+    "modular/js/09-performance-core.js": "f98d42e44ebd7055f3fc9057077fee606f779ea709c9585092572853f46a41c4",
+    "modular/js/10-component-core.js": "fbd7a025099ab53828266874f4f8979b2d1ccba219b5c8ef13eb56f4e07f1f20",
+    "modular/js/11-shipyard-ui.js": "ea9bd95dbadd5ec2db6b78fc707bc661d9951c3eac0edab39716e7634a737cc0",
+    "modular/css/01-voidfront.css": "11885524a0b1deaf416e1c475b5eb6f43a286c48bc62168691c9d08897264d1c",
+    "modular/css/02-living-fleets.css": "0ffcf1da7032ab6b16d0a38b4a2f70cbf85940a39f6e3f46b8cb7133ef176d3c",
+    "modular/css/03-v2.css": "989f8c9d1ab85c85225dc84540848f02d3ec25f887c2f02e6500a64d39396f64",
+    "modular/css/04-shipyard.css": "ab7cab58e6c8bfecf00fd3ee940340f054a183942cfcec4d72c9109e7cd3bcfe",
+    "modular/index.html": "f0bb58572d1e2bb9cdade4fcf31688db5868b5728cd4c65ee70273e63103f6a8",
+    "Voidfront_Ancients_Ascendant.html": "eeb8b9a9b94fc714b5c34e0677f68ad95f8c8d84534ba6258f01b15371d16e2c"
+  },
+  "images": [
+    {
+      "name": "exec-ea9345f2-f3a8-45eb-87e6-44b2b725b5c8.png",
+      "width": 1586,
+      "height": 992,
+      "sha256": "e41bb447226111cb503dd59f092dff82579a1bab18643bfb1dac77879feeac88"
+    },
+    {
+      "name": "vf048-shipyard-desktop.png",
+      "width": 1440,
+      "height": 900,
+      "sha256": "e9fa8810a8fc5461bc694ab493cb7f574fbd78bae2b96ba57dba916da77ec067"
+    },
+    {
+      "name": "vf048-shipyard-mobile.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "f42ace8e6859084562b7253985c0799c6975b611e86a3ad92b9410dd2f5bc22f"
+    },
+    {
+      "name": "vf048-component-fleet-final.png",
+      "width": 1440,
+      "height": 900,
+      "sha256": "bad770dd47031ac8d213cda133e10198501c476fba115ad07e4af7f82d652c6b"
+    }
+  ],
+  "observed": {
+    "desktopOverflow": false,
+    "mobileOverflow": false,
+    "mobileCanvasHeight": 324.671875,
+    "mobileDeployBottom": 835.5,
+    "mobileViewport": [
+      390,
+      844
+    ],
+    "mirroredPaint": [
+      44,
+      46
+    ],
+    "undoParts": 44,
+    "deployedDefender": 1,
+    "componentFleetSetup": true,
+    "legalPresets": 138,
+    "presetErrors": [],
+    "pageConsoleErrors": []
+  },
+  "comparisonPoints": 8,
+  "highPriorityIssues": 0,
+  "output": "desktop {\n  title: 'VOIDFRONT \u2014 Ancients Ascendant',\n  grid: {\n    magic: 'VF-SHIP',\n    version: 1,\n    name: 'Ward interceptor',\n    faction: 'aegis',\n    shipClass: 'fighter',\n    width: 24,\n    height: 18,\n    parts: [\n      [Object], [Object], [Object], [Object],\n      [Object], [Object], [Object], [Object],\n      [Object], [Object], [Object], [Object],\n      [Object], [Object], [Object], [Object],\n      [Object], [Object], [Object], [Object],\n      [Object], [Object], [Object], [Object],\n      [Object], [Object], [Object], [Object],\n      [Object], [Object], [Object], [Object],\n      [Object], [Object], [Object], [Object],\n      [Object], [Object], [Object], [Object],\n      [Object], [Object], [Object], [Object]\n    ],\n    id: 'blocks-74990925c82f7761'\n  },\n  overflow: false,\n  parts: 4,\n  side: '0'\n}\nsaved Blueprint saved in this browser. Export a copy to share or back it up.\npaintUndo { before: 44, painted: 46, restored: 44 }\ndeploy 1 / 1 ships deployed on the defender side. Close Shipyard to watch.\nnewFleetChoice { checked: true, disabled: false }\npresets []\nmobile {\n  overflow: false,\n  canvas: {\n    x: 0,\n    y: 344.328125,\n    width: 390,\n    height: 324.671875,\n    top: 344.328125,\n    right: 390,\n    bottom: 669,\n    left: 0\n  },\n  footer: {\n    x: 246.359375,\n    y: 799.5,\n    width: 133.640625,\n    height: 36,\n    top: 799.5,\n    right: 380,\n    bottom: 835.5,\n    left: 246.359375\n  }\n}\nerrors []\n"
+}

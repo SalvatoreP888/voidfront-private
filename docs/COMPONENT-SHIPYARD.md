@@ -1,0 +1,169 @@
+# Component shipyard — VF-048
+
+Open **Shipyard** in the navigation beside the battle. Load any of the 138
+legal faction/class designs, or choose **New** and paint your own connected
+assembly. Select a part category, rotate a part, mirror it, inspect it, or
+erase it. Undo and redo cover whole edits. Click the grid dimensions to resize
+without cropping existing parts. The editor pauses the battle while open.
+Choose **Inspect** and drag to pan, including on touch screens. Use the zoom
+buttons to reach distant parts on a larger grid. A mouse wheel pans, and
+Ctrl+wheel zooms. Arrow keys move the grid cursor; Space/Enter edits; R rotates.
+
+**Deploy ship** adds your blueprint to the current fight on either side, even
+when its faction differs from that side's starting fleet. Batch deployment
+accepts 1–100 ships per click; it does not impose a total battle limit. Pan to
+clear space before deployment. If positions are obstructed, the result reports
+the actual deployed count. Ships arrive through the existing warp-in effect.
+
+**Start component fleet** opens the existing V2 setup with **Component fleets**
+selected. Starting that battle rebuilds its normal faction fleets from grid
+assemblies. It replaces the current battle, as stated beside the button.
+Classic V1 and ordinary V2 remain available. Unchecking Component fleets when
+starting a new battle restores the previous hull construction.
+
+Save blueprints in the browser, or export a `.vfship` JSON file to back up or
+share them. Import validates the file before changing the draft. Browser-local
+blueprints are separate from portable battle saves; the latter embed the
+actual component templates, mount state, damage, and component fleet setting.
+
+## Physical parts and systems
+
+Each part occupies whole cells on a 6–64-cell grid. Multi-cell parts occupy
+their full rotated rectangle. Each occupied cell contains three real voxel
+layers. Parts cannot overlap. A deployable design has
+one connected assembly, a bridge, a reactor, and a forward-facing main
+thruster. Corridors and frames are real structural connections. Disconnected
+sections become physical wrecks through the existing voxel topology solver.
+
+| Group | Available parts | Effect |
+| --- | --- | --- |
+| Structure | Frame, armor, corridor, heavy armor | Hull strength, mass, protection, and connectivity |
+| Power | Reactor, battery, heat sink | Generation, weapon energy storage, and cooling |
+| Propulsion | Main thruster, maneuver jets | Acceleration, turning, and lateral control |
+| Weapons | Cannon, laser, rail accelerator, missile rack, flak | Independent custom mount aim, cooldown, heat, energy, and real hits |
+| Systems | Bridge, shields, sensors, warp drive | Command, bank regeneration, acquisition range, legal system travel |
+| Support | Hangar, crew quarters, ammo store, cargo, repair workshop | Carrier production, complement, projectile supply, civilian structure, faster supplied refits |
+
+Destroying or damaging a part changes its output according to surviving
+physical material and HP. Below 25% health a component is offline. Power is
+shared by the attached assembly; demand beyond generation reduces output.
+Losing one engine reduces acceleration; losing the sensor reduces acquisition
+range; losing shields disables the banks. An assembly with its reactor
+destroyed follows the game's existing core-failure destruction rule.
+
+Every block contributes its component's mass. Surviving blocks determine the
+center of mass and rotational inertia used for contact and recoil. Detached
+pieces retain their block weights, including when wreckage breaks again.
+Collision bounds cover the occupied grid and surviving component wrecks;
+an empty editor margin does not enlarge every ship's broadphase query.
+
+Custom kinetic mounts need surviving ammo storage. Lasers use energy and are
+blocked by real hulls, directional shields, terrain, wrecks, and Biters.
+Railguns are fixed forward weapons; other custom turrets track independently.
+Missiles are unguided demolition rockets. Flak has short-range proximity
+bursts. Projectiles use the existing ordered swept-impact, penetration,
+ricochet, shield-overflow, impulse, and blast paths.
+
+Construction strengths and masses determine a custom ship's rating relative
+to the corresponding faction/class preset. More hull increases mass; more
+engines improve the thrust-to-mass ratio. Cell size is fixed by class rather
+than shrinking the whole ship to fit a larger editor grid. A physical radius
+of 420 remains the supported maximum; oversize imports are rejected before
+deployment. This is a stated design bound, not dropped simulation work.
+
+All fifteen faction styles have original connected grid presets. Their
+existing class restrictions remain: Militia stops at cruiser, Federation
+starts at frigate, and Ancients retains its existing major-hull roster.
+Stock component fleets retain the game's distinctive faction weapon rules,
+specialist variants, and batteries, now supported by destructible grid
+systems. Custom designs use the five explicit modular weapon families.
+Native batteries bind to actual weapon-part cells and lose projectile supply
+when their ammo stores fail. Ancient emitters bind to shield components.
+Stock Machine designs use armor in place of shield modules, preserving their
+shieldless faction kit. A player can add powered shields to a custom blueprint.
+A custom ship with a hangar can launch its own faction's fighter design even
+when deployed alongside another faction. The existing faction restrictions
+and fighter production governors still apply.
+
+This is a fleet-watching sandbox. There is no new crew pathfinding or crew
+logistics simulation. Corridors provide structural/power connections; crew
+quarters provide the custom ship's initial complement. Cargo is passive
+structural payload. The casualty ledger retains its established whole-ship
+counting rule.
+
+## Performance and compatibility
+
+Blueprints compile once per design and side into shared typed voxel arrays,
+component maps, and support roles. Damage uses the existing copy-on-write hull
+path. Component health/output recalculates on the hull's damage revision,
+rather than scanning all parts every frame. Editor rendering runs only while
+the dialog is open and an edit, resize, pan, or zoom invalidates it.
+
+The release's same-build ordered-JavaScript/native comparisons used identical
+component battles, Chromium, CPU/Canvas settings, seed and painted surfaces.
+At 5,000 ships, three alternating pairs measured a median 81.85 ms/tick on the
+full JavaScript path and 63.62 ms/tick with the retained Float64 kernel, about
+22% less simulation time. All state and paired battle/minimap pixels matched.
+The corresponding render medians were 19.61 and 20.74 ms/frame, with samples
+overlapping; this is a simulation result, not a rendering speed claim.
+[Raw final component measurements](../tools/perf_evidence/vf048-component-scale-certified.json)
+include individual samples and actual native/fallback call counts.
+
+The fixed 1/60 simulation, ordered RNG, targeting cadences, physical contacts,
+offscreen combat, production checks, and VF-046 Float64 steering kernel remain
+in use. No ship or projectile sampling is introduced. The established 500/1000
+fighter production governors remain unchanged. The builder embeds the same
+component code and CSS into the standalone HTML.
+
+Component mode deliberately has new geometry and component failure behavior.
+It cannot have identical battle outcomes to ordinary V2. Ordinary V1/V2 use
+their previous models and save keys, and omit the new rule when it is off.
+The independent accepted ordinary-V2 comparison is VF-047
+`7a719fd7f088e8a9f251fe6ae175027b4d7a7644`, which fixes the previously reported
+fighter damage cliff. Historical geometry oracles and the accepted V1
+reference remain pinned. The original historical golden is not overwritten.
+
+## GitHub options reviewed
+
+These repositories were fetched read-only and their READMEs/licenses reviewed.
+No third-party engine, code, dependency, game art, or Cosmoteer asset was copied
+into the game. The scope is these four relevant projects; it is not an
+exhaustive search of all open-source software.
+
+| Project | Reviewed commit | License | Assessment |
+| --- | --- | --- | --- |
+| [Matter.js](https://github.com/liabru/matter-js) | `b8ee71cd7f9b49f53639ddaedd6254f1929bcbe5` | MIT | Useful browser compound-body reference; replacing ordered contacts would change outcomes |
+| [Planck](https://github.com/piqnt/planck.js) | `93dd64df0fd2e5388551b159bebc6306e7af580a` | MIT | Box2D-style JS/TS physics; same solver migration risk |
+| [Rapier](https://github.com/dimforge/rapier) | `846c463e47ef654d6a6ce6fa0e455f3a1e98c2ec` | Apache-2.0 | Strong Rust/WASM option; bindings now live in the main repository; additional build/runtime boundary |
+| [PixiJS](https://github.com/pixijs/pixijs) | `5b41ee37fd36c61e089113345a8f12cf1c3323cf` | MIT | Useful high-volume 2D rendering option; current Canvas/WebGPU backends already own rendering |
+
+The implementation uses a small original compiler and Canvas editor to fit
+the current solver, save format, and portable single-file distribution.
+Cosmoteer's grid/component construction is the requested design inspiration;
+this is an original implementation for Voidfront's fleet sandbox.
+
+## Verification and rollback
+
+`regress_components.cjs` checks every legal preset, connectivity, occupancy,
+part support, reactor output, rotation, and malformed inputs.
+`regress_shipyard.mjs` exercises the visible build/save/import/export/deploy
+flow on desktop/mobile, all custom weapon families, real part destruction,
+physical fragments, distinct custom bases of one class, malformed-save
+transactionality, exact portable continuation, and an analytic unequal-mass
+two-block body's center of mass and inertia.
+
+The existing physical-impact and all-faction suites accept `VF_COMPONENTS=1`
+to run their unchanged combat assertions against component hulls. The same
+switch in the sustained suite covers normal reinforcements/production and
+complete save continuation during three-system fights.
+
+Classic complete-state/pixel comparisons and CPU/GPU host packet comparisons
+run against the independently served VF-047 reference. Software Chromium
+timings are labeled CPU/Canvas; they do not establish hardware GPU throughput
+or promise a particular device's FPS. See the changelog for recorded release
+results and the repository's existing large-battle qualification limits.
+
+Rollback for an individual player is to begin a normal V1/V2 battle with
+Component fleets unchecked. Component battle saves require VF-048 or newer;
+export them before reverting to an older executable. A release rollback can
+revert VF-048 without changing the separate VF-047 fighter correction.

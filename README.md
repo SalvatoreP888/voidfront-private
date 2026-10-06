@@ -32,6 +32,14 @@ with V2 selected; press **Start new battle** to apply it. Cancel keeps the
 current fight. The header's **UX v2** switch controls the interface layout.
 See [V2 preview and validation](docs/V2_PREVIEW.md) for implementation and limits.
 
+Open **Shipyard** to edit connected ships from individual grid parts. Load
+any faction design, paint components and turrets, save/export a custom blueprint,
+and deploy it on either side. **Start component fleet** opens the V2 setup with
+all normal ships rebuilt as component assemblies. Engines, power, sensors,
+shields, ammo and structural connections take real damage. This fleet mode is
+optional; ordinary V1/V2 battles remain available. See the
+[component shipyard guide and GitHub review](docs/COMPONENT-SHIPYARD.md).
+
 All **15 factions can fight on either side**, including mirror battles. Choose
 them in **Command → Defender faction / Attacker faction**. Changing either
 faction starts a new battle.
@@ -102,6 +110,8 @@ node tools/regress_specialist_save.mjs # restored Ancient emitters, Biters and r
 node tools/regress_v2_core.cjs     # exact kernels, typed data and 138 connected hull designs
 node tools/regress_v2_save.cjs     # compact pages, sharing and invalid-save rejection
 node tools/regress_v2.mjs          # player workspace, exact continuation, slots and mobile UI
+node tools/regress_components.cjs # 138 connected presets, physical support, malformed blueprints
+node tools/regress_shipyard.mjs   # build/import/deploy, real parts/weapons, mass and exact restore
 ```
 
 Install the harness dependencies with `npm ci --prefix tools`; its lockfile is committed. The Node server resolves `modular/` relative to its own file on Windows and Linux. `VF_SERVE_ROOT` can point to a separate baseline checkout. On Linux, set the Chromium path and server URL before running suites. For example, with `node tools/serve.mjs 8742`:

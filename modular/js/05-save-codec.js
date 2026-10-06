@@ -382,7 +382,7 @@
     // A recreated template can be byte-identical but have different redraw
     // metadata. Delta fields must compare with the base actually saved for
     // this class, rather than a second live instance owned by the vessel.
-    var damageBase = compactContext && compactContext.bases.get(s.team + ':' + s.type);
+    var damageBase = compactContext && compactContext.bases.get(s.modelKey || s.team + ':' + s.type);
     o.vox = compactCapture ? freezeDamage(s.vox, damageBase || s.model) : freezeTemplate(s.vox);
     o.shieldBanks = Array.isArray(s.shieldBanks) ? s.shieldBanks.map(function (b) {
       return { energy: b.energy, cap: b.cap, lastHit: b.lastHit, rebootUntil: b.rebootUntil, online: b.online, pulse: b.pulse };
@@ -487,8 +487,8 @@
     var roundIndices = new Map(); (st.rounds || []).forEach(function (p, i) { roundIndices.set(p, i); });
     var templates = {};
     var seen = {};
-    function noteTemplate(team, type, model) {
-      var key = team + ':' + type;
+    function noteTemplate(team, type, model, modelKey) {
+      var key = modelKey || team + ':' + type;
       if (seen[key] || !model) return;
       seen[key] = 1;
       if (compactContext) compactContext.bases.set(key, model);
@@ -496,7 +496,7 @@
     }
     for (var i = 0; i < st.ships.length; i++) {
       var s = st.ships[i];
-      if (s && s.model) noteTemplate(s.team, s.type, s.model);
+      if (s && s.model) noteTemplate(s.team, s.type, s.model, s.modelKey);
     }
     for (var w = 0; w < (st.wrecks || []).length; w++) {
       var wr = st.wrecks[w];
@@ -557,7 +557,7 @@
       // but keep every removed object outside the active simulation arrays.
       while (doc.retainedShips.length < compactContext.ships.size || doc.retainedRounds.length < compactContext.rounds.size || doc.retainedGroups.length<compactContext.groups.size) {
         for (var retainedShip of Array.from(compactContext.ships.values()).slice(doc.retainedShips.length)) {
-          noteTemplate(retainedShip.team, retainedShip.type, retainedShip.model);
+          noteTemplate(retainedShip.team, retainedShip.type, retainedShip.model, retainedShip.modelKey);
           doc.retainedShips.push(freezeShip(retainedShip, roundIndices));
         }
         for (var retainedRound of Array.from(compactContext.rounds.keys()).slice(doc.retainedRounds.length)) doc.retainedRounds.push(freezeRound(retainedRound));
@@ -649,7 +649,7 @@
       }
       for (var axis of ['x','y','vx','vy']) assertFinite(sh[axis], 'ship.' + axis);
       if (sh.vox && sh.vox.__hullDelta === 1) {
-        var base = doc.templates[sh.team+':'+sh.type], delta = sh.vox;
+        var base = doc.templates[sh.modelKey || sh.team+':'+sh.type], delta = sh.vox;
         if (!base || !base.mat || !delta.fields || !delta.chunks) fail('VF_SAVE_VOX', 'damage pages missing base');
         for (var shape of ['nx','ny','nz','cs','plane','assetId','assetRevision']) if (Object.hasOwn(delta.fields,shape) && delta.fields[shape] !== base[shape]) fail('VF_SAVE_VOX', 'damage pages changed base identity');
         for (var name of Object.keys(delta.chunks)) {
@@ -811,13 +811,14 @@
         o[k] = thawPlain(m[k], resolve);
       }
       o.d = api.def ? api.def(o.team, o.type, doc.globals.factionChoice && doc.globals.factionChoice[o.team]) : { team: o.team, type: o.type };
-      var tkey = o.team + ':' + o.type;
+      var tkey = o.modelKey || o.team + ':' + o.type;
       var tm = doc.templates && doc.templates[tkey];
       // Undamaged models are immutable simulation assets. Preserve the same
       // team/type sharing as a freshly constructed fleet; damaged voxels below
       // remain independently owned by their vessel.
       if (tm && !sharedModels.has(tkey)) sharedModels.set(tkey, thawTemplate(tm, resolve));
       o.model = sharedModels.get(tkey) || null;
+      if (api.defModel && o.model && o.model.componentVersion) o.d = api.defModel(o, o.model);
       o.order = m.order ? Object.assign({}, m.order) : null;
       o.aiVel = m.aiVel ? { vx: m.aiVel.vx, vy: m.aiVel.vy } : null;
       o.homeStart = m.homeStart ? Object.assign({}, m.homeStart) : null;

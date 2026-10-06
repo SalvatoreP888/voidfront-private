@@ -15,7 +15,7 @@ const reporter=createReporter(),{check,summary,applyExit}=reporter,rows=[];
 try {
   await gotoApp(page,resolveBaseUrl());await waitAppReady(page);
   await selectComputeBackend(page,'cpu');await selectRenderBackend(page,'canvas');
-  if(process.env.VF_V2_CONTENT==='1')await page.evaluate(()=>vf().__v2.start({...vf().__v2.configuration(),edition:'v2'}));
+  if(process.env.VF_V2_CONTENT==='1')await page.evaluate(components=>vf().__v2.start({...vf().__v2.configuration(),edition:'v2',...(components?{rules:{...vf().__v2.defaultRules(),components:true}}:{})}),process.env.VF_COMPONENTS==='1');
   await page.evaluate(()=>vf().__test.pause(true));
   const options=await page.evaluate(()=>['humanFaction','enemyFaction'].map(id=>[...document.getElementById(id).options].map(o=>o.value)));
   check('All 15 faction choices are present',options.every((list,i)=>JSON.stringify(list.slice().sort())===JSON.stringify(factions.slice().sort())),JSON.stringify(options));

@@ -11,14 +11,14 @@ const filename=process.env.VF_EVIDENCE_NAME||'vf043-v2-sustained.json';
 if(!Number.isInteger(ticks)||ticks<600||ticks%600||!kinds.every(k=>['mixed','militia','capital','machine'].includes(k))||!/^[\w-]+\.json$/.test(filename))throw Error('Invalid sustained settings');
 const {browser,args}=await launchBrowser(),{page,errors}=await openAppPage(browser);
 const reporter=createReporter(),{check,summary,applyExit}=reporter;
-const evidence={capturedAt:new Date().toISOString(),label:'software CPU/Canvas functional coverage; no hardware FPS qualification',browser:await browser.version(),args,base:resolveBaseUrl(),ticks,chunkTicks:600,cases:[],errors};
+const evidence={capturedAt:new Date().toISOString(),label:'software CPU/Canvas functional coverage; no hardware FPS qualification',browser:await browser.version(),args,base:resolveBaseUrl(),components:process.env.VF_COMPONENTS==='1',ticks,chunkTicks:600,cases:[],errors};
 let completed=false,fatalError=null;
 try{
  await page.setViewport({width:1280,height:800});
  for(const kind of kinds){
   await gotoApp(page,resolveBaseUrl());await waitAppReady(page);
   await selectComputeBackend(page,'cpu');await selectRenderBackend(page,'canvas');
-  await page.evaluate(async()=>{const v=vf().__v2;await v.start({...v.configuration(),edition:'v2',rules:v.defaultRules(),seed:79321,production:true,reinforceDefender:true,reinforceAttacker:true});vf().__test.pause(true);});
+  await page.evaluate(async components=>{const v=vf().__v2;await v.start({...v.configuration(),edition:'v2',rules:{...v.defaultRules(),...(components?{components:true}:{})},seed:79321,production:true,reinforceDefender:true,reinforceAttacker:true});vf().__test.pause(true);},process.env.VF_COMPONENTS==='1');
   const setup=await page.evaluate(setupSustainedBattle,{kind});
   const scenario={kind,setup,samples:[]};evidence.cases.push(scenario);
   check(kind+': full legal fleet fights across all three systems',setup.ships===(kind==='capital'?180:kind==='militia'?600:1000)&&setup.perSystem.every(n=>n>0),JSON.stringify(setup));
@@ -60,7 +60,7 @@ try{
   check(kind+': complete continuation matches uninterrupted combat',continuation.uninterrupted===continuation.resumed&&continuation.finite&&continuation.roster.length===0,JSON.stringify(continuation));
   if(continuation.afterReset)check(kind+': reset and load release peak packed memory',[continuation.afterReset,continuation.afterLoad].every(s=>s.capacity===0&&s.memoryBytes<131072&&!s.active),JSON.stringify({reset:continuation.afterReset,load:continuation.afterLoad}));
   scenario.backends=await readBackendStatus(page);
-  await page.screenshot({path:'/tmp/vf043-v2-'+kind+'.png'});
+  await page.screenshot({path:'/tmp/'+filename.replace(/\.json$/,'')+'-'+kind+'.png'});
  }
  check('No page or console errors',errors.length===0,errors.join(' | '));summary('V2 sustained combat');completed=true;
 }catch(error){fatalError=String(error);throw error;

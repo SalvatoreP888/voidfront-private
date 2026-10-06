@@ -35,7 +35,7 @@ jobs:
           node tools/build_steering_wasm.mjs --check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node tools/regress_steering_kernel.mjs
-      - name: Serve candidate, validated sandbox reference, VF-040 and VF-045 references
+      - name: Serve candidate, accepted V1, and independent V2 references
         run: |
           New-Item -ItemType Directory -Force _scratch/baseline | Out-Null
           git archive --format=tar --output=_scratch/baseline.tar 65394667862d3e2902cd180d34242e3c6c3d2770 modular
@@ -52,32 +52,37 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           tar -xf _scratch/vf045.tar -C _scratch/vf045
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node -e "const {spawn}=require('node:child_process'); const path=require('node:path'); for(const [port,root] of [[8742,'modular'],[8743,'_scratch/baseline/modular'],[8744,'_scratch/original/modular'],[8745,'.'],[8746,'_scratch/vf045/modular']]) { const p=spawn(process.execPath,['tools/serve.mjs',String(port)],{detached:true,stdio:'ignore',env:{...process.env,VF_SERVE_ROOT:path.resolve(root)}}); p.unref(); }"
-          node tools/wait_server.mjs $env:VF_BASE_URL $env:VF_BASELINE_URL http://127.0.0.1:8744/ http://127.0.0.1:8745/Voidfront_Ancients_Ascendant.html http://127.0.0.1:8746/
+          New-Item -ItemType Directory -Force _scratch/vf047 | Out-Null
+          git archive --format=tar --output=_scratch/vf047.tar 7a719fd7f088e8a9f251fe6ae175027b4d7a7644 modular
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          tar -xf _scratch/vf047.tar -C _scratch/vf047
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node -e "const {spawn}=require('node:child_process'); const path=require('node:path'); for(const [port,root] of [[8742,'modular'],[8743,'_scratch/baseline/modular'],[8744,'_scratch/original/modular'],[8745,'.'],[8746,'_scratch/vf045/modular'],[8747,'_scratch/vf047/modular']]) { const p=spawn(process.execPath,['tools/serve.mjs',String(port)],{detached:true,stdio:'ignore',env:{...process.env,VF_SERVE_ROOT:path.resolve(root)}}); p.unref(); }"
+          node tools/wait_server.mjs $env:VF_BASE_URL $env:VF_BASELINE_URL http://127.0.0.1:8744/ http://127.0.0.1:8745/Voidfront_Ancients_Ascendant.html http://127.0.0.1:8746/ http://127.0.0.1:8747/
       - name: Ordered broadphase and 54000 exact physical voxel traces
         env:
           VF_EVIDENCE_NAME: vf046-kernels-ci.json
         run: node tools/regress_battle_kernels.mjs
-      - name: V2 complete-state and painted-pixel fidelity against VF-045
+      - name: V2 complete-state and painted-pixel fidelity against accepted VF-047
         env:
-          VF_BASELINE_URL: http://127.0.0.1:8746/
-          VF_BASELINE_COMMIT: f1fef09bee1917e5bdc7efb27fd776031b9869cc
+          VF_BASELINE_URL: http://127.0.0.1:8747/
+          VF_BASELINE_COMMIT: 7a719fd7f088e8a9f251fe6ae175027b4d7a7644
           VF_BATTLE_SIZES: 1000,2000
-          VF_EVIDENCE_NAME: vf046-v2-scale-ci.json
+          VF_EVIDENCE_NAME: vf048-legacy-v2-scale-ci.json
         run: node tools/regress_v2_battle_scale.mjs
       - name: V2 exact compatibility when WebAssembly is unavailable
         env:
-          VF_BASELINE_URL: http://127.0.0.1:8746/
-          VF_BASELINE_COMMIT: f1fef09bee1917e5bdc7efb27fd776031b9869cc
+          VF_BASELINE_URL: http://127.0.0.1:8747/
+          VF_BASELINE_COMMIT: 7a719fd7f088e8a9f251fe6ae175027b4d7a7644
           VF_BATTLE_SIZES: 1000
           VF_WASM_OFF: '1'
-          VF_EVIDENCE_NAME: vf046-wasm-fallback-ci.json
+          VF_EVIDENCE_NAME: vf048-wasm-fallback-ci.json
         run: node tools/regress_v2_battle_scale.mjs
       - name: Exact large-fleet CPU/GPU host input packets
         env:
-          VF_BASELINE_URL: http://127.0.0.1:8746/
-          VF_BASELINE_COMMIT: f1fef09bee1917e5bdc7efb27fd776031b9869cc
-          VF_EVIDENCE_NAME: vf046-host-bridge-ci.json
+          VF_BASELINE_URL: http://127.0.0.1:8747/
+          VF_BASELINE_COMMIT: 7a719fd7f088e8a9f251fe6ae175027b4d7a7644
+          VF_EVIDENCE_NAME: vf048-host-bridge-ci.json
         run: node tools/regress_steering_bridge.mjs
       - name: Alpha regression (software / SwiftShader)
         run: node tools/regress_alpha.mjs
@@ -86,6 +91,44 @@ jobs:
           node tools/regress_v2_core.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node tools/regress_v2_save.cjs
+      - name: Connected component presets and malformed-blueprint gates (node)
+        run: node tools/regress_components.cjs
+      - name: Component shipyard UI, parts, weapons and portable continuation
+        env:
+          VF_SHIPYARD_REPORT: _scratch/vf048-shipyard-modular.json
+        run: node tools/regress_shipyard.mjs
+      - name: Standalone component shipyard and physical systems
+        env:
+          VF_BASE_URL: http://127.0.0.1:8745/
+          VF_APP_PATH: Voidfront_Ancients_Ascendant.html
+          VF_SHIPYARD_REPORT: _scratch/vf048-shipyard-standalone.json
+        run: node tools/regress_shipyard.mjs
+      - name: Component fleets retain light and heavy physical impact contracts
+        env:
+          VF_COMPONENTS: '1'
+          VF_EVIDENCE_NAME: vf048-component-impacts-ci.json
+        run: node tools/regress_v2_impacts.mjs
+      - name: All component factions retain native weapons and legal rosters
+        env:
+          VF_COMPONENTS: '1'
+          VF_V2_CONTENT: '1'
+          VF_EVIDENCE_NAME: vf048-component-factions-ci.json
+        run: node tools/regress_factions.mjs
+      - name: Component fleets use exactly the same native and JS steering rules
+        env:
+          VF_BASELINE_URL: http://127.0.0.1:8742/?component-reference=js
+          VF_BASELINE_COMMIT: VF-048 ordered JS path
+          VF_BASELINE_WASM_OFF: '1'
+          VF_COMPONENTS: '1'
+          VF_BATTLE_SIZES: 1000,2000
+          VF_EVIDENCE_NAME: vf048-component-scale-ci.json
+        run: node tools/regress_v2_battle_scale.mjs
+      - name: Sustained component battles, normal growth and exact portable saves
+        env:
+          VF_COMPONENTS: '1'
+          VF_SUSTAINED_TICKS: 3600
+          VF_EVIDENCE_NAME: vf048-component-sustained-ci.json
+        run: node tools/regress_v2_sustained.mjs
       - name: V2 workspace, exact continuation and responsive controls
         run: node tools/regress_v2.mjs
       - name: V2 selection, cancellation and preference reload
@@ -94,7 +137,7 @@ jobs:
         run: node tools/regress_v2_selection.mjs
       - name: V2 physical heavy hits, shields and friendly obstruction
         env:
-          VF_EVIDENCE_NAME: vf045-v2-impacts-ci.json
+          VF_EVIDENCE_NAME: vf048-legacy-impacts-ci.json
         run: node tools/regress_v2_impacts.mjs
       - name: Standalone V2 workspace, slots and embedded compression worker
         env:
@@ -117,7 +160,7 @@ jobs:
         env:
           VF_BASE_URL: http://127.0.0.1:8745/
           VF_APP_PATH: Voidfront_Ancients_Ascendant.html
-          VF_EVIDENCE_NAME: vf045-v2-impacts-standalone-ci.json
+          VF_EVIDENCE_NAME: vf048-legacy-impacts-standalone-ci.json
         run: node tools/regress_v2_impacts.mjs
       - name: V2 sustained growth and portable complete continuation
         env:
@@ -216,6 +259,9 @@ jobs:
             tools/perf_evidence/vf044-*.json
             tools/perf_evidence/vf045-*.json
             tools/perf_evidence/vf046-*.json
+            tools/perf_evidence/vf047-*.json
+            tools/perf_evidence/vf048-*.json
+            _scratch/vf048-*.json
             _scratch/baseline-rounds.json
 # The historical a80212f3 fingerprint remains unchanged. Its already known
 # discrepancy is advisory. Blocking gates compare Classic and full battle

@@ -12,6 +12,7 @@
  <div class="v2-work-body"><section id="v2PanelSetup" role="tabpanel" aria-labelledby="v2TabSetup">
  <form id="v2Setup"><div class="v2-setup-intro"><div><h3>Your fleets. Your spectacle.</h3><p>Put any faction on either side, including mirror battles.</p></div><label class="v2-field v2-edition">Game version<select id="v2Edition"><option value="v1">V1 · original hulls</option><option value="v2">V2 · rebuilt hulls preview</option></select></label></div>
  <p id="v2EditionNote" class="v2-preview-note">V2 rebuilds physical hulls for every faction and adds local strike wings and smoother fighter turns. The silhouettes below preview V2. V1 remains available.</p>
+ <label class="v2-check v2-component-choice"><input type="checkbox" id="v2Components">Component fleets · connected parts for every faction</label><p class="v2-muted">Use Shipyard to design custom ships. Turning this off keeps the existing V2 hulls.</p>
  <div class="v2-matchup"><article class="v2-faction-card"><span class="v2-kicker">01 / DEFENDING FLEET</span><label class="v2-field">Faction<select id="v2Defender"></select></label><canvas id="v2Hull0" width="640" height="210" aria-label="Defending faction hull silhouettes"></canvas><h4 id="v2Theme0"></h4><p id="v2Faction0"></p><label class="v2-check"><input type="checkbox" id="v2Wave0">Reinforcements</label></article>
  <button type="button" id="v2Swap" class="v2-swap" aria-label="Swap defending and attacking factions">⇄</button>
  <article class="v2-faction-card"><span class="v2-kicker">02 / ATTACKING FLEET</span><label class="v2-field">Faction<select id="v2Attacker"></select></label><canvas id="v2Hull1" width="640" height="210" aria-label="Attacking faction hull silhouettes"></canvas><h4 id="v2Theme1"></h4><p id="v2Faction1"></p><label class="v2-check"><input type="checkbox" id="v2Wave1">Reinforcements</label></article></div>
@@ -58,9 +59,10 @@
   canvas.setAttribute('aria-label',faction.name+': '+design.theme+'. '+types.join(', ')+'. V2 hull preview.');
  }
  function pilotControls(){for(const id of ['v2Agile','v2Wings']){$(id).disabled=$('v2Pilots').value==='classic';$(id).closest('label').title=$('v2Pilots').value==='classic'?'Choose individual pilots to enable this behavior.':'';}}
- function configFromForm(){return{format:1,edition:$('v2Edition').value,defender:$('v2Defender').value,attacker:$('v2Attacker').value,seed:Number($('v2Seed').value),reinforceDefender:$('v2Wave0').checked,reinforceAttacker:$('v2Wave1').checked,production:$('v2Production').checked,agileFighters:$('v2Agile').checked,squadrons:$('v2Wings').checked,concordWarp:$('v2Concord').checked,rules:{...draftRules,pilots:$('v2Pilots').value}};}
+ function configFromForm(){const rules={...draftRules,pilots:$('v2Pilots').value};delete rules.components;if($('v2Edition').value==='v2'&&$('v2Components').checked)rules.components=true;return{format:1,edition:$('v2Edition').value,defender:$('v2Defender').value,attacker:$('v2Attacker').value,seed:Number($('v2Seed').value),reinforceDefender:$('v2Wave0').checked,reinforceAttacker:$('v2Wave1').checked,production:$('v2Production').checked,agileFighters:$('v2Agile').checked,squadrons:$('v2Wings').checked,concordWarp:$('v2Concord').checked,rules};}
  function fillConfig(config){game.validateConfiguration(config);$('v2Edition').value=config.edition;$('v2Defender').value=config.defender;$('v2Attacker').value=config.attacker;$('v2Seed').value=config.seed;
   draftRules=JSON.parse(JSON.stringify(config.rules||game.defaultRules()));$('v2Pilots').value=draftRules.pilots;pilotControls();
+  $('v2Components').checked=draftRules.components===true;$('v2Components').disabled=config.edition!=='v2';
   for(const [id,key] of [['v2Wave0','reinforceDefender'],['v2Wave1','reinforceAttacker'],['v2Production','production'],['v2Agile','agileFighters'],['v2Wings','squadrons'],['v2Concord','concordWarp']])$(id).checked=config[key];drawFaction(0,config.defender);drawFaction(1,config.attacker);
  }
  function refreshPresets(){const select=$('v2Preset'),selected=select.value;select.replaceChildren();for(const item of [...builtins,...readLocal(storage.presets)]){try{game.validateConfiguration(item.config);}catch{continue;}const option=document.createElement('option');option.value=item.id;option.textContent=item.name;select.append(option);}if([...select.options].some(o=>o.value===selected))select.value=selected;}
@@ -69,6 +71,7 @@
   if(busy)return;
   const current=game.configuration(),config={...current,edition:options.edition||'v2'};
   if(options.art)config.rules={...config.rules,art:options.art};
+  if(options.components)config.rules={...config.rules,components:true};
   if(!dialog.open)lastFocus=document.activeElement;
   fillConfig(config);refreshPresets();notify('');activate((options.edition||current.edition==='v1')?'Setup':tab);
   if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
@@ -81,6 +84,7 @@
  on(dialog.querySelector('.v2-work-tabs'),'keydown',event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const tabs=[...dialog.querySelectorAll('[data-v2-tab]')],index=tabs.indexOf(document.activeElement),next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(index+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;tabs[next].focus();activate(tabs[next].dataset.v2Tab);});
  for(const team of [0,1])on($(team?'v2Attacker':'v2Defender'),'change',event=>drawFaction(team,event.target.value));
  on($('v2Pilots'),'change',pilotControls);
+ on($('v2Edition'),'change',()=>{$('v2Components').disabled=$('v2Edition').value!=='v2';});
  on($('v2Swap'),'click',()=>{const old=$('v2Defender').value;$('v2Defender').value=$('v2Attacker').value;$('v2Attacker').value=old;drawFaction(0,$('v2Defender').value);drawFaction(1,$('v2Attacker').value);});
  on($('v2RandomSeed'),'click',()=>{$('v2Seed').value=crypto.getRandomValues(new Uint32Array(1))[0];});
  on($('v2Setup'),'submit',event=>{event.preventDefault();const config=configFromForm();job('Preparing your fleets…',async()=>{await game.start(config);notify('New battle started.');dialog.close();});});

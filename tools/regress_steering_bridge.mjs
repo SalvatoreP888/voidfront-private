@@ -1,5 +1,5 @@
 // Exact host packets and full saved state, against the independently served
-// VF-045 build. No GPU shader, device physics or hardware throughput claim.
+// accepted reference build. No GPU shader, device physics or hardware throughput claim.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter} from './harness.mjs';
@@ -29,7 +29,7 @@ try{
    });
   }
   const a=variants.baseline,b=variants.candidate;
-  check(`${edition}/${count}: every host input byte matches VF-045`,a.bytes===b.bytes&&a.packet===b.packet,JSON.stringify({actors:b.actors,bytes:b.bytes,packet:b.packet}));
+  check(`${edition}/${count}: every host input byte matches the accepted reference`,a.bytes===b.bytes&&a.packet===b.packet,JSON.stringify({actors:b.actors,bytes:b.bytes,packet:b.packet}));
   check(`${edition}/${count}: packet preparation preserves full reference state`,a.state===b.state);
   check(`${edition}/${count}: compiled host steering actually exercised`,b.kernel?.ready&&b.kernel.calls>100&&b.kernel.invalidations===0,JSON.stringify(b.kernel));
   evidence.cases.push({edition,count,variants});

@@ -5,14 +5,14 @@ import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,sele
 const filename=process.env.VF_EVIDENCE_NAME||'vf047-v2-impacts.json';
 if(!/^[\w-]+\.json$/.test(filename))throw Error('Invalid evidence filename');
 const {browser,args}=await launchBrowser(),{page,errors}=await openAppPage(browser),reporter=createReporter(),{check,summary,applyExit}=reporter;
-const evidence={capturedAt:new Date().toISOString(),label:'software CPU/Canvas physical combat',args,base:resolveBaseUrl(),errors};
+const evidence={capturedAt:new Date().toISOString(),label:'software CPU/Canvas physical combat',args,base:resolveBaseUrl(),components:process.env.VF_COMPONENTS==='1',errors};
 let completed=false,fatalError=null;
 try{
  await gotoApp(page,new URL(process.env.VF_APP_PATH||'',resolveBaseUrl()).href);await waitAppReady(page);await selectComputeBackend(page,'cpu');await selectRenderBackend(page,'canvas');
- const result=await page.evaluate(async()=>{
+ const result=await page.evaluate(async components=>{
   const t=vf().__test,v=vf().__v2;
   const clear=()=>{const st=t.state();for(const s of st.ships)s.alive=false;st.rounds.length=0;st.wrecks.length=0;t.__save.syncRoster(st.ships);t.refreshSpatialIndex();return st;};
-  const start=async(defender='aegis',attacker='machine')=>{await v.start({...v.configuration(),edition:'v2',seed:79321,defender,attacker,production:false,reinforceDefender:false,reinforceAttacker:false});t.pause(true);};
+  const start=async(defender='aegis',attacker='machine')=>{await v.start({...v.configuration(),edition:'v2',seed:79321,defender,attacker,production:false,reinforceDefender:false,reinforceAttacker:false,...(components?{rules:{...v.defaultRules(),components:true}}:{})});t.pause(true);};
   const spawn=(team,type,x=70000,y=39000)=>{const s=t.spawn(team,type,x,y,false);if(!s)throw Error('Cannot spawn '+team+'/'+type);s.angle=s.turret=0;return s;};
   const round=(s,{kind='shell',damage=540,r=4,dy=0,team=1-s.team,penetration=0,speed=1000,fuse=Infinity}={})=>t.initRound({x:s.x-400,y:s.y+dy,px:s.x-400,py:s.y+dy,vx:speed,vy:0,ivx:speed,ivy:0,team,source:-999,factionKey:'aegis',damage,r,kind,fuse,age:0,maxAge:5,weapon:{shield:1,penetration,ricochet:false,shards:0}});
   const run=p=>{const st=t.state();st.rounds.push(p);t.refreshSpatialIndex();for(let i=0;i<100&&st.rounds.length;i++)t.updateRounds();t.flushDamage();};
@@ -89,7 +89,7 @@ try{
    for(let i=0;i<120&&target.alive;i++)t.step(1);sites.push({siteType,packets,target:info(target),finite:t.invariants().finite});
   }
   return{heavy,light,rotated,graduated,localized,splash,repeated,constraints,fired,sites};
- });evidence.rows=result;
+ },process.env.VF_COMPONENTS==='1');evidence.rows=result;
  for(const row of result.heavy)check(`${row.faction}/${row.team}/${row.type}: ${row.kind} ${row.damage} direct hit is lethal`,!row.alive&&row.hp<row.ratedHP,JSON.stringify(row));
  for(const row of result.light)check(`${row.faction}/${row.team}/${row.type}: ${row.damage} light fire chips without one-shot destruction`,row.alive&&row.hp>0&&row.hp<row.ratedHP,JSON.stringify(row));
  for(const row of result.graduated){

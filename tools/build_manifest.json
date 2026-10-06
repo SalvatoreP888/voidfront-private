@@ -1,23 +1,26 @@
 {
-  "builder": "vf047-1",
+  "builder": "vf048-1",
   "inputs": {
-    "modular/index.html": "dbde2542aac64f24256eadc0c3103502613afeecadbceaa7452a15ee84f29d61",
+    "modular/index.html": "f0bb58572d1e2bb9cdade4fcf31688db5868b5728cd4c65ee70273e63103f6a8",
     "modular/css/01-voidfront.css": "11885524a0b1deaf416e1c475b5eb6f43a286c48bc62168691c9d08897264d1c",
     "modular/css/02-living-fleets.css": "0ffcf1da7032ab6b16d0a38b4a2f70cbf85940a39f6e3f46b8cb7133ef176d3c",
     "modular/css/03-v2.css": "989f8c9d1ab85c85225dc84540848f02d3ec25f887c2f02e6500a64d39396f64",
+    "modular/css/04-shipyard.css": "ab7cab58e6c8bfecf00fd3ee940340f054a183942cfcec4d72c9109e7cd3bcfe",
     "modular/js/01-compute.js": "9677f58299218cea8d5870c5019de84c0b628c349bbc65ba3c10430043f2dc59",
     "modular/js/02-renderer.js": "a6df42751e50e09035270736956771aff8ca45a905c2f6cdcb3f108f0b6f8c35",
     "modular/js/04-engine-core.js": "cdaecf2e14a18c72e49423a652a89f14d2b33dc069b3962eefeac17bef452d9e",
     "modular/js/06-v2-core.js": "295ff5160bb7a622c5a0da906cafc96fee09a070fc1ce2a2137aff0effe8510a",
-    "modular/js/05-save-codec.js": "21e818689f8a46064618704d1b70313845bfc368154a3c734cff815986f68fa0",
+    "modular/js/05-save-codec.js": "9d8b6ff368e6f8e4b6a4f3ae03b3e8fa62f4e2d96068ca110abb5f10d81eab02",
     "modular/js/07-v2-assets.js": "158c1be8981602e07a88c8ef403c34b364d7ee38bcd59c941663b2fbf6608b1e",
     "modular/js/09-performance-core.js": "f98d42e44ebd7055f3fc9057077fee606f779ea709c9585092572853f46a41c4",
-    "modular/js/03-main.js": "0148bdb492b2d8112229f97297bde6288bdb20edbef457efeb70a0b8649a7857",
-    "modular/js/08-v2-ui.js": "357391f6a8d825e52014f6cc8764dcfacf6097023d331f5597f166458f4ff1ad"
+    "modular/js/10-component-core.js": "fbd7a025099ab53828266874f4f8979b2d1ccba219b5c8ef13eb56f4e07f1f20",
+    "modular/js/03-main.js": "9ad727347fe914c25aff9fe1347311133214ba1a9d99e684fb99afbbe10dd379",
+    "modular/js/08-v2-ui.js": "29138e6039ef109e064bd8642081ce54947a4403c827bd2b2a92b537169c8914",
+    "modular/js/11-shipyard-ui.js": "ea9bd95dbadd5ec2db6b78fc707bc661d9951c3eac0edab39716e7634a737cc0"
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "f2956a1b50092d30e4e090d8ebc545855b77b9b37c3ce6a5c38bba16f10ae72b",
-    "chars": 982847
+    "sha256": "eeb8b9a9b94fc714b5c34e0677f68ad95f8c8d84534ba6258f01b15371d16e2c",
+    "chars": 1068686
   }
 }

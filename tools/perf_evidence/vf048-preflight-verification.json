@@ -1,0 +1,518 @@
+{
+  "label": "Sequential software Chromium/CPU/Canvas release checks",
+  "mainSHA256": "d1f1874b978452ee21af24b8ea042ebf79758161d94c124fbe3f9244fe43ca62",
+  "checks": [
+    {
+      "name": "shipyard-modular-final",
+      "script": "regress_shipyard.mjs",
+      "exitCode": 0,
+      "seconds": 5.782,
+      "log": "/tmp/vf048-shipyard-modular-final.log",
+      "outputTail": [
+        "PASS Component fleet choice lives in the portable battle rules",
+        "PASS Component fleet preference survives browser reload",
+        "PASS No browser or console errors \u2014 []",
+        "Component shipyard: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "shipyard-standalone-final",
+      "script": "regress_shipyard.mjs",
+      "exitCode": 0,
+      "seconds": 6.466,
+      "log": "/tmp/vf048-shipyard-standalone-final.log",
+      "outputTail": [
+        "PASS Component fleet choice lives in the portable battle rules",
+        "PASS Component fleet preference survives browser reload",
+        "PASS No browser or console errors \u2014 []",
+        "Component shipyard: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "component-impacts-release",
+      "script": "regress_v2_impacts.mjs",
+      "exitCode": 0,
+      "seconds": 3.113,
+      "log": "/tmp/vf048-component-impacts-release.log",
+      "outputTail": [
+        "PASS relay: actual site shot kills a fighter \u2014 {\"siteType\":\"relay\",\"packets\":[{\"kind\":\"fort\",\"damage\":350,\"r\":5}],\"target\":{\"id\":202,\"alive\":false,\"hp\":0,\"ratedHP\":62,\"structure\":0,\"shield\":0,\"shieldCap\":0,\"core\":0},\"finite\":true}",
+        "PASS fortress: actual site shot kills a fighter \u2014 {\"siteType\":\"fortress\",\"packets\":[{\"kind\":\"fort\",\"damage\":730,\"r\":5}],\"target\":{\"id\":202,\"alive\":false,\"hp\":0,\"ratedHP\":62,\"structure\":0,\"shield\":0,\"shieldCap\":0,\"core\":0},\"finite\":true}",
+        "PASS No page or console errors",
+        "V2 physical impacts: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "component-factions-release",
+      "script": "regress_factions.mjs",
+      "exitCode": 0,
+      "seconds": 12.56,
+      "log": "/tmp/vf048-component-factions-release.log",
+      "outputTail": [
+        "PASS Imperial definitions survive faction-switch cache history \u2014 frigate:793, destroyer:1736, cruiser:4032, battleship:8840, carrier:7316, flagship:18850",
+        "PASS Imperial definitions survive faction-switch cache history \u2014 frigate:793, destroyer:1736, cruiser:4032, battleship:8840, carrier:7316, flagship:18850",
+        "PASS No console or page errors",
+        "all-faction regress: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "component-scale-small-release",
+      "script": "regress_v2_battle_scale.mjs",
+      "exitCode": 0,
+      "seconds": 51.576,
+      "log": "/tmp/vf048-component-scale-small-release.log",
+      "outputTail": [
+        "PASS 2000 pair 1: exact battle and minimap pixels \u2014 {\"baseline\":\"29c17e70bb84e5c227e50d504051ab43212f60a711b9d1e98b04a14da8b226ec\",\"candidate\":\"29c17e70bb84e5c227e50d504051ab43212f60a711b9d1e98b04a14da8b226ec\"}",
+        "{\"size\":2000,\"baseline\":{\"simMsPerTick\":33.814444444494114,\"renderMsPerFrame\":12.95},\"candidate\":{\"simMsPerTick\":27.100555555605226,\"renderMsPerFrame\":12.508333333333333},\"gainPercent\":{\"simMsPerTick\":19.85509151247371,\"renderMsPerFrame\":3.4105534105534074}}",
+        "PASS Zero page and console errors",
+        "paired v2 large battles: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "component-scale-large-release",
+      "script": "regress_v2_battle_scale.mjs",
+      "exitCode": 0,
+      "seconds": 223.401,
+      "log": "/tmp/vf048-component-scale-large-release.log",
+      "outputTail": [
+        "PASS 5000 pair 3: exact battle and minimap pixels \u2014 {\"baseline\":\"40d6557df50422e438db3c8d7d08c520e8b8da5c143c999fd98f5ff16cbcab35\",\"candidate\":\"40d6557df50422e438db3c8d7d08c520e8b8da5c143c999fd98f5ff16cbcab35\"}",
+        "{\"size\":5000,\"baseline\":{\"simMsPerTick\":82.39111111114423,\"renderMsPerFrame\":19.11999999980132},\"candidate\":{\"simMsPerTick\":62.961666666633555,\"renderMsPerFrame\":20.218333333233993},\"gainPercent\":{\"simMsPerTick\":23.58196677102785,\"renderMsPerFrame\":-5.744421200021366}}",
+        "PASS Zero page and console errors",
+        "paired v2 large battles: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "component-sustained-release",
+      "script": "regress_v2_sustained.mjs",
+      "exitCode": 0,
+      "seconds": 142.066,
+      "log": "/tmp/vf048-component-sustained-release.log",
+      "outputTail": [
+        "PASS machine: complete continuation matches uninterrupted combat \u2014 {\"uninterrupted\":\"5e043919ec728b21c37273692d6a2c96991c32357243beb542b622ac1b0dbf3a\",\"resumed\":\"5e043919ec728b21c37273692d6a2c96991c32357243beb542b622ac1b0dbf3a\",\"loadDifference\":null,\"loadDifferences\":[],\"difference\":null,\"shipDifferences\":[],\"firstPhysical\":{\"index\":-1},\"edition\":\"v2\",\"defender\":\"machine\",\"attacker\":\"machine\",\"expectedDefender\":\"machine\",\"expectedAttacker\":\"machine\",\"bytes\":12528051,\"finite\":true,\"roster\":[],\"afterReset\":{\"calls\":0,\"candidates\":0,\"jsCalls\":0,\"invalidations\":0,\"packed\":0,\"ready\":true,\"active\":false,\"reason\":\"\",\"capacity\":0,\"packedActors\":0,\"memoryBytes\":0,\"rows\":0},\"afterLoad\":{\"calls\":0,\"candidates\":0,\"jsCalls\":0,\"invalidations\":0,\"packed\":0,\"ready\":true,\"active\":false,\"reason\":\"\",\"capacity\":0,\"packedActors\":0,\"memoryBytes\":0,\"rows\":0}}",
+        "PASS machine: reset and load release peak packed memory \u2014 {\"reset\":{\"calls\":0,\"candidates\":0,\"jsCalls\":0,\"invalidations\":0,\"packed\":0,\"ready\":true,\"active\":false,\"reason\":\"\",\"capacity\":0,\"packedActors\":0,\"memoryBytes\":0,\"rows\":0},\"load\":{\"calls\":0,\"candidates\":0,\"jsCalls\":0,\"invalidations\":0,\"packed\":0,\"ready\":true,\"active\":false,\"reason\":\"\",\"capacity\":0,\"packedActors\":0,\"memoryBytes\":0,\"rows\":0}}",
+        "PASS No page or console errors",
+        "V2 sustained combat: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "legacy-v2-scale-final",
+      "script": "regress_v2_battle_scale.mjs",
+      "exitCode": 0,
+      "seconds": 108.337,
+      "log": "/tmp/vf048-legacy-v2-scale-final.log",
+      "outputTail": [
+        "PASS 5000 pair 1: exact battle and minimap pixels \u2014 {\"baseline\":\"73a06e8cff3d608d6270df25b1ac174e945ca5329219dc3d7466a26985f1e983\",\"candidate\":\"73a06e8cff3d608d6270df25b1ac174e945ca5329219dc3d7466a26985f1e983\"}",
+        "{\"size\":5000,\"baseline\":{\"simMsPerTick\":57.88222222220566,\"renderMsPerFrame\":17.491666666666667},\"candidate\":{\"simMsPerTick\":60.234999999983444,\"renderMsPerFrame\":15.20499999995033},\"gainPercent\":{\"simMsPerTick\":-4.06476753560987,\"renderMsPerFrame\":13.07289185354743}}",
+        "PASS Zero page and console errors",
+        "paired v2 large battles: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "legacy-v1-scale-final",
+      "script": "regress_v2_battle_scale.mjs",
+      "exitCode": 0,
+      "seconds": 16.775,
+      "log": "/tmp/vf048-legacy-v1-scale-final.log",
+      "outputTail": [
+        "PASS 1000 pair 1: exact battle and minimap pixels \u2014 {\"baseline\":\"16da45b0736faaf8e3ee37cea4e86429175d47bcbfb1a610901322c8a8ad52a4\",\"candidate\":\"16da45b0736faaf8e3ee37cea4e86429175d47bcbfb1a610901322c8a8ad52a4\"}",
+        "{\"size\":1000,\"baseline\":{\"simMsPerTick\":14.250555555605226,\"renderMsPerFrame\":8.44000000009934},\"candidate\":{\"simMsPerTick\":14.61277777776122,\"renderMsPerFrame\":8.334999999900658},\"gainPercent\":{\"simMsPerTick\":-2.5418112349558264,\"renderMsPerFrame\":1.2440758317233014}}",
+        "PASS Zero page and console errors",
+        "paired v1 large battles: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "legacy-wasm-fallback-final",
+      "script": "regress_v2_battle_scale.mjs",
+      "exitCode": 0,
+      "seconds": 21.097,
+      "log": "/tmp/vf048-legacy-wasm-fallback-final.log",
+      "outputTail": [
+        "PASS 1000 pair 1: exact battle and minimap pixels \u2014 {\"baseline\":\"c6cc59cc49da09d9d91a2c6ca50c886777da1ea397105e5009e8742d33b76c21\",\"candidate\":\"c6cc59cc49da09d9d91a2c6ca50c886777da1ea397105e5009e8742d33b76c21\"}",
+        "{\"size\":1000,\"baseline\":{\"simMsPerTick\":19.413888888888888,\"renderMsPerFrame\":11.903333333383005},\"candidate\":{\"simMsPerTick\":17.15055555552244,\"renderMsPerFrame\":9.846666666616995},\"gainPercent\":{\"simMsPerTick\":11.658320217655183,\"renderMsPerFrame\":17.278073369566737}}",
+        "PASS Zero page and console errors",
+        "paired v2 large battles: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "host-bridge-final",
+      "script": "regress_steering_bridge.mjs",
+      "exitCode": 0,
+      "seconds": 23.888,
+      "log": "/tmp/vf048-host-bridge-final.log",
+      "outputTail": [
+        "PASS v2/2000: packet preparation preserves full reference state",
+        "PASS v2/2000: compiled host steering actually exercised \u2014 {\"calls\":82451,\"candidates\":13747167,\"jsCalls\":168,\"invalidations\":0,\"packed\":242000,\"ready\":true,\"active\":false,\"reason\":\"\",\"capacity\":2048,\"packedActors\":2000,\"memoryBytes\":393216,\"rows\":129}",
+        "PASS Zero page and console errors",
+        "exact CPU/GPU host bridge: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "kernels-final",
+      "script": "regress_battle_kernels.mjs",
+      "exitCode": 0,
+      "seconds": 2.69,
+      "log": "/tmp/vf048-kernels-final.log",
+      "outputTail": [
+        "PASS v1: exact voxel contacts, ties, normals, widths, moving hulls and damage \u2014 {\"comparisons\":27000,\"hits\":9879,\"failures\":[]}",
+        "PASS v2: exact voxel contacts, ties, normals, widths, moving hulls and damage \u2014 {\"comparisons\":27000,\"hits\":9931,\"failures\":[]}",
+        "PASS Zero page and console errors",
+        "large battle kernel fidelity: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "legacy-save-final",
+      "script": "regress_save.mjs",
+      "exitCode": 0,
+      "seconds": 15.369,
+      "log": "/tmp/vf048-legacy-save-final.log",
+      "outputTail": [
+        "PASS L2 roster audit clean",
+        "PASS L3 continuation fingerprints match \u2014 A=fda24457fc980088 B=fda24457fc980088",
+        "PASS zero console/page errors",
+        "save regress: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "rounds-final",
+      "script": "regress_rounds.mjs",
+      "exitCode": 0,
+      "seconds": 10.043,
+      "log": "/tmp/vf048-rounds-final.log",
+      "outputTail": [
+        "PASS C2 fragments fired (combatStats.spall > 0) \u2014 spall=969 chips=236",
+        "PASS C3 fingerprint matches accepted baseline on this runner \u2014 actual=bdf78c316f3d14a3cf746a399ad7f7b122e8fe588334aea6b20d536f931a3be5 expected=bdf78c316f3d14a3cf746a399ad7f7b122e8fe588334aea6b20d536f931a3be5",
+        "     fingerprint: bdf78c316f3d14a3cf746a399ad7f7b122e8fe588334aea6b20d536f931a3be5",
+        "rounds regress: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "legacy-v2-modular-final",
+      "script": "regress_v2.mjs",
+      "exitCode": 0,
+      "seconds": 12.114,
+      "log": "/tmp/vf048-legacy-v2-modular-final.log",
+      "outputTail": [
+        "PASS Mobile workspace fits horizontally and remains scrollable \u2014 {\"width\":356,\"left\":17,\"right\":373,\"innerWidth\":390,\"overflow\":false,\"dialog\":true,\"scrollable\":true}",
+        "PASS Escape closes the dialog and returns focus to its opener",
+        "PASS Zero page and console errors",
+        "V2 player regress: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "legacy-v2-standalone-final",
+      "script": "regress_v2.mjs",
+      "exitCode": 0,
+      "seconds": 12.987,
+      "log": "/tmp/vf048-legacy-v2-standalone-final.log",
+      "outputTail": [
+        "PASS Mobile workspace fits horizontally and remains scrollable \u2014 {\"width\":356,\"left\":17,\"right\":373,\"innerWidth\":390,\"overflow\":false,\"dialog\":true,\"scrollable\":true}",
+        "PASS Escape closes the dialog and returns focus to its opener",
+        "PASS Zero page and console errors",
+        "V2 player regress: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "selection-modular-final",
+      "script": "regress_v2_selection.mjs",
+      "exitCode": 0,
+      "seconds": 3.461,
+      "log": "/tmp/vf048-selection-modular-final.log",
+      "outputTail": [
+        "PASS Existing V1 art changes still apply normally",
+        "PASS Battle remains finite with a valid roster",
+        "PASS No console or page errors",
+        "V2 selection: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "selection-standalone-final",
+      "script": "regress_v2_selection.mjs",
+      "exitCode": 0,
+      "seconds": 3.396,
+      "log": "/tmp/vf048-selection-standalone-final.log",
+      "outputTail": [
+        "PASS Existing V1 art changes still apply normally",
+        "PASS Battle remains finite with a valid roster",
+        "PASS No console or page errors",
+        "V2 selection: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "legacy-impacts-modular-final",
+      "script": "regress_v2_impacts.mjs",
+      "exitCode": 0,
+      "seconds": 3.344,
+      "log": "/tmp/vf048-legacy-impacts-modular-final.log",
+      "outputTail": [
+        "PASS relay: actual site shot kills a fighter \u2014 {\"siteType\":\"relay\",\"packets\":[{\"kind\":\"fort\",\"damage\":350,\"r\":5}],\"target\":{\"id\":202,\"alive\":false,\"hp\":0,\"ratedHP\":62,\"structure\":0,\"shield\":0,\"shieldCap\":0,\"core\":0},\"finite\":true}",
+        "PASS fortress: actual site shot kills a fighter \u2014 {\"siteType\":\"fortress\",\"packets\":[{\"kind\":\"fort\",\"damage\":730,\"r\":5}],\"target\":{\"id\":202,\"alive\":false,\"hp\":0,\"ratedHP\":62,\"structure\":0,\"shield\":0,\"shieldCap\":0,\"core\":0},\"finite\":true}",
+        "PASS No page or console errors",
+        "V2 physical impacts: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "legacy-impacts-standalone-final",
+      "script": "regress_v2_impacts.mjs",
+      "exitCode": 0,
+      "seconds": 3.436,
+      "log": "/tmp/vf048-legacy-impacts-standalone-final.log",
+      "outputTail": [
+        "PASS relay: actual site shot kills a fighter \u2014 {\"siteType\":\"relay\",\"packets\":[{\"kind\":\"fort\",\"damage\":350,\"r\":5}],\"target\":{\"id\":202,\"alive\":false,\"hp\":0,\"ratedHP\":62,\"structure\":0,\"shield\":0,\"shieldCap\":0,\"core\":0},\"finite\":true}",
+        "PASS fortress: actual site shot kills a fighter \u2014 {\"siteType\":\"fortress\",\"packets\":[{\"kind\":\"fort\",\"damage\":730,\"r\":5}],\"target\":{\"id\":202,\"alive\":false,\"hp\":0,\"ratedHP\":62,\"structure\":0,\"shield\":0,\"shieldCap\":0,\"core\":0},\"finite\":true}",
+        "PASS No page or console errors",
+        "V2 physical impacts: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "legacy-factions-final",
+      "script": "regress_factions.mjs",
+      "exitCode": 0,
+      "seconds": 25.272,
+      "log": "/tmp/vf048-legacy-factions-final.log",
+      "outputTail": [
+        "PASS Imperial definitions survive faction-switch cache history \u2014 frigate:793, destroyer:1736, cruiser:4032, battleship:8840, carrier:7316, flagship:18850",
+        "PASS Imperial definitions survive faction-switch cache history \u2014 frigate:793, destroyer:1736, cruiser:4032, battleship:8840, carrier:7316, flagship:18850",
+        "PASS No console or page errors",
+        "all-faction regress: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "legacy-v2-factions-final",
+      "script": "regress_factions.mjs",
+      "exitCode": 0,
+      "seconds": 26.227,
+      "log": "/tmp/vf048-legacy-v2-factions-final.log",
+      "outputTail": [
+        "PASS Imperial definitions survive faction-switch cache history \u2014 frigate:793, destroyer:1736, cruiser:4032, battleship:8840, carrier:7316, flagship:18850",
+        "PASS Imperial definitions survive faction-switch cache history \u2014 frigate:793, destroyer:1736, cruiser:4032, battleship:8840, carrier:7316, flagship:18850",
+        "PASS No console or page errors",
+        "all-faction regress: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "pilots-final",
+      "script": "regress_pilots.mjs",
+      "exitCode": 0,
+      "seconds": 14.066,
+      "log": "/tmp/vf048-pilots-final.log",
+      "outputTail": [
+        "PASS Save/load preserves individual pilot memory and intelligence mode \u2014 {\"roundtrip\":true,\"memory\":true,\"mode\":true,\"finite\":true,\"roster\":0}",
+        "PASS Restored tactical battle continues with finite state and a clean roster",
+        "PASS No console or page errors",
+        "pilot regress: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "faction-tactics-final",
+      "script": "regress_faction_tactics.mjs",
+      "exitCode": 0,
+      "seconds": 3.657,
+      "log": "/tmp/vf048-faction-tactics-final.log",
+      "outputTail": [
+        "PASS Tactics toggle and Classic preserve the live world and original decision path \u2014 {\"off\":true,\"worldSame\":true,\"restored\":true,\"legacyOff\":true,\"classic\":true}",
+        "PASS Save extras restore tactics choice; legacy saves retain original pilots",
+        "PASS No page/console errors",
+        "faction tactics: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "steering-cache-final",
+      "script": "regress_steering_cache.mjs",
+      "exitCode": 0,
+      "seconds": 1.454,
+      "log": "/tmp/vf048-steering-cache-final.log",
+      "outputTail": [
+        "PASS Cache retains live positions and invalidates inserted/rebuilt membership",
+        "PASS Eviction bounds cache storage, reset/disposal release retained ships",
+        "PASS No console/page errors",
+        "steering query cache: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "militia-final",
+      "script": "regress_militia.mjs",
+      "exitCode": 0,
+      "seconds": 10.502,
+      "log": "/tmp/vf048-militia-final.log",
+      "outputTail": [
+        "PASS Militia save/load retains the faction, legal fleet and finite continuation \u2014 {\"faction\":\"militia\",\"finite\":true,\"legal\":true}",
+        "PASS Switching back restores the conventional navy and deployment controls \u2014 {\"available\":true,\"capital\":true,\"brief\":true,\"refit\":true}",
+        "PASS No console or page errors",
+        "militia regress: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "formations-final",
+      "script": "regress_formations.mjs",
+      "exitCode": 0,
+      "seconds": 1.863,
+      "log": "/tmp/vf048-formations-final.log",
+      "outputTail": [
+        "PASS spear: real manual move arrives and settles \u2014 {\"type\":\"spear\",\"x\":73313.83347915935,\"y\":42800,\"distance\":6.166520840648445,\"speed\":1.8635193925062193e-73,\"drift\":0}",
+        "PASS All-class manual integration stays finite with a clean roster",
+        "PASS No console or page errors",
+        "formation regress: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "formation-probe-final",
+      "script": "regress_formation_probe.mjs",
+      "exitCode": 0,
+      "seconds": 1.958,
+      "log": "/tmp/vf048-formation-probe-final.log",
+      "outputTail": [
+        "PASS probe: live world restored synchronously",
+        "PASS Probe cannot change subsequent 800-ship formation allocation",
+        "PASS No console/page errors",
+        "formation probe isolation: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "sandbox-final",
+      "script": "regress_sandbox.mjs",
+      "exitCode": 0,
+      "seconds": 8.528,
+      "log": "/tmp/vf048-sandbox-final.log",
+      "outputTail": [
+        "PASS Restored projectile target generation guards remain valid",
+        "PASS Live invariants and roster remain valid",
+        "PASS No page or console errors",
+        "sandbox regress: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "specialist-save-final",
+      "script": "regress_specialist_save.mjs",
+      "exitCode": 0,
+      "seconds": 2.644,
+      "log": "/tmp/vf048-specialist-save-final.log",
+      "outputTail": [
+        "PASS Loaded Ancients resume real emitter cycles \u2014 {\"before\":4,\"after\":22}",
+        "PASS Loaded relics preserve finite physics and roster",
+        "PASS No app errors",
+        "specialist save regression: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "spatial-final",
+      "script": "regress_spatial.mjs",
+      "exitCode": 0,
+      "seconds": 1.425,
+      "log": "/tmp/vf048-spatial-final.log",
+      "outputTail": [
+        "PASS S5 static revision tracked (count matches world) \u2014 rev=5 count=486/486",
+        "PASS S5 safety counters present \u2014 scans=2 islands=2 keys=debris,fighter,rg,safety,sg,tactical",
+        "PASS S6 zero console/page errors",
+        "spatial regress: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "roster-final",
+      "script": "regress_roster.mjs",
+      "exitCode": 0,
+      "seconds": 9.773,
+      "log": "/tmp/vf048-roster-final.log",
+      "outputTail": [
+        "PASS C3 machine construction respects the at-most-3-bastions rule while alive (live team-1 bastion count <= 3 every chunk) \u2014 start=3 max=3 min=3 end=3 samples=12 reinforceOff=true",
+        "PASS C4 invariant safety: all ship positions finite after stepping (opening + machine runs) \u2014 [{\"name\":\"opening\",\"allFinite\":true,\"invariantFinite\":true},{\"name\":\"machine\",\"allFinite\":true,\"invariantFinite\":true}]",
+        "PASS zero console/page errors",
+        "roster regress (VF-005): 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "telemetry-final",
+      "script": "regress_telemetry.mjs",
+      "exitCode": 0,
+      "seconds": 6.049,
+      "log": "/tmp/vf048-telemetry-final.log",
+      "outputTail": [
+        "PASS UX v2 switch retains telemetry visibility",
+        "PASS Visibility change clears old frame samples",
+        "PASS No page/console errors",
+        "battle telemetry: 0 fail, 0 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": []
+    },
+    {
+      "name": "alpha-final",
+      "script": "regress_alpha.mjs",
+      "exitCode": 0,
+      "seconds": 7.217,
+      "log": "/tmp/vf048-alpha-final.log",
+      "outputTail": [
+        "PASS debris fades in the last second \u2014 {\"full\":1,\"mid\":0.5,\"end\":0}",
+        "PASS debris lifetime clamps to 3-30 \u2014 {\"lo\":3,\"hi\":30,\"below\":3,\"above\":30}",
+        "PASS zero console/page errors",
+        "alpha regress: 0 fail, 1 skip"
+      ],
+      "failedChecks": [],
+      "skippedChecks": [
+        "SKIP compute backend is webgpu (as requested) \u2014 actual compute=cpu (Compute unavailable: No compatible WebGPU adapter.. The current battle is unchanged.). SwiftShader run \u2014 labeled software, not hardware GPU."
+      ]
+    }
+  ]
+}

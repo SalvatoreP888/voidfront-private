@@ -1,5 +1,39 @@
 # Voidfront — Changelog
 
+## 2026-10-06 — VF-048: connected component fleets and custom shipyard
+
+- Added an opt-in component fleet rule to the V2 setup and a Shipyard button
+  in the navigation. All 138 legal designs across fifteen factions have new
+  connected grid assemblies. Classic V1 and ordinary V2 retain their previous
+  hulls; custom ships can join either side of an existing battle.
+- Added 23 parts: structure/armor/corridors, power/storage/cooling, propulsion,
+  five weapon families, command/shields/sensors/warp, hangar/crew/ammo/cargo/refit.
+  The responsive editor supports paint/erase/inspect, rotation, mirroring,
+  undo/redo, grid resize, zoom/pan, local blueprints, and JSON import/export.
+  Validation rejects overlaps, disconnected hulls, unsupported classes and
+  oversized physical designs before deployment or save restoration.
+- Each occupied grid cell has real voxel layers. Damage disables supported
+  systems and batteries; severed connections form physical wrecks. Component
+  mass determines center of mass, inertia and inherited fragment weights.
+  Stock fleets preserve faction weapon kits; custom turrets use ordered
+  physical cannon/laser/rail/rocket/flak paths. A custom hangar launches its
+  own faction's fighters, including on a side with a different starting fleet.
+- Shared compiled templates, revision-based system updates and a dormant
+  editor avoid rebuilding geometry each frame. The existing fixed simulation,
+  Float64 kernel, targeting cadence, production governors and ordered impact
+  paths remain in use. No actors or shots are removed to make battles cheaper.
+- Reviewed Matter.js, Planck, Rapier and PixiJS on GitHub. Implemented an
+  original small compiler/editor against the retained solver, with no new
+  runtime dependencies or copied game assets. Crew logistics/pathfinding is
+  outside this fleet-watching sandbox; cargo remains structural payload.
+- Verification covers every preset, custom weapons and component destruction,
+  portable continuation, both distributions, ordinary battle state/pixels,
+  and large component fleets. The independent ordinary-V2 reference is VF-047;
+  historical goldens and geometry oracles are preserved. Software timings do
+  not qualify hardware FPS. [Guide and research](docs/COMPONENT-SHIPYARD.md)
+  and [release evidence](docs/VF048_VERIFICATION.md) describe the exact checks,
+  measurements, known limits and rollback.
+
 ## 2026-10-06 — VF-047: stop fighters collapsing at the damage threshold
 
 - Smoothed the V2 fighter/bomber shock footprint between half and full rated
