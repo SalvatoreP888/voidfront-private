@@ -17,8 +17,12 @@
   VF-052 and older archives continue with their own rules.
 - Add fully armed capital/faction duels, live cannon/point-defense evasion,
   exhaustive threat-field and all-138-design outline/placement checks to CI.
-  Rebuild the standalone with `vf053-1`; qualification details follow in
-  `docs/VF053_VERIFICATION.md`.
+  Rebuild the standalone with `vf053-1`. All 45 final local runs pass (3,414
+  assertion lines, one expected unavailable-WebGPU-adapter skip), including
+  exact complete-state/pixel comparisons through 5,000 ships and four sustained
+  battles with exact portable continuation. All historical evidence remains.
+  See [VF-053 verification](docs/VF053_VERIFICATION.md) for actual duel results,
+  source-bound reports, compatibility and qualification limits.
 
 ## 2026-10-06 — VF-052: heavy battle pacing and controlled warp anchors
 
