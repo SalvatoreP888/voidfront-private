@@ -1,5 +1,22 @@
 # Voidfront — Changelog
 
+## 2026-10-06 — VF-051: exact batched contacts for large V3 battles
+
+- Batch the existing three ordered collision passes and point-grid builds in
+  Float64 native arithmetic. All hulls, contacts, class rules, impulses, rock
+  sliding and world clamps remain; forces and damage rules are unchanged.
+- Keep exact browser distance calculations, original circle tie order, complete
+  JavaScript fallback and atomic stage replay after native failure. Native
+  storage grows to include every actor and is released on reset/load.
+- Preserve published spatial grids and diagnostic counts. Release old fighter
+  references when replacing a battle. No ship, projectile or effect budgets,
+  AI/weapon cadences, faction designs, reinforcement rules or debris lifetimes
+  are reduced.
+- Add independent coordinate, motion, ordered-grid and partial-failure gates
+  for modular/standalone builds. Final source-bound measurements and regression
+  coverage are documented in [VF-051 verification](docs/VF051_VERIFICATION.md).
+
+
 ## 2026-10-06 — VF-050: mounted thruster physics and sustained fleet performance
 
 - New V3 battles apply real engine force at each component's mounted position.

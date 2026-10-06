@@ -59,7 +59,7 @@ try{
   const battle={ships:size,variants:{baseline:{url:baseline,samples:[]},candidate:{url:resolveBaseUrl(),samples:[]}}};let reference;
   for(let run=0;run<repeats;run++)for(const name of run%2?['candidate','baseline']:['baseline','candidate']){
    const variant=battle.variants[name];variant.setup=await prepare(variant.url,size);
-   const bench=await page.evaluate(({ticks,frames})=>{const t=vf().__test,start=performance.now();t.step(ticks);const simMs=performance.now()-start;t.render();const drawStart=performance.now();for(let i=0;i<frames;i++)t.render();return{simMsPerTick:simMs/ticks,renderMsPerFrame:(performance.now()-drawStart)/frames,status:vf().__v2.status(),stages:t.perf(),steering:t.steeringCacheStats(),steeringKernel:t.steeringKernelStats?.()||null,pool:t.poolStats(),heap:performance.memory?.usedJSHeapSize};},{ticks,frames});
+   const bench=await page.evaluate(({ticks,frames})=>{const t=vf().__test,start=performance.now();t.step(ticks);const simMs=performance.now()-start;t.render();const drawStart=performance.now();for(let i=0;i<frames;i++)t.render();return{simMsPerTick:simMs/ticks,renderMsPerFrame:(performance.now()-drawStart)/frames,status:vf().__v2.status(),stages:t.perf(),steering:t.steeringCacheStats(),steeringKernel:t.steeringKernelStats?.()||null,contactKernel:vf().__spatial.contactKernel?.stats()||null,pool:t.poolStats(),heap:performance.memory?.usedJSHeapSize};},{ticks,frames});
    const state=await capture();reference??=state;
    check(`${size} ${name} ${run+1}: complete state matches baseline`,state.state===reference.state,state.state);
    check(`${size} ${name} ${run+1}: painted battle surface`,state.surface.opaque>10000&&state.surface.colors>8,JSON.stringify(state.surface));

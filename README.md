@@ -78,6 +78,10 @@ see its role and current reasoning. **Systems → Ship intelligence → Classic
 steering** restores the reference behavior without restarting. Manual orders
 take priority in either mode. UX v2 and ship intelligence are independent.
 
+Large battles use exact batched contact resolution while retaining the existing
+physics and all battle features. See [VF-051 verification](docs/VF051_VERIFICATION.md)
+for paired measurements, regression coverage and limits.
+
 ## Build
 
 `Voidfront_Ancients_Ascendant.html` is generated — **never hand-edit it**:

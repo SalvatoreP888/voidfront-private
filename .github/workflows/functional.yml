@@ -64,6 +64,14 @@ jobs:
           node tools/regress_thrusters.mjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node tools/regress_thruster_bridge.mjs
+      - name: Exact native contact response and complete host recovery
+        env:
+          VF_EVIDENCE_NAME: vf051-contacts-ci.json
+        run: |
+          node tools/regress_contact_kernel.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:VF_EVIDENCE_NAME = "vf051-contact-motion-ci.json"
+          node tools/regress_contact_motion.mjs
       - name: V3 defaults, unique factions, preference migration and frozen archive continuation
         env:
           VF_EVIDENCE_NAME: vf049-v3-modular-ci.json
@@ -117,6 +125,16 @@ jobs:
             node "tools/regress_$case.mjs"
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
+      - name: Standalone exact native contact recovery
+        env:
+          VF_BASE_URL: http://127.0.0.1:8745/
+          VF_APP_PATH: Voidfront_Ancients_Ascendant.html
+          VF_EVIDENCE_NAME: vf051-contacts-standalone-ci.json
+        run: |
+          node tools/regress_contact_kernel.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:VF_EVIDENCE_NAME = "vf051-contact-motion-standalone-ci.json"
+          node tools/regress_contact_motion.mjs
       - name: Standalone V3 defaults, faction identity and historical saves
         env:
           VF_BASE_URL: http://127.0.0.1:8745/
@@ -147,6 +165,7 @@ jobs:
           name: software-fidelity-evidence
           path: |
             tools/perf_evidence/vf049-*.json
+            tools/perf_evidence/vf051-*.json
             _scratch/vf049-*.json
 # V3 intentionally replaces stock geometry and makes grid ships mandatory.
 # Old edition-selection/pixel goldens cannot describe these new ships. Blocking
