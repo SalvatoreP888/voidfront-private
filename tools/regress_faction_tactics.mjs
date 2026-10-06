@@ -36,7 +36,7 @@ try{
     const f=t.spawn(team,'fighter',64000,42000,false);if(!f)throw Error('Fighter fixture '+key);f.homeStart=null;f.target=target;
     f.x=target.x-target.r-40;f.y=target.y;const a=t.pilotCombatGoal(f,target,f.d);target.y+=10;const b=t.pilotCombatGoal(f,target,f.d);
     const committed=a.x===b.x&&a.y===b.y&&f.pilot.phase==='Break';
-    f.pilot.phase='Approach';f.pilot.phaseUntil=0;f.x=target.x-target.r-130;f.y=target.y;t.pilotCombatGoal(f,target,f.d);
+    f.pilot.phase='Approach';f.pilot.phaseUntil=0;f.x=target.x-target.r-(t.combatRefinement?.()?235:130);f.y=target.y;t.pilotCombatGoal(f,target,f.d);
     strike={committed,earlyBreak:f.pilot.phase==='Break',duration:f.pilot.phaseUntil-t.state().sim};
    }
    return{key,team,name:doctrine?.name,goal,normalizedRange:distance/ship.d.range,stable,hostGoal,manual,retreat,artillery,facing,facingBounded,turned:Math.abs(turn)>1e-8,strike,rngUnchanged};
