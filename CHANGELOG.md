@@ -24,6 +24,11 @@
   GPU shield/contact work and archived motion integration remain available.
 - Added physical force/torque, control, save, archive, mobile editor and mocked
   device recovery gates. Historical goldens and prior release evidence remain.
+- All 36 final local verification runs pass, with one expected unavailable-GPU
+  adapter skip. Four sustained cases preserve exact save continuation; all
+  1,000/2,000/5,000-ship state and pixel pairs match. The frozen VF-049 capital
+  comparison reduces packed steering records by 98.7% while median tick time
+  remains roughly level. See [verification and limits](docs/VF050_VERIFICATION.md).
 
 
 ## 2026-10-06 — VF-049: default V3 and distinct component faction fleets

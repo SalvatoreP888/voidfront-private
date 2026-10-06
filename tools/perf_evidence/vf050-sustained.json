@@ -1,0 +1,1411 @@
+{
+  "capturedAt": "2026-10-06T18:16:38.359Z",
+  "label": "software CPU/Canvas functional coverage; no hardware FPS qualification",
+  "browser": "Chrome/151.0.7922.173",
+  "args": [
+    "--no-sandbox",
+    "--disable-gpu-sandbox",
+    "--enable-unsafe-swiftshader"
+  ],
+  "base": "http://127.0.0.1:52741/",
+  "components": true,
+  "ticks": 3600,
+  "chunkTicks": 600,
+  "cases": [
+    {
+      "kind": "mixed",
+      "setup": {
+        "kind": "mixed",
+        "ships": 1000,
+        "perSystem": [
+          334,
+          334,
+          332
+        ],
+        "production": true,
+        "reinforce": true,
+        "debrisSeconds": 30,
+        "maxInitialId": 1323,
+        "launched": [
+          529,
+          661
+        ]
+      },
+      "samples": [
+        {
+          "tick": 600,
+          "wallMs": 9527.5,
+          "ships": 659,
+          "rounds": 990,
+          "wrecks": 317,
+          "damaged": 154,
+          "engaged": 345,
+          "visible": 217,
+          "launched": [
+            601,
+            749
+          ],
+          "warWave": 1,
+          "newShips": 158,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 9319,
+            "candidates": 497541,
+            "jsCalls": 126505,
+            "invalidations": 0,
+            "packed": 70353,
+            "appended": 70353,
+            "rebuilds": 0,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 57,
+            "memoryBytes": 262144,
+            "rows": 12
+          },
+          "heap": 47628043
+        },
+        {
+          "tick": 1200,
+          "wallMs": 7933.800000011921,
+          "ships": 667,
+          "rounds": 633,
+          "wrecks": 439,
+          "damaged": 180,
+          "engaged": 122,
+          "visible": 227,
+          "launched": [
+            665,
+            773
+          ],
+          "warWave": 1,
+          "newShips": 213,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 13819,
+            "candidates": 723347,
+            "jsCalls": 237910,
+            "invalidations": 0,
+            "packed": 99059,
+            "appended": 99059,
+            "rebuilds": 0,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 62,
+            "memoryBytes": 262144,
+            "rows": 14
+          },
+          "heap": 79194393
+        },
+        {
+          "tick": 1800,
+          "wallMs": 5755.199999988079,
+          "ships": 649,
+          "rounds": 486,
+          "wrecks": 489,
+          "damaged": 190,
+          "engaged": 99,
+          "visible": 230,
+          "launched": [
+            684,
+            795
+          ],
+          "warWave": 1,
+          "newShips": 216,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 14381,
+            "candidates": 751741,
+            "jsCalls": 324183,
+            "invalidations": 0,
+            "packed": 104128,
+            "appended": 104128,
+            "rebuilds": 0,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 0,
+            "memoryBytes": 262144,
+            "rows": 0
+          },
+          "heap": 71203744
+        },
+        {
+          "tick": 2400,
+          "wallMs": 3319.9000000059605,
+          "ships": 630,
+          "rounds": 290,
+          "wrecks": 267,
+          "damaged": 177,
+          "engaged": 0,
+          "visible": 218,
+          "launched": [
+            689,
+            811
+          ],
+          "warWave": 1,
+          "newShips": 207,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 14381,
+            "candidates": 751741,
+            "jsCalls": 379050,
+            "invalidations": 0,
+            "packed": 104128,
+            "appended": 104128,
+            "rebuilds": 0,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 0,
+            "memoryBytes": 262144,
+            "rows": 0
+          },
+          "heap": 97016067
+        },
+        {
+          "tick": 3000,
+          "wallMs": 2160.199999988079,
+          "ships": 700,
+          "rounds": 63,
+          "wrecks": 126,
+          "damaged": 179,
+          "engaged": 71,
+          "visible": 292,
+          "launched": [
+            689,
+            882
+          ],
+          "warWave": 2,
+          "newShips": 277,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 14381,
+            "candidates": 751741,
+            "jsCalls": 433131,
+            "invalidations": 0,
+            "packed": 104128,
+            "appended": 104128,
+            "rebuilds": 0,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 0,
+            "memoryBytes": 262144,
+            "rows": 0
+          },
+          "heap": 109198399
+        },
+        {
+          "tick": 3600,
+          "wallMs": 2035.300000011921,
+          "ships": 718,
+          "rounds": 25,
+          "wrecks": 77,
+          "damaged": 178,
+          "engaged": 38,
+          "visible": 396,
+          "launched": [
+            695,
+            910
+          ],
+          "warWave": 2,
+          "newShips": 304,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 14381,
+            "candidates": 751741,
+            "jsCalls": 506742,
+            "invalidations": 0,
+            "packed": 104128,
+            "appended": 104128,
+            "rebuilds": 0,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 0,
+            "memoryBytes": 262144,
+            "rows": 0
+          },
+          "heap": 123565138
+        }
+      ],
+      "continuation": {
+        "uninterrupted": "990651ae7a25652a4c3cc64633c5c076fd9feab8a7284e2990ccaf09013e0e3d",
+        "resumed": "990651ae7a25652a4c3cc64633c5c076fd9feab8a7284e2990ccaf09013e0e3d",
+        "loadDifference": null,
+        "loadDifferences": [],
+        "difference": null,
+        "shipDifferences": [],
+        "firstPhysical": {
+          "index": -1
+        },
+        "edition": "v3",
+        "defender": "aegis",
+        "attacker": "xenohive",
+        "expectedDefender": "aegis",
+        "expectedAttacker": "xenohive",
+        "bytes": 4971543,
+        "finite": true,
+        "roster": [],
+        "afterReset": {
+          "calls": 0,
+          "candidates": 0,
+          "jsCalls": 0,
+          "invalidations": 0,
+          "packed": 0,
+          "appended": 0,
+          "rebuilds": 0,
+          "ready": true,
+          "active": false,
+          "reason": "",
+          "capacity": 0,
+          "packedActors": 0,
+          "memoryBytes": 0,
+          "rows": 0
+        },
+        "afterLoad": {
+          "calls": 0,
+          "candidates": 0,
+          "jsCalls": 0,
+          "invalidations": 0,
+          "packed": 0,
+          "appended": 0,
+          "rebuilds": 0,
+          "ready": true,
+          "active": false,
+          "reason": "",
+          "capacity": 0,
+          "packedActors": 0,
+          "memoryBytes": 0,
+          "rows": 0
+        }
+      },
+      "backends": {
+        "compute": {
+          "active": "cpu",
+          "preference": "cpu",
+          "checking": false,
+          "inFlight": false,
+          "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+          "stats": {
+            "gpuTicks": 0,
+            "cpuRecoveryTicks": 0,
+            "safetyCorrections": 0,
+            "topologyVolumes": 0,
+            "queuedCommands": 0,
+            "lastTickMs": 0,
+            "safetyScans": 0,
+            "safetyIslands": 0,
+            "safetyIslandShips": 0,
+            "safetyFallbacks": 0,
+            "cpuTickMs": 21.78676000662923
+          },
+          "performanceTrial": {
+            "samples": [],
+            "decision": null,
+            "reprobing": false
+          },
+          "errors": [
+            "No compatible WebGPU adapter."
+          ],
+          "lossGuard": {
+            "count": 0,
+            "first": 0
+          },
+          "device": null
+        },
+        "graphics": {
+          "preference": "canvas",
+          "active": "canvas",
+          "checking": false,
+          "reason": "Canvas renderer selected. All gameplay features stay active.",
+          "errors": [
+            "No WebGPU adapter was available. Canvas 2D remains active."
+          ],
+          "secureContext": true,
+          "apiAvailable": true,
+          "stats": null,
+          "adapter": null,
+          "contextId": null,
+          "lossGuard": {
+            "count": 0,
+            "first": 0
+          }
+        },
+        "dom": {
+          "rendererStatusText": "CANVAS 2D ACTIVE",
+          "rendererBackend": "canvas",
+          "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+          "rendererBadge": "CANVAS 2D",
+          "simulationStatusText": "COMPATIBILITY SIMULATION",
+          "simulationEngine": "cpu",
+          "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+          "simulationBadge": "CPU SIM",
+          "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+          "simulationTests": "DEVICE TESTS NOT YET RUN"
+        }
+      }
+    },
+    {
+      "kind": "militia",
+      "setup": {
+        "kind": "militia",
+        "ships": 600,
+        "perSystem": [
+          200,
+          200,
+          200
+        ],
+        "production": true,
+        "reinforce": true,
+        "debrisSeconds": 30,
+        "maxInitialId": 1014,
+        "launched": [
+          412,
+          452
+        ]
+      },
+      "samples": [
+        {
+          "tick": 600,
+          "wallMs": 5405.800000011921,
+          "ships": 448,
+          "rounds": 583,
+          "wrecks": 460,
+          "damaged": 323,
+          "engaged": 439,
+          "visible": 150,
+          "launched": [
+            412,
+            452
+          ],
+          "warWave": 1,
+          "newShips": 0,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 4365,
+            "candidates": 218547,
+            "jsCalls": 95950,
+            "invalidations": 0,
+            "packed": 19004,
+            "appended": 19004,
+            "rebuilds": 0,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 51,
+            "memoryBytes": 262144,
+            "rows": 0
+          },
+          "heap": 195651556
+        },
+        {
+          "tick": 1200,
+          "wallMs": 5328.5999999940395,
+          "ships": 287,
+          "rounds": 503,
+          "wrecks": 781,
+          "damaged": 214,
+          "engaged": 245,
+          "visible": 94,
+          "launched": [
+            412,
+            452
+          ],
+          "warWave": 1,
+          "newShips": 0,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 4365,
+            "candidates": 218547,
+            "jsCalls": 159046,
+            "invalidations": 0,
+            "packed": 19004,
+            "appended": 19004,
+            "rebuilds": 0,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 51,
+            "memoryBytes": 262144,
+            "rows": 0
+          },
+          "heap": 44475356
+        },
+        {
+          "tick": 1800,
+          "wallMs": 4596.699999988079,
+          "ships": 210,
+          "rounds": 462,
+          "wrecks": 856,
+          "damaged": 152,
+          "engaged": 120,
+          "visible": 70,
+          "launched": [
+            412,
+            452
+          ],
+          "warWave": 1,
+          "newShips": 0,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 4365,
+            "candidates": 218547,
+            "jsCalls": 198480,
+            "invalidations": 0,
+            "packed": 19004,
+            "appended": 19004,
+            "rebuilds": 0,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 51,
+            "memoryBytes": 262144,
+            "rows": 0
+          },
+          "heap": 61222291
+        },
+        {
+          "tick": 2400,
+          "wallMs": 3206.2999999821186,
+          "ships": 176,
+          "rounds": 396,
+          "wrecks": 577,
+          "damaged": 101,
+          "engaged": 66,
+          "visible": 48,
+          "launched": [
+            412,
+            474
+          ],
+          "warWave": 1,
+          "newShips": 22,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 4365,
+            "candidates": 218547,
+            "jsCalls": 227369,
+            "invalidations": 0,
+            "packed": 19004,
+            "appended": 19004,
+            "rebuilds": 0,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 51,
+            "memoryBytes": 262144,
+            "rows": 0
+          },
+          "heap": 64329478
+        },
+        {
+          "tick": 3000,
+          "wallMs": 2399.100000023842,
+          "ships": 281,
+          "rounds": 308,
+          "wrecks": 302,
+          "damaged": 95,
+          "engaged": 116,
+          "visible": 39,
+          "launched": [
+            464,
+            545
+          ],
+          "warWave": 2,
+          "newShips": 154,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 4365,
+            "candidates": 218547,
+            "jsCalls": 259117,
+            "invalidations": 0,
+            "packed": 19004,
+            "appended": 19004,
+            "rebuilds": 0,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 51,
+            "memoryBytes": 262144,
+            "rows": 0
+          },
+          "heap": 70524281
+        },
+        {
+          "tick": 3600,
+          "wallMs": 2514.199999988079,
+          "ships": 313,
+          "rounds": 251,
+          "wrecks": 211,
+          "damaged": 103,
+          "engaged": 62,
+          "visible": 41,
+          "launched": [
+            480,
+            579
+          ],
+          "warWave": 2,
+          "newShips": 201,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 4365,
+            "candidates": 218547,
+            "jsCalls": 306293,
+            "invalidations": 0,
+            "packed": 19004,
+            "appended": 19004,
+            "rebuilds": 0,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 51,
+            "memoryBytes": 262144,
+            "rows": 0
+          },
+          "heap": 68859627
+        }
+      ],
+      "continuation": {
+        "uninterrupted": "adf264e77e57eabaeacbe50c319a90300ec4ca90d26349e75804b19b4279cb2d",
+        "resumed": "adf264e77e57eabaeacbe50c319a90300ec4ca90d26349e75804b19b4279cb2d",
+        "loadDifference": null,
+        "loadDifferences": [],
+        "difference": null,
+        "shipDifferences": [],
+        "firstPhysical": {
+          "index": -1
+        },
+        "edition": "v3",
+        "defender": "militia",
+        "attacker": "xenohive",
+        "expectedDefender": "militia",
+        "expectedAttacker": "xenohive",
+        "bytes": 3717390,
+        "finite": true,
+        "roster": [],
+        "afterReset": {
+          "calls": 0,
+          "candidates": 0,
+          "jsCalls": 0,
+          "invalidations": 0,
+          "packed": 0,
+          "appended": 0,
+          "rebuilds": 0,
+          "ready": true,
+          "active": false,
+          "reason": "",
+          "capacity": 0,
+          "packedActors": 0,
+          "memoryBytes": 0,
+          "rows": 0
+        },
+        "afterLoad": {
+          "calls": 0,
+          "candidates": 0,
+          "jsCalls": 0,
+          "invalidations": 0,
+          "packed": 0,
+          "appended": 0,
+          "rebuilds": 0,
+          "ready": true,
+          "active": false,
+          "reason": "",
+          "capacity": 0,
+          "packedActors": 0,
+          "memoryBytes": 0,
+          "rows": 0
+        }
+      },
+      "backends": {
+        "compute": {
+          "active": "cpu",
+          "preference": "cpu",
+          "checking": false,
+          "inFlight": false,
+          "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+          "stats": {
+            "gpuTicks": 0,
+            "cpuRecoveryTicks": 0,
+            "safetyCorrections": 0,
+            "topologyVolumes": 0,
+            "queuedCommands": 0,
+            "lastTickMs": 0,
+            "safetyScans": 0,
+            "safetyIslands": 0,
+            "safetyIslandShips": 0,
+            "safetyFallbacks": 0,
+            "cpuTickMs": 18.68999998658896
+          },
+          "performanceTrial": {
+            "samples": [],
+            "decision": null,
+            "reprobing": false
+          },
+          "errors": [],
+          "lossGuard": {
+            "count": 0,
+            "first": 0
+          },
+          "device": null
+        },
+        "graphics": {
+          "preference": "canvas",
+          "active": "canvas",
+          "checking": false,
+          "reason": "Canvas renderer selected. All gameplay features stay active.",
+          "errors": [],
+          "secureContext": true,
+          "apiAvailable": true,
+          "stats": null,
+          "adapter": null,
+          "contextId": null,
+          "lossGuard": {
+            "count": 0,
+            "first": 0
+          }
+        },
+        "dom": {
+          "rendererStatusText": "CANVAS 2D ACTIVE",
+          "rendererBackend": "canvas",
+          "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+          "rendererBadge": "CANVAS 2D",
+          "simulationStatusText": "COMPATIBILITY SIMULATION",
+          "simulationEngine": "cpu",
+          "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+          "simulationBadge": "CPU SIM",
+          "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+          "simulationTests": "DEVICE TESTS NOT YET RUN"
+        }
+      }
+    },
+    {
+      "kind": "capital",
+      "setup": {
+        "kind": "capital",
+        "ships": 180,
+        "perSystem": [
+          60,
+          60,
+          60
+        ],
+        "production": true,
+        "reinforce": true,
+        "debrisSeconds": 30,
+        "maxInitialId": 503,
+        "launched": [
+          74,
+          206
+        ]
+      },
+      "samples": [
+        {
+          "tick": 600,
+          "wallMs": 4496.300000011921,
+          "ships": 621,
+          "rounds": 1259,
+          "wrecks": 173,
+          "damaged": 22,
+          "engaged": 144,
+          "visible": 211,
+          "launched": [
+            344,
+            403
+          ],
+          "warWave": 1,
+          "newShips": 467,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 0,
+            "candidates": 0,
+            "jsCalls": 44455,
+            "invalidations": 0,
+            "packed": 0,
+            "appended": 0,
+            "rebuilds": 0,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 0,
+            "memoryBytes": 262144,
+            "rows": 0
+          },
+          "heap": 53153489
+        },
+        {
+          "tick": 1200,
+          "wallMs": 9968.800000011921,
+          "ships": 977,
+          "rounds": 2001,
+          "wrecks": 228,
+          "damaged": 22,
+          "engaged": 54,
+          "visible": 342,
+          "launched": [
+            576,
+            551
+          ],
+          "warWave": 1,
+          "newShips": 840,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 241,
+            "candidates": 12522,
+            "jsCalls": 189546,
+            "invalidations": 0,
+            "packed": 12384,
+            "appended": 12384,
+            "rebuilds": 0,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 51,
+            "memoryBytes": 262144,
+            "rows": 20
+          },
+          "heap": 72443625
+        },
+        {
+          "tick": 1800,
+          "wallMs": 10860.299999982119,
+          "ships": 1043,
+          "rounds": 1941,
+          "wrecks": 301,
+          "damaged": 21,
+          "engaged": 44,
+          "visible": 399,
+          "launched": [
+            576,
+            668
+          ],
+          "warWave": 1,
+          "newShips": 923,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 523,
+            "candidates": 27687,
+            "jsCalls": 317796,
+            "invalidations": 0,
+            "packed": 27549,
+            "appended": 27549,
+            "rebuilds": 0,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 0,
+            "memoryBytes": 262144,
+            "rows": 0
+          },
+          "heap": 109860351
+        },
+        {
+          "tick": 2400,
+          "wallMs": 10742.09999999404,
+          "ships": 1117,
+          "rounds": 1567,
+          "wrecks": 214,
+          "damaged": 25,
+          "engaged": 33,
+          "visible": 442,
+          "launched": [
+            576,
+            786
+          ],
+          "warWave": 1,
+          "newShips": 1006,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 542,
+            "candidates": 28717,
+            "jsCalls": 395279,
+            "invalidations": 0,
+            "packed": 28243,
+            "appended": 28243,
+            "rebuilds": 0,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 48,
+            "memoryBytes": 262144,
+            "rows": 0
+          },
+          "heap": 91699208
+        },
+        {
+          "tick": 3000,
+          "wallMs": 7634,
+          "ships": 1181,
+          "rounds": 1653,
+          "wrecks": 193,
+          "damaged": 65,
+          "engaged": 179,
+          "visible": 577,
+          "launched": [
+            576,
+            915
+          ],
+          "warWave": 2,
+          "newShips": 1072,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 542,
+            "candidates": 28717,
+            "jsCalls": 449539,
+            "invalidations": 0,
+            "packed": 28243,
+            "appended": 28243,
+            "rebuilds": 0,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 48,
+            "memoryBytes": 262144,
+            "rows": 0
+          },
+          "heap": 73975345
+        },
+        {
+          "tick": 3600,
+          "wallMs": 9954,
+          "ships": 1046,
+          "rounds": 1664,
+          "wrecks": 321,
+          "damaged": 109,
+          "engaged": 216,
+          "visible": 555,
+          "launched": [
+            596,
+            966
+          ],
+          "warWave": 2,
+          "newShips": 945,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 7125,
+            "candidates": 443957,
+            "jsCalls": 530192,
+            "invalidations": 0,
+            "packed": 66339,
+            "appended": 66339,
+            "rebuilds": 0,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 290,
+            "memoryBytes": 262144,
+            "rows": 56
+          },
+          "heap": 54356437
+        }
+      ],
+      "continuation": {
+        "uninterrupted": "b35be12b2881ea76c697a2ddf0e55dc27cefbb0a722bd3def91f22f3c886c1e8",
+        "resumed": "b35be12b2881ea76c697a2ddf0e55dc27cefbb0a722bd3def91f22f3c886c1e8",
+        "loadDifference": null,
+        "loadDifferences": [],
+        "difference": null,
+        "shipDifferences": [],
+        "firstPhysical": {
+          "index": -1
+        },
+        "edition": "v3",
+        "defender": "aegis",
+        "attacker": "xenohive",
+        "expectedDefender": "aegis",
+        "expectedAttacker": "xenohive",
+        "bytes": 10262443,
+        "finite": true,
+        "roster": [],
+        "afterReset": {
+          "calls": 0,
+          "candidates": 0,
+          "jsCalls": 0,
+          "invalidations": 0,
+          "packed": 0,
+          "appended": 0,
+          "rebuilds": 0,
+          "ready": true,
+          "active": false,
+          "reason": "",
+          "capacity": 0,
+          "packedActors": 0,
+          "memoryBytes": 0,
+          "rows": 0
+        },
+        "afterLoad": {
+          "calls": 0,
+          "candidates": 0,
+          "jsCalls": 0,
+          "invalidations": 0,
+          "packed": 0,
+          "appended": 0,
+          "rebuilds": 0,
+          "ready": true,
+          "active": false,
+          "reason": "",
+          "capacity": 0,
+          "packedActors": 0,
+          "memoryBytes": 0,
+          "rows": 0
+        }
+      },
+      "backends": {
+        "compute": {
+          "active": "cpu",
+          "preference": "cpu",
+          "checking": false,
+          "inFlight": false,
+          "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+          "stats": {
+            "gpuTicks": 0,
+            "cpuRecoveryTicks": 0,
+            "safetyCorrections": 0,
+            "topologyVolumes": 0,
+            "queuedCommands": 0,
+            "lastTickMs": 0,
+            "safetyScans": 0,
+            "safetyIslands": 0,
+            "safetyIslandShips": 0,
+            "safetyFallbacks": 0,
+            "cpuTickMs": 21.63000000342727
+          },
+          "performanceTrial": {
+            "samples": [],
+            "decision": null,
+            "reprobing": false
+          },
+          "errors": [],
+          "lossGuard": {
+            "count": 0,
+            "first": 0
+          },
+          "device": null
+        },
+        "graphics": {
+          "preference": "canvas",
+          "active": "canvas",
+          "checking": false,
+          "reason": "Canvas renderer selected. All gameplay features stay active.",
+          "errors": [],
+          "secureContext": true,
+          "apiAvailable": true,
+          "stats": null,
+          "adapter": null,
+          "contextId": null,
+          "lossGuard": {
+            "count": 0,
+            "first": 0
+          }
+        },
+        "dom": {
+          "rendererStatusText": "CANVAS 2D ACTIVE",
+          "rendererBackend": "canvas",
+          "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+          "rendererBadge": "CANVAS 2D",
+          "simulationStatusText": "COMPATIBILITY SIMULATION",
+          "simulationEngine": "cpu",
+          "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+          "simulationBadge": "CPU SIM",
+          "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+          "simulationTests": "DEVICE TESTS NOT YET RUN"
+        }
+      }
+    },
+    {
+      "kind": "machine",
+      "setup": {
+        "kind": "machine",
+        "ships": 1000,
+        "perSystem": [
+          334,
+          334,
+          332
+        ],
+        "production": true,
+        "reinforce": true,
+        "debrisSeconds": 30,
+        "maxInitialId": 1212,
+        "launched": [
+          541,
+          541
+        ]
+      },
+      "samples": [
+        {
+          "tick": 600,
+          "wallMs": 8308.09999999404,
+          "ships": 937,
+          "rounds": 150,
+          "wrecks": 812,
+          "damaged": 666,
+          "engaged": 837,
+          "visible": 328,
+          "launched": [
+            605,
+            603
+          ],
+          "warWave": 1,
+          "newShips": 126,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 87590,
+            "candidates": 5615408,
+            "jsCalls": 99394,
+            "invalidations": 0,
+            "packed": 269874,
+            "appended": 269874,
+            "rebuilds": 0,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 455,
+            "memoryBytes": 262144,
+            "rows": 80
+          },
+          "heap": 55455009
+        },
+        {
+          "tick": 1200,
+          "wallMs": 10888.800000011921,
+          "ships": 855,
+          "rounds": 275,
+          "wrecks": 1561,
+          "damaged": 585,
+          "engaged": 705,
+          "visible": 301,
+          "launched": [
+            657,
+            651
+          ],
+          "warWave": 1,
+          "newShips": 228,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 102692,
+            "candidates": 6445074,
+            "jsCalls": 254923,
+            "invalidations": 0,
+            "packed": 373540,
+            "appended": 373540,
+            "rebuilds": 0,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 91,
+            "memoryBytes": 262144,
+            "rows": 29
+          },
+          "heap": 97393785
+        },
+        {
+          "tick": 1800,
+          "wallMs": 12194.200000017881,
+          "ships": 775,
+          "rounds": 304,
+          "wrecks": 2157,
+          "damaged": 426,
+          "engaged": 493,
+          "visible": 262,
+          "launched": [
+            719,
+            714
+          ],
+          "warWave": 1,
+          "newShips": 347,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 103024,
+            "candidates": 6462601,
+            "jsCalls": 401511,
+            "invalidations": 0,
+            "packed": 387544,
+            "appended": 387544,
+            "rebuilds": 0,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 113,
+            "memoryBytes": 262144,
+            "rows": 41
+          },
+          "heap": 117567684
+        },
+        {
+          "tick": 2400,
+          "wallMs": 10732.40000000596,
+          "ships": 745,
+          "rounds": 272,
+          "wrecks": 1791,
+          "damaged": 360,
+          "engaged": 375,
+          "visible": 235,
+          "launched": [
+            789,
+            746
+          ],
+          "warWave": 1,
+          "newShips": 431,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 103112,
+            "candidates": 6467241,
+            "jsCalls": 534159,
+            "invalidations": 0,
+            "packed": 392184,
+            "appended": 392184,
+            "rebuilds": 0,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 0,
+            "memoryBytes": 262144,
+            "rows": 0
+          },
+          "heap": 104013595
+        },
+        {
+          "tick": 3000,
+          "wallMs": 9218.700000017881,
+          "ships": 791,
+          "rounds": 286,
+          "wrecks": 1415,
+          "damaged": 328,
+          "engaged": 346,
+          "visible": 229,
+          "launched": [
+            877,
+            804
+          ],
+          "warWave": 2,
+          "newShips": 541,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 103490,
+            "candidates": 6488091,
+            "jsCalls": 662184,
+            "invalidations": 0,
+            "packed": 412877,
+            "appended": 412877,
+            "rebuilds": 0,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 52,
+            "memoryBytes": 262144,
+            "rows": 17
+          },
+          "heap": 126002301
+        },
+        {
+          "tick": 3600,
+          "wallMs": 8912.5,
+          "ships": 772,
+          "rounds": 250,
+          "wrecks": 1057,
+          "damaged": 305,
+          "engaged": 269,
+          "visible": 214,
+          "launched": [
+            915,
+            843
+          ],
+          "warWave": 2,
+          "newShips": 557,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 103959,
+            "candidates": 6515431,
+            "jsCalls": 792563,
+            "invalidations": 0,
+            "packed": 439276,
+            "appended": 439276,
+            "rebuilds": 0,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 48,
+            "memoryBytes": 262144,
+            "rows": 12
+          },
+          "heap": 41324144
+        }
+      ],
+      "continuation": {
+        "uninterrupted": "696454abe750f5c3409b0f5754ca2be0af7f88a3ee3c71f6b762ff0b1a784dd7",
+        "resumed": "696454abe750f5c3409b0f5754ca2be0af7f88a3ee3c71f6b762ff0b1a784dd7",
+        "loadDifference": null,
+        "loadDifferences": [],
+        "difference": null,
+        "shipDifferences": [],
+        "firstPhysical": {
+          "index": -1
+        },
+        "edition": "v3",
+        "defender": "machine",
+        "attacker": "machine",
+        "expectedDefender": "machine",
+        "expectedAttacker": "machine",
+        "bytes": 14436265,
+        "finite": true,
+        "roster": [],
+        "afterReset": {
+          "calls": 0,
+          "candidates": 0,
+          "jsCalls": 0,
+          "invalidations": 0,
+          "packed": 0,
+          "appended": 0,
+          "rebuilds": 0,
+          "ready": true,
+          "active": false,
+          "reason": "",
+          "capacity": 0,
+          "packedActors": 0,
+          "memoryBytes": 0,
+          "rows": 0
+        },
+        "afterLoad": {
+          "calls": 0,
+          "candidates": 0,
+          "jsCalls": 0,
+          "invalidations": 0,
+          "packed": 0,
+          "appended": 0,
+          "rebuilds": 0,
+          "ready": true,
+          "active": false,
+          "reason": "",
+          "capacity": 0,
+          "packedActors": 0,
+          "memoryBytes": 0,
+          "rows": 0
+        }
+      },
+      "backends": {
+        "compute": {
+          "active": "cpu",
+          "preference": "cpu",
+          "checking": false,
+          "inFlight": false,
+          "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+          "stats": {
+            "gpuTicks": 0,
+            "cpuRecoveryTicks": 0,
+            "safetyCorrections": 0,
+            "topologyVolumes": 0,
+            "queuedCommands": 0,
+            "lastTickMs": 0,
+            "safetyScans": 0,
+            "safetyIslands": 0,
+            "safetyIslandShips": 0,
+            "safetyFallbacks": 0,
+            "cpuTickMs": 30.467783342957503
+          },
+          "performanceTrial": {
+            "samples": [],
+            "decision": null,
+            "reprobing": false
+          },
+          "errors": [],
+          "lossGuard": {
+            "count": 0,
+            "first": 0
+          },
+          "device": null
+        },
+        "graphics": {
+          "preference": "canvas",
+          "active": "canvas",
+          "checking": false,
+          "reason": "Canvas renderer selected. All gameplay features stay active.",
+          "errors": [],
+          "secureContext": true,
+          "apiAvailable": true,
+          "stats": null,
+          "adapter": null,
+          "contextId": null,
+          "lossGuard": {
+            "count": 0,
+            "first": 0
+          }
+        },
+        "dom": {
+          "rendererStatusText": "CANVAS 2D ACTIVE",
+          "rendererBackend": "canvas",
+          "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+          "rendererBadge": "CANVAS 2D",
+          "simulationStatusText": "COMPATIBILITY SIMULATION",
+          "simulationEngine": "cpu",
+          "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+          "simulationBadge": "CPU SIM",
+          "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+          "simulationTests": "DEVICE TESTS NOT YET RUN"
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "modules": {
+    "03-main.js": "72768286d112261f007dbf2cc9eb13017c13da52d90b2e655bfcc63812d9d008",
+    "05-save-codec.js": "c655f283c2b8691ce3ddb06dea8c86a0ace99ceb548ad5815006ec7ae230c51c",
+    "06-v2-core.js": "295ff5160bb7a622c5a0da906cafc96fee09a070fc1ce2a2137aff0effe8510a",
+    "07-v2-assets.js": "71e4152da858388cd059440bc049dad85120cab62eb907b305343f820a9862ac",
+    "09-performance-core.js": "8eab0d7a506db2d8c8743b61097aa44ad2db16c5174761f4d2402619163315da",
+    "10-component-core.js": "a9ee4a2b1cac1ec134bece317185e5face1b4051d5eaabdea7fa4d7eda67e70e"
+  },
+  "result": {
+    "fails": 0,
+    "skips": 0,
+    "completed": true,
+    "fatalError": null
+  }
+}

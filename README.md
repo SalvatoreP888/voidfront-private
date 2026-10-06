@@ -112,6 +112,9 @@ node tools/regress_v2_save.cjs     # compact pages, sharing and invalid-save rej
 node tools/regress_v2.mjs          # player workspace, exact continuation, slots and mobile UI
 node tools/regress_components.cjs # 138 connected presets, physical support, malformed blueprints
 node tools/regress_shipyard.mjs   # build/import/deploy, real parts/weapons, mass and exact restore
+node tools/regress_thrusters.cjs  # mounted force/torque, all 138 designs and damage/power bounds
+node tools/regress_thrusters.mjs  # real flight, saved spin, archive compatibility and editor balance
+node tools/regress_thruster_bridge.mjs # mock full/compact compute recovery; host coverage only
 ```
 
 Install the harness dependencies with `npm ci --prefix tools`; its lockfile is committed. The Node server resolves `modular/` relative to its own file on Windows and Linux. `VF_SERVE_ROOT` can point to a separate baseline checkout. On Linux, set the Chromium path and server URL before running suites. For example, with `node tools/serve.mjs 8742`:
@@ -149,6 +152,7 @@ For paired large-battle measurements, serve that baseline separately, set `VF_BA
 
 ## Docs
 
+- [VF-050 verification](docs/VF050_VERIFICATION.md) — mounted thrusters, archive compatibility and sustained performance measurements
 - `docs/V2_PREVIEW.md` — playable V2, measured texture savings and promotion gates
 - `docs/VOIDFRONT_MASTER_PLAN.md` — the 34-item plan (VF-001 → VF-034)
 - `docs/ARCHITECTURE.md` — module map and backend boundaries
