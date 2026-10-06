@@ -5,7 +5,8 @@
 - Capital ships cruise at 38–44% of their previous speed, with 20–26% of
   their previous acceleration and 25–32% of their previous turn rate.
   Lower-speed heading hold and damped real thruster torque prevent rocking
-  around a firing station. Smaller hulls slow down while fighters retain
+  around a firing station. Warp spooling respects the class turn limit.
+  Smaller hulls slow down while fighters retain
   their maneuvering advantage and unchanged hull strength.
 - Real capital hull strength doubles to 2.3× by class. Armor, reactors,
   engines, turrets and connected blocks remain damageable; overwhelming

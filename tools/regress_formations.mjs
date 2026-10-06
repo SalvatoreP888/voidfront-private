@@ -94,10 +94,11 @@ try{
       if(!s)throw new Error('Could not spawn manual-order fixture '+type);
       s.order={kind:'move',x:s.x+120,y:s.y};s.target=null;s.scan=s.aiNext=9999;return s;
     });
-    t.refreshSpatialIndex();t.step(3000);
+    const arrivalTicks=Math.max(3000,Math.ceil(60*Math.max(...craft.map(s=>120/s.d.v+2*s.d.v/s.d.a+15))));
+    t.refreshSpatialIndex();t.step(arrivalTicks);
     const stopped=craft.map(s=>({type:s.type,x:s.x,y:s.y,distance:Math.hypot(s.x-s.order.x,s.y-s.order.y),speed:Math.hypot(s.vx,s.vy)}));
     t.step(120);
-    return{cases:stopped.map((v,i)=>({...v,drift:Math.hypot(craft[i].x-v.x,craft[i].y-v.y)})),finite:t.invariants().finite,roster:t.rosterAudit().mismatches};
+    return{ticks:arrivalTicks,cases:stopped.map((v,i)=>({...v,drift:Math.hypot(craft[i].x-v.x,craft[i].y-v.y)})),finite:t.invariants().finite,roster:t.rosterAudit().mismatches};
   });
   for(const row of arrival.cases)check(`${row.type}: real manual move arrives and settles`,row.distance<=11&&row.speed<.5&&row.drift<1,JSON.stringify(row));
   check('All-class manual integration stays finite with a clean roster',arrival.finite&&arrival.roster.length===0);

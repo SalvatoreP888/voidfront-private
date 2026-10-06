@@ -63,7 +63,7 @@ try{
    const from=n.system===1?team===0?0:2:1,x=from===0?35000:from===2?107000:66000;
    const s=t.spawn(team,'battleship',x,39000,false);s.systemId=from;s.lastDanger=-1000;s.jumpCooldown=0;s.target=null;s.order={kind:'move',x:n.x,y:n.y};return{s,goal:s.order};}
   for(const id of VFBattlePacing.anchors){const n=st.sites[id];clear();n.owner=0;n.timer=0;n.target=t.spawn(1,'fighter',n.x+n.r+600,n.y,false);const before=st.rounds.length;for(let i=0;i<600;i++)t.siteBatteries();const unarmed=n.type==='anchor'&&n.range===0&&n.shots===0&&n.target===null&&!st.rounds.slice(before).some(p=>p.siteSource===id);
-   for(const team of [0,1]){const {s,goal}=setup(n,team),began=triad.begin(s,goal),arrivalSite=s.transit?.arrivalSite;let arrived=false;if(began){for(let k=0;k<4000&&s.transit;k++)triad.advance(s);arrived=!s.transit&&s.systemId===n.system&&Math.hypot(s.x-n.x,s.y-n.y)<2000;}rows.push({id,team,unarmed,began,arrivalSite,arrived});}
+   for(const team of [0,1]){const {s,goal}=setup(n,team),began=triad.begin(s,goal),arrivalSite=s.transit?.arrivalSite;let arrived=false,chargeTurn=Infinity;if(began){s.angle=s.transit.departureHeading+Math.PI;const before=s.angle;triad.advance(s);chargeTurn=Math.abs(s.angle-before)*60;for(let k=0;k<4000&&s.transit;k++)triad.advance(s);arrived=!s.transit&&s.systemId===n.system&&Math.hypot(s.x-n.x,s.y-n.y)<2000;}rows.push({id,team,unarmed,began,arrivalSite,arrived,chargeTurn,turnLimit:s.d.turn});}
   }
   const n=st.sites[7],{s,goal}=setup(n,0),owned=t.warpAnchorReady(n,0),enemy=t.warpAnchorReady(n,1);n.contested=true;const contested=t.warpAnchorReady(n,0);n.contested=false;n.supply[0]=false;const isolated=t.warpAnchorReady(n,0);n.supply[0]=true;n.owner=-1;const neutral=t.warpAnchorReady(n,0);n.owner=0;t.setSandboxOption('concordWarp',false);const disabled=t.warpAnchorReady(n,0);t.setSandboxOption('concordWarp',true);
   const began=triad.begin(s,goal),chosen=s.transit?.arrivalSite;n.owner=1;n.supply=[false,true];let rerouted=false;if(began){s.transit.phase='cruise';s.transit.remaining=0;triad.advance(s);rerouted=s.transit.arrivalSite===null&&Math.abs(s.transit.x1-triad.entries[s.transit.from+':'+s.transit.to].x)<2000;}
@@ -71,6 +71,7 @@ try{
  });evidence.gates=gates;
  record('All five gates are unarmed warp anchors',gates.rows.length===10&&gates.rows.every(r=>r.unarmed),gates.rows);
  record('Either side can capture and arrive at every gate',gates.rows.every(r=>r.began&&r.arrivalSite===r.id&&r.arrived),gates.rows);
+ record('Warp spooling respects the slower capital turn limit',gates.rows.every(r=>r.chargeTurn<=r.turnLimit+1e-8),gates.rows.map(({id,team,chargeTurn,turnLimit})=>({id,team,chargeTurn,turnLimit})));
  record('Enemy, neutral, contested, isolated and disabled anchors refuse arrivals',gates.eligibility.owned&&Object.entries(gates.eligibility).filter(([k])=>k!=='owned').every(([,v])=>!v),gates.eligibility);
  record('Losing a gate during a jump safely reroutes the arrival',gates.loss.began&&gates.loss.chosen===7&&gates.loss.rerouted,gates.loss);
  record('Anchors preserve the two-leg Sol to Nidus route',gates.adjacent);

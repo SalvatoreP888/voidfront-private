@@ -4554,7 +4554,7 @@ function updateSystemTransfer(s){
  if(!canSystemJump(t.from,t.to)){s.transit=null;s.warp=0;s.jumpCooldown=sim+5;interstellar.blocked++;if(t.holdCounted){t.holdCounted=false;interstellar.arrivalsWaiting=Math.max(0,interstellar.arrivalsWaiting-1);}return true;}
  t.phaseTime+=DT;t.remaining-=DT;t.left=Math.max(0,t.left-DT);
  if(t.phase==='charging'){
-  s.angle+=clamp(angdiff(t.departureHeading,s.angle),-DT*.65,DT*.65);s.turret=s.angle;
+  const chargeTurn=battlePacing?Math.min(.65,flightTurn(s)):.65;s.angle+=clamp(angdiff(t.departureHeading,s.angle),-DT*chargeTurn,DT*chargeTurn);s.turret=s.angle;
   if(t.remaining<=0){t.phase='cruise';t.phaseTime=0;t.remaining=t.cruise;s.aiMode='HYPERSPACE / '+SYSTEMS[t.to].name.toUpperCase();}
  }else if(t.phase==='cruise'){
   if(t.remaining<=0){const arrival=safeSystemArrival(s,t);if(!arrival){t.remaining=.35;t.left+=.35;t.waited+=.35;if(!t.holdCounted){t.holdCounted=true;interstellar.arrivalsWaiting++;}s.aiMode='HOLDING / ARRIVAL LANE OCCUPIED';return true;}
