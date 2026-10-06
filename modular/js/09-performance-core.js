@@ -50,7 +50,7 @@
    }catch(error){this.reason=String(error.message||error);this.counters.invalidations++;}
   }
   observe(q){
-   if(!this.active)return;const slot=this.actors.get(q);if(slot?.frame!==this.frame)return;
+   if(!this.active||!this.count)return;const slot=this.actors.get(q);if(slot?.frame!==this.frame)return;
    try{this.write(q,slot.index);}catch(error){this.reason=String(error.message||error);this.active=false;this.counters.invalidations++;}
   }
   end(){this.active=false;this.grid=null;}

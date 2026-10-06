@@ -7,6 +7,7 @@
   brake, strafe and counter torque. Surviving block mass, center and inertia
   determine acceleration and rotation. Damaged drives can produce drift;
   repaired jets regain control. Turning pivots around the surviving mass center.
+  Detached pieces inherit drive spin and velocity about that center.
 - Shipyard shows an engine-balance readout and a mass-center marker in Systems
   view. Faction ships retain their connected designs, palettes and weapons.
 - Saves preserve angular drive velocity and the movement rule. Older saved

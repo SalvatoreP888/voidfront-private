@@ -67,6 +67,7 @@ opposed pairs for braking, strafing and torque correction. Their distance
 from the surviving mass center determines turning authority; losing an engine
 or jet can leave an imbalance that the remaining drives cannot fully correct.
 Repair restores output. Unpowered ships coast with their remaining inertia.
+Detached sections inherit drive rotation and local velocity about the mass center.
 The controller uses existing class thrust/turn ratings to calibrate engine
 strength; weapon and faction ratings are unchanged.
 
