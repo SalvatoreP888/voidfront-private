@@ -1,5 +1,24 @@
 # Voidfront — Performance Ledger
 
+## VF-046 — exact dense-battle steering (2026-10-06)
+
+Against released VF-045 (`f1fef09`), three alternating same-browser software
+CPU/Canvas repetitions measured 22.1%, 28.4%, 27.9% and 32.1% less simulation
+time at 1,000, 2,000, 5,000 and 10,000 initial ships. Autonomous 5,000-ship
+repeats measured 34.1% less. All complete states and paired painted battle/
+minimap pixels match. Small timing differences, including a single sparse
+Militia slowdown that did not repeat, remain subject to host noise.
+
+The accepted implementation embeds an original Float64 ordered steering loop,
+keeps native `Math.hypot`, updates live packets within the existing movement
+phase, avoids neighbor copies, factors exact voxel slabs and reduces redundant
+Canvas state calls. Compiled contacts and other low-yield experiments were
+discarded. All 21 functional suites pass, including sustained production,
+portable continuation, both shipped builds, heavy hits, all factions and V1.
+The physical GPU adapter check is skipped; these numbers are not hardware FPS
+or a 10,000-ship production promotion. Details/raw evidence/rollback:
+[VF-046 large battles](docs/VF046_LARGE_BATTLES.md).
+
 Gate for every entry: `node tools/perf_bench.mjs` (no metric worse than baseline) AND
 `node tools/regress_alpha.mjs` (18/18 PASS) AND `python tools/build_monolith.py` clean.
 

@@ -1,0 +1,82 @@
+// Paired source builds: identical V2 rules, complete compact state and pixels.
+// Timings use CPU/Canvas on the same browser; they do not qualify hardware FPS.
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter,readBackendStatus} from './harness.mjs';
+import {setupSwarmBattle} from './swarm_fixture.mjs';
+import {setupSustainedBattle} from './sustained_fixture.mjs';
+const baseline=process.env.VF_BASELINE_URL;
+if(!baseline)throw Error('VF_BASELINE_URL is required');
+const sizes=(process.env.VF_BATTLE_SIZES||'1000,2000,5000').split(',').map(Number);
+const repeats=Number(process.env.VF_REPEAT||3),ticks=Number(process.env.VF_TICKS||180),warm=Number(process.env.VF_WARM||180),frames=Number(process.env.VF_FRAMES||60);
+const kind=process.env.VF_KIND||'swarm',autonomous=process.env.VF_AUTONOMOUS==='1',profile=process.env.VF_PROFILE==='1';
+const edition=process.env.VF_EDITION||'v2',wasmOff=process.env.VF_WASM_OFF==='1';
+const filename=process.env.VF_EVIDENCE_NAME;
+if(!filename||!/^[\w-]+\.json$/.test(filename))throw Error('A new VF_EVIDENCE_NAME is required');
+if(!sizes.every(n=>Number.isInteger(n)&&n>=62&&n%2===0)||![repeats,ticks,frames].every(n=>Number.isInteger(n)&&n>0)||!Number.isInteger(warm)||warm<0)throw Error('Invalid benchmark dimensions');
+if(!['swarm','mixed','militia','capital','machine'].includes(kind))throw Error('Invalid battle kind');
+if(!['v1','v2'].includes(edition))throw Error('Invalid game edition');
+const {browser,args}=await launchBrowser(),{page,errors}=await openAppPage(browser),reporter=createReporter(),{check,summary,applyExit}=reporter;
+if(wasmOff)await page.evaluateOnNewDocument(()=>{window.WebAssembly=undefined;});
+const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
+const median=a=>a.slice().sort((a,b)=>a-b)[Math.floor(a.length/2)];
+const evidence={capturedAt:new Date().toISOString(),label:'software CPU/Canvas; hardware FPS unqualified',baselineCommit:process.env.VF_BASELINE_COMMIT||'unspecified',candidateParent:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),browser:await browser.version(),args,viewport:{width:1280,height:800,dpr:1},seed:79321,kind,edition,wasmOff,autonomous,repeats,measuredTicks:ticks,warmupTicks:warm,renderFrames:frames,stageProfiling:profile,excluded:['derived _staticMark'],battles:[],errors};
+let completed=false,fatalError=null;
+async function prepare(url,ships){
+ await gotoApp(page,url);await waitAppReady(page);await selectComputeBackend(page,'cpu');await selectRenderBackend(page,'canvas');
+ await page.evaluate(async edition=>{const t=vf().__test,v=vf().__v2;t.pause(true);await v.start({...v.configuration(),edition,defender:'aegis',attacker:'xenohive',seed:79321,production:false,reinforceDefender:false,reinforceAttacker:false});t.pause(true);},edition);
+ const placed=await fixture(ships);
+ await page.evaluate(()=>vf().__test.bench(60,2)); // JIT warmup, then a fresh battle.
+ await fixture(ships);
+ await page.evaluate(({warm,profile})=>{vf().__test.step(warm);vf().__test.perf(profile);}, {warm,profile});
+ return placed;
+}
+async function fixture(ships){
+ const placed=await page.evaluate(kind==='swarm'?setupSwarmBattle:setupSustainedBattle,kind==='swarm'?{ships}:{kind,ships});
+ await page.evaluate(autonomous=>{const t=vf().__test;t.state().options.shakes=false;if(autonomous)for(const s of t.state().ships)if(s.alive){s.order=null;s.scan=0;}t.refreshSpatialIndex();},autonomous);
+ if(placed.ships!==ships)throw Error('Fixture truncated ships');
+ return placed;
+}
+async function capture(){return page.evaluate(async()=>{
+ const norm=v=>Array.isArray(v)?v.map(norm):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().filter(k=>k!=='_staticMark').map(k=>[k,norm(v[k])])):v;
+ const digest=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(n=>n.toString(16).padStart(2,'0')).join('');
+ const text=JSON.stringify(norm(await vf().__v2.capture()));
+ // The hidden WebGPU overlay precedes #space in the DOM. Read the selected
+ // Canvas battle surface explicitly; a blank spare canvas is not a pixel gate.
+ const gameCanvas=document.getElementById('space'),minimap=document.getElementById('map');
+ const pixels=gameCanvas.getContext('2d').getImageData(0,0,gameCanvas.width,gameCanvas.height).data;
+ const miniPixels=minimap.getContext('2d').getImageData(0,0,minimap.width,minimap.height).data;
+ let opaque=0;const colors=new Set();for(let i=0;i<pixels.length;i+=4){if(pixels[i+3])opaque++;if(colors.size<32)colors.add((pixels[i]<<24)|(pixels[i+1]<<16)|(pixels[i+2]<<8)|pixels[i+3]);}
+ return{state:await digest(new TextEncoder().encode(text)),bytes:text.length,pixels:await digest(pixels),minimap:await digest(miniPixels),surface:{width:gameCanvas.width,height:gameCanvas.height,opaque,colors:colors.size}};
+});}
+try{
+ await page.setViewport({width:1280,height:800});
+ for(const size of sizes){
+  const battle={ships:size,variants:{baseline:{url:baseline,samples:[]},candidate:{url:resolveBaseUrl(),samples:[]}}};let reference;
+  for(let run=0;run<repeats;run++)for(const name of run%2?['candidate','baseline']:['baseline','candidate']){
+   const variant=battle.variants[name];variant.setup=await prepare(variant.url,size);
+   const bench=await page.evaluate(({ticks,frames})=>{const t=vf().__test,start=performance.now();t.step(ticks);const simMs=performance.now()-start;t.render();const drawStart=performance.now();for(let i=0;i<frames;i++)t.render();return{simMsPerTick:simMs/ticks,renderMsPerFrame:(performance.now()-drawStart)/frames,status:vf().__v2.status(),stages:t.perf(),steering:t.steeringCacheStats(),steeringKernel:t.steeringKernelStats?.()||null,pool:t.poolStats(),heap:performance.memory?.usedJSHeapSize};},{ticks,frames});
+   const state=await capture();reference??=state;
+   check(`${size} ${name} ${run+1}: complete state matches baseline`,state.state===reference.state,state.state);
+   check(`${size} ${name} ${run+1}: painted battle surface`,state.surface.opaque>10000&&state.surface.colors>8,JSON.stringify(state.surface));
+   const iv=await page.evaluate(()=>vf().__test.invariants()),roster=await page.evaluate(()=>vf().__test.rosterAudit());
+   check(`${size} ${name} ${run+1}: finite combat and complete roster`,iv.finite&&bench.status.engaged>0&&bench.status.rounds>0&&roster.mismatches.length===0,JSON.stringify({ships:bench.status.ships,engaged:bench.status.engaged,rounds:bench.status.rounds,wrecks:bench.status.wrecks}));
+   variant.samples.push({...bench,fingerprint:state});variant.backends=await readBackendStatus(page);
+   variant.mainSHA256=hash(await(await fetch(new URL('js/03-main.js',variant.url))).text());
+   if(name==='candidate')variant.kernelSHA256=hash(await(await fetch(new URL('js/09-performance-core.js',variant.url))).text());
+  }
+  // Compare pixels within each A/B pair. Canvas raster warmup can change the
+  // baseline itself between repeat 1 and later repeats; complete simulation
+  // state still matches the first independent baseline across every repeat.
+  for(let run=0;run<repeats;run++){const a=battle.variants.baseline.samples[run].fingerprint,b=battle.variants.candidate.samples[run].fingerprint;check(`${size} pair ${run+1}: exact battle and minimap pixels`,a.pixels===b.pixels&&a.minimap===b.minimap,JSON.stringify({baseline:a.pixels,candidate:b.pixels}));}
+  for(const variant of Object.values(battle.variants))variant.median=Object.fromEntries(['simMsPerTick','renderMsPerFrame'].map(k=>[k,median(variant.samples.map(s=>s[k]))]));
+  battle.gainPercent=Object.fromEntries(['simMsPerTick','renderMsPerFrame'].map(k=>[k,100*(1-battle.variants.candidate.median[k]/battle.variants.baseline.median[k])]));
+  evidence.battles.push(battle);console.log(JSON.stringify({size,baseline:battle.variants.baseline.median,candidate:battle.variants.candidate.median,gainPercent:battle.gainPercent}));
+ }
+ check('Zero page and console errors',errors.length===0,errors.join(' | '));summary('paired '+edition+' large battles');completed=true;
+}catch(error){fatalError=String(error);throw error;
+}finally{
+ evidence.result={fails:reporter.fails,skips:reporter.skips,completed,fatalError};fs.writeFileSync(new URL('./perf_evidence/'+filename,import.meta.url),JSON.stringify(evidence,null,2)+'\n');await browser.close();
+}
+applyExit();

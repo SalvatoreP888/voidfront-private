@@ -1,7 +1,7 @@
 {
-  "builder": "vf043-1",
+  "builder": "vf046-1",
   "inputs": {
-    "modular/index.html": "c25b64c1223262e21a7d1d863e455375b0e0f2aa1e0542c4ee1b2727e19b877b",
+    "modular/index.html": "dbde2542aac64f24256eadc0c3103502613afeecadbceaa7452a15ee84f29d61",
     "modular/css/01-voidfront.css": "11885524a0b1deaf416e1c475b5eb6f43a286c48bc62168691c9d08897264d1c",
     "modular/css/02-living-fleets.css": "0ffcf1da7032ab6b16d0a38b4a2f70cbf85940a39f6e3f46b8cb7133ef176d3c",
     "modular/css/03-v2.css": "989f8c9d1ab85c85225dc84540848f02d3ec25f887c2f02e6500a64d39396f64",
@@ -11,12 +11,13 @@
     "modular/js/06-v2-core.js": "295ff5160bb7a622c5a0da906cafc96fee09a070fc1ce2a2137aff0effe8510a",
     "modular/js/05-save-codec.js": "21e818689f8a46064618704d1b70313845bfc368154a3c734cff815986f68fa0",
     "modular/js/07-v2-assets.js": "158c1be8981602e07a88c8ef403c34b364d7ee38bcd59c941663b2fbf6608b1e",
-    "modular/js/03-main.js": "ba89c005baf7efe2664ed2090f4c4b302477e4fa65b757d8bcf823cdefc3dfeb",
+    "modular/js/09-performance-core.js": "f98d42e44ebd7055f3fc9057077fee606f779ea709c9585092572853f46a41c4",
+    "modular/js/03-main.js": "8ea63e850cfdd6e370a9a30c3de72e5cda4e443e20ec95768f3f0fecac5a6923",
     "modular/js/08-v2-ui.js": "357391f6a8d825e52014f6cc8764dcfacf6097023d331f5597f166458f4ff1ad"
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "502c5a5d1d0d3cdfa550cf63e2b613ec791268a9580d3b66fb2e464618a3c77d",
-    "chars": 968918
+    "sha256": "3f789974476894ce52a5f9ec63c27281658a9726489ca57b2a629ae821f4e642",
+    "chars": 982355
   }
 }

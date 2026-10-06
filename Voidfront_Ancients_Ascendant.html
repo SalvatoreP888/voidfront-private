@@ -2600,6 +2600,95 @@ window.VoidfrontGPU={GPUCanvas2D,shader:SHADER,version:'1.0.0'};
 
 </script>
 <script>
+/* Ordered Float64 CPU steering kernel; all caches are disposable. */
+(function(root,factory){'use strict';const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.VFPerformanceCore=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
+ 'use strict';
+ // BEGIN GENERATED STEERING WASM
+ // Source SHA-256: 10b8cbe3f495d56eec873d2e1a9cf823db222224e3c8fe0eef5f4a2e6826f6c0; AssemblyScript 0.28.20; fastMath disabled.
+ const STEERING_WASM=new Uint8Array([0,97,115,109,1,0,0,0,1,24,2,96,14,127,127,127,127,124,127,127,127,127,127,124,124,124,127,0,96,2,124,124,1,124,2,12,1,2,118,102,5,104,121,112,111,116,0,1,3,2,1,0,5,3,1,0,0,7,22,2,9,110,101,105,103,104,98,111,114,115,0,1,6,109,101,109,111,114,121,2,0,10,201,8,1,198,8,2,23,124,5,127,32,0,32,3,65,7,116,106,34,38,43,3,0,33,28,32,38,43,3,8,33,27,32,38,43,3,16,33,26,32,38,43,3,24,33,25,32,38,43,3,32,33,24,32,38,43,3,72,33,33,32,38,43,3,80,33,23,32,38,43,3,88,33,22,3,64,32,2,32,41,74,4,64,32,0,32,1,32,41,65,2,116,106,40,2,0,34,38,65,7,116,106,33,39,2,64,32,3,32,38,70,4,127,65,1,5,32,39,43,3,96,68,0,0,0,0,0,0,0,0,97,11,4,127,65,1,5,32,39,43,3,104,68,0,0,0,0,0,0,0,0,98,11,13,0,32,24,32,39,43,3,32,34,21,160,34,16,32,4,160,34,20,68,0,0,0,0,0,128,102,64,160,68,0,0,0,0,0,0,110,64,68,0,0,0,0,0,0,0,0,32,5,27,165,68,0,0,0,0,0,0,240,63,160,34,15,32,27,32,39,43,3,8,161,34,35,153,34,18,99,32,28,32,39,43,3,0,161,34,34,153,34,17,32,15,100,114,13,0,65,1,32,40,32,16,68,0,0,0,0,0,0,54,64,160,34,16,68,0,0,0,0,0,0,240,63,160,34,15,32,18,102,65,0,65,0,32,15,32,17,102,32,40,65,1,32,8,27,27,27,4,127,32,34,32,35,16,0,32,16,99,5,65,0,11,27,33,40,32,39,43,3,112,68,0,0,0,0,0,0,0,0,100,13,0,32,34,32,34,162,32,35,32,35,162,160,34,19,32,20,32,20,162,99,4,64,32,20,68,154,153,153,153,153,153,185,63,32,19,159,34,15,32,15,68,0,0,0,0,0,0,0,0,97,27,34,16,161,32,20,163,33,15,32,36,32,34,32,16,163,32,15,162,160,33,36,32,14,32,35,32,16,163,32,15,162,160,33,14,11,32,19,32,20,68,0,0,0,0,0,128,102,64,160,34,15,32,15,162,99,4,64,32,26,32,39,43,3,16,161,34,17,32,17,162,32,25,32,39,43,3,24,161,34,16,32,16,162,160,34,15,68,0,0,0,0,0,0,240,63,100,4,64,32,34,32,17,32,34,32,17,162,32,35,32,16,162,160,154,32,15,163,68,102,102,102,102,102,102,2,64,164,68,0,0,0,0,0,0,0,0,165,34,15,162,160,34,18,32,18,162,32,35,32,16,32,15,162,160,34,17,32,17,162,160,34,16,32,20,32,20,162,99,32,15,68,123,20,174,71,225,122,180,63,100,113,4,64,68,0,0,0,0,0,0,240,63,68,0,0,0,0,0,0,240,63,32,16,159,34,15,32,15,68,0,0,0,0,0,0,0,0,97,27,34,16,32,20,163,68,0,0,0,0,0,0,240,63,164,161,68,51,51,51,51,51,51,227,63,68,205,204,204,204,204,204,220,63,32,6,27,162,33,15,32,36,32,18,32,16,163,32,11,154,32,12,163,32,16,68,0,0,0,0,0,0,240,63,100,34,38,27,32,15,162,160,33,36,32,14,32,17,32,16,163,32,10,32,12,163,32,38,27,32,15,162,160,33,14,11,11,11,32,21,68,0,0,0,0,0,0,52,64,102,33,38,32,7,65,0,32,6,27,4,127,32,39,43,3,88,32,22,98,5,65,0,11,32,38,113,4,127,32,19,32,21,68,0,0,0,0,0,64,101,64,160,34,15,32,15,162,99,5,65,0,11,4,64,68,0,0,0,0,0,0,240,63,68,0,0,0,0,0,0,240,63,32,19,159,34,15,32,15,68,0,0,0,0,0,0,0,0,97,27,34,16,32,21,161,68,0,0,0,0,0,64,101,64,163,68,0,0,0,0,0,0,240,63,164,161,68,154,153,153,153,153,153,225,63,162,68,102,102,102,102,102,102,214,63,68,0,0,0,0,0,0,240,63,32,9,27,162,33,15,32,36,32,34,32,16,163,32,15,162,160,33,36,32,14,32,35,32,16,163,32,15,162,160,33,14,11,32,37,65,20,72,32,19,68,0,0,0,0,0,32,236,64,99,65,0,32,33,68,0,0,0,0,0,0,0,0,98,65,0,32,5,27,4,127,32,39,43,3,72,32,33,97,5,65,0,11,4,127,32,39,43,3,80,32,23,97,5,65,0,11,27,113,4,64,32,32,32,39,43,3,40,160,33,32,32,31,32,39,43,3,48,160,33,31,32,30,32,39,43,3,56,160,33,30,32,29,32,39,65,64,107,43,3,0,160,33,29,32,37,65,1,106,33,37,11,11,32,41,65,1,106,33,41,12,1,11,11,32,13,32,36,57,3,0,32,13,32,14,57,3,8,32,13,32,32,57,3,16,32,13,32,31,57,3,24,32,13,32,30,57,3,32,32,13,32,29,57,3,40,32,13,32,37,183,57,3,48,32,13,68,0,0,0,0,0,0,240,63,68,0,0,0,0,0,0,0,0,32,40,27,57,3,56,11]);
+ // END GENERATED STEERING WASM
+ let compiled=null;
+ class SteeringKernel{
+  constructor(systemOf,options={}){this.systemOf=systemOf;this.disabled=!!options.disabled;this.clear();}
+  clear(){
+   this.active=false;this.grid=null;this.actors=new WeakMap();this.groups=new WeakMap();this.buckets=new WeakMap();this.used=[];this.nextGroup=1;this.frame=0;this.capacity=0;this.count=0;
+   this.counters={calls:0,candidates:0,jsCalls:0,invalidations:0,packed:0};this.ready=false;this.reason='';this.instance=null;this.memory=null;this.records=this.indices=this.output=null;
+   try{
+    if(this.disabled||typeof WebAssembly==='undefined')throw Error('WebAssembly unavailable or disabled');
+    if(!compiled)compiled=new WebAssembly.Module(STEERING_WASM);
+    this.instance=new WebAssembly.Instance(compiled,{vf:{hypot:Math.hypot},env:{abort(){throw Error('Steering kernel rejected its input');}}});
+    this.memory=this.instance.exports.memory;this.ready=true;
+   }catch(error){this.reason=String(error.message||error);}
+  }
+  reserve(count){
+   if(count<=this.capacity)return;this.capacity=Math.max(512,2**Math.ceil(Math.log2(count)));
+   this.recordBase=65600;this.indexBase=this.recordBase+this.capacity*128;
+   const bytes=this.indexBase+this.capacity*4,pages=Math.ceil(bytes/65536);
+   const current=this.memory.buffer.byteLength/65536;if(pages>current)this.memory.grow(pages-current);
+   this.records=new Float64Array(this.memory.buffer,this.recordBase,this.capacity*16);
+   this.indices=new Uint32Array(this.memory.buffer,this.indexBase,this.capacity);
+   this.output=new Float64Array(this.memory.buffer,65536,8);
+  }
+  groupTag(group){if(!group)return 0;let tag=this.groups.get(group);if(tag===undefined){tag=this.nextGroup++;this.groups.set(group,tag);}return tag;}
+  write(q,index){
+   const a=this.records,k=index*16;
+   a[k]=q.x;a[k+1]=q.y;a[k+2]=q.vx;a[k+3]=q.vy;a[k+4]=q.r;
+   a[k+5]=q.px;a[k+6]=q.py;a[k+7]=q.pvx;a[k+8]=q.pvy;a[k+9]=this.groupTag(q.group);a[k+10]=this.systemOf(q);a[k+11]=q.team;
+   a[k+12]=q.alive?1:0;a[k+13]=q.transit?1:0;a[k+14]=q.warp;
+  }
+  begin(grid){
+   // Actor/group/bucket keys are weak. Reused typed ordinals and records never
+   // hold actors, never enter saves, and reset releases peak-size allocations.
+   this.used.length=0;
+   this.active=false;this.grid=grid;this.build=grid.builds;this.insert=grid.inserts;this.frame++;
+   let count=0;for(const bucket of grid.active)count+=bucket.length;
+   if(!this.ready||count<512)return;
+   try{
+    this.reserve(count);this.count=0;
+    for(const bucket of grid.active)for(const q of bucket){let slot=this.actors.get(q);if(slot?.frame===this.frame)continue;if(!slot){slot={frame:0,index:0};this.actors.set(q,slot);}slot.frame=this.frame;slot.index=this.count++;this.write(q,slot.index);}
+    this.counters.packed+=this.count;this.active=true;
+   }catch(error){this.reason=String(error.message||error);this.counters.invalidations++;}
+  }
+  observe(q){
+   if(!this.active)return;const slot=this.actors.get(q);if(slot?.frame!==this.frame){this.active=false;return;}
+   try{this.write(q,slot.index);}catch(error){this.reason=String(error.message||error);this.active=false;this.counters.invalidations++;}
+  }
+  end(){this.active=false;this.grid=null;}
+  prepare(s,buckets){
+   if(!this.active){this.counters.jsCalls++;return -1;}
+   if(this.grid.builds!==this.build||this.grid.inserts!==this.insert){this.counters.invalidations++;this.active=false;return -1;}
+   let count=0;for(const bucket of buckets)count+=bucket.length;
+   // Tiny neighborhoods run the unchanged JS loop; this is a cost threshold,
+   // not a cap. A large neighborhood always includes every ordered candidate.
+   if(count<48||count>this.capacity){this.counters.jsCalls++;return -1;}
+   const owner=this.actors.get(s);if(owner?.frame!==this.frame){this.active=false;return -1;}
+   try{
+    this.write(s,owner.index);let at=0;
+    for(const bucket of buckets){
+     let row=this.buckets.get(bucket);
+     if(!row||row.frame!==this.frame){
+      if(!row){row={frame:0,indices:new Uint32Array(0),view:null};this.buckets.set(bucket,row);}
+      if(row.indices.length<bucket.length||row.indices.length>Math.max(64,bucket.length*4))row.indices=new Uint32Array(Math.max(32,2**Math.ceil(Math.log2(bucket.length))));
+      for(let i=0;i<bucket.length;i++){const slot=this.actors.get(bucket[i]);if(slot?.frame!==this.frame)throw Error('Spatial membership changed');row.indices[i]=slot.index;}
+      row.frame=this.frame;row.view=row.indices.subarray(0,bucket.length);this.used.push(row);
+     }
+     this.indices.set(row.view,at);at+=row.view.length;
+    }
+    this.queryCount=count;return owner.index;
+   }catch(error){this.reason=String(error.message||error);this.counters.invalidations++;this.active=false;return -1;}
+  }
+  calculate(s,buckets,pad,small,fighter,tactical,goalX,goalY,goalDistance){
+   const owner=this.prepare(s,buckets);if(owner<0)return null;
+   this.instance.exports.neighbors(this.recordBase,this.indexBase,this.queryCount,owner,pad,small,fighter,!!s.battle,tactical,s.factionKey==='imperium',goalX,goalY,goalDistance,65536);
+   this.counters.calls++;this.counters.candidates+=this.queryCount;return this.output;
+  }
+  stats(){return{...this.counters,ready:this.ready,active:this.active,reason:this.reason,capacity:this.capacity,packedActors:this.count,memoryBytes:this.memory?.buffer.byteLength||0,rows:this.used.length};}
+ }
+ return{SteeringKernel};
+});
+
+</script>
+<script>
 
 (()=>{'use strict';
 const root=document.getElementById('vf');if(root.dataset.started)return;root.dataset.started='1';
@@ -2835,7 +2924,15 @@ const perfRecorder={enabled:false,cap:512,stats:new Map(),enable(on=true){this.e
 class Grid{constructor(cell){this.cell=cell;this.cells=new Map();this.active=[];this.builds=0;this.inserts=0;this.maxOccupancy=0;this.totalCandidates=0;this.lastCandidates=0;}key(x,y){return y*16384+x;}build(items){this.builds++;for(const a of this.active)a.length=0;this.active.length=0;for(const q of items){if(q.alive===false||q.transit)continue;const k=this.key(Math.floor(q.x/this.cell),Math.floor(q.y/this.cell));let bucket=this.cells.get(k);if(!bucket){bucket=[];this.cells.set(k,bucket);}if(!bucket.length)this.active.push(bucket);bucket.push(q);if(bucket.length>this.maxOccupancy)this.maxOccupancy=bucket.length;}
  // Release abandoned buckets from visited-but-now-empty cells so the Map cannot grow with the world's
  // traversed area. Live buckets stay untouched (same rule as the biter grid's prune).
- if(this.cells.size>Math.max(256,this.active.length*4)){const live=new Map();for(const a of this.active)if(a.length)live.set(this.key(Math.floor(a[0].x/this.cell),Math.floor(a[0].y/this.cell)),a);this.cells=live;}}insert(q){if(q.alive===false||q.transit)return;this.inserts++;const k=this.key(Math.floor(q.x/this.cell),Math.floor(q.y/this.cell));let a=this.cells.get(k);if(!a){a=[];this.cells.set(k,a);}if(!a.length)this.active.push(a);a.push(q);}near(x,y,r,out=[]){if(v2Engine.queryCache&&r>=this.cell*2)return V2Core.gridNear(this,x,y,r,out);out.length=0;const c=this.cell,iy0=Math.floor((y-r)/c),iy1=Math.floor((y+r)/c),ix0=Math.floor((x-r)/c),ix1=Math.floor((x+r)/c);for(let iy=iy0;iy<=iy1;iy++)for(let ix=ix0;ix<=ix1;ix++){const b=this.cells.get(this.key(ix,iy));if(b)for(const q of b)out.push(q);}this.lastCandidates=out.length;this.totalCandidates+=out.length;return out;}nearHull(x,y,r,reach,out=[]){out.length=0;const c=this.cell,iy0=Math.floor((y-r)/c),iy1=Math.floor((y+r)/c),ix0=Math.floor((x-r)/c),ix1=Math.floor((x+r)/c);for(let iy=iy0;iy<=iy1;iy++)for(let ix=ix0;ix<=ix1;ix++){const b=this.cells.get(this.key(ix,iy));if(b)for(const q of b){const limit=q.r*1.25+reach;if(Math.abs(q.x-x)>limit||Math.abs(q.y-y)>limit)continue;out.push(q);}}this.lastCandidates=out.length;this.totalCandidates+=out.length;return out;}}
+ if(this.cells.size>Math.max(256,this.active.length*4)){const live=new Map();for(const a of this.active)if(a.length)live.set(this.key(Math.floor(a[0].x/this.cell),Math.floor(a[0].y/this.cell)),a);this.cells=live;}}insert(q){if(q.alive===false||q.transit)return;this.inserts++;const k=this.key(Math.floor(q.x/this.cell),Math.floor(q.y/this.cell));let a=this.cells.get(k);if(!a){a=[];this.cells.set(k,a);}if(!a.length)this.active.push(a);a.push(q);}near(x,y,r,out=[]){if(v2Engine.queryCache&&r>=this.cell*2)return V2Core.gridNear(this,x,y,r,out);out.length=0;const c=this.cell,iy0=Math.floor((y-r)/c),iy1=Math.floor((y+r)/c),ix0=Math.floor((x-r)/c),ix1=Math.floor((x+r)/c);for(let iy=iy0;iy<=iy1;iy++)for(let ix=ix0;ix<=ix1;ix++){const b=this.cells.get(this.key(ix,iy));if(b)for(const q of b)out.push(q);}this.lastCandidates=out.length;this.totalCandidates+=out.length;return out;}nearHull(x,y,r,reach,out=[]){out.length=0;const c=this.cell,iy0=Math.floor((y-r)/c),iy1=Math.floor((y+r)/c),ix0=Math.floor((x-r)/c),ix1=Math.floor((x+r)/c);for(let iy=iy0;iy<=iy1;iy++)for(let ix=ix0;ix<=ix1;ix++){const b=this.cells.get(this.key(ix,iy));if(b)for(const q of b){const limit=q.r*1.25+reach;if(Math.abs(q.x-x)>limit||Math.abs(q.y-y)>limit)continue;out.push(q);}}this.lastCandidates=out.length;this.totalCandidates+=out.length;return out;}nearBuckets(x,y,r,out=[]){
+ // Ordered live bucket views avoid copying every candidate. Callers consume
+ // them synchronously, before any grid rebuild/insert, preserving Grid.near's
+ // complete row/cell/insertion order and its coarse membership semantics.
+ out.length=0;if(v2Engine.queryCache&&r>=this.cell*2){const items=V2Core.gridNear(this,x,y,r,[]);if(items.length)out.push(items);return out;}
+ const c=this.cell,iy0=Math.floor((y-r)/c),iy1=Math.floor((y+r)/c),ix0=Math.floor((x-r)/c),ix1=Math.floor((x+r)/c);let count=0;
+ for(let iy=iy0;iy<=iy1;iy++)for(let ix=ix0;ix<=ix1;ix++){const bucket=this.cells.get(this.key(ix,iy));if(bucket?.length){out.push(bucket);count+=bucket.length;}}
+ this.lastCandidates=count;this.totalCandidates+=count;return out;
+}}
 // Radius-aware static broadphase: bodies occupy all intersecting buckets, rather
 // than enlarging every query to the diameter of the largest planet.
 class StaticGrid {
@@ -3583,20 +3680,23 @@ function shipArt(s,sc){
  if(!small&&px>28&&!root.classList.contains('cinema')){ctx.textAlign='center';ctx.font=9/sc+'px ui-monospace,monospace';ctx.fillStyle=s.structure<.45?'#e8bda1':'#9aadb9';ctx.fillText(hullName(s).toUpperCase()+' / '+String(s.id).padStart(3,'0')+(s.structure<.45?'  CRIPPLED':''),s.x,s.y+r*.62+12/sc);}
 }
 function drawWrecks(sc){
+ const baseAlpha=ctx.globalAlpha;let dotTeam=-1,chipColor=null;
+ ctx.save();
  for(const f of wrecks){
   if(!f.alive||!visible(f.x,f.y,f.r+20))continue;const alpha=debrisOpacity(f);if(alpha<=0)continue;
-  ctx.save();ctx.globalAlpha*=alpha;
-  if(f.r*sc<2){ctx.fillStyle=f.team?'#7b827e':'#788d9a';ctx.fillRect(f.x-.65/sc,f.y-.65/sc,1.3/sc,1.3/sc);ctx.restore();continue;}
+  ctx.globalAlpha=baseAlpha*alpha;
+  if(f.r*sc<2){if(dotTeam!==f.team){ctx.fillStyle=f.team?'#7b827e':'#788d9a';dotTeam=f.team;}ctx.fillRect(f.x-.65/sc,f.y-.65/sc,1.3/sc,1.3/sc);continue;}
   ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.angle);
   const p=hullSprite(f);ctx.imageSmoothingEnabled=false;ctx.drawImage(p.canvas,p.ox,p.oy,p.w,p.h);ctx.restore();
   if(f.hot>.2&&f.r>16){ctx.save();ctx.globalCompositeOperation='screen';drawGlow(f.x,f.y,Math.min(f.r*.35,22),f.hot*.16*alpha);ctx.restore();}
-  ctx.restore();
  }
+ ctx.restore();ctx.save();
  for(let i=0;i<chips.length;i+=quality?1:3){const f=chips[i];if(!visible(f.x,f.y,f.size*2))continue;const alpha=debrisOpacity(f);if(alpha<=0)continue;
-  ctx.save();ctx.globalAlpha*=alpha;
-  if(f.size*sc<2.1){ctx.fillStyle=f.life>6?'#a68763':'#5c737f';ctx.fillRect(f.x,f.y,1/sc,1/sc);ctx.restore();continue;}
-  ctx.translate(f.x,f.y);ctx.rotate(f.angle);const size=Math.max(f.size,.9/sc);ctx.fillStyle=f.life>f.max*.7?'#eaba8d':paintPalettes[f.team][f.mat]||'#77909c';ctx.fillRect(-size*.5,-size*.5,size,size);if(size*sc>2){ctx.fillStyle='#ffffff33';ctx.fillRect(-size*.5,-size*.5,size,size*.25);}ctx.restore();
+  ctx.globalAlpha=baseAlpha*alpha;
+  if(f.size*sc<2.1){const color=f.life>6?'#a68763':'#5c737f';if(chipColor!==color){ctx.fillStyle=color;chipColor=color;}ctx.fillRect(f.x,f.y,1/sc,1/sc);continue;}
+  ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.angle);const size=Math.max(f.size,.9/sc);ctx.fillStyle=f.life>f.max*.7?'#eaba8d':paintPalettes[f.team][f.mat]||'#77909c';ctx.fillRect(-size*.5,-size*.5,size,size);if(size*sc>2){ctx.fillStyle='#ffffff33';ctx.fillRect(-size*.5,-size*.5,size,size*.25);}ctx.restore();
  }
+ ctx.restore();
 }
 
 let fortressVoxel=null;
@@ -4061,21 +4161,24 @@ function pilotCombatGoal(s,t,d){
 // Cache the exact ordered broadphase, never distances/velocities. References
 // still expose current positions; build/insert changes invalidate membership.
 const steeringQueries=new Map();let steeringQueryHits=0,steeringQueryMisses=0;
-function steeringNeighbors(s,small,fighter){
+const steeringKernel=new VFPerformanceCore.SteeringKernel(systemOf);
+function steeringQuery(s,small,fighter){
  const r=small?(fighter?220:265):s.r+MAX_R+190,c=sg.cell;
  const x0=Math.floor((s.x-r)/c),x1=Math.floor((s.x+r)/c),y0=Math.floor((s.y-r)/c),y1=Math.floor((s.y+r)/c),w=x1-x0,h=y1-y0;
- // This 44-bit integer is exact for ordinary world bounds. Unusual debug
- // coordinates/radii use the full tuple; there is no wrapped-key aliasing.
  const key=x0>=-8192&&x0<8192&&y0>=-8192&&y0<8192&&w>=0&&w<256&&h>=0&&h<256?(((y0+8192)*16384+x0+8192)*256+w)*256+h:[x0,x1,y0,y1].join(':');
  let entry=steeringQueries.get(key);
- if(entry&&entry.build===sg.builds&&entry.insert===sg.inserts){steeringQueryHits++;sg.lastCandidates=entry.items.length;sg.totalCandidates+=entry.items.length;return entry.items;}
+ if(entry&&entry.build===sg.builds&&entry.insert===sg.inserts){steeringQueryHits++;sg.lastCandidates=entry.count;sg.totalCandidates+=entry.count;return entry;}
  steeringQueryMisses++;
- // A cache bound only: eviction recomputes the complete query, drops no actors.
  if(steeringQueries.size>=2048){steeringQueries.clear();entry=null;}
- if(!entry){entry={items:[]};steeringQueries.set(key,entry);}
- sg.near(s.x,s.y,r,entry.items);entry.build=sg.builds;entry.insert=sg.inserts;return entry.items;
+ if(!entry){entry={buckets:[],items:[],itemsReady:false};steeringQueries.set(key,entry);}
+ sg.nearBuckets(s.x,s.y,r,entry.buckets);entry.count=sg.lastCandidates;entry.itemsReady=false;entry.build=sg.builds;entry.insert=sg.inserts;return entry;
 }
-function clearSteeringQueries(){steeringQueries.clear();steeringQueryHits=steeringQueryMisses=0;}
+function steeringNeighbors(s,small,fighter){
+ // Preserve the public flat-query contract for diagnostics. Simulation walks
+ // the same buckets directly; positions/velocities always remain live.
+ const entry=steeringQuery(s,small,fighter);if(!entry.itemsReady){entry.items.length=0;for(const bucket of entry.buckets)for(const q of bucket)entry.items.push(q);entry.itemsReady=true;}return entry.items;
+}
+function clearSteeringQueries(){steeringQueries.clear();steeringKernel.clear();steeringQueryHits=steeringQueryMisses=0;}
 function steeringVelocity(s,goal,cruise,small){
  const fighter=s.type==='fighter',tacticalPilot=experience.pilots==='tactical',safetyPad=fighter?(s.battle?70:26):(small&&s.battle?50:24),wp=obstacleGoal(s,goal.x,goal.y),dx=wp.x-s.x,dy=wp.y-s.y,dd=Math.hypot(dx,dy)||1;
  const effectiveAccel=flightAcceleration(s)*(.18+.82*s.systems.engine);let desired=cruise*(fighter&&s.battle?1.08:1);
@@ -4084,11 +4187,13 @@ function steeringVelocity(s,goal,cruise,small){
   if(tacticalPilot)desired=Math.min(desired,Math.max(0,dd-9)*1.1);
  }
  let vx=dx/dd*desired,vy=dy/dd*desired,sepX=0,sepY=0,cohX=0,cohY=0,avx=0,avy=0,n=0;
- const sysS=systemOf(s),grp=s.group,near=steeringNeighbors(s,small,fighter);
+ const sysS=systemOf(s),grp=s.group,near=steeringQuery(s,small,fighter).buckets;
  // Reuse this ordered broadphase for the smoothing safety check below.
  // Arriving ships still participate in that check, as in the reference path.
  let closeObstacle=false;
- for(const o of near){if(o===s||!o.alive||o.transit)continue;
+ const compiledNeighbors=steeringKernel.calculate(s,near,safetyPad,small,fighter,tacticalPilot,dx,dy,dd);
+ if(compiledNeighbors){sepX=compiledNeighbors[0];sepY=compiledNeighbors[1];cohX=compiledNeighbors[2];cohY=compiledNeighbors[3];avx=compiledNeighbors[4];avy=compiledNeighbors[5];n=compiledNeighbors[6];closeObstacle=compiledNeighbors[7]!==0;}
+ else for(const bucket of near)for(const o of bucket){if(o===s||!o.alive||o.transit)continue;
   const ox=s.x-o.x,oy=s.y-o.y,safe=s.r+o.r+safetyPad;
   // VF-038: coarse buckets include distant ships. Every steering influence is
   // inside safe+180, except cohesion's fixed 240 radius. The extra unit makes
@@ -4244,12 +4349,13 @@ function updatePerformanceOverlay(now,force=false){
  const hot=slices.map(([label,key])=>({label,ms:mean(key)})).filter(s=>s.ms!==null).sort((a,b)=>b.ms-a.ms)[0];
  $('performanceHotspot').textContent=paused?'Simulation paused':hot?'Largest measured sim stage: '+hot.label+' · '+ms(hot.ms)+'/tick':'Measuring simulation stages…';
 }
-function separateShips(){fighterCollisionList.length=0;for(const s of ships)if(s.alive&&!s.transit&&s.r<20)fighterCollisionList.push(s);let contacts=0;for(let pass=0;pass<3;pass++){contacts=0;sg.build(ships);fighterCollisions.build(fighterCollisionList);for(const a of ships){if(!a.alive||a.transit)continue;for(const b of (a.r<20?fighterCollisions:sg).near(a.x,a.y,a.r+(a.r<20?20:MAX_R)+4,scratch)){if(b===a||!b.alive||b.transit)continue;if(a.r<20?(b.r>=20||b.id<=a.id):(b.r>=20&&b.id<=a.id))continue;let dx=b.x-a.x,dy=b.y-a.y,min=a.r+b.r+1.2,len2=dx*dx+dy*dy;if(len2>=min*min)continue;contacts++;let len=Math.sqrt(len2);if(len<1e-7){dx=Math.cos(a.id*1.9);dy=Math.sin(a.id*1.9);len=1;}const nx=dx/len,ny=dy/len,wa=1/(a.d.mass*(.25+.75*a.structure)),wb=1/(b.d.mass*(.25+.75*b.structure)),sum=wa+wb,push=(min-len)*.985;moveSafe(a,-nx*push*wa/sum,-ny*push*wa/sum,false);moveSafe(b,nx*push*wb/sum,ny*push*wb/sum,false);const vel=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(vel<0){const j=-vel/sum;a.vx-=j*wa*nx;a.vy-=j*wa*ny;b.vx+=j*wb*nx;b.vy+=j*wb*ny;}}}if(!contacts)break;}if(contacts)sg.build(ships);}
+const contactBuckets=[];
+function separateShips(){fighterCollisionList.length=0;for(const s of ships)if(s.alive&&!s.transit&&s.r<20)fighterCollisionList.push(s);let contacts=0;for(let pass=0;pass<3;pass++){contacts=0;sg.build(ships);fighterCollisions.build(fighterCollisionList);for(const a of ships){if(!a.alive||a.transit)continue;for(const bucket of (a.r<20?fighterCollisions:sg).nearBuckets(a.x,a.y,a.r+(a.r<20?20:MAX_R)+4,contactBuckets))for(const b of bucket){if(b===a||!b.alive||b.transit)continue;if(a.r<20?(b.r>=20||b.id<=a.id):(b.r>=20&&b.id<=a.id))continue;let dx=b.x-a.x,dy=b.y-a.y,min=a.r+b.r+1.2,len2=dx*dx+dy*dy;if(len2>=min*min)continue;contacts++;let len=Math.sqrt(len2);if(len<1e-7){dx=Math.cos(a.id*1.9);dy=Math.sin(a.id*1.9);len=1;}const nx=dx/len,ny=dy/len,wa=1/(a.d.mass*(.25+.75*a.structure)),wb=1/(b.d.mass*(.25+.75*b.structure)),sum=wa+wb,push=(min-len)*.985;moveSafe(a,-nx*push*wa/sum,-ny*push*wa/sum,false);moveSafe(b,nx*push*wb/sum,ny*push*wb/sum,false);const vel=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(vel<0){const j=-vel/sum;a.vx-=j*wa*nx;a.vy-=j*wa*ny;b.vx+=j*wb*nx;b.vy+=j*wb*ny;}}}if(!contacts)break;}if(contacts)sg.build(ships);}
 function step(){
  const t0=performance.now();
  sim+=DT;tick++;for(const s of ships){if(!s.alive)continue;s.px=s.x;s.py=s.y;s.pvx=s.vx;s.pvy=s.vy;}
  sg.build(ships);if(tick%12===0||tick===1)tactical.build(ships);if(tick%6===0)updateGroups();if(tick%10===1)countFighters();
- const timing=perfRecorder.enabled||performanceOverlay.enabled;let stageStart=timing?performance.now():0;updateCombatRange();solarStep();fedShieldSurgeClock();for(let i=0,n=ships.length;i<n;i++)if(ships[i].alive)moveShip(ships[i]);if(timing){recordTiming('movement',performance.now()-stageStart);stageStart=performance.now();}separateShips();enforceSystemBoundaries();if(timing){recordTiming('shipContacts',performance.now()-stageStart);stageStart=performance.now();}updateHumanArsenals();updateFlagshipNukes();updateEscalationArsenals();updateAncients();if(timing)recordTiming('arsenals',performance.now()-stageStart);const perfURT0=performance.now();updateRounds();recordTiming('updateRounds',performance.now()-perfURT0);const perfUWT0=performance.now();updateWrecks();recordTiming('updateWrecks',performance.now()-perfUWT0);flushDamage();
+ const timing=perfRecorder.enabled||performanceOverlay.enabled;let stageStart=timing?performance.now():0;updateCombatRange();solarStep();fedShieldSurgeClock();steeringKernel.begin(sg);try{for(let i=0,n=ships.length;i<n;i++)if(ships[i].alive){moveShip(ships[i]);steeringKernel.observe(ships[i]);}}finally{steeringKernel.end();}if(timing){recordTiming('movement',performance.now()-stageStart);stageStart=performance.now();}separateShips();enforceSystemBoundaries();if(timing){recordTiming('shipContacts',performance.now()-stageStart);stageStart=performance.now();}updateHumanArsenals();updateFlagshipNukes();updateEscalationArsenals();updateAncients();if(timing)recordTiming('arsenals',performance.now()-stageStart);const perfURT0=performance.now();updateRounds();recordTiming('updateRounds',performance.now()-perfURT0);const perfUWT0=performance.now();updateWrecks();recordTiming('updateWrecks',performance.now()-perfUWT0);flushDamage();
  for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=DT;p.x+=(p.vx||0)*DT;p.y+=(p.vy||0)*DT;if(p.life<=0){particles[i]=particles[particles.length-1];particles.pop();}}
  if(tick%60===0){ships=ships.filter(s=>s.alive||s.nukeInbound);for(const[key,s]of shipsById)if(!s.alive)shipsById.delete(key);groups=groups.filter(gr=>gr.members.some(s=>s.alive));for(const gr of groups)gr.members=gr.members.filter(s=>s.alive);for(let i=Math.min(pending.length,12)-1;i>=0;i--){const p=pending[i];if(p.type==='fighter'&&fighterCount[p.team]>=(p.team===1?1000:500)){pending.splice(i,1);continue;}if(spawn(p.team,p.type,p.x,p.y,true,p.gr||null))pending.splice(i,1);}sg.build(ships);}
  updateRenderView();recordTiming('step',performance.now()-t0);
@@ -4472,7 +4578,7 @@ function impactImpulse(s,x,y,jx,jy){
  const mass=Math.max(.08,s.bodyMass||s.d?.mass||10),I=Math.max(.04,s.bodyInertia||mass*s.r*s.r*.35);
  s.vx+=jx/mass;s.vy+=jy/mass;const torque=((x-cx)*jy-(y-cy)*jx)/I;
  if(s.isWreck)s.w=clamp((s.w||0)+torque,-2,2);else s.impactSpin=clamp((s.impactSpin||0)+torque,-1.4,1.4);
- combatStats.impulses++;
+ combatStats.impulses++;steeringKernel.observe(s);
 }
 function shieldSector(s,x,y){const ca=Math.cos(s.angle),sa=Math.sin(s.angle),dx=x-s.x,dy=y-s.y,u=(dx*ca+dy*sa)/s.shieldRx,v=(-dx*sa+dy*ca)/s.shieldRy;return(Math.floor((Math.atan2(v,u)+Math.PI/4+Math.PI*2)/(Math.PI/2)))%4;}
 function syncShieldTotal(s){if(!s.shieldBanks)return;s.shield=s.shieldBanks.reduce((n,b)=>n+b.energy,0);s.lastShieldHit=Math.max(...s.shieldBanks.map(b=>b.lastHit));}
@@ -4535,13 +4641,41 @@ function slabTrace(ax,ay,bx,by,left,top,right,bottom){
  if(lo>hi||hi<0||lo>1)return null;if(!nx&&!ny){const d=Math.hypot(dx,dy)||1;nx=-dx/d;ny=-dy/d;}
  return{t:Math.max(0,lo),exit:Math.min(1,hi),nx,ny};
 }
+function traceVoxelRows(v,ax,ay,bx,by,r,x0,x1,y0,y1){
+ // Factor the unchanged slab arithmetic by row. Conservative row bounds skip
+ // columns the swept voxel-width ray cannot reach; remaining cells retain the
+ // original y/x order and strict earliest-hit tie rule. No reciprocal or
+ // approximate distance replaces a physical contact calculation.
+ const dx=bx-ax,dy=by-ay,flatX=Math.abs(dx)<1e-12,flatY=Math.abs(dy)<1e-12,clip=Math.max(Math.abs(ax),Math.abs(ay),Math.abs(bx),Math.abs(by),Math.abs(r))<2**40;
+ let best=null;
+ for(let y=y0;y<=y1;y++){
+  let enter=0,exit=1,normal=0;
+  if(flatY){if(ay<y-r||ay>y+1+r)continue;}
+  else{enter=(y-r-ay)/dy;exit=(y+1+r-ay)/dy;normal=-1;if(enter>exit){const tmp=enter;enter=exit;exit=tmp;normal=1;}}
+  if(enter>1||exit<0||enter>exit||best&&Math.max(0,enter)>=best.t)continue;
+  let left=x0,right=x1;
+  if(clip){const at=ax+dx*Math.max(0,enter),bt=ax+dx*Math.min(1,exit);left=Math.max(left,Math.floor(Math.min(at,bt)-r)-1);right=Math.min(right,Math.floor(Math.max(at,bt)+r)+1);}
+  for(let x=left;x<=right;x++){
+   const z=v.top[x+y*v.nx];if(z<0)continue;let lo=0,hi=1,nx=0,ny=0;
+   if(flatX){if(ax<x-r||ax>x+1+r)continue;}
+   else{let a=(x-r-ax)/dx,b=(x+1+r-ax)/dx,n=-1;if(a>b){const tmp=a;a=b;b=tmp;n=1;}if(a>lo){lo=a;nx=n;}hi=Math.min(hi,b);}
+   if(enter>lo){lo=enter;nx=0;ny=normal;}hi=Math.min(hi,exit);
+   if(lo>hi||hi<0||lo>1)continue;const t=Math.max(0,lo);if(best&&!(t<best.t))continue;
+   if(!nx&&!ny){const d=Math.hypot(dx,dy)||1;nx=-dx/d;ny=-dy/d;}
+   best={t,exit:Math.min(1,hi),nx,ny,i:x+y*v.nx+z*v.plane,x,y,z};
+  }
+ }
+ return best;
+}
 function traceHullWide(s,p,ex,ey,t0=0,t1=1){
  const v=hullData(s),ca=Math.cos(s.angle),sa=Math.sin(s.angle),px=(s.px??s.x)+(s.x-(s.px??s.x))*t0,py=(s.py??s.y)+(s.y-(s.py??s.y))*t0,qx=(s.px??s.x)+(s.x-(s.px??s.x))*t1,qy=(s.py??s.y)+(s.y-(s.py??s.y))*t1;
  const ax=((p.x-px)*ca+(p.y-py)*sa)/v.cs+v.nx/2,ay=(-(p.x-px)*sa+(p.y-py)*ca)/v.cs+v.ny/2,bx=((ex-qx)*ca+(ey-qy)*sa)/v.cs+v.nx/2,by=(-(ex-qx)*sa+(ey-qy)*ca)/v.cs+v.ny/2,r=(p.r||0)/v.cs;
  if(Math.max(ax,bx)+r<0||Math.min(ax,bx)-r>v.nx||Math.max(ay,by)+r<0||Math.min(ay,by)-r>v.ny)return null;
  const x0=clamp(Math.floor(Math.min(ax,bx)-r),0,v.nx-1),x1=clamp(Math.floor(Math.max(ax,bx)+r),0,v.nx-1),y0=clamp(Math.floor(Math.min(ay,by)-r),0,v.ny-1),y1=clamp(Math.floor(Math.max(ay,by)+r),0,v.ny-1);
  let best=null;
- for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const z=v.top[x+y*v.nx];if(z<0)continue;const h=slabTrace(ax,ay,bx,by,x-r,y-r,x+1+r,y+1+r);if(h&&(!best||h.t<best.t))best={...h,i:x+y*v.nx+z*v.plane,x,y,z};}
+ if((x1-x0+1)*(y1-y0+1)<64){
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const z=v.top[x+y*v.nx];if(z<0)continue;const h=slabTrace(ax,ay,bx,by,x-r,y-r,x+1+r,y+1+r);if(h&&(!best||h.t<best.t))best={...h,i:x+y*v.nx+z*v.plane,x,y,z};}
+ }else best=traceVoxelRows(v,ax,ay,bx,by,r,x0,x1,y0,y1);
  if(best){const nx=best.nx,ny=best.ny;best.nx=nx*ca-ny*sa;best.ny=nx*sa+ny*ca;}
  return best;
 }
@@ -5238,6 +5372,7 @@ function packComputeRecords(jobs){
  const {F,STRIDE}=window.VoidfrontCompute,length=jobs.length*STRIDE;
  if(!simulation.packed||simulation.packed.length<length)simulation.packed=new Float32Array(Math.max(length,Math.ceil((simulation.packed?.length||0)*1.5)));
  const data=simulation.packed.subarray(0,length);data.fill(0);
+ steeringKernel.begin(sg);try{
  for(let i=0;i<jobs.length;i++){
   const {s,goal,cruise,moving,shield}=jobs[i],d=s.d,k=i*STRIDE,small=s.r<20;
   // Tactical pilots steer on the host on both backends. GPU integration,
@@ -5256,7 +5391,7 @@ function packComputeRecords(jobs){
   data[k+74]=s.factionKey==='federation'&&fedShieldMod.enabled&&sim<(s.fedModUntil||0)?1:0;data[k+75]=s.factionKey==='imperium'?.35:1;data[k+77]=systemOf(s);
   data[k+F.FOCUS]=({forward:0,aft:2,port:3,starboard:1}[shield.focus]??-1);
   if(shield.banks)for(let j=0;j<4;j++){const b=shield.banks[j],at=k+48+j*4;data[at]=b.energy;data[at+1]=b.cap;data[at+2]=b.lastHit;data[at+3]=b.rebootUntil;data[k+64+j]=b.online?1:0;}
- }
+ }}finally{steeringKernel.end();}
  return data;
 }
 function computeObstacles(){
@@ -5428,6 +5563,13 @@ function endComputeTick(){
  for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=DT;p.x+=(p.vx||0)*DT;p.y+=(p.vy||0)*DT;if(p.life<=0){particles[i]=particles[particles.length-1];particles.pop();}}
  if(tick%60===0){ships=ships.filter(s=>s.alive||s.nukeInbound);for(const[key,s]of shipsById)if(!s.alive)shipsById.delete(key);groups=groups.filter(gr=>gr.members.some(s=>s.alive));for(const gr of groups)gr.members=gr.members.filter(s=>s.alive);for(let i=Math.min(pending.length,12)-1;i>=0;i--){const p=pending[i];if(p.type==='fighter'&&fighterCount[p.team]>=(p.team===1?1000:500)){pending.splice(i,1);continue;}if(spawn(p.team,p.type,p.x,p.y,true,p.gr||null))pending.splice(i,1);}sg.build(ships);}
 }
+function integrateReferenceJobs(jobs){
+ // Probes and failed-device recovery time/use the same optimized CPU path as
+ // normal movement. The original integration and order stay authoritative.
+ steeringKernel.begin(sg);
+ try{for(const job of jobs){referenceIntegrate(job);steeringKernel.observe(job.s);}}
+ finally{steeringKernel.end();}
+}
 function benchmarkReferenceMotion(jobs,probe=false){
 // Three startup trials only. Restore every field touched by the reference
 // movement / shield / contact functions before any GPU input is packed.
@@ -5436,7 +5578,7 @@ function benchmarkReferenceMotion(jobs,probe=false){
 // never advance gameplay. In-tick calls keep the original list exactly.
 const fields=probe?['x','y','vx','vy','angle','impactSpin','omega','flame','route','routeUntil','side','aiVel','shield','lastShieldHit','scan','target','battle','lastDanger','passUntil','passX','passY','aiMode','warp','order','pilot']:['x','y','vx','vy','angle','impactSpin','omega','flame','route','routeUntil','side','aiVel','shield','lastShieldHit','pilot'];
  const saved=jobs.map(({s})=>({s,values:fields.map(k=>k==='pilot'&&s[k]?{...s[k]}:s[k]),present:fields.map(k=>Object.hasOwn(s,k)),banks:s.shieldBanks?.map(b=>({...b}))}));
- let elapsed=0;try{const start=performance.now();for(const job of jobs)referenceIntegrate(job);separateShips();elapsed=performance.now()-start;}
+ let elapsed=0;try{const start=performance.now();integrateReferenceJobs(jobs);separateShips();elapsed=performance.now()-start;}
  finally{for(const entry of saved){const {s,values,present,banks}=entry;fields.forEach((k,i)=>{if(present[i])s[k]=values[i];else delete s[k];});if(banks)for(let i=0;i<4;i++)Object.assign(s.shieldBanks[i],banks[i]);}sg.build(ships);}
  return elapsed;
 }
@@ -5520,7 +5662,7 @@ async function computeTick(){
   simulation.executing=true;
   if(result){try{const perfApplyT0=performance.now();if(lastBridgeCompact)applyCompactResult(jobs,result);else applyComputeResult(jobs,result);applied=true;recordTiming('apply',performance.now()-perfApplyT0);}catch(e){recordComputeError(String(e.message||e));}}
   if(applied){const perfValidateT0=performance.now();validateCommittedMotion();enforceSystemBoundaries();recordTiming('validate',performance.now()-perfValidateT0);}
-  if(!applied){for(const job of jobs)referenceIntegrate(job);separateShips();enforceSystemBoundaries();simulation.stats.cpuRecoveryTicks++;cpuSimulation('A compute tick failed validation. It was completed using the original physics, with every ship retained.',simulation.errors.at(-1));}
+  if(!applied){integrateReferenceJobs(jobs);separateShips();enforceSystemBoundaries();simulation.stats.cpuRecoveryTicks++;cpuSimulation('A compute tick failed validation. It was completed using the original physics, with every ship retained.',simulation.errors.at(-1));}
   // Firing, local material damage, ricochets and spawning retain their original
   // event order; no gameplay effect is traded for a cheaper approximation.
   for(const job of jobs)if(job.moving&&job.s.alive)finishComputeRecord(job.s);
@@ -5773,9 +5915,9 @@ function selectMountTarget(s,m){
  }
  for(const t of a.nearby){
   if(!t.alive||t.transit||t.warp>0||t.team===s.team)continue;
-  const dist=Math.hypot(t.x-s.x,t.y-s.y);if(dist>range+t.r)continue;
   if(m.kind==='pd'&&t.r>=20)continue;
   if(m.kind==='beam'&&t.r<20)continue;
+  const dist=Math.hypot(t.x-s.x,t.y-s.y);if(dist>range+t.r)continue;
   const claims=terranTargetClaims.get(t.id)||0,priority=s.order?.kind==='attack'&&s.order.id===t.id;
   let val=dist*(m.kind==='pd'?.50:t.r<20?3.8:.65)+(claims/Math.max(60,t.hp))*180;
   if(t.type==='bomber'&&m.kind==='pd')val*=.70;if(t===m.target)val*=.88;if(priority&&m.kind!=='pd')val*=.48;
@@ -6144,8 +6286,9 @@ function chooseEscalationTarget(s,m){
   if(t<0||t>4||Math.hypot(dx+vx*t,dy+vy*t)>s.r+250)continue;const q=Math.hypot(dx,dy)*.15+t*12+(escalationClaims.get(p)||0)*4;if(q<score){score=q;best=p;kind='round';}
  }
  for(const t of s.extraArsenal.nearby){
-  if(!t.alive||t.transit||t.warp>0||t.team===s.team)continue;const d=Math.hypot(t.x-s.x,t.y-s.y);if(d>range+t.r)continue;
+  if(!t.alive||t.transit||t.warp>0||t.team===s.team)continue;
   if(g.role==='pd'&&t.r>=20)continue;if(g.role==='capital'&&t.r<20)continue;
+  const d=Math.hypot(t.x-s.x,t.y-s.y);if(d>range+t.r)continue;
   let value=d*(g.role==='screen'?(t.r<20?.25:1.65):g.role==='pd'?.38:t.r<20?1.3:.7)+(escalationClaims.get(t.id)||0)/Math.max(100,t.hp)*160;
   if(t===m.target)value*=.8;if(s.order?.kind==='attack'&&s.order.id===t.id)value*=.5;
   if(value<score){score=value;best=t;kind='ship';}
@@ -7417,7 +7560,7 @@ function triadMap(){
   for(const b of bodies){mc.fillStyle=b.kind==='earth'?'#5cabc7':b.kind==='hive'?'#8b9972':b.kind==='star'?'#c5a976':'#40586a';mc.beginPath();mc.arc(b.x*sx,b.y*sy,Math.max(1,b.r*sx),0,TAU);mc.fill();}
   for(const n of sites){mc.fillStyle=n.owner<0?'#a69f89':COLORS[n.owner];mc.fillRect(n.x*sx-1.6,n.y*sy-1.6,3.2,3.2);}
  }
- for(const s of ships){if(!s.alive||s.transit)continue;mc.fillStyle=COLORS[s.team];mc.globalAlpha=s.r<20?.42:.9;const size=s.r<20?1:2.1;mc.fillRect(s.x*sx-size/2,s.y*sy-size/2,size,size);}mc.globalAlpha=1;
+ let lastColor=null,lastAlpha=-1;for(const s of ships){if(!s.alive||s.transit)continue;const color=COLORS[s.team],alpha=s.r<20?.42:.9;if(color!==lastColor){mc.fillStyle=color;lastColor=color;}if(alpha!==lastAlpha){mc.globalAlpha=alpha;lastAlpha=alpha;}const size=s.r<20?1:2.1;mc.fillRect(s.x*sx-size/2,s.y*sy-size/2,size,size);}mc.globalAlpha=1;
  const sc=base*camera.z,ww=cw/sc*sx,hh=ch/sc*sy;mc.strokeStyle='#e3edf687';mc.lineWidth=1;mc.strokeRect(camera.x*sx-ww/2,camera.y*sy-hh/2,ww,hh);
 }
 function focusSystem(id){if(labMode){notice('Reset the trial to return to the three-system campaign.');return;}const g=SYSTEMS[id];if(!g)return;manualCamera();interstellar.selectedSystem=id;camera.x=camera.tx=g.x;camera.y=camera.ty=g.y;camera.z=camera.tz=clamp(Math.min(cw,ch)/(g.r*2.27*base),.6,256);focusSite=id===0?0:id===1?6:16;syncZoom();updateHUD();}
@@ -8863,7 +9006,7 @@ root.__living={options:livingOptions,ledger(){return ledger;},crewTables:CREW_CO
 root.__debris={options:debrisCleanup,setLifetime:setDebrisLifetime,clear:clearBattleDebris,opacity:debrisOpacity,makeFragment,chipAt,draw:drawWrecks,query(x,y,r){return debrisGrid.near(x,y,r,[]);}};
 root.__triad={systems:SYSTEMS,links:SYSTEM_LINKS,route:systemRoute,canJump:canSystemJump,systemOf,nearestSystem,entries:JUMP_ENTRIES,definition:shipDefinition,status(){return{started:interstellar.started,completed:interstellar.completed,blocked:interstellar.blocked,arrivalsWaiting:interstellar.arrivalsWaiting,records:interstellar.records.slice()};},focus:focusSystem,overview:triadOverview,send:dispatchSelectedSystem,showcase:warpShowcase,begin:beginSystemTransfer,advance:updateSystemTransfer,goal:interstellarGoal,enforce:enforceSystemBoundaries,safeArrival:safeSystemArrival};
 root.__ancients={ward:ANCIENT_WARD,load:ancientWardLoad,defs:ANCIENT_HULLS,profile:ANCIENT_PROFILE,stats:ancientStats,isAncient,init:initAncientShip,repair:repairAncient,service:serviceAncientShields,link:linkAncientWards,beam:traceAncientBeam,spear:launchAncientSpear,selectTarget:ancientTarget,update:updateAncients,encounter:loadAncientEncounter,allowed:ancientAllowed,state(){return {nodes:ancientNodes,links:ancientLinks,trial:ancientTrial,maxRadius:MAX_R}}};
-root.__test={setFaction,factionHullAllowed,reinforcementsEnabled,concordArrival,campaignProduction,setSandboxOption,squadronPlan,squadronGoal,flightAcceleration,flightTurn,chronicle(){return battleChronicle;},pilotDoctrine,pilotBroadsideAngle,setFactionTactics,steeringNeighbors,steeringCacheStats(){return{entries:steeringQueries.size,hits:steeringQueryHits,misses:steeringQueryMisses};},setPerformanceOverlay,performanceSnapshot(){return performanceOverlay.recorder.report();},setPilotMode,shipPilot,pilotCombatGoal,pilotTransitGoal,steeringVelocity,pilotTarget,packComputeRecords,prepareComputeRecord,setUXV2,experience,poolStats(){return{created:roundPoolCreated,reused:roundPoolReused,pooled:roundPool.length,retired:roundsRetired.length};},step(n=1){for(let i=0;i<n;i++)step();updateHUD();},state(){return{debrisCleanup,systems:SYSTEMS,interstellar,escalationStats,escalationOptions,arsenalTrial,terranStats,terranOptions,humanTrial,ships,rounds,rocks,statics,groups,sim,tick,owner,capture,fortFired,kills,launched,pending,camera,selected:[...selected],paused,mode,wrecks,chips,destruction,options,labMode,sites,bodies,warWave,homeTimer,siteCounts,warCounters,jumps,repairs,sectorCaptures,factionChoice,FACTIONS,COLORS,combatStats,combatRange,hitEffects};},refreshSpatialIndex(){sg.build(ships);tactical.build(ships);rg.build(statics);debrisGrid.build(wrecks);},templateStats(type,f){const key=type+':0',prev=factionChoice[0];templates.delete(key);factionChoice[0]=f;const m=modelTemplate(type,0);factionChoice[0]=prev;templates.delete(key);let z=0,n=0;for(let i=0;i<m.mat.length;i++)if(m.mat[i]){n++;z+=m.mat[i];}return{count:n,matSum:z};},finishAutoTrial,runReprobe(){return maybeReprobeGPU();},forceComputeRecovery(){forceRecoveryPending=true;},perf(on){return arguments.length?perfRecorder.enable(on):perfRecorder.report();},setTrialDecision(d){simulation.trial.decision=d||null;},autoTrial(){return{samples:(simulation.trial.samples||[]).length,decision:simulation.trial.decision?{...simulation.trial.decision}:null,reprobing:!!simulation.trial.reprobing,active:simulation.active,preference:simulation.preference,epoch:simulation.epoch,ready:!!simulation.engine?.ready,checking:!!simulation.checking,inFlight:!!simulation.inFlight,errors:simulation.errors.slice(-3),token:simulation.token}},rngState(){return seed;},initEscalation,escalationLayout,escalationRange,chooseEscalationTarget,updateEscalationArsenals,launchEscalation,traceEscalationBeam,coolEscalation,loadArsenalTrial,releaseSubmunitions,primerInteraction,ESC_GUNS,ESC_AMMO,loadHumanTrial,updateHumanArsenals,fireTerranBattery,mountIntegrity,terranMountPose,traceTerranBeam,interceptCandidate,resolvePDHit,initTerranArsenal,finishComputeRecord,resetTerranCombat,loadCombatRange,updateShield,restoreShield,rayShield,traceHullWide,initRound,impactImpulse,impactProjectile,armamentFor,fire,blastLineClear,wreckProxy,flushDamage,finishDamage,updateRounds,updateWrecks,detonate,updateMassProperties,wreckStaticContacts,SATContact,spawn,deployAt,orderAt,staticHit,clearAt,moveSafe,thinkCommanders,siteThreats,updateSupply,captureSites,beginTransfer,solarStep,scanTarget,frontFor,focusStronghold,damageHull,cutAt,repairHull,rayHull,gridComponents,fractureLab,hullData,select(id){selected.clear();selected.add(id);updateHUD();},pause(value=true){paused=value;accum=0;$('pause').textContent=paused?'Resume':'Pause';},setControl(t){const n=sites[focusSite];if(n){n.owner=t;n.capture=t===0?100:t===1?-100:0;n.timer=0;}owner=t;capture=n?n.capture:0;},screen:worldToScreen,render,metrics(){return{fps,lastLoad,world:[W,H],sites:sites.length,jumps,repairs,warCounters,templates:templates.size,wrecks:wrecks.length,chips:chips.length};},bench(sims=600,frames=180){const wasPaused=paused;paused=true;accum=0;for(let i=0;i<120;i++)step();const t0=performance.now();for(let i=0;i<sims;i++)step();const simMs=performance.now()-t0;const t1=performance.now();for(let i=0;i<frames;i++)render();const renderMs=performance.now()-t1;const t2=performance.now();for(let i=0;i<20;i++){updateHUD();simulationUI();}const hudMs=performance.now()-t2;const wrecksCount=wrecks.length;const worldSize=[W,H];paused=wasPaused;accum=0;return{simMsPerTick:simMs/sims,renderMsPerFrame:renderMs/frames,hudMsPerCall:hudMs/20,ships:ships.filter(s=>s.alive).length,wrecks:wrecksCount,rounds:rounds.length,world:worldSize};},invariants(){let finite=true,minRock=Infinity,drift=0,pairs=0;for(const s of ships){if(!s.alive)continue;if(s.transit)continue;finite=finite&&[s.x,s.y,s.vx,s.vy,s.hp,s.angle].every(Number.isFinite);for(const a of rg.near(s.x,s.y,s.r+180,[]))minRock=Math.min(minRock,Math.hypot(s.x-a.x,s.y-a.y)-s.r-a.r);for(const b of sg.near(s.x,s.y,s.r+MAX_R,[]))if(b.alive&&b.id>s.id&&Math.hypot(s.x-b.x,s.y-b.y)<(s.r+b.r)*.9)pairs++;}for(const p of rounds){drift=Math.max(drift,Math.abs(p.vx-p.ivx),Math.abs(p.vy-p.ivy));finite=finite&&[p.x,p.y,p.vx,p.vy].every(Number.isFinite);}return{finite,minRock,projectileDrift:drift,validVelocityEvents:rounds.every(p=>!p.velocityEvents||(['armor ricochet','armor penetration','asteroid ricochet'].includes(p.lastVelocityReason)||(p.guided&&p.lastVelocityReason==='guided seeker thrust')||(p.ramDrone&&p.lastVelocityReason==='ram drone thrust')||(p.biter&&p.lastVelocityReason==='biter swarm thrust'))),visualOverlapPairs:pairs,ships:ships.filter(s=>s.alive).length,rounds:rounds.length,sim};},rosterAudit(){const live={fighters:[0,0],bastions:[new Set(),new Set()]};for(const s of ships){if(!s.alive)continue;if(s.type==='fighter')live.fighters[s.team]++;if(s.type==='bastion')live.bastions[s.team].add(s.id);}const mismatches=[];for(let t=0;t<2;t++){if(live.fighters[t]!==unitRoster.fighters[t])mismatches.push('fighters team '+t+': live '+live.fighters[t]+' vs roster '+unitRoster.fighters[t]);const rosterIds=new Set();for(const o of unitRoster.bastions[t])rosterIds.add(o.id);for(const id of live.bastions[t])if(!rosterIds.has(id))mismatches.push('bastion '+id+' team '+t+' alive in ships but missing from roster');for(const id of rosterIds)if(!live.bastions[t].has(id))mismatches.push('bastion '+id+' team '+t+' in roster but not alive in ships');}return{fighters:[live.fighters[0],live.fighters[1]],bastions:[live.bastions[0].size,live.bastions[1].size],mismatches};},dispose:cleanup,__save:{getExtra(){return{...(gameEdition==='v2'||battleSeed!==null?{v2:{edition:gameEdition,assets:V2Assets.VERSION,seed:battleSeed,engine:{...v2Engine}}}:{}),pilotMode:experience.pilots,factionTactics:experience.factionTactics,sandbox:{agileFighters:experience.agileFighters,squadrons:experience.squadrons,concordWarp:experience.concordWarp,combatGuides:experience.combatGuides,factionCues:experience.factionCues,reinforceDefender:options.reinforceDefender,reinforceAttacker:options.reinforceAttacker,specialists:specialistSaveState()},chronicle:battleChronicle,warpCount:warpCount.slice(),nextWave:nextWave.slice(),zone:zone.slice(),serialGroup:serialGroup,fractureSerial:fractureSerial,campaignClock:campaignClock,brainTimer:brainTimer,focusSite:focusSite,followId:followId,directorTimer:directorTimer,directorTargetId:(directorTarget&&directorTarget.id)||null};},setExtra(v){if(!v||typeof v!=='object')return;gameEdition=v.v2?.edition==='v2'?'v2':'v1';battleSeed=Number.isSafeInteger(v.v2?.seed)?v.v2.seed:null;for(const k of ['queryCache','topology','lazyMaterial'])v2Engine[k]=gameEdition==='v2'&&(typeof v.v2?.engine?.[k]==='boolean'?v.v2.engine[k]:V2_DEFAULT_KERNELS[k]);v2WingIndex=v2MachineIndex=null;restoreSpecialistState(v.sandbox?.specialists);for(const k of ['agileFighters','squadrons','concordWarp','combatGuides','factionCues'])experience[k]=typeof v.sandbox?.[k]==='boolean'?v.sandbox[k]:false;for(const k of ['reinforceDefender','reinforceAttacker'])options[k]=typeof v.sandbox?.[k]==='boolean'?v.sandbox[k]:true;battleChronicle=v.chronicle||emptyChronicle();squadronIndex=null;sandboxControls();experience.factionTactics=typeof v.factionTactics==='boolean'?v.factionTactics:false;if(['classic','tactical'].includes(v.pilotMode)){experience.pilots=v.pilotMode;if($('pilotMode'))$('pilotMode').value=v.pilotMode;}factionTacticsUI();if(Array.isArray(v.warpCount))warpCount=v.warpCount.slice();if(Array.isArray(v.nextWave))nextWave=v.nextWave.slice();if(Array.isArray(v.zone))zone=v.zone.slice();if(typeof v.serialGroup==='number')serialGroup=v.serialGroup;if(typeof v.fractureSerial==='number')fractureSerial=v.fractureSerial;if(typeof v.campaignClock==='number')campaignClock=v.campaignClock;if(typeof v.brainTimer==='number')brainTimer=v.brainTimer;if(typeof v.focusSite==='number')focusSite=v.focusSite;if(typeof v.followId==='number'||v.followId===null)followId=v.followId;if(typeof v.directorTimer==='number')directorTimer=v.directorTimer;directorTarget=(typeof v.directorTargetId==='number')?(shipsById.get(v.directorTargetId)||null):null;},setScalars(v){sim=v.sim;tick=v.tick;seed=v.seed;id=v.id;if(typeof v.mode==='string')mode=v.mode;if(typeof v.labMode==='boolean')labMode=v.labMode;if(Number.isFinite(v.warWave))warWave=v.warWave;if(Number.isFinite(v.fortFired))fortFired=v.fortFired;if(Number.isFinite(v.jumps))jumps=v.jumps;if(Number.isFinite(v.repairs))repairs=v.repairs;if(Number.isFinite(v.sectorCaptures))sectorCaptures=v.sectorCaptures;if(Number.isFinite(v.owner))owner=v.owner;if(Number.isFinite(v.capture))capture=v.capture;if(Number.isFinite(v.campaignClock))campaignClock=v.campaignClock;if(Number.isFinite(v.brainTimer))brainTimer=v.brainTimer;if(Number.isFinite(v.focusSite))focusSite=v.focusSite;if(Number.isFinite(v.serialGroup))serialGroup=v.serialGroup;if(Number.isFinite(v.fractureSerial))fractureSerial=v.fractureSerial;if(typeof v.humanTrial==='boolean')humanTrial=v.humanTrial;if(typeof v.arsenalTrial==='boolean')arsenalTrial=v.arsenalTrial;},syncShips(sh){pilotFormationCache=null;clearSteeringQueries();squadronIndex=null;machineCircuit=null;v2WingIndex=v2MachineIndex=null;shipsById.clear();templates.clear();for(const s of sh){shipsById.set(s.id,s);if(s.model)templates.set(isAncientSide(s.team)?'ancients:'+s.type+':'+s.team:s.type+':'+s.team,s.model);}if(directorTarget)directorTarget=shipsById.get(directorTarget.id)||null;restoreSpecialistRegistries();},syncRoster(sh){unitRoster.fighters=[0,0];unitRoster.bastions=[new Set(),new Set()];for(const s of sh){if(!s.alive)continue;if(s.team!==0&&s.team!==1)continue;if(s.type==='fighter')unitRoster.fighters[s.team]++;if(s.type==='bastion')unitRoster.bastions[s.team].add(s);}countFighters();},setSelected(ids){selected.clear();for(const n of ids)selected.add(n);},clearClaims(){claims.clear();}}};
+root.__test={setFaction,factionHullAllowed,reinforcementsEnabled,concordArrival,campaignProduction,setSandboxOption,squadronPlan,squadronGoal,flightAcceleration,flightTurn,chronicle(){return battleChronicle;},pilotDoctrine,pilotBroadsideAngle,setFactionTactics,steeringNeighbors,steeringCacheStats(){return{entries:steeringQueries.size,hits:steeringQueryHits,misses:steeringQueryMisses};},steeringKernelStats(){return steeringKernel.stats();},setPerformanceOverlay,performanceSnapshot(){return performanceOverlay.recorder.report();},setPilotMode,shipPilot,pilotCombatGoal,pilotTransitGoal,steeringVelocity,pilotTarget,packComputeRecords,prepareComputeRecord,setUXV2,experience,poolStats(){return{created:roundPoolCreated,reused:roundPoolReused,pooled:roundPool.length,retired:roundsRetired.length};},step(n=1){for(let i=0;i<n;i++)step();updateHUD();},state(){return{debrisCleanup,systems:SYSTEMS,interstellar,escalationStats,escalationOptions,arsenalTrial,terranStats,terranOptions,humanTrial,ships,rounds,rocks,statics,groups,sim,tick,owner,capture,fortFired,kills,launched,pending,camera,selected:[...selected],paused,mode,wrecks,chips,destruction,options,labMode,sites,bodies,warWave,homeTimer,siteCounts,warCounters,jumps,repairs,sectorCaptures,factionChoice,FACTIONS,COLORS,combatStats,combatRange,hitEffects};},refreshSpatialIndex(){sg.build(ships);tactical.build(ships);rg.build(statics);debrisGrid.build(wrecks);},templateStats(type,f){const key=type+':0',prev=factionChoice[0];templates.delete(key);factionChoice[0]=f;const m=modelTemplate(type,0);factionChoice[0]=prev;templates.delete(key);let z=0,n=0;for(let i=0;i<m.mat.length;i++)if(m.mat[i]){n++;z+=m.mat[i];}return{count:n,matSum:z};},finishAutoTrial,runReprobe(){return maybeReprobeGPU();},forceComputeRecovery(){forceRecoveryPending=true;},perf(on){return arguments.length?perfRecorder.enable(on):perfRecorder.report();},setTrialDecision(d){simulation.trial.decision=d||null;},autoTrial(){return{samples:(simulation.trial.samples||[]).length,decision:simulation.trial.decision?{...simulation.trial.decision}:null,reprobing:!!simulation.trial.reprobing,active:simulation.active,preference:simulation.preference,epoch:simulation.epoch,ready:!!simulation.engine?.ready,checking:!!simulation.checking,inFlight:!!simulation.inFlight,errors:simulation.errors.slice(-3),token:simulation.token}},rngState(){return seed;},initEscalation,escalationLayout,escalationRange,chooseEscalationTarget,updateEscalationArsenals,launchEscalation,traceEscalationBeam,coolEscalation,loadArsenalTrial,releaseSubmunitions,primerInteraction,ESC_GUNS,ESC_AMMO,loadHumanTrial,updateHumanArsenals,fireTerranBattery,mountIntegrity,terranMountPose,traceTerranBeam,interceptCandidate,resolvePDHit,initTerranArsenal,finishComputeRecord,resetTerranCombat,loadCombatRange,updateShield,restoreShield,rayShield,traceHullWide,initRound,impactImpulse,impactProjectile,armamentFor,fire,blastLineClear,wreckProxy,flushDamage,finishDamage,updateRounds,updateWrecks,detonate,updateMassProperties,wreckStaticContacts,SATContact,spawn,deployAt,orderAt,staticHit,clearAt,moveSafe,thinkCommanders,siteThreats,updateSupply,captureSites,beginTransfer,solarStep,scanTarget,frontFor,focusStronghold,damageHull,cutAt,repairHull,rayHull,gridComponents,fractureLab,hullData,select(id){selected.clear();selected.add(id);updateHUD();},pause(value=true){paused=value;accum=0;$('pause').textContent=paused?'Resume':'Pause';},setControl(t){const n=sites[focusSite];if(n){n.owner=t;n.capture=t===0?100:t===1?-100:0;n.timer=0;}owner=t;capture=n?n.capture:0;},screen:worldToScreen,render,metrics(){return{fps,lastLoad,world:[W,H],sites:sites.length,jumps,repairs,warCounters,templates:templates.size,wrecks:wrecks.length,chips:chips.length};},bench(sims=600,frames=180){const wasPaused=paused;paused=true;accum=0;for(let i=0;i<120;i++)step();const t0=performance.now();for(let i=0;i<sims;i++)step();const simMs=performance.now()-t0;const t1=performance.now();for(let i=0;i<frames;i++)render();const renderMs=performance.now()-t1;const t2=performance.now();for(let i=0;i<20;i++){updateHUD();simulationUI();}const hudMs=performance.now()-t2;const wrecksCount=wrecks.length;const worldSize=[W,H];paused=wasPaused;accum=0;return{simMsPerTick:simMs/sims,renderMsPerFrame:renderMs/frames,hudMsPerCall:hudMs/20,ships:ships.filter(s=>s.alive).length,wrecks:wrecksCount,rounds:rounds.length,world:worldSize};},invariants(){let finite=true,minRock=Infinity,drift=0,pairs=0;for(const s of ships){if(!s.alive)continue;if(s.transit)continue;finite=finite&&[s.x,s.y,s.vx,s.vy,s.hp,s.angle].every(Number.isFinite);for(const a of rg.near(s.x,s.y,s.r+180,[]))minRock=Math.min(minRock,Math.hypot(s.x-a.x,s.y-a.y)-s.r-a.r);for(const b of sg.near(s.x,s.y,s.r+MAX_R,[]))if(b.alive&&b.id>s.id&&Math.hypot(s.x-b.x,s.y-b.y)<(s.r+b.r)*.9)pairs++;}for(const p of rounds){drift=Math.max(drift,Math.abs(p.vx-p.ivx),Math.abs(p.vy-p.ivy));finite=finite&&[p.x,p.y,p.vx,p.vy].every(Number.isFinite);}return{finite,minRock,projectileDrift:drift,validVelocityEvents:rounds.every(p=>!p.velocityEvents||(['armor ricochet','armor penetration','asteroid ricochet'].includes(p.lastVelocityReason)||(p.guided&&p.lastVelocityReason==='guided seeker thrust')||(p.ramDrone&&p.lastVelocityReason==='ram drone thrust')||(p.biter&&p.lastVelocityReason==='biter swarm thrust'))),visualOverlapPairs:pairs,ships:ships.filter(s=>s.alive).length,rounds:rounds.length,sim};},rosterAudit(){const live={fighters:[0,0],bastions:[new Set(),new Set()]};for(const s of ships){if(!s.alive)continue;if(s.type==='fighter')live.fighters[s.team]++;if(s.type==='bastion')live.bastions[s.team].add(s.id);}const mismatches=[];for(let t=0;t<2;t++){if(live.fighters[t]!==unitRoster.fighters[t])mismatches.push('fighters team '+t+': live '+live.fighters[t]+' vs roster '+unitRoster.fighters[t]);const rosterIds=new Set();for(const o of unitRoster.bastions[t])rosterIds.add(o.id);for(const id of live.bastions[t])if(!rosterIds.has(id))mismatches.push('bastion '+id+' team '+t+' alive in ships but missing from roster');for(const id of rosterIds)if(!live.bastions[t].has(id))mismatches.push('bastion '+id+' team '+t+' in roster but not alive in ships');}return{fighters:[live.fighters[0],live.fighters[1]],bastions:[live.bastions[0].size,live.bastions[1].size],mismatches};},dispose:cleanup,__save:{getExtra(){return{...(gameEdition==='v2'||battleSeed!==null?{v2:{edition:gameEdition,assets:V2Assets.VERSION,seed:battleSeed,engine:{...v2Engine}}}:{}),pilotMode:experience.pilots,factionTactics:experience.factionTactics,sandbox:{agileFighters:experience.agileFighters,squadrons:experience.squadrons,concordWarp:experience.concordWarp,combatGuides:experience.combatGuides,factionCues:experience.factionCues,reinforceDefender:options.reinforceDefender,reinforceAttacker:options.reinforceAttacker,specialists:specialistSaveState()},chronicle:battleChronicle,warpCount:warpCount.slice(),nextWave:nextWave.slice(),zone:zone.slice(),serialGroup:serialGroup,fractureSerial:fractureSerial,campaignClock:campaignClock,brainTimer:brainTimer,focusSite:focusSite,followId:followId,directorTimer:directorTimer,directorTargetId:(directorTarget&&directorTarget.id)||null};},setExtra(v){if(!v||typeof v!=='object')return;gameEdition=v.v2?.edition==='v2'?'v2':'v1';battleSeed=Number.isSafeInteger(v.v2?.seed)?v.v2.seed:null;for(const k of ['queryCache','topology','lazyMaterial'])v2Engine[k]=gameEdition==='v2'&&(typeof v.v2?.engine?.[k]==='boolean'?v.v2.engine[k]:V2_DEFAULT_KERNELS[k]);v2WingIndex=v2MachineIndex=null;restoreSpecialistState(v.sandbox?.specialists);for(const k of ['agileFighters','squadrons','concordWarp','combatGuides','factionCues'])experience[k]=typeof v.sandbox?.[k]==='boolean'?v.sandbox[k]:false;for(const k of ['reinforceDefender','reinforceAttacker'])options[k]=typeof v.sandbox?.[k]==='boolean'?v.sandbox[k]:true;battleChronicle=v.chronicle||emptyChronicle();squadronIndex=null;sandboxControls();experience.factionTactics=typeof v.factionTactics==='boolean'?v.factionTactics:false;if(['classic','tactical'].includes(v.pilotMode)){experience.pilots=v.pilotMode;if($('pilotMode'))$('pilotMode').value=v.pilotMode;}factionTacticsUI();if(Array.isArray(v.warpCount))warpCount=v.warpCount.slice();if(Array.isArray(v.nextWave))nextWave=v.nextWave.slice();if(Array.isArray(v.zone))zone=v.zone.slice();if(typeof v.serialGroup==='number')serialGroup=v.serialGroup;if(typeof v.fractureSerial==='number')fractureSerial=v.fractureSerial;if(typeof v.campaignClock==='number')campaignClock=v.campaignClock;if(typeof v.brainTimer==='number')brainTimer=v.brainTimer;if(typeof v.focusSite==='number')focusSite=v.focusSite;if(typeof v.followId==='number'||v.followId===null)followId=v.followId;if(typeof v.directorTimer==='number')directorTimer=v.directorTimer;directorTarget=(typeof v.directorTargetId==='number')?(shipsById.get(v.directorTargetId)||null):null;},setScalars(v){sim=v.sim;tick=v.tick;seed=v.seed;id=v.id;if(typeof v.mode==='string')mode=v.mode;if(typeof v.labMode==='boolean')labMode=v.labMode;if(Number.isFinite(v.warWave))warWave=v.warWave;if(Number.isFinite(v.fortFired))fortFired=v.fortFired;if(Number.isFinite(v.jumps))jumps=v.jumps;if(Number.isFinite(v.repairs))repairs=v.repairs;if(Number.isFinite(v.sectorCaptures))sectorCaptures=v.sectorCaptures;if(Number.isFinite(v.owner))owner=v.owner;if(Number.isFinite(v.capture))capture=v.capture;if(Number.isFinite(v.campaignClock))campaignClock=v.campaignClock;if(Number.isFinite(v.brainTimer))brainTimer=v.brainTimer;if(Number.isFinite(v.focusSite))focusSite=v.focusSite;if(Number.isFinite(v.serialGroup))serialGroup=v.serialGroup;if(Number.isFinite(v.fractureSerial))fractureSerial=v.fractureSerial;if(typeof v.humanTrial==='boolean')humanTrial=v.humanTrial;if(typeof v.arsenalTrial==='boolean')arsenalTrial=v.arsenalTrial;},syncShips(sh){pilotFormationCache=null;clearSteeringQueries();squadronIndex=null;machineCircuit=null;v2WingIndex=v2MachineIndex=null;shipsById.clear();templates.clear();for(const s of sh){shipsById.set(s.id,s);if(s.model)templates.set(isAncientSide(s.team)?'ancients:'+s.type+':'+s.team:s.type+':'+s.team,s.model);}if(directorTarget)directorTarget=shipsById.get(directorTarget.id)||null;restoreSpecialistRegistries();},syncRoster(sh){unitRoster.fighters=[0,0];unitRoster.bastions=[new Set(),new Set()];for(const s of sh){if(!s.alive)continue;if(s.team!==0&&s.team!==1)continue;if(s.type==='fighter')unitRoster.fighters[s.team]++;if(s.type==='bastion')unitRoster.bastions[s.team].add(s);}countFighters();},setSelected(ids){selected.clear();for(const n of ids)selected.add(n);},clearClaims(){claims.clear();}}};
 root.__spatial={Grid,StaticGrid,CompactGrid,benchmarkGridLayouts,staticHit,staticSweptCandidates,bruteStaticHit,segCircle,separateShips,collectContactIsland,solveContactIsland,repairContactIsland,spatialStats,grids:{sg:()=>sg,rg:()=>rg,tactical:()=>tactical,debris:()=>debrisGrid,fighter:()=>fighterCollisions},world:()=>({ships,statics,rocks,tick,W,H,MAX_R})};
 raf=requestAnimationFrame(frame);
 selectRenderer(graphics.preference);selectSimulation(simulation.preference);

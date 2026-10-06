@@ -1,5 +1,31 @@
 # Voidfront — Changelog
 
+## 2026-10-06 — VF-046: faster massive battles with exact outcomes
+
+- Added an embedded Float64 steering kernel for dense fleets, preserving
+  ordered neighbors, native distance math, fixed integration and AI cadence.
+  Small neighborhoods and unavailable WebAssembly use the existing full loop.
+  Live movement/impulses refresh packed records; grid changes invalidate them.
+  Numeric caches use weak keys and release peak storage on reset/load/dispose.
+- Removed repeated neighbor copies with ordered bucket views, factored exact
+  voxel ray scans by row, avoided redundant Canvas state work for tiny debris
+  and minimap marks, and skipped distances for already ineligible weapon targets.
+  GPU input packing and CPU timing/recovery use the same exact steering path.
+  Ship/weapon stats, physical resolution, production, debris and rules retain
+  the released values. Compiled contacts were tested and rejected as slower.
+- Three alternating software CPU/Canvas comparisons measured 22–32% less
+  simulation time at 1,000/2,000/5,000/10,000 ships. Autonomous 5,000-ship
+  repeats measured 34% less. All complete states and paired painted battle/
+  minimap pixels match VF-045. A sparse Militia slowdown in one sample did
+  not repeat across three fresh pairs; all raw results remain preserved.
+- Passed 21 compatibility suites, 54,000 exact physical traces, 12,000 exact
+  native steering queries, byte-exact GPU host packets, four sustained V2
+  production/save continuations, 314 heavy-hit checks per shipped build,
+  all-faction weapons/controls and V1 compatibility. Rebuilt the standalone
+  game and manifest; pinned/reproducible tools install and kernel compile pass.
+  Hardware FPS and 10,000-ship production promotion remain unqualified.
+  [Measurements, verification and rollback](docs/VF046_LARGE_BATTLES.md).
+
 ## 2026-10-05 — VF-045: heavy hits against small craft
 
 - Fixed V2 swept hits applying damage outside the hull when a projectile's

@@ -30,7 +30,7 @@ try{
     if(offset===1200){const s=st.ships.find(s=>s.alive&&!s.transit&&s.r>=20);if(s){const target=st.systems[(s.systemId+1)%3];t.select(s.id);t.orderAt(target.x+3000,target.y+2500);}}
     const start=performance.now();t.step(600);const wallMs=performance.now()-start;
     const current=t.state(),status=vf().__v2.status();
-    return{tick:current.tick,wallMs,ships:status.ships,rounds:status.rounds,wrecks:status.wrecks,damaged:status.damaged,engaged:status.engaged,visible:status.visible,launched:current.launched.slice(),warWave:current.warWave,newShips:current.ships.filter(s=>s.alive&&s.id>maxInitialId).length,finite:t.invariants().finite,roster:t.rosterAudit().mismatches};
+    return{tick:current.tick,wallMs,ships:status.ships,rounds:status.rounds,wrecks:status.wrecks,damaged:status.damaged,engaged:status.engaged,visible:status.visible,launched:current.launched.slice(),warWave:current.warWave,newShips:current.ships.filter(s=>s.alive&&s.id>maxInitialId).length,finite:t.invariants().finite,roster:t.rosterAudit().mismatches,kernel:t.steeringKernelStats?.()||null,heap:performance.memory?.usedJSHeapSize};
    },{offset,maxInitialId:setup.maxInitialId});
    scenario.samples.push(sample);
    check(kind+' tick '+sample.tick+': finite physical battle and correct roster',sample.finite&&sample.roster.length===0,JSON.stringify(sample));
@@ -48,21 +48,24 @@ try{
    t.render();const saved=await v.capture(),config=v.configuration();
    t.step(120);t.render();const control=normalize(await v.capture()),uninterrupted=await fingerprint(control);
    await v.start({...config,edition:'v1',defender:'pirates',attacker:'aurora'});t.pause(true);
+   const afterReset=t.steeringKernelStats?.()||null;
    await v.load(saved);const restored=v.configuration(),atLoad=normalize(await v.capture()),loadDifference=difference(normalize(saved),atLoad),loadDifferences=differences(normalize(saved),atLoad);
+   const afterLoad=t.steeringKernelStats?.()||null;
    t.step(120);t.render();const replay=normalize(await v.capture()),resumed=await fingerprint(replay);
    const firstPhysical=control.ships.findIndex((s,i)=>s.x!==replay.ships[i]?.x||s.y!==replay.ships[i]?.y),actorInfo=s=>s&&({id:s.id,type:s.type,targetId:s.targetId,groupId:s.groupId,order:s.order,pilot:s.pilot,objective:s.objective,escortId:s.escortId});
-   return{uninterrupted,resumed,loadDifference,loadDifferences,difference:difference(control,replay),shipDifferences:differences(control.ships,replay.ships),firstPhysical:{index:firstPhysical,control:actorInfo(control.ships[firstPhysical]),replay:actorInfo(replay.ships[firstPhysical])},edition:restored.edition,defender:restored.defender,attacker:restored.attacker,expectedDefender:config.defender,expectedAttacker:config.attacker,bytes:JSON.stringify(saved).length,finite:t.invariants().finite,roster:t.rosterAudit().mismatches};
+   return{uninterrupted,resumed,loadDifference,loadDifferences,difference:difference(control,replay),shipDifferences:differences(control.ships,replay.ships),firstPhysical:{index:firstPhysical,control:actorInfo(control.ships[firstPhysical]),replay:actorInfo(replay.ships[firstPhysical])},edition:restored.edition,defender:restored.defender,attacker:restored.attacker,expectedDefender:config.defender,expectedAttacker:config.attacker,bytes:JSON.stringify(saved).length,finite:t.invariants().finite,roster:t.rosterAudit().mismatches,afterReset,afterLoad};
   });
   scenario.continuation=continuation;
   check(kind+': portable save restores edition and both factions',continuation.edition==='v2'&&continuation.defender===continuation.expectedDefender&&continuation.attacker===continuation.expectedAttacker);
   check(kind+': complete continuation matches uninterrupted combat',continuation.uninterrupted===continuation.resumed&&continuation.finite&&continuation.roster.length===0,JSON.stringify(continuation));
+  if(continuation.afterReset)check(kind+': reset and load release peak packed memory',[continuation.afterReset,continuation.afterLoad].every(s=>s.capacity===0&&s.memoryBytes<131072&&!s.active),JSON.stringify({reset:continuation.afterReset,load:continuation.afterLoad}));
   scenario.backends=await readBackendStatus(page);
   await page.screenshot({path:'/tmp/vf043-v2-'+kind+'.png'});
  }
  check('No page or console errors',errors.length===0,errors.join(' | '));summary('V2 sustained combat');completed=true;
 }catch(error){fatalError=String(error);throw error;
 }finally{
- evidence.modules=Object.fromEntries(['03-main.js','05-save-codec.js','06-v2-core.js','07-v2-assets.js'].map(name=>[name,crypto.createHash('sha256').update(fs.readFileSync(new URL('../modular/js/'+name,import.meta.url))).digest('hex')]));
+ evidence.modules=Object.fromEntries(['03-main.js','05-save-codec.js','06-v2-core.js','07-v2-assets.js','09-performance-core.js'].map(name=>[name,crypto.createHash('sha256').update(fs.readFileSync(new URL('../modular/js/'+name,import.meta.url))).digest('hex')]));
  evidence.result={fails:reporter.fails,skips:reporter.skips,completed,fatalError};
  fs.writeFileSync(new URL('./perf_evidence/'+filename,import.meta.url),JSON.stringify(evidence,null,2)+'\n');await browser.close();
 }

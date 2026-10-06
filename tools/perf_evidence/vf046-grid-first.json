@@ -1,0 +1,546 @@
+{
+  "capturedAt": "2026-10-05T23:23:32.540Z",
+  "label": "software CPU/Canvas; hardware FPS unqualified",
+  "baselineCommit": "f1fef09",
+  "candidateParent": "f1fef09bee1917e5bdc7efb27fd776031b9869cc",
+  "browser": "Chrome/151.0.7922.173",
+  "args": [
+    "--no-sandbox",
+    "--disable-gpu-sandbox",
+    "--enable-unsafe-swiftshader"
+  ],
+  "viewport": {
+    "width": 1280,
+    "height": 800,
+    "dpr": 1
+  },
+  "seed": 79321,
+  "kind": "swarm",
+  "autonomous": false,
+  "repeats": 3,
+  "measuredTicks": 180,
+  "warmupTicks": 180,
+  "renderFrames": 60,
+  "stageProfiling": false,
+  "excluded": [
+    "derived _staticMark"
+  ],
+  "battles": [
+    {
+      "ships": 2000,
+      "variants": {
+        "baseline": {
+          "url": "http://127.0.0.1:52632",
+          "samples": [
+            {
+              "simMsPerTick": 33.98388888893856,
+              "renderMsPerFrame": 13.581666666766008,
+              "status": {
+                "edition": "v2",
+                "seed": 79321,
+                "ships": 1800,
+                "rounds": 210,
+                "wrecks": 193,
+                "engaged": 1800,
+                "damaged": 201,
+                "visible": 1800,
+                "sim": 5.999999999999984,
+                "tick": 360,
+                "paused": true,
+                "compute": "cpu",
+                "renderer": "canvas",
+                "memory": {
+                  "voxelBytes": 2214990,
+                  "estimatedSpriteBytes": 2802448,
+                  "models": 203,
+                  "damaged": 394,
+                  "buffers": 1618
+                },
+                "engine": {
+                  "queryCache": false,
+                  "topology": false,
+                  "lazyMaterial": false
+                },
+                "kernels": {
+                  "queryHits": 0,
+                  "queryMisses": 0,
+                  "topologyJobs": 0,
+                  "materialCopiesAvoided": 0,
+                  "materialCopies": 0
+                }
+              },
+              "stages": {
+                "enabled": false
+              },
+              "steering": {
+                "entries": 287,
+                "hits": 191890,
+                "misses": 41845
+              },
+              "pool": {
+                "created": 864,
+                "reused": 700,
+                "pooled": 24,
+                "retired": 514
+              },
+              "heap": 22186804,
+              "fingerprint": {
+                "state": "5b84a7d7ce49dfbcd471b90391026ad618cca13eebcee8c3e72ed98c7e914ab6",
+                "bytes": 8769980,
+                "pixels": "ec5a689d3fdf19351fc26dadaae55e6968fe42c9d18d760dd35f74981bd20115"
+              }
+            },
+            {
+              "simMsPerTick": 35.80777777781089,
+              "renderMsPerFrame": 14.12999999995033,
+              "status": {
+                "edition": "v2",
+                "seed": 79321,
+                "ships": 1800,
+                "rounds": 210,
+                "wrecks": 193,
+                "engaged": 1800,
+                "damaged": 201,
+                "visible": 1800,
+                "sim": 5.999999999999984,
+                "tick": 360,
+                "paused": true,
+                "compute": "cpu",
+                "renderer": "canvas",
+                "memory": {
+                  "voxelBytes": 2214990,
+                  "estimatedSpriteBytes": 2802448,
+                  "models": 203,
+                  "damaged": 394,
+                  "buffers": 1618
+                },
+                "engine": {
+                  "queryCache": false,
+                  "topology": false,
+                  "lazyMaterial": false
+                },
+                "kernels": {
+                  "queryHits": 0,
+                  "queryMisses": 0,
+                  "topologyJobs": 0,
+                  "materialCopiesAvoided": 0,
+                  "materialCopies": 0
+                }
+              },
+              "stages": {
+                "enabled": false
+              },
+              "steering": {
+                "entries": 287,
+                "hits": 191890,
+                "misses": 41845
+              },
+              "pool": {
+                "created": 864,
+                "reused": 700,
+                "pooled": 24,
+                "retired": 514
+              },
+              "heap": 72104692,
+              "fingerprint": {
+                "state": "5b84a7d7ce49dfbcd471b90391026ad618cca13eebcee8c3e72ed98c7e914ab6",
+                "bytes": 8769980,
+                "pixels": "ec5a689d3fdf19351fc26dadaae55e6968fe42c9d18d760dd35f74981bd20115"
+              }
+            },
+            {
+              "simMsPerTick": 34.59611111109455,
+              "renderMsPerFrame": 12.325,
+              "status": {
+                "edition": "v2",
+                "seed": 79321,
+                "ships": 1800,
+                "rounds": 210,
+                "wrecks": 193,
+                "engaged": 1800,
+                "damaged": 201,
+                "visible": 1800,
+                "sim": 5.999999999999984,
+                "tick": 360,
+                "paused": true,
+                "compute": "cpu",
+                "renderer": "canvas",
+                "memory": {
+                  "voxelBytes": 2214990,
+                  "estimatedSpriteBytes": 2802448,
+                  "models": 203,
+                  "damaged": 394,
+                  "buffers": 1618
+                },
+                "engine": {
+                  "queryCache": false,
+                  "topology": false,
+                  "lazyMaterial": false
+                },
+                "kernels": {
+                  "queryHits": 0,
+                  "queryMisses": 0,
+                  "topologyJobs": 0,
+                  "materialCopiesAvoided": 0,
+                  "materialCopies": 0
+                }
+              },
+              "stages": {
+                "enabled": false
+              },
+              "steering": {
+                "entries": 287,
+                "hits": 191890,
+                "misses": 41845
+              },
+              "pool": {
+                "created": 864,
+                "reused": 700,
+                "pooled": 24,
+                "retired": 514
+              },
+              "heap": 69456504,
+              "fingerprint": {
+                "state": "5b84a7d7ce49dfbcd471b90391026ad618cca13eebcee8c3e72ed98c7e914ab6",
+                "bytes": 8769980,
+                "pixels": "ec5a689d3fdf19351fc26dadaae55e6968fe42c9d18d760dd35f74981bd20115"
+              }
+            }
+          ],
+          "setup": {
+            "ships": 2000,
+            "fighters": 1940,
+            "escorts": 36,
+            "bombers": 24
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "cpu",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0,
+                "cpuTickMs": 10.147577599176811
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null
+            },
+            "graphics": {
+              "preference": "canvas",
+              "active": "canvas",
+              "checking": false,
+              "reason": "Canvas renderer selected. All gameplay features stay active.",
+              "errors": [],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "COMPATIBILITY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+              "simulationBadge": "CPU SIM",
+              "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          },
+          "mainSHA256": "ba89c005baf7efe2664ed2090f4c4b302477e4fa65b757d8bcf823cdefc3dfeb",
+          "median": {
+            "simMsPerTick": 34.59611111109455,
+            "renderMsPerFrame": 13.581666666766008
+          }
+        },
+        "candidate": {
+          "url": "http://127.0.0.1:52631/",
+          "samples": [
+            {
+              "simMsPerTick": 34.167777777794335,
+              "renderMsPerFrame": 13.60499999995033,
+              "status": {
+                "edition": "v2",
+                "seed": 79321,
+                "ships": 1800,
+                "rounds": 210,
+                "wrecks": 193,
+                "engaged": 1800,
+                "damaged": 201,
+                "visible": 1800,
+                "sim": 5.999999999999984,
+                "tick": 360,
+                "paused": true,
+                "compute": "cpu",
+                "renderer": "canvas",
+                "memory": {
+                  "voxelBytes": 2214990,
+                  "estimatedSpriteBytes": 2802448,
+                  "models": 203,
+                  "damaged": 394,
+                  "buffers": 1618
+                },
+                "engine": {
+                  "queryCache": false,
+                  "topology": false,
+                  "lazyMaterial": false
+                },
+                "kernels": {
+                  "queryHits": 0,
+                  "queryMisses": 0,
+                  "topologyJobs": 0,
+                  "materialCopiesAvoided": 0,
+                  "materialCopies": 0
+                }
+              },
+              "stages": {
+                "enabled": false
+              },
+              "steering": {
+                "entries": 287,
+                "hits": 191890,
+                "misses": 41845
+              },
+              "pool": {
+                "created": 864,
+                "reused": 700,
+                "pooled": 24,
+                "retired": 514
+              },
+              "heap": 64912768,
+              "fingerprint": {
+                "state": "5b84a7d7ce49dfbcd471b90391026ad618cca13eebcee8c3e72ed98c7e914ab6",
+                "bytes": 8769980,
+                "pixels": "ec5a689d3fdf19351fc26dadaae55e6968fe42c9d18d760dd35f74981bd20115"
+              }
+            },
+            {
+              "simMsPerTick": 34.22000000004967,
+              "renderMsPerFrame": 12.32000000004967,
+              "status": {
+                "edition": "v2",
+                "seed": 79321,
+                "ships": 1800,
+                "rounds": 210,
+                "wrecks": 193,
+                "engaged": 1800,
+                "damaged": 201,
+                "visible": 1800,
+                "sim": 5.999999999999984,
+                "tick": 360,
+                "paused": true,
+                "compute": "cpu",
+                "renderer": "canvas",
+                "memory": {
+                  "voxelBytes": 2214990,
+                  "estimatedSpriteBytes": 2802448,
+                  "models": 203,
+                  "damaged": 394,
+                  "buffers": 1618
+                },
+                "engine": {
+                  "queryCache": false,
+                  "topology": false,
+                  "lazyMaterial": false
+                },
+                "kernels": {
+                  "queryHits": 0,
+                  "queryMisses": 0,
+                  "topologyJobs": 0,
+                  "materialCopiesAvoided": 0,
+                  "materialCopies": 0
+                }
+              },
+              "stages": {
+                "enabled": false
+              },
+              "steering": {
+                "entries": 287,
+                "hits": 191890,
+                "misses": 41845
+              },
+              "pool": {
+                "created": 864,
+                "reused": 700,
+                "pooled": 24,
+                "retired": 514
+              },
+              "heap": 45953464,
+              "fingerprint": {
+                "state": "5b84a7d7ce49dfbcd471b90391026ad618cca13eebcee8c3e72ed98c7e914ab6",
+                "bytes": 8769980,
+                "pixels": "ec5a689d3fdf19351fc26dadaae55e6968fe42c9d18d760dd35f74981bd20115"
+              }
+            },
+            {
+              "simMsPerTick": 35.709999999983445,
+              "renderMsPerFrame": 12.498333333432674,
+              "status": {
+                "edition": "v2",
+                "seed": 79321,
+                "ships": 1800,
+                "rounds": 210,
+                "wrecks": 193,
+                "engaged": 1800,
+                "damaged": 201,
+                "visible": 1800,
+                "sim": 5.999999999999984,
+                "tick": 360,
+                "paused": true,
+                "compute": "cpu",
+                "renderer": "canvas",
+                "memory": {
+                  "voxelBytes": 2214990,
+                  "estimatedSpriteBytes": 2802448,
+                  "models": 203,
+                  "damaged": 394,
+                  "buffers": 1618
+                },
+                "engine": {
+                  "queryCache": false,
+                  "topology": false,
+                  "lazyMaterial": false
+                },
+                "kernels": {
+                  "queryHits": 0,
+                  "queryMisses": 0,
+                  "topologyJobs": 0,
+                  "materialCopiesAvoided": 0,
+                  "materialCopies": 0
+                }
+              },
+              "stages": {
+                "enabled": false
+              },
+              "steering": {
+                "entries": 287,
+                "hits": 191890,
+                "misses": 41845
+              },
+              "pool": {
+                "created": 864,
+                "reused": 700,
+                "pooled": 24,
+                "retired": 514
+              },
+              "heap": 131921999,
+              "fingerprint": {
+                "state": "5b84a7d7ce49dfbcd471b90391026ad618cca13eebcee8c3e72ed98c7e914ab6",
+                "bytes": 8769980,
+                "pixels": "ec5a689d3fdf19351fc26dadaae55e6968fe42c9d18d760dd35f74981bd20115"
+              }
+            }
+          ],
+          "setup": {
+            "ships": 2000,
+            "fighters": 1940,
+            "escorts": 36,
+            "bombers": 24
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "cpu",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0,
+                "cpuTickMs": 13.956666666766008
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null
+            },
+            "graphics": {
+              "preference": "canvas",
+              "active": "canvas",
+              "checking": false,
+              "reason": "Canvas renderer selected. All gameplay features stay active.",
+              "errors": [],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "COMPATIBILITY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+              "simulationBadge": "CPU SIM",
+              "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          },
+          "mainSHA256": "b786c40f3b9a5ce798dda3e43bf484888fb2f4159276bf2d3b63bc1109f876b6",
+          "median": {
+            "simMsPerTick": 34.22000000004967,
+            "renderMsPerFrame": 12.498333333432674
+          }
+        }
+      },
+      "gainPercent": {
+        "simMsPerTick": 1.0871485232461953,
+        "renderMsPerFrame": 7.9764388267915765
+      }
+    }
+  ],
+  "errors": [],
+  "result": {
+    "fails": 0,
+    "skips": 0
+  }
+}

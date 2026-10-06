@@ -1,0 +1,156 @@
+{
+  "capturedAt": "2026-10-06T00:22:03.359Z",
+  "label": "Software host packet fidelity; GPU shaders/devices unqualified",
+  "reference": "f1fef09bee1917e5bdc7efb27fd776031b9869cc",
+  "browser": "Chrome/151.0.7922.173",
+  "args": [
+    "--no-sandbox",
+    "--disable-gpu-sandbox",
+    "--enable-unsafe-swiftshader"
+  ],
+  "cases": [
+    {
+      "edition": "v1",
+      "count": 1000,
+      "variants": {
+        "baseline": {
+          "actors": 1000,
+          "bytes": 384000,
+          "packet": "8aca3000d856419496c4fb85285959d47e7d636924b67dfa8749528fe6ca69f9",
+          "state": "9b867c33d783f93260be7db34a2cd97f3aa667cc7e067f299285a7804d2b6dc5",
+          "kernel": null
+        },
+        "candidate": {
+          "actors": 1000,
+          "bytes": 384000,
+          "packet": "8aca3000d856419496c4fb85285959d47e7d636924b67dfa8749528fe6ca69f9",
+          "state": "9b867c33d783f93260be7db34a2cd97f3aa667cc7e067f299285a7804d2b6dc5",
+          "kernel": {
+            "calls": 39718,
+            "candidates": 5088331,
+            "jsCalls": 1235,
+            "invalidations": 0,
+            "packed": 121000,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 1000,
+            "memoryBytes": 262144,
+            "rows": 117
+          }
+        }
+      }
+    },
+    {
+      "edition": "v1",
+      "count": 2000,
+      "variants": {
+        "baseline": {
+          "actors": 2000,
+          "bytes": 768000,
+          "packet": "1dc0c8e3a9be649f3ebba516b33156511e44f623f94e97f16a1aba29c32e189f",
+          "state": "25328bae1735aa96da12c2d6a55ba88a5b64476775e116d7bc1578cc57efd886",
+          "kernel": null
+        },
+        "candidate": {
+          "actors": 2000,
+          "bytes": 768000,
+          "packet": "1dc0c8e3a9be649f3ebba516b33156511e44f623f94e97f16a1aba29c32e189f",
+          "state": "25328bae1735aa96da12c2d6a55ba88a5b64476775e116d7bc1578cc57efd886",
+          "kernel": {
+            "calls": 82451,
+            "candidates": 13748326,
+            "jsCalls": 168,
+            "invalidations": 0,
+            "packed": 242000,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 2048,
+            "packedActors": 2000,
+            "memoryBytes": 393216,
+            "rows": 129
+          }
+        }
+      }
+    },
+    {
+      "edition": "v2",
+      "count": 1000,
+      "variants": {
+        "baseline": {
+          "actors": 1000,
+          "bytes": 384000,
+          "packet": "2f0c2aff097bd88d279587b8468167cb1cc0e9f4acc9b9a3e2f9cc4006101dae",
+          "state": "1a6241c3015a369f0dea688d70c08e0ff294486497656e7abb90324192c79891",
+          "kernel": null
+        },
+        "candidate": {
+          "actors": 1000,
+          "bytes": 384000,
+          "packet": "2f0c2aff097bd88d279587b8468167cb1cc0e9f4acc9b9a3e2f9cc4006101dae",
+          "state": "1a6241c3015a369f0dea688d70c08e0ff294486497656e7abb90324192c79891",
+          "kernel": {
+            "calls": 39716,
+            "candidates": 5088131,
+            "jsCalls": 1237,
+            "invalidations": 0,
+            "packed": 121000,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 1000,
+            "memoryBytes": 262144,
+            "rows": 117
+          }
+        }
+      }
+    },
+    {
+      "edition": "v2",
+      "count": 2000,
+      "variants": {
+        "baseline": {
+          "actors": 2000,
+          "bytes": 768000,
+          "packet": "14a47b8d26e87bae27d8c69b6bdc23ab61980f8a300015633ddbcab02b21f902",
+          "state": "9872a1fe3a9bf8f36e40a4483cffe8b4d6cca5f068ae31e69352b28ff6776e8c",
+          "kernel": null
+        },
+        "candidate": {
+          "actors": 2000,
+          "bytes": 768000,
+          "packet": "14a47b8d26e87bae27d8c69b6bdc23ab61980f8a300015633ddbcab02b21f902",
+          "state": "9872a1fe3a9bf8f36e40a4483cffe8b4d6cca5f068ae31e69352b28ff6776e8c",
+          "kernel": {
+            "calls": 82451,
+            "candidates": 13747167,
+            "jsCalls": 168,
+            "invalidations": 0,
+            "packed": 242000,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 2048,
+            "packedActors": 2000,
+            "memoryBytes": 393216,
+            "rows": 129
+          }
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "modules": {
+    "03-main.js": "8ea63e850cfdd6e370a9a30c3de72e5cda4e443e20ec95768f3f0fecac5a6923",
+    "09-performance-core.js": "f98d42e44ebd7055f3fc9057077fee606f779ea709c9585092572853f46a41c4"
+  },
+  "result": {
+    "fails": 0,
+    "skips": 0,
+    "completed": true,
+    "fatalError": null
+  }
+}
