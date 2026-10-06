@@ -1,7 +1,7 @@
 {
-  "builder": "vf052-1",
+  "builder": "vf053-1",
   "inputs": {
-    "modular/index.html": "b79ef7837b96cba1068774e3f931d4a90609f44e4dd51ac74aa7f79f84c49957",
+    "modular/index.html": "548e10c19779a57b4170edafdd9dc19038389f60491028313203e39bc6212547",
     "modular/css/01-voidfront.css": "11885524a0b1deaf416e1c475b5eb6f43a286c48bc62168691c9d08897264d1c",
     "modular/css/02-living-fleets.css": "0ffcf1da7032ab6b16d0a38b4a2f70cbf85940a39f6e3f46b8cb7133ef176d3c",
     "modular/css/03-v2.css": "72d3f5dfc6a889e26e4255b0dc8cd2b78dcbc4e1df0653d4ed767613339c2123",
@@ -15,13 +15,14 @@
     "modular/js/09-performance-core.js": "758041b005414e4ab24a3f15319f44e8df76c837fcf6c92118f73ddf6b7ef8ee",
     "modular/js/10-component-core.js": "a9ee4a2b1cac1ec134bece317185e5face1b4051d5eaabdea7fa4d7eda67e70e",
     "modular/js/12-battle-pacing.js": "28bfe34292185254904f60a1e7d991153b091db8ae4dac1846bfbde104f08ff7",
-    "modular/js/03-main.js": "2863160532f19adcac18f472d7c8d1d9b24c2b30bf13b6377bb8cae0c467d974",
+    "modular/js/13-combat-refinement.js": "caac02db8e6948e224d22a7ae13e903bd30060d1b01985ea46707d522fa09db5",
+    "modular/js/03-main.js": "fea2d1819674651e19834b741aa3df44eaff0abd5a96c40cc4bcae113b1c9e83",
     "modular/js/08-v2-ui.js": "d79583e41fb4b4ab98547849436fac034960ddc0e3777e7baa7bc2500bc5d31a",
     "modular/js/11-shipyard-ui.js": "4c221b8e2561332591682cd4e6b7360b115e65b97128684d327382eb5bee9d71"
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "2fc639c4252bf066988eb895692e0eaa42b8e4568f71af8c64d8c3b7d448f783",
-    "chars": 1089942
+    "sha256": "f895db5964f0a772374af130464cc80cc263b61e1602a69a8133a79de44927e6",
+    "chars": 1100081
   }
 }

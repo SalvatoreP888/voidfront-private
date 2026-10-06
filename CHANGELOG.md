@@ -1,5 +1,25 @@
 # Voidfront — Changelog
 
+## 2026-10-06 — VF-053: warship survival and physical fighter evasion
+
+- Correct capital durability using fully armed duels: stronger rated hulls,
+  construction-scale damage footprints, fractional beam wear, module casings
+  and physically separate backup bridges inside the existing faction outlines.
+  Reactors, control rooms, engines, guns and connections remain destructible;
+  supplied repairs clear fractional wear. Weapon damage and shield rules remain.
+- Fighters clear the capital avoidance boundary before turning for another
+  attack pass, including explicit attack orders. Tactical agile pilots forecast
+  incoming ballistic/guided lanes and commit to evasive thrust; every shot still
+  uses real swept contacts. Hold orders remain literal and heavy hits lethal.
+- A shared swept spatial field replaces per-fighter full-projectile scans.
+  Fixed timesteps, steering cadence, actors, projectiles and debris lifetime
+  remain. New combat rules, fractional wear and evasive turn memory are saved;
+  VF-052 and older archives continue with their own rules.
+- Add fully armed capital/faction duels, live cannon/point-defense evasion,
+  exhaustive threat-field and all-138-design outline/placement checks to CI.
+  Rebuild the standalone with `vf053-1`; qualification details follow in
+  `docs/VF053_VERIFICATION.md`.
+
 ## 2026-10-06 — VF-052: heavy battle pacing and controlled warp anchors
 
 - Capital ships cruise at 38–44% of their previous speed, with 20–26% of

@@ -1,0 +1,94 @@
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter} from './harness.mjs';
+const {browser}=await launchBrowser(),{page,errors}=await openAppPage(browser),reporter=createReporter();
+const evidence={label:'VF-053 fully armed capital duels and physical fighter evasion',checks:[],duels:[],errors};
+const record=(name,pass,detail)=>{reporter.check(name,pass,JSON.stringify(detail));evidence.checks.push({name,pass,detail});};
+const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().filter(k=>k!=='_staticMark').map(k=>[k,canonical(v[k])])):v;
+const digest=v=>crypto.createHash('sha256').update(JSON.stringify(canonical(v))).digest('hex');
+async function duel({a,b=a,type='battleship',angle=0,distance=1000,seconds=150}){
+ const v=vf().__v3,t=vf().__test;
+ await v.start({...v.configuration(),defender:a,attacker:b,seed:79321,rules:v.defaultRules(),reinforceDefender:false,reinforceAttacker:false,production:false,squadrons:false});t.pause(true);
+ const st=t.state();st.options.production=st.options.reinforce=st.options.director=false;for(const s of st.ships)s.alive=false;t.__save.syncRoster(st.ships);st.rounds.length=0;t.refreshSpatialIndex();
+ const s=t.spawn(0,type,70000,38500,false),e=t.spawn(1,type,70000+distance,38500,false);
+ if(!s||!e)throw Error('Cannot place duel '+a+'/'+b+'/'+type);
+ for(const [ship,enemy]of [[s,e],[e,s]]){ship.angle=ship.turret=(ship.team?Math.PI:0)+angle;ship.target=enemy;ship.order={kind:'attack',id:enemy.id};ship.scan=ship.aiNext=9999;ship.jumpCooldown=9999;}
+ t.refreshSpatialIndex();const read=s=>({alive:s.alive,hull:s.hp/s.d.hp,structure:s.structure,core:s.systems.core,engine:s.systems.engine,weapons:s.systems.weapons,bridge:s.systems.bridge,lastShot:s.lastShot??null});
+ let death=null,disabled=null;const trace=[{second:0,a:read(s),b:read(e)}];
+ for(let second=1;second<=seconds;second++){
+  t.step(60);if(disabled===null&&[s,e].some(q=>q.systems.engine<=.01||q.systems.weapons<=.01))disabled=second;
+  if(second%10===0||!s.alive||!e.alive)trace.push({second,a:read(s),b:read(e)});
+  if(!s.alive||!e.alive){death=second;break;}
+ }
+ return{a,b,type,angle,distance,death,disabled,trace,impacts:t.state().destruction.impacts,protocol:t.impact.check()};
+}
+async function fighterScenario({mode,kind}){
+ const v=vf().__v3,t=vf().__test;
+ await v.start({...v.configuration(),defender:'aegis',attacker:'imperium',seed:79321,rules:{...v.defaultRules(),...(mode==='classic'?{combat:'classic'}:{})},reinforceDefender:false,reinforceAttacker:false,production:false,squadrons:false});t.pause(true);
+ const st=t.state();st.options.production=st.options.reinforce=st.options.director=false;for(const a of st.ships)a.alive=false;t.__save.syncRoster(st.ships);st.rounds.length=0;t.refreshSpatialIndex();
+ const c=t.spawn(1,'battleship',70500,38000,false),fighters=[],count=kind==='fleet'?24:1;
+ for(let i=0;i<count;i++){const f=t.spawn(0,'fighter',kind==='fleet'?69700-(i%4)*35:70000,38000+(i-(count-1)/2)*35,false);f.angle=0;f.order=kind==='movementAuto'?null:{kind:'attack',id:c.id};f.target=c;f.scan=f.aiNext=9999;fighters.push(f);}
+ c.order={kind:'hold',x:c.x,y:c.y};c.angle=Math.PI;c.scan=c.aiNext=9999;c.target=kind==='fleet'?fighters[0]:null;t.refreshSpatialIndex();
+ let launch=null;
+ if(['cannon','flak','held'].includes(kind)){
+  const f=fighters[0],m=c.arsenal.mounts.find(m=>m.kind===(kind==='flak'?'pd':'main'));m.target=f;m.targetType='ship';
+  const x=c.x+Math.cos(c.angle)*m.x-Math.sin(c.angle)*m.y,y=c.y+Math.sin(c.angle)*m.x+Math.cos(c.angle)*m.y;
+  const speed=kind==='flak'?t.pacedShotSpeed(2500,'pd'):t.shellSpeed(c)*1.08;m.angle=t.aimVector(c,f,speed,x,y).angle;
+  const before=st.rounds.length;launch=t.fireTerranBattery(c,m);if(!launch)throw Error('Actual gun did not launch');
+  launch={rounds:st.rounds.length-before,speed,damage:st.rounds.at(-1).damage};
+  if(kind==='held')f.order={kind:'hold',x:f.x,y:f.y};
+ }
+ // Single-battery / flight fixtures isolate the launched physical rounds.
+ // The fleet case retains every real weapon and all default hit rules.
+ if(kind!=='fleet'){c.arsenal=null;c.extraArsenal=null;c.reload=c.scan=9999;c.target=null;}
+ const f=fighters[0],trace=[];let path=0,x=f.x,y=f.y,minSpeed=Infinity,death=null,snapshot=null;
+ for(let i=0;i<(kind==='fleet'?120:kind.startsWith('movement')?60:6)*60;i++){
+  t.step(1);if(!snapshot&&mode==='new'&&kind==='cannon'&&f.pilot?.evadeUntil>t.state().sim)snapshot=await v.capture();path+=Math.hypot(f.x-x,f.y-y);x=f.x;y=f.y;if(i>=600&&f.alive)minSpeed=Math.min(minSpeed,Math.hypot(f.vx,f.vy));if(!f.alive&&death===null)death=(i+1)/60;
+  if(i%60===0)trace.push({second:(i+1)/60,alive:f.alive,hull:f.hp/f.d.hp,speed:Math.hypot(f.vx,f.vy),x,y,mode:f.aiMode});
+ }
+ return{snapshot,mode,kind,launch,path,minSpeed:Number.isFinite(minSpeed)?minSpeed:null,death,alive:fighters.filter(f=>f.alive).length,hits:t.state().destruction.impacts,evasions:fighters.reduce((n,f)=>n+(f.pilot?.evasions||0),0),trace};
+}
+let completed=false,fatalError=null;
+try{
+ await page.setViewport({width:1440,height:900});
+ const open=async url=>{await gotoApp(page,url);await waitAppReady(page);await selectComputeBackend(page,'cpu');await selectRenderBackend(page,'canvas');};
+ const cases=['aegis','machine','imperium','federation','aurora','xenohive','martian','helios'].map(a=>({a}));
+ cases.push({a:'aegis',b:'imperium'},{a:'machine',angle:Math.PI/2},{a:'aegis',type:'cruiser'},{a:'ancients',type:'flagship',distance:1600});
+ if(process.env.VF_COMBAT_REFERENCE_URL){await open(process.env.VF_COMBAT_REFERENCE_URL);evidence.reference=[];for(const c of cases)evidence.reference.push(await page.evaluate(duel,c));}
+ await open(new URL(process.env.VF_APP_PATH||'',resolveBaseUrl()).href);
+ record('New battles enable saved warship combat refinement',await page.evaluate(()=>vf().__v3.rules().combat===VFCombatRefinement.VERSION&&vf().__test.combatRefinement()));
+ for(const c of cases){
+  const row=await page.evaluate(duel,c);evidence.duels.push(row);const index=evidence.duels.length-1,old=evidence.reference?.[index];
+  const minTime=c.type==='cruiser'?15:c.type==='flagship'?30:30,thirty=row.trace.find(q=>q.second===minTime);
+  record(`Fully armed ${row.a} vs ${row.b} ${row.type}${row.angle?' flank':''} withstands sustained combat`,(row.death===null||row.death>=minTime)&&row.impacts>0&&row.trace.some(q=>q.a.lastShot!==null&&q.b.lastShot!==null),{death:row.death,disabled:row.disabled,impacts:row.impacts,referenceDeath:old?.death??null,atThirty:thirty});
+  if(['aegis','machine','imperium','federation','aurora'].includes(row.a)&&row.a===row.b&&row.type==='battleship'&&!row.angle)record(`${row.a} keeps functioning through the first 30 seconds`,thirty&&[thirty.a,thirty.b].every(s=>s.alive&&s.engine>.1&&s.weapons>.1&&s.core>.1),thirty);
+ }
+ evidence.fighters=[];let evasiveSave=null;
+ for(const mode of ['classic','new'])for(const kind of ['movement','movementAuto','cannon','flak','fleet']){const row=await page.evaluate(fighterScenario,{mode,kind});if(row.snapshot)evasiveSave=row.snapshot;delete row.snapshot;evidence.fighters.push(row);}
+ const result=(mode,kind)=>evidence.fighters.find(r=>r.mode===mode&&r.kind===kind),flight=result('new','movement'),cannon=result('new','cannon'),flak=result('new','flak'),fleet=result('new','fleet');
+ record('Ordered fighters keep making attack passes instead of hovering at the avoidance boundary',flight.death===null&&flight.minSpeed>25&&flight.path>result('classic','movement').path*4,{newPath:flight.path,oldPath:result('classic','movement').path,minSpeed:flight.minSpeed});
+ const auto=result('new','movementAuto');record('Autonomous fighters keep maneuvering through repeated attack passes',auto.death===null&&auto.minSpeed>25&&auto.path>2000,{path:auto.path,minSpeed:auto.minSpeed});
+ record('Fighter physically evades a real capital volley that killed the previous pilot',cannon.alive===1&&cannon.hits===0&&cannon.evasions>0&&result('classic','cannon').alive===0,{newHits:cannon.hits,previousHits:result('classic','cannon').hits,evasions:cannon.evasions,survived:!!cannon.alive});
+ record('Rapid point defense still hits but evasive steering reduces exposure',flak.hits>0&&flak.hits<result('classic','flak').hits&&flak.evasions>0,{newHits:flak.hits,previousHits:result('classic','flak').hits,evasions:flak.evasions,survived:!!flak.alive});
+ record('Full-arsenal fighter attack produces actual dodges, fewer impacts and real casualties',fleet.evasions>20&&fleet.hits<result('classic','fleet').hits&&fleet.alive<24,{evasions:fleet.evasions,hits:fleet.hits,previousHits:result('classic','fleet').hits,survivors:fleet.alive});
+ const held=await page.evaluate(fighterScenario,{mode:'new',kind:'held'});evidence.held=held;record('Explicit hold orders remain stationary and heavy hits remain lethal',held.alive===0&&held.evasions===0,held);
+ const wear=await page.evaluate(()=>{
+  const t=vf().__test,st=t.state();for(const s of st.ships)s.alive=false;t.__save.syncRoster(st.ships);t.refreshSpatialIndex();
+  function setup(x){const s=t.spawn(0,'battleship',x,38500,false);s.shield=s.shieldCap=0;s.shieldBanks=null;const h=t.rayHull(s,s.x+s.r*2,s.y,s.x-s.r*2,s.y),p=t.hullWorld(s,h.x+.5,h.y+.5);return{s,p};}
+  const a=setup(69000),b=setup(71000);t.damageHull(a.s,a.p.x,a.p.y,100,-1,0,'beam',1,{bypassShield:true});for(let i=0;i<1000;i++)t.damageHull(b.s,b.p.x,b.p.y,.1,-1,0,'beam',1,{bypassShield:true});
+  const lossA=1-a.s.hp/a.s.d.hp,lossB=1-b.s.hp/b.s.d.hp;return{lossA,lossB,alive:a.s.alive&&b.s.alive,credit:!!b.s.hullDamageRemainder};
+ });evidence.wear=wear;record('Splitting beam energy into tiny ticks cannot amplify damage',wear.alive&&wear.credit&&wear.lossA>0&&Math.abs(wear.lossA-wear.lossB)<.001,wear);
+ const save=await page.evaluate(async snapshot=>{const v=vf().__v3,t=vf().__test;await v.load(snapshot);const a=t.state().ships.find(s=>s.alive&&s.type==='battleship'),h=t.rayHull(a,a.x+a.r*2,a.y,a.x-a.r*2,a.y),p=t.hullWorld(a,h.x+.5,h.y+.5);t.damageHull(a,p.x,p.y,.01,-1,0,'beam',1,{bypassShield:true});const saved=await v.capture();t.step(120);const control=await v.capture();await v.load(saved);t.step(120);return{saved,control,resumed:await v.capture(),hasWear:saved.ships.some(s=>s.hullDamageRemainder),hasPilot:saved.ships.some(s=>s.pilot?.evadeUntil>saved.savedAt.sim)};},evasiveSave);
+ record('New combat saves continue with exact complete state',save.hasWear&&save.hasPilot&&digest(save.control)===digest(save.resumed),{control:digest(save.control),resumed:digest(save.resumed),hasWear:save.hasWear,hasPilot:save.hasPilot});
+ const invalid=structuredClone(save.saved);invalid.globals.extras.v2.combat='unknown';const before=await page.evaluate(()=>vf().__v3.capture());let rejected=false;try{await page.evaluate(d=>vf().__v3.load(d),invalid);}catch{rejected=true;}record('Unknown combat versions reject without changing the battle',rejected&&digest(before)===digest(await page.evaluate(()=>vf().__v3.capture())));
+ const badWear=structuredClone(save.saved),damaged=badWear.ships.find(s=>s.hullDamageRemainder);damaged.hullDamageRemainder={__typed:'f64',data:[2]};let badRejected=false;try{await page.evaluate(d=>vf().__v3.load(d),badWear);}catch{badRejected=true;}record('Malformed fractional damage rejects atomically',badRejected&&digest(before)===digest(await page.evaluate(()=>vf().__v3.capture())));
+ if(process.env.VF_COMBAT_REFERENCE_URL){
+  await open(process.env.VF_COMBAT_REFERENCE_URL);await page.evaluate(duel,{a:'imperium',seconds:5});const archive=await page.evaluate(async()=>{const t=vf().__test,v=vf().__v3;t.pause(true);const saved=await v.capture();t.step(120);return{saved,control:await v.capture()};});
+  await open(new URL(process.env.VF_APP_PATH||'',resolveBaseUrl()).href);await page.evaluate(d=>vf().__v3.load(d),archive.saved);await page.evaluate(()=>vf().__test.step(120));const resumed=await page.evaluate(()=>vf().__v3.capture());
+  record('Frozen VF-052 heavy-v1 saves retain their original combat exactly',digest(resumed)===digest(archive.control)&&await page.evaluate(()=>!vf().__test.combatRefinement()&&vf().__test.battlePacing()),{reference:digest(archive.control),resumed:digest(resumed)});
+ }
+ record('No browser errors',errors.length===0,errors);reporter.summary('warship combat');completed=true;
+}catch(error){fatalError=String(error);throw error;}finally{
+ evidence.modules=Object.fromEntries(['03-main.js','13-combat-refinement.js'].map(name=>[name,crypto.createHash('sha256').update(fs.readFileSync(new URL('../modular/js/'+name,import.meta.url))).digest('hex')]));
+ evidence.result={fails:reporter.fails,skips:reporter.skips,completed,fatalError};fs.writeFileSync(process.env.VF_COMBAT_REPORT||'/tmp/vf053-combat.json',JSON.stringify(evidence,null,2)+'\n');await browser.close();
+}reporter.applyExit();

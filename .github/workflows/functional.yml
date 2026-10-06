@@ -46,8 +46,21 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           tar -xf _scratch/vf051.tar -C _scratch/vf051
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node -e "const {spawn}=require('node:child_process'); const path=require('node:path'); for(const [port,root] of [[8742,'modular'],[8743,'_scratch/vf048/modular'],[8745,'.'],[8746,'_scratch/vf051/modular']]) { const p=spawn(process.execPath,['tools/serve.mjs',String(port)],{detached:true,stdio:'ignore',env:{...process.env,VF_SERVE_ROOT:path.resolve(root)}}); p.unref(); }"
-          node tools/wait_server.mjs $env:VF_BASE_URL $env:VF_REFERENCE_URL http://127.0.0.1:8745/Voidfront_Ancients_Ascendant.html http://127.0.0.1:8746/
+          New-Item -ItemType Directory -Force _scratch/vf052 | Out-Null
+          git archive --format=tar --output=_scratch/vf052.tar 7c584fff0f8a1b42e043a1ff24682bbb0bdac753 modular
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          tar -xf _scratch/vf052.tar -C _scratch/vf052
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node -e "const {spawn}=require('node:child_process'); const path=require('node:path'); for(const [port,root] of [[8742,'modular'],[8743,'_scratch/vf048/modular'],[8745,'.'],[8746,'_scratch/vf051/modular'],[8747,'_scratch/vf052/modular']]) { const p=spawn(process.execPath,['tools/serve.mjs',String(port)],{detached:true,stdio:'ignore',env:{...process.env,VF_SERVE_ROOT:path.resolve(root)}}); p.unref(); }"
+          node tools/wait_server.mjs $env:VF_BASE_URL $env:VF_REFERENCE_URL http://127.0.0.1:8745/Voidfront_Ancients_Ascendant.html http://127.0.0.1:8746/ http://127.0.0.1:8747/
+      - name: Fully armed capital duels, fighter evasion and frozen VF-052 continuation
+        env:
+          VF_COMBAT_REPORT: _scratch/vf053-combat-ci.json
+          VF_COMBAT_REFERENCE_URL: http://127.0.0.1:8747/
+        run: |
+          node tools/regress_combat_refinement.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/regress_warship_combat.mjs
       - name: Slow capital movement, real hull durability and unarmed controlled warp anchors
         env:
           VF_PACING_REPORT: _scratch/vf052-pacing-ci.json
@@ -151,6 +164,12 @@ jobs:
           VF_APP_PATH: Voidfront_Ancients_Ascendant.html
           VF_EVIDENCE_NAME: vf049-v3-standalone-ci.json
         run: node tools/regress_v3.mjs
+      - name: Standalone armed capital duels and fighter evasion
+        env:
+          VF_BASE_URL: http://127.0.0.1:8745/
+          VF_APP_PATH: Voidfront_Ancients_Ascendant.html
+          VF_COMBAT_REPORT: _scratch/vf053-combat-standalone-ci.json
+        run: node tools/regress_warship_combat.mjs
       - name: Standalone slow battle pacing and controlled warp anchors
         env:
           VF_BASE_URL: http://127.0.0.1:8745/
@@ -184,8 +203,10 @@ jobs:
             tools/perf_evidence/vf049-*.json
             tools/perf_evidence/vf051-*.json
             tools/perf_evidence/vf052-*.json
+            tools/perf_evidence/vf053-*.json
             _scratch/vf049-*.json
             _scratch/vf052-*.json
+            _scratch/vf053-*.json
 # V3 intentionally replaces stock geometry and makes grid ships mandatory.
 # Old edition-selection/pixel goldens cannot describe these new ships. Blocking
 # gates cover new V3 behavior, unchanged physical impact rules, complete native

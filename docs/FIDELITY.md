@@ -73,6 +73,22 @@ comparisons use the same paced content with native and complete JavaScript
 paths. No actors, projectiles, debris lifetimes, contact passes, fixed timesteps,
 AI cadences, production governors or unrelated features are removed.
 
+VF-053 implements the user's requested capital survivability and fighter
+avoidance correction under the separate saved `warship-v1` combat marker.
+New heavy hull ratings increase by class; construction-scale craters, conserved
+fractional cell wear, reinforced module/structural casings and a second physical
+bridge prevent tiny beam ticks or one exposed control room from melting a
+warship. Backup bridges replace existing structural cells inside the same
+outline. Native weapon, propulsion, shield and hangar placements, faction paint,
+weapon damage/cycles, slow pacing, directional shields, real connected breakup
+and lethal fighter hits remain. Attack-pass thresholds clear the existing
+avoidance boundary. A swept projectile field lets tactical agile fighters
+commit to physical evasive thrust without scanning every shot per fighter;
+explicit hold, damage, contact, timestep and AI cadence rules remain. New combat
+outcomes are intentionally changed. Archives lacking the new marker retain
+VF-052 heavy-v1 or their older rules and exact continuation. Native/JS gates
+compare identical new combat content; old goldens and evidence remain intact.
+
 1. Fixed `1/60` timestep and current subsystem cadences. Render
    interpolation may change presentation, never authoritative combat state.
 2. Preserve factions, weapon behavior, directional shields, shield surges,

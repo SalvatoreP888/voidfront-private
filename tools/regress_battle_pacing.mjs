@@ -17,7 +17,7 @@ try{
   for(const f of vf().__v3.factions())for(const type of f.classes){
    const base=triad.definition(0,type,f.key,false),d=triad.definition(0,type,f.key),mirror=triad.definition(1,type,f.key),p=P.profiles[type];
    rows.push({faction:f.key,type,speed:d.v,oldSpeed:base.v,acceleration:d.a,oldAcceleration:base.a,turn:d.turn,oldTurn:base.turn,hull:d.hp,oldHull:base.hp,
-    valid:d.v===base.v*p.speed&&d.a===base.a*p.acceleration&&d.turn===base.turn*p.turn&&d.hp===Math.round(base.hp*p.hull),mirror:JSON.stringify(d)===JSON.stringify(mirror)});
+    valid:d.v===base.v*p.speed&&d.a===base.a*p.acceleration&&d.turn===base.turn*p.turn&&d.hp===Math.round(Math.round(base.hp*p.hull)*(vf().__test.combatRefinement?.()?VFCombatRefinement.hullFactors[type]||1:1)),mirror:JSON.stringify(d)===JSON.stringify(mirror)});
   }return rows;
  });evidence.definitions=definitions;
  record('Every faction keeps its relative stats on either side',definitions.length===138&&definitions.every(r=>r.valid&&r.mirror),{designs:definitions.length});
