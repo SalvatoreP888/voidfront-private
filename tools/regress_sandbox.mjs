@@ -27,9 +27,9 @@ try{
    t.setSandboxOption('concordWarp',true);c.owner=team;c.supply[team]=true;c.contested=false;
    const s=t.spawn(team,'frigate',home.x+(team?-1:1)*2200,home.y+1700,false);s.homeStart=false;s.lastDanger=-100;s.jumpCooldown=0;s.objective=6;
    check('Side '+team+' can warp to controlled Concord',tri.begin(s,{x:c.x,y:c.y})&&s.transit?.arrivalSite===6,{arrival:s.transit&&[s.transit.x1,s.transit.y1],gate:tri.entries[(team?2:0)+':1']});
-   const committed=[s.transit.x1,s.transit.y1];c.owner=1-team;c.supply[team]=false;
+   const committed=[s.transit.x1,s.transit.y1],ordinary=tri.entries[s.transit.from+':'+s.transit.to],arrival=t.battlePacing?.()?[ordinary.x,ordinary.y]:committed;c.owner=1-team;c.supply[team]=false;
    for(let i=0;i<2400&&s.transit;i++)t.step(1);
-   check('Committed warp survives Concord ownership change',!s.transit&&tri.systemOf(s)===1&&Math.hypot(s.x-committed[0],s.y-committed[1])<1500&&Number.isFinite(s.x),{x:s.x,y:s.y,system:tri.systemOf(s)});
+   check('Ownership change completes the jump through a legal arrival lane',!s.transit&&tri.systemOf(s)===1&&Math.hypot(s.x-arrival[0],s.y-arrival[1])<1500&&Number.isFinite(s.x),{x:s.x,y:s.y,system:tri.systemOf(s),expected:arrival});
    clear();const deny=t.spawn(team,'frigate',home.x+(team?-1:1)*2200,home.y+1700,false);deny.homeStart=false;deny.lastDanger=-100;deny.jumpCooldown=0;
    check('Enemy control keeps ordinary gate arrival',tri.begin(deny,{x:c.x,y:c.y})&&deny.transit.arrivalSite===null);
    deny.transit=null;c.owner=team;c.supply[team]=true;c.contested=true;deny.jumpCooldown=0;

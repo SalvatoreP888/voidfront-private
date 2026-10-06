@@ -3666,7 +3666,7 @@ function updateEscalationArsenals(){
   for(const m of a.mounts){
    const g=ESC_GUNS[m.weapon];m.disabled=m.healthNow<.22||power<.12;m.recoil=Math.max(0,m.recoil-DT*3.0);m.scan-=DT;
    if(m.disabled||s.retreating){if(m.state==='charging'||m.state==='burst'||m.state==='firing'){coolEscalation(m,1,s);escalationStats.cancelled++;}continue;}
-   if(m.state==='cooling'){m.timer=Math.max(0,m.timer-DT);m.heat=m.timer/g.cool;if(m.timer===0){m.state='ready';m.cooldown=0;m.target=null;m.scan=0;}continue;}
+   if(m.state==='cooling'){m.timer=Math.max(0,m.timer-DT);m.heat=m.timer/(g.cool*(!g.beam?pacedCycle(s,g.role):1));if(m.timer===0){m.state='ready';m.cooldown=0;m.target=null;m.scan=0;}continue;}
    m.cooldown=Math.max(0,m.cooldown-DT);
    if(m.state==='ready'&&m.cooldown>0)continue;
    if(m.state==='ready'&&(m.scan<=0||!escalationValid(s,m))){chooseEscalationTarget(s,m);m.scan=g.role==='pd'?.18:.50+(m.index%3)*.04;}
@@ -4947,7 +4947,7 @@ function droneBlockContact(p,ex,ey,elapsed,left){
 function drawRamDrone(p,sc){
  if(!p.ramDrone)return false;const d=p.ramDrone,z=Math.max(RAM_DRONE.block,2.2/sc);drawDroneLocator(p,sc);
  ctx.save();ctx.translate(p.x,p.y);ctx.rotate(d.angle);
- if(d.blocks[1]>0){ctx.fillStyle='#638ba4';ctx.fillRect(-z,-z/2,z-.10,z);ctx.fillStyle='#9febff';ctx.fillRect(-z*.92,-z*.34,z*.2,z*.68);if(p.age<RAM_DRONE.lifetime){ctx.fillStyle='#90daee72';ctx.fillRect(-z*2.1,-z*.2,z*1.1,z*.4);}}
+ if(d.blocks[1]>0){ctx.fillStyle='#638ba4';ctx.fillRect(-z,-z/2,z-.10,z);ctx.fillStyle='#9febff';ctx.fillRect(-z*.92,-z*.34,z*.2,z*.68);if(p.age<p.maxAge){ctx.fillStyle='#90daee72';ctx.fillRect(-z*2.1,-z*.2,z*1.1,z*.4);}}
  if(d.blocks[0]>0){ctx.fillStyle='#c4d7d5';ctx.fillRect(0,-z/2,z-.10,z);ctx.fillStyle='#ddaa6a';ctx.fillRect(z*.22,-z*.20,z*.4,z*.4);}
  ctx.restore();return true;
 }
@@ -4997,7 +4997,7 @@ function placeRamDrones(n,x,y,team=0){
   if(point){const p=spawnRamDroneAt(point.x,point.y,system,team);if(p)created.push(p);}
  }
  dronePlacement.lastIds=created.map(p=>p.ramDrone.id);ramDroneGrid.build(ramDrones.filter(p=>!p._gone&&!p._intercepted));
- if(created.length){if(dronePlacement.focus)focusRamDrones();notice(created.length+' / '+count+' human ram drones placed — sublight only, '+RAM_DRONE.lifetime+' simulated seconds. '+(paused?'Resume to activate them.':'They acquire local enemy targets.'));}
+ if(created.length){if(dronePlacement.focus)focusRamDrones();notice(created.length+' / '+count+' human ram drones placed — sublight only, '+Math.round(RAM_DRONE.lifetime/(battlePacing?Pacing.shotFactor('ramdrone'):1)*10)/10+' simulated seconds. '+(paused?'Resume to activate them.':'They acquire local enemy targets.'));}
  else notice('No clear drone deployment space nearby. Choose empty space away from hulls and asteroids.');
  updateWingUpgradeHUD();return created;
 }

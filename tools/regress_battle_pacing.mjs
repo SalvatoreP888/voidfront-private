@@ -33,14 +33,15 @@ try{
   const broadside=capital(1400);for(let i=0;i<600;i++)t.integrateThrusters(broadside,{vx:0,vy:0},Math.PI/2);
   const tank=capital(2100);tank.shield=tank.shieldCap=0;tank.shieldBanks=null;const rated=tank.hp;
   let impacts=0;for(let k=0;k<4&&tank.alive;k++){const h=t.rayHull(tank,tank.x+tank.r*2,tank.y,tank.x-tank.r*2,tank.y);if(!h)break;const at=t.hullWorld(tank,h.x+.5,h.y+.5);t.damageHull(tank,at.x,at.y,350,-1,0,'shell',1,{bypassShield:true});impacts++;}
-  const durability={alive:tank.alive,hp:tank.hp,rated,impacts,damaged:!!tank.vox};
+  for(let i=0;i<60&&tank.alive;i++)t.integrateThrusters(tank,{vx:tank.d.v,vy:0},0);
+  const durability={alive:tank.alive,hp:tank.hp,rated,impacts,damaged:!!tank.vox,engine:tank.systems.engine,core:tank.systems.core,speed:Math.hypot(tank.vx,tank.vy)};
   if(tank.alive)t.damageHull(tank,tank.x,tank.y,tank.d.hp*3,1,0,'shell',1,{bypassShield:true});
   return{hold:{span:hi-lo,omega:hold.driveOmega},turn:{tenSeconds,final:turn.angle,maxOmega,limit:turn.d.turn},broadside:broadside.angle,durability,overmatchDestroyed:!tank.alive,finite:t.invariants().finite};
  });evidence.physics=physics;
  record('Capital holds its heading through noisy low-speed corrections',physics.hold.span<.01&&Math.abs(physics.hold.omega)<1e-5,physics.hold);
  record('Capital turns slowly and settles without oscillating',physics.turn.tenSeconds>.1&&physics.turn.tenSeconds<.5&&Math.abs(physics.turn.final-Math.PI/2)<.04&&physics.turn.maxOmega<=physics.turn.limit*1.01,physics.turn);
  record('Deliberate broadside facing still turns a stationary capital',physics.broadside>.1&&physics.broadside<.5,{angle:physics.broadside});
- record('Capital absorbs several real hull hits and remains operational',physics.durability.alive&&physics.durability.impacts===4&&physics.durability.damaged&&physics.durability.hp<physics.durability.rated&&physics.durability.hp>physics.durability.rated*.5,physics.durability);
+ record('Capital absorbs several real hull hits and remains operational',physics.durability.alive&&physics.durability.impacts===4&&physics.durability.damaged&&physics.durability.hp<physics.durability.rated&&physics.durability.hp>physics.durability.rated*.5&&physics.durability.engine>.5&&physics.durability.core>.5&&physics.durability.speed>.1,physics.durability);
  record('Capital remains destructible under overwhelming hull damage',physics.overmatchDestroyed&&physics.finite);
  const weapons=await page.evaluate(()=>{
   const t=vf().__test,st=t.state();for(const s of st.ships)s.alive=false;t.__save.syncRoster(st.ships);t.refreshSpatialIndex();st.rounds.length=0;
@@ -50,11 +51,13 @@ try{
   const nativeSpeed=shooter.d.shot*w.speed,initial={launched,speed,expected,nativeSpeed,leadError,range:round?speed*round.maxAge:0,ratedRange:shooter.d.range};
   const human=t.spawn(0,'fighter',69000,39500,false),enemy=t.spawn(1,'fighter',69400,39500,false);human.angle=0;human.vx=human.vy=0;human.interceptor=human.interceptor||{};const seeker=vf().__origins.launchSeeker(human,enemy),p=st.rounds.at(-1);
   for(let i=0;i<900;i++){p.age=i/60;vf().__origins.updateGuidedMissiles();}const guided={launched:seeker,speed:Math.hypot(p.vx,p.vy),limit:t.pacedShotSpeed(vf().__wingSupport.kit.missileSpeed,'seeker'),life:p.maxAge,priorLife:vf().__wingSupport.kit.missileLife};
-  return{initial,guided,factors:['shell','fort','rail','gauss','pd','seeker','spore','ramdrone'].map(kind=>({kind,speed:t.pacedShotSpeed(1000,kind)}))};
+  for(const m of shooter.extraArsenal.mounts){const g=t.escalationGuns[m.weapon];m.state='cooling';m.timer=g.cool*(g.beam?1:1.35);m.heat=1;}t.updateEscalationArsenals();const cooling=shooter.extraArsenal.mounts.map(m=>({state:m.state,heat:m.heat}));
+  return{initial,guided,cooling,factors:['shell','fort','rail','gauss','pd','seeker','spore','ramdrone'].map(kind=>({kind,speed:t.pacedShotSpeed(1000,kind)}))};
  });evidence.weapons=weapons;
  record('Physical cannon shots use the slower muzzle speed and retain range',weapons.initial.launched&&Math.abs(weapons.initial.speed-weapons.initial.expected)<1e-8&&weapons.initial.speed<weapons.initial.nativeSpeed*.7&&weapons.initial.range>=weapons.initial.ratedRange, weapons.initial);
  record('Moving-target leading agrees with the slower flight speed',weapons.initial.leadError<1e-6,weapons.initial);
  record('Guided seekers keep the slower engine speed and useful lifetime',weapons.guided.launched&&weapons.guided.speed<=weapons.guided.limit+1e-8&&weapons.guided.life>weapons.guided.priorLife,weapons.guided);
+ record('Longer capital recovery keeps normalized weapon heat',weapons.cooling.length>0&&weapons.cooling.every(m=>m.state==='cooling'&&m.heat>=0&&m.heat<=1),weapons.cooling);
  record('Ballistic weapon families slow down while retaining their speed differences',weapons.factors.every(r=>r.speed>=500&&r.speed<=700)&&new Set(weapons.factors.map(r=>r.speed)).size===4,weapons.factors);
  const gates=await page.evaluate(()=>{
   const t=vf().__test,triad=vf().__triad,st=t.state(),rows=[];st.rounds.length=0;
