@@ -1,0 +1,157 @@
+{
+  "label": "software CPU/Canvas; V3 component fleets",
+  "url": "http://127.0.0.1:52941/",
+  "args": [
+    "--no-sandbox",
+    "--disable-gpu-sandbox",
+    "--enable-unsafe-swiftshader"
+  ],
+  "checks": [],
+  "errors": [],
+  "fleet": {
+    "spawned": 276,
+    "unique": 138,
+    "issues": []
+  },
+  "paints": [
+    {
+      "f": "aegis",
+      "color": "#aab8c1",
+      "actual": "#aab8c1",
+      "cutaway": "#d8a446",
+      "expectedSystem": "#d8a446"
+    },
+    {
+      "f": "martian",
+      "color": "#b0a69b",
+      "actual": "#b0a69b",
+      "cutaway": "#d8a446",
+      "expectedSystem": "#d8a446"
+    },
+    {
+      "f": "helios",
+      "color": "#c4b78e",
+      "actual": "#c4b78e",
+      "cutaway": "#d8a446",
+      "expectedSystem": "#d8a446"
+    },
+    {
+      "f": "nomad",
+      "color": "#8daaa5",
+      "actual": "#8daaa5",
+      "cutaway": "#d8a446",
+      "expectedSystem": "#d8a446"
+    },
+    {
+      "f": "imperium",
+      "color": "#8a6f3c",
+      "actual": "#8a6f3c",
+      "cutaway": "#d8a446",
+      "expectedSystem": "#d8a446"
+    },
+    {
+      "f": "aurora",
+      "color": "#e1dce8",
+      "actual": "#e1dce8",
+      "cutaway": "#d8a446",
+      "expectedSystem": "#d8a446"
+    },
+    {
+      "f": "militia",
+      "color": "#b2a48a",
+      "actual": "#b2a48a",
+      "cutaway": "#d8a446",
+      "expectedSystem": "#d8a446"
+    },
+    {
+      "f": "federation",
+      "color": "#8fa8c8",
+      "actual": "#8fa8c8",
+      "cutaway": "#d8a446",
+      "expectedSystem": "#d8a446"
+    },
+    {
+      "f": "xenohive",
+      "color": "#9b7794",
+      "actual": "#9b7794",
+      "cutaway": "#d8a446",
+      "expectedSystem": "#d8a446"
+    },
+    {
+      "f": "machine",
+      "color": "#779793",
+      "actual": "#779793",
+      "cutaway": "#d8a446",
+      "expectedSystem": "#d8a446"
+    },
+    {
+      "f": "reavers",
+      "color": "#9c8776",
+      "actual": "#9c8776",
+      "cutaway": "#d8a446",
+      "expectedSystem": "#d8a446"
+    },
+    {
+      "f": "choir",
+      "color": "#a69ac1",
+      "actual": "#a69ac1",
+      "cutaway": "#d8a446",
+      "expectedSystem": "#d8a446"
+    },
+    {
+      "f": "crystal",
+      "color": "#8bbeb8",
+      "actual": "#8bbeb8",
+      "cutaway": "#d8a446",
+      "expectedSystem": "#d8a446"
+    },
+    {
+      "f": "pirates",
+      "color": "#8a8474",
+      "actual": "#8a8474",
+      "cutaway": "#d8a446",
+      "expectedSystem": "#d8a446"
+    },
+    {
+      "f": "ancients",
+      "color": "#c9c5b1",
+      "actual": "#c9c5b1",
+      "cutaway": "#d8a446",
+      "expectedSystem": "#d8a446"
+    }
+  ],
+  "reference": "http://127.0.0.1:52945/",
+  "archives": [
+    {
+      "scenario": "v1-native",
+      "control": "c68c9139e5e84b68461c7a5703376b664ee6d8a0585f7693e7a9ad37c31cf3a4",
+      "resumed": "c68c9139e5e84b68461c7a5703376b664ee6d8a0585f7693e7a9ad37c31cf3a4"
+    },
+    {
+      "scenario": "v2-native",
+      "control": "9f73a9da67a317099af1e98a0891b89b9dd7fbeb9c6ee02027c78647c5d5e84b",
+      "resumed": "9f73a9da67a317099af1e98a0891b89b9dd7fbeb9c6ee02027c78647c5d5e84b"
+    },
+    {
+      "scenario": "v2-components",
+      "control": "400f02b0178bdda7daa51bb212035844ea02047f31bf94e93174b6167d331771",
+      "resumed": "400f02b0178bdda7daa51bb212035844ea02047f31bf94e93174b6167d331771"
+    },
+    {
+      "scenario": "v1-custom",
+      "control": "79f11e439c5312ab7e9d70c0378e53bd211e6f9586ca2c64a38ed16a1d57e575",
+      "resumed": "79f11e439c5312ab7e9d70c0378e53bd211e6f9586ca2c64a38ed16a1d57e575"
+    }
+  ],
+  "result": {
+    "fails": 0,
+    "skips": 0
+  },
+  "modules": {
+    "03-main.js": "2863160532f19adcac18f472d7c8d1d9b24c2b30bf13b6377bb8cae0c467d974",
+    "07-v2-assets.js": "71e4152da858388cd059440bc049dad85120cab62eb907b305343f820a9862ac",
+    "08-v2-ui.js": "d79583e41fb4b4ab98547849436fac034960ddc0e3777e7baa7bc2500bc5d31a",
+    "10-component-core.js": "a9ee4a2b1cac1ec134bece317185e5face1b4051d5eaabdea7fa4d7eda67e70e",
+    "11-shipyard-ui.js": "4c221b8e2561332591682cd4e6b7360b115e65b97128684d327382eb5bee9d71"
+  }
+}

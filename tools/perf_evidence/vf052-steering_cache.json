@@ -1,0 +1,24 @@
+{
+  "label": "CPU cached ordered broadphase lifecycle",
+  "sourceSHA256": "2863160532f19adcac18f472d7c8d1d9b24c2b30bf13b6377bb8cae0c467d974",
+  "browser": "Chrome/151.0.7922.173",
+  "report": {
+    "ok": true,
+    "comparisons": 4817,
+    "liveReferences": true,
+    "inserted": true,
+    "rebuilt": true,
+    "stats": {
+      "entries": 704,
+      "hits": 2065,
+      "misses": 2754
+    },
+    "reset": true,
+    "disposed": true
+  },
+  "errors": [],
+  "result": {
+    "fails": 0,
+    "skips": 0
+  }
+}

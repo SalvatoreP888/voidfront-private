@@ -1,0 +1,158 @@
+{
+  "label": "Software CPU/Canvas; placement physics and saved angular motion",
+  "checks": [
+    {
+      "name": "New V3 battles enable placement physics",
+      "pass": true
+    },
+    {
+      "name": "Healthy mounted jets hold straight flight",
+      "pass": true,
+      "detail": {
+        "angle": 3.932317369096547e-19,
+        "vx": 9.936000000000009,
+        "vy": 2.0001952523214763e-25,
+        "omega": 3.574888889619874e-20
+      }
+    },
+    {
+      "name": "Losing a drive and jets causes physical turning/drift",
+      "pass": true,
+      "detail": {
+        "angle": 0.13789238438321405,
+        "vx": 5.236305580316426,
+        "vy": 0.23880409584208023,
+        "omega": 0.13675277790070817
+      }
+    },
+    {
+      "name": "Repair restores angular stabilization",
+      "pass": true,
+      "detail": {
+        "angle": 0.00022150249629619855,
+        "omega": -0.0018292539270032388,
+        "beforeRepair": 0.13675277790070817
+      }
+    },
+    {
+      "name": "Detached pieces retain drive spin and velocity at their actual position",
+      "pass": true,
+      "detail": {
+        "w": 2.363036696813848,
+        "vx": 28.812364337348843,
+        "vy": -12.851466024096588,
+        "expectedVx": 28.812364337348843,
+        "expectedVy": -12.851466024096588
+      }
+    },
+    {
+      "name": "Rotation pivots around the surviving mass center",
+      "pass": true,
+      "detail": {
+        "shift": 7.275957614183426e-12
+      }
+    },
+    {
+      "name": "Unpowered hull coasts with its angular inertia",
+      "pass": true,
+      "detail": {
+        "vx": 12,
+        "vy": -7,
+        "omega": 0.2
+      }
+    },
+    {
+      "name": "Save retains angular velocities and exact complete continuation",
+      "pass": true,
+      "detail": {
+        "uninterrupted": "085792ae8e43c8f8f9ef3e3a07a41c3f500aa1c6392fa43f422afb2147441b99",
+        "resumed": "085792ae8e43c8f8f9ef3e3a07a41c3f500aa1c6392fa43f422afb2147441b99",
+        "mode": true,
+        "omega": [
+          3.574888889619874e-20,
+          -0.0018292539270032388,
+          0.2838767043431181,
+          0.2,
+          2
+        ],
+        "finite": true
+      }
+    },
+    {
+      "name": "Malformed angular state is rejected before loading",
+      "pass": true
+    },
+    {
+      "name": "Shipyard explains engine balance in the rendered flight check",
+      "pass": true
+    },
+    {
+      "name": "Shipyard balance is reachable without horizontal overflow on mobile",
+      "pass": true
+    },
+    {
+      "name": "No page or console errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "physics": {
+    "intact": {
+      "angle": 3.932317369096547e-19,
+      "vx": 9.936000000000009,
+      "vy": 2.0001952523214763e-25,
+      "omega": 3.574888889619874e-20
+    },
+    "broken": {
+      "angle": 0.13789238438321405,
+      "vx": 5.236305580316426,
+      "vy": 0.23880409584208023,
+      "omega": 0.13675277790070817
+    },
+    "repaired": {
+      "angle": 0.00022150249629619855,
+      "omega": -0.0018292539270032388,
+      "beforeRepair": 0.13675277790070817
+    },
+    "coast": {
+      "vx": 12,
+      "vy": -7,
+      "omega": 0.2
+    },
+    "pivotShift": 7.275957614183426e-12,
+    "fragmentMotion": {
+      "w": 2.363036696813848,
+      "vx": 28.812364337348843,
+      "vy": -12.851466024096588,
+      "expectedVx": 28.812364337348843,
+      "expectedVy": -12.851466024096588
+    },
+    "finite": true
+  },
+  "save": {
+    "uninterrupted": "085792ae8e43c8f8f9ef3e3a07a41c3f500aa1c6392fa43f422afb2147441b99",
+    "resumed": "085792ae8e43c8f8f9ef3e3a07a41c3f500aa1c6392fa43f422afb2147441b99",
+    "mode": true,
+    "omega": [
+      3.574888889619874e-20,
+      -0.0018292539270032388,
+      0.2838767043431181,
+      0.2,
+      2
+    ],
+    "finite": true
+  },
+  "modules": {
+    "03-main.js": "2863160532f19adcac18f472d7c8d1d9b24c2b30bf13b6377bb8cae0c467d974",
+    "09-performance-core.js": "758041b005414e4ab24a3f15319f44e8df76c837fcf6c92118f73ddf6b7ef8ee",
+    "10-component-core.js": "a9ee4a2b1cac1ec134bece317185e5face1b4051d5eaabdea7fa4d7eda67e70e",
+    "11-shipyard-ui.js": "4c221b8e2561332591682cd4e6b7360b115e65b97128684d327382eb5bee9d71"
+  },
+  "result": {
+    "fails": 0,
+    "skips": 0,
+    "completed": true,
+    "fatalError": null
+  }
+}

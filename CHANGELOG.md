@@ -26,6 +26,13 @@
   Add physical stability/durability, ordnance, both-side gate arrival and
   complete archive/save continuation gates to modular and standalone CI.
 
+- All 42 final local verification runs pass, with one expected unavailable-GPU
+  adapter skip. Four sustained scenarios preserve exact portable continuation;
+  every native/JavaScript complete-state and painted-pixel pair matches through
+  5,000 ships. All historical goldens and evidence remain unchanged. See
+  [VF-052 verification](docs/VF052_VERIFICATION.md) for source-bound results,
+  compatibility, reproduction and qualification limits.
+
 ## 2026-10-06 — VF-051: exact batched contacts for large V3 battles
 
 - Batch the existing three ordered collision passes and point-grid builds in
