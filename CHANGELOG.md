@@ -1,5 +1,30 @@
 # Voidfront — Changelog
 
+## 2026-10-06 — VF-052: heavy battle pacing and controlled warp anchors
+
+- Capital ships cruise at 38–44% of their previous speed, with 20–26% of
+  their previous acceleration and 25–32% of their previous turn rate.
+  Lower-speed heading hold and damped real thruster torque prevent rocking
+  around a firing station. Smaller hulls slow down while fighters retain
+  their maneuvering advantage and unchanged hull strength.
+- Real capital hull strength doubles to 2.3× by class. Armor, reactors,
+  engines, turrets and connected blocks remain damageable; overwhelming
+  hits can still destroy a ship. Faction silhouettes, paint, relative stats,
+  directional shields and distinct arsenals remain.
+- Ballistic shots travel at 50–70% of their prior muzzle speed. Leading,
+  guided engine thrust, fuses and flight lifetimes use the slower speed;
+  useful weapon range remains. Capital main batteries recover more slowly.
+  Beams and point-defense recovery retain their existing behavior.
+- Sol Transit Gate, Centauri Concord, West/East Gates and Outer Nidus Gate
+  are unarmed warp anchors with ring/pylon artwork. Either side can capture
+  them and use supplied, uncontested anchors for friendly fleet arrivals.
+  Ownership loss during a jump falls back to the ordinary safe arrival lane.
+  Capture, supply, refitting and adjacent-system routing remain.
+- New setups/reset use versioned pacing. Running archives keep their prior
+  rules; malformed or inconsistent saved pacing is rejected before loading.
+  Add physical stability/durability, ordnance, both-side gate arrival and
+  complete archive/save continuation gates to modular and standalone CI.
+
 ## 2026-10-06 — VF-051: exact batched contacts for large V3 battles
 
 - Batch the existing three ordered collision passes and point-grid builds in

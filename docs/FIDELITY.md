@@ -56,6 +56,23 @@ sides, retaining complete state and rendered pixels as the correctness gate.
 New-physics native/JavaScript comparisons use identical content and movement.
 No actors, projectiles, contacts or wreck lifetimes are cut for performance.
 
+VF-052 applies the user's explicit slow-battleship pacing and warp-anchor
+request. New V3 battles use the saved `heavy-v1` rule: class-dependent lower
+speed/acceleration/turn rates, real increased capital hull strength, steady
+low-speed capital heading control, slower ballistic/guided ordnance and longer
+flight lifetimes that preserve useful range. Main battery recovery is slower;
+beam and point-defense recovery, physical hit damage, shields, faction designs
+and component failures remain. The five transit sites become unarmed capture,
+supply/refit and owner-controlled warp anchors. Ordinary outposts retain their
+batteries. Arrivals still cross adjacent systems and use collision-safe slots;
+losing an anchor during transit redirects to the ordinary lane. These new
+combat/capture outcomes are intentional, authorized changes. Older battles
+without the pacing marker retain their exact original rules and continuation
+against frozen VF-051; reset starts a new paced V3 battle. Performance/correctness
+comparisons use the same paced content with native and complete JavaScript
+paths. No actors, projectiles, debris lifetimes, contact passes, fixed timesteps,
+AI cadences, production governors or unrelated features are removed.
+
 1. Fixed `1/60` timestep and current subsystem cadences. Render
    interpolation may change presentation, never authoritative combat state.
 2. Preserve factions, weapon behavior, directional shields, shield surges,
