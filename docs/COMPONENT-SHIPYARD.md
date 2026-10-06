@@ -1,4 +1,4 @@
-# Component shipyard — VF-048
+# V3 component shipyard — VF-049
 
 Open **Shipyard** in the navigation beside the battle. Load any of the 138
 legal faction/class designs, or choose **New** and paint your own connected
@@ -15,11 +15,15 @@ accepts 1–100 ships per click; it does not impose a total battle limit. Pan to
 clear space before deployment. If positions are obstructed, the result reports
 the actual deployed count. Ships arrive through the existing warp-in effect.
 
-**Start component fleet** opens the existing V2 setup with **Component fleets**
-selected. Starting that battle rebuilds its normal faction fleets from grid
-assemblies. It replaces the current battle, as stated beside the button.
-Classic V1 and ordinary V2 remain available. Unchecking Component fleets when
-starting a new battle restores the previous hull construction.
+**New V3 battle** opens battle setup. Every new fleet already uses component
+ships, including reinforcement waves and carrier-built fighters. There is no
+separate component checkbox or legacy hull selector. Starting a battle replaces
+the current fight, as stated beside the button.
+
+Every faction has a distinct connected hull family and its original colors.
+**Hull** displays painted exterior plates. **Systems** exposes system colors
+for editing; the same distinction is available in the ship interior viewer.
+See [the faction construction guide](V3_FACTIONS.md).
 
 Save blueprints in the browser, or export a `.vfship` JSON file to back up or
 share them. Import validates the file before changing the draft. Browser-local
@@ -157,13 +161,21 @@ to run their unchanged combat assertions against component hulls. The same
 switch in the sustained suite covers normal reinforcements/production and
 complete save continuation during three-system fights.
 
-Classic complete-state/pixel comparisons and CPU/GPU host packet comparisons
-run against the independently served VF-047 reference. Software Chromium
-timings are labeled CPU/Canvas; they do not establish hardware GPU throughput
-or promise a particular device's FPS. See the changelog for recorded release
-results and the repository's existing large-battle qualification limits.
+V3 compares complete state and painted pixels between the native steering
+kernel and the same build's ordered JS path. Archived battles also compare
+120 committed ticks against frozen VF-048 physical templates. New stock
+geometry intentionally changes battle outcomes. Software Chromium timings do
+not establish hardware GPU throughput or promise a device's FPS.
 
-Rollback for an individual player is to begin a normal V1/V2 battle with
-Component fleets unchecked. Component battle saves require VF-048 or newer;
-export them before reverting to an older executable. A release rollback can
-revert VF-048 without changing the separate VF-047 fighter correction.
+Old battle saves still embed their own physical hulls, component health and
+mount state. Their hull damage is never regenerated from a new stock design.
+Custom saves retain their original mass/output basis, so updated stock presets
+do not silently change a saved custom ship's statistics. Starting or resetting
+an archived battle creates new V3 fleets. Browser-local blueprints and battle
+slots keep their existing storage keys.
+
+For a release rollback, restore commit `8269b4a` (VF-048) and rebuild its
+standalone file. Export newer saves before returning to an earlier executable;
+that executable does not understand the V3 edition flag. A rollback removes
+the new fleet defaults and V3 designs, while preserving the separate VF-047
+fighter impact correction.

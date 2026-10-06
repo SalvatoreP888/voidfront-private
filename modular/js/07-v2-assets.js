@@ -1,4 +1,4 @@
-/* Original V2 hull construction grammar. Physical geometry; no external art.
+/* Faction identity registry and historical save identifiers. No hull generators.
  * Logical asset identity is faction/class/version, independent of allegiance.
  */
 (function (root, factory) {
@@ -42,111 +42,13 @@
     const nx = widths[type], small = type === 'fighter' || type === 'bomber';
     return { nx, ny: Math.round(nx * (faction === 'ancients' ? .91 : faction === 'federation' ? .84 : .76)), nz: small ? 5 : 9 };
   }
-  function cell(type, faction, x, y) {
-    const design = designs[faction];
-    if (!design) throw new Error('Unknown hull faction.');
-    const rank = classes.indexOf(type), tiny = rank < 2, ay = Math.abs(y), carrier = type === 'carrier', bastion = type === 'bastion';
-    const breadth = { fighter: .75, bomber: 1.04, frigate: .74, destroyer: .88, cruiser: 1, battleship: 1.16, carrier: 1.10, flagship: 1.22, bastion: 1.30, spear: .65 };
-    const width = design.width * breadth[type];
-    const taper = Math.max(.08, 1 - Math.max(0, x) * .78), spine = x > -.83 && x < .94 && ay < (tiny ? .085 : .065);
-    let body = false, deck = 1, trim = false;
-    switch (faction) {
-      case 'aegis':
-        body = x > -.80 && x < .91 && ay < width * taper || x > -.59 && x < .16 && ay < width + .13;
-        trim = ay > width * taper * .77; deck = ay < width * .54 ? 2 : 0; break;
-      case 'martian':
-        body = x > -.81 && x < .94 && ay < width * (.30 + (.94 - x) * .58) || x > -.69 && x < -.27 && ay < width + .15;
-        trim = ay < .040 || x > .22 && ay > width * .5; deck = ay < .10 ? 0 : 2; break;
-      case 'helios':
-        body = x > -.79 && x < .89 && ay < width * Math.min(1, (.98 - x) * 1.4) || x > -.56 && x < .22 && ay < width + .11;
-        trim = x < .20 && x > -.53 && ay > width * .68 && (Math.floor((x + 1) * 22) % 3 === 0); deck = ay < width * .55 ? 3 : 0; break;
-      case 'nomad': {
-        const pod = x > -.74 && x < .34 && Math.abs(ay - (tiny ? .25 : .36)) < .075;
-        const link = (Math.abs(x + .36) < .07 || Math.abs(x - .08) < .07) && ay < .41;
-        body = spine || pod || link || Math.hypot((x - .44) / .27, y / width) < 1;
-        trim = pod; deck = pod ? 1 : 2; break;
-      }
-      case 'imperium':
-        body = x > -.80 && x < .92 && ay < width * (.65 + .35 * taper) && !(x > .73 && ay > (.94 - x) * 1.3);
-        body ||= x < -.23 && x > -.64 && ay < width + .10;
-        trim = ay > width * .73 || Math.abs(x - .18) < .04; deck = ay < .10 ? 4 : 1; break;
-      case 'aurora': {
-        const wing = x > -.79 && x < .59 && Math.abs(ay - (.24 + (.39 - x) * .12)) < (tiny ? .064 : .085);
-        const bridge = x > -.46 && x < -.28 && ay < .43 || x > .21 && x < .37 && ay < .29;
-        body = spine || wing || bridge || Math.hypot((x - .56) / .29, y / .12) < 1;
-        trim = wing; deck = wing ? 0 : 2; break;
-      }
-      case 'militia': {
-        const cabin = x > .05 && x < .59 && y > -.18 && y < .12;
-        const cargo = x > -.65 && x < .15 && y > -.27 && y < .33;
-        const tug = x > -.41 && x < .07 && y > .29 && y < .44;
-        body = spine || cabin || cargo || (!tiny && tug);
-        if (tiny) body = spine || x > -.64 && x < .38 && ay < .18 || x > -.42 && x < -.14 && y > .12 && y < .32;
-        trim = Math.floor((x + 1) * 11) % 4 === 0 || y > .25; deck = cabin ? 3 : cargo ? 1 : 0; break;
-      }
-      case 'federation': {
-        const saucer = Math.hypot((x - .35) / .48, y / .36) < 1;
-        const nacelles = x > -.80 && x < -.02 && Math.abs(ay - .39) < .071;
-        const links = Math.abs(x + .24) < .075 && ay < .43;
-        body = spine || saucer || nacelles || links;
-        trim = nacelles || saucer && Math.hypot((x - .35) / .48, y / .36) > .82; deck = saucer ? 2 : 0; break;
-      }
-      case 'xenohive': {
-        const main = Math.hypot((x + .05) / .81, y / (width * (1 + .12 * Math.cos(x * 18)))) < 1;
-        const lobes = x > -.61 && x < .50 && Math.abs(ay - width * .86) < .09 + .05 * Math.cos(x * 16);
-        body = spine || main || lobes; trim = Math.sin(x * 21 + ay * 8) > .72; deck = Math.round(Math.max(0, 1 - ay / width) * 3); break;
-      }
-      case 'machine': {
-        const rails = x > -.82 && x < .69 && Math.abs(ay - (tiny ? .20 : .34)) < .048;
-        const links = (Math.abs(x + .55) < .047 || Math.abs(x + .07) < .047 || Math.abs(x - .39) < .047) && ay < (tiny ? .23 : .39);
-        const reactor = Math.hypot((x + .16) / .20, y / .15) < 1;
-        const prow = x > .47 && x < .90 && ay < .08 + (.90 - x) * .39;
-        body = spine || rails || links || reactor || prow;
-        if (carrier || bastion || type === 'flagship') body ||= x > -.49 && x < .25 && Math.abs(ay - .48) < .065 || Math.abs(x + .11) < .08 && ay < .52;
-        trim = rails || links; deck = reactor ? 4 : rails ? 1 : 0; break;
-      }
-      case 'reavers': {
-        const blades = x > -.72 && x < .89 && Math.abs(ay - (.28 - x * .18)) < .074;
-        const spineLink = Math.abs(x + .44) < .085 && ay < .46;
-        body = spine || blades || spineLink || x > .55 && x < .84 && ay < .15;
-        trim = x > .44; deck = blades ? 1 : 2; break;
-      }
-      case 'choir': {
-        const ring = Math.hypot((x + .03) / .72, y / (tiny ? .25 : .40));
-        body = spine || ring > .70 && ring < 1 || Math.abs(x + .16) < .065 && ay < .39;
-        body ||= Math.hypot((x - .53) / .25, y / .12) < 1;
-        trim = ring > .83; deck = ay < .10 ? 3 : 1; break;
-      }
-      case 'crystal': {
-        const prism = Math.abs(x + .07) * .76 + ay * 1.45 < .76;
-        const branches = x > -.65 && x < .45 && Math.abs(ay - Math.abs(x + .08) * .61) < .083;
-        body = spine || prism || branches; trim = Math.abs(x + .07) * .76 + ay * 1.45 > .55; deck = Math.round(Math.max(0, 1 - ay / width) * 4); break;
-      }
-      case 'pirates':
-        body = x > -.77 && x < .82 && y > -width * taper && y < width * (.9 + .12 * Math.sin(x * 13));
-        body ||= x > -.57 && x < .17 && y > width * .75 && y < width + .15;
-        trim = y > width * .68 || x < -.43; deck = y < -.08 ? 3 : 1; break;
-      case 'ancients': {
-        const ellipse = Math.hypot((x + .06) / .84, y / .59);
-        const arches = ellipse > .77 && ellipse < 1 || type === 'flagship' && ellipse > .42 && ellipse < .55;
-        const braces = Math.abs(x + .19) < .066 && ay < .57 || Math.abs(ay - Math.abs(x + .06) * .66) < .055;
-        const core = Math.hypot((x + .13) / .21, y / .18) < 1;
-        body = spine || arches || braces && ellipse < .93 || core;
-        if (carrier) body ||= Math.abs(x - .31) < .065 && ay < .49;
-        trim = arches; deck = core ? 5 : spine ? 3 : 0; break;
-      }
-    }
-    if (type === 'spear') { body = spine || body && ay < .20 || x < -.25 && x > -.73 && ay < .33; trim ||= ay < .04 && x > .20; }
-    if (carrier && faction !== 'ancients') body ||= x > -.49 && x < .20 && Math.abs(ay - width * .75) < .06;
-    if (Math.hypot(x, y) > .975) body = false;
-    const z = tiny ? Math.min(5, 2 + Math.min(3, deck)) : Math.min(9, Math.max(3, design.decks - 2 + deck));
-    return { body, z, surface: trim ? 9 : x < -.70 ? 4 : 1 };
-  }
   function describe(faction, type) {
     const d = designs[faction];
     if (!d || !d.allowed.includes(type)) return null;
     const id = assetId(faction, type);
     return { id, revision: hashId(id), faction, type, version: VERSION, ...dimensions(type, faction), theme: d.theme, weapon: d.weapon, engines: d.engines, mounts: d.mounts };
   }
-  return { VERSION, classes: Object.freeze(classes), designs, assetId, describe, cell, dimensions };
+  // VF-048 custom saves used this stock mass/output basis. No old ship geometry is retained.
+  const componentReference = Object.freeze({"aegis:fighter":{"mass":30.04999999999999,"hull":36810,"thrust":2,"turn":2},"aegis:bomber":{"mass":35.54999999999998,"hull":43440,"thrust":2,"turn":2},"aegis:frigate":{"mass":63.099999999999994,"hull":80340,"thrust":2,"turn":2},"aegis:destroyer":{"mass":84.80000000000005,"hull":111960,"thrust":2,"turn":2},"aegis:cruiser":{"mass":111.09999999999985,"hull":151230,"thrust":2,"turn":2},"aegis:battleship":{"mass":142.39999999999966,"hull":199680,"thrust":2,"turn":2},"aegis:carrier":{"mass":170.0999999999993,"hull":239400,"thrust":2,"turn":2},"aegis:flagship":{"mass":189.39999999999918,"hull":270510,"thrust":2,"turn":2},"aegis:bastion":{"mass":184.59999999999923,"hull":262860,"thrust":2,"turn":2},"aegis:spear":{"mass":110.84999999999984,"hull":150510,"thrust":2,"turn":2},"martian:fighter":{"mass":29.34999999999998,"hull":35670,"thrust":2,"turn":2},"martian:bomber":{"mass":33.949999999999974,"hull":40920,"thrust":2,"turn":2},"martian:frigate":{"mass":57.499999999999986,"hull":72870,"thrust":2,"turn":2},"martian:destroyer":{"mass":78.70000000000002,"hull":103380,"thrust":2,"turn":2},"martian:cruiser":{"mass":102.59999999999985,"hull":139080,"thrust":2,"turn":2},"martian:battleship":{"mass":130.5999999999998,"hull":181140,"thrust":2,"turn":2},"martian:carrier":{"mass":166.49999999999937,"hull":232860,"thrust":2,"turn":2},"martian:flagship":{"mass":176.79999999999936,"hull":252360,"thrust":2,"turn":2},"martian:bastion":{"mass":181.69999999999928,"hull":257460,"thrust":2,"turn":2},"martian:spear":{"mass":110.84999999999984,"hull":150510,"thrust":2,"turn":2},"helios:fighter":{"mass":37.45,"hull":47550,"thrust":2,"turn":2},"helios:bomber":{"mass":43.449999999999996,"hull":55080,"thrust":2,"turn":2},"helios:frigate":{"mass":76.40000000000003,"hull":99630,"thrust":2,"turn":2},"helios:destroyer":{"mass":105.09999999999992,"hull":142650,"thrust":2,"turn":2},"helios:cruiser":{"mass":145.4999999999995,"hull":203190,"thrust":2,"turn":2},"helios:battleship":{"mass":183.4999999999992,"hull":262890,"thrust":2,"turn":2},"helios:carrier":{"mass":207.39999999999878,"hull":299130,"thrust":2,"turn":2},"helios:flagship":{"mass":254.4999999999984,"hull":371790,"thrust":2,"turn":2},"helios:bastion":{"mass":225.9999999999987,"hull":328590,"thrust":2,"turn":2},"helios:spear":{"mass":110.84999999999984,"hull":150510,"thrust":2,"turn":2},"nomad:fighter":{"mass":31.94999999999999,"hull":39270,"thrust":2,"turn":2},"nomad:bomber":{"mass":40.449999999999996,"hull":51210,"thrust":2,"turn":2},"nomad:frigate":{"mass":65.80000000000001,"hull":84060,"thrust":2,"turn":2},"nomad:destroyer":{"mass":88.10000000000005,"hull":115980,"thrust":2,"turn":2},"nomad:cruiser":{"mass":125.39999999999978,"hull":171810,"thrust":2,"turn":2},"nomad:battleship":{"mass":144.89999999999972,"hull":201720,"thrust":2,"turn":2},"nomad:carrier":{"mass":170.8999999999993,"hull":241380,"thrust":2,"turn":2},"nomad:flagship":{"mass":206.19999999999908,"hull":295500,"thrust":2,"turn":2},"nomad:bastion":{"mass":185.2999999999993,"hull":264000,"thrust":2,"turn":2},"nomad:spear":{"mass":110.84999999999984,"hull":150510,"thrust":2,"turn":2},"imperium:fighter":{"mass":32.04999999999999,"hull":39390,"thrust":2,"turn":2},"imperium:bomber":{"mass":41.34999999999998,"hull":50940,"thrust":2,"turn":2},"imperium:frigate":{"mass":70.60000000000008,"hull":91200,"thrust":2,"turn":2},"imperium:destroyer":{"mass":103.29999999999993,"hull":139380,"thrust":2,"turn":2},"imperium:cruiser":{"mass":130.6499999999997,"hull":180360,"thrust":2,"turn":2},"imperium:battleship":{"mass":167.49999999999937,"hull":237510,"thrust":2,"turn":2},"imperium:carrier":{"mass":194.79999999999896,"hull":278610,"thrust":2,"turn":2},"imperium:flagship":{"mass":221.5999999999988,"hull":320580,"thrust":2,"turn":2},"imperium:bastion":{"mass":214.0999999999989,"hull":309210,"thrust":2,"turn":2},"imperium:spear":{"mass":110.84999999999984,"hull":150510,"thrust":2,"turn":2},"aurora:fighter":{"mass":31.94999999999999,"hull":39270,"thrust":2,"turn":2},"aurora:bomber":{"mass":40.449999999999996,"hull":51210,"thrust":2,"turn":2},"aurora:frigate":{"mass":65.60000000000001,"hull":84000,"thrust":2,"turn":2},"aurora:destroyer":{"mass":87.90000000000005,"hull":115920,"thrust":2,"turn":2},"aurora:cruiser":{"mass":125.19999999999979,"hull":171750,"thrust":2,"turn":2},"aurora:battleship":{"mass":144.6999999999997,"hull":201660,"thrust":2,"turn":2},"aurora:carrier":{"mass":170.6999999999993,"hull":241320,"thrust":2,"turn":2},"aurora:flagship":{"mass":205.99999999999906,"hull":295440,"thrust":2,"turn":2},"aurora:bastion":{"mass":185.09999999999928,"hull":263940,"thrust":2,"turn":2},"aurora:spear":{"mass":110.64999999999984,"hull":150450,"thrust":2,"turn":2},"militia:fighter":{"mass":29.999999999999982,"hull":36390,"thrust":2,"turn":2},"militia:bomber":{"mass":34.84999999999998,"hull":42300,"thrust":2,"turn":2},"militia:frigate":{"mass":51.099999999999994,"hull":65940,"thrust":2,"turn":2},"militia:destroyer":{"mass":73.65000000000006,"hull":97590,"thrust":2,"turn":2},"militia:cruiser":{"mass":100.99999999999994,"hull":137640,"thrust":2,"turn":2},"federation:frigate":{"mass":70.10000000000008,"hull":90990,"thrust":2,"turn":2},"federation:destroyer":{"mass":92.09999999999994,"hull":125130,"thrust":2,"turn":2},"federation:cruiser":{"mass":123.64999999999968,"hull":172950,"thrust":2,"turn":2},"federation:battleship":{"mass":157.29999999999941,"hull":224550,"thrust":2,"turn":2},"federation:carrier":{"mass":174.89999999999912,"hull":250530,"thrust":2,"turn":2},"federation:flagship":{"mass":217.3999999999987,"hull":317730,"thrust":2,"turn":2},"federation:bastion":{"mass":193.59999999999897,"hull":280830,"thrust":2,"turn":2},"federation:spear":{"mass":110.64999999999984,"hull":150450,"thrust":2,"turn":2},"xenohive:fighter":{"mass":31.94999999999999,"hull":39270,"thrust":2,"turn":2},"xenohive:bomber":{"mass":40.69999999999999,"hull":50940,"thrust":2,"turn":2},"xenohive:frigate":{"mass":68.20000000000005,"hull":87630,"thrust":2,"turn":2},"xenohive:destroyer":{"mass":97.54999999999993,"hull":131370,"thrust":2,"turn":2},"xenohive:cruiser":{"mass":129.34999999999968,"hull":178920,"thrust":2,"turn":2},"xenohive:battleship":{"mass":158.1999999999995,"hull":223380,"thrust":2,"turn":2},"xenohive:carrier":{"mass":185.0999999999991,"hull":263490,"thrust":2,"turn":2},"xenohive:flagship":{"mass":217.09999999999886,"hull":313590,"thrust":2,"turn":2},"xenohive:bastion":{"mass":202.04999999999902,"hull":290940,"thrust":2,"turn":2},"xenohive:spear":{"mass":110.84999999999984,"hull":150510,"thrust":2,"turn":2},"machine:fighter":{"mass":32.79999999999999,"hull":39660,"thrust":2,"turn":2},"machine:bomber":{"mass":40.9,"hull":51330,"thrust":2,"turn":2},"machine:frigate":{"mass":66.80000000000003,"hull":84405,"thrust":2,"turn":2},"machine:destroyer":{"mass":91.3,"hull":120585,"thrust":2,"turn":2},"machine:cruiser":{"mass":128.8499999999997,"hull":176145,"thrust":2,"turn":2},"machine:battleship":{"mass":149.49999999999966,"hull":208605,"thrust":2,"turn":2},"machine:carrier":{"mass":176.69999999999922,"hull":248865,"thrust":2,"turn":2},"machine:flagship":{"mass":212.699999999999,"hull":304125,"thrust":2,"turn":2},"machine:bastion":{"mass":187.79999999999922,"hull":267465,"thrust":2,"turn":2},"machine:spear":{"mass":111.29999999999984,"hull":150615,"thrust":2,"turn":2},"reavers:fighter":{"mass":29.19999999999998,"hull":35130,"thrust":2,"turn":2},"reavers:bomber":{"mass":36.149999999999984,"hull":44460,"thrust":2,"turn":2},"reavers:frigate":{"mass":54.199999999999996,"hull":69570,"thrust":2,"turn":2},"reavers:destroyer":{"mass":75.60000000000001,"hull":98670,"thrust":2,"turn":2},"reavers:cruiser":{"mass":102.7499999999999,"hull":137970,"thrust":2,"turn":2},"reavers:battleship":{"mass":120.99999999999989,"hull":166860,"thrust":2,"turn":2},"reavers:carrier":{"mass":148.09999999999957,"hull":206280,"thrust":2,"turn":2},"reavers:flagship":{"mass":171.09999999999943,"hull":242400,"thrust":2,"turn":2},"reavers:bastion":{"mass":161.4499999999996,"hull":227190,"thrust":2,"turn":2},"reavers:spear":{"mass":110.84999999999984,"hull":150510,"thrust":2,"turn":2},"choir:fighter":{"mass":34.849999999999994,"hull":43920,"thrust":2,"turn":2},"choir:bomber":{"mass":44.05000000000001,"hull":57000,"thrust":2,"turn":2},"choir:frigate":{"mass":67.50000000000006,"hull":88110,"thrust":2,"turn":2},"choir:destroyer":{"mass":92.09999999999995,"hull":125130,"thrust":2,"turn":2},"choir:cruiser":{"mass":123.2999999999997,"hull":172380,"thrust":2,"turn":2},"choir:battleship":{"mass":154.59999999999945,"hull":220830,"thrust":2,"turn":2},"choir:carrier":{"mass":174.89999999999912,"hull":250530,"thrust":2,"turn":2},"choir:flagship":{"mass":213.29999999999873,"hull":311730,"thrust":2,"turn":2},"choir:bastion":{"mass":192.89999999999898,"hull":279690,"thrust":2,"turn":2},"choir:spear":{"mass":110.84999999999984,"hull":150510,"thrust":2,"turn":2},"crystal:fighter":{"mass":30.64999999999999,"hull":37830,"thrust":2,"turn":2},"crystal:bomber":{"mass":42.85,"hull":54780,"thrust":2,"turn":2},"crystal:frigate":{"mass":67.60000000000004,"hull":87330,"thrust":2,"turn":2},"crystal:destroyer":{"mass":93.49999999999994,"hull":125790,"thrust":2,"turn":2},"crystal:cruiser":{"mass":129.74999999999966,"hull":179910,"thrust":2,"turn":2},"crystal:battleship":{"mass":164.1999999999994,"hull":233490,"thrust":2,"turn":2},"crystal:carrier":{"mass":187.99999999999903,"hull":268890,"thrust":2,"turn":2},"crystal:flagship":{"mass":222.19999999999874,"hull":323250,"thrust":2,"turn":2},"crystal:bastion":{"mass":203.19999999999894,"hull":293490,"thrust":2,"turn":2},"crystal:spear":{"mass":110.84999999999984,"hull":150510,"thrust":2,"turn":2},"pirates:fighter":{"mass":31.94999999999999,"hull":39270,"thrust":2,"turn":2},"pirates:bomber":{"mass":36.149999999999984,"hull":44460,"thrust":2,"turn":2},"pirates:frigate":{"mass":59.44999999999999,"hull":75750,"thrust":2,"turn":2},"pirates:destroyer":{"mass":83.85,"hull":111090,"thrust":2,"turn":2},"pirates:cruiser":{"mass":113.49999999999984,"hull":154800,"thrust":2,"turn":2},"pirates:battleship":{"mass":139.1999999999997,"hull":194130,"thrust":2,"turn":2},"pirates:carrier":{"mass":166.69999999999933,"hull":234540,"thrust":2,"turn":2},"pirates:flagship":{"mass":194.19999999999916,"hull":277650,"thrust":2,"turn":2},"pirates:bastion":{"mass":181.5499999999993,"hull":258570,"thrust":2,"turn":2},"pirates:spear":{"mass":110.84999999999984,"hull":150510,"thrust":2,"turn":2},"ancients:cruiser":{"mass":126.94999999999966,"hull":176970,"thrust":2,"turn":2},"ancients:battleship":{"mass":157.9999999999994,"hull":225690,"thrust":2,"turn":2},"ancients:carrier":{"mass":178.9999999999991,"hull":256530,"thrust":2,"turn":2},"ancients:flagship":{"mass":223.49999999999866,"hull":326310,"thrust":2,"turn":2},"ancients:bastion":{"mass":197.69999999999894,"hull":286830,"thrust":2,"turn":2}});
+  return { componentReference, VERSION, classes: Object.freeze(classes), designs, assetId, describe, dimensions };
 });

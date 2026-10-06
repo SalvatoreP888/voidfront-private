@@ -41,7 +41,31 @@
   flak:{damage:12,range:820,speed:720,cd:.28,kind:'flak',penetration:0,arc:Math.PI*2,energy:2,splash:34}
  });
  const widths={fighter:14,bomber:16,frigate:20,destroyer:24,cruiser:28,battleship:32,carrier:34,flagship:38,bastion:36,spear:34};
- const palettes={aegis:['#a1acb5','#687e8d','#67d5ea'],martian:['#a69b91','#695653','#e58769'],helios:['#c1b58c','#776849','#efbc53'],nomad:['#8eaaa6','#405958','#75d9c3'],imperium:['#d5c6ac','#726761','#e0b16c'],aurora:['#bcc7d4','#7388a8','#b59be9'],militia:['#baa38a','#6e6154','#ebb653'],federation:['#b7c3ce','#7c8b98','#81cdff'],xenohive:['#ab8da0','#695261','#bada88'],machine:['#748d99','#334e61','#8cdddc'],reavers:['#a78875','#5a3c3a','#e88761'],choir:['#aea0c3','#574866','#baa4f4'],crystal:['#9ac8c0','#3d6b70','#8bf2d5'],pirates:['#a39881','#675546','#d39b43'],ancients:['#dad4b2','#7a776c','#c4b7ed']};
+ const palettes=new Map(),factionNames=new Map();
+ const defaultPalette=Object.freeze({hull:'#aab8c1',shadow:'#344853',trim:'#5ccde7',dark:'#172834',bright:'#ecf5f7',accent:'#d29b57',weapon:'#bd7853',engine:'#7dd8f3',core:'#d59b58',window:'#adc9d0'});
+ function setPalette(faction,colors,art={},names={}){
+  if(!Array.isArray(colors)||colors.length!==10||colors.some(c=>!/^#[0-9a-f]{6}$/i.test(c)))throw Error('Use the original ten-color faction palette.');
+  const palette={hull:colors[1],shadow:colors[2],weapon:colors[3],engine:colors[4],core:colors[5],dark:colors[6],window:colors[7],accent:colors[8],bright:colors[9],trim:colors[9],...art};
+  factionNames.set(faction,{...names});palettes.set(faction,Object.freeze(palette));return palettes.get(faction);
+ }
+ function paletteFor(faction){return palettes.get(faction)||defaultPalette;}
+ function appearance(p,faction,cutaway=false,bp){
+  const palette=paletteFor(faction),c=catalog[p.kind],structural=c.group==='Structure';let cover=palette.hull,accent=palette.trim;
+  const u=bp?(p.x+.5)/bp.width*2-1:0,v=bp?(p.y+.5-bp.height/2)*2/bp.width:0,av=Math.abs(v);
+  if(c.id==='thruster'||c.id==='maneuver')cover=palette.shadow;
+  if(weapons[c.id])cover=palette.weapon;
+  if(structural&&bp){
+   const stripes={aegis:av<.08&&u>-.27,martian:av<.08&&u>.13,helios:av>.30&&p.x%3===0,nomad:av>.35,
+    imperium:av>.35||Math.abs(u-.13)<.06,aurora:av>.33&&av<.47,militia:(p.x*7+p.y*3)%17===0,
+    federation:Math.hypot((u-.38)/.48,v/.39)>.82&&u>-.08,xenohive:(p.x+p.y*2)%11===0,
+    machine:p.x%7===0||av>.33&&av<.39,reavers:u>.50,choir:Math.hypot((u+.13)/.69,v/.48)>.84,
+    crystal:Math.abs(u+.10)*.78+av*1.45>.50,pirates:v>.15&&v<.28,ancients:av>.34||u>.63};
+   if(stripes[faction])cover=faction==='pirates'?palette.accent:palette.trim;
+   else if(faction==='militia'&&(p.x*3+p.y*7)%13===0||faction==='crystal'&&v<0&&u>-.2)cover=palette.shadow;
+  }
+  if(cutaway&&!structural)cover=c.color;
+  return{cover,accent,palette,cutaway};
+ }
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  const copy=v=>JSON.parse(JSON.stringify(v));
  function size(part){const c=catalog[part.kind];return part.rotation%2?{w:c.h,h:c.w}:{w:c.w,h:c.h};}
@@ -77,34 +101,125 @@
   return{blueprint:bp,cells,errors,warnings,valid:errors.length===0,connected:components===1,components,occupied,parts:parts.length,mass,hull,power,generation,counts};
  }
  function blank(faction='aegis',shipClass='fighter'){return normalize({magic:'VF-SHIP',version:VERSION,name:'Untitled ship',faction,shipClass,width:24,height:18,parts:[]});}
+ // Each faction has its own assembly grammar. Open wings, collars, nacelles
+ // and lattice gaps are empty grid cells, with real frame struts between them.
+ const layouts={
+  aegis:{bridge:[.65,.5],core:[.43,.5],engines:[[.13,.32],[.13,.68]],guns:[[.82,.5],[.47,.25]],primary:'cannon',secondary:'cannon'},
+  martian:{bridge:[.43,.5],core:[.27,.5],engines:[[.15,.25],[.15,.75]],guns:[[.80,.5],[.57,.28]],primary:'railgun',secondary:'railgun'},
+  helios:{bridge:[.62,.5],core:[.44,.5],engines:[[.16,.28],[.16,.72]],guns:[[.77,.5],[.52,.24]],primary:'laser',secondary:'missile'},
+  nomad:{bridge:[.70,.5],core:[.46,.5],engines:[[.19,.18],[.19,.82]],guns:[[.78,.5],[.40,.23]],primary:'missile',secondary:'cannon'},
+  imperium:{bridge:[.33,.5],core:[.48,.5],engines:[[.13,.3],[.13,.7]],guns:[[.82,.5],[.57,.22]],primary:'cannon',secondary:'laser'},
+  aurora:{bridge:[.69,.5],core:[.32,.5],engines:[[.13,.18],[.13,.82]],guns:[[.79,.5],[.48,.20]],primary:'laser',secondary:'laser'},
+  militia:{bridge:[.71,.40],core:[.36,.52],engines:[[.12,.39],[.29,.77]],guns:[[.81,.39],[.52,.74]],primary:'cannon',secondary:'missile'},
+  federation:{bridge:[.71,.5],core:[.41,.5],engines:[[.13,.15],[.13,.85]],guns:[[.80,.5],[.66,.26]],primary:'laser',secondary:'missile'},
+  xenohive:{bridge:[.61,.5],core:[.39,.5],engines:[[.20,.23],[.20,.77]],guns:[[.84,.5],[.60,.24]],primary:'missile',secondary:'laser'},
+  machine:{bridge:[.53,.5],core:[.31,.5],engines:[[.12,.22],[.12,.78]],guns:[[.82,.5],[.63,.23]],primary:'railgun',secondary:'railgun'},
+  reavers:{bridge:[.34,.5],core:[.45,.5],engines:[[.13,.28],[.13,.72]],guns:[[.84,.28],[.63,.76]],primary:'missile',secondary:'cannon'},
+  choir:{bridge:[.54,.5],core:[.31,.5],engines:[[.16,.32],[.16,.68]],guns:[[.80,.5],[.44,.16]],primary:'laser',secondary:'laser'},
+  crystal:{bridge:[.58,.5],core:[.37,.5],engines:[[.15,.29],[.15,.71]],guns:[[.84,.5],[.47,.22]],primary:'laser',secondary:'railgun'},
+  pirates:{bridge:[.39,.44],core:[.54,.52],engines:[[.12,.30],[.23,.72]],guns:[[.83,.43],[.47,.74]],primary:'cannon',secondary:'missile'},
+  ancients:{bridge:[.48,.5],core:[.34,.5],engines:[[.13,.30],[.13,.70]],guns:[[.84,.5],[.56,.15]],primary:'laser',secondary:'laser'}
+ };
+ const fighterPlans={
+  aegis:['..............','..............','.....###......','...#######....','.###########..','.############.','.############.','...#######....','.....###......','..............','..............','..............'],
+  martian:['..............','..............','.###..........','.#####........','.########.....','.############.','.############.','.########.....','.#####........','.###..........','..............','..............'],
+  helios:['..............','..............','..#.#.#.#.....','..########....','.##########...','.############.','.############.','.##########...','..########....','..#.#.#.#.....','..............','..............'],
+  nomad:['..............','..............','..######......','..######......','....#....##...','.############.','.############.','....#....##...','..######......','..######......','..............','..............'],
+  imperium:['..............','..............','..##..##......','.####.###.....','.#########....','.############.','.############.','.#########....','.####.###.....','..##..##......','..............','..............'],
+  aurora:['..............','..............','.#########....','.##########...','..##########..','..###.....###.','..###.....###.','..##########..','.##########...','.#########....','..............','..............'],
+  militia:['..............','..............','..###.........','.#######......','.############.','.############.','.##########...','.########.....','..######......','..####........','..............','..............'],
+  xenohive:['..............','..............','.......##.....','...###.####...','..##########..','.############.','.############.','..##########..','...###.####...','.......##.....','..............','..............'],
+  machine:['..............','..............','.##########...','.##.....###...','.##..######...','.############.','.############.','.##..######...','.##.....###...','.##########...','..............','..............'],
+  reavers:['..............','..............','.####.........','..#####....##.','..###########.','.#########....','.#########....','..###########.','..#####....##.','.####.........','..............','..............'],
+  choir:['..............','..............','...######.....','..###..###....','.###....###...','.############.','.############.','.###....###...','..###..###....','...######.....','..............','..............'],
+  crystal:['..............','..............','.....##.......','....####......','..########....','.############.','.############.','..########....','....####......','.....##.......','..............','..............'],
+  pirates:['..............','..............','..####........','.########.....','.##########...','.############.','.############.','.########.....','...#######....','....###.......','..............','..............']
+ };
+ function assemblyCell(faction,type,u,v,cell){
+  const tiny=type==='fighter'||type==='bomber',av=Math.abs(v),breadth={fighter:.82,bomber:1.06,frigate:.82,destroyer:.94,cruiser:1,battleship:1.09,carrier:1.1,flagship:1.15,bastion:1.2,spear:.68}[type];
+  const y=v/breadth,ay=Math.abs(y),edge=Math.max(cell*.6,.075);
+  const rect=(a,b,c,d)=>u>a&&u<b&&y>c&&y<d;
+  const ellipse=(x,rx,ry)=>Math.hypot((u-x)/rx,y/ry);
+  const keel=rect(-.86,.93,-edge,edge),bay=rect(tiny?-.65:-.48,tiny?.53:.29,tiny?-.23:-.19,tiny?.23:.19);
+  let body=false;
+  switch(faction){
+   case'aegis': // Armored naval keel, stepped escort wings, squared aft pods.
+    body=keel||bay||u>-.77&&u<.88&&ay<.28*Math.max(.22,1-u*.72)||rect(-.61,.05,-.40,.40)||rect(-.79,-.49,-.29,.29);break;
+   case'martian': // A long accelerator prow ahead of a blunt industrial drive block.
+    body=keel||bay||u>-.72&&u<.92&&ay<.30*(.94-u)||rect(-.80,-.42,-.43,.43)||u>-.1&&u<.62&&Math.abs(ay-(.26-u*.15))<edge*.65;break;
+   case'helios': // Broad solar hull with actual stepped radiator teeth along both sides.
+    body=keel||bay||u>-.70&&u<.80&&ay<.35*(1-Math.max(0,u)*.6)||u>-.63&&u<.26&&ay<.49&&(Math.floor((u+1)*12)%3!==0)||rect(-.79,-.58,-.33,.33);break;
+   case'nomad':{ // Detached-looking habitation pods joined by two slender load-bearing ribs.
+    const pods=rect(-.75,.21,.33,.52)||rect(-.75,.21,-.52,-.33),ribs=(Math.abs(u+.43)<edge||Math.abs(u-.06)<edge)&&ay<.48;
+    body=keel||bay||pods||ribs||ellipse(.56,.28,.24)<1;break;}
+   case'imperium': // Cathedral spine, armored arrowhead and broadside buttresses.
+    body=keel||bay||rect(-.73,.26,-.31,.31)||u>.12&&u<.91&&ay<(.96-u)*.48||rect(-.64,-.34,-.48,.48)||rect(-.09,.14,-.41,.41);break;
+   case'aurora':{ // Split swept wings enclose two genuine ion-channel openings.
+    const wings=u>-.81&&u<.73&&Math.abs(ay-(.27+(.63-u)*.13))<Math.max(edge,.08),links=(Math.abs(u+.48)<edge||Math.abs(u-.25)<edge)&&ay<.47;
+    body=keel||bay||wings||links||ellipse(.62,.28,.15)<1;break;}
+   case'militia': // Off-center cabin, container work deck, salvage tug and mismatched drives.
+    body=keel||rect(-.73,.24,-.28,.35)||rect(.12,.68,-.29,.11)||rect(-.43,.01,.34,.53)||rect(-.86,-.64,-.21,.12)||u>.57&&u<.90&&y>-.17&&y<.06;
+    if(type==='bomber')body=body||rect(-.09,.48,.08,.39);break;
+   case'federation':{ // Forward saucer, narrow neck, engineering hull and two warp nacelles.
+    const saucer=ellipse(.38,.48,.39)<1,nacelles=rect(-.84,-.06,.45,.59)||rect(-.84,-.06,-.59,-.45),pylons=Math.abs(u+.28)<edge&&ay<.54;
+    body=keel||bay||saucer||nacelles||pylons;break;}
+   case'xenohive':{ // Interlocked brood lobes under a scalloped chitin carapace.
+    const shell=ellipse(-.06,.70,.35+.045*Math.cos(u*17))<1,claws=u>.20&&u<.86&&Math.abs(ay-(.30-u*.20))<edge;
+    body=keel||bay||shell||claws||ellipse(-.47,.22,.48)<1||ellipse(.12,.24,.45)<1;break;}
+   case'machine':{ // Rectilinear lattice rails, crossbars and a protected logic nucleus.
+    const rail=rect(-.84,.54,.32,.44)||rect(-.84,.54,-.44,-.32),bars=(Math.abs(u+.57)<edge||Math.abs(u+.10)<edge||Math.abs(u-.38)<edge)&&ay<.43;
+    body=keel||bay||rail||bars||rect(.48,.84,-.16,.16);
+    if(['carrier','bastion','flagship'].includes(type))body=body||rect(-.61,.18,.54,.66)||rect(-.61,.18,-.66,-.54)||Math.abs(u+.36)<edge&&ay<.61;break;}
+   case'reavers':{ // Forward hooked attack blades and a forked, exposed bow.
+    const blades=u>-.77&&u<.88&&Math.abs(ay-(.34-u*.24))<edge*1.3,brace=Math.abs(u+.47)<edge&&ay<.53;
+    body=keel&&u<.60||bay||blades||brace||rect(.59,.82,.12,.26)||rect(.59,.82,-.26,-.12);break;}
+   case'choir':{ // Hollow resonance collar, offset rib and a forward tuning aperture.
+    const ring=ellipse(-.13,.69,.48),rib=Math.abs(u+.19)<edge&&ay<.44;
+    body=keel||bay||ring>.69&&ring<1||rib||ellipse(.61,.25,.18)<1;
+    if(['flagship','bastion'].includes(type))body=body||Math.abs(ellipse(-.13,.43,.29)-1)<edge;break;}
+   case'crystal':{ // Faceted diamond with real shard branches and tapered crystal tips.
+    const facet=Math.abs(u+.10)*.78+ay*1.45,branches=u>-.69&&u<.47&&Math.abs(ay-Math.abs(u+.12)*.64)<edge;
+    body=keel||bay||facet<.68||branches||u>.41&&u<.92&&ay<(.94-u)*.25;break;}
+   case'pirates': // Stolen asymmetric gun decks, one broadside sponson and a patched stern.
+    body=keel||bay||u>-.78&&u<.78&&y>-.28*(1-Math.max(0,u)*.7)&&y<.32*(1-Math.max(0,u)*.4)||rect(-.58,.17,.30,.49)||rect(-.82,-.48,-.37,-.18)||rect(.30,.61,-.38,-.14);break;
+   case'ancients':{
+    // Each relic class has a different monumental arch topology.
+    const rx=u+.06,ring=ellipse(-.06,.83,.58),spokes=(Math.abs(u+.17)<edge||Math.abs(ay-Math.abs(rx)*.67)<edge)&&ring<.96;
+    if(type==='cruiser'){const diamond=Math.abs(rx)+ay*1.28;body=keel||bay||diamond>.52&&diamond<.84||Math.abs(u+.22)<edge&&ay<.53;}
+    else if(type==='battleship'){const oct=Math.max(Math.abs(rx),ay*1.25)+.34*Math.min(Math.abs(rx),ay*1.25);body=keel||bay||oct>.65&&oct<.87||spokes;}
+    else if(type==='carrier'){const l=ellipse(-.35,.43,.49),r=ellipse(.30,.42,.49);body=keel||bay||l>.64&&l<1||r>.64&&r<1||(Math.abs(u+.35)<edge||Math.abs(u-.30)<edge)&&ay<.48;}
+    else if(type==='flagship')body=keel||bay||ring>.80&&ring<1||ring>.43&&ring<.61||spokes;
+    else body=keel||bay||Math.max(Math.abs(rx),ay*1.40)>.62&&Math.max(Math.abs(rx),ay*1.40)<.84||spokes;
+    break;}
+  }
+  // Class roles stay visible within the faction's own construction grammar.
+  if(type==='bomber'&&faction!=='militia')body=body||rect(-.22,.28,-.28,.28);
+  if(type==='carrier'&&!['ancients','machine','federation'].includes(faction))body=body||rect(-.48,.03,-.28,.28);
+  if(type==='bastion'&&faction!=='ancients')body=body||rect(-.64,-.26,-.46,.46);
+  if(type==='spear')body=body&&!(u>.28&&ay>.19)||keel;
+  return body;
+ }
+ function connectAssembly(mask,width,height){
+  // Join contour islands by the shortest physical frame path. Unlike filling
+  // every column, this preserves wing channels, rings and nacelle openings.
+  const n=mask.length,queue=new Int32Array(n),main=new Uint8Array(n),parent=new Int32Array(n);
+  const neighbors=(p,fn)=>{const x=p%width;if(x>1)fn(p-1);if(x<width-2)fn(p+1);if(p>=width*2)fn(p-width);if(p<width*(height-2))fn(p+width);};
+  for(;;){main.fill(0);let first=mask.indexOf(1),head=0,end=1;queue[0]=first;main[first]=1;
+   while(head<end){const p=queue[head++];neighbors(p,q=>{if(mask[q]&&!main[q]){main[q]=1;queue[end++]=q;}});}
+   let complete=true;for(let i=0;i<n;i++)if(mask[i]&&!main[i]){complete=false;break;}if(complete)return;
+   parent.fill(-1);head=0;for(let i=0;i<end;i++)parent[queue[i]]=queue[i];let found=-1;
+   while(head<end&&found<0){const p=queue[head++];neighbors(p,q=>{if(parent[q]>=0||found>=0)return;parent[q]=p;queue[end++]=q;if(mask[q]&&!main[q])found=q;});}
+   if(found<0)throw Error('Unable to connect faction assembly.');while(!main[found]){mask[found]=1;found=parent[found];}
+  }
+ }
  function preset(faction,type,assets){
   const design=assets.designs[faction];if(!design?.allowed.includes(type))throw Error('This faction does not build '+type+' hulls.');
-  const width=widths[type],height=Math.max(12,Math.round(width*.68)),tiny=type==='fighter'||type==='bomber',mask=new Uint8Array(width*height),reserved=new Uint8Array(mask.length),parts=[];
-  const mid=(height-1)/2;
-  // Coarse assembly grammar: an armored spine, substantial connecting ribs,
-  // and faction-specific attached modules. Every system occupies whole cells.
-  for(let y=1;y<height-1;y++)for(let x=1;x<width-1;x++){
-   const u=(x+.5)/width*2-1,v=(y+.5-height/2)*2/width,av=Math.abs(v),aft=u<-.35,beam=(tiny?design.width*.82:design.width)*1.1;
-   let body=av<Math.max(.13,beam*(1-Math.max(0,u)*.72));
-   if(['aegis','martian','imperium','helios','crystal'].includes(faction))body=body||u<.18&&u>-.62&&av<beam+.14;
-   if(faction==='martian')body=av<Math.max(.13,beam*(.30+(.94-u)*.60))||aft&&u>-.65&&av<beam+.14;
-   if(faction==='imperium')body=body||u>.1&&u<.65&&av<beam*.9||aft&&av<beam+.19;
-   if(faction==='helios')body=body||u>-.55&&u<.3&&av<beam+.19;
-   if(faction==='crystal')body=body||u>-.5&&u<.5&&av<beam*(1.4-Math.abs(u)*1.4);
-   if(['aurora','nomad','machine'].includes(faction)){const pod=u>-.70&&u<.34&&Math.abs(av-(tiny?.30:.42))<.085;const rib=(Math.abs(u+.35)<.11||Math.abs(u-.08)<.11)&&av<.49;body=body||pod||rib;}
-   if(faction==='militia')body=body||u<.18&&u>-.6&&v>-.31&&v<.43||u<-.16&&u>-.65&&v<-.24&&v>-.4;
-   if(['choir','ancients','federation'].includes(faction))body=body||Math.abs(Math.hypot((u+.1)/.74,v/.43)-1)<.18||Math.abs(u+.29)<.1&&av<.48;
-   if(['reavers','pirates','xenohive'].includes(faction))body=body||u<.28&&u>-.65&&av<beam+.12+(v>0?.04:0);
-   if(type==='carrier'||type==='bastion')body=body||u>-.55&&u<.4&&av<.38;
-   if(type==='spear')body=av<.18||u>-.65&&u<-.28&&av<.35;
-   if(body)mask[x+y*width]=1;
-  }
-  // Fill a broad central backbone, then connect any contour islands by real
-  // frame cells. Presets never depend on a render-only bridge or thin sprite.
-  for(let y=Math.floor(mid)-1;y<=Math.floor(mid)+2;y++)for(let x=1;x<width-1;x++)mask[x+y*width]=1;
-  for(let y=1;y<height-1;y++)for(let x=1;x<width-1;x++)if(mask[x+y*width])for(let yy=Math.min(y,Math.floor(mid));yy<=Math.max(y,Math.floor(mid));yy++)mask[x+yy*width]=1;
-  function install(kind,tx,ty,rotation=0){
-   const part={kind,x:0,y:0,rotation},s=size(part);let best=null,score=Infinity;
+  const width=widths[type],aspect={ancients:.98,federation:.94,machine:.86,aurora:.88,nomad:.88,choir:.88,reavers:.82,xenohive:.82,helios:.84,imperium:.84,militia:.80,pirates:.80}[faction]||.76;
+  const height=Math.max(12,Math.round(width*aspect)),tiny=type==='fighter'||type==='bomber',mask=new Uint8Array(width*height),reserved=new Uint8Array(mask.length),parts=[],layout=layouts[faction];
+  for(let y=1;y<height-1;y++)for(let x=1;x<width-1;x++)if(type==='fighter'?fighterPlans[faction]?.[y]?.[x]==='#':assemblyCell(faction,type,(x+.5)/width*2-1,(y+.5-height/2)*2/width,2/width))mask[x+y*width]=1;
+  connectAssembly(mask,width,height);
+  function install(kind,position,rotation=0){
+   const part={kind,x:0,y:0,rotation},s=size(part),tx=position[0]*width,ty=position[1]*height;let best=null,score=Infinity;
    for(let y=1;y<=height-1-s.h;y++)for(let x=1;x<=width-1-s.w;x++){
     let fits=true;for(let yy=y;yy<y+s.h&&fits;yy++)for(let xx=x;xx<x+s.w;xx++)if(!mask[xx+yy*width]||reserved[xx+yy*width]){fits=false;break;}
     const d=(x+s.w/2-tx)**2+(y+s.h/2-ty)**2;if(fits&&d<score){score=d;best={kind,x,y,rotation};}
@@ -112,19 +227,26 @@
    if(!best)throw Error('Preset has no space for '+kind+': '+faction+'/'+type);
    parts.push(best);for(let y=best.y;y<best.y+s.h;y++)for(let x=best.x;x<best.x+s.w;x++)reserved[x+y*width]=1;
   }
-  install('reactor',width*.44,height*.5);install('bridge',width*.64,height*.5);
-  install('thruster',width*.13,height*.34);install('thruster',width*.13,height*.66);
-  install('maneuver',width*.3,height*.23);install('maneuver',width*.3,height*.77,2);
-  install(type==='spear'?'railgun':faction==='militia'?'cannon':faction==='choir'||faction==='ancients'?'laser':faction==='machine'?'railgun':'cannon',width*.83,height*.5);
-  if(!tiny){install(faction==='militia'?'missile':faction==='aurora'||faction==='federation'?'laser':'cannon',width*.56,height*.27);install('flak',width*.43,height*.73);install(faction==='machine'?'heavyArmor':'shield',width*.5,height*.7);install('battery',width*.38,height*.3);install('cooler',width*.32,height*.68);install('repair',width*.23,height*.5);}
-  install('sensor',width*.75,height*.35);install('warp',width*.24,height*.5);install('crew',width*.53,height*.65);install('ammo',width*.61,height*.7);
-  if(['carrier','flagship','bastion'].includes(type))install('hangar',width*.4,height*.35);
-  if(faction==='militia'&&!tiny)install('cargo',width*.3,height*.6);
+  // Small craft keep power under the armored center/forward wing, away from
+  // the exposed aft rim. Ordinary impact chips must not erase the whole core.
+  install('reactor',tiny?(faction==='aurora'?[.68,.30]:[.50,.50]):layout.core);install('bridge',layout.bridge);
+  install('warp',[.28,.5]);
+  for(const position of layout.engines)install('thruster',position);
+  install(type==='spear'?'railgun':type==='bomber'&&layout.primary==='cannon'?'missile':layout.primary,layout.guns[0]);
+  // Fit the large functional rooms before singles, including on hollow relics.
+  if(!tiny){install(faction==='machine'?'heavyArmor':'shield',[.49,.69]);install('battery',[.37,.30]);install('cooler',[.28,.68]);install('repair',[.25,.5]);install(layout.secondary,layout.guns[1]);install('flak',[.45,.78]);}
+  install('crew',[.54,.64]);install('ammo',[.67,.70]);
+  if(['carrier','flagship','bastion'].includes(type))install('hangar',[.38,.30]);
+  if(faction==='militia'&&!tiny)install('cargo',[.27,.60]);
+  // Supply the fitted banks, shields and forthcoming jets/sensor at full power.
+  // Larger energy/rail hulls receive a second real reactor, not a free multiplier.
+  if(parts.reduce((sum,p)=>sum+catalog[p.kind].power,0)+9>80)install('reactor',[.56,.38]);
+  install('maneuver',[.31,.20]);install('maneuver',[.31,.80],2);install('sensor',[.75,.34]);
   for(let y=1;y<height-1;y++)for(let x=1;x<width-1;x++)if(mask[x+y*width]&&!reserved[x+y*width]){
    const boundary=!mask[x-1+y*width]||!mask[x+1+y*width]||!mask[x+(y-1)*width]||!mask[x+(y+1)*width];
-   parts.push({kind:boundary?'armor':Math.abs(y-mid)<1?'corridor':'frame',x,y,rotation:0});
+   parts.push({kind:boundary?'armor':Math.abs(y-height/2)<1?'corridor':'frame',x,y,rotation:0});
   }
-  const bp=normalize({magic:'VF-SHIP',version:VERSION,name:design.name+' '+type,faction,shipClass:type,width,height,parts}),report=analyze(bp);if(!report.valid)throw Error(report.errors.join(' '));return bp;
+  const bp=normalize({magic:'VF-SHIP',version:VERSION,name:factionNames.get(faction)?.[type]||design.name+' '+type,faction,shipClass:type,width,height,parts}),report=analyze(bp);if(!report.valid)throw Error(report.errors.join(' '));return bp;
  }
  function compile(input,{team=0,radius=5.5,materials={ARMOR:1,FRAME:2,INNER:3,ENGINE:4,CORE:5,HANGAR:6,BRIDGE:7,GUN:8}}={}){
   const report=analyze(input);if(!report.valid)throw Error(report.errors.join(' '));const bp=report.blueprint,nx=bp.width,ny=bp.height,nz=3,plane=nx*ny,cs=radius*1.88/widths[bp.shipClass],mat=new Uint8Array(plane*nz),hp=new Uint8Array(mat.length),role=new Uint8Array(mat.length),partAt=report.cells,top=new Int8Array(plane);top.fill(-1);
@@ -156,16 +278,17 @@
   return{generation,demand,power:clamp(generation/Math.max(1,demand),0,1),thrust,turn,shield,bridge,core,hangar,ammo,warp,sensor,crew,battery,cooling,weaponsAlive,repair};
  }
  // Editor and physical sprites share the same part geometry and palette.
- // This is a schematic of actual blocks, never a substitute damage sprite.
- function paintPart(g,p,x,y,cell,health=1,selected=false,faction='aegis'){
+ // Exterior armor carries faction paint; Cutaway reveals system colors.
+ // Geometry and all damage clipping still come from the physical grid.
+ function paintPart(g,p,x,y,cell,health=1,selected=false,faction='aegis',cutaway=false,bp){
   const c=catalog[p.kind],s=size(p),w=s.w*cell,h=s.h*cell,inset=Math.max(.7,cell*.045);g.save();g.translate(x,y);
-  const palette=palettes[faction]||palettes.aegis,color=c.id==='armor'||c.id==='heavyArmor'?palette[0]:c.id==='frame'?palette[1]:c.color;
+  const {palette,cover:color}=appearance(p,faction,cutaway,bp);
   g.fillStyle=health<.25?'#303942':color;g.fillRect(inset,inset,w-inset*2,h-inset*2);
   const bevel=g.createLinearGradient(0,0,w,h);bevel.addColorStop(0,'#ffffff30');bevel.addColorStop(.45,'#ffffff00');bevel.addColorStop(1,'#04101d65');g.fillStyle=bevel;g.fillRect(inset,inset,w-inset*2,h-inset*2);
-  g.strokeStyle=selected?'#d6b8ff':'#22303c';g.lineWidth=selected?2:Math.max(1,cell*.06);g.strokeRect(inset,inset,w-inset*2,h-inset*2);
+  g.strokeStyle=selected?'#d6b8ff':palette.dark+'77';g.lineWidth=selected?2:Math.max(.6,cell*.025);g.strokeRect(inset,inset,w-inset*2,h-inset*2);
   if(cell>=9){
-   g.save();g.translate(w/2,h/2);g.rotate(p.rotation*Math.PI/2);const a=c.w*cell,b=c.h*cell;g.translate(-a/2,-b/2);g.strokeStyle='#152632';g.lineWidth=Math.max(1,cell*.05);g.beginPath();
-   if(c.id==='frame'){g.moveTo(3,3);g.lineTo(a-3,b-3);g.moveTo(a-3,3);g.lineTo(3,b-3);}
+   g.save();g.translate(w/2,h/2);g.rotate(p.rotation*Math.PI/2);const a=c.w*cell,b=c.h*cell;g.translate(-a/2,-b/2);g.strokeStyle=palette.dark;g.lineWidth=Math.max(1,cell*.05);g.beginPath();
+   if(c.id==='frame'&&cutaway){g.moveTo(3,3);g.lineTo(a-3,b-3);g.moveTo(a-3,3);g.lineTo(3,b-3);}
    else if(c.id==='cannon'||c.id==='flak'){g.arc(a*.43,b*.5,b*.25,0,Math.PI*2);g.moveTo(a*.42,b*.5);g.lineTo(a*.93,b*.5);if(c.id==='flak'){g.moveTo(a*.5,b*.35);g.lineTo(a*.93,b*.35);}}
    else if(c.id==='railgun'){for(const j of [.22,.4,.58,.76]){g.moveTo(a*j,b*.24);g.lineTo(a*j,b*.76);}g.moveTo(a*.18,b*.5);g.lineTo(a*.94,b*.5);}
    else if(c.id==='missile'){for(const dx of [.3,.7])for(const dy of [.3,.7])g.rect(a*dx-b*.08,b*dy-b*.13,b*.16,b*.26);}
@@ -181,10 +304,12 @@
    else if(c.id==='repair'){g.moveTo(a*.25,b*.5);g.lineTo(a*.75,b*.5);g.moveTo(a*.5,b*.2);g.lineTo(a*.5,b*.8);}
    else{g.rect(a*.24,b*.25,a*.52,b*.5);if(c.id==='corridor'||c.id==='hangar'){g.moveTo(a*.24,b*.5);g.lineTo(a*.76,b*.5);}if(c.id==='battery'||c.id==='ammo'){g.moveTo(a*.24,b*.4);g.lineTo(a*.76,b*.4);g.moveTo(a*.24,b*.6);g.lineTo(a*.76,b*.6);}}
    g.stroke();g.restore();g.strokeStyle='#ffffff45';g.beginPath();g.moveTo(inset+1,h-inset-1);g.lineTo(inset+1,inset+1);g.lineTo(w-inset-1,inset+1);g.stroke();
-   if(c.id==='frame'){g.fillStyle=palette[2];g.fillRect(inset+1,inset+1,Math.max(2,cell*.16),Math.max(1,cell*.07));}
+   if(c.id==='bridge'){g.fillStyle=palette.window;g.fillRect(w*.22,h*.28,w*.56,Math.max(1,cell*.12));}
+   if(c.id==='thruster'||c.id==='maneuver'){g.save();g.translate(w/2,h/2);g.rotate(p.rotation*Math.PI/2);g.fillStyle=palette.engine;g.fillRect(-c.w*cell/2+inset,c.h*cell*-.28,Math.max(1,cell*.13),c.h*cell*.56);g.restore();}
+   if(!cutaway&&['reactor','shield','warp','sensor'].includes(c.id)){g.fillStyle=palette.trim;g.fillRect(w*.42,h*.42,Math.max(1,cell*.12),Math.max(1,cell*.12));}
   }
   if(health<.8){g.fillStyle='#181d2670';g.fillRect(w*.25,h*.25,w*.5,h*.5);}g.restore();
  }
 
- return{VERSION,MAX_GRID,classes,groups,catalog,weapons,widths,copy,size,signature,normalize,analyze,blank,preset,compile,health,outputs,paintPart};
+ return{VERSION,MAX_GRID,classes,groups,catalog,weapons,widths,copy,size,signature,normalize,analyze,blank,preset,compile,health,outputs,setPalette,paletteFor,appearance,paintPart};
 });

@@ -1,4 +1,4 @@
-/* V2 battle workspace. The game keeps its existing camera and command deck. */
+/* V3 battle workspace. The game keeps its existing camera and command deck. */
 #vf #v2Workspace{color:#d6f2e8;border-color:#627c83;white-space:nowrap}
 #vf #v2Workspace[data-active=true]{background:#24443f;border-color:#8ccabc}
 #vf .v2-dialog{width:min(970px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;border:1px solid #586477;border-radius:16px;background:#101923;color:#e8edf3;box-shadow:0 24px 100px #000a;overflow:auto;font:14px/1.5 system-ui,sans-serif}
@@ -103,3 +103,8 @@
  #vf .v2-import-row{flex-wrap:wrap;gap:12px}
  #vf .v2-import-row p{flex:1 1 100%}
 }
+
+/* V3 is the fleet format, rather than a preview selection. */
+.v3-edition{display:flex;align-items:center;gap:12px;padding:12px 16px;border:1px solid #435d65;border-radius:12px;background:#10232a;color:#bdcdd6}
+.v3-edition strong{color:#adede0;font-size:22px;letter-spacing:.04em}
+.v3-edition span{max-width:145px;font-size:12px;line-height:1.4}

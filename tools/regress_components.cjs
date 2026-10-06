@@ -7,9 +7,23 @@ for(const [f,design]of Object.entries(assets.designs))for(const type of design.a
  check(f+'/'+type+' reactor and weapons have their own physical supports',()=>{assert.ok(model.roles[5]>0&&model.roles[7]>0&&model.roles[1]>0&&model.guns.some(g=>g.n>0));assert.ok(health.every(h=>h===1));});
  check(f+'/'+type+' real component mass is distributed across physical blocks',()=>{assert.ok(Math.abs(model.componentDensity.reduce((a,b)=>a+b,0)-report.mass)<1e-8);assert.ok(model.componentDensity.every((density,i)=>model.mat[i]?density>0:density===0));});
  check(f+'/'+type+' blueprint round trip is exact',()=>assert.deepEqual(c.normalize(JSON.parse(JSON.stringify(bp))),bp));
- const vox={...model,mat:model.mat.slice(),hp:model.hp.slice()};const reactor=bp.parts.findIndex(p=>p.kind==='reactor');for(let p=0;p<model.plane;p++)if(model.partAt[p]===reactor)for(let z=0;z<model.nz;z++)vox.mat[p+z*model.plane]=vox.hp[p+z*model.plane]=0;
- check(f+'/'+type+' a destroyed reactor loses power, not other parts',()=>{const next=c.health(model,vox);assert.equal(next[reactor],0);assert.ok(next.some(h=>h===1));assert.equal(c.outputs(bp,next).power,0);});
+ const vox={...model,mat:model.mat.slice(),hp:model.hp.slice()};const reactors=bp.parts.map((p,i)=>p.kind==='reactor'?i:-1).filter(i=>i>=0);for(let p=0;p<model.plane;p++)if(reactors.includes(model.partAt[p]))for(let z=0;z<model.nz;z++)vox.mat[p+z*model.plane]=vox.hp[p+z*model.plane]=0;
+ check(f+'/'+type+' destroyed reactor modules lose power, not other parts',()=>{const next=c.health(model,vox);assert.ok(reactors.every(i=>next[i]===0));assert.ok(next.some(h=>h===1));assert.equal(c.outputs(bp,next).power,0);});
 }
+check('Every stock ship has enough real generation for its fitted systems',()=>{for(const[f,d]of Object.entries(assets.designs))for(const t of d.allowed){const bp=c.preset(f,t,assets);assert.equal(c.outputs(bp).power,1,f+'/'+t+' starts underpowered');}});
+check('All 138 stock outlines are distinct physical grids, independent of paint',()=>{
+ const seen=new Set();for(const [f,d]of Object.entries(assets.designs))for(const t of d.allowed){const r=c.analyze(c.preset(f,t,assets)),bp=r.blueprint,key=JSON.stringify([bp.width,bp.height,Array.from(r.cells,k=>+(k>=0))]);assert.ok(!seen.has(key),f+'/'+t+' shares a stock outline');seen.add(key);}assert.equal(seen.size,138);
+});
+check('Faction structures retain their real channels and asymmetry',()=>{
+ const holes=f=>{const r=c.analyze(c.preset(f,'cruiser',assets)),bp=r.blueprint;let n=0;for(let y=1;y<bp.height-1;y++)for(let x=1;x<bp.width-1;x++)if(r.cells[x+y*bp.width]<0&&r.cells.slice(y*bp.width,y*bp.width+x).some(k=>k>=0)&&r.cells.slice(y*bp.width+x+1,(y+1)*bp.width).some(k=>k>=0))n++;return n;};
+ for(const f of ['aurora','nomad','machine','federation','choir','ancients'])assert.ok(holes(f)>4,f+' lost its open assembly');
+ for(const f of ['militia','pirates']){const r=c.analyze(c.preset(f,'cruiser',assets)),bp=r.blueprint;assert.ok(Array.from(r.cells).some((k,i)=>(k>=0)!==(r.cells[i%bp.width+(bp.height-1-Math.floor(i/bp.width))*bp.width]>=0)),f+' lost its asymmetric construction');}
+});
+check('Exterior paint covers systems while Cutaway exposes their catalog colors',()=>{
+ const colors=['#000000','#123456','#234567','#345678','#456789','#567890','#678901','#789012','#890123','#901234'];c.setPalette('test',colors,{hull:'#abcdef',trim:'#abcabc'});
+ for(const kind of ['reactor','warp','shield','crew','battery']){const p={kind,x:1,y:1,rotation:0};assert.equal(c.appearance(p,'test').cover,'#abcdef');assert.equal(c.appearance(p,'test',true).cover,c.catalog[kind].color);}
+ assert.equal(c.appearance({kind:'thruster'},'test').cover,colors[2]);assert.equal(c.appearance({kind:'cannon'},'test').cover,colors[3]);assert.equal(c.paletteFor('test').engine,colors[4]);
+});
 const base=c.preset('aegis','fighter',assets);
 check('All required component groups and weapon families are available',()=>{assert.equal(c.groups.length,5);assert.ok(Object.keys(c.catalog).length>=20);for(const key of ['cannon','laser','railgun','missile','flak'])assert.ok(c.weapons[key]);});
 check('Part rotation changes occupied footprint',()=>{assert.deepEqual(c.size({kind:'cannon',rotation:0}),{w:2,h:1});assert.deepEqual(c.size({kind:'cannon',rotation:1}),{w:1,h:2});});

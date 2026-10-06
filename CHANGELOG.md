@@ -1,5 +1,35 @@
 # Voidfront — Changelog
 
+## 2026-10-06 — VF-049: default V3 and distinct component faction fleets
+
+- V3 begins immediately with grid ships. Old V1/V2 preferences and reusable
+  setups migrate to V3; removed all old stock hull generators, hull/version
+  selectors and the optional component-fleet checkbox. Waves, reinforcements
+  and carrier-built craft use Shipyard assemblies by default.
+- Rebuilt all 138 legal faction/class designs with distinct physical outlines.
+  Added authored fighter grids and faction-specific component placement:
+  naval keels, rail wedges, radiators, outriggers, cathedral prows, split wings,
+  patched workboats, saucers/nacelles, carapaces, lattices, hooked blades,
+  resonance collars, prisms, stolen broadside decks and monumental relic arches.
+- Faction hulls, turrets, engines and trim retain the original color schemes.
+  Painted exterior plates cover internal systems; Hull/Systems views expose
+  the real component layout when editing. Setup previews show the actual ships.
+- Added sufficient real reactor generation for every fitted stock design;
+  heavy rail/energy ships use a second physical reactor.
+- Protected strike-craft power cores within their assemblies so ordinary
+  light/medium hits retain the accepted gradual damage behavior.
+- Kept native faction arsenals, 1/60 simulation, AI, modern impacts, shields,
+  production governors, orders, physics and ordered Float64 kernels. Archived
+  saves retain their stored geometry and custom-stat basis; reset starts V3.
+  Fixed faction switching to clear old fleets before constructing restricted
+  rosters, preventing an unsupported Militia carrier rebuild.
+- Fixed idle V3 strike wings overriding stable guard/escort formations and
+  cross-system transfer goals, and retained fighter cover for withdrawing
+  wing leaders; active combat coordination remains enabled.
+- Updated CI for mandatory V3, independent old-save continuation and full-state/
+  pixel equivalence of native and JS steering. Prior goldens and evidence remain
+  intact. See `docs/VF049_VERIFICATION.md` for release checks and limits.
+
 ## 2026-10-06 — VF-048: connected component fleets and custom shipyard
 
 - Added an opt-in component fleet rule to the V2 setup and a Shipyard button

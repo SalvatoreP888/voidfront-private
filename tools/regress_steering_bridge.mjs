@@ -1,16 +1,19 @@
-// Exact host packets and full saved state, against the independently served
-// accepted reference build. No GPU shader, device physics or hardware throughput claim.
+// Exact host packets and full saved state against an ordered reference path.
+// No GPU shader, device physics or hardware throughput claim.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter} from './harness.mjs';
 import {setupSwarmBattle} from './swarm_fixture.mjs';
 const baseline=process.env.VF_BASELINE_URL,filename=process.env.VF_EVIDENCE_NAME;
 if(!baseline||!filename||!/^[\w-]+\.json$/.test(filename))throw Error('Baseline URL and new evidence name required');
+const editions=(process.env.VF_EDITIONS||'v3').split(',');
+if(!editions.every(e=>['v1','v2','v3'].includes(e)))throw Error('Invalid host packet editions');
 const {browser,args}=await launchBrowser(),{page,errors}=await openAppPage(browser),reporter=createReporter(),{check,summary,applyExit}=reporter;
-const evidence={capturedAt:new Date().toISOString(),label:'Software host packet fidelity; GPU shaders/devices unqualified',reference:process.env.VF_BASELINE_COMMIT||'unspecified',browser:await browser.version(),args,cases:[],errors};
+if(process.env.VF_BASELINE_WASM_OFF==='1')await page.evaluateOnNewDocument(url=>{if(location.href===url)window.WebAssembly=undefined;},new URL(baseline).href);
+const evidence={capturedAt:new Date().toISOString(),label:'Software host packet fidelity; GPU shaders/devices unqualified',reference:process.env.VF_BASELINE_COMMIT||'unspecified',editions,baselineWasmOff:process.env.VF_BASELINE_WASM_OFF==='1',browser:await browser.version(),args,cases:[],errors};
 let completed=false,fatalError=null;
 try{
- for(const edition of ['v1','v2'])for(const count of [1000,2000]){
+ for(const edition of editions)for(const count of [1000,2000]){
   const variants={};
   for(const [name,url] of [['baseline',baseline],['candidate',resolveBaseUrl()]]){
    await gotoApp(page,url);await waitAppReady(page);await selectComputeBackend(page,'cpu');await selectRenderBackend(page,'canvas');
@@ -29,7 +32,7 @@ try{
    });
   }
   const a=variants.baseline,b=variants.candidate;
-  check(`${edition}/${count}: every host input byte matches the accepted reference`,a.bytes===b.bytes&&a.packet===b.packet,JSON.stringify({actors:b.actors,bytes:b.bytes,packet:b.packet}));
+  check(`${edition}/${count}: every host input byte matches the ordered reference`,a.bytes===b.bytes&&a.packet===b.packet,JSON.stringify({actors:b.actors,bytes:b.bytes,packet:b.packet}));
   check(`${edition}/${count}: packet preparation preserves full reference state`,a.state===b.state);
   check(`${edition}/${count}: compiled host steering actually exercised`,b.kernel?.ready&&b.kernel.calls>100&&b.kernel.invalidations===0,JSON.stringify(b.kernel));
   evidence.cases.push({edition,count,variants});
@@ -37,7 +40,7 @@ try{
  check('Zero page and console errors',errors.length===0,errors.join(' | '));summary('exact CPU/GPU host bridge');completed=true;
 }catch(error){fatalError=String(error);throw error;
 }finally{
- evidence.modules=Object.fromEntries(['03-main.js','09-performance-core.js'].map(name=>[name,crypto.createHash('sha256').update(fs.readFileSync(new URL('../modular/js/'+name,import.meta.url))).digest('hex')]));
+ evidence.modules=Object.fromEntries(['03-main.js','09-performance-core.js','10-component-core.js'].map(name=>[name,crypto.createHash('sha256').update(fs.readFileSync(new URL('../modular/js/'+name,import.meta.url))).digest('hex')]));
  evidence.result={fails:reporter.fails,skips:reporter.skips,completed,fatalError};fs.writeFileSync(new URL('./perf_evidence/'+filename,import.meta.url),JSON.stringify(evidence,null,2)+'\n');await browser.close();
 }
 applyExit();

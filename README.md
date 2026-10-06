@@ -1,11 +1,11 @@
-# VOIDFRONT — Ancients Ascendant
+# VOIDFRONT V3 — Component Fleets
 
 A browser-based fleet battle sandbox across three systems and 21 connected
 strongholds. Choose either fleet and watch their ships fight. Fixed-step simulation (`1/60` s tick),
 CPU reference path plus WebGPU-accelerated motion/contact paths, Canvas 2D
 fallback renderer, deterministic regression fixtures.
 
-> **Status (2026-10-05):** private pre-release. Performance evidence uses
+> **Status (2026-10-06):** private pre-release. Performance evidence uses
 > **CPU/Canvas or software rendering (SwiftShader)** — no hardware-GPU
 > numbers exist yet. Do not quote FPS or battle-size support claims beyond
 > `docs/ALPHA_ENVELOPE.md`. No open-source license has been chosen yet; see
@@ -18,27 +18,23 @@ Double-click `Voidfront.cmd` (or `python modular/launcher.py`). It serves
 Loopback is required: WebGPU only initializes in a secure context, so opening
 `index.html` directly falls back to Canvas 2D.
 
-The **UX v2** switch in the header enables the fleet overview, live fleet
-counts, and responsive command tabs. Switching interfaces keeps the current
-battle; the preference is remembered on this browser.
+**V3 starts by default.** All ships in new fleets, waves and carrier production
+are connected component assemblies. Old hull generators and version selectors
+have been removed. Every faction has its own ships, layout and original paint;
+all 138 legal faction/class designs have distinct physical outlines. The
+**Modern UI** header switch changes the interface without replacing the battle.
 
-Open **V2 Preview** in the header, select **V2 · rebuilt hulls preview**, and
-start a battle to try 138 rebuilt physical hull designs across all fifteen
-factions, local strike wings and smoother fighter turns. The workspace also
-offers named battle setups, browser save slots, portable exports/imports,
-camera bookmarks and contributor follow buttons. V1 remains available.
-You can also choose **Systems → Hull geometry → V2**. This opens New battle
-with V2 selected; press **Start new battle** to apply it. Cancel keeps the
-current fight. The header's **UX v2** switch controls the interface layout.
-See [V2 preview and validation](docs/V2_PREVIEW.md) for implementation and limits.
+Open **V3 Battle** to choose both factions, seeds, reinforcement switches and
+pilots. Save slots, portable exports/imports, camera bookmarks and contributor
+follow buttons remain available. Existing V1/V2 battle saves retain their stored
+physical hulls and damage; starting or resetting a battle creates V3 ships.
 
-Open **Shipyard** to edit connected ships from individual grid parts. Load
-any faction design, paint components and turrets, save/export a custom blueprint,
-and deploy it on either side. **Start component fleet** opens the V2 setup with
-all normal ships rebuilt as component assemblies. Engines, power, sensors,
-shields, ammo and structural connections take real damage. This fleet mode is
-optional; ordinary V1/V2 battles remain available. See the
-[component shipyard guide and GitHub review](docs/COMPONENT-SHIPYARD.md).
+Open **Shipyard** to customize any stock design or build a new connected ship.
+**Hull** shows faction-painted armor; **Systems** reveals the parts underneath.
+Save/export blueprints and deploy them on either side. Engines, power, sensors,
+shields, ammo and connections take real damage. **New V3 battle** opens setup.
+See the [V3 faction guide](docs/V3_FACTIONS.md) and
+[component shipyard guide](docs/COMPONENT-SHIPYARD.md).
 
 All **15 factions can fight on either side**, including mirror battles. Choose
 them in **Command → Defender faction / Attacker faction**. Changing either

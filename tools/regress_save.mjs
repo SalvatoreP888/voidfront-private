@@ -257,6 +257,18 @@ const run = await captureScenario(p, errors);
 must('L0 scenario ran', !!run, 'captureScenario threw');
 must('L0 scenario invariants finite', run.invariants.finite && run.invariants.visualOverlapPairs === 0,
   JSON.stringify(run.invariants).slice(0, 200));
+// A V3 battle can still be mustering at tick 2400. Cut a real ship into
+// surviving pieces so the save must retain a wreck as well as live ordnance.
+await p.evaluate(()=>{
+  const t=vf().__test;
+  if(t.state().wrecks.length)return;
+  const s=t.spawn(0,'frigate',66000,39500,false);
+  if(!s)throw Error('Cannot place save damage fixture');
+  s.angle=s.turret=0;s.order={kind:'hold',x:s.x,y:s.y};s.scan=s.aiNext=s.reload=999;
+  const {nx,ny,cs}=s.model,col=Math.floor(nx*.68);
+  for(let row=0;row<ny;row++)t.damageHull(s,s.x+(col+.5-nx/2)*cs,s.y+(row+.5-ny/2)*cs,cs*.7,1,0,'cut',0,{bypassShield:true,defer:true});
+  t.flushDamage();t.refreshSpatialIndex();
+});
 
 // Load the codec in-page (evaluation only; shipped sources untouched).
 const codecSrc = fs.readFileSync(path.join(ROOT, 'modular', 'js', '05-save-codec.js'), 'utf8');

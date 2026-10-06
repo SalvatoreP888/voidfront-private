@@ -25,6 +25,20 @@ ships may coexist with native hulls and use distinct blueprint template keys.
 No fighter governors, AI cadences, ordered impact paths or performance kernels
 are replaced. See `docs/COMPONENT-SHIPYARD.md` for compatibility and rollback.
 
+VF-049 applies the user's explicit V3 request: component ships are the only
+new stock designs, with unique faction construction and original faction
+paint. This supersedes the VF-048 optional-mode and new-battle V1/V2 preservation
+requirement. Geometry, support locations and resulting new-fleet outcomes are
+intentional changes; native weapon values, AI/physics rules, ordered arithmetic,
+production governors and simulation cadences remain. V3 also fixes idle-wing
+coordination taking over guard/escort formations and transfer goals, and keeps
+fighter cover with withdrawing wing leaders. Explicit commands and active
+combat keep their priorities. Archived V1/V2 retain their
+original coordination behavior. Saved physical templates
+continue against frozen VF-048, including legacy custom-stat normalization.
+V3 native/JS gates compare identical new content and complete state/pixels.
+Historical golden files and prior evidence are unchanged.
+
 1. Fixed `1/60` timestep and current subsystem cadences. Render
    interpolation may change presentation, never authoritative combat state.
 2. Preserve factions, weapon behavior, directional shields, shield surges,

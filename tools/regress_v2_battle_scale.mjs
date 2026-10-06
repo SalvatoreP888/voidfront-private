@@ -1,4 +1,4 @@
-// Paired source builds: identical V2 rules, complete compact state and pixels.
+// Paired source builds: identical content, complete compact state and pixels.
 // Timings use CPU/Canvas on the same browser; they do not qualify hardware FPS.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
@@ -11,13 +11,13 @@ if(!baseline)throw Error('VF_BASELINE_URL is required');
 const sizes=(process.env.VF_BATTLE_SIZES||'1000,2000,5000').split(',').map(Number);
 const repeats=Number(process.env.VF_REPEAT||3),ticks=Number(process.env.VF_TICKS||180),warm=Number(process.env.VF_WARM||180),frames=Number(process.env.VF_FRAMES||60);
 const kind=process.env.VF_KIND||'swarm',autonomous=process.env.VF_AUTONOMOUS==='1',profile=process.env.VF_PROFILE==='1';
-const edition=process.env.VF_EDITION||'v2',wasmOff=process.env.VF_WASM_OFF==='1';
+const edition=process.env.VF_EDITION||'v3',wasmOff=process.env.VF_WASM_OFF==='1';
 const components=process.env.VF_COMPONENTS==='1',baselineWasmOff=process.env.VF_BASELINE_WASM_OFF==='1';
 const filename=process.env.VF_EVIDENCE_NAME;
 if(!filename||!/^[\w-]+\.json$/.test(filename))throw Error('A new VF_EVIDENCE_NAME is required');
 if(!sizes.every(n=>Number.isInteger(n)&&n>=62&&n%2===0)||![repeats,ticks,frames].every(n=>Number.isInteger(n)&&n>0)||!Number.isInteger(warm)||warm<0)throw Error('Invalid benchmark dimensions');
 if(!['swarm','mixed','militia','capital','machine'].includes(kind))throw Error('Invalid battle kind');
-if(!['v1','v2'].includes(edition))throw Error('Invalid game edition');
+if(!['v1','v2','v3'].includes(edition))throw Error('Invalid game edition');
 const {browser,args}=await launchBrowser(),{page,errors}=await openAppPage(browser),reporter=createReporter(),{check,summary,applyExit}=reporter;
 if(wasmOff)await page.evaluateOnNewDocument(()=>{window.WebAssembly=undefined;});
 if(baselineWasmOff)await page.evaluateOnNewDocument(url=>{if(location.href===url)window.WebAssembly=undefined;},new URL(baseline).href);
@@ -66,6 +66,7 @@ try{
    check(`${size} ${name} ${run+1}: finite combat and complete roster`,iv.finite&&bench.status.engaged>0&&bench.status.rounds>0&&roster.mismatches.length===0,JSON.stringify({ships:bench.status.ships,engaged:bench.status.engaged,rounds:bench.status.rounds,wrecks:bench.status.wrecks}));
    variant.samples.push({...bench,fingerprint:state});variant.backends=await readBackendStatus(page);
    variant.mainSHA256=hash(await(await fetch(new URL('js/03-main.js',variant.url))).text());
+   variant.componentSHA256=hash(await(await fetch(new URL('js/10-component-core.js',variant.url))).text());
    if(name==='candidate')variant.kernelSHA256=hash(await(await fetch(new URL('js/09-performance-core.js',variant.url))).text());
   }
   // Compare pixels within each A/B pair. Canvas raster warmup can change the

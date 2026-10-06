@@ -67,9 +67,13 @@ try{
     const bytes=VFSaveCodec.encode(doc),expected=fleet.filter(s=>s.alive).map(s=>({id:s.id,pilot:JSON.stringify(s.pilot),goal:goal(s)}));
     t.setPilotMode('classic');
     const loaded=VFSaveCodec.apply(VFSaveCodec.decode(bytes),t.state(),{def:(team,type)=>vf().__triad.definition(team,type),updateMass:s=>t.updateMassProperties(s),refreshSpatial:()=>t.refreshSpatialIndex(),access:t.__save,stores:{wing:vf().__wingSupport.stats}});
-    const memory=expected.every(e=>{const s=t.state().ships.find(s=>s.id===e.id),p=JSON.parse(e.pilot);return s&&Object.keys(p).every(k=>JSON.stringify(s.pilot[k])===JSON.stringify(p[k]))&&JSON.stringify(goal(s))===JSON.stringify(e.goal);});
+    // V3 pilot-owned wing plans are nested records. The codec orders keys;
+    // compare every saved value independently of object insertion order.
+    const normalized=v=>Array.isArray(v)?v.map(normalized):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,normalized(v[k])])):v;
+    const canonicalJSON=v=>JSON.stringify(normalized(v));
+    const memoryDiff=[];const memory=expected.every(e=>{const s=t.state().ships.find(s=>s.id===e.id),p=JSON.parse(e.pilot),keys=s?Object.keys(p).filter(k=>canonicalJSON(s.pilot[k])!==canonicalJSON(p[k])):['ship missing'];const actual=s?goal(s):null,ok=s&&keys.length===0&&JSON.stringify(actual)===JSON.stringify(e.goal);if(!ok)memoryDiff.push({id:e.id,keys:keys.map(k=>({key:k,expected:p[k],actual:s?.pilot[k]})),expected:e.goal,actual});return ok;});
     t.__save.syncRoster(t.state().ships);
-    return{guard,escort,guardCrowded,escortCrowded,rejoin,repeated,stable,manual,retreat,crossSystem,movingHost,outsideHost,finite,memory,load:loaded,
+    return{guard,escort,guardCrowded,escortCrowded,rejoin,repeated,stable,manual,retreat,crossSystem,movingHost,outsideHost,finite,memory,memoryDiff,load:loaded,
       byteStable:bytes===VFSaveCodec.encode(VFSaveCodec.decode(bytes)),roster:t.rosterAudit().mismatches,goals,escorts};
   });
   check('280 mixed guard ships have unique hull-aware slots',report.guard.overlaps===0&&report.guard.unique===280,JSON.stringify(report.guard));
@@ -80,7 +84,7 @@ try{
   check('Manual hold, retreat and cross-system intent take priority',report.manual&&report.retreat&&report.crossSystem);
   check('Escort slots translate with their carrier without reshuffling',report.movingHost);
   check('Goals are finite, stationary and retain clean roster bookkeeping',report.finite&&report.roster.length===0);
-  check('Save/load retains formation and pilot memory',report.byteStable&&report.memory,JSON.stringify(report.load));
+  check('Save/load retains formation and pilot memory',report.byteStable&&report.memory,JSON.stringify({load:report.load,differences:report.memoryDiff}));
   const arrival=await page.evaluate(()=>{
     const t=vf().__test;t.fractureLab();t.pause(true);t.setPilotMode('tactical');
     for(const s of t.state().ships)s.alive=false;t.__save.syncRoster(t.state().ships);t.refreshSpatialIndex();

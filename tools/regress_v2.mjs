@@ -22,15 +22,13 @@ try{
  check('Every faction is selectable on either side',choices.every(a=>a.length===15)&&JSON.stringify(choices[0])===JSON.stringify(choices[1]));
  await page.click('#v2Workspace');await page.waitForFunction(()=>document.getElementById('v2Dialog').open);await page.click('.v2-preset-details summary');await page.select('#v2Preset','militia');await page.click('#v2UsePreset');await page.screenshot({path:'/tmp/vf043-workspace-desktop.png'});
  const untouched=await page.evaluate(()=>({edition:vf().__v2.configuration().edition,dialog:document.getElementById('v2Dialog').open,live:vf().__test.state().factionChoice,form:[document.getElementById('v2Defender').value,document.getElementById('v2Attacker').value]}));
- check('Previewing a setup leaves the running fight intact',untouched.edition==='v1'&&untouched.dialog&&untouched.form[0]==='militia'&&untouched.live[0]==='aegis');
+ check('Previewing a setup leaves the running fight intact',untouched.edition==='v3'&&untouched.dialog&&untouched.form[0]==='militia'&&untouched.live[0]==='aegis');
  await page.click('#v2Start');await page.waitForFunction(()=>!document.getElementById('v2Dialog').open);
- check('Start applies edition and both factions atomically',await page.evaluate(()=>{const c=vf().__v2.configuration();return c.edition==='v2'&&c.defender==='militia'&&c.attacker==='machine';}));
+ check('Start applies edition and both factions atomically',await page.evaluate(()=>{const c=vf().__v2.configuration();return c.edition==='v3'&&c.defender==='militia'&&c.attacker==='machine';}));
  await page.evaluate(()=>vf().__test.pause(true));
  const spriteSizes=await page.evaluate(async()=>{
-  const result={};for(const edition of ['v1','v2']){const v=vf().__v2,t=vf().__test;await v.start({...v.configuration(),edition,defender:'aegis',attacker:'xenohive',production:false,reinforceDefender:false,reinforceAttacker:false});t.pause(true);result[edition]=[];
-   for(const type of ['fighter','destroyer','cruiser','carrier','flagship']){const s=t.spawn(0,type,68000,39000,false);vf().__living.viewShip(s);t.render();const c=s.model.sprite.canvas;result[edition].push({type,width:c.width,height:c.height,bytes:c.width*c.height*4});}}
-  return result;
- });rows.push({spriteSizes});check('Every sampled V2 class uses a smaller real hull texture',spriteSizes.v2.every((s,i)=>s.bytes<spriteSizes.v1[i].bytes),JSON.stringify(spriteSizes));
+  const t=vf().__test,v=vf().__v3;await v.start({...v.configuration(),defender:'aegis',attacker:'xenohive',production:false,reinforceDefender:false,reinforceAttacker:false});t.pause(true);return ['fighter','destroyer','cruiser','carrier','flagship'].map(type=>{const s=t.spawn(0,type,68000,39000,false);vf().__living.viewShip(s);t.render();const c=s.model.sprite.canvas;return{type,width:c.width,height:c.height,bytes:c.width*c.height*4,grid:!!s.model.componentVersion};});
+ });rows.push({spriteSizes});check('Every sampled V3 class paints a bounded real component texture',spriteSizes.every(s=>s.grid&&s.width<=800&&s.height<=800),JSON.stringify(spriteSizes));
  const ownership=await page.evaluate(async()=>{
   const t=vf().__test,v=vf().__v2;await v.start({...v.configuration(),defender:'aegis',attacker:'xenohive',production:false,reinforceDefender:false,reinforceAttacker:false});t.pause(true);
   v.kernels({lazyMaterial:true});
@@ -54,7 +52,8 @@ try{
   return{strikeLocal,manual,withdrawal,circuitLocal,machineManual:v.taskforces(escorts[0]).circuit===null,leaders:plans.map(p=>p?.wing.id),foundries:circuits.map(c=>c?.foundry.id)};
  });
  check('Distant bomber groups retain independent leaders and launch plans',taskforces.strikeLocal,JSON.stringify(taskforces));check('Local foundries coordinate their own escorts and targets',taskforces.circuitLocal,JSON.stringify(taskforces));check('Manual orders and withdrawal override V2 coordination',taskforces.manual&&taskforces.withdrawal&&taskforces.machineManual);
- await page.evaluate(async()=>{const v=vf().__v2;await v.start({...v.configuration(),defender:'aegis',attacker:'xenohive',seed:79321,production:false,reinforceDefender:false,reinforceAttacker:false});vf().__test.pause(true);});await page.evaluate(setupSwarmBattle,{ships:120});
+ await page.evaluate(async()=>{const v=vf().__v2;await v.start({...v.configuration(),defender:'aegis',attacker:'xenohive',seed:79321,production:false,reinforceDefender:false,reinforceAttacker:false});vf().__test.pause(true);});// Keep enough survivors for the pagination gate after a real damaged battle.
+ await page.evaluate(setupSwarmBattle,{ships:200});
  await page.evaluate(()=>{const t=vf().__test;t.step(600);t.__save.setScalars({...t.state(),seed:t.rngState(),id:Math.max(...t.state().ships.map(s=>s.id))+1,warWave:7});t.render();});
  const saved=await capture(),legacy=await page.evaluate(()=>{const t=vf().__test;return VFSaveCodec.encode(VFSaveCodec.capture(t.state(),{rng:t.rngState(),extras:t.__save.getExtra()}));});
  rows.push({save:{compactJSONBytes:JSON.stringify(saved).length,legacyJSONBytes:legacy.length,ships:saved.ships.length,rounds:saved.rounds.length,wrecks:saved.wrecks.length,damagePages:saved.ships.filter(s=>s.vox?.__hullDelta).length}});
@@ -70,9 +69,9 @@ try{
  check('Compact load continues the complete committed battle identically',!mismatch,mismatch?JSON.stringify(mismatch).slice(0,700):hash(JSON.stringify(control)));
  const malformed=await page.evaluate(async()=>{
   const v=vf().__v2,doc=await v.capture(),checks=[];const before=VFSaveCodec.encode(doc);
-  const mutations=[d=>d.schema=999,d=>d.ships[1].id=d.ships[0].id,d=>d.templates[Object.keys(d.templates)[0]].assetRevision='unknown',d=>{const sh=d.ships.find(s=>s.vox?.__hullDelta);sh.vox.chunks.mat=[[999999999,{__typed:'u8',base64:'AQ==',length:1}]];}];
+  const mutations=[d=>d.schema=999,d=>d.ships[1].id=d.ships[0].id,d=>d.templates[Object.keys(d.templates)[0]].boundingRadius=-1,d=>{const sh=d.ships.find(s=>s.vox?.__hullDelta);sh.vox.chunks.mat=[[999999999,{__typed:'u8',base64:'AQ==',length:1}]];}];
   for(const mutate of mutations){const bad=JSON.parse(before);mutate(bad);let rejected=false;try{await v.load(bad);}catch{rejected=true;}checks.push({rejected,intact:VFSaveCodec.encode(await v.capture())===before});}return checks;
- });check('Invalid schemas, duplicate IDs, hull revisions and damage ranges preserve the current battle',malformed.every(c=>c.rejected&&c.intact),JSON.stringify(malformed));
+ });check('Invalid schemas, duplicate IDs, component geometry and damage ranges preserve the current battle',malformed.every(c=>c.rejected&&c.intact),JSON.stringify(malformed));
  await page.evaluate(()=>vf().__living.tab('fleet'));const roster=await page.evaluate(()=>{const v=vf().__v2;v.refreshRoster();const first=document.querySelector('#fleetRoster .vessel-row');first.focus();v.refreshRoster();const stable=first===document.activeElement;let pages=1;while(!document.getElementById('fleetNext').disabled){document.getElementById('fleetNext').click();pages++;}return{stable,pages,count:document.getElementById('fleetListCount').textContent,last:document.querySelector('#fleetRoster .vessel-row')?.dataset.shipId};});
  check('Fleet refresh preserves the focused vessel',roster.stable,JSON.stringify(roster));check('Registry pagination reaches ships beyond the old first-70 limit',roster.pages>2&&!!roster.last,JSON.stringify(roster));
  // Use real buttons, browser storage and the gzip worker, then resume the slot.
@@ -89,14 +88,14 @@ try{
  await page.evaluate(async()=>{const v=vf().__v2;await v.start({...v.configuration(),edition:'v1',defender:'pirates',attacker:'aurora',seed:21});vf().__test.pause(true);});
  await (await page.$('#v2Import')).uploadFile(exportedFile);await page.waitForFunction(()=>!document.getElementById('v2Dialog').open,{timeout:60000});
  const imported=await capture(),importDifference=diff(exportDocument,imported);rows.push({exportImport:{gzipBytes:exportBytes.length,documentBytes:JSON.stringify(exportDocument).length,exported:hash(JSON.stringify(exportDocument)),imported:hash(JSON.stringify(imported)),difference:importDifference}});
- check('Import restores the entire exported battle after a different V1 setup',!importDifference&&await page.evaluate(()=>vf().__test.state().paused),importDifference?JSON.stringify(importDifference).slice(0,700):hash(JSON.stringify(imported)));
+ check('Import restores the entire exported battle after a different faction setup',!importDifference&&await page.evaluate(()=>vf().__test.state().paused),importDifference?JSON.stringify(importDifference).slice(0,700):hash(JSON.stringify(imported)));
  await page.click('#v2Workspace');await page.click('#v2TabSaves');const intactImport=await capture(),badFile=path.join(downloadDir,'corrupt.vfb');fs.writeFileSync(badFile,Buffer.from([31,139,8,0,42]));await (await page.$('#v2Import')).uploadFile(badFile);
  await page.waitForFunction(()=>!document.getElementById('v2Dialog').hasAttribute('aria-busy')&&document.getElementById('v2WorkStatus').dataset.error==='true',{timeout:60000});
  check('A corrupt file import leaves the full battle intact and reports the error',!diff(intactImport,await capture())&&await page.evaluate(()=>document.getElementById('v2Dialog').open&&document.getElementById('v2Import').value===''));
  await page.waitForSelector('#v2SavedList button');await page.click('#v2SavedList button');await page.waitForFunction(()=>!document.getElementById('v2Dialog').open);check('Resuming a saved slot restores a paused battle',await page.evaluate(()=>vf().__test.state().paused));
  await page.click('#v2Workspace');await page.click('#v2TabSetup');await page.type('#v2PresetName','Persistent V2 setup');await page.click('#v2SavePreset');await page.click('#v2TabWatch');await page.type('#v2BookmarkName','Concord view');await page.click('#v2Bookmark');check('Camera bookmarks are available without altering the simulation',await page.evaluate(()=>document.querySelectorAll('#v2Bookmarks .v2-bookmark').length===1));
  await page.click('#v2Close');await page.reload({waitUntil:'load'});await waitAppReady(page);await selectComputeBackend(page,'cpu');await selectRenderBackend(page,'canvas');await page.evaluate(()=>vf().__test.pause(true));
- check('Edition and both selected factions persist on reload',await page.evaluate(()=>{const c=vf().__v2.configuration();return c.edition==='v2'&&c.defender==='aegis'&&c.attacker==='xenohive';}));
+ check('Edition and both selected factions persist on reload',await page.evaluate(()=>{const c=vf().__v2.configuration();return c.edition==='v3'&&c.defender==='aegis'&&c.attacker==='xenohive';}));
  await page.click('#v2Workspace');check('Named battle setups persist on reload',await page.evaluate(()=>[...document.getElementById('v2Preset').options].some(o=>o.textContent==='Persistent V2 setup')));
  await page.click('#v2TabSaves');await page.waitForSelector('#v2SavedList .v2-save-card');check('Saved battles persist across page reload',await page.evaluate(()=>document.querySelectorAll('#v2SavedList .v2-save-card').length===1));
  await page.click('#v2TabSetup');await page.setViewport({width:390,height:844});await page.screenshot({path:'/tmp/vf043-workspace-mobile.png'});

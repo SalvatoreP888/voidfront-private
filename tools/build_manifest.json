@@ -1,26 +1,26 @@
 {
-  "builder": "vf048-1",
+  "builder": "vf049-1",
   "inputs": {
     "modular/index.html": "f0bb58572d1e2bb9cdade4fcf31688db5868b5728cd4c65ee70273e63103f6a8",
     "modular/css/01-voidfront.css": "11885524a0b1deaf416e1c475b5eb6f43a286c48bc62168691c9d08897264d1c",
     "modular/css/02-living-fleets.css": "0ffcf1da7032ab6b16d0a38b4a2f70cbf85940a39f6e3f46b8cb7133ef176d3c",
-    "modular/css/03-v2.css": "989f8c9d1ab85c85225dc84540848f02d3ec25f887c2f02e6500a64d39396f64",
+    "modular/css/03-v2.css": "a4fef71f5f97000f92f7d193245af2e406f178aca8283265964b4d9f5b578516",
     "modular/css/04-shipyard.css": "ab7cab58e6c8bfecf00fd3ee940340f054a183942cfcec4d72c9109e7cd3bcfe",
     "modular/js/01-compute.js": "9677f58299218cea8d5870c5019de84c0b628c349bbc65ba3c10430043f2dc59",
     "modular/js/02-renderer.js": "a6df42751e50e09035270736956771aff8ca45a905c2f6cdcb3f108f0b6f8c35",
     "modular/js/04-engine-core.js": "cdaecf2e14a18c72e49423a652a89f14d2b33dc069b3962eefeac17bef452d9e",
     "modular/js/06-v2-core.js": "295ff5160bb7a622c5a0da906cafc96fee09a070fc1ce2a2137aff0effe8510a",
     "modular/js/05-save-codec.js": "9d8b6ff368e6f8e4b6a4f3ae03b3e8fa62f4e2d96068ca110abb5f10d81eab02",
-    "modular/js/07-v2-assets.js": "158c1be8981602e07a88c8ef403c34b364d7ee38bcd59c941663b2fbf6608b1e",
+    "modular/js/07-v2-assets.js": "71e4152da858388cd059440bc049dad85120cab62eb907b305343f820a9862ac",
     "modular/js/09-performance-core.js": "f98d42e44ebd7055f3fc9057077fee606f779ea709c9585092572853f46a41c4",
-    "modular/js/10-component-core.js": "fbd7a025099ab53828266874f4f8979b2d1ccba219b5c8ef13eb56f4e07f1f20",
-    "modular/js/03-main.js": "9ad727347fe914c25aff9fe1347311133214ba1a9d99e684fb99afbbe10dd379",
-    "modular/js/08-v2-ui.js": "29138e6039ef109e064bd8642081ce54947a4403c827bd2b2a92b537169c8914",
-    "modular/js/11-shipyard-ui.js": "ea9bd95dbadd5ec2db6b78fc707bc661d9951c3eac0edab39716e7634a737cc0"
+    "modular/js/10-component-core.js": "ec8180976ad63d4d4dc6dbb2bbf55737ff6850c16728f782ab30458ebe9bcb84",
+    "modular/js/03-main.js": "7063b3292a897c12d5d3aba6126c0306407665a4ab54ff2900d3af370dbe3909",
+    "modular/js/08-v2-ui.js": "304f0c39aa00495ab422f7a41e925386fb158e510bccd0b57742ae971c987f67",
+    "modular/js/11-shipyard-ui.js": "1a676977d7a8573caf89e3c1af12732c199e207e1ce8d8b326ce5efd4929aa60"
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "eeb8b9a9b94fc714b5c34e0677f68ad95f8c8d84534ba6258f01b15371d16e2c",
-    "chars": 1068686
+    "sha256": "4b11fa24d60b5b4a20cf6abe8cdfe032e216e5f06a36cbfbed6364e4e48ffa9e",
+    "chars": 1049500
   }
 }

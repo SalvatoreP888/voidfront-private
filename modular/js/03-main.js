@@ -4,8 +4,8 @@ const root=document.getElementById('vf');if(root.dataset.started)return;root.dat
 const $=id=>root.querySelector('#'+id),canvas=$('space'),nativeCtx=canvas.getContext('2d',{alpha:false}),map=$('map'),mc=map.getContext('2d');
 let ctx=nativeCtx;
 const V2Core=window.VF2Core,V2Assets=window.VF2Assets,Components=window.VFComponents;
-let gameEdition='v1',battleSeed=null,v2WingIndex=null,v2MachineIndex=null;
-let componentFleet=false,hasComponentShips=false;const componentModels=new Map(),componentActors=new Set(),componentBlueprints=new Map(),componentDefinitions=new Map();
+let gameEdition='v3',battleSeed=null,v2WingIndex=null,v2MachineIndex=null;
+let componentFleet=true,hasComponentShips=false;const componentModels=new Map(),componentActors=new Set(),componentBlueprints=new Map(),componentDefinitions=new Map();
 const v2Engine={queryCache:false,topology:false,lazyMaterial:false};
 // The kernels pass exact-state checks, but macro timings are mixed. Keep the
 // reference implementation as the player default until promotion is justified.
@@ -126,7 +126,6 @@ let defenderHUDMode=null;
 const experience={uxV2:true,pilots:'tactical',factionTactics:true,agileFighters:true,squadrons:true,concordWarp:true,combatGuides:false,factionCues:true};
 let factionChoice={0:'aegis',1:'xenohive'};
 const faction=(team)=>FACTION_LIBRARY[team][factionChoice[team]];
-function refreshFactionAssets(){paintCache.clear();templates.clear();if(isAncientSide(0)||isAncientSide(1))return;for(const s of ships){s.model=s.vox=null;initHull(s);} }
 function refreshHullReach(){let reach=isAncientSide(0)||isAncientSide(1)?420:248;for(const s of componentActors)if(s.alive)reach=Math.max(reach,s.r);for(const w of wrecks)if(w.alive&&w.model?.componentDensity)reach=Math.max(reach,w.r);MAX_R=reach;}
 function applyFactionSettings(resetPressure=false){
  refreshHullReach();
@@ -141,7 +140,7 @@ function applyFactionSettings(resetPressure=false){
 }
 function setFaction(team,key,hardReset=true){if(shouldDeferGameAction()){const args=Array.from(arguments);deferGameAction(()=>setFaction(...args));return ;}if(!FACTION_LIBRARY[team][key])return;factionChoice[team]=key;if(team===0){SOLAR.doctrine=faction(0).defaultDoctrine||SOLAR.doctrine;$('doctrine').value=SOLAR.doctrine;}if(team===1){SOLAR.wavePeriod=faction(1).pressure||SOLAR.wavePeriod;$('pressure').value=String(SOLAR.wavePeriod);$('pressureValue').textContent=SOLAR.wavePeriod+'s';}
   applyFactionSettings();
-  if(hardReset){refreshFactionAssets();reset();}else updateHUD();
+  if(hardReset){templates.clear();paintCache.clear();shipSprites.clear();reset();}else updateHUD();
 }
 function attackerScoreBias(profile,s,n,value){
   switch(profile.behavior){
@@ -404,242 +403,6 @@ function gridComponents(mat,nx,ny,nz){
   }components.push(cells);
  }return components;
 }
-function legacyModelTemplate(type,team){
- const allegiance=team,key=type+':'+team;if(templates.has(key))return templates.get(key);team=factionOrigin(factionChoice[allegiance]);
- const tiny=type==='fighter'||type==='bomber';
- const machine=!!team&&factionChoice[allegiance]==='machine';
- const xenohive=!!team&&factionChoice[allegiance]==='xenohive';
- const pirates=!!team&&factionChoice[allegiance]==='pirates';
- const nx=tiny?(type==='fighter'?20:26):(type==='flagship'||type==='bastion')?76:type==='carrier'?64:type==='battleship'?60:type==='cruiser'?52:type==='spear'?68:44;
- const ny=tiny?20:((type==='flagship'||type==='bastion')?42:36),nz=tiny?4:((type==='flagship'||type==='bastion')?8:7),cs=DEF[type].r*1.86/nx,plane=nx*ny;
- const mat=new Uint8Array(plane*nz),hp=new Uint8Array(mat.length),role=new Uint8Array(mat.length);
- const gunX=tiny?[.52]:[.53,.03,-.40];
- const mountNorm=tiny?[[.43,0]]:(type==='flagship'||type==='bastion')?(team?(machine?[[.56,-.22],[.56,.22],[-.02,0]]:(xenohive?[[.62,-.16],[.62,.16],[.10,0]]:[[.48,-.28],[.48,.28],[-.05,0]])): [[.60,0],[.22,0],[-.16,0]]):(pirates||!team)?[[.55,0],[.06,0],[-.40,0]]:team?(machine?[[.44,-.26],[.44,.26],[-.18,0]]:(xenohive?[[.46,-.18],[.46,.18],[-.04,0]]:[[.36,-.36],[.36,.36],[-.14,0]])): [[.55,0],[.06,0],[-.40,0]];
- const humanCapital={
-  frigate:{w:.14,tail:.10,nose:.02,slope:.43,podY:.24,podX1:-.78,podX2:-.36,podH:.060,finX:.08,finW:.18,finY:.23,finH:.11,bridgeX:[.18,.30],bridgeW:.070,deckCore:.62},
-  destroyer:{w:.18,tail:.12,nose:.03,slope:.48,podY:.28,podX1:-.80,podX2:-.30,podH:.070,finX:.03,finW:.22,finY:.27,finH:.12,bridgeX:[.12,.25],bridgeW:.078,deckCore:.67},
-  cruiser:{w:.21,tail:.14,nose:.05,slope:.52,podY:.31,podX1:-.82,podX2:-.28,podH:.074,finX:-.02,finW:.30,finY:.31,finH:.14,bridgeX:[.08,.20],bridgeW:.082,deckCore:.71},
-  battleship:{w:.24,tail:.16,nose:.06,slope:.56,podY:.35,podX1:-.85,podX2:-.18,podH:.086,finX:-.07,finW:.42,finY:.35,finH:.17,bridgeX:[.04,.16],bridgeW:.088,deckCore:.76},
-  carrier:{w:.19,tail:.15,nose:.02,slope:.34,podY:.38,podX1:-.83,podX2:.43,podH:.090,finX:-.30,finW:.72,finY:.26,finH:.12,bridgeX:[.18,.29],bridgeW:.072,deckCore:.50},
-  flagship:{w:.27,tail:.18,nose:.08,slope:.58,podY:.39,podX1:-.88,podX2:.22,podH:.094,finX:-.18,finW:.62,finY:.37,finH:.18,bridgeX:[.14,.29],bridgeW:.094,deckCore:.82}
- };
- const alienCapital={
-  frigate:{coreX:-.10,coreW:.54,coreH:.17,arcY:.25,arcT:.054,mouthX:.20,mouthY:.13,mouthW:.43,tailX:-.76,tailW:.18,tailH:.17,brood:false,spine:.016},
-  destroyer:{coreX:-.12,coreW:.60,coreH:.19,arcY:.29,arcT:.057,mouthX:.25,mouthY:.16,mouthW:.48,tailX:-.80,tailW:.22,tailH:.19,brood:false,spine:.022},
-  cruiser:{coreX:-.15,coreW:.66,coreH:.22,arcY:.33,arcT:.063,mouthX:.29,mouthY:.19,mouthW:.54,tailX:-.84,tailW:.24,tailH:.22,brood:false,spine:.026},
-  battleship:{coreX:-.16,coreW:.74,coreH:.25,arcY:.37,arcT:.070,mouthX:.34,mouthY:.21,mouthW:.62,tailX:-.87,tailW:.27,tailH:.25,brood:false,spine:.032},
-  carrier:{coreX:-.20,coreW:.78,coreH:.23,arcY:.34,arcT:.068,mouthX:.28,mouthY:.18,mouthW:.60,tailX:-.90,tailW:.25,tailH:.22,brood:true,spine:.028},
-  flagship:{coreX:-.22,coreW:.88,coreH:.29,arcY:.41,arcT:.076,mouthX:.34,mouthY:.20,mouthW:.68,tailX:-.92,tailW:.30,tailH:.28,brood:true,spine:.038}
- };
- const xenohiveCapital={
-  frigate:{coreX:-.06,coreW:.50,coreH:.14,arcY:.30,arcT:.060,mouthX:.30,mouthY:.12,mouthW:.48,tailX:-.74,tailW:.15,tailH:.12,brood:false,spine:.030,clawX:.08,clawLen:.52,sacs:false,crest:false},
-  destroyer:{coreX:-.08,coreW:.58,coreH:.17,arcY:.34,arcT:.068,mouthX:.33,mouthY:.15,mouthW:.55,tailX:-.78,tailW:.18,tailH:.15,brood:false,spine:.036,clawX:.10,clawLen:.60,sacs:false,crest:false},
-  cruiser:{coreX:-.11,coreW:.66,coreH:.20,arcY:.38,arcT:.074,mouthX:.36,mouthY:.18,mouthW:.62,tailX:-.82,tailW:.22,tailH:.18,brood:false,spine:.042,clawX:.08,clawLen:.70,sacs:true,crest:true},
-  battleship:{coreX:-.12,coreW:.74,coreH:.24,arcY:.41,arcT:.082,mouthX:.40,mouthY:.22,mouthW:.70,tailX:-.86,tailW:.25,tailH:.22,brood:false,spine:.050,clawX:.10,clawLen:.80,sacs:true,crest:true},
-  carrier:{coreX:-.16,coreW:.82,coreH:.24,arcY:.39,arcT:.084,mouthX:.34,mouthY:.18,mouthW:.66,tailX:-.90,tailW:.28,tailH:.20,brood:true,spine:.046,clawX:.04,clawLen:.78,sacs:true,crest:true},
-  flagship:{coreX:-.20,coreW:.92,coreH:.30,arcY:.46,arcT:.094,mouthX:.38,mouthY:.20,mouthW:.76,tailX:-.94,tailW:.32,tailH:.27,brood:true,spine:.060,clawX:.02,clawLen:.92,sacs:true,crest:true}
- };
- const machineCapital={
-  frigate:{bodyX1:-.82,bodyX2:.56,bodyH:.15,moduleX1:-.56,moduleX2:.22,moduleY:.23,moduleH:.07,braceX:-.18,braceW:.07,towerX:.08,towerX2:.23,towerH:.085,hangar:false,ring:false},
-  destroyer:{bodyX1:-.84,bodyX2:.62,bodyH:.18,moduleX1:-.60,moduleX2:.26,moduleY:.26,moduleH:.08,braceX:-.22,braceW:.08,towerX:.08,towerX2:.24,towerH:.095,hangar:false,ring:false},
-  cruiser:{bodyX1:-.86,bodyX2:.70,bodyH:.21,moduleX1:-.64,moduleX2:.30,moduleY:.30,moduleH:.09,braceX:-.24,braceW:.10,towerX:.06,towerX2:.24,towerH:.105,hangar:false,ring:false},
-  battleship:{bodyX1:-.88,bodyX2:.76,bodyH:.24,moduleX1:-.68,moduleX2:.36,moduleY:.34,moduleH:.10,braceX:-.28,braceW:.12,towerX:.05,towerX2:.24,towerH:.115,hangar:false,ring:false},
-  carrier:{bodyX1:-.90,bodyX2:.72,bodyH:.22,moduleX1:-.72,moduleX2:.44,moduleY:.31,moduleH:.10,braceX:-.34,braceW:.13,towerX:.18,towerX2:.34,towerH:.105,hangar:true,ring:false},
-  flagship:{bodyX1:-.92,bodyX2:.80,bodyH:.27,moduleX1:-.76,moduleX2:.42,moduleY:.37,moduleH:.11,braceX:-.32,braceW:.16,towerX:.16,towerX2:.36,towerH:.125,hangar:true,ring:true},
-  bastion:{bodyX1:-.92,bodyX2:.74,bodyH:.28,moduleX1:-.80,moduleX2:.48,moduleY:.39,moduleH:.12,braceX:-.36,braceW:.22,towerX:.14,towerX2:.34,towerH:.13,hangar:true,ring:true}
- };
- for(let iy=0;iy<ny;iy++)for(let ix=0;ix<nx;ix++){
-  const x=(ix+.5-nx/2)*2/nx,y=(iy+.5-ny/2)*2/nx,ay=Math.abs(y);
-  let solid=false,deck=3,part=0,accent=false;
-  if(!team||pirates){
-   if(tiny){
-    if(type==='fighter'){
-      const fus=x>-.74&&x<.94&&ay<Math.max(.06,Math.min(.14,(1-x)*.23));
-      const wings=x>-.62&&x<.12&&ay>.08&&ay<.46-(x+.62)*.36;
-      const tail=x<-.44&&ay<.10;
-      solid=fus||wings||tail;deck=fus&&ay<.08?3:2;accent=wings&&x<-.15;
-      if(x<-.50&&ay<.12)part=4;
-    }else{
-      const fus=x>-.77&&x<.82&&ay<Math.max(.08,Math.min(.17,(1-x)*.26));
-      const wings=x>-.65&&x<.35&&ay>.11&&ay<.40-(x+.65)*.18;
-      const pods=x>-.24&&x<.42&&Math.abs(ay-.27)<.07;
-      solid=fus||wings||pods;deck=fus&&ay<.10?3:2;accent=pods||wings&&x<-.1;
-      if(x<-.52&&ay<.14||pods&&x<-.08)part=4;
-    }
-   }else{
-    const cfg=humanCapital[type]||humanCapital.destroyer;
-    const core=x>-.86&&x<.96&&ay<Math.max(cfg.tail,Math.min(cfg.w,(1-x)*cfg.slope+cfg.nose));
-    const shoulders=x>cfg.finX&&x<cfg.finX+cfg.finW&&Math.abs(ay-cfg.finY)<cfg.finH;
-    const pods=x>cfg.podX1&&x<cfg.podX2&&Math.abs(ay-cfg.podY)<cfg.podH;
-    const strut=((x>-.66&&x<-.56)||(x>-.39&&x<-.26)||(type==='carrier'&&x>.04&&x<.18))&&ay<cfg.podY&&ay>cfg.w*.45;
-    const prow=(type==='battleship'||type==='flagship'||type==='bastion')&&x>.58&&ay<.11+(1-x)*.26+((type==='flagship'||type==='bastion')?.03:0);
-    const flightDeck=(type==='carrier'||type==='flagship'||type==='bastion')&&x>-.56&&x<.48&&ay<((type==='flagship'||type==='bastion')?.11:.095);
-    const chin=(type==='carrier'||type==='flagship'||type==='bastion')&&x>-.14&&x<.56&&Math.abs(ay-.15)<((type==='flagship'||type==='bastion')?.06:.05);
-    solid=core||shoulders||pods||strut||prow||flightDeck||chin;
-    deck=core&&ay<cfg.w*.58?4:3;
-    if(pods||x<-.70&&ay<.20)part=4;
-    if(flightDeck){deck=1;part=6;}
-    if(x>cfg.bridgeX[0]&&x<cfg.bridgeX[1]&&ay<cfg.bridgeW){deck=5;part=7;}
-    accent=shoulders||pods&&x<-.58||type==='carrier'&&x>-.25&&x<.25&&ay<.09;
-   }
-  }else{
-   if(xenohive){
-    if(tiny){
-      if(type==='fighter'){
-        const thorax=((x+.16)/.28)**2+(y/.10)**2<1;
-        const head=((x-.06)/.20)**2+(y/.08)**2<1;
-        const talonL=x>-.32&&x<.72&&y>.04&&y<.38-(x+.32)*.20&&y>.10+(x+.32)*.10;
-        const talonR=x>-.32&&x<.72&&-y>.04&&-y<.38-(x+.32)*.20&&-y>.10+(x+.32)*.10;
-        const tail=x<-.20&&x>-.74&&ay<.08+(x+.74)*.03*-1;
-        const barb=x>.34&&x<.92&&ay<.05+(0.92-x)*.16;
-        // Keep the firing organ six-connected to the thorax. A gap between
-        // the head and barb made gridComponents discard every gun voxel.
-        // This neck is actual destructible material, not a virtual gun bypass.
-        const throat=x>.12&&x<.47&&ay<.07;
-        solid=thorax||head||throat||talonL||talonR||tail||barb;deck=(thorax||head||throat)?3:2;accent=(talonL||talonR||barb)&&x>.0;if(x<-.44&&ay<.11)part=4;
-      }else{
-        const body=((x+.04)/.42)**2+(y/.14)**2<1;
-        const wings=x>-.44&&x<.76&&ay>.10&&ay<.34-(x+.44)*.08;
-        const sporeSacs=x>-.06&&x<.30&&Math.abs(ay-.24)<.10;
-        const tail=x<-.34&&ay<.11;
-        const barb=x>.32&&x<.90&&ay<.07+(0.90-x)*.18;
-        solid=body||wings||sporeSacs||tail||barb;deck=body?3:2;accent=sporeSacs||barb||wings&&x>.12;if(x<-.46&&ay<.14||sporeSacs&&x<.04)part=4;
-      }
-    }else{
-      const cfg=xenohiveCapital[type]||xenohiveCapital.destroyer;
-      const carapace=((x-cfg.coreX)/cfg.coreW)**2+(y/cfg.coreH)**2<1;
-      const u=clamp((x+1)/2,0,1),ridgeY=cfg.arcY-.05*Math.cos(u*Math.PI),ridgeTh=cfg.arcT+.03*(1-u);
-      const scythe=x>-.90&&x<.96&&Math.abs(ay-ridgeY)<ridgeTh+.04*(1-u);
-      const mandible=x>cfg.clawX&&x<.96&&ay>.10&&ay<.14+(x-cfg.clawX)*.30&&ay<.24+cfg.clawLen-(x*.44);
-      const tail=((x-cfg.tailX)/cfg.tailW)**2+(y/cfg.tailH)**2<1;
-      const brood=cfg.brood&&((x+.22)/.34)**2+(y/.20)**2<1;
-      const sacs=cfg.sacs&&((x+.05)/.24)**2+((ay-.26)/.11)**2<1;
-      const crest=cfg.crest&&x>-.12&&x<.24&&ay<.07+(0.24-x)*.20;
-      const rib=scythe&&((Math.floor((x+1)*22)%4===0)||x<-.38);
-      const dorsal=Math.abs(x+.02)<cfg.spine*18&&ay<.42;
-      solid=carapace||scythe||mandible||tail||brood||sacs||crest||rib||dorsal;
-      deck=carapace?4:3;
-      if(brood||sacs){part=6;deck=4;}
-      if(x<-.58&&solid)part=4;
-      if(crest||dorsal){deck=5;part=7;}
-      accent=(sacs||crest||dorsal||rib&&x>.0);
-    }
-   }else if(machine){
-    if(tiny){
-      if(type==='fighter'){
-        const chassis=x>-.52&&x<.54&&ay<.12;
-        const wings=x>-.34&&x<.28&&ay>.12&&ay<.34;
-        const nose=x>.44&&x<.84&&ay<.06+(0.84-x)*.20;
-        const aft=x<-.28&&x>-.70&&ay<.08;
-        const booms=(x>-.05&&x<.44)&&Math.abs(ay-.23)<.05;
-        solid=chassis||wings||nose||aft||booms;deck=(chassis||nose)?3:2;accent=booms||wings&&x<.12;if(x<-.42&&ay<.12)part=4;
-      }else{
-        const chassis=x>-.60&&x<.58&&ay<.15;
-        const nose=x>.46&&x<.86&&ay<.08+(0.86-x)*.22;
-        const pods=x>-.18&&x<.42&&Math.abs(ay-.27)<.09;
-        const braces=(x>-.42&&x<.12)&&Math.abs(ay-.14)<.04;
-        const tail=x<-.38&&ay<.11;
-        solid=chassis||nose||pods||braces||tail;deck=chassis?3:2;accent=pods||braces;if(x<-.48&&ay<.14||pods&&x<.0)part=4;
-      }
-    }else{
-      const cfg=machineCapital[type]||machineCapital.destroyer;
-      const slab=x>cfg.bodyX1&&x<cfg.bodyX2&&ay<cfg.bodyH;
-      const modules=x>cfg.moduleX1&&x<cfg.moduleX2&&Math.abs(ay-cfg.moduleY)<cfg.moduleH;
-      const braces=(x>cfg.braceX&&x<cfg.braceX+cfg.braceW&&ay<cfg.moduleY+cfg.moduleH)||(x<cfg.bodyX1+.18&&ay<cfg.bodyH*.75);
-      const tower=x>cfg.towerX&&x<cfg.towerX2&&ay<cfg.towerH;
-      const nose=x>cfg.bodyX2-.16&&x<.96&&ay<Math.max(.05,.18-(x-(cfg.bodyX2-.16))*0.45);
-      const hangar=cfg.hangar&&x>-.52&&x<.44&&ay<.08;
-      const ring=cfg.ring&&Math.abs(Math.hypot((x+.02)/.76,y/.46)-1)<.11&&x<.42;
-      const antenna=(x>-.08&&x<.16&&Math.abs(ay-.43)<.05)||(type==='bastion'&&x<-.42&&Math.abs(ay-.36)<.06);
-      solid=slab||modules||braces||tower||nose||hangar||ring||antenna;
-      deck=(slab||modules)?4:3;
-      if(ring||antenna){deck=3;}
-      if(modules&&x<cfg.moduleX1+.18||x<cfg.bodyX1+.10&&solid)part=4;
-      if(hangar){part=6;deck=2;}
-      if(tower||(type==='bastion'&&x>-.02&&x<.16&&ay<.16)){part=7;deck=5;}
-      accent=modules||ring||antenna||(slab&&((Math.floor((x+1)*18)%4===0)||(Math.floor((ay+.02)*100)%11===0)));
-    }
-   }else if(tiny){
-    if(type==='fighter'){
-      const thorax=((x+.10)/.38)**2+(y/.12)**2<1;
-      const scythe=x>-.55&&x<.78&&Math.abs(ay-(.10+.38*(x+.55)))<.070-.020*(x+.55);
-      const stinger=x<-.28&&ay<.08+(x+.28)*-.06;
-      solid=thorax||scythe||stinger;deck=thorax?3:2;accent=scythe&&x>.05;if(x<-.38&&ay<.12)part=4;
-    }else{
-      const body=((x+.08)/.48)**2+(y/.15)**2<1;
-      const wing=x>-.58&&x<.72&&Math.abs(ay-(.16+.26*(x+.58)))<.085;
-      const sacs=x>-.10&&x<.34&&Math.abs(ay-.24)<.09;
-      const tail=x<-.42&&ay<.14;
-      solid=body||wing||sacs||tail;deck=body?3:2;accent=wing;if(x<-.46&&ay<.14||sacs&&x<.05)part=4;
-    }
-   }else{
-    const cfg=alienCapital[type]||alienCapital.destroyer;
-    const carapace=((x-cfg.coreX)/cfg.coreW)**2+(y/cfg.coreH)**2<1;
-    const u=clamp((x+1)/2,0,1),arcY=cfg.arcY-.04*Math.cos(u*Math.PI),arcTh=cfg.arcT+.02*(1-u);
-    const scythe=x>-.86&&x<.90&&Math.abs(ay-arcY)<arcTh+.03*(1-u);
-    const mandible=x>-.10&&x<.88&&ay>cfg.mouthY&&ay<cfg.mouthY+(x+.1)*.20&&ay<cfg.mouthY+cfg.mouthW-(x*.34);
-    const tail=((x-cfg.tailX)/cfg.tailW)**2+(y/cfg.tailH)**2<1;
-    const brood=cfg.brood&&((x+.28)/.28)**2+(y/.18)**2<1;
-    const rib=scythe&&((Math.floor((x+1)*18)%4===0)||x<-.45);
-    solid=carapace||scythe||mandible||tail||brood||rib;
-    deck=carapace?4:3;
-    if(brood){part=6;deck=4;}
-    if(x<-.58&&solid)part=4;
-    if(x>-.24&&x<-.08&&ay<.085){deck=5;part=7;}
-    accent=scythe&&(Math.floor((x+1)*20)%4===0)||rib&&x>.05;
-   }
-  }
-  if(!solid||Math.hypot(x,y)>.986)continue;
-  if(tiny&&x>.22&&x<.57&&ay<.12)part=8;
-  for(let k=0;k<mountNorm.length;k++)if(!tiny&&Math.abs(x-mountNorm[k][0])<.070&&Math.abs(y-mountNorm[k][1])<.062){deck=5;part=8+k;}
-  const core=Math.abs(x+.08)<(tiny?.10:.088)&&ay<(tiny?.09:.066);
-  if(core){deck=Math.max(deck,4);part=5;}
-  for(let iz=0;iz<Math.min(nz,deck);iz++){
-   const i=ix+iy*nx+iz*plane;let m=iz===0?VX.INNER:iz===1?VX.FRAME:VX.ARMOR;
-   if(iz===deck-1){
-    if(accent)m=VX.STRIPE;
-    else if(part===4)m=VX.ENGINE;
-    else if(part===5)m=VX.ARMOR;
-    else if(part===6)m=VX.HANGAR;
-    else if(part===7)m=VX.BRIDGE;
-    else if(part>=8)m=VX.GUN;
-    if(team&&m===VX.ARMOR&&((machine&&(ix%4===0||iy%3===0||((ix+iy)%9===0)))||(!machine&&(ix%5===0||iy%4===0))))m=VX.FRAME;
-    if(!team&&m===VX.ARMOR&&((ix+iy)%9===0||iy%7===0))m=VX.FRAME;
-   }
-   if(core&&iz>0&&iz<3)m=VX.CORE;
-   if(!team&&(type==='carrier'||type==='flagship'||type==='bastion')&&part===6&&iz===0)m=VX.FRAME;
-   if(team&&part===6&&iz===deck-1)m=(type==='bastion'?VX.ARMOR:VX.HANGAR);
-   mat[i]=m;hp[i]=m===VX.ARMOR?240:m===VX.FRAME?200:m===VX.CORE?255:150;
-   if(core)role[i]=5;else if(part===4)role[i]=1;else if(part>=8)role[i]=part-6;else if(part===6)role[i]=6;else if(part===7)role[i]=7;
-  }
- }
- const comps=gridComponents(mat,nx,ny,nz).sort((a,b)=>b.length-a.length);
- for(let c=1;c<comps.length;c++)for(const i of comps[c]){mat[i]=0;hp[i]=0;role[i]=0;}
- // An intact armed small-craft template must keep a real, connected firing
- // organ. Some older alien silhouettes lost their nose during component
- // cleanup too. Bind their otherwise-missing mount to retained forward hull
- // columns; never invent a muzzle after battle damage or overwrite a system.
- if(tiny&&!mat.some((m,i)=>m&&role[i]===2)){
-  const candidates=[];
-  for(let p=0;p<plane;p++){
-   let z=nz-1;while(z>=0&&!mat[p+z*plane])z--;
-   if(z<0||role[p+z*plane]!==0)continue;
-   const x=((p%nx)+.5-nx/2)*2/nx,y=(Math.floor(p/nx)+.5-ny/2)*2/nx;
-   if(x<0)continue;
-   candidates.push({p,z,cost:(x-mountNorm[0][0])**2+4*(y-mountNorm[0][1])**2});
-  }
-  candidates.sort((a,b)=>a.cost-b.cost||a.p-b.p);
-  for(const {p,z} of candidates.slice(0,4)){
-   for(let k=0;k<=z;k++){const i=p+k*plane;if(mat[i]&&role[i]===0)role[i]=2;}
-   mat[p+z*plane]=VX.GUN;
-  }
- }
- let count=0,totalHP=0;const roles=new Uint32Array(8);
- for(let i=0;i<mat.length;i++)if(mat[i]){count++;totalHP+=hp[i];roles[role[i]]++;}
- const guns=[0,1,2].map(k=>{let x=0,y=0,n=0;for(let i=0;i<mat.length;i++)if(mat[i]&&role[i]===k+2){const p=i%plane;x+=((p%nx)+.5-nx/2)*cs;y+=(Math.floor(p/nx)+.5-ny/2)*cs;n++;}return {x:n?x/n:0,y:n?y/n:0,n};});
- const model={key,type,team:allegiance,nx,ny,nz,plane,cs,mat,hp,role,count,totalHP,roles,gunX,guns,sprite:null,top:null};
- model.top=topHeights(model);if(!team&&TERRAN_LOADOUT[type])model.terranMounts=createTerranMounts(model);templates.set(key,model);return model;
-}
 function topHeights(v){const top=new Int8Array(v.nx*v.ny);top.fill(-1);for(let z=0;z<v.nz;z++)for(let p=0;p<top.length;p++)if(v.mat[p+z*top.length])top[p]=z;return top;}
 function hullData(s){return s.vox||s.model;}
 function editableHull(s){if(s.vox)return s.vox;const t=s.model;s.vox=v2Engine.lazyMaterial?V2Core.forkHull(t):{...t,mat:t.mat.slice(),hp:t.hp.slice(),top:t.top.slice(),sprite:null,dirty:true,version:0};return s.vox;}
@@ -659,16 +422,16 @@ function componentModel(input,team){
 }
 function componentPreset(faction,type){const key=faction+':'+type;if(!componentBlueprints.has(key))componentBlueprints.set(key,Components.preset(faction,type,V2Assets));return componentBlueprints.get(key);}
 function stockComponentModel(type,team){const key='stock-blocks:'+factionChoice[team]+':'+type+':'+team;if(templates.has(key))return templates.get(key);const m=componentModel(componentPreset(factionChoice[team],type),team);templates.set(key,m);return m;}
-function componentDefinition(input,team){
- const bp=validateComponentDesign(input).blueprint,base=shipDefinition(team,bp.shipClass,bp.faction),key=gameEdition+':'+team+':'+bp.id+':'+JSON.stringify(base);if(componentDefinitions.has(key))return componentDefinitions.get(key);
- const stock=Components.analyze(componentPreset(bp.faction,bp.shipClass)),draft=Components.analyze(bp),out=Components.outputs(bp),normal=Components.outputs(stock.blueprint);
+function componentDefinition(input,team,basis){
+ const bp=validateComponentDesign(input).blueprint,base=shipDefinition(team,bp.shipClass,bp.faction),key=gameEdition+':'+team+':'+bp.id+':'+JSON.stringify(base)+':'+JSON.stringify(basis);if(componentDefinitions.has(key))return componentDefinitions.get(key);
+ const stock=basis||Components.analyze(componentPreset(bp.faction,bp.shipClass)),draft=Components.analyze(bp),out=Components.outputs(bp),normal=basis||Components.outputs(stock.blueprint);
  const massRatio=draft.mass/Math.max(.1,stock.mass),thrustRatio=out.thrust/Math.max(1,normal.thrust),turnRatio=out.turn/Math.max(1,normal.turn),model=componentModel(bp,team);
  const radius=model.boundingRadius;
  const definition={...base,label:bp.name,r:radius,mass:base.mass*massRatio,hp:Math.max(12,Math.round(base.hp*draft.hull/stock.hull)),v:base.v*clamp(Math.sqrt(thrustRatio/Math.max(.1,massRatio)),.15,2),a:base.a*clamp(thrustRatio/Math.max(.1,massRatio),0,3),turn:base.turn*clamp(turnRatio/Math.max(.2,massRatio),.1,2.5),sensor:out.sensor?Math.max(base.sensor,Math.min(5200,800+out.sensor*400)):500,range:Math.max(300,...bp.parts.map(p=>Components.weapons[p.kind]?.range||0)),cd:.18,shot:600,damage:24};componentDefinitions.set(key,definition);return definition;
 }
 function initComponentShip(s){
  const bp=s.model.blueprint;s.modelKey=s.model.key;delete s.componentDesign;const initial=Components.outputs(bp);
- if(s.componentCustom){s.factionKey=bp.faction;s.shieldCap=initial.shield*480;s.shield=s.shieldCap;s.shieldRegen=initial.shield*18;s.shieldDelay=4;
+ if(s.componentCustom){const stock=Components.analyze(componentPreset(bp.faction,bp.shipClass)),normal=Components.outputs(stock.blueprint);s.componentBasis={mass:stock.mass,hull:stock.hull,thrust:normal.thrust,turn:normal.turn};s.factionKey=bp.faction;s.shieldCap=initial.shield*480;s.shield=s.shieldCap;s.shieldRegen=initial.shield*18;s.shieldDelay=4;
   s.shieldBanks=s.shieldCap?Array.from({length:4},()=>({energy:s.shieldCap/4,cap:s.shieldCap/4,lastHit:-1000,rebootUntil:0,online:true,pulse:-1000})):null;s.shieldRx=s.r*1.1+7;s.shieldRy=s.r*.66+7;s.interceptor=null;s.arsenal=null;s.extraArsenal=null;s.ancient=null;
  }
  s.componentState={revision:-2,initial,health:bp.parts.map(()=>1),output:initial,energy:initial.battery+40,shieldRegen:s.shieldRegen||0,mounts:bp.parts.map(p=>Components.weapons[p.kind]?{angle:s.angle+p.rotation*Math.PI/2,cooldown:0,heat:0,beam:null}:null),shots:0};
@@ -695,7 +458,7 @@ function paintComponentHull(v,team,cutaway){
  for(let k=0;k<bp.parts.length;k++){
   const p=bp.parts[k],size=Components.size(p);g.save();g.beginPath();let present=false;
   for(let y=p.y;y<p.y+size.h;y++)for(let x=p.x;x<p.x+size.w;x++)if(v.top[x+y*v.nx]>=0){g.rect(pad+x*cell,pad+y*cell,cell,cell);present=true;}
-  if(present){g.clip();Components.paintPart(g,p,pad+p.x*cell,pad+p.y*cell,cell,health[k]??1,false,bp.faction);if(cutaway&&p.kind==='armor'){g.fillStyle='#142833a0';g.fillRect(pad+p.x*cell,pad+p.y*cell,size.w*cell,size.h*cell);}}
+  if(present){g.clip();Components.paintPart(g,p,pad+p.x*cell,pad+p.y*cell,cell,health[k]??1,false,bp.faction,cutaway,bp);if(cutaway&&p.kind==='armor'){g.fillStyle='#142833a0';g.fillRect(pad+p.x*cell,pad+p.y*cell,size.w*cell,size.h*cell);}}
   g.restore();
  }
  return{canvas:c,ox:-(pad+v.nx*cell/2)*v.cs/cell,oy:-(pad+v.ny*cell/2)*v.cs/cell,w:c.width*v.cs/cell,h:c.height*v.cs/cell,cutaway};
@@ -1530,7 +1293,9 @@ function pilotTransitGoal(s,goal){
  // while a manual order temporarily bypasses the formation goal.
  if(p.formationKey&&p.formationKey!==pilotFormationKey(s)){p.formationKey=null;pilotFormationCache=null;}
  if(s.target&&!s.order&&!s.retreating)return goal;
- const coordinated=squadronGoal(s,null);if(coordinated)return coordinated;
+ // In V3, explicit transfer/manual/lab goals cannot be overridden by a wing.
+ const bypassWing=gameEdition==='v3'&&(s.order||s.retreating||labMode||goal.warpDestination);
+ const coordinated=bypassWing?null:squadronGoal(s,null);if(coordinated)return coordinated;
  p.phase=s.order?'Manual order':s.retreating?'Withdraw':'Transit';
  p.reason=s.order?'Following your order.':s.retreating?'Preserving the hull and seeking a supplied repair base.':'Moving to '+(sites[s.objective]?.name||'the fleet objective')+'.';
  if(s.order||s.retreating||labMode||s.target||(s.homeStart&&sim<s.departAt)||goal.warpDestination)return goal;
@@ -1562,7 +1327,7 @@ function pilotCombatGoal(s,t,d){
    return{x:p.anchorX,y:p.anchorY};
   }
   p.phase='Intercept';p.reason=(s.type==='bomber'?'Leading a capital strike with a clear withdrawal lane.':'Leading the target instead of chasing its current position.');
-  const lead=gameEdition==='v2'?V2Core.interceptTime(t.x-s.x,t.y-s.y,t.vx,t.vy,d.v):clamp(dd/(d.v+40),.15,1.5),a=Math.atan2(t.y-s.y,t.x-s.x),offset=p.side*(s.type==='bomber'?65:28)*(doctrine?.leadScale||1);
+  const lead=gameEdition!=='v1'?V2Core.interceptTime(t.x-s.x,t.y-s.y,t.vx,t.vy,d.v):clamp(dd/(d.v+40),.15,1.5),a=Math.atan2(t.y-s.y,t.x-s.x),offset=p.side*(s.type==='bomber'?65:28)*(doctrine?.leadScale||1);
   s.aiMode=p.role.toUpperCase()+' / LEAD INTERCEPT';
   return{x:t.x+t.vx*lead-Math.sin(a)*offset,y:t.y+t.vy*lead+Math.cos(a)*offset};
  }
@@ -1645,7 +1410,7 @@ function steeringVelocity(s,goal,cruise,small){
   if(p.hasSteer&&!closeObstacle){const response=fighterAgility(s)?.64:.38;vx=p.lastVX+(vx-p.lastVX)*response;vy=p.lastVY+(vy-p.lastVY)*response;}
   p.lastVX=vx;p.lastVY=vy;p.hasSteer=true;
  }
- if(gameEdition==='v2'&&fighter&&tacticalPilot&&experience.agileFighters)return V2Core.fighterVelocity(s,shipPilot(s),vx,vy,sim,DT*3,flightTurn(s)*(.35+.65*s.systems.engine),closeObstacle||!!s.order||s.retreating);
+ if(gameEdition!=='v1'&&fighter&&tacticalPilot&&experience.agileFighters)return V2Core.fighterVelocity(s,shipPilot(s),vx,vy,sim,DT*3,flightTurn(s)*(.35+.65*s.systems.engine),closeObstacle||!!s.order||s.retreating);
  return{vx,vy};
 }
 
@@ -1700,7 +1465,10 @@ function moveShip(s){
 
 let labOptions=null;
 function makeWorld(){triadMakeWorld();}
-function reset(){if(shouldDeferGameAction()){const args=Array.from(arguments);deferGameAction(()=>reset(...args));return ;}componentActors.clear();hasComponentShips=false;componentModels.clear();componentBlueprints.clear();componentDefinitions.clear();MAX_R=isAncientSide(0)||isAncientSide(1)?420:248;simulation.epoch++;pilotFormationCache=null;clearSteeringQueries();squadronIndex=null;machineCircuit=null;v2WingIndex=v2MachineIndex=null;battleChronicle=emptyChronicle();resetAutoTrial();
+function reset(){
+ // Reset always begins a new V3 fleet, including after opening an archived save.
+ gameEdition='v3';componentFleet=true;livingOptions.art='components';
+if(shouldDeferGameAction()){const args=Array.from(arguments);deferGameAction(()=>reset(...args));return ;}componentActors.clear();hasComponentShips=false;componentModels.clear();componentBlueprints.clear();componentDefinitions.clear();MAX_R=isAncientSide(0)||isAncientSide(1)?420:248;simulation.epoch++;pilotFormationCache=null;clearSteeringQueries();squadronIndex=null;machineCircuit=null;v2WingIndex=v2MachineIndex=null;battleChronicle=emptyChronicle();resetAutoTrial();
  accum=0;resetSpeedMeter();
  resetCombat();
  if(labMode&&labOptions){Object.assign(options,labOptions);labOptions=null;options.production=options.reinforce=true;for(const k of ['production','reinforce','director'])$(k).checked=options[k];$('timescale').value=options.speed;$('speedValue').textContent=options.speed+'×';}
@@ -2135,7 +1903,7 @@ function damageHull(s,wx,wy,energy,dx=1,dy=0,kind='shell',by=-1,opts={}){if(shou
  // Shields and incidence have already reduced this energy. Capital hulls
  // retain the accepted footprint; strike craft blend into overmatch instead
  // of jumping from a tiny chip to a hull-wide failure at half rated strength.
- const overmatch=gameEdition==='v2'&&!s.isWreck&&!cut&&energy>=s.d.hp*.5;
+ const overmatch=gameEdition!=='v1'&&!s.isWreck&&!cut&&energy>=s.d.hp*.5;
  let R=cut?Math.max(.7,energy/v.cs):localRadius;
  if(overmatch){
   const shockRadius=Math.max(localRadius,Math.min(Math.hypot(v.nx,v.ny),v.nx*.5*Math.sqrt(energy/s.d.hp)));
@@ -2234,12 +2002,12 @@ function impactProjectile(p,s,h){
  // The wide swept contact is at the projectile perimeter. Its center may be
  // entirely outside a fighter. Couple damage to the actual contacted voxel,
  // while leaving projectile position, normals and flight on the swept path.
- const solidContact=(gameEdition==='v2'||p.improvedSeeker||p.ramDrone)?hullWorld(s,h.x+.5,h.y+.5):null;
+ const solidContact=(gameEdition!=='v1'||p.improvedSeeker||p.ramDrone)?hullWorld(s,h.x+.5,h.y+.5):null;
  const mx=solidContact?solidContact.x:p.x,my=solidContact?solidContact.y:p.y;
  const ricochet=weapon.ricochet&&material===VX.ARMOR&&cos<.27&&p.bounces<1&&p.penLeft<2.5;
  if(ricochet){
   const dot=rvx*n.nx+rvy*n.ny,newX=(rvx-2*dot*n.nx)*.66+s.vx,newY=(rvy-2*dot*n.ny)*.66+s.vy;
-  const gx=gameEdition==='v2'?mx:p.x,gy=gameEdition==='v2'?my:p.y;
+  const gx=gameEdition!=='v1'?mx:p.x,gy=gameEdition!=='v1'?my:p.y;
   damageHull(s,gx,gy,p.damage*.12,p.vx,p.vy,'glance',p.team,{defer:true,bypassShield:true});impactImpulse(s,gx,gy,(p.vx-newX)*p.mass,(p.vy-newY)*p.mass);
   changeFlight(p,newX,newY,'armor ricochet');p.damage*=.5;p.bounces++;p.x+=n.nx*(p.r+1);p.y+=n.ny*(p.r+1);p.penLeft=0;combatStats.ricochets++;combatEffect('spark',p.x,p.y,19,'#f4db94');return true;
  }
@@ -4181,151 +3949,8 @@ const modelTints=new Map();
 function artHash(x,y,seed=3){let n=Math.imul(x+181,374761393)^Math.imul(y+53,668265263)^Math.imul(seed+17,1274126177);n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967296;}
 function tintHex(hex,amount){const key=hex+':'+Math.round(amount*100);if(modelTints.has(key))return modelTints.get(key);const q=parseInt(hex.slice(1),16),r=clamp(Math.round((q>>>16)*amount),0,255),g=clamp(Math.round(((q>>8)&255)*amount),0,255),b=clamp(Math.round((q&255)*amount),0,255),v=`rgb(${r},${g},${b})`;modelTints.set(key,v);return v;}
 function insidePoly(x,y,p){let hit=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])hit=!hit;}return hit;}
-function shapeCell(type,f,x,y){
- if(f==='machine')return machineShape(type,x,y);
- const a=Math.abs(y),tiny=type==='fighter'||type==='bomber',rank=FLEET_CLASSES.indexOf(type),human=['aegis','martian','helios','nomad','pirates','federation','imperium'].includes(f);
- let body=false,z=3,surface=VX.ARMOR;
- if(f==='militia'){
-  // Connected civilian modules: asymmetric cargo pods, exposed trusses and tug booms.
-  const core=x>-.87&&x<.82&&Math.abs(y+(tiny?.035:0))<(tiny?.12:.17);
-  const nose=x>.62&&x<.95&&a<(tiny?.075:.12);
-  const truss=x>-.52&&x<-.36&&y>-.40&&y<.37;
-  const portPod=x>-.75&&x<(type==='cruiser'?.46:.14)&&y>-.42&&y<-.24;
-  const starPod=x>-.63&&x<(type==='bomber'?.55:-.05)&&y>.20&&y<.36;
-  const boom=type==='fighter'?insidePoly(x,y,[[-.42,.09],[-.35,.38],[.20,.27],[.48,.07]]):type==='destroyer'&&x>.0&&x<.39&&y>-.29&&y<-.12;
-  body=core||nose||truss||portPod||starPod||boom;z=core?(tiny?3:4):2;
-  surface=x<-.65?VX.ENGINE:truss?VX.FRAME:portPod||starPod?VX.STRIPE:VX.ARMOR;
- }else if(f==='aurora'){
-  // Joined swept wings and a narrow central spine: all parts are physical voxels.
-  const spine=insidePoly(x,y,[[-.87,-.10],[.12,-.14],[.94,0],[.12,.14],[-.87,.10]]);
-  const wing=insidePoly(x,a,[[-.73,.08],[-.78,tiny?.32:.46],[-.36,tiny?.43:.53],[.66,.14],[.42,.09]]);
-  const bridge=x>-.45&&x<-.27&&a<.39;
-  body=spine||wing||bridge;z=spine?(tiny?3:5):3;
-  surface=x<-.64?VX.ENGINE:a>.25?VX.STRIPE:bridge?VX.FRAME:VX.ARMOR;
-  if(type==='carrier'&&x>-.16&&x<.23&&a>.17&&a<.28)surface=VX.HANGAR;
- }else if(human){
-  if(tiny){
-   const fighter=type==='fighter',span=fighter?.43:.48;
-   const core=fighter?insidePoly(x,y,[[-.86,-.095],[-.23,-.15],[.61,-.075],[.95,0],[.61,.075],[-.23,.15],[-.86,.095]]):x>-.79&&x<.94&&a<(.05+Math.max(0,1-x)*.10);
-   const wing=fighter?insidePoly(x,a,[[-.62,.08],[-.57,.34],[-.05,span],[.39,.085]]):insidePoly(x,a,[[-.62,.09],[-.47,span],[.03,span*.70],[.27,.09]]);
-   const twinEngine=fighter&&x>-.86&&x<-.46&&Math.abs(a-.235)<.06;
-   const tail=x<-.49&&x>-.87&&a<.12;
-if(f==='imperium'){if(type==='fighter'){const brick=x>-.80&&x<.55&&a<.17;const prow=x>.40&&x<.95&&a>.03&&a<.14;const mass=x>-.95&&x<-.55&&a<.22;const fin=x<-.45&&x>-.87&&a>.18&&a<.32;body=brick||prow||mass||fin;z=brick?3:2;if(x<-.70)surface=VX.ENGINE;else if(fin||a>.13&&x>-.50&&x<.20)surface=VX.STRIPE;}else{const slab=x>-.79&&x<.60&&a<.20;const plate=x>.45&&x<.94&&a<.10;const sponson=x>-.10&&x<.55&&a>.20&&a<.30;const bay=x>-.40&&x<.10&&a<.24;const pylon=x>-.05&&x<.35&&a>.28&&a<.36;body=slab||plate||sponson||bay||pylon;z=(slab||bay)?3:2;if(x<-.60)surface=VX.ENGINE;else if(pylon)surface=VX.FRAME;else if(bay)surface=VX.ARMOR;else if(sponson)surface=VX.STRIPE;}}
-   body=core||wing||twinEngine||tail;z=core?3:2;if(x<-.60)surface=VX.ENGINE;if(a>.23||fighter&&x>.20&&a<.06)surface=VX.STRIPE;if(f==='federation'){if(fighter){const fedCore=insidePoly(x,y,[[-.80,-.07],[-.20,-.10],[.60,-.06],[.95,0],[.60,.06],[-.20,.10],[-.80,.07]]);const fedWing=insidePoly(x,a,[[-.45,.06],[-.40,.30],[-.02,.40],[.30,.07]]);const fedNacelle=x>-.55&&x<-.25&&Math.abs(a-.335)<.055;const fedTail=x<-.50&&x>-.84&&a<.10;body=fedCore||fedWing||fedNacelle||fedTail;z=fedCore?3:2;surface=VX.ARMOR;if(x<-.60)surface=VX.ENGINE;if(x>-.10&&x<.60&&a<.06)surface=VX.STRIPE;}else{const fedCore=x>-.82&&x<.90&&a<(.08+Math.max(0,.6-x)*.09);const fedWing=insidePoly(x,a,[[-.60,.08],[-.50,.40],[-.02,.38],[.25,.08]]);const fedPod=x>-.05&&x<.55&&a<.17;const fedTail=x<-.52&&x>-.86&&a<.11;body=fedCore||fedWing||fedPod||fedTail;z=(fedCore||fedPod)?3:2;surface=VX.ARMOR;if(x<-.62)surface=VX.ENGINE;if(x>-.05&&x<.55&&a>.11&&a<.17)surface=VX.STRIPE;}}
-  }else if(type==='bastion'){
-   const q=Math.max(Math.abs(x)*.92,a*1.42),ring=q>.38&&q<.79;
-   body=ring||a<.12||Math.abs(x+.10)<.13;z=q>.50?3:5;surface=ring?VX.ARMOR:VX.FRAME;
-   if(f==='imperium'){const prow=x>.55&&x<1.0&&a<.12;const spire=Math.abs(x+.10)<.07&&a<.62;const blister=insidePoly(x,a,[[.05,.30],[.20,.52],[.45,.50],[.55,.28]]);const shrine=insidePoly(x,a,[[.20,.30],[.32,.46],[.52,.44],[.60,.30]]);body=body||prow||spire||blister||shrine;if(prow||spire)z=Math.max(z,5);else if(blister||shrine)z=Math.max(z,4);if(spire)surface=VX.FRAME;else if(blister||shrine)surface=VX.STRIPE;else if(prow)surface=VX.ARMOR;}
-   if(f==='federation'){const disc=((x-.05)/.55)**2+(y/.42)**2<1,dock=Math.abs(x+.05)<.10&&a<.62;body=body||disc||dock;if(dock)surface=VX.FRAME;}
-  }else{
-   const wide=type==='carrier'?.23:type==='flagship'?.25:type==='battleship'?.22:rank>=4?.19:.15;
-   const core=insidePoly(x,y,[[-.87,-wide*.7],[-.61,-wide],[.44,-wide],[.96,-.04],[.96,.04],[.44,wide],[-.61,wide],[-.87,wide*.7]]);
-   const pod=insidePoly(x,a,[[-.83,.28],[-.66,.44],[-.15,.44],[.16,.33],[.12,.26],[-.70,.24]]);
-   const bridge=(x>-.61&&x<-.46||x>-.17&&x<-.03)&&a<.34;
-   const shoulders=(type==='battleship'||type==='flagship')&&insidePoly(x,a,[[.14,.12],[.27,.37],[.51,.35],[.72,.16]]);
-   const hangar=type==='carrier'&&x>-.60&&x<.47&&a>.20&&a<.38;
-   body=core||pod||bridge||shoulders||hangar;
-   if(type==='carrier'&&x>-.36&&x<.12&&a>.13&&a<.24)body=false;
-   if(f==='martian'&&x>.30&&a>.13&&a<.19&&x<.64)body=false;
-   if(f==='nomad'&&x>-.55&&x<-.12&&a>.39)body=false;
-   if(f==='federation'){const big=rank>=4,saucer=((x-.52)/.44)**2+(y/(wide+.16))**2<1,eng=x>-.42&&x<.18&&a<(big?.09:.07),neck=x>-.10&&x<.30&&a<.05,strut=big?insidePoly(x,a,[[-.34,.05],[-.60,.32],[-.12,.38],[.02,.09]]):insidePoly(x,a,[[-.30,.04],[-.48,.26],[-.12,.30],[.0,.08]]),nac=big?x>-.98&&x<-.02&&a>.26&&a<.40:x>-.80&&x<-.06&&a>.23&&a<.35,tip=big&&x>-.24&&x<-.02&&a>.26&&a<.40,aft=big?x>-.98&&x<-.80&&a>.26&&a<.40:x>-.80&&x<-.64&&a>.23&&a<.35;body=body||saucer||eng||neck||strut||nac;if(tip||(nac&&x<-.50))surface=VX.STRIPE;else if(aft||nac)surface=VX.ENGINE;else if(strut||neck)surface=VX.FRAME;}
-   z=core?(a<.09?5:4):3;if(hangar)z=2;
-   if(x<-.66)surface=VX.ENGINE;else if(a>.27&&x<-.22)surface=VX.STRIPE;else if(hangar)surface=VX.HANGAR;
-   if(f==='imperium'){const prow=x>.52&&x<1.02&&a<.10+(x-.52)*.16;body=body||prow;if(prow){z=6;surface=VX.ARMOR;}}if(type==='spear'){const rod=x>-.95&&x<.75&&a<.05,tine=x>.55&&x<1.02&&a>.03&&a<.10,block=x>-.95&&x<-.55&&a<.16,collar=x>-.55&&x<.45&&a>.05&&a<.095;body=rod||tine||block||collar;z=block?5:rod?4:3;if(tine||collar)surface=VX.STRIPE;else if(block)surface=VX.FRAME;}
-   if(f==='imperium'){const spireA=Math.abs(x+.08)<.06&&a<.58&&!(type==='carrier'&&a>.13&&a<.24);const spireB=(type==='cruiser'||type==='battleship'||type==='carrier'||type==='flagship')&&Math.abs(x-.22)<.05&&a<.52;body=body||spireA||spireB;if(spireA||spireB){z=Math.max(z,5);if(surface!==VX.ENGINE&&surface!==VX.HANGAR)surface=VX.FRAME;}}
-   if(f==='imperium'){const blister=insidePoly(x,a,[[.02,.28],[.14,.46],[.40,.44],[.58,.30],[.60,.22],[.10,.22]]);body=body||blister;if(blister){z=Math.max(z,4);if(surface!==VX.ENGINE&&surface!==VX.HANGAR)surface=VX.STRIPE;}}
-   if(f==='imperium'&&(type==='destroyer'||type==='cruiser'||type==='battleship'||type==='carrier'||type==='flagship')){const aft=insidePoly(x,a,[[-.62,.30],[-.50,.48],[-.20,.46],[-.10,.28]]);body=body||aft;if(aft){z=Math.max(z,4);if(surface!==VX.ENGINE&&surface!==VX.HANGAR)surface=VX.STRIPE;}}
-  if(f==='imperium'&&(type==='destroyer'||type==='frigate')){const fin=insidePoly(x,a,[[-.30,.16],[-.44,.34],[-.16,.38],[-.06,.18]]);body=body||fin;if(fin){z=Math.max(z,4);if(surface!==VX.ENGINE&&surface!==VX.HANGAR)surface=VX.FRAME;}}
-  if(f==='imperium'&&type==='frigate'){const needle=Math.abs(x+.55)<.045&&a<.50;body=body||needle;if(needle){z=Math.max(z,5);if(surface!==VX.ENGINE&&surface!==VX.HANGAR)surface=VX.FRAME;}}
-  if(f==='imperium'&&type==='destroyer'){const mast2=Math.abs(x-.22)<.05&&a<.52;body=body||mast2;if(mast2){z=Math.max(z,5);if(surface!==VX.ENGINE&&surface!==VX.HANGAR)surface=VX.FRAME;}}
-  if(f==='imperium'&&(type==='battleship'||type==='flagship')){const ham=x>.70&&x<1.04&&a<.18;body=body||ham;if(ham){z=Math.max(z,6);surface=VX.ARMOR;}}
-  if(f==='imperium'&&(type==='battleship'||type==='flagship'||type==='carrier')){const asp=Math.abs(x-.48)<.045&&a<.50&&!(type==='carrier'&&x>-.36&&x<.12&&a>.13&&a<.24);body=body||asp;if(asp){z=Math.max(z,5);if(surface!==VX.ENGINE&&surface!==VX.HANGAR)surface=VX.FRAME;}}
-  if(f==='imperium'&&type==='carrier'){const ctw=x>-.88&&x<-.62&&a<.42;body=body||ctw;if(ctw){z=Math.max(z,5);if(surface!==VX.ENGINE&&surface!==VX.HANGAR)surface=VX.FRAME;}}
-  if(f==='imperium'&&type==='flagship'){const thz=insidePoly(x,a,[[-.10,.16],[-.06,.42],[.10,.46],[.18,.18]]);body=body||thz;if(thz){z=Math.max(z,6);if(surface!==VX.ENGINE&&surface!==VX.HANGAR)surface=VX.STRIPE;}}
-  if(f==='imperium'&&type==='spear'){const shr=x>-.30&&x<.55&&a>.05&&a<.11;body=body||shr;if(shr){z=Math.max(z,4);if(surface!==VX.ENGINE&&surface!==VX.HANGAR)surface=VX.STRIPE;}}
-  }
- }else if(f==='xenohive'){
-  if(tiny){
-   const core=((x+.16)/.50)**2+(y/.12)**2<1;
-   const claw=insidePoly(x,a,[[-.40,.03],[-.51,.20],[-.03,.43],[.66,.31],[.80,.13],[.12,.23],[-.20,.06]]);
-   const fang=x>-.08&&x<.80&&a<.075;body=core||claw||fang;z=core?3:2;if(claw)surface=VX.STRIPE;if(x<-.56)surface=VX.ENGINE;
-  }else{
-   const width=type==='carrier'||type==='flagship'?.26:.19;
-   const core=((x+.20)/.65)**2+(y/width)**2<1;
-   const arms=insidePoly(x,a,[[-.74,.09],[-.73,.29],[-.17,.54],[.43,.49],[.91,.13],[.48,.31],[-.02,.33],[-.31,.10]]);
-   const neck=x>-.43&&x<-.22&&a<.34;
-   const head=x>.15&&x<.69&&a<.09;
-   const tail=insidePoly(x,y,[[-.92,0],[-.54,-.13],[-.52,.13]]);
-   body=core||arms||neck||head||tail;z=core?4:3;
-   if(type==='carrier'&&((x+.23)/.30)**2+(y/.15)**2<1)z=5,surface=VX.HANGAR;
-   else if(arms)surface=VX.STRIPE;else if(x<-.64)surface=VX.ENGINE;
-  }
- }else if(f==='machine'){
-  if(tiny){const core=Math.abs(x)<.30&&a<.14,booms=Math.abs(x+.08)<.45&&a>.20&&a<.32,link=Math.abs(x+.02)<.10&&a<.29,nose=x>.1&&x<.77&&a<.065;body=core||booms||link||nose;z=core?3:2;surface=booms?VX.STRIPE:VX.ARMOR;}
-  else{
-   const q=Math.max(Math.abs(x+.06)/.85,a/.52),ring=q<1&&q>.70,spine=a<.11&&x>-.88&&x<.89,arms=Math.abs(x+.12)<.115&&a<.57;
-   const modules=((x>.22&&x<.54)||(x<-.35&&x>-.70))&&a>.25&&a<.47;
-   const core=Math.abs(x+.13)<.24&&a<.24;
-   body=ring||spine||arms||modules||core;z=core?5:modules?4:3;surface=spine||arms?VX.FRAME:VX.ARMOR;
-   if(type==='bastion'||type==='flagship'){body=body||(Math.abs(x+.05)<.66&&a>.48&&a<.56);}
-   if(x<-.74)surface=VX.ENGINE;if(modules&&x>.3)surface=VX.STRIPE;
-  }
- }else if(f==='reavers'){
-  const w=tiny?.10:.20;const core=x>-.86&&x<.90&&a<Math.max(.045,w*(.75-.30*x));
-  const upper=insidePoly(x,y,[[-.65,-.08],[-.56,-.40],[.21,-.42],[.72,-.08]]);
-  const lower=insidePoly(x,y,[[-.80,.08],[-.67,.39],[-.10,.33],[.26,.08]]);
-  body=core||upper||lower;if(x>-.27&&x<-.11&&a>.13)body=false;z=core?4:2;surface=x<-.62?VX.ENGINE:a>.23?VX.STRIPE:VX.ARMOR;
- }else if(f==='choir'){
-  const core=((x+.05)/.81)**2+(y/(tiny?.1:.15))**2<1;
-  const arc=Math.abs(Math.hypot((x+.08)/.71,y/(tiny?.38:.47))-1)<.13;
-  const strut=Math.abs(x+.25)<.085&&a<.38;
-  const prow=x>.21&&x<.92&&a<.10;
-  body=core||arc||strut||prow;z=core?5:3;surface=arc?VX.STRIPE:VX.ARMOR;
- }else{
-  const core=insidePoly(x,y,[[-.86,0],[-.27,-.27],[.50,-.15],[.94,0],[.50,.15],[-.27,.27]]);
-  const points=insidePoly(x,a,[[-.60,.04],[-.66,.32],[-.12,.48],[.38,.25],[.63,.06]]);
-  body=core||points;z=core?5:3;surface=points?VX.STRIPE:VX.ARMOR;
- }
- if(Math.hypot(x,y)>.974)body=false;
- return{body,z:tiny?Math.min(z,3):z,surface};
-}
-function makeLivingModel(type,team){
- const key=type+':'+team;if(templates.has(key))return templates.get(key);
- const f=factionChoice[team],asset=gameEdition==='v2'?V2Assets.describe(f,type):null;
- const tiny=type==='fighter'||type==='bomber',nx=asset?asset.nx:tiny?(type==='fighter'?24:28):type==='flagship'?84:type==='bastion'?80:type==='carrier'?80:type==='battleship'?76:type==='cruiser'?68:type==='destroyer'?60:type==='spear'?72:54;
- const ny=asset?asset.ny:tiny?22:Math.round(nx*.73),nz=asset?asset.nz:tiny?4:7,cs=DEF[type].r*1.88/nx,plane=nx*ny,n=plane*nz;
- const mat=new Uint8Array(n),hp=new Uint8Array(n),role=new Uint8Array(n),heights=new Int8Array(plane);heights.fill(-1);
- for(let yy=0;yy<ny;yy++)for(let xx=0;xx<nx;xx++){
-  const x=(xx+.5-nx/2)*2/nx,y=(yy+.5-ny/2)*2/nx,p=asset?V2Assets.cell(type,f,x,y):shapeCell(type,f,x,y),col=xx+yy*nx;if(!p.body)continue;
-  const z=p.z;heights[col]=z-1;for(let zz=0;zz<z;zz++){const i=col+zz*plane,m=zz===z-1?p.surface:zz===0?VX.INNER:VX.FRAME;mat[i]=m;hp[i]=m===VX.ARMOR?240:m===VX.FRAME?200:150;}
- }
- // Attach every module to the principal hull using genuine material. Any
- // isolated single-cell contour artifacts are culled before systems are placed.
- let comps=gridComponents(mat,nx,ny,nz).sort((a,b)=>b.length-a.length);
- for(let j=1;j<comps.length;j++)for(const i of comps[j]){mat[i]=0;hp[i]=0;}
- for(let p=0;p<plane;p++){let z=nz-1;while(z>=0&&!mat[p+z*plane])z--;heights[p]=z;}
- const model={key,type,team,nx,ny,nz,plane,cs,mat,hp,role,count:0,totalHP:0,roles:new Uint32Array(8),guns:[],gunX:[],sprite:null,top:heights,rendition:2,factionStyle:f,compartments:null};
- if(asset){model.assetVersion=2;model.assetId=asset.id;model.assetRevision=asset.revision;model.pixelScale=4;}
- function install(targets,system,material,rad=1){
-  for(const [tx,ty] of targets){let best=-1,score=Infinity;for(let p=0;p<plane;p++){if(heights[p]<1)continue;const i=p+heights[p]*plane;if(role[i])continue;const x=(p%nx+.5-nx/2)*2/nx,y=(Math.floor(p/nx)+.5-ny/2)*2/nx,d=(x-tx)**2+(y-ty)**2;if(d<score){score=d;best=p;}}
-   if(best<0)continue;const bx=best%nx,by=Math.floor(best/nx);
-   for(let y=Math.max(0,by-rad);y<=Math.min(ny-1,by+rad);y++)for(let x=Math.max(0,bx-rad);x<=Math.min(nx-1,bx+rad);x++){
-    const p=x+y*nx,z=heights[p];if(z<0)continue;for(let zz=0;zz<=z;zz++){const i=p+zz*plane;if(!mat[i]||role[i])continue;role[i]=system;mat[i]=zz===z?material:zz===0?VX.INNER:material===VX.CORE?VX.CORE:VX.FRAME;hp[i]=mat[i]===VX.CORE?255:mat[i]===VX.ARMOR?240:200;}
-   }
-  }
- }
- install([[-.13,0]],5,VX.CORE,tiny?0:1);
- install(asset?asset.engines:[[-.64,-.25],[-.64,.25],[-.73,0]],1,VX.ENGINE,tiny?0:2);
- install([[.14,0]],7,VX.BRIDGE,tiny?0:1);
- if(type==='carrier'||type==='flagship'||type==='bastion')install([[-.24,-.29],[-.24,.29]],6,VX.HANGAR,2);
- const anchors=asset?(tiny?[asset.mounts[0]]:asset.mounts):tiny?[[.5,0]]:(f==='machine'?[[.54,-.40],[.54,.40],[-.40,0]]:f==='xenohive'?[[.55,-.3],[.55,.3],[-.3,0]]:[[.55,0],[.12,-.15],[-.42,.14]]);
- for(let k=0;k<anchors.length;k++)install([anchors[k]],k+2,VX.GUN,tiny?0:1);
- for(let i=0;i<n;i++)if(mat[i]){model.count++;model.totalHP+=hp[i];model.roles[role[i]]++;}
- for(let k=0;k<3;k++){let x=0,y=0,count=0;for(let i=0;i<n;i++)if(mat[i]&&role[i]===k+2){const p=i%plane;x+=(p%nx+.5-nx/2)*cs;y+=(Math.floor(p/nx)+.5-ny/2)*cs;count++;}model.guns.push({x:count?x/count:0,y:count?y/count:0,n:count});}
- model.gunX=model.guns.map(g=>g.x/DEF[type].r);model.top=topHeights(model);model.compartments=createCompartmentPlan(model);
- templates.set(key,model);return model;
-}
-function modelTemplate(type,team){if(gameEdition==='v2'&&componentFleet&&V2Assets.describe(factionChoice[team],type))return stockComponentModel(type,team);if(isAncientSide(team))return makeAncientModel(type,team);return gameEdition!=='v2'&&livingOptions.art==='legacy'?legacyModelTemplate(type,team):makeLivingModel(type,team);}
+// Every newly spawned vessel is the same connected blueprint available in Shipyard.
+function modelTemplate(type,team){return stockComponentModel(type,team);}
 function createCompartmentPlan(model){
  const {nx,ny,plane,mat,role}=model,roomAt=new Int8Array(plane);roomAt.fill(-1);const areas=Array.from({length:9},()=>({cols:[],cells:[],sx:0,sy:0,crew:0}));
  for(let p=0;p<plane;p++){
@@ -4374,7 +3999,7 @@ function paintHull(v,team,cutaway=false){
 // The counters record once per destroyed vessel, not per fragment or removed
 // voxel. Repair never changes a casualty total; a new sector starts a new ledger.
 const SPACE_SCALE=2;
-const livingOptions={art:'rebuilt',travel:'deliberate',crew:true,deckMode:'interior',watch:'manual',tab:'watch',reduceMotion:false};
+const livingOptions={art:'components',travel:'deliberate',crew:true,deckMode:'interior',watch:'manual',tab:'watch',reduceMotion:false};
 const CREW_COMPLEMENTS={
  militia:{fighter:1,bomber:3,frigate:24,destroyer:65,cruiser:180},
  human:{fighter:2,bomber:3,frigate:48,destroyer:160,cruiser:420,battleship:1200,carrier:1800,flagship:4200,bastion:5600,spear:650},
@@ -4600,7 +4225,7 @@ function downloadLedger(){const data={title:'Voidfront campaign casualty ledger'
 function setUXV2(enabled){
  experience.uxV2=!!enabled;root.classList.toggle('ux-v2',experience.uxV2);
  const toggle=$('uxV2Toggle');toggle.setAttribute('aria-checked',String(experience.uxV2));
- toggle.title=experience.uxV2?'Switch to the original interface':'Switch to UX v2';
+ toggle.title=experience.uxV2?'Switch to the original interface':'Switch to Modern UI';
  const inspector=$('inspect'),commands=inspector.querySelector('.cmd');
  if(experience.uxV2){$('shipOrder').after(commands);commands.after($('aiReason'));}
  else{$('shipSystems').before($('aiReason'));inspector.append(commands);}
@@ -4623,7 +4248,7 @@ function updateExperienceHUD(){
  $('v2PilotLabel').textContent=experience.pilots==='tactical'?(experience.factionTactics?'Individual pilots · faction tactics':'Individual pilots'):'Classic steering';factionTacticsUI();
 }
 function setupExperienceUI(){
- const toggle=document.createElement('button');toggle.id='uxV2Toggle';toggle.type='button';toggle.setAttribute('role','switch');toggle.setAttribute('aria-label','UX v2 interface');toggle.innerHTML='UX v2 <span class="ux-switch" aria-hidden="true"><i></i></span>';
+ const toggle=document.createElement('button');toggle.id='uxV2Toggle';toggle.type='button';toggle.setAttribute('role','switch');toggle.setAttribute('aria-label','Modern UI interface');toggle.innerHTML='Modern UI <span class="ux-switch" aria-hidden="true"><i></i></span>';
  root.querySelector('.tops').prepend(toggle);toggle.onclick=()=>setUXV2(!experience.uxV2);
  for(const team of [0,1]){const strength=document.createElement('div');strength.className='v2-strength';strength.innerHTML='<strong id="v2Units'+team+'">0</strong><span>'+(team?'Attacking':'Defending')+' ships</span>';root.querySelector('.side-'+team).append(strength);}
  const briefing=document.createElement('section');briefing.id='v2Briefing';briefing.className='v2-briefing';briefing.dataset.commandPanel='watch';
@@ -4656,12 +4281,12 @@ function setupLivingUI(){
  aside.insertBefore(fleet,sections[0]);fleet.querySelector('#fleetInspectHost').append($('inspect'));
  const pager=document.createElement('nav');pager.className='fleet-pager';pager.setAttribute('aria-label','Fleet registry pages');pager.innerHTML='<button id="fleetPrev" aria-label="Previous fleet page">← Previous</button><span id="fleetPageLabel" aria-live="polite"></span><button id="fleetNext" aria-label="Next fleet page">Next →</button>';
  $('fleetRoster').before(pager);$('fleetPrev').onclick=()=>{rosterPage=Math.max(0,rosterPage-1);updateRoster(true);};$('fleetNext').onclick=()=>{rosterPage++;updateRoster(true);};
- const settings=document.createElement('section');settings.className='section living-settings';settings.dataset.commandPanel='settings';settings.innerHTML=`<div class="section-title">FLEET PRESENTATION</div><label for="hullStyle" class="hint">Hull geometry · new battle</label><select id="hullStyle"><option value="rebuilt">Living Fleets · rebuilt assets</option><option value="legacy">Legacy Origin War silhouettes</option><option value="v2">V2 · physical faction hulls</option></select><p class="hint">V2 opens battle setup before replacing this fight.</p><label for="travelStyle" class="hint">Strategic travel</label><select id="travelStyle"><option value="deliberate">Deliberate · deep-space transfers</option><option value="classic">Classic · faster transfers</option></select><p class="hint">The theater is 144,000 × 84,000 units—four times the prior area. Combat stays local. Travel time is a gameplay abstraction, not an astronomical model.</p><label class="toggle"><input id="showDeckCrew" type="checkbox" checked>Representative crew in interiors</label><p class="hint">Interior rooms track real hull damage. Crew markers illustrate activity; individual navigation, injuries and evacuation are not simulated.</p>`;
+ const settings=document.createElement('section');settings.className='section living-settings';settings.dataset.commandPanel='settings';settings.innerHTML=`<div class="section-title">FLEET PRESENTATION</div><strong>V3 · Component fleets</strong><p class="hint">Every faction flies its own connected, painted grid ships. Open Shipyard to customize a design.</p><button id="settingsShipyard" type="button">Open Shipyard</button><label for="travelStyle" class="hint">Strategic travel</label><select id="travelStyle"><option value="deliberate">Deliberate · deep-space transfers</option><option value="classic">Classic · faster transfers</option></select><p class="hint">The theater is 144,000 × 84,000 units—four times the prior area. Combat stays local. Travel time is a gameplay abstraction, not an astronomical model.</p><label class="toggle"><input id="showDeckCrew" type="checkbox" checked>Representative crew in interiors</label><p class="hint">Interior rooms track real hull damage. Crew markers illustrate activity; individual navigation, injuries and evacuation are not simulated.</p>`;
  aside.insertBefore(settings,sections[0]);
  const nav=document.createElement('nav');nav.className='atlas-nav';nav.setAttribute('aria-label','Command panels');nav.innerHTML=[['watch','Watch','watch'],['fleet','Fleet','fleet'],['command','Command','command'],['weapons','Arsenal','weapons'],['settings','Systems','settings']].map(([id,label,icon])=>`<button data-command-tab="${id}" aria-selected="${id==='watch'}" aria-label="${label}">${svgIcon(icon)}<span>${label}</span></button>`).join('');root.querySelector('.layout').prepend(nav);
  for(const b of nav.children)b.onclick=()=>selectCommandTab(b.dataset.commandTab);
  const score=root.querySelector('.score');score.innerHTML=[0,1].map(team=>`<div class="fleet-totals side-${team}"><span id="soulLabel${team}" class="faction-name"></span><div class="soul-number"><b id="souls${team}">0</b><small>SOULS LOST</small></div><span class="force-small"><b id="${team?'red':'blue'}N">0</b> capitals<span id="${team?'red':'blue'}F"></span> <i id="lossShips${team}">0 ships lost</i></span></div>`).join('')+`<span id="soulScope" class="ledger-scope">CAMPAIGN LEDGER</span>`;
- root.querySelector('.brand small').textContent='LIVING FLEETS';
+ root.querySelector('.brand small').textContent='COMPONENT FLEETS / V3';
  const caption=document.createElement('div');caption.className='film-heading overlay';caption.innerHTML='<small id="filmMode">FREE CAMERA</small><strong id="filmCaption">SOL SYSTEM</strong>';canvas.parentElement.append(caption);
  const dock=document.createElement('div');dock.className='film-dock';dock.innerHTML='<button id="filmDirector" aria-pressed="false">DIRECTOR</button><button id="filmPause">Pause</button><span id="filmClock" class="mono">00:00</span><button id="filmSlower" aria-label="Decrease simulation speed">−</button><strong id="filmSpeed" class="mono">0.75×</strong><button id="filmFaster" aria-label="Increase simulation speed">+</button><button id="filmInterior">INTERIOR <kbd>I</kbd></button>';canvas.parentElement.append(dock);
  const cinemaCount=document.createElement('div');cinemaCount.id='cinemaLosses';canvas.parentElement.append(cinemaCount);
@@ -4675,15 +4300,9 @@ function setupLivingUI(){
  $('deckZoomIn').onclick=()=>{deckCamera.zoom=Math.min(2.5,deckCamera.zoom*1.25);drawInterior(true);};$('deckZoomOut').onclick=()=>{deckCamera.zoom=Math.max(.65,deckCamera.zoom/1.25);drawInterior(true);};$('deckOverview').onclick=()=>{roomSelected=-1;deckCamera.zoom=1;drawInterior(true);};
  $('interiorFollow').onclick=()=>{if(interiorShip?.alive){const s=interiorShip;closeInterior();viewShip(s,true);}};
  $('interiorCanvas').onclick=e=>{const box=e.target.getBoundingClientRect(),x=e.clientX-box.left,y=e.clientY-box.top;const r=roomHitBoxes.find(r=>x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h);if(r){roomSelected=r.id;drawInterior(true);}};
+ $('settingsShipyard').onclick=()=>root.__shipyardUI?.open();
  $('fleetSearch').oninput=()=>updateRoster(true);$('fleetFilter').onchange=()=>updateRoster(true);$('ledgerExport').onclick=downloadLedger;
- $('hullStyle').onchange=e=>{
-  const v=e.target.value;
-  if(v==='v2'||gameEdition==='v2'){
-   e.target.value=gameEdition==='v2'?'v2':livingOptions.art;
-   root.dispatchEvent(new CustomEvent('vf-open-battle-setup',{detail:{edition:v==='v2'?'v2':'v1',...(v==='v2'?{}:{art:v})}}));return;
-  }
-  const action=()=>{livingOptions.art=v;templates.clear();shipSprites.clear();reset();};if(shouldDeferGameAction())deferGameAction(action);else action();
- };$('travelStyle').onchange=e=>livingOptions.travel=e.target.value;$('showDeckCrew').onchange=e=>livingOptions.crew=e.target.checked;
+ $('travelStyle').onchange=e=>livingOptions.travel=e.target.value;$('showDeckCrew').onchange=e=>livingOptions.crew=e.target.checked;
  document.addEventListener('keydown',e=>{if(!$('interiorDialog').hidden){if(e.key==='Escape'){closeInterior();e.preventDefault();}else if(e.key==='Tab'){const focusable=[...$('interiorDialog').querySelectorAll('button:not([disabled]),input,select,[tabindex="0"]')].filter(n=>n.getClientRects().length);const first=focusable[0],last=focusable.at(-1);if(e.shiftKey&&(document.activeElement===first||!$('interiorDialog').contains(document.activeElement))){last?.focus();e.preventDefault();}else if(!e.shiftKey&&(document.activeElement===last||!$('interiorDialog').contains(document.activeElement))){first?.focus();e.preventDefault();}}if(!['INPUT','SELECT'].includes(e.target.tagName))e.stopImmediatePropagation();return;}if(e.key.toLowerCase()==='i'&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)){openSelected();e.preventDefault();e.stopImmediatePropagation();}},{capture:true,signal:uiAbort.signal});
  selectCommandTab('watch');
 }
@@ -5598,42 +5217,6 @@ function drawDroneTender(s,sc){
   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(s.angle);ctx.fillStyle='#242832';ctx.beginPath();ctx.ellipse(0,0,r*1.5,r*1.13,0,0,TAU);ctx.fill();ctx.strokeStyle='#d9a441';ctx.lineWidth=Math.max(.6/sc,r*.12);ctx.stroke();ctx.fillStyle='#9febff';ctx.beginPath();ctx.ellipse(r*.07,0,r*.78,r*.54,0,0,TAU);ctx.fill();ctx.restore();}
 }
 
-function makeAncientModel(type,team){
- const key='ancients:'+type+':'+team;if(templates.has(key))return templates.get(key);
- const asset=gameEdition==='v2'?V2Assets.describe('ancients',type):null;
- const tiny=false,nx=asset?asset.nx:type==='flagship'?96:type==='bastion'?88:type==='carrier'?86:type==='battleship'?84:76;
- const ny=asset?asset.ny:Math.round(nx*.83),nz=asset?asset.nz:7,cs=ANCIENT_HULLS[type].r*1.88/nx,plane=nx*ny,n=plane*nz,f='ancients';
- const mat=new Uint8Array(n),hp=new Uint8Array(n),role=new Uint8Array(n),heights=new Int8Array(plane);heights.fill(-1);
- for(let yy=0;yy<ny;yy++)for(let xx=0;xx<nx;xx++){
-  const x=(xx+.5-nx/2)*2/nx,y=(yy+.5-ny/2)*2/nx,p=asset?V2Assets.cell(type,'ancients',x,y):ancientShape(type,x,y),col=xx+yy*nx;if(!p.body)continue;
-  const z=p.z;heights[col]=z-1;for(let zz=0;zz<z;zz++){const i=col+zz*plane,m=zz===z-1?p.surface:zz===0?VX.INNER:VX.FRAME;mat[i]=m;hp[i]=m===VX.ARMOR?240:m===VX.FRAME?200:150;}
- }
- // Attach every module to the principal hull using genuine material. Any
- // isolated single-cell contour artifacts are culled before systems are placed.
- let comps=gridComponents(mat,nx,ny,nz).sort((a,b)=>b.length-a.length);
- for(let j=1;j<comps.length;j++)for(const i of comps[j]){mat[i]=0;hp[i]=0;}
- for(let p=0;p<plane;p++){let z=nz-1;while(z>=0&&!mat[p+z*plane])z--;heights[p]=z;}
- const model={key,type,team,nx,ny,nz,plane,cs,mat,hp,role,count:0,totalHP:0,roles:new Uint32Array(8),guns:[],gunX:[],sprite:null,top:heights,rendition:2,factionStyle:f,compartments:null};
- if(asset){model.assetVersion=2;model.assetId=asset.id;model.assetRevision=asset.revision;model.pixelScale=4;}
- function install(targets,system,material,rad=1){
-  for(const [tx,ty] of targets){let best=-1,score=Infinity;for(let p=0;p<plane;p++){if(heights[p]<1)continue;const i=p+heights[p]*plane;if(role[i])continue;const x=(p%nx+.5-nx/2)*2/nx,y=(Math.floor(p/nx)+.5-ny/2)*2/nx,d=(x-tx)**2+(y-ty)**2;if(d<score){score=d;best=p;}}
-   if(best<0)continue;const bx=best%nx,by=Math.floor(best/nx);
-   for(let y=Math.max(0,by-rad);y<=Math.min(ny-1,by+rad);y++)for(let x=Math.max(0,bx-rad);x<=Math.min(nx-1,bx+rad);x++){
-    const p=x+y*nx,z=heights[p];if(z<0)continue;for(let zz=0;zz<=z;zz++){const i=p+zz*plane;if(!mat[i]||role[i])continue;role[i]=system;mat[i]=zz===z?material:zz===0?VX.INNER:material===VX.CORE?VX.CORE:VX.FRAME;hp[i]=mat[i]===VX.CORE?255:mat[i]===VX.ARMOR?240:200;}
-   }
-  }
- }
- install([[-.13,0]],5,VX.CORE,tiny?0:1);
- install([[-.64,-.25],[-.64,.25],[-.73,0]],1,VX.ENGINE,tiny?0:2);
- install([[.14,0]],7,VX.BRIDGE,tiny?0:1);
- if(type==='carrier'||type==='flagship'||type==='bastion')install([[-.24,-.29],[-.24,.29]],6,VX.HANGAR,2);
- const anchors=tiny?[[.5,0]]:(f==='machine'?[[.54,-.40],[.54,.40],[-.40,0]]:f==='xenohive'?[[.55,-.3],[.55,.3],[-.3,0]]:[[.64,0],[.15,-.30],[-.34,.28]]);
- for(let k=0;k<anchors.length;k++)install([anchors[k]],k+2,VX.GUN,tiny?0:1);
- for(let i=0;i<n;i++)if(mat[i]){model.count++;model.totalHP+=hp[i];model.roles[role[i]]++;}
- for(let k=0;k<3;k++){let x=0,y=0,count=0;for(let i=0;i<n;i++)if(mat[i]&&role[i]===k+2){const p=i%plane;x+=(p%nx+.5-nx/2)*cs;y+=(Math.floor(p/nx)+.5-ny/2)*cs;count++;}model.guns.push({x:count?x/count:0,y:count?y/count:0,n:count});}
- model.gunX=model.guns.map(g=>g.x/ANCIENT_HULLS[type].r);model.top=topHeights(model);model.compartments=createCompartmentPlan(model);
- templates.set(key,model);return model;
-}
 // THE ANCIENTS — an original capital-only faction, additive to Biter FreezeFix.
 // Historical motifs: winged solar discs / stepped sanctuary architecture.
 // Research-inspired fiction, not a radiation-shield simulator or copied game code.
@@ -5661,43 +5244,6 @@ function installAncientCatalog(){
  VESSEL_NAMES.ancients=['First Light','Silent Testament','Crown Beyond Time','Last Witness','Memory of Suns','Axiom of Dawn','Unbroken Covenant','Thousand-Year Vigil','Garden of Stars'];
  ESC_PROFILES.ancients={title:'THE RELIC ARMADA / CAPITALS ONLY',note:'Ascendant ivory megaships. Hardened outer and inner wards, heavy Canticle/Judgement energy lances, rapid Corona screens and large finite shared shield reserves. Capital-only; fighter swarms alone are a poor counter.'};
  WEAPONS.ancients={...ANCIENT_AMMO,speed:1,damage:1,pellets:1,splash:24};
-}
-function ancientShape(type,x,y){
- const ay=Math.abs(y),xx=x+.06;let body=false,z=3,surface=VX.ARMOR;
- if(type==='cruiser'){
-  const diamond=Math.abs(xx)*.83+ay*1.32,wing=diamond>.49&&diamond<.79;
-  const spine=x>-.83&&x<.91&&ay<.071,hub=((x+.21)/.19)**2+(y/.13)**2<1;
-  const strut=Math.abs(x+.23)<.058&&ay<.44;
-  const prow=x>.30&&x<.90&&ay>.08&&ay<.20*(.96-x)+.092;
-  body=wing||spine||hub||strut||prow;z=hub?6:spine?4:3;surface=wing&&diamond>.70?VX.STRIPE:spine?VX.FRAME:VX.ARMOR;
- }else if(type==='battleship'){
-  const oct=Math.max(Math.abs(xx),ay*1.25)+.34*Math.min(Math.abs(xx),ay*1.25),ring=oct>.66&&oct<.86;
-  const spine=x>-.86&&x<.94&&ay<.073,core=Math.abs(x+.18)<.19&&ay<.18;
-  const diagonal=Math.abs(ay-Math.abs(xx)*.66)<.048&&Math.abs(xx)<.59;
-  const fins=x>.25&&x<.90&&ay>.13&&ay<.16+(.9-x)*.32;
-  body=ring||spine||core||diagonal||fins;z=core?6:spine?5:ring?3:4;surface=ring&&oct>.78?VX.STRIPE:diagonal?VX.FRAME:VX.ARMOR;
- }else if(type==='carrier'){
-  const r1=Math.hypot((x+.32)/.44,y/.44),r2=Math.hypot((x-.29)/.43,y/.44);
-  const hoops=r1>.72&&r1<1||r2>.72&&r2<1,spine=ay<.082&&x>-.82&&x<.85;
-  const braces=(Math.abs(x+.32)<.052||Math.abs(x-.29)<.052)&&ay<.43;
-  const vault=Math.abs(x+.04)<.17&&ay<.16;
-  body=hoops||spine||braces||vault;z=vault?6:spine?4:3;surface=hoops?VX.STRIPE:braces?VX.FRAME:VX.ARMOR;
- }else if(type==='flagship'){
-  const ell=Math.hypot((x+.07)/.85,y/.63),outer=ell>.83&&ell<1,inner=ell>.47&&ell<.62;
-  const spokes=(ay<.043||Math.abs(x+.07)<.05||Math.abs(ay-Math.abs(x+.07)*.69)<.043)&&ell<.96;
-  const nucleus=((x+.12)/.20)**2+(y/.18)**2<1;
-  const blade=x>.2&&x<.955&&ay<.05+(1-x)*.055;
-  body=outer||inner||spokes||nucleus||blade;z=nucleus?6:blade?5:spokes?3:4;surface=outer||inner?VX.STRIPE:spokes?VX.FRAME:VX.ARMOR;
- }else{
-  const oct=Math.max(Math.abs(x),ay*1.16)+.42*Math.min(Math.abs(x),ay*1.16),outer=oct>.58&&oct<.84;
-  const bars=(Math.abs(x)<.071&&ay<.73)||(ay<.071&&Math.abs(x)<.86);
-  const diag=Math.abs(ay-Math.abs(x)*.85)<.055&&Math.abs(x)<.56;
-  const core=Math.abs(x)<.21&&ay<.19;
-  body=outer||bars||diag||core;z=core?6:outer?4:3;surface=outer&&oct>.74?VX.STRIPE:diag?VX.FRAME:VX.ARMOR;
- }
- if(Math.hypot(x,y)>.975)body=false;
- if(body&&x<-.71&&ay<.23)surface=VX.ENGINE;
- return{body,z,surface};
 }
 function ancientEtching(v,g,bx,by,ppc,palette){
  // Decals are source-atop: missing hull and real openings stay transparent.
@@ -6087,7 +5633,7 @@ let squadronIndex=null;
 function squadronKey(s){return s.team+':'+systemOf(s)+':'+s.objective;}
 function squadronPlan(s){
  if(!experience.squadrons||experience.pilots!=='tactical'||s.order||s.retreating||s.transit||s.r>=20)return null;
- if(gameEdition==='v2')return v2SquadronPlan(s);
+ if(gameEdition!=='v1')return v2SquadronPlan(s);
  // One complete index per simulation tick; groups are read only once. No
  // per-pilot full-fleet scan, actor limit, RNG use or changing sensor cadence.
  if(squadronIndex?.tick!==tick||squadronIndex.ships!==ships){
@@ -6124,6 +5670,9 @@ function squadronGoal(s,t){
  if(sim<(p.regroupUntil||0)){p.phase='Regroup';p.reason='Carrier lost. Reforming with the surviving wing before returning to combat.';s.aiMode='WING / REGROUP';return{x:p.regroupX+p.side*120,y:p.regroupY+(s.id%7-3)*55,stop:true};}
  const state=squadronPlan(s);if(!state)return null;
  const {wing,plan}=state;
+ // Idle bombers do not pull a whole escort fleet into repeated cover points.
+ // Guard/escort formations own transit until the wing has a combat assignment.
+ if(gameEdition==='v3'&&!plan.targetId&&!wing.retreating&&sim>=(plan.withdrawUntil||0))return null;
  if(s.type==='bomber'&&plan.targetId===t?.id&&sim<plan.launchAt){
   const a=Math.atan2(s.y-t.y,s.x-t.x),r=Math.max(t.r+600,s.d.range*.9);
   p.phase='Rally strike';p.reason='Rallying for a shared bombing window. Individual attack passes follow launch.';s.aiMode='STRIKE WING / RALLY';
@@ -6150,8 +5699,10 @@ function v2SquadronPlan(s){
  }
  const index=v2WingIndex,p=shipPilot(s),key=squadronKey(s);
  let wing=s.type==='bomber'?index.byGroup.get(s.group?s.team+':'+s.group.id:'ship:'+s.id):index.byId.get(p.wingId);
- const eligible=o=>o&&o.alive&&!o.transit&&o.warp<=0&&!o.order&&!o.retreating&&squadronKey(o)===key&&(s.type==='bomber'||dist(s,o)<=sensorRange(s));
- if(!eligible(wing)||s.type!=='bomber'&&sim>=(p.wingCommitUntil||0)){
+ const withdrawing=gameEdition==='v3'&&s.type==='fighter'?shipsById.get(p.wingId):null;
+ if(withdrawing?.retreating)wing=withdrawing;
+ const eligible=o=>o&&o.alive&&!o.transit&&o.warp<=0&&!o.order&&(!o.retreating||o===withdrawing)&&squadronKey(o)===key&&(s.type==='bomber'||dist(s,o)<=sensorRange(s));
+ if(!eligible(wing)||s.type!=='bomber'&&sim>=(p.wingCommitUntil||0)&&!(wing===withdrawing&&wing?.retreating)){
   let best=null,score=Infinity;
   for(const o of index.grid.near(s.x,s.y,sensorRange(s),[])){
    if(!eligible(o))continue;
@@ -6299,7 +5850,7 @@ function machineShape(type,x,y){
 const MACHINE_WEAPONS={};let machineCircuit=null;
 function machineNetwork(s){
  if(s.factionKey!=='machine'||!experience.factionTactics||experience.pilots!=='tactical')return null;
- if(gameEdition==='v2')return v2MachineNetwork(s);
+ if(gameEdition!=='v1')return v2MachineNetwork(s);
  if(machineCircuit?.tick!==tick||machineCircuit.ships!==ships){
   const circuits=new Map();for(const o of ships){if(!o.alive||o.transit||o.warp>0||o.factionKey!=='machine'||o.order||o.retreating)continue;
    const key=o.team+':'+systemOf(o);let c=circuits.get(key);if(!c){c={foundry:null,focus:null};circuits.set(key,c);}
@@ -6365,7 +5916,7 @@ function setupSandboxUI(){
 
 const PREFS_KEY='voidfront.prefs.v1';let prefsTimer=0,prefsMem=null;
 function writePrefs(){
- const data={version:1,factionChoice:{...factionChoice},v2:{edition:gameEdition,seed:battleSeed,...(componentFleet?{components:true}:{})},options:{speed:options.speed,production:options.production,reinforce:options.reinforce,reinforceDefender:options.reinforceDefender,reinforceAttacker:options.reinforceAttacker,interval:options.interval,xray:options.xray,director:options.director,shakes:options.shakes,sound:options.sound},graphics:{preference:graphics.preference},simulation:{preference:simulation.preference},quality,livingOptions:{art:livingOptions.art,travel:livingOptions.travel,crew:livingOptions.crew,deckMode:livingOptions.deckMode,watch:livingOptions.watch,tab:livingOptions.tab},experience:{uxV2:experience.uxV2,pilots:experience.pilots,factionTactics:experience.factionTactics,agileFighters:experience.agileFighters,squadrons:experience.squadrons,concordWarp:experience.concordWarp,combatGuides:experience.combatGuides,factionCues:experience.factionCues},debrisSeconds:debrisCleanup.seconds};
+ const data={version:1,gameVersion:3,factionChoice:{...factionChoice},v2:{edition:gameEdition,seed:battleSeed,...(componentFleet?{components:true}:{})},options:{speed:options.speed,production:options.production,reinforce:options.reinforce,reinforceDefender:options.reinforceDefender,reinforceAttacker:options.reinforceAttacker,interval:options.interval,xray:options.xray,director:options.director,shakes:options.shakes,sound:options.sound},graphics:{preference:graphics.preference},simulation:{preference:simulation.preference},quality,livingOptions:{art:livingOptions.art,travel:livingOptions.travel,crew:livingOptions.crew,deckMode:livingOptions.deckMode,watch:livingOptions.watch,tab:livingOptions.tab},experience:{uxV2:experience.uxV2,pilots:experience.pilots,factionTactics:experience.factionTactics,agileFighters:experience.agileFighters,squadrons:experience.squadrons,concordWarp:experience.concordWarp,combatGuides:experience.combatGuides,factionCues:experience.factionCues},debrisSeconds:debrisCleanup.seconds};
  let raw=null;
  try{raw=JSON.stringify(data);}catch(e){return;}
  prefsMem=raw;
@@ -6384,9 +5935,6 @@ function reflectPrefsToControls(){
  if($('quality'))$('quality').value=quality?'high':'low';
  if($('rendererSelect'))$('rendererSelect').value=graphics.preference;
  if($('simulationSelect'))$('simulationSelect').value=simulation.preference;
- if($('hullStyle')){
-  const select=$('hullStyle');select.disabled=false;select.value=gameEdition==='v2'?'v2':livingOptions.art;select.title='V2 opens battle setup before replacing the current fight.';
- }
  if($('travelStyle'))$('travelStyle').value=livingOptions.travel;
  if($('showDeckCrew'))$('showDeckCrew').checked=livingOptions.crew;
  if($('interiorExterior'))$('interiorExterior').setAttribute('aria-pressed',String(livingOptions.deckMode==='exterior'));
@@ -6403,18 +5951,19 @@ function loadPrefs(){
  try{
   const o=data.options||{};
   for(const team of [0,1])if(FACTION_LIBRARY[team][data.factionChoice?.[team]])factionChoice[team]=data.factionChoice[team];
-  gameEdition=data.v2?.edition==='v2'?'v2':'v1';componentFleet=gameEdition==='v2'&&data.v2?.components===true;battleSeed=Number.isSafeInteger(data.v2?.seed)?data.v2.seed:null;Object.assign(v2Engine,V2_DEFAULT_KERNELS);
+  // Preferences choose play style, never obsolete ship generators.
+  gameEdition='v3';componentFleet=true;livingOptions.art='components';battleSeed=Number.isSafeInteger(data.v2?.seed)&&data.v2.seed>=0&&data.v2.seed<=4294967295?data.v2.seed:null;Object.assign(v2Engine,V2_DEFAULT_KERNELS);
   if(Number.isFinite(Number(o.speed)))options.speed=clamp(Math.round(Number(o.speed)/SPEED_STEP)*SPEED_STEP,SPEED_MIN,SPEED_MAX);
   for(const k of ['production','reinforce','reinforceDefender','reinforceAttacker','xray','director','shakes','sound'])if(typeof o[k]==='boolean')options[k]=o[k];
   if(Number.isFinite(Number(o.interval)))options.interval=clamp(Math.round(Number(o.interval)),2,30);
   if(data.graphics&&['auto','webgpu','canvas'].includes(data.graphics.preference))graphics.preference=data.graphics.preference;
   if(data.simulation&&['auto','webgpu','cpu'].includes(data.simulation.preference))simulation.preference=data.simulation.preference;
   if(typeof data.quality==='boolean')quality=data.quality;
-  if(typeof data.experience?.uxV2==='boolean')experience.uxV2=data.experience.uxV2;
+  if(data.gameVersion===3&&typeof data.experience?.uxV2==='boolean')experience.uxV2=data.experience.uxV2;
   if(['tactical','classic'].includes(data.experience?.pilots))experience.pilots=data.experience.pilots;if(typeof data.experience?.factionTactics==='boolean')experience.factionTactics=data.experience.factionTactics;
   for(const k of ['agileFighters','squadrons','concordWarp','combatGuides','factionCues'])if(typeof data.experience?.[k]==='boolean')experience[k]=data.experience[k];
   const lo=data.livingOptions||{};
-  if(['rebuilt','legacy'].includes(lo.art))livingOptions.art=lo.art;
+  // Old hull-style preferences migrate to the V3 component fleet.
   if(['deliberate','classic'].includes(lo.travel))livingOptions.travel=lo.travel;
   if(typeof lo.crew==='boolean')livingOptions.crew=lo.crew;
   if(['interior','exterior'].includes(lo.deckMode))livingOptions.deckMode=lo.deckMode;
@@ -6424,13 +5973,15 @@ function loadPrefs(){
  reflectPrefsToControls();
  return true;
 }
-const PREFS_CONTROLS=new Set(['humanFaction','enemyFaction','uxV2Toggle','pilotMode','factionTactics','agileFighters','squadrons','concordWarp','combatGuides','factionCues','reinforceDefender','reinforceAttacker','timescale','director','production','reinforce','shakes','xray','sound','interval','quality','rendererSelect','simulationSelect','hullStyle','travelStyle','showDeckCrew','debrisLifetime','watchDirector','filmDirector','filmFaster','filmSlower','contactJump','interiorExterior','interiorCutaway']);
+const PREFS_CONTROLS=new Set(['humanFaction','enemyFaction','uxV2Toggle','pilotMode','factionTactics','agileFighters','squadrons','concordWarp','combatGuides','factionCues','reinforceDefender','reinforceAttacker','timescale','director','production','reinforce','shakes','xray','sound','interval','quality','rendererSelect','simulationSelect','travelStyle','showDeckCrew','debrisLifetime','watchDirector','filmDirector','filmFaster','filmSlower','contactJump','interiorExterior','interiorCutaway']);
 for(const type of ['change','input'])root.addEventListener(type,e=>{if(e.target&&PREFS_CONTROLS.has(e.target.id))savePrefs();});
 root.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.target.closest('button'):null;if(!t)return;if(PREFS_CONTROLS.has(t.id)||t.hasAttribute('data-command-tab'))savePrefs();});
 let lastMapDraw=0;
 const v2DefaultRules=v2RuleSettings();
 setupAncientUI();
-setupLivingUI();setupTriadUI();setupExperienceUI();setupSandboxUI();setupDebrisCleanup();setupComputeUI();loadPrefs();makeBackdrop();resize();applyFactionSettings(true);reset();if(paused){$('pause').textContent='Resume';$('pause').setAttribute('aria-pressed','true');$('shakes').checked=false;notice('Reduced-motion preference detected. Press Resume to begin.');}
+setupLivingUI();setupTriadUI();setupExperienceUI();setupSandboxUI();
+for(const [key,profile]of Object.entries(FACTION_LIBRARY[0]))Components.setPalette(key,profile.palette,ART_PALETTES[key],profile.names);
+setupDebrisCleanup();setupComputeUI();loadPrefs();makeBackdrop();resize();applyFactionSettings(true);reset();writePrefs();if(paused){$('pause').textContent='Resume';$('pause').setAttribute('aria-pressed','true');$('shakes').checked=false;notice('Reduced-motion preference detected. Press Resume to begin.');}
 // Steering design: https://www.red3d.com/cwr/steer/gdc99/
 // Collision design reference: https://box2d.org/documentation/md_collision.html
 // Original JS implementation; no ORCA, Box2D or external engine is bundled.
@@ -6446,11 +5997,11 @@ root.__compute={status(){return{active:simulation.active,preference:simulation.p
 root.__origins={state(){return{flightStats:{...flightStats},godStats:{...godStats},godFields:godFields.map(e=>({...e,hits:[...e.hits]})),homeAssembly:homeAssembly.map(a=>a?{count:a.count,maxDistance:a.maxDistance,site:a.home.id}:null),interceptorEnabled,flightTrial};},godCast,loadInterceptorTrial,traceInterceptorBeam,launchSeeker,updateGuidedMissiles,updateInterceptorArsenals,updateGodArsenal,updateOriginHUD,initInterceptor,beginHomeAssembly,homeSpawnPosition,completeHomeAssembly,FLIGHT_KIT};
 root.__graphics={status(){return {preference:graphics.preference,active:graphics.active,checking:graphics.checking,reason:graphics.reason,errors:graphics.errors.slice(),secureContext:isSecureContext,apiAvailable:!!navigator.gpu,stats:graphics.engine?{...graphics.engine.stats}:null,adapter:graphics.engine?.adapterInfo||null,contextId:graphics.engine?._ctx?graphics.engine._ctx.id:null,lossGuard:{...backendLoss.graphics}};},select:selectRenderer,snapshot:battlefieldPNG,loseDevice(){if(graphics.engine?.loseDevice)graphics.engine.loseDevice();else graphics.engine?.device.destroy();}};
 root.__render={setInstancing(on){vfInstancing.enabled=!!on;if(!on)vfInstancing.stats.frames=0;return vfInstancing.enabled;},setMode(m){vfInstancing.mode=(m==='ships'||m==='rounds')?m:'all';return vfInstancing.mode;},instancingStats(){return{enabled:vfInstancing.enabled,mode:vfInstancing.mode,...vfInstancing.stats};},shipFullExtent,extentVisible,smallCraftEligible,refVisible(x,y,r){return visible(x,y,r);},hullSpriteFor:hullSprite,drawShips,drawOrdnanceInstanced,drawOrdnanceReference};
-root.__living={options:livingOptions,ledger(){return ledger;},crewTables:CREW_COMPLEMENTS,viewShip,inspect:inspectVessel,close:closeInterior,rooms:getRoomStatus,build:makeLivingModel,renderInterior:drawInterior,tab:selectCommandTab,watch:setFilmMode,travelSeconds,destroyShip:explodeWreck,resetLedger,registerCrew,recordCasualty,paint:paintHull,model:modelTemplate};
+root.__living={options:livingOptions,ledger(){return ledger;},crewTables:CREW_COMPLEMENTS,viewShip,inspect:inspectVessel,close:closeInterior,rooms:getRoomStatus,build:modelTemplate,renderInterior:drawInterior,tab:selectCommandTab,watch:setFilmMode,travelSeconds,destroyShip:explodeWreck,resetLedger,registerCrew,recordCasualty,paint:paintHull,model:modelTemplate};
 root.__debris={options:debrisCleanup,setLifetime:setDebrisLifetime,clear:clearBattleDebris,opacity:debrisOpacity,makeFragment,chipAt,draw:drawWrecks,query(x,y,r){return debrisGrid.near(x,y,r,[]);}};
 root.__triad={systems:SYSTEMS,links:SYSTEM_LINKS,route:systemRoute,canJump:canSystemJump,systemOf,nearestSystem,entries:JUMP_ENTRIES,definition:shipDefinition,status(){return{started:interstellar.started,completed:interstellar.completed,blocked:interstellar.blocked,arrivalsWaiting:interstellar.arrivalsWaiting,records:interstellar.records.slice()};},focus:focusSystem,overview:triadOverview,send:dispatchSelectedSystem,showcase:warpShowcase,begin:beginSystemTransfer,advance:updateSystemTransfer,goal:interstellarGoal,enforce:enforceSystemBoundaries,safeArrival:safeSystemArrival};
 root.__ancients={ward:ANCIENT_WARD,load:ancientWardLoad,defs:ANCIENT_HULLS,profile:ANCIENT_PROFILE,stats:ancientStats,isAncient,init:initAncientShip,repair:repairAncient,service:serviceAncientShields,link:linkAncientWards,beam:traceAncientBeam,spear:launchAncientSpear,selectTarget:ancientTarget,update:updateAncients,encounter:loadAncientEncounter,allowed:ancientAllowed,state(){return {nodes:ancientNodes,links:ancientLinks,trial:ancientTrial,maxRadius:MAX_R}}};
-root.__test={setFaction,factionHullAllowed,reinforcementsEnabled,concordArrival,campaignProduction,setSandboxOption,squadronPlan,squadronGoal,flightAcceleration,flightTurn,sensorRange,dockRefit,chronicle(){return battleChronicle;},pilotDoctrine,pilotBroadsideAngle,setFactionTactics,steeringNeighbors,steeringCacheStats(){return{entries:steeringQueries.size,hits:steeringQueryHits,misses:steeringQueryMisses};},steeringKernelStats(){return steeringKernel.stats();},setPerformanceOverlay,performanceSnapshot(){return performanceOverlay.recorder.report();},setPilotMode,shipPilot,pilotCombatGoal,pilotTransitGoal,steeringVelocity,pilotTarget,packComputeRecords,prepareComputeRecord,setUXV2,experience,poolStats(){return{created:roundPoolCreated,reused:roundPoolReused,pooled:roundPool.length,retired:roundsRetired.length};},step(n=1){for(let i=0;i<n;i++)step();updateHUD();},state(){return{debrisCleanup,systems:SYSTEMS,interstellar,escalationStats,escalationOptions,arsenalTrial,terranStats,terranOptions,humanTrial,ships,rounds,rocks,statics,groups,sim,tick,owner,capture,fortFired,kills,launched,pending,camera,selected:[...selected],paused,mode,wrecks,chips,destruction,options,labMode,sites,bodies,warWave,homeTimer,siteCounts,warCounters,jumps,repairs,sectorCaptures,factionChoice,FACTIONS,COLORS,combatStats,combatRange,hitEffects};},refreshSpatialIndex(){sg.build(ships);tactical.build(ships);rg.build(statics);debrisGrid.build(wrecks);},templateStats(type,f){const key=type+':0',prev=factionChoice[0];templates.delete(key);factionChoice[0]=f;const m=modelTemplate(type,0);factionChoice[0]=prev;templates.delete(key);let z=0,n=0;for(let i=0;i<m.mat.length;i++)if(m.mat[i]){n++;z+=m.mat[i];}return{count:n,matSum:z};},finishAutoTrial,runReprobe(){return maybeReprobeGPU();},forceComputeRecovery(){forceRecoveryPending=true;},perf(on){return arguments.length?perfRecorder.enable(on):perfRecorder.report();},setTrialDecision(d){simulation.trial.decision=d||null;},autoTrial(){return{samples:(simulation.trial.samples||[]).length,decision:simulation.trial.decision?{...simulation.trial.decision}:null,reprobing:!!simulation.trial.reprobing,active:simulation.active,preference:simulation.preference,epoch:simulation.epoch,ready:!!simulation.engine?.ready,checking:!!simulation.checking,inFlight:!!simulation.inFlight,errors:simulation.errors.slice(-3),token:simulation.token}},rngState(){return seed;},initEscalation,escalationLayout,escalationRange,chooseEscalationTarget,updateEscalationArsenals,launchEscalation,traceEscalationBeam,coolEscalation,loadArsenalTrial,releaseSubmunitions,primerInteraction,ESC_GUNS,ESC_AMMO,loadHumanTrial,updateHumanArsenals,fireTerranBattery,mountIntegrity,terranMountPose,traceTerranBeam,interceptCandidate,resolvePDHit,initTerranArsenal,finishComputeRecord,resetTerranCombat,loadCombatRange,updateShield,restoreShield,rayShield,traceHullWide,initRound,impactImpulse,impactProjectile,armamentFor,fire,blastLineClear,wreckProxy,flushDamage,finishDamage,updateRounds,updateWrecks,detonate,updateMassProperties,wreckStaticContacts,SATContact,spawn,deployAt,orderAt,staticHit,clearAt,moveSafe,thinkCommanders,siteThreats,updateSupply,captureSites,beginTransfer,solarStep,scanTarget,frontFor,focusStronghold,damageHull,cutAt,repairHull,rayHull,gridComponents,fractureLab,hullData,select(id){selected.clear();selected.add(id);updateHUD();},pause(value=true){paused=value;accum=0;$('pause').textContent=paused?'Resume':'Pause';},setControl(t){const n=sites[focusSite];if(n){n.owner=t;n.capture=t===0?100:t===1?-100:0;n.timer=0;}owner=t;capture=n?n.capture:0;},screen:worldToScreen,render,metrics(){return{fps,lastLoad,world:[W,H],sites:sites.length,jumps,repairs,warCounters,templates:templates.size,wrecks:wrecks.length,chips:chips.length};},bench(sims=600,frames=180){const wasPaused=paused;paused=true;accum=0;for(let i=0;i<120;i++)step();const t0=performance.now();for(let i=0;i<sims;i++)step();const simMs=performance.now()-t0;const t1=performance.now();for(let i=0;i<frames;i++)render();const renderMs=performance.now()-t1;const t2=performance.now();for(let i=0;i<20;i++){updateHUD();simulationUI();}const hudMs=performance.now()-t2;const wrecksCount=wrecks.length;const worldSize=[W,H];paused=wasPaused;accum=0;return{simMsPerTick:simMs/sims,renderMsPerFrame:renderMs/frames,hudMsPerCall:hudMs/20,ships:ships.filter(s=>s.alive).length,wrecks:wrecksCount,rounds:rounds.length,world:worldSize};},invariants(){let finite=true,minRock=Infinity,drift=0,pairs=0;for(const s of ships){if(!s.alive)continue;if(s.transit)continue;finite=finite&&[s.x,s.y,s.vx,s.vy,s.hp,s.angle].every(Number.isFinite);for(const a of rg.near(s.x,s.y,s.r+180,[]))minRock=Math.min(minRock,Math.hypot(s.x-a.x,s.y-a.y)-s.r-a.r);for(const b of sg.near(s.x,s.y,s.r+MAX_R,[]))if(b.alive&&b.id>s.id&&Math.hypot(s.x-b.x,s.y-b.y)<(s.r+b.r)*.9)pairs++;}for(const p of rounds){drift=Math.max(drift,Math.abs(p.vx-p.ivx),Math.abs(p.vy-p.ivy));finite=finite&&[p.x,p.y,p.vx,p.vy].every(Number.isFinite);}return{finite,minRock,projectileDrift:drift,validVelocityEvents:rounds.every(p=>!p.velocityEvents||(['armor ricochet','armor penetration','asteroid ricochet'].includes(p.lastVelocityReason)||(p.guided&&p.lastVelocityReason==='guided seeker thrust')||(p.ramDrone&&p.lastVelocityReason==='ram drone thrust')||(p.biter&&p.lastVelocityReason==='biter swarm thrust'))),visualOverlapPairs:pairs,ships:ships.filter(s=>s.alive).length,rounds:rounds.length,sim};},rosterAudit(){const live={fighters:[0,0],bastions:[new Set(),new Set()]};for(const s of ships){if(!s.alive)continue;if(s.type==='fighter')live.fighters[s.team]++;if(s.type==='bastion')live.bastions[s.team].add(s.id);}const mismatches=[];for(let t=0;t<2;t++){if(live.fighters[t]!==unitRoster.fighters[t])mismatches.push('fighters team '+t+': live '+live.fighters[t]+' vs roster '+unitRoster.fighters[t]);const rosterIds=new Set();for(const o of unitRoster.bastions[t])rosterIds.add(o.id);for(const id of live.bastions[t])if(!rosterIds.has(id))mismatches.push('bastion '+id+' team '+t+' alive in ships but missing from roster');for(const id of rosterIds)if(!live.bastions[t].has(id))mismatches.push('bastion '+id+' team '+t+' in roster but not alive in ships');}return{fighters:[live.fighters[0],live.fighters[1]],bastions:[live.bastions[0].size,live.bastions[1].size],mismatches};},dispose:cleanup,__save:{getExtra(){return{...(gameEdition==='v2'||battleSeed!==null?{v2:{edition:gameEdition,assets:V2Assets.VERSION,seed:battleSeed,engine:{...v2Engine}}}:{}),pilotMode:experience.pilots,factionTactics:experience.factionTactics,sandbox:{agileFighters:experience.agileFighters,squadrons:experience.squadrons,concordWarp:experience.concordWarp,combatGuides:experience.combatGuides,factionCues:experience.factionCues,reinforceDefender:options.reinforceDefender,reinforceAttacker:options.reinforceAttacker,specialists:specialistSaveState()},chronicle:battleChronicle,warpCount:warpCount.slice(),nextWave:nextWave.slice(),zone:zone.slice(),serialGroup:serialGroup,fractureSerial:fractureSerial,campaignClock:campaignClock,brainTimer:brainTimer,focusSite:focusSite,followId:followId,directorTimer:directorTimer,directorTargetId:(directorTarget&&directorTarget.id)||null};},setExtra(v){if(!v||typeof v!=='object')return;gameEdition=v.v2?.edition==='v2'?'v2':'v1';battleSeed=Number.isSafeInteger(v.v2?.seed)?v.v2.seed:null;for(const k of ['queryCache','topology','lazyMaterial'])v2Engine[k]=gameEdition==='v2'&&(typeof v.v2?.engine?.[k]==='boolean'?v.v2.engine[k]:V2_DEFAULT_KERNELS[k]);v2WingIndex=v2MachineIndex=null;restoreSpecialistState(v.sandbox?.specialists);for(const k of ['agileFighters','squadrons','concordWarp','combatGuides','factionCues'])experience[k]=typeof v.sandbox?.[k]==='boolean'?v.sandbox[k]:false;for(const k of ['reinforceDefender','reinforceAttacker'])options[k]=typeof v.sandbox?.[k]==='boolean'?v.sandbox[k]:true;battleChronicle=v.chronicle||emptyChronicle();squadronIndex=null;sandboxControls();experience.factionTactics=typeof v.factionTactics==='boolean'?v.factionTactics:false;if(['classic','tactical'].includes(v.pilotMode)){experience.pilots=v.pilotMode;if($('pilotMode'))$('pilotMode').value=v.pilotMode;}factionTacticsUI();if(Array.isArray(v.warpCount))warpCount=v.warpCount.slice();if(Array.isArray(v.nextWave))nextWave=v.nextWave.slice();if(Array.isArray(v.zone))zone=v.zone.slice();if(typeof v.serialGroup==='number')serialGroup=v.serialGroup;if(typeof v.fractureSerial==='number')fractureSerial=v.fractureSerial;if(typeof v.campaignClock==='number')campaignClock=v.campaignClock;if(typeof v.brainTimer==='number')brainTimer=v.brainTimer;if(typeof v.focusSite==='number')focusSite=v.focusSite;if(typeof v.followId==='number'||v.followId===null)followId=v.followId;if(typeof v.directorTimer==='number')directorTimer=v.directorTimer;directorTarget=(typeof v.directorTargetId==='number')?(shipsById.get(v.directorTargetId)||null):null;},setScalars(v){sim=v.sim;tick=v.tick;seed=v.seed;id=v.id;if(typeof v.mode==='string')mode=v.mode;if(typeof v.labMode==='boolean')labMode=v.labMode;if(Number.isFinite(v.warWave))warWave=v.warWave;if(Number.isFinite(v.fortFired))fortFired=v.fortFired;if(Number.isFinite(v.jumps))jumps=v.jumps;if(Number.isFinite(v.repairs))repairs=v.repairs;if(Number.isFinite(v.sectorCaptures))sectorCaptures=v.sectorCaptures;if(Number.isFinite(v.owner))owner=v.owner;if(Number.isFinite(v.capture))capture=v.capture;if(Number.isFinite(v.campaignClock))campaignClock=v.campaignClock;if(Number.isFinite(v.brainTimer))brainTimer=v.brainTimer;if(Number.isFinite(v.focusSite))focusSite=v.focusSite;if(Number.isFinite(v.serialGroup))serialGroup=v.serialGroup;if(Number.isFinite(v.fractureSerial))fractureSerial=v.fractureSerial;if(typeof v.humanTrial==='boolean')humanTrial=v.humanTrial;if(typeof v.arsenalTrial==='boolean')arsenalTrial=v.arsenalTrial;},syncShips(sh){componentActors.clear();hasComponentShips=false;componentModels.clear();componentBlueprints.clear();componentDefinitions.clear();for(const s of sh)if(s.model?.componentVersion){componentActors.add(s);hasComponentShips=true;componentModels.set(s.modelKey,s.model);}pilotFormationCache=null;clearSteeringQueries();squadronIndex=null;machineCircuit=null;v2WingIndex=v2MachineIndex=null;shipsById.clear();templates.clear();for(const s of sh){shipsById.set(s.id,s);if(s.model)templates.set(s.modelKey||(isAncientSide(s.team)?'ancients:'+s.type+':'+s.team:s.type+':'+s.team),s.model);}if(directorTarget)directorTarget=shipsById.get(directorTarget.id)||null;restoreSpecialistRegistries();},syncRoster(sh){unitRoster.fighters=[0,0];unitRoster.bastions=[new Set(),new Set()];for(const s of sh){if(!s.alive)continue;if(s.team!==0&&s.team!==1)continue;if(s.type==='fighter')unitRoster.fighters[s.team]++;if(s.type==='bastion')unitRoster.bastions[s.team].add(s);}countFighters();},setSelected(ids){selected.clear();for(const n of ids)selected.add(n);},clearClaims(){claims.clear();}}};
+root.__test={setFaction,factionHullAllowed,reinforcementsEnabled,concordArrival,campaignProduction,setSandboxOption,squadronPlan,squadronGoal,flightAcceleration,flightTurn,sensorRange,dockRefit,chronicle(){return battleChronicle;},pilotDoctrine,pilotBroadsideAngle,setFactionTactics,steeringNeighbors,steeringCacheStats(){return{entries:steeringQueries.size,hits:steeringQueryHits,misses:steeringQueryMisses};},steeringKernelStats(){return steeringKernel.stats();},setPerformanceOverlay,performanceSnapshot(){return performanceOverlay.recorder.report();},setPilotMode,shipPilot,pilotCombatGoal,pilotTransitGoal,steeringVelocity,pilotTarget,packComputeRecords,prepareComputeRecord,setUXV2,experience,poolStats(){return{created:roundPoolCreated,reused:roundPoolReused,pooled:roundPool.length,retired:roundsRetired.length};},step(n=1){for(let i=0;i<n;i++)step();updateHUD();},state(){return{debrisCleanup,systems:SYSTEMS,interstellar,escalationStats,escalationOptions,arsenalTrial,terranStats,terranOptions,humanTrial,ships,rounds,rocks,statics,groups,sim,tick,owner,capture,fortFired,kills,launched,pending,camera,selected:[...selected],paused,mode,wrecks,chips,destruction,options,labMode,sites,bodies,warWave,homeTimer,siteCounts,warCounters,jumps,repairs,sectorCaptures,factionChoice,FACTIONS,COLORS,combatStats,combatRange,hitEffects};},refreshSpatialIndex(){sg.build(ships);tactical.build(ships);rg.build(statics);debrisGrid.build(wrecks);},templateStats(type,f){const key=type+':0',prev=factionChoice[0];templates.delete(key);factionChoice[0]=f;const m=modelTemplate(type,0);factionChoice[0]=prev;templates.delete(key);let z=0,n=0;for(let i=0;i<m.mat.length;i++)if(m.mat[i]){n++;z+=m.mat[i];}return{count:n,matSum:z};},finishAutoTrial,runReprobe(){return maybeReprobeGPU();},forceComputeRecovery(){forceRecoveryPending=true;},perf(on){return arguments.length?perfRecorder.enable(on):perfRecorder.report();},setTrialDecision(d){simulation.trial.decision=d||null;},autoTrial(){return{samples:(simulation.trial.samples||[]).length,decision:simulation.trial.decision?{...simulation.trial.decision}:null,reprobing:!!simulation.trial.reprobing,active:simulation.active,preference:simulation.preference,epoch:simulation.epoch,ready:!!simulation.engine?.ready,checking:!!simulation.checking,inFlight:!!simulation.inFlight,errors:simulation.errors.slice(-3),token:simulation.token}},rngState(){return seed;},initEscalation,escalationLayout,escalationRange,chooseEscalationTarget,updateEscalationArsenals,launchEscalation,traceEscalationBeam,coolEscalation,loadArsenalTrial,releaseSubmunitions,primerInteraction,ESC_GUNS,ESC_AMMO,loadHumanTrial,updateHumanArsenals,fireTerranBattery,mountIntegrity,terranMountPose,traceTerranBeam,interceptCandidate,resolvePDHit,initTerranArsenal,finishComputeRecord,resetTerranCombat,loadCombatRange,updateShield,restoreShield,rayShield,traceHullWide,initRound,impactImpulse,impactProjectile,armamentFor,fire,blastLineClear,wreckProxy,flushDamage,finishDamage,updateRounds,updateWrecks,detonate,updateMassProperties,wreckStaticContacts,SATContact,spawn,deployAt,orderAt,staticHit,clearAt,moveSafe,thinkCommanders,siteThreats,updateSupply,captureSites,beginTransfer,solarStep,scanTarget,frontFor,focusStronghold,damageHull,cutAt,repairHull,rayHull,gridComponents,fractureLab,hullData,select(id){selected.clear();selected.add(id);updateHUD();},pause(value=true){paused=value;accum=0;$('pause').textContent=paused?'Resume':'Pause';},setControl(t){const n=sites[focusSite];if(n){n.owner=t;n.capture=t===0?100:t===1?-100:0;n.timer=0;}owner=t;capture=n?n.capture:0;},screen:worldToScreen,render,metrics(){return{fps,lastLoad,world:[W,H],sites:sites.length,jumps,repairs,warCounters,templates:templates.size,wrecks:wrecks.length,chips:chips.length};},bench(sims=600,frames=180){const wasPaused=paused;paused=true;accum=0;for(let i=0;i<120;i++)step();const t0=performance.now();for(let i=0;i<sims;i++)step();const simMs=performance.now()-t0;const t1=performance.now();for(let i=0;i<frames;i++)render();const renderMs=performance.now()-t1;const t2=performance.now();for(let i=0;i<20;i++){updateHUD();simulationUI();}const hudMs=performance.now()-t2;const wrecksCount=wrecks.length;const worldSize=[W,H];paused=wasPaused;accum=0;return{simMsPerTick:simMs/sims,renderMsPerFrame:renderMs/frames,hudMsPerCall:hudMs/20,ships:ships.filter(s=>s.alive).length,wrecks:wrecksCount,rounds:rounds.length,world:worldSize};},invariants(){let finite=true,minRock=Infinity,drift=0,pairs=0;for(const s of ships){if(!s.alive)continue;if(s.transit)continue;finite=finite&&[s.x,s.y,s.vx,s.vy,s.hp,s.angle].every(Number.isFinite);for(const a of rg.near(s.x,s.y,s.r+180,[]))minRock=Math.min(minRock,Math.hypot(s.x-a.x,s.y-a.y)-s.r-a.r);for(const b of sg.near(s.x,s.y,s.r+MAX_R,[]))if(b.alive&&b.id>s.id&&Math.hypot(s.x-b.x,s.y-b.y)<(s.r+b.r)*.9)pairs++;}for(const p of rounds){drift=Math.max(drift,Math.abs(p.vx-p.ivx),Math.abs(p.vy-p.ivy));finite=finite&&[p.x,p.y,p.vx,p.vy].every(Number.isFinite);}return{finite,minRock,projectileDrift:drift,validVelocityEvents:rounds.every(p=>!p.velocityEvents||(['armor ricochet','armor penetration','asteroid ricochet'].includes(p.lastVelocityReason)||(p.guided&&p.lastVelocityReason==='guided seeker thrust')||(p.ramDrone&&p.lastVelocityReason==='ram drone thrust')||(p.biter&&p.lastVelocityReason==='biter swarm thrust'))),visualOverlapPairs:pairs,ships:ships.filter(s=>s.alive).length,rounds:rounds.length,sim};},rosterAudit(){const live={fighters:[0,0],bastions:[new Set(),new Set()]};for(const s of ships){if(!s.alive)continue;if(s.type==='fighter')live.fighters[s.team]++;if(s.type==='bastion')live.bastions[s.team].add(s.id);}const mismatches=[];for(let t=0;t<2;t++){if(live.fighters[t]!==unitRoster.fighters[t])mismatches.push('fighters team '+t+': live '+live.fighters[t]+' vs roster '+unitRoster.fighters[t]);const rosterIds=new Set();for(const o of unitRoster.bastions[t])rosterIds.add(o.id);for(const id of live.bastions[t])if(!rosterIds.has(id))mismatches.push('bastion '+id+' team '+t+' alive in ships but missing from roster');for(const id of rosterIds)if(!live.bastions[t].has(id))mismatches.push('bastion '+id+' team '+t+' in roster but not alive in ships');}return{fighters:[live.fighters[0],live.fighters[1]],bastions:[live.bastions[0].size,live.bastions[1].size],mismatches};},dispose:cleanup,__save:{getExtra(){return{...(gameEdition!=='v1'||battleSeed!==null?{v2:{edition:gameEdition,assets:V2Assets.VERSION,seed:battleSeed,engine:{...v2Engine}}}:{}),pilotMode:experience.pilots,factionTactics:experience.factionTactics,sandbox:{agileFighters:experience.agileFighters,squadrons:experience.squadrons,concordWarp:experience.concordWarp,combatGuides:experience.combatGuides,factionCues:experience.factionCues,reinforceDefender:options.reinforceDefender,reinforceAttacker:options.reinforceAttacker,specialists:specialistSaveState()},chronicle:battleChronicle,warpCount:warpCount.slice(),nextWave:nextWave.slice(),zone:zone.slice(),serialGroup:serialGroup,fractureSerial:fractureSerial,campaignClock:campaignClock,brainTimer:brainTimer,focusSite:focusSite,followId:followId,directorTimer:directorTimer,directorTargetId:(directorTarget&&directorTarget.id)||null};},setExtra(v){if(!v||typeof v!=='object')return;gameEdition=['v2','v3'].includes(v.v2?.edition)?v.v2.edition:'v1';battleSeed=Number.isSafeInteger(v.v2?.seed)?v.v2.seed:null;for(const k of ['queryCache','topology','lazyMaterial'])v2Engine[k]=gameEdition!=='v1'&&(typeof v.v2?.engine?.[k]==='boolean'?v.v2.engine[k]:V2_DEFAULT_KERNELS[k]);v2WingIndex=v2MachineIndex=null;restoreSpecialistState(v.sandbox?.specialists);for(const k of ['agileFighters','squadrons','concordWarp','combatGuides','factionCues'])experience[k]=typeof v.sandbox?.[k]==='boolean'?v.sandbox[k]:false;for(const k of ['reinforceDefender','reinforceAttacker'])options[k]=typeof v.sandbox?.[k]==='boolean'?v.sandbox[k]:true;battleChronicle=v.chronicle||emptyChronicle();squadronIndex=null;sandboxControls();experience.factionTactics=typeof v.factionTactics==='boolean'?v.factionTactics:false;if(['classic','tactical'].includes(v.pilotMode)){experience.pilots=v.pilotMode;if($('pilotMode'))$('pilotMode').value=v.pilotMode;}factionTacticsUI();if(Array.isArray(v.warpCount))warpCount=v.warpCount.slice();if(Array.isArray(v.nextWave))nextWave=v.nextWave.slice();if(Array.isArray(v.zone))zone=v.zone.slice();if(typeof v.serialGroup==='number')serialGroup=v.serialGroup;if(typeof v.fractureSerial==='number')fractureSerial=v.fractureSerial;if(typeof v.campaignClock==='number')campaignClock=v.campaignClock;if(typeof v.brainTimer==='number')brainTimer=v.brainTimer;if(typeof v.focusSite==='number')focusSite=v.focusSite;if(typeof v.followId==='number'||v.followId===null)followId=v.followId;if(typeof v.directorTimer==='number')directorTimer=v.directorTimer;directorTarget=(typeof v.directorTargetId==='number')?(shipsById.get(v.directorTargetId)||null):null;},setScalars(v){sim=v.sim;tick=v.tick;seed=v.seed;id=v.id;if(typeof v.mode==='string')mode=v.mode;if(typeof v.labMode==='boolean')labMode=v.labMode;if(Number.isFinite(v.warWave))warWave=v.warWave;if(Number.isFinite(v.fortFired))fortFired=v.fortFired;if(Number.isFinite(v.jumps))jumps=v.jumps;if(Number.isFinite(v.repairs))repairs=v.repairs;if(Number.isFinite(v.sectorCaptures))sectorCaptures=v.sectorCaptures;if(Number.isFinite(v.owner))owner=v.owner;if(Number.isFinite(v.capture))capture=v.capture;if(Number.isFinite(v.campaignClock))campaignClock=v.campaignClock;if(Number.isFinite(v.brainTimer))brainTimer=v.brainTimer;if(Number.isFinite(v.focusSite))focusSite=v.focusSite;if(Number.isFinite(v.serialGroup))serialGroup=v.serialGroup;if(Number.isFinite(v.fractureSerial))fractureSerial=v.fractureSerial;if(typeof v.humanTrial==='boolean')humanTrial=v.humanTrial;if(typeof v.arsenalTrial==='boolean')arsenalTrial=v.arsenalTrial;},syncShips(sh){componentActors.clear();hasComponentShips=false;componentModels.clear();componentBlueprints.clear();componentDefinitions.clear();for(const s of sh)if(s.model?.componentVersion){componentActors.add(s);hasComponentShips=true;componentModels.set(s.modelKey,s.model);}pilotFormationCache=null;clearSteeringQueries();squadronIndex=null;machineCircuit=null;v2WingIndex=v2MachineIndex=null;shipsById.clear();templates.clear();for(const s of sh){shipsById.set(s.id,s);if(s.model)templates.set(s.modelKey||(isAncientSide(s.team)?'ancients:'+s.type+':'+s.team:s.type+':'+s.team),s.model);}if(directorTarget)directorTarget=shipsById.get(directorTarget.id)||null;restoreSpecialistRegistries();},syncRoster(sh){unitRoster.fighters=[0,0];unitRoster.bastions=[new Set(),new Set()];for(const s of sh){if(!s.alive)continue;if(s.team!==0&&s.team!==1)continue;if(s.type==='fighter')unitRoster.fighters[s.team]++;if(s.type==='bastion')unitRoster.bastions[s.team].add(s);}countFighters();},setSelected(ids){selected.clear();for(const n of ids)selected.add(n);},clearClaims(){claims.clear();}}};
 root.__spatial={Grid,StaticGrid,CompactGrid,benchmarkGridLayouts,staticHit,staticSweptCandidates,bruteStaticHit,segCircle,separateShips,collectContactIsland,solveContactIsland,repairContactIsland,spatialStats,grids:{sg:()=>sg,rg:()=>rg,tactical:()=>tactical,debris:()=>debrisGrid,fighter:()=>fighterCollisions},world:()=>({ships,statics,rocks,tick,W,H,MAX_R})};
 raf=requestAnimationFrame(frame);
 selectRenderer(graphics.preference);selectSimulation(simulation.preference);
@@ -6474,7 +6025,7 @@ function v2Committed(action){
 function v2RuleSettings(){return{format:1,pilots:experience.pilots,factionTactics:experience.factionTactics,travel:livingOptions.travel,art:livingOptions.art,terran:{...terranOptions},escalation:{...escalationOptions},wing:{...fighterBalance},biters:{...biterOptions},...(componentFleet?{components:true}:{})};}
 function v2ValidateRules(rules){
  if(rules?.components!==undefined&&typeof rules.components!=='boolean')throw new Error('The component fleet option is invalid.');
- if(!rules||rules.format!==1||!['classic','tactical'].includes(rules.pilots)||typeof rules.factionTactics!=='boolean'||!['deliberate','classic'].includes(rules.travel)||!['rebuilt','legacy'].includes(rules.art))throw new Error('The saved combat settings are incompatible.');
+ if(!rules||rules.format!==1||!['classic','tactical'].includes(rules.pilots)||typeof rules.factionTactics!=='boolean'||!['deliberate','classic'].includes(rules.travel)||!['rebuilt','legacy','components'].includes(rules.art))throw new Error('The saved combat settings are incompatible.');
  for(const [name,expected]of Object.entries({terran:terranOptions,escalation:escalationOptions,wing:fighterBalance,biters:biterOptions}))if(!rules[name]||Object.keys(rules[name]).some(k=>!Object.hasOwn(expected,k))||Object.keys(expected).some(k=>typeof rules[name][k]!=='boolean'))throw new Error('The saved combat options are incomplete.');
  return rules;
 }
@@ -6486,22 +6037,27 @@ function v2ApplyRules(rules){
 }
 function v2Configuration(){return{format:1,edition:gameEdition,defender:factionChoice[0],attacker:factionChoice[1],seed:battleSeed??79321,reinforceDefender:options.reinforceDefender,reinforceAttacker:options.reinforceAttacker,production:options.production,agileFighters:experience.agileFighters,squadrons:experience.squadrons,concordWarp:experience.concordWarp,rules:v2RuleSettings()};}
 function v2ValidateConfig(config){
- if(!config||config.format!==1||!['v1','v2'].includes(config.edition)||!FACTION_LIBRARY[0][config.defender]||!FACTION_LIBRARY[1][config.attacker])throw new Error('This battle setup is incompatible.');
+ if(!config||config.format!==1||!['v1','v2','v3'].includes(config.edition)||!FACTION_LIBRARY[0][config.defender]||!FACTION_LIBRARY[1][config.attacker])throw new Error('This battle setup is incompatible.');
  if(!Number.isSafeInteger(config.seed)||config.seed<0||config.seed>4294967295)throw new Error('Use a seed between 0 and 4294967295.');
  for(const key of ['reinforceDefender','reinforceAttacker','production','agileFighters','squadrons','concordWarp'])if(typeof config[key]!=='boolean')throw new Error('Missing battle option: '+key);
  if(config.rules)v2ValidateRules(config.rules);
- return config;
+ // Historical saved setups retain their rules and factions, then start in V3.
+ return{...config,edition:'v3',rules:{...(config.rules||v2DefaultRules),art:'components',components:true}};
 }
 function v2ValidateBattle(input){
  const doc=VFSaveCodec.decode(input),choice=doc.globals.factionChoice,edition=doc.globals.extras?.v2?.edition;
  const checkedComponents=new Set();
+ if(edition!==undefined&&!['v1','v2','v3'].includes(edition))throw new Error('The saved game edition is unavailable.');
+ if(edition==='v3'&&(doc.globals.extras?.player?.rules?.components!==true||doc.globals.extras.player.rules.art!=='components'))throw new Error('V3 battles require component fleet rules.');
  if(!choice||!FACTION_LIBRARY[0][choice[0]]||!FACTION_LIBRARY[1][choice[1]])throw new Error('The saved factions are unavailable.');
- if(edition==='v2'&&doc.globals.extras.v2.assets!==V2Assets.VERSION)throw new Error('This save needs another hull asset version.');
+ if(['v2','v3'].includes(edition)&&doc.globals.extras.v2.assets!==V2Assets.VERSION)throw new Error('This save needs another hull asset version.');
  for(const s of doc.ships.concat(doc.retainedShips||[])){
   const model=doc.templates[s.modelKey||s.team+':'+s.type];
   if(!DEF[s.type]||!model?.mat||!model?.hp||!model?.role||!model?.top||!Number.isFinite(s.angle)||!Number.isFinite(s.hp))throw new Error('A saved vessel is incomplete.');
+  if(edition==='v3'&&!model.componentVersion)throw new Error('A V3 vessel is missing its component grid.');
   if(model.assetVersion===2){const asset=V2Assets.describe(choice[s.team],s.type);if(!asset||asset.id!==model.assetId||asset.revision!==model.assetRevision)throw new Error('The saved hull revision is unavailable.');}
   if(model.componentVersion){
+   if(s.componentBasis&&!['mass','hull','thrust','turn'].every(k=>Number.isFinite(s.componentBasis[k])&&s.componentBasis[k]>0))throw new Error('The saved component reference is incomplete.');
    const report=validateComponentDesign(model.blueprint),bp=report.blueprint,state=s.componentState;
    if(model.componentVersion!==Components.VERSION||!report.valid||bp.shipClass!==s.type||s.modelKey!==s.team+':'+bp.id||model.nx!==bp.width||model.ny!==bp.height||model.nz!==3||!state||s.factionKey!==bp.faction)throw new Error('The saved component assembly is incompatible.');
    if(!Array.isArray(state.health)||state.health.length!==bp.parts.length||state.health.some(h=>!Number.isFinite(h)||h<0||h>1)||!Array.isArray(state.mounts)||state.mounts.length!==bp.parts.length||!Number.isFinite(state.energy)||state.energy<0||!Number.isSafeInteger(state.shots)||state.shots<0||!Number.isInteger(state.revision)||!Number.isFinite(state.shieldRegen)||!state.initial||!state.output)throw new Error('The saved component runtime is incomplete.');
@@ -6526,7 +6082,7 @@ root.__v2={
  factions(){return Object.keys(FACTION_LIBRARY[0]).map(key=>({key,name:FACTION_LIBRARY[0][key].name,detail:FACTION_LIBRARY[0][key].descriptor,theme:V2Assets.designs[key]?.theme,classes:V2Assets.designs[key]?.allowed.slice()}));},
  configuration:v2Configuration,validateConfiguration:v2ValidateConfig,validateBattle:v2ValidateBattle,
  rules:v2RuleSettings,defaultRules(){return JSON.parse(JSON.stringify(v2DefaultRules));},
- start(config){v2ValidateConfig(config);return v2Committed(()=>{
+ start(config){config=v2ValidateConfig(config);return v2Committed(()=>{
   gameEdition=config.edition;battleSeed=config.seed;Object.assign(v2Engine,V2_DEFAULT_KERNELS);
   roundPool.length=0;roundsRetired.length=0;roundPoolCreated=roundPoolReused=0;nextImpactProjId=1;
   if(labMode&&labOptions)Object.assign(options,labOptions);labOptions=null;
@@ -6547,7 +6103,7 @@ root.__v2={
   const doc=v2ValidateBattle(input);
   // All volume decoding and reference reconstruction precede the codec's
   // commit. Unknown assets/malformed files leave the current battle intact.
-  const report=VFSaveCodec.apply(doc,root.__test.state(),{def:shipDefinition,defModel:(s,m)=>s.componentCustom?componentDefinition(m.blueprint,s.team):shipDefinition(s.team,s.type,m.blueprint.faction),savedFactionDefinitions:true,updateMass:updateMassProperties,refreshSpatial:root.__test.refreshSpatialIndex,access:root.__test.__save,stores:{wing:wingUpgradeStats}});
+  const report=VFSaveCodec.apply(doc,root.__test.state(),{def:shipDefinition,defModel:(s,m)=>{if(!s.componentCustom)return shipDefinition(s.team,s.type,m.blueprint.faction);s.componentBasis=s.componentBasis||(doc.globals.extras?.v2?.edition!=='v3'?V2Assets.componentReference[m.blueprint.faction+':'+s.type]:null);return componentDefinition(m.blueprint,s.team,s.componentBasis||undefined);},savedFactionDefinitions:true,updateMass:updateMassProperties,refreshSpatial:root.__test.refreshSpatialIndex,access:root.__test.__save,stores:{wing:wingUpgradeStats}});
   if(!doc.runtime){roundPool.length=0;roundsRetired.length=0;}
   simulation.epoch++;resetAutoTrial();paused=true;accum=0;fastForward=null;closeInterior();particles.length=0;events.length=0;keys.clear();rosterRows.clear();rosterPage=0;
   const player=doc.globals.extras?.player;if(player&&['balanced','defend','counterattack'].includes(player.doctrine))SOLAR.doctrine=player.doctrine;if(Number.isFinite(player?.pressure))SOLAR.wavePeriod=player.pressure;
@@ -6568,6 +6124,7 @@ root.__v2={
  taskforces(s){return{wing:squadronPlan(s),circuit:machineNetwork(s)};},
  refreshRoster(){updateRoster(true);},
 };
+root.__v3=root.__v2;
 root.__shipyard={
  version:Components.VERSION,catalog:Components.catalog,
  validate:validateComponentDesign,
@@ -6584,7 +6141,7 @@ root.__shipyard={
    updateHUD();root.dispatchEvent(new CustomEvent('vf-shipyard-deploy',{detail:{ids:placed,requested:count}}));return{ids:placed,requested:count};
   });
  },
- startFleet(config){return root.__v2.start({...config,edition:'v2',rules:{...(config.rules||root.__v2.rules()),components:true}});},
+ startFleet(config){return root.__v2.start({...config,edition:'v3',rules:{...(config.rules||root.__v2.rules()),components:true}});},
  refresh:refreshComponentShip,
 };
 })();

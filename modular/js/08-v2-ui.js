@@ -1,18 +1,17 @@
-/* Voidfront V2 player workspace. Original UI; native dialogs, IndexedDB and
+/* Voidfront V3 player workspace. Original UI; native dialogs, IndexedDB and
  * browser gzip streams. Compression runs off-thread; combat stays authoritative
  * in the existing fixed-tick engine. Works in the standalone HTML as well. */
 (() => {
  'use strict';
  const root=document.getElementById('vf'),game=root.__v2,abort=new AbortController(),signal=abort.signal;
  const $=id=>document.getElementById(id),on=(element,event,fn)=>element.addEventListener(event,fn,{signal});
- const button=document.createElement('button');button.id='v2Workspace';button.type='button';button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls','v2Dialog');button.textContent='V2 Preview';root.querySelector('.tops').prepend(button);
+ const button=document.createElement('button');button.id='v2Workspace';button.type='button';button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls','v2Dialog');button.textContent='V3 Battle';root.querySelector('.tops').prepend(button);
  const dialog=document.createElement('dialog');dialog.id='v2Dialog';dialog.className='v2-dialog';dialog.setAttribute('aria-labelledby','v2Title');
  dialog.innerHTML=`<header class="v2-dialog-top"><div><span class="v2-kicker">VOIDFRONT / FLEET SANDBOX</span><h2 id="v2Title">Make a battle worth watching.</h2></div><button type="button" id="v2Close" aria-label="Close battle workspace">Close ×</button></header>
  <nav class="v2-work-tabs" aria-label="Battle workspace" role="tablist"><button type="button" id="v2TabSetup" role="tab" aria-selected="true" aria-controls="v2PanelSetup" data-v2-tab="Setup">New battle</button><button type="button" id="v2TabSaves" role="tab" aria-selected="false" aria-controls="v2PanelSaves" data-v2-tab="Saves" tabindex="-1">Saved battles</button><button type="button" id="v2TabWatch" role="tab" aria-selected="false" aria-controls="v2PanelWatch" data-v2-tab="Watch" tabindex="-1">Watch & explore</button></nav>
  <div class="v2-work-body"><section id="v2PanelSetup" role="tabpanel" aria-labelledby="v2TabSetup">
- <form id="v2Setup"><div class="v2-setup-intro"><div><h3>Your fleets. Your spectacle.</h3><p>Put any faction on either side, including mirror battles.</p></div><label class="v2-field v2-edition">Game version<select id="v2Edition"><option value="v1">V1 · original hulls</option><option value="v2">V2 · rebuilt hulls preview</option></select></label></div>
- <p id="v2EditionNote" class="v2-preview-note">V2 rebuilds physical hulls for every faction and adds local strike wings and smoother fighter turns. The silhouettes below preview V2. V1 remains available.</p>
- <label class="v2-check v2-component-choice"><input type="checkbox" id="v2Components">Component fleets · connected parts for every faction</label><p class="v2-muted">Use Shipyard to design custom ships. Turning this off keeps the existing V2 hulls.</p>
+ <form id="v2Setup"><div class="v2-setup-intro"><div><h3>Your fleets. Your spectacle.</h3><p>Put any faction on either side, including mirror battles.</p></div><div class="v2-edition v3-edition" id="v3Edition"><strong>V3</strong><span>Faction-built component fleets</span></div></div>
+ <p id="v2EditionNote" class="v2-preview-note">Every fleet flies its own faction-painted ships, built from connected parts. Engines, weapons and systems occupy the same grid you can edit in Shipyard.</p>
  <div class="v2-matchup"><article class="v2-faction-card"><span class="v2-kicker">01 / DEFENDING FLEET</span><label class="v2-field">Faction<select id="v2Defender"></select></label><canvas id="v2Hull0" width="640" height="210" aria-label="Defending faction hull silhouettes"></canvas><h4 id="v2Theme0"></h4><p id="v2Faction0"></p><label class="v2-check"><input type="checkbox" id="v2Wave0">Reinforcements</label></article>
  <button type="button" id="v2Swap" class="v2-swap" aria-label="Swap defending and attacking factions">⇄</button>
  <article class="v2-faction-card"><span class="v2-kicker">02 / ATTACKING FLEET</span><label class="v2-field">Faction<select id="v2Attacker"></select></label><canvas id="v2Hull1" width="640" height="210" aria-label="Attacking faction hull silhouettes"></canvas><h4 id="v2Theme1"></h4><p id="v2Faction1"></p><label class="v2-check"><input type="checkbox" id="v2Wave1">Reinforcements</label></article></div>
@@ -29,9 +28,9 @@
  const requests=new Map();
  const storage={presets:'voidfront.setups.v2',bookmarks:'voidfront.views.v2'};
  const builtins=[
-  {id:'militia',name:"Militia's last stand",config:{format:1,edition:'v2',defender:'militia',attacker:'machine',seed:79321,reinforceDefender:true,reinforceAttacker:true,production:true,agileFighters:true,squadrons:true,concordWarp:true}},
-  {id:'mirror',name:'Aegis mirror battle',config:{format:1,edition:'v2',defender:'aegis',attacker:'aegis',seed:43117,reinforceDefender:false,reinforceAttacker:false,production:false,agileFighters:true,squadrons:true,concordWarp:true}},
-  {id:'relic',name:'Relics versus the swarm',config:{format:1,edition:'v2',defender:'ancients',attacker:'xenohive',seed:92840,reinforceDefender:true,reinforceAttacker:true,production:true,agileFighters:true,squadrons:true,concordWarp:true}}
+  {id:'militia',name:"Militia's last stand",config:{format:1,edition:'v3',defender:'militia',attacker:'machine',seed:79321,reinforceDefender:true,reinforceAttacker:true,production:true,agileFighters:true,squadrons:true,concordWarp:true}},
+  {id:'mirror',name:'Aegis mirror battle',config:{format:1,edition:'v3',defender:'aegis',attacker:'aegis',seed:43117,reinforceDefender:false,reinforceAttacker:false,production:false,agileFighters:true,squadrons:true,concordWarp:true}},
+  {id:'relic',name:'Relics versus the swarm',config:{format:1,edition:'v3',defender:'ancients',attacker:'xenohive',seed:92840,reinforceDefender:true,reinforceAttacker:true,production:true,agileFighters:true,squadrons:true,concordWarp:true}}
  ];
  const factions=game.factions();
  for(const id of ['v2Defender','v2Attacker'])for(const f of factions){const option=document.createElement('option');option.value=f.key;option.textContent=f.name;$(id).append(option);}
@@ -48,32 +47,29 @@
  }
  function drawFaction(team,key){
   const faction=factions.find(f=>f.key===key),design=VF2Assets.designs[key],canvas=$('v2Hull'+team),ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);
-  const color=team?'#eaae8b':'#99d5d1',allowed=design.allowed,types=['fighter','destroyer','cruiser'].filter(type=>allowed.includes(type));
-  if(!types.length)types.push(allowed[0]);
+  const allowed=design.allowed,types=['fighter','destroyer','cruiser'].filter(type=>allowed.includes(type));
+  if(!types.length)types.push(allowed[0]);ctx.imageSmoothingEnabled=false;
   for(let i=0;i<types.length;i++){
-   const type=types[i],{nx,ny}=VF2Assets.dimensions(type,key),scale=type==='fighter'?1.6:2.5,ox=canvas.width*(i+.5)/types.length-nx*scale/2,oy=80-ny*scale/2;
-   for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const cell=VF2Assets.cell(type,key,(x+.5-nx/2)/(nx/2),(y+.5-ny/2)/(nx/2));if(!cell.body)continue;ctx.fillStyle=cell.surface===9?color:cell.surface===4?'#7192a2':color+(cell.z>4?'dd':'80');ctx.fillRect(ox+x*scale,oy+y*scale,scale-.35,scale-.35);}
-   ctx.fillStyle='#b4becd';ctx.font='18px system-ui';ctx.textAlign='center';ctx.fillText(type,canvas.width*(i+.5)/types.length,184);
+   const type=types[i],bp=root.__shipyard.preset(key,type),cell=Math.min((canvas.width/types.length-26)/bp.width,139/bp.height),ox=canvas.width*(i+.5)/types.length-bp.width*cell/2,oy=84-bp.height*cell/2;
+   for(const p of bp.parts)VFComponents.paintPart(ctx,p,ox+p.x*cell,oy+p.y*cell,cell,1,false,key,false,bp);
+   ctx.fillStyle='#b4becd';ctx.font='18px system-ui';ctx.textAlign='center';ctx.fillText(type,canvas.width*(i+.5)/types.length,188);
   }
   $('v2Theme'+team).textContent=design.theme;$('v2Faction'+team).textContent=key==='militia'?'Civilian fighters, workboats and patched haulers. Fighter to cruiser only: no capital ships.':key==='ancients'?'A fleet of relic capitals with physical emitter supports and finite weapon reserves.':design.weapon+'.';
-  canvas.setAttribute('aria-label',faction.name+': '+design.theme+'. '+types.join(', ')+'. V2 hull preview.');
+  canvas.setAttribute('aria-label',faction.name+': '+design.theme+'. '+types.join(', ')+'. V3 component ships.');
  }
  function pilotControls(){for(const id of ['v2Agile','v2Wings']){$(id).disabled=$('v2Pilots').value==='classic';$(id).closest('label').title=$('v2Pilots').value==='classic'?'Choose individual pilots to enable this behavior.':'';}}
- function configFromForm(){const rules={...draftRules,pilots:$('v2Pilots').value};delete rules.components;if($('v2Edition').value==='v2'&&$('v2Components').checked)rules.components=true;return{format:1,edition:$('v2Edition').value,defender:$('v2Defender').value,attacker:$('v2Attacker').value,seed:Number($('v2Seed').value),reinforceDefender:$('v2Wave0').checked,reinforceAttacker:$('v2Wave1').checked,production:$('v2Production').checked,agileFighters:$('v2Agile').checked,squadrons:$('v2Wings').checked,concordWarp:$('v2Concord').checked,rules};}
- function fillConfig(config){game.validateConfiguration(config);$('v2Edition').value=config.edition;$('v2Defender').value=config.defender;$('v2Attacker').value=config.attacker;$('v2Seed').value=config.seed;
-  draftRules=JSON.parse(JSON.stringify(config.rules||game.defaultRules()));$('v2Pilots').value=draftRules.pilots;pilotControls();
-  $('v2Components').checked=draftRules.components===true;$('v2Components').disabled=config.edition!=='v2';
+ function configFromForm(){const rules={...draftRules,pilots:$('v2Pilots').value,art:'components',components:true};return{format:1,edition:'v3',defender:$('v2Defender').value,attacker:$('v2Attacker').value,seed:Number($('v2Seed').value),reinforceDefender:$('v2Wave0').checked,reinforceAttacker:$('v2Wave1').checked,production:$('v2Production').checked,agileFighters:$('v2Agile').checked,squadrons:$('v2Wings').checked,concordWarp:$('v2Concord').checked,rules};}
+ function fillConfig(input){const config=game.validateConfiguration(input);$('v2Defender').value=config.defender;$('v2Attacker').value=config.attacker;$('v2Seed').value=config.seed;
+  draftRules=JSON.parse(JSON.stringify(config.rules));$('v2Pilots').value=draftRules.pilots;pilotControls();
   for(const [id,key] of [['v2Wave0','reinforceDefender'],['v2Wave1','reinforceAttacker'],['v2Production','production'],['v2Agile','agileFighters'],['v2Wings','squadrons'],['v2Concord','concordWarp']])$(id).checked=config[key];drawFaction(0,config.defender);drawFaction(1,config.attacker);
  }
  function refreshPresets(){const select=$('v2Preset'),selected=select.value;select.replaceChildren();for(const item of [...builtins,...readLocal(storage.presets)]){try{game.validateConfiguration(item.config);}catch{continue;}const option=document.createElement('option');option.value=item.id;option.textContent=item.name;select.append(option);}if([...select.options].some(o=>o.value===selected))select.value=selected;}
- function syncEdition(){button.textContent=game.configuration().edition==='v2'?'V2 Battle':'V2 Preview';button.dataset.active=String(game.configuration().edition==='v2');}
+ function syncEdition(){const edition=game.configuration().edition;button.textContent='V3 Battle';button.dataset.active='true';root.querySelector('.brand small').textContent=edition==='v3'?'COMPONENT FLEETS / V3':'ARCHIVED BATTLE / '+edition.toUpperCase();}
  function openWorkspace(options={}){
   if(busy)return;
-  const current=game.configuration(),config={...current,edition:options.edition||'v2'};
-  if(options.art)config.rules={...config.rules,art:options.art};
-  if(options.components)config.rules={...config.rules,components:true};
+  const config=game.validateConfiguration(game.configuration());
   if(!dialog.open)lastFocus=document.activeElement;
-  fillConfig(config);refreshPresets();notify('');activate((options.edition||current.edition==='v1')?'Setup':tab);
+  fillConfig(config);refreshPresets();notify('');activate(options.setup?'Setup':tab);
   if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
  }
  on(button,'click',()=>openWorkspace());
@@ -84,7 +80,6 @@
  on(dialog.querySelector('.v2-work-tabs'),'keydown',event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const tabs=[...dialog.querySelectorAll('[data-v2-tab]')],index=tabs.indexOf(document.activeElement),next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(index+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;tabs[next].focus();activate(tabs[next].dataset.v2Tab);});
  for(const team of [0,1])on($(team?'v2Attacker':'v2Defender'),'change',event=>drawFaction(team,event.target.value));
  on($('v2Pilots'),'change',pilotControls);
- on($('v2Edition'),'change',()=>{$('v2Components').disabled=$('v2Edition').value!=='v2';});
  on($('v2Swap'),'click',()=>{const old=$('v2Defender').value;$('v2Defender').value=$('v2Attacker').value;$('v2Attacker').value=old;drawFaction(0,$('v2Defender').value);drawFaction(1,$('v2Attacker').value);});
  on($('v2RandomSeed'),'click',()=>{$('v2Seed').value=crypto.getRandomValues(new Uint32Array(1))[0];});
  on($('v2Setup'),'submit',event=>{event.preventDefault();const config=configFromForm();job('Preparing your fleets…',async()=>{await game.start(config);notify('New battle started.');dialog.close();});});
@@ -112,7 +107,7 @@
   catch(error){if(!bytes.byteLength)throw error;return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new Transform('gzip'))).arrayBuffer());}
  }
  async function unpack(bytes){const content=bytes[0]===31&&bytes[1]===139?await gzip(bytes,'decompress'):bytes;const text=new TextDecoder('utf-8',{fatal:true}).decode(content);return game.validateBattle(text);}
- function describe(doc){const c=doc.globals.factionChoice,edition=doc.globals.extras?.v2?.edition==='v2'?'V2':'V1';return edition+' · '+factions.find(f=>f.key===c[0]).name+' vs '+factions.find(f=>f.key===c[1]).name;}
+ function describe(doc){const c=doc.globals.factionChoice,edition={v1:'V1',v2:'V2',v3:'V3'}[doc.globals.extras?.v2?.edition]||'V1';return edition+' · '+factions.find(f=>f.key===c[0]).name+' vs '+factions.find(f=>f.key===c[1]).name;}
  async function packCurrent(){const doc=await game.capture(),bytes=await gzip(new TextEncoder().encode(VFSaveCodec.encode(doc)),'compress');return{doc,bytes};}
  const fileDownload=(bytes,name)=>{const url=URL.createObjectURL(new Blob([bytes],{type:bytes[0]===31&&bytes[1]===139?'application/gzip':'application/json'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);};
  async function refreshSaves(){const host=$('v2SavedList');try{const items=(await databaseRead('meta')).sort((a,b)=>b.at-a.at);host.replaceChildren();if(!items.length){const p=document.createElement('p');p.className='v2-empty';p.textContent='Your saved battles will appear here.';host.append(p);}

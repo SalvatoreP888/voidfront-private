@@ -1,5 +1,5 @@
-// Real V2 production, three-system fighting, capital destruction and portable
-// continuation after switching to a different V1 battle. Software CPU/Canvas.
+// Real V3 production, three-system fighting, capital destruction and portable
+// continuation after switching factions. Software CPU/Canvas.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter,readBackendStatus} from './harness.mjs';
@@ -56,16 +56,16 @@ try{
    return{uninterrupted,resumed,loadDifference,loadDifferences,difference:difference(control,replay),shipDifferences:differences(control.ships,replay.ships),firstPhysical:{index:firstPhysical,control:actorInfo(control.ships[firstPhysical]),replay:actorInfo(replay.ships[firstPhysical])},edition:restored.edition,defender:restored.defender,attacker:restored.attacker,expectedDefender:config.defender,expectedAttacker:config.attacker,bytes:JSON.stringify(saved).length,finite:t.invariants().finite,roster:t.rosterAudit().mismatches,afterReset,afterLoad};
   });
   scenario.continuation=continuation;
-  check(kind+': portable save restores edition and both factions',continuation.edition==='v2'&&continuation.defender===continuation.expectedDefender&&continuation.attacker===continuation.expectedAttacker);
+  check(kind+': portable save restores edition and both factions',continuation.edition===(process.env.VF_EDITION||'v3')&&continuation.defender===continuation.expectedDefender&&continuation.attacker===continuation.expectedAttacker);
   check(kind+': complete continuation matches uninterrupted combat',continuation.uninterrupted===continuation.resumed&&continuation.finite&&continuation.roster.length===0,JSON.stringify(continuation));
   if(continuation.afterReset)check(kind+': reset and load release peak packed memory',[continuation.afterReset,continuation.afterLoad].every(s=>s.capacity===0&&s.memoryBytes<131072&&!s.active),JSON.stringify({reset:continuation.afterReset,load:continuation.afterLoad}));
   scenario.backends=await readBackendStatus(page);
   await page.screenshot({path:'/tmp/'+filename.replace(/\.json$/,'')+'-'+kind+'.png'});
  }
- check('No page or console errors',errors.length===0,errors.join(' | '));summary('V2 sustained combat');completed=true;
+ check('No page or console errors',errors.length===0,errors.join(' | '));summary('V3 sustained combat');completed=true;
 }catch(error){fatalError=String(error);throw error;
 }finally{
- evidence.modules=Object.fromEntries(['03-main.js','05-save-codec.js','06-v2-core.js','07-v2-assets.js','09-performance-core.js'].map(name=>[name,crypto.createHash('sha256').update(fs.readFileSync(new URL('../modular/js/'+name,import.meta.url))).digest('hex')]));
+ evidence.modules=Object.fromEntries(['03-main.js','05-save-codec.js','06-v2-core.js','07-v2-assets.js','09-performance-core.js','10-component-core.js'].map(name=>[name,crypto.createHash('sha256').update(fs.readFileSync(new URL('../modular/js/'+name,import.meta.url))).digest('hex')]));
  evidence.result={fails:reporter.fails,skips:reporter.skips,completed,fatalError};
  fs.writeFileSync(new URL('./perf_evidence/'+filename,import.meta.url),JSON.stringify(evidence,null,2)+'\n');await browser.close();
 }

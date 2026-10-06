@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto');
 const core=require('../modular/js/06-v2-core.js'),assets=require('../modular/js/07-v2-assets.js');
 const source=fs.readFileSync(require.resolve('../modular/js/03-main.js'),'utf8');
-const start=source.indexOf('function gridComponents('),end=source.indexOf('function legacyModelTemplate(',start);
+const start=source.indexOf('function gridComponents('),end=source.indexOf('function topHeights(',start);
 const reference=Function('simulation','v2Engine','V2Core',source.slice(start,end)+';return gridComponents;')({topology:new WeakMap()},{topology:false},core);
 let randomSeed=49174;const random=()=>((randomSeed=(Math.imul(randomSeed,1664525)+1013904223)>>>0)/4294967296);
 let tests=0;function test(name,run){run();tests++;console.log('PASS '+name);}
@@ -44,17 +44,12 @@ test('Intercept solutions and fighter curvature remain finite and bounded',()=>{
  pilot.flightBearing=0;pilot.turnSign=1;pilot.turnUntil=2;core.fighterVelocity(ship,pilot,100,-1,1,.05,5,false);assert.equal(pilot.flightBearing,0);
  assert.deepEqual(core.fighterVelocity(ship,pilot,5,7,1,.05,5,true),{vx:5,vy:7});
 });
-test('All faction asset manifests are legal, deterministic and physical',()=>{
- let hulls=0;const signatures=new Set(),contours=[];
+test('Faction identities and historical save IDs remain legal and deterministic',()=>{
+ let hulls=0;const signatures=new Set();
  for(const [key,design]of Object.entries(assets.designs))for(const type of design.allowed){
-  const a=assets.describe(key,type);assert.deepEqual(a,assets.describe(key,type));assert.equal(a.id,assets.assetId(key,type));assert.ok(a.nx>0&&a.ny>0&&a.nz>0);
-  const mat=new Uint8Array(a.nx*a.ny*a.nz),plane=a.nx*a.ny;
-  for(let y=0;y<a.ny;y++)for(let x=0;x<a.nx;x++){const p=assets.cell(type,key,(x+.5-a.nx/2)*2/a.nx,(y+.5-a.ny/2)*2/a.nx);if(!p.body)continue;assert.ok(p.z>=1&&p.z<=a.nz);for(let z=0;z<p.z;z++)mat[x+y*a.nx+z*plane]=p.surface;}
-  const components=core.components(mat,a.nx,a.ny,a.nz).sort((a,b)=>b.length-a.length),count=components.reduce((n,c)=>n+c.length,0);assert.ok(count>50,a.id);assert.ok(components[0].length/count>.97,a.id+' disconnected major modules');
-  if(components.length>1)contours.push({id:a.id,mainRatio:components[0].length/count,parts:components.length});
-  const fingerprint=crypto.createHash('sha256').update(mat).digest('hex');assert.ok(!signatures.has(fingerprint),a.id+' duplicate hull');signatures.add(fingerprint);hulls++;
+  const a=assets.describe(key,type);assert.deepEqual(a,assets.describe(key,type));assert.equal(a.id,assets.assetId(key,type));assert.ok(a.nx>0&&a.ny>0&&a.nz>0);assert.ok(!signatures.has(a.id));signatures.add(a.id);
+  const basis=assets.componentReference[key+':'+type];assert.ok(basis&&['mass','hull','thrust','turn'].every(k=>basis[k]>0));hulls++;
  }
- assert.equal(Object.keys(assets.designs).length,15);assert.deepEqual(assets.designs.militia.allowed,['fighter','bomber','frigate','destroyer','cruiser']);assert.equal(assets.describe('militia','carrier'),null);assert.equal(assets.describe('ancients','fighter'),null);assert.equal(assets.describe('federation','fighter'),null);
- console.log(JSON.stringify({assets:hulls,minorContours:contours}));
+ assert.equal(hulls,138);assert.equal(assets.cell,undefined,'Removed hull generators cannot create new legacy ships');
 });
 console.log('V2 core: '+tests+' tests passed');

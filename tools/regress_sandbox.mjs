@@ -6,7 +6,7 @@ const {browser,args}=await launchBrowser(),{page,errors}=await openAppPage(brows
 try{
  await gotoApp(page,resolveBaseUrl());await waitAppReady(page);await selectComputeBackend(page,'cpu');await selectRenderBackend(page,'canvas');
  await page.evaluate(fs.readFileSync(new URL('../modular/js/05-save-codec.js',import.meta.url),'utf8'));await page.evaluate(()=>vf().__test.pause(true));
- const report=await page.evaluate(()=>{
+ const report=await page.evaluate(async()=>{
   const t=vf().__test,tri=vf().__triad,checks=[];
   const check=(name,ok,detail)=>checks.push({name,ok:!!ok,detail});
   function clear(){for(const s of t.state().ships)s.alive=false;t.state().rounds.length=0;t.state().pending.length=0;t.__save.syncRoster(t.state().ships);t.refreshSpatialIndex();}
@@ -94,11 +94,13 @@ try{
   check('Machine rebuild fires its physical Axiom/Breach kits',weapons.has('Axiom gauss slug')&&weapons.has('Breach induction pod'),[...weapons]);
   check('Machine targets stay hostile in mirror battles',stats.every(s=>(s.extraArsenal?.mounts||[]).every(m=>!m.target||m.target.team!==s.team)));
   const chron=t.chronicle();check('Chronicle records actual enemy hull damage',chron.damage.some(d=>d>0)&&Object.values(chron.heroes).some(h=>h.damage>0),{damage:chron.damage,heroes:Object.keys(chron.heroes).length});
-  const capture=()=>VFSaveCodec.encode(VFSaveCodec.capture(t.state(),{rng:t.rngState(),extras:t.__save.getExtra(),wing:vf().__wingSupport.stats}));
-  const bytes=capture();const apply=()=>VFSaveCodec.apply(VFSaveCodec.decode(bytes),t.state(),{def:tri.definition,updateMass:t.updateMassProperties,refreshSpatial:t.refreshSpatialIndex,access:t.__save});
-  t.step(1);const firstControl=capture();t.step(119);const control=capture();apply();const restored=capture();t.step(1);const firstLoaded=capture();t.step(119);const loaded=capture();
-  const differences=[];function diff(a,b,path=''){if(differences.length>=12)return;if(typeof a!==typeof b||a===null||b===null){if(a!==b)differences.push({path,a,b});return;}if(typeof a!=='object'){if(a!==b)differences.push({path,a,b});return;}for(const k of [...new Set([...Object.keys(a),...Object.keys(b)])].sort((a,b)=>(['savedAt','rng','globals','ships','rounds','chips'].indexOf(a)+100)%100-(['savedAt','rng','globals','ships','rounds','chips'].indexOf(b)+100)%100)){if(['_staticMark','_gen','_impactId','targetGen'].includes(k))continue;diff(a[k],b[k],path+'.'+k);}}diff(JSON.parse(control),JSON.parse(loaded));
-  check('Machine battle and chronicle exact gameplay continuation (pool identities excluded)',differences.length===0,{controlBytes:control.length,loadedBytes:loaded.length,differences,initial:(()=>{const a=JSON.parse(bytes),b=JSON.parse(restored);const before=differences.splice(0);diff(a,b);const immediate=differences.splice(0);diff(JSON.parse(firstControl),JSON.parse(firstLoaded));const first=differences.splice(0);differences.push(...before);return{immediate,first,rng:[a.rng,b.rng],missing:JSON.parse(loaded).globals.combat,targets:a.ships.map((s,i)=>({id:s.id,before:s.extraArsenal?.mounts.map(m=>m.targetId),after:b.ships[i]?.extraArsenal?.mounts.map(m=>m.targetId)}))};})()});
+  // Use the player's portable save API: dead gun targets and pooled rounds
+  // must remain in the complete graph during an actual component battle.
+  const capture=async()=>VFSaveCodec.encode(await vf().__v3.capture());
+  const bytes=await capture(),apply=()=>vf().__v3.load(bytes);
+  t.step(1);const firstControl=await capture();t.step(119);const control=await capture();await apply();const restored=await capture();t.step(1);const firstLoaded=await capture();t.step(119);const loaded=await capture();
+  const differences=[];function diff(a,b,path=''){if(differences.length>=12)return;if(typeof a!==typeof b||a===null||b===null){if(a!==b)differences.push({path,a,b});return;}if(typeof a!=='object'){if(a!==b)differences.push({path,a,b});return;}for(const k of [...new Set([...Object.keys(a),...Object.keys(b)])].sort((a,b)=>(['savedAt','rng','globals','ships','rounds','chips'].indexOf(a)+100)%100-(['savedAt','rng','globals','ships','rounds','chips'].indexOf(b)+100)%100)){if(['_staticMark'].includes(k))continue;diff(a[k],b[k],path+'.'+k);}}diff(JSON.parse(control),JSON.parse(loaded));
+  check('Machine battle and chronicle exact portable continuation including pooled ordnance',differences.length===0,{controlBytes:control.length,loadedBytes:loaded.length,differences,initial:(()=>{const a=JSON.parse(bytes),b=JSON.parse(restored);const before=differences.splice(0);diff(a,b);const immediate=differences.splice(0);diff(JSON.parse(firstControl),JSON.parse(firstLoaded));const first=differences.splice(0);differences.push(...before);return{immediate,first,rng:[a.rng,b.rng],missing:JSON.parse(loaded).globals.combat,targets:a.ships.map((s,i)=>({id:s.id,before:s.extraArsenal?.mounts.map(m=>m.targetId),after:b.ships[i]?.extraArsenal?.mounts.map(m=>m.targetId)}))};})()});
   t.__save.setExtra({pilotMode:'tactical',factionTactics:true});check('Legacy saves preserve original handling and waves',!t.experience.agileFighters&&!t.experience.squadrons&&!t.experience.concordWarp&&t.state().options.reinforceDefender&&t.state().options.reinforceAttacker);
   check('Restored projectile target generation guards remain valid',t.state().ships.every(s=>[s.arsenal,s.extraArsenal].every(a=>!a||a.mounts.every(m=>m.targetType!=='round'||!m.target||m.targetGen===(m.target._gen||0)))));
   check('Live invariants and roster remain valid',t.invariants().finite&&t.rosterAudit().mismatches.length===0);
@@ -106,5 +108,5 @@ try{
  });
  rows.push(...report);for(const row of rows)r.check(row.name,row.ok,JSON.stringify(row.detail));r.check('No page or console errors',errors.length===0,errors.join(' | '));r.summary('sandbox regress');
  const main=await(await fetch(new URL('js/03-main.js',resolveBaseUrl()))).text();
- fs.writeFileSync(new URL('./perf_evidence/vf041-sandbox.json',import.meta.url),JSON.stringify({label:'software CPU/Canvas functional coverage',mainSHA256:crypto.createHash('sha256').update(main).digest('hex'),browser:await browser.version(),args,backends:await readBackendStatus(page),rows,errors,fails:r.fails,skips:r.skips},null,2)+'\n');
+ fs.writeFileSync(new URL('./perf_evidence/'+(process.env.VF_EVIDENCE_NAME||'vf041-sandbox.json'),import.meta.url),JSON.stringify({label:'software CPU/Canvas functional coverage',mainSHA256:crypto.createHash('sha256').update(main).digest('hex'),browser:await browser.version(),args,backends:await readBackendStatus(page),rows,errors,fails:r.fails,skips:r.skips},null,2)+'\n');
 }finally{await browser.close();}r.applyExit();
