@@ -1,0 +1,2411 @@
+{
+  "capturedAt": "2026-10-06T11:09:28.512Z",
+  "label": "software CPU/Canvas functional coverage; no hardware FPS qualification",
+  "browser": "Chrome/151.0.7922.173",
+  "args": [
+    "--no-sandbox",
+    "--disable-gpu-sandbox",
+    "--enable-unsafe-swiftshader"
+  ],
+  "base": "http://127.0.0.1:52741/",
+  "components": true,
+  "ticks": 3600,
+  "chunkTicks": 600,
+  "cases": [
+    {
+      "kind": "mixed",
+      "setup": {
+        "kind": "mixed",
+        "ships": 1000,
+        "perSystem": [
+          334,
+          334,
+          332
+        ],
+        "production": true,
+        "reinforce": true,
+        "debrisSeconds": 30,
+        "maxInitialId": 1323,
+        "launched": [
+          529,
+          661
+        ]
+      },
+      "samples": [
+        {
+          "tick": 600,
+          "wallMs": 8015.79999999702,
+          "ships": 661,
+          "rounds": 896,
+          "wrecks": 308,
+          "damaged": 136,
+          "engaged": 329,
+          "visible": 218,
+          "launched": [
+            601,
+            747
+          ],
+          "warWave": 1,
+          "newShips": 158,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 7141,
+            "candidates": 375823,
+            "jsCalls": 129046,
+            "invalidations": 124,
+            "packed": 430166,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 661,
+            "memoryBytes": 262144,
+            "rows": 8
+          },
+          "heap": 44698634
+        },
+        {
+          "tick": 1200,
+          "wallMs": 7727.5999999940395,
+          "ships": 662,
+          "rounds": 726,
+          "wrecks": 388,
+          "damaged": 177,
+          "engaged": 93,
+          "visible": 222,
+          "launched": [
+            656,
+            771
+          ],
+          "warWave": 1,
+          "newShips": 196,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 10148,
+            "candidates": 532509,
+            "jsCalls": 246960,
+            "invalidations": 184,
+            "packed": 810762,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 563,
+            "memoryBytes": 262144,
+            "rows": 0
+          },
+          "heap": 74317469
+        },
+        {
+          "tick": 1800,
+          "wallMs": 5455.70000000298,
+          "ships": 639,
+          "rounds": 487,
+          "wrecks": 434,
+          "damaged": 181,
+          "engaged": 103,
+          "visible": 223,
+          "launched": [
+            664,
+            795
+          ],
+          "warWave": 1,
+          "newShips": 187,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 10148,
+            "candidates": 532509,
+            "jsCalls": 339320,
+            "invalidations": 186,
+            "packed": 927633,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 512,
+            "memoryBytes": 262144,
+            "rows": 0
+          },
+          "heap": 69347334
+        },
+        {
+          "tick": 2400,
+          "wallMs": 3308.7999999970198,
+          "ships": 639,
+          "rounds": 344,
+          "wrecks": 214,
+          "damaged": 172,
+          "engaged": 0,
+          "visible": 212,
+          "launched": [
+            669,
+            817
+          ],
+          "warWave": 1,
+          "newShips": 195,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 10148,
+            "candidates": 532509,
+            "jsCalls": 405649,
+            "invalidations": 186,
+            "packed": 927633,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 512,
+            "memoryBytes": 262144,
+            "rows": 0
+          },
+          "heap": 27324869
+        },
+        {
+          "tick": 3000,
+          "wallMs": 1899.800000011921,
+          "ships": 708,
+          "rounds": 74,
+          "wrecks": 90,
+          "damaged": 172,
+          "engaged": 70,
+          "visible": 277,
+          "launched": [
+            669,
+            888
+          ],
+          "warWave": 2,
+          "newShips": 266,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 10148,
+            "candidates": 532509,
+            "jsCalls": 459285,
+            "invalidations": 186,
+            "packed": 927633,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 512,
+            "memoryBytes": 262144,
+            "rows": 0
+          },
+          "heap": 47799230
+        },
+        {
+          "tick": 3600,
+          "wallMs": 1973.8999999910593,
+          "ships": 726,
+          "rounds": 28,
+          "wrecks": 56,
+          "damaged": 170,
+          "engaged": 8,
+          "visible": 364,
+          "launched": [
+            675,
+            912
+          ],
+          "warWave": 2,
+          "newShips": 289,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 10148,
+            "candidates": 532509,
+            "jsCalls": 532331,
+            "invalidations": 186,
+            "packed": 927633,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 512,
+            "memoryBytes": 262144,
+            "rows": 0
+          },
+          "heap": 50004587
+        }
+      ],
+      "continuation": {
+        "uninterrupted": "5005232be33234b04978f2a70aba3bbe558faa38468d653d9ec1d5a17bcc76cb",
+        "resumed": "5005232be33234b04978f2a70aba3bbe558faa38468d653d9ec1d5a17bcc76cb",
+        "loadDifference": null,
+        "loadDifferences": [],
+        "difference": null,
+        "shipDifferences": [],
+        "firstPhysical": {
+          "index": -1
+        },
+        "edition": "v3",
+        "defender": "aegis",
+        "attacker": "xenohive",
+        "expectedDefender": "aegis",
+        "expectedAttacker": "xenohive",
+        "bytes": 5187847,
+        "finite": true,
+        "roster": [],
+        "afterReset": {
+          "calls": 0,
+          "candidates": 0,
+          "jsCalls": 0,
+          "invalidations": 0,
+          "packed": 0,
+          "ready": true,
+          "active": false,
+          "reason": "",
+          "capacity": 0,
+          "packedActors": 0,
+          "memoryBytes": 0,
+          "rows": 0
+        },
+        "afterLoad": {
+          "calls": 0,
+          "candidates": 0,
+          "jsCalls": 0,
+          "invalidations": 0,
+          "packed": 0,
+          "ready": true,
+          "active": false,
+          "reason": "",
+          "capacity": 0,
+          "packedActors": 0,
+          "memoryBytes": 0,
+          "rows": 0
+        }
+      },
+      "backends": {
+        "compute": {
+          "active": "cpu",
+          "preference": "cpu",
+          "checking": false,
+          "inFlight": false,
+          "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+          "stats": {
+            "gpuTicks": 0,
+            "cpuRecoveryTicks": 0,
+            "safetyCorrections": 0,
+            "topologyVolumes": 0,
+            "queuedCommands": 0,
+            "lastTickMs": 0,
+            "safetyScans": 0,
+            "safetyIslands": 0,
+            "safetyIslandShips": 0,
+            "safetyFallbacks": 0,
+            "cpuTickMs": 19.06510000126809
+          },
+          "performanceTrial": {
+            "samples": [],
+            "decision": null,
+            "reprobing": false
+          },
+          "errors": [
+            "No compatible WebGPU adapter."
+          ],
+          "lossGuard": {
+            "count": 0,
+            "first": 0
+          },
+          "device": null
+        },
+        "graphics": {
+          "preference": "canvas",
+          "active": "canvas",
+          "checking": false,
+          "reason": "Canvas renderer selected. All gameplay features stay active.",
+          "errors": [
+            "No WebGPU adapter was available. Canvas 2D remains active."
+          ],
+          "secureContext": true,
+          "apiAvailable": true,
+          "stats": null,
+          "adapter": null,
+          "contextId": null,
+          "lossGuard": {
+            "count": 0,
+            "first": 0
+          }
+        },
+        "dom": {
+          "rendererStatusText": "CANVAS 2D ACTIVE",
+          "rendererBackend": "canvas",
+          "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+          "rendererBadge": "CANVAS 2D",
+          "simulationStatusText": "COMPATIBILITY SIMULATION",
+          "simulationEngine": "cpu",
+          "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+          "simulationBadge": "CPU SIM",
+          "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+          "simulationTests": "DEVICE TESTS NOT YET RUN"
+        }
+      }
+    },
+    {
+      "kind": "militia",
+      "setup": {
+        "kind": "militia",
+        "ships": 600,
+        "perSystem": [
+          200,
+          200,
+          200
+        ],
+        "production": true,
+        "reinforce": true,
+        "debrisSeconds": 30,
+        "maxInitialId": 1014,
+        "launched": [
+          412,
+          452
+        ]
+      },
+      "samples": [
+        {
+          "tick": 600,
+          "wallMs": 5281.4000000059605,
+          "ships": 430,
+          "rounds": 571,
+          "wrecks": 509,
+          "damaged": 305,
+          "engaged": 419,
+          "visible": 147,
+          "launched": [
+            412,
+            452
+          ],
+          "warWave": 1,
+          "newShips": 0,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 3923,
+            "candidates": 197246,
+            "jsCalls": 95742,
+            "invalidations": 0,
+            "packed": 262949,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 513,
+            "memoryBytes": 262144,
+            "rows": 0
+          },
+          "heap": 219618983
+        },
+        {
+          "tick": 1200,
+          "wallMs": 4710.5,
+          "ships": 293,
+          "rounds": 518,
+          "wrecks": 773,
+          "damaged": 211,
+          "engaged": 217,
+          "visible": 98,
+          "launched": [
+            412,
+            452
+          ],
+          "warWave": 1,
+          "newShips": 0,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 3923,
+            "candidates": 197246,
+            "jsCalls": 158419,
+            "invalidations": 0,
+            "packed": 262949,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 513,
+            "memoryBytes": 262144,
+            "rows": 0
+          },
+          "heap": 45175482
+        },
+        {
+          "tick": 1800,
+          "wallMs": 3526.7999999970198,
+          "ships": 211,
+          "rounds": 430,
+          "wrecks": 923,
+          "damaged": 155,
+          "engaged": 103,
+          "visible": 74,
+          "launched": [
+            412,
+            452
+          ],
+          "warWave": 1,
+          "newShips": 0,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 3923,
+            "candidates": 197246,
+            "jsCalls": 198893,
+            "invalidations": 0,
+            "packed": 262949,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 513,
+            "memoryBytes": 262144,
+            "rows": 0
+          },
+          "heap": 50426788
+        },
+        {
+          "tick": 2400,
+          "wallMs": 3205.5999999940395,
+          "ships": 180,
+          "rounds": 358,
+          "wrecks": 623,
+          "damaged": 112,
+          "engaged": 54,
+          "visible": 59,
+          "launched": [
+            412,
+            474
+          ],
+          "warWave": 1,
+          "newShips": 22,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 3923,
+            "candidates": 197246,
+            "jsCalls": 227044,
+            "invalidations": 0,
+            "packed": 262949,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 513,
+            "memoryBytes": 262144,
+            "rows": 0
+          },
+          "heap": 42996530
+        },
+        {
+          "tick": 3000,
+          "wallMs": 2314.8999999910593,
+          "ships": 283,
+          "rounds": 304,
+          "wrecks": 417,
+          "damaged": 98,
+          "engaged": 82,
+          "visible": 51,
+          "launched": [
+            464,
+            545
+          ],
+          "warWave": 2,
+          "newShips": 154,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 3923,
+            "candidates": 197246,
+            "jsCalls": 257140,
+            "invalidations": 0,
+            "packed": 262949,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 513,
+            "memoryBytes": 262144,
+            "rows": 0
+          },
+          "heap": 53159744
+        },
+        {
+          "tick": 3600,
+          "wallMs": 2323.2999999970198,
+          "ships": 316,
+          "rounds": 241,
+          "wrecks": 254,
+          "damaged": 117,
+          "engaged": 54,
+          "visible": 54,
+          "launched": [
+            480,
+            577
+          ],
+          "warWave": 2,
+          "newShips": 198,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 3923,
+            "candidates": 197246,
+            "jsCalls": 302338,
+            "invalidations": 0,
+            "packed": 262949,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 513,
+            "memoryBytes": 262144,
+            "rows": 0
+          },
+          "heap": 68238130
+        }
+      ],
+      "continuation": {
+        "uninterrupted": "a446533428da2d94f7b9ba39b31a9fc508ac8671d339ac9ddcecaa9ac2795186",
+        "resumed": "a446533428da2d94f7b9ba39b31a9fc508ac8671d339ac9ddcecaa9ac2795186",
+        "loadDifference": null,
+        "loadDifferences": [],
+        "difference": null,
+        "shipDifferences": [],
+        "firstPhysical": {
+          "index": -1
+        },
+        "edition": "v3",
+        "defender": "militia",
+        "attacker": "xenohive",
+        "expectedDefender": "militia",
+        "expectedAttacker": "xenohive",
+        "bytes": 3880296,
+        "finite": true,
+        "roster": [],
+        "afterReset": {
+          "calls": 0,
+          "candidates": 0,
+          "jsCalls": 0,
+          "invalidations": 0,
+          "packed": 0,
+          "ready": true,
+          "active": false,
+          "reason": "",
+          "capacity": 0,
+          "packedActors": 0,
+          "memoryBytes": 0,
+          "rows": 0
+        },
+        "afterLoad": {
+          "calls": 0,
+          "candidates": 0,
+          "jsCalls": 0,
+          "invalidations": 0,
+          "packed": 0,
+          "ready": true,
+          "active": false,
+          "reason": "",
+          "capacity": 0,
+          "packedActors": 0,
+          "memoryBytes": 0,
+          "rows": 0
+        }
+      },
+      "backends": {
+        "compute": {
+          "active": "cpu",
+          "preference": "cpu",
+          "checking": false,
+          "inFlight": false,
+          "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+          "stats": {
+            "gpuTicks": 0,
+            "cpuRecoveryTicks": 0,
+            "safetyCorrections": 0,
+            "topologyVolumes": 0,
+            "queuedCommands": 0,
+            "lastTickMs": 0,
+            "safetyScans": 0,
+            "safetyIslands": 0,
+            "safetyIslandShips": 0,
+            "safetyFallbacks": 0,
+            "cpuTickMs": 14.214899997388324
+          },
+          "performanceTrial": {
+            "samples": [],
+            "decision": null,
+            "reprobing": false
+          },
+          "errors": [],
+          "lossGuard": {
+            "count": 0,
+            "first": 0
+          },
+          "device": null
+        },
+        "graphics": {
+          "preference": "canvas",
+          "active": "canvas",
+          "checking": false,
+          "reason": "Canvas renderer selected. All gameplay features stay active.",
+          "errors": [],
+          "secureContext": true,
+          "apiAvailable": true,
+          "stats": null,
+          "adapter": null,
+          "contextId": null,
+          "lossGuard": {
+            "count": 0,
+            "first": 0
+          }
+        },
+        "dom": {
+          "rendererStatusText": "CANVAS 2D ACTIVE",
+          "rendererBackend": "canvas",
+          "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+          "rendererBadge": "CANVAS 2D",
+          "simulationStatusText": "COMPATIBILITY SIMULATION",
+          "simulationEngine": "cpu",
+          "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+          "simulationBadge": "CPU SIM",
+          "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+          "simulationTests": "DEVICE TESTS NOT YET RUN"
+        }
+      }
+    },
+    {
+      "kind": "capital",
+      "setup": {
+        "kind": "capital",
+        "ships": 180,
+        "perSystem": [
+          60,
+          60,
+          60
+        ],
+        "production": true,
+        "reinforce": true,
+        "debrisSeconds": 30,
+        "maxInitialId": 503,
+        "launched": [
+          74,
+          206
+        ]
+      },
+      "samples": [
+        {
+          "tick": 600,
+          "wallMs": 4722.5999999940395,
+          "ships": 618,
+          "rounds": 1313,
+          "wrecks": 178,
+          "damaged": 21,
+          "engaged": 141,
+          "visible": 210,
+          "launched": [
+            344,
+            402
+          ],
+          "warWave": 1,
+          "newShips": 466,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 0,
+            "candidates": 0,
+            "jsCalls": 44316,
+            "invalidations": 74,
+            "packed": 64386,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 618,
+            "memoryBytes": 262144,
+            "rows": 0
+          },
+          "heap": 150542606
+        },
+        {
+          "tick": 1200,
+          "wallMs": 10532.79999999702,
+          "ships": 972,
+          "rounds": 2026,
+          "wrecks": 235,
+          "damaged": 26,
+          "engaged": 56,
+          "visible": 352,
+          "launched": [
+            575,
+            549
+          ],
+          "warWave": 1,
+          "newShips": 835,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 97,
+            "candidates": 5009,
+            "jsCalls": 187939,
+            "invalidations": 314,
+            "packed": 536878,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 826,
+            "memoryBytes": 262144,
+            "rows": 0
+          },
+          "heap": 69608928
+        },
+        {
+          "tick": 1800,
+          "wallMs": 10435.09999999404,
+          "ships": 1031,
+          "rounds": 1709,
+          "wrecks": 295,
+          "damaged": 19,
+          "engaged": 40,
+          "visible": 430,
+          "launched": [
+            575,
+            665
+          ],
+          "warWave": 1,
+          "newShips": 911,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 97,
+            "candidates": 5009,
+            "jsCalls": 310764,
+            "invalidations": 314,
+            "packed": 937166,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 545,
+            "memoryBytes": 262144,
+            "rows": 0
+          },
+          "heap": 73692630
+        },
+        {
+          "tick": 2400,
+          "wallMs": 7496.9000000059605,
+          "ships": 1112,
+          "rounds": 1438,
+          "wrecks": 169,
+          "damaged": 26,
+          "engaged": 36,
+          "visible": 486,
+          "launched": [
+            575,
+            769
+          ],
+          "warWave": 1,
+          "newShips": 996,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 97,
+            "candidates": 5009,
+            "jsCalls": 404595,
+            "invalidations": 314,
+            "packed": 1129309,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 533,
+            "memoryBytes": 262144,
+            "rows": 0
+          },
+          "heap": 85973834
+        },
+        {
+          "tick": 3000,
+          "wallMs": 7630.5,
+          "ships": 1159,
+          "rounds": 1696,
+          "wrecks": 164,
+          "damaged": 51,
+          "engaged": 175,
+          "visible": 587,
+          "launched": [
+            586,
+            861
+          ],
+          "warWave": 2,
+          "newShips": 1048,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 97,
+            "candidates": 5009,
+            "jsCalls": 479688,
+            "invalidations": 314,
+            "packed": 1158288,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 530,
+            "memoryBytes": 262144,
+            "rows": 0
+          },
+          "heap": 48556367
+        },
+        {
+          "tick": 3600,
+          "wallMs": 10897.20000000298,
+          "ships": 1042,
+          "rounds": 1780,
+          "wrecks": 376,
+          "damaged": 119,
+          "engaged": 147,
+          "visible": 754,
+          "launched": [
+            603,
+            923
+          ],
+          "warWave": 2,
+          "newShips": 942,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 97,
+            "candidates": 5009,
+            "jsCalls": 596355,
+            "invalidations": 314,
+            "packed": 1535332,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 687,
+            "memoryBytes": 262144,
+            "rows": 0
+          },
+          "heap": 32320836
+        }
+      ],
+      "continuation": {
+        "uninterrupted": "3a35d57fa34deef479b7143494346011d0587def1a1110d94775bf6a1b7fa0bd",
+        "resumed": "efaaf5b11a8665ae457803079f19322b803b7973a40d2a5ff1d8e1b320f1bd54",
+        "loadDifference": null,
+        "loadDifferences": [],
+        "difference": {
+          "path": "$.retainedShips.78.vox.fields.blueprint",
+          "b": {
+            "faction": "xenohive",
+            "height": 12,
+            "id": "blocks-4e3b77b6dec68aa2",
+            "magic": "VF-SHIP",
+            "name": "Ripper swarm",
+            "parts": [
+              {
+                "kind": "reactor",
+                "rotation": 0,
+                "x": 6,
+                "y": 5
+              },
+              {
+                "kind": "bridge",
+                "rotation": 0,
+                "x": 8,
+                "y": 5
+              },
+              {
+                "kind": "warp",
+                "rotation": 0,
+                "x": 3,
+                "y": 5
+              },
+              {
+                "kind": "thruster",
+                "rotation": 0,
+                "x": 3,
+                "y": 3
+              },
+              {
+                "kind": "thruster",
+                "rotation": 0,
+                "x": 3,
+                "y": 7
+              },
+              {
+                "kind": "missile",
+                "rotation": 0,
+                "x": 11,
+                "y": 5
+              },
+              {
+                "kind": "crew",
+                "rotation": 0,
+                "x": 7,
+                "y": 7
+              },
+              {
+                "kind": "ammo",
+                "rotation": 0,
+                "x": 9,
+                "y": 7
+              },
+              {
+                "kind": "maneuver",
+                "rotation": 0,
+                "x": 4,
+                "y": 3
+              },
+              {
+                "kind": "maneuver",
+                "rotation": 2,
+                "x": 4,
+                "y": 8
+              },
+              {
+                "kind": "sensor",
+                "rotation": 0,
+                "x": 10,
+                "y": 4
+              },
+              {
+                "kind": "armor",
+                "rotation": 0,
+                "x": 7,
+                "y": 2
+              },
+              {
+                "kind": "armor",
+                "rotation": 0,
+                "x": 8,
+                "y": 2
+              },
+              {
+                "kind": "armor",
+                "rotation": 0,
+                "x": 5,
+                "y": 3
+              },
+              {
+                "kind": "armor",
+                "rotation": 0,
+                "x": 7,
+                "y": 3
+              },
+              {
+                "kind": "frame",
+                "rotation": 0,
+                "x": 8,
+                "y": 3
+              },
+              {
+                "kind": "armor",
+                "rotation": 0,
+                "x": 9,
+                "y": 3
+              },
+              {
+                "kind": "armor",
+                "rotation": 0,
+                "x": 10,
+                "y": 3
+              },
+              {
+                "kind": "armor",
+                "rotation": 0,
+                "x": 2,
+                "y": 4
+              },
+              {
+                "kind": "frame",
+                "rotation": 0,
+                "x": 4,
+                "y": 4
+              },
+              {
+                "kind": "frame",
+                "rotation": 0,
+                "x": 5,
+                "y": 4
+              },
+              {
+                "kind": "armor",
+                "rotation": 0,
+                "x": 6,
+                "y": 4
+              },
+              {
+                "kind": "frame",
+                "rotation": 0,
+                "x": 7,
+                "y": 4
+              },
+              {
+                "kind": "frame",
+                "rotation": 0,
+                "x": 8,
+                "y": 4
+              },
+              {
+                "kind": "frame",
+                "rotation": 0,
+                "x": 9,
+                "y": 4
+              },
+              {
+                "kind": "armor",
+                "rotation": 0,
+                "x": 11,
+                "y": 4
+              },
+              {
+                "kind": "armor",
+                "rotation": 0,
+                "x": 1,
+                "y": 5
+              },
+              {
+                "kind": "frame",
+                "rotation": 0,
+                "x": 2,
+                "y": 5
+              },
+              {
+                "kind": "frame",
+                "rotation": 0,
+                "x": 5,
+                "y": 5
+              },
+              {
+                "kind": "frame",
+                "rotation": 0,
+                "x": 10,
+                "y": 5
+              },
+              {
+                "kind": "armor",
+                "rotation": 0,
+                "x": 1,
+                "y": 6
+              },
+              {
+                "kind": "corridor",
+                "rotation": 0,
+                "x": 2,
+                "y": 6
+              },
+              {
+                "kind": "corridor",
+                "rotation": 0,
+                "x": 5,
+                "y": 6
+              },
+              {
+                "kind": "corridor",
+                "rotation": 0,
+                "x": 10,
+                "y": 6
+              },
+              {
+                "kind": "armor",
+                "rotation": 0,
+                "x": 2,
+                "y": 7
+              },
+              {
+                "kind": "frame",
+                "rotation": 0,
+                "x": 4,
+                "y": 7
+              },
+              {
+                "kind": "frame",
+                "rotation": 0,
+                "x": 5,
+                "y": 7
+              },
+              {
+                "kind": "armor",
+                "rotation": 0,
+                "x": 6,
+                "y": 7
+              },
+              {
+                "kind": "frame",
+                "rotation": 0,
+                "x": 10,
+                "y": 7
+              },
+              {
+                "kind": "armor",
+                "rotation": 0,
+                "x": 11,
+                "y": 7
+              },
+              {
+                "kind": "armor",
+                "rotation": 0,
+                "x": 5,
+                "y": 8
+              },
+              {
+                "kind": "armor",
+                "rotation": 0,
+                "x": 7,
+                "y": 8
+              },
+              {
+                "kind": "frame",
+                "rotation": 0,
+                "x": 8,
+                "y": 8
+              },
+              {
+                "kind": "armor",
+                "rotation": 0,
+                "x": 10,
+                "y": 8
+              },
+              {
+                "kind": "armor",
+                "rotation": 0,
+                "x": 7,
+                "y": 9
+              },
+              {
+                "kind": "armor",
+                "rotation": 0,
+                "x": 8,
+                "y": 9
+              }
+            ],
+            "shipClass": "fighter",
+            "version": 1,
+            "width": 14
+          }
+        },
+        "shipDifferences": [
+          {
+            "path": "$.1017.vox.fields.blueprint",
+            "b": {
+              "faction": "xenohive",
+              "height": 12,
+              "id": "blocks-4e3b77b6dec68aa2",
+              "magic": "VF-SHIP",
+              "name": "Ripper swarm",
+              "parts": [
+                {
+                  "kind": "reactor",
+                  "rotation": 0,
+                  "x": 6,
+                  "y": 5
+                },
+                {
+                  "kind": "bridge",
+                  "rotation": 0,
+                  "x": 8,
+                  "y": 5
+                },
+                {
+                  "kind": "warp",
+                  "rotation": 0,
+                  "x": 3,
+                  "y": 5
+                },
+                {
+                  "kind": "thruster",
+                  "rotation": 0,
+                  "x": 3,
+                  "y": 3
+                },
+                {
+                  "kind": "thruster",
+                  "rotation": 0,
+                  "x": 3,
+                  "y": 7
+                },
+                {
+                  "kind": "missile",
+                  "rotation": 0,
+                  "x": 11,
+                  "y": 5
+                },
+                {
+                  "kind": "crew",
+                  "rotation": 0,
+                  "x": 7,
+                  "y": 7
+                },
+                {
+                  "kind": "ammo",
+                  "rotation": 0,
+                  "x": 9,
+                  "y": 7
+                },
+                {
+                  "kind": "maneuver",
+                  "rotation": 0,
+                  "x": 4,
+                  "y": 3
+                },
+                {
+                  "kind": "maneuver",
+                  "rotation": 2,
+                  "x": 4,
+                  "y": 8
+                },
+                {
+                  "kind": "sensor",
+                  "rotation": 0,
+                  "x": 10,
+                  "y": 4
+                },
+                {
+                  "kind": "armor",
+                  "rotation": 0,
+                  "x": 7,
+                  "y": 2
+                },
+                {
+                  "kind": "armor",
+                  "rotation": 0,
+                  "x": 8,
+                  "y": 2
+                },
+                {
+                  "kind": "armor",
+                  "rotation": 0,
+                  "x": 5,
+                  "y": 3
+                },
+                {
+                  "kind": "armor",
+                  "rotation": 0,
+                  "x": 7,
+                  "y": 3
+                },
+                {
+                  "kind": "frame",
+                  "rotation": 0,
+                  "x": 8,
+                  "y": 3
+                },
+                {
+                  "kind": "armor",
+                  "rotation": 0,
+                  "x": 9,
+                  "y": 3
+                },
+                {
+                  "kind": "armor",
+                  "rotation": 0,
+                  "x": 10,
+                  "y": 3
+                },
+                {
+                  "kind": "armor",
+                  "rotation": 0,
+                  "x": 2,
+                  "y": 4
+                },
+                {
+                  "kind": "frame",
+                  "rotation": 0,
+                  "x": 4,
+                  "y": 4
+                },
+                {
+                  "kind": "frame",
+                  "rotation": 0,
+                  "x": 5,
+                  "y": 4
+                },
+                {
+                  "kind": "armor",
+                  "rotation": 0,
+                  "x": 6,
+                  "y": 4
+                },
+                {
+                  "kind": "frame",
+                  "rotation": 0,
+                  "x": 7,
+                  "y": 4
+                },
+                {
+                  "kind": "frame",
+                  "rotation": 0,
+                  "x": 8,
+                  "y": 4
+                },
+                {
+                  "kind": "frame",
+                  "rotation": 0,
+                  "x": 9,
+                  "y": 4
+                },
+                {
+                  "kind": "armor",
+                  "rotation": 0,
+                  "x": 11,
+                  "y": 4
+                },
+                {
+                  "kind": "armor",
+                  "rotation": 0,
+                  "x": 1,
+                  "y": 5
+                },
+                {
+                  "kind": "frame",
+                  "rotation": 0,
+                  "x": 2,
+                  "y": 5
+                },
+                {
+                  "kind": "frame",
+                  "rotation": 0,
+                  "x": 5,
+                  "y": 5
+                },
+                {
+                  "kind": "frame",
+                  "rotation": 0,
+                  "x": 10,
+                  "y": 5
+                },
+                {
+                  "kind": "armor",
+                  "rotation": 0,
+                  "x": 1,
+                  "y": 6
+                },
+                {
+                  "kind": "corridor",
+                  "rotation": 0,
+                  "x": 2,
+                  "y": 6
+                },
+                {
+                  "kind": "corridor",
+                  "rotation": 0,
+                  "x": 5,
+                  "y": 6
+                },
+                {
+                  "kind": "corridor",
+                  "rotation": 0,
+                  "x": 10,
+                  "y": 6
+                },
+                {
+                  "kind": "armor",
+                  "rotation": 0,
+                  "x": 2,
+                  "y": 7
+                },
+                {
+                  "kind": "frame",
+                  "rotation": 0,
+                  "x": 4,
+                  "y": 7
+                },
+                {
+                  "kind": "frame",
+                  "rotation": 0,
+                  "x": 5,
+                  "y": 7
+                },
+                {
+                  "kind": "armor",
+                  "rotation": 0,
+                  "x": 6,
+                  "y": 7
+                },
+                {
+                  "kind": "frame",
+                  "rotation": 0,
+                  "x": 10,
+                  "y": 7
+                },
+                {
+                  "kind": "armor",
+                  "rotation": 0,
+                  "x": 11,
+                  "y": 7
+                },
+                {
+                  "kind": "armor",
+                  "rotation": 0,
+                  "x": 5,
+                  "y": 8
+                },
+                {
+                  "kind": "armor",
+                  "rotation": 0,
+                  "x": 7,
+                  "y": 8
+                },
+                {
+                  "kind": "frame",
+                  "rotation": 0,
+                  "x": 8,
+                  "y": 8
+                },
+                {
+                  "kind": "armor",
+                  "rotation": 0,
+                  "x": 10,
+                  "y": 8
+                },
+                {
+                  "kind": "armor",
+                  "rotation": 0,
+                  "x": 7,
+                  "y": 9
+                },
+                {
+                  "kind": "armor",
+                  "rotation": 0,
+                  "x": 8,
+                  "y": 9
+                }
+              ],
+              "shipClass": "fighter",
+              "version": 1,
+              "width": 14
+            }
+          },
+          {
+            "path": "$.1017.vox.fields.compartments",
+            "b": {
+              "areas": [
+                {
+                  "cells": [
+                    67,
+                    235,
+                    403,
+                    78,
+                    246,
+                    414,
+                    79,
+                    247,
+                    415,
+                    92,
+                    260,
+                    428,
+                    93,
+                    261,
+                    429,
+                    109,
+                    277,
+                    445
+                  ],
+                  "cols": [
+                    67,
+                    78,
+                    79,
+                    92,
+                    93,
+                    109
+                  ],
+                  "crew": 0,
+                  "id": 0,
+                  "sx": 59,
+                  "sy": 36,
+                  "x": 9.833333333333334,
+                  "y": 6
+                },
+                {
+                  "cells": [
+                    60,
+                    228,
+                    396,
+                    73,
+                    241,
+                    409,
+                    74,
+                    242,
+                    410,
+                    76,
+                    244,
+                    412,
+                    77,
+                    245,
+                    413,
+                    87,
+                    255,
+                    423,
+                    88,
+                    256,
+                    424,
+                    90,
+                    258,
+                    426,
+                    91,
+                    259,
+                    427,
+                    102,
+                    270,
+                    438
+                  ],
+                  "cols": [
+                    60,
+                    73,
+                    74,
+                    76,
+                    77,
+                    87,
+                    88,
+                    90,
+                    91,
+                    102
+                  ],
+                  "crew": 0,
+                  "id": 1,
+                  "sx": 53,
+                  "sy": 60,
+                  "x": 5.3,
+                  "y": 6
+                },
+                {
+                  "cells": [
+                    45,
+                    213,
+                    381,
+                    46,
+                    214,
+                    382,
+                    58,
+                    226,
+                    394,
+                    59,
+                    227,
+                    395,
+                    71,
+                    239,
+                    407,
+                    72,
+                    240,
+                    408,
+                    85,
+                    253,
+                    421,
+                    86,
+                    254,
+                    422,
+                    100,
+                    268,
+                    436,
+                    101,
+                    269,
+                    437,
+                    115,
+                    283,
+                    451,
+                    116,
+                    284,
+                    452
+                  ],
+                  "cols": [
+                    45,
+                    46,
+                    58,
+                    59,
+                    71,
+                    72,
+                    85,
+                    86,
+                    100,
+                    101,
+                    115,
+                    116
+                  ],
+                  "crew": 0,
+                  "id": 2,
+                  "sx": 36,
+                  "sy": 72,
+                  "x": 3,
+                  "y": 6
+                },
+                {
+                  "cells": [],
+                  "cols": [],
+                  "crew": 0,
+                  "id": 3,
+                  "sx": 0,
+                  "sy": 0,
+                  "x": 0,
+                  "y": 0
+                },
+                {
+                  "cells": [
+                    51,
+                    219,
+                    387,
+                    52,
+                    220,
+                    388,
+                    65,
+                    233,
+                    401,
+                    66,
+                    234,
+                    402,
+                    80,
+                    248,
+                    416,
+                    81,
+                    249,
+                    417,
+                    82,
+                    250,
+                    418,
+                    94,
+                    262,
+                    430,
+                    95,
+                    263,
+                    431,
+                    96,
+                    264,
+                    432,
+                    107,
+                    275,
+                    443,
+                    108,
+                    276,
+                    444,
+                    121,
+                    289,
+                    457,
+                    122,
+                    290,
+                    458
+                  ],
+                  "cols": [
+                    51,
+                    52,
+                    65,
+                    66,
+                    80,
+                    81,
+                    82,
+                    94,
+                    95,
+                    96,
+                    107,
+                    108,
+                    121,
+                    122
+                  ],
+                  "crew": 0,
+                  "id": 4,
+                  "sx": 149,
+                  "sy": 84,
+                  "x": 10.642857142857142,
+                  "y": 6
+                },
+                {
+                  "cells": [
+                    47,
+                    215,
+                    383,
+                    61,
+                    229,
+                    397,
+                    62,
+                    230,
+                    398,
+                    75,
+                    243,
+                    411,
+                    105,
+                    273,
+                    441,
+                    106,
+                    274,
+                    442,
+                    119,
+                    287,
+                    455,
+                    120,
+                    288,
+                    456,
+                    133,
+                    301,
+                    469,
+                    134,
+                    302,
+                    470
+                  ],
+                  "cols": [
+                    47,
+                    61,
+                    62,
+                    75,
+                    105,
+                    106,
+                    119,
+                    120,
+                    133,
+                    134
+                  ],
+                  "crew": 0,
+                  "id": 5,
+                  "sx": 71,
+                  "sy": 69,
+                  "x": 7.1,
+                  "y": 6.9
+                },
+                {
+                  "cells": [
+                    89,
+                    257,
+                    425,
+                    103,
+                    271,
+                    439,
+                    104,
+                    272,
+                    440,
+                    117,
+                    285,
+                    453
+                  ],
+                  "cols": [
+                    89,
+                    103,
+                    104,
+                    117
+                  ],
+                  "crew": 0,
+                  "id": 6,
+                  "sx": 23,
+                  "sy": 30,
+                  "x": 5.75,
+                  "y": 7.5
+                },
+                {
+                  "cells": [
+                    35,
+                    203,
+                    371,
+                    36,
+                    204,
+                    372,
+                    49,
+                    217,
+                    385,
+                    50,
+                    218,
+                    386,
+                    63,
+                    231,
+                    399,
+                    64,
+                    232,
+                    400
+                  ],
+                  "cols": [
+                    35,
+                    36,
+                    49,
+                    50,
+                    63,
+                    64
+                  ],
+                  "crew": 0,
+                  "id": 7,
+                  "sx": 48,
+                  "sy": 21,
+                  "x": 8,
+                  "y": 3.5
+                },
+                {
+                  "cells": [],
+                  "cols": [],
+                  "crew": 0,
+                  "id": 8,
+                  "sx": 0,
+                  "sy": 0,
+                  "x": 0,
+                  "y": 0
+                }
+              ],
+              "roomAt": {
+                "__typed": "i8",
+                "base64": "//////////////////////////////////////////////8HB///////////AgIF/wcHBAT//////wICAQUFBwcEBAD///8CAgEBBQEBAAAEBAT//wICAQEGAQEAAAQEBP///wICAQYGBQUEBAD//////wICBv8FBQQE/////////////wUF////////////////////////////////////////////",
+                "length": 168
+              }
+            }
+          },
+          {
+            "path": "$.1017.vox.fields.componentDensity",
+            "b": {
+              "__typed": "f64",
+              "base64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALy7u7u7u8s/vLu7u7u7yz8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAmZmZmZmZyT9VVVVVVVXFP7y7u7u7u8s/AAAAAAAAAAC8u7u7u7vLP93d3d3d3b0/vLu7u7u7yz+8u7u7u7vLPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC8u7u7u7vLP5mZmZmZmck/3d3d3d3dvT/d3d3d3d29P7y7u7u7u8s/3d3d3d3dvT/d3d3d3d29P93d3d3d3b0/VVVVVVVVxT+8u7u7u7vLPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALy7u7u7u8s/3d3d3d3dvT+rqqqqqqrKP6uqqqqqqso/3d3d3d3dvT8AAAAAAADQPwAAAAAAANA/mZmZmZmZuT+ZmZmZmZm5P93d3d3d3b0/MzMzMzMzwz8zMzMzMzPDPwAAAAAAAAAAAAAAAAAAAAC8u7u7u7vLP1VVVVVVVbU/q6qqqqqqyj+rqqqqqqrKP1VVVVVVVbU/AAAAAAAA0D8AAAAAAADQP5mZmZmZmbk/mZmZmZmZuT9VVVVVVVW1PzMzMzMzM8M/MzMzMzMzwz8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC8u7u7u7vLP5mZmZmZmck/3d3d3d3dvT/d3d3d3d29P7y7u7u7u8s/mZmZmZmZuT+ZmZmZmZm5PxEREREREcE/3d3d3d3dvT+8u7u7u7vLPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACZmZmZmZnJP1VVVVVVVcU/vLu7u7u7yz8AAAAAAAAAALy7u7u7u8s/3d3d3d3dvT8RERERERHBP7y7u7u7u8s/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC8u7u7u7vLP7y7u7u7u8s/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALy7u7u7u8s/vLu7u7u7yz8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAmZmZmZmZyT9VVVVVVVXFP7y7u7u7u8s/AAAAAAAAAAC8u7u7u7vLP93d3d3d3b0/vLu7u7u7yz+8u7u7u7vLPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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",
+              "length": 504
+            }
+          },
+          {
+            "path": "$.1017.vox.fields.escalationMounts",
+            "b": {
+              "xenohive": []
+            }
+          },
+          {
+            "path": "$.1017.vox.fields.gunX",
+            "b": [
+              0.6714285714285715,
+              0,
+              0
+            ]
+          },
+          {
+            "path": "$.1017.vox.fields.guns",
+            "b": [
+              {
+                "n": 12,
+                "x": 3.692857142857143,
+                "y": -2.7755575615628914e-17
+              },
+              {
+                "n": 0,
+                "x": 0,
+                "y": 0
+              },
+              {
+                "n": 0,
+                "x": 0,
+                "y": 0
+              }
+            ]
+          },
+          {
+            "path": "$.1017.vox.fields.massProps",
+            "b": {
+              "cx": -0.0804326595503066,
+              "cy": -0.02524528730411088,
+              "polar": 210.69842508616955,
+              "raw": 31.449999999999953
+            }
+          },
+          {
+            "path": "$.1017.vox.fields.partAt",
+            "b": {
+              "__typed": "i16",
+              "base64": "/////////////////////////////////////////////////////////////////////////////////////////////wsADAD/////////////////////AwAIAA0A//8OAA8AEAARAP////////////8SAAMAEwAUABUAFgAXABgACgAZAP///////xoAGwACAAIAHAAAAAAAAQABAB0ABQAFAP////8eAB8AAgACACAAAAAAAAEAAQAhAAUABQD///////8iAAQAIwAkACUABgAGAAcAJgAnAP////////////8EAAkAKAD//ykAKgAHACsA//////////////////////////8sAC0A////////////////////////////////////////////////////////////////////////////////////////",
+              "length": 168
+            }
+          },
+          {
+            "path": "$.1017.vox.fields.partRoles",
+            "b": [
+              5,
+              7,
+              0,
+              1,
+              1,
+              2,
+              0,
+              0,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "path": "$.1017.vox.fields.roles",
+            "b": {
+              "__typed": "u32",
+              "base64": "hAAAABIAAAAMAAAAAAAAAAAAAAAMAAAAAAAAAAwAAAA=",
+              "length": 8
+            }
+          }
+        ],
+        "firstPhysical": {
+          "index": -1
+        },
+        "edition": "v3",
+        "defender": "aegis",
+        "attacker": "xenohive",
+        "expectedDefender": "aegis",
+        "expectedAttacker": "xenohive",
+        "bytes": 10449351,
+        "finite": true,
+        "roster": [],
+        "afterReset": {
+          "calls": 0,
+          "candidates": 0,
+          "jsCalls": 0,
+          "invalidations": 0,
+          "packed": 0,
+          "ready": true,
+          "active": false,
+          "reason": "",
+          "capacity": 0,
+          "packedActors": 0,
+          "memoryBytes": 0,
+          "rows": 0
+        },
+        "afterLoad": {
+          "calls": 0,
+          "candidates": 0,
+          "jsCalls": 0,
+          "invalidations": 0,
+          "packed": 0,
+          "ready": true,
+          "active": false,
+          "reason": "",
+          "capacity": 0,
+          "packedActors": 0,
+          "memoryBytes": 0,
+          "rows": 0
+        }
+      },
+      "backends": {
+        "compute": {
+          "active": "cpu",
+          "preference": "cpu",
+          "checking": false,
+          "inFlight": false,
+          "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+          "stats": {
+            "gpuTicks": 0,
+            "cpuRecoveryTicks": 0,
+            "safetyCorrections": 0,
+            "topologyVolumes": 0,
+            "queuedCommands": 0,
+            "lastTickMs": 0,
+            "safetyScans": 0,
+            "safetyIslands": 0,
+            "safetyIslandShips": 0,
+            "safetyFallbacks": 0,
+            "cpuTickMs": 11.758527846650244
+          },
+          "performanceTrial": {
+            "samples": [],
+            "decision": null,
+            "reprobing": false
+          },
+          "errors": [],
+          "lossGuard": {
+            "count": 0,
+            "first": 0
+          },
+          "device": null
+        },
+        "graphics": {
+          "preference": "canvas",
+          "active": "canvas",
+          "checking": false,
+          "reason": "Canvas renderer selected. All gameplay features stay active.",
+          "errors": [],
+          "secureContext": true,
+          "apiAvailable": true,
+          "stats": null,
+          "adapter": null,
+          "contextId": null,
+          "lossGuard": {
+            "count": 0,
+            "first": 0
+          }
+        },
+        "dom": {
+          "rendererStatusText": "CANVAS 2D ACTIVE",
+          "rendererBackend": "canvas",
+          "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+          "rendererBadge": "CANVAS 2D",
+          "simulationStatusText": "COMPATIBILITY SIMULATION",
+          "simulationEngine": "cpu",
+          "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+          "simulationBadge": "CPU SIM",
+          "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+          "simulationTests": "DEVICE TESTS NOT YET RUN"
+        }
+      }
+    },
+    {
+      "kind": "machine",
+      "setup": {
+        "kind": "machine",
+        "ships": 1000,
+        "perSystem": [
+          334,
+          334,
+          332
+        ],
+        "production": true,
+        "reinforce": true,
+        "debrisSeconds": 30,
+        "maxInitialId": 1212,
+        "launched": [
+          541,
+          541
+        ]
+      },
+      "samples": [
+        {
+          "tick": 600,
+          "wallMs": 8264.59999999404,
+          "ships": 938,
+          "rounds": 165,
+          "wrecks": 772,
+          "damaged": 653,
+          "engaged": 835,
+          "visible": 315,
+          "launched": [
+            602,
+            613
+          ],
+          "warWave": 1,
+          "newShips": 132,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 71836,
+            "candidates": 4621464,
+            "jsCalls": 115579,
+            "invalidations": 114,
+            "packed": 583606,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 938,
+            "memoryBytes": 262144,
+            "rows": 77
+          },
+          "heap": 34880780
+        },
+        {
+          "tick": 1200,
+          "wallMs": 9572,
+          "ships": 892,
+          "rounds": 196,
+          "wrecks": 1367,
+          "damaged": 586,
+          "engaged": 736,
+          "visible": 297,
+          "launched": [
+            659,
+            664
+          ],
+          "warWave": 1,
+          "newShips": 242,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 92066,
+            "candidates": 5735544,
+            "jsCalls": 270884,
+            "invalidations": 206,
+            "packed": 1128918,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 862,
+            "memoryBytes": 262144,
+            "rows": 22
+          },
+          "heap": 74978329
+        },
+        {
+          "tick": 1800,
+          "wallMs": 10531.29999999702,
+          "ships": 866,
+          "rounds": 257,
+          "wrecks": 1918,
+          "damaged": 492,
+          "engaged": 647,
+          "visible": 271,
+          "launched": [
+            710,
+            745
+          ],
+          "warWave": 1,
+          "newShips": 366,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 92612,
+            "candidates": 5764346,
+            "jsCalls": 429352,
+            "invalidations": 259,
+            "packed": 1625241,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 803,
+            "memoryBytes": 262144,
+            "rows": 0
+          },
+          "heap": 33220192
+        },
+        {
+          "tick": 2400,
+          "wallMs": 11272.59999999404,
+          "ships": 832,
+          "rounds": 266,
+          "wrecks": 1589,
+          "damaged": 433,
+          "engaged": 525,
+          "visible": 267,
+          "launched": [
+            760,
+            800
+          ],
+          "warWave": 1,
+          "newShips": 438,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 92768,
+            "candidates": 5772132,
+            "jsCalls": 575428,
+            "invalidations": 290,
+            "packed": 2081347,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 724,
+            "memoryBytes": 262144,
+            "rows": 0
+          },
+          "heap": 68370187
+        },
+        {
+          "tick": 3000,
+          "wallMs": 10865.89999999106,
+          "ships": 873,
+          "rounds": 229,
+          "wrecks": 1399,
+          "damaged": 406,
+          "engaged": 477,
+          "visible": 262,
+          "launched": [
+            827,
+            888
+          ],
+          "warWave": 2,
+          "newShips": 559,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 92777,
+            "candidates": 5772570,
+            "jsCalls": 714588,
+            "invalidations": 305,
+            "packed": 2515787,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 770,
+            "memoryBytes": 262144,
+            "rows": 0
+          },
+          "heap": 86772316
+        },
+        {
+          "tick": 3600,
+          "wallMs": 9790.40000000596,
+          "ships": 853,
+          "rounds": 265,
+          "wrecks": 1216,
+          "damaged": 379,
+          "engaged": 349,
+          "visible": 245,
+          "launched": [
+            869,
+            958
+          ],
+          "warWave": 2,
+          "newShips": 589,
+          "finite": true,
+          "roster": [],
+          "kernel": {
+            "calls": 92797,
+            "candidates": 5773542,
+            "jsCalls": 859319,
+            "invalidations": 327,
+            "packed": 2968979,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 738,
+            "memoryBytes": 262144,
+            "rows": 0
+          },
+          "heap": 79491801
+        }
+      ],
+      "continuation": {
+        "uninterrupted": "550d94ac19060bcec06f1a22ff822b82f41497e0d7c629a64e4dbe4310d1dce4",
+        "resumed": "550d94ac19060bcec06f1a22ff822b82f41497e0d7c629a64e4dbe4310d1dce4",
+        "loadDifference": null,
+        "loadDifferences": [],
+        "difference": null,
+        "shipDifferences": [],
+        "firstPhysical": {
+          "index": -1
+        },
+        "edition": "v3",
+        "defender": "machine",
+        "attacker": "machine",
+        "expectedDefender": "machine",
+        "expectedAttacker": "machine",
+        "bytes": 15028216,
+        "finite": true,
+        "roster": [],
+        "afterReset": {
+          "calls": 0,
+          "candidates": 0,
+          "jsCalls": 0,
+          "invalidations": 0,
+          "packed": 0,
+          "ready": true,
+          "active": false,
+          "reason": "",
+          "capacity": 0,
+          "packedActors": 0,
+          "memoryBytes": 0,
+          "rows": 0
+        },
+        "afterLoad": {
+          "calls": 0,
+          "candidates": 0,
+          "jsCalls": 0,
+          "invalidations": 0,
+          "packed": 0,
+          "ready": true,
+          "active": false,
+          "reason": "",
+          "capacity": 0,
+          "packedActors": 0,
+          "memoryBytes": 0,
+          "rows": 0
+        }
+      },
+      "backends": {
+        "compute": {
+          "active": "cpu",
+          "preference": "cpu",
+          "checking": false,
+          "inFlight": false,
+          "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+          "stats": {
+            "gpuTicks": 0,
+            "cpuRecoveryTicks": 0,
+            "safetyCorrections": 0,
+            "topologyVolumes": 0,
+            "queuedCommands": 0,
+            "lastTickMs": 0,
+            "safetyScans": 0,
+            "safetyIslands": 0,
+            "safetyIslandShips": 0,
+            "safetyFallbacks": 0,
+            "cpuTickMs": 13.97134999877215
+          },
+          "performanceTrial": {
+            "samples": [],
+            "decision": null,
+            "reprobing": false
+          },
+          "errors": [],
+          "lossGuard": {
+            "count": 0,
+            "first": 0
+          },
+          "device": null
+        },
+        "graphics": {
+          "preference": "canvas",
+          "active": "canvas",
+          "checking": false,
+          "reason": "Canvas renderer selected. All gameplay features stay active.",
+          "errors": [],
+          "secureContext": true,
+          "apiAvailable": true,
+          "stats": null,
+          "adapter": null,
+          "contextId": null,
+          "lossGuard": {
+            "count": 0,
+            "first": 0
+          }
+        },
+        "dom": {
+          "rendererStatusText": "CANVAS 2D ACTIVE",
+          "rendererBackend": "canvas",
+          "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+          "rendererBadge": "CANVAS 2D",
+          "simulationStatusText": "COMPATIBILITY SIMULATION",
+          "simulationEngine": "cpu",
+          "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+          "simulationBadge": "CPU SIM",
+          "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+          "simulationTests": "DEVICE TESTS NOT YET RUN"
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "modules": {
+    "03-main.js": "7063b3292a897c12d5d3aba6126c0306407665a4ab54ff2900d3af370dbe3909",
+    "05-save-codec.js": "9d8b6ff368e6f8e4b6a4f3ae03b3e8fa62f4e2d96068ca110abb5f10d81eab02",
+    "06-v2-core.js": "295ff5160bb7a622c5a0da906cafc96fee09a070fc1ce2a2137aff0effe8510a",
+    "07-v2-assets.js": "71e4152da858388cd059440bc049dad85120cab62eb907b305343f820a9862ac",
+    "09-performance-core.js": "f98d42e44ebd7055f3fc9057077fee606f779ea709c9585092572853f46a41c4",
+    "10-component-core.js": "ec8180976ad63d4d4dc6dbb2bbf55737ff6850c16728f782ab30458ebe9bcb84"
+  },
+  "result": {
+    "fails": 1,
+    "skips": 0,
+    "completed": true,
+    "fatalError": null
+  }
+}

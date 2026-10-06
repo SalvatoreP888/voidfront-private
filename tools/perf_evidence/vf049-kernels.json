@@ -1,0 +1,36 @@
+{
+  "capturedAt": "2026-10-06T11:21:40.796Z",
+  "reference": "f1fef09 (VF-045)",
+  "label": "software CPU/Canvas",
+  "cases": [
+    {
+      "grid": {
+        "comparisons": 24024,
+        "views": 12000,
+        "failures": []
+      }
+    },
+    {
+      "edition": "v1",
+      "rays": {
+        "comparisons": 27000,
+        "hits": 10189,
+        "failures": []
+      }
+    },
+    {
+      "edition": "v2",
+      "rays": {
+        "comparisons": 27000,
+        "hits": 10189,
+        "failures": []
+      }
+    }
+  ],
+  "errors": [],
+  "mainSHA256": "7063b3292a897c12d5d3aba6126c0306407665a4ab54ff2900d3af370dbe3909",
+  "result": {
+    "fails": 0,
+    "skips": 0
+  }
+}

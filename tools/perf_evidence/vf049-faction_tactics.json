@@ -1,0 +1,390 @@
+{
+  "label": "CPU physical hull / host goal / tactical invariants",
+  "sourceSHA256": "7063b3292a897c12d5d3aba6126c0306407665a4ab54ff2900d3af370dbe3909",
+  "browser": "Chrome/151.0.7922.173",
+  "rows": [
+    {
+      "key": "aegis",
+      "team": 0,
+      "name": "Layered defense",
+      "goal": {
+        "x": 67724,
+        "y": 39910,
+        "stop": true
+      },
+      "normalizedRange": 0.581440928830271,
+      "stable": true,
+      "hostGoal": true,
+      "manual": true,
+      "retreat": true,
+      "artillery": true,
+      "facing": null,
+      "facingBounded": true,
+      "turned": false,
+      "strike": {
+        "committed": true,
+        "earlyBreak": false,
+        "duration": -0.016666666666666666
+      },
+      "rngUnchanged": true
+    },
+    {
+      "key": "martian",
+      "team": 0,
+      "name": "Assault line",
+      "goal": {
+        "x": 67936.3705173285,
+        "y": 39802.8292019797,
+        "stop": true
+      },
+      "normalizedRange": 0.49170474242070317,
+      "stable": true,
+      "hostGoal": true,
+      "manual": true,
+      "retreat": true,
+      "artillery": true,
+      "facing": null,
+      "facingBounded": true,
+      "turned": false,
+      "strike": {
+        "committed": true,
+        "earlyBreak": false,
+        "duration": -0.016666666666666666
+      },
+      "rngUnchanged": true
+    },
+    {
+      "key": "helios",
+      "team": 0,
+      "name": "Thermal siege",
+      "goal": {
+        "x": 67262,
+        "y": 40000,
+        "stop": true
+      },
+      "normalizedRange": 0.79,
+      "stable": true,
+      "hostGoal": true,
+      "manual": true,
+      "retreat": true,
+      "artillery": true,
+      "facing": null,
+      "facingBounded": true,
+      "turned": false,
+      "strike": {
+        "committed": true,
+        "earlyBreak": false,
+        "duration": -0.016666666666666666
+      },
+      "rngUnchanged": true
+    },
+    {
+      "key": "nomad",
+      "team": 0,
+      "name": "Flanking screen",
+      "goal": {
+        "x": 67871.96445906573,
+        "y": 39194.6852674953,
+        "stop": true
+      },
+      "normalizedRange": 0.6300000000000002,
+      "stable": true,
+      "hostGoal": true,
+      "manual": true,
+      "retreat": true,
+      "artillery": true,
+      "facing": null,
+      "facingBounded": true,
+      "turned": false,
+      "strike": {
+        "committed": true,
+        "earlyBreak": false,
+        "duration": -0.016666666666666666
+      },
+      "rngUnchanged": true
+    },
+    {
+      "key": "imperium",
+      "team": 0,
+      "name": "Cathedral broadside",
+      "goal": {
+        "x": 68151.03057762771,
+        "y": 39764.042546468954,
+        "stop": true
+      },
+      "normalizedRange": 0.40052264409113175,
+      "stable": true,
+      "hostGoal": true,
+      "manual": true,
+      "retreat": true,
+      "artillery": true,
+      "facing": 1.839478055336598,
+      "facingBounded": true,
+      "turned": true,
+      "strike": {
+        "committed": true,
+        "earlyBreak": false,
+        "duration": -0.016666666666666666
+      },
+      "rngUnchanged": true
+    },
+    {
+      "key": "aurora",
+      "team": 0,
+      "name": "Ion escort screen",
+      "goal": {
+        "x": 67530.2773033677,
+        "y": 39717.234735153186,
+        "stop": true
+      },
+      "normalizedRange": 0.6803075689934354,
+      "stable": true,
+      "hostGoal": true,
+      "manual": true,
+      "retreat": true,
+      "artillery": true,
+      "facing": null,
+      "facingBounded": true,
+      "turned": false,
+      "strike": {
+        "committed": true,
+        "earlyBreak": false,
+        "duration": -0.016666666666666666
+      },
+      "rngUnchanged": true
+    },
+    {
+      "key": "militia",
+      "team": 0,
+      "name": "Volunteer swarm",
+      "goal": {
+        "x": 67904.69141681996,
+        "y": 39600.181156506944,
+        "stop": true
+      },
+      "normalizedRange": 0.5299999999999991,
+      "stable": true,
+      "hostGoal": true,
+      "manual": true,
+      "retreat": true,
+      "artillery": true,
+      "facing": null,
+      "facingBounded": true,
+      "turned": false,
+      "strike": {
+        "committed": true,
+        "earlyBreak": true,
+        "duration": 2.73
+      },
+      "rngUnchanged": true
+    },
+    {
+      "key": "federation",
+      "team": 0,
+      "name": "Concord shield line",
+      "goal": {
+        "x": 67548,
+        "y": 39955,
+        "stop": true
+      },
+      "normalizedRange": 0.6603168848588926,
+      "stable": true,
+      "hostGoal": true,
+      "manual": true,
+      "retreat": true,
+      "artillery": true,
+      "facing": null,
+      "facingBounded": true,
+      "turned": false,
+      "strike": null,
+      "rngUnchanged": true
+    },
+    {
+      "key": "xenohive",
+      "team": 1,
+      "name": "Brood pressure",
+      "goal": {
+        "x": 68006.0517591719,
+        "y": 39789.49846899676,
+        "stop": true
+      },
+      "normalizedRange": 0.46181549748682776,
+      "stable": true,
+      "hostGoal": true,
+      "manual": true,
+      "retreat": true,
+      "artillery": true,
+      "facing": null,
+      "facingBounded": true,
+      "turned": false,
+      "strike": {
+        "committed": true,
+        "earlyBreak": false,
+        "duration": -0.016666666666666666
+      },
+      "rngUnchanged": true
+    },
+    {
+      "key": "machine",
+      "team": 1,
+      "name": "Distributed lattice",
+      "goal": {
+        "x": 67287.08787347119,
+        "y": 39897.10176488127,
+        "stop": true
+      },
+      "normalizedRange": 0.780000000000001,
+      "stable": true,
+      "hostGoal": true,
+      "manual": true,
+      "retreat": true,
+      "artillery": true,
+      "facing": null,
+      "facingBounded": true,
+      "turned": false,
+      "strike": {
+        "committed": true,
+        "earlyBreak": false,
+        "duration": -0.016666666666666666
+      },
+      "rngUnchanged": true
+    },
+    {
+      "key": "reavers",
+      "team": 1,
+      "name": "Raiding passes",
+      "goal": {
+        "x": 68186.71491251395,
+        "y": 39195.44834443473,
+        "stop": true
+      },
+      "normalizedRange": 0.5200000000000008,
+      "stable": true,
+      "hostGoal": true,
+      "manual": true,
+      "retreat": true,
+      "artillery": true,
+      "facing": null,
+      "facingBounded": true,
+      "turned": false,
+      "strike": {
+        "committed": true,
+        "earlyBreak": true,
+        "duration": 3.09
+      },
+      "rngUnchanged": true
+    },
+    {
+      "key": "choir",
+      "team": 1,
+      "name": "Chorus advance",
+      "goal": {
+        "x": 67662.29211014189,
+        "y": 39892.75448069337,
+        "stop": true
+      },
+      "normalizedRange": 0.6099999999999972,
+      "stable": true,
+      "hostGoal": true,
+      "manual": true,
+      "retreat": true,
+      "artillery": true,
+      "facing": null,
+      "facingBounded": true,
+      "turned": false,
+      "strike": {
+        "committed": true,
+        "earlyBreak": false,
+        "duration": -0.016666666666666666
+      },
+      "rngUnchanged": true
+    },
+    {
+      "key": "crystal",
+      "team": 1,
+      "name": "Fractal siege",
+      "goal": {
+        "x": 67153.47820289052,
+        "y": 39926.0997104231,
+        "stop": true
+      },
+      "normalizedRange": 0.8399999999999979,
+      "stable": true,
+      "hostGoal": true,
+      "manual": true,
+      "retreat": true,
+      "artillery": true,
+      "facing": null,
+      "facingBounded": true,
+      "turned": false,
+      "strike": {
+        "committed": true,
+        "earlyBreak": false,
+        "duration": -0.016666666666666666
+      },
+      "rngUnchanged": true
+    },
+    {
+      "key": "pirates",
+      "team": 1,
+      "name": "Freebooter broadside",
+      "goal": {
+        "x": 68018.80016961576,
+        "y": 39249.552871380045,
+        "stop": true
+      },
+      "normalizedRange": 0.5614922561523071,
+      "stable": true,
+      "hostGoal": true,
+      "manual": true,
+      "retreat": true,
+      "artillery": true,
+      "facing": 2.219804507562119,
+      "facingBounded": true,
+      "turned": true,
+      "strike": {
+        "committed": true,
+        "earlyBreak": false,
+        "duration": -0.016666666666666666
+      },
+      "rngUnchanged": true
+    },
+    {
+      "key": "ancients",
+      "team": 1,
+      "name": "Relic siege",
+      "goal": {
+        "x": 67053.5770292077,
+        "y": 39851.549271567725,
+        "stop": true
+      },
+      "normalizedRange": 0.780830327279874,
+      "stable": true,
+      "hostGoal": true,
+      "manual": true,
+      "retreat": true,
+      "artillery": true,
+      "facing": null,
+      "facingBounded": true,
+      "turned": false,
+      "strike": null,
+      "rngUnchanged": true
+    }
+  ],
+  "screen": {
+    "protects": true,
+    "original": true
+  },
+  "saved": {
+    "off": true,
+    "worldSame": true,
+    "restored": true,
+    "legacyOff": true,
+    "classic": true
+  },
+  "errors": [],
+  "result": {
+    "fails": 0,
+    "skips": 0
+  }
+}
