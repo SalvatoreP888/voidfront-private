@@ -42,6 +42,20 @@ Compact hull deltas compare complete canonical metadata values so recreated
 templates do not duplicate identical fields after loading. Changed nested
 data and typed-array bytes remain exact; the physical simulation is unchanged.
 
+VF-050 implements the requested positional thruster physics for new V3 battles.
+Mounted force vectors, real mass/center/inertia and bounded jet allocation
+replace scalar velocity steering and instant heading changes in that rule.
+New movement and consequent combat outcomes intentionally change; weapon
+values, impact rules, faction geometry/paint, timestep, subsystem cadences,
+production limits and ordered event handling remain. The rule and angular
+velocity are saved. Older archives retain their original movement exactly;
+reset starts a new V3 battle. Component movement is host-owned on the compute
+path, with device shield/contact work retained and recovery integrating once.
+Performance comparisons to VF-049 disable only the new movement rule on both
+sides, retaining complete state and rendered pixels as the correctness gate.
+New-physics native/JavaScript comparisons use identical content and movement.
+No actors, projectiles, contacts or wreck lifetimes are cut for performance.
+
 1. Fixed `1/60` timestep and current subsystem cadences. Render
    interpolation may change presentation, never authoritative combat state.
 2. Preserve factions, weapon behavior, directional shields, shield surges,

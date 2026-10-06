@@ -23,13 +23,27 @@ for(let frame=0;frame<12;frame++){
 }
 const final=kernel.stats();assert.equal(final.invalidations,0);assert.ok(final.candidates>19000000);
 // Dense/aliased candidate coverage cannot silently truncate its packet.
-kernel.begin(grid);assert.equal(kernel.calculate(actors[0],[actors,actors,actors],70,true,true,true,1,1,1),null);kernel.end();
-// Spatial changes and unavailable WASM retain the full JS reference path.
-kernel.begin(grid);grid.inserts++;assert.equal(kernel.calculate(actors[0],grid.active,70,true,true,true,1,1,1),null);kernel.end();
+kernel.begin(grid);const aliases=[actors,actors,actors];assert.deepEqual([...kernel.calculate(actors[0],aliases,70,true,true,true,1,1,1)],ref(actors[0],aliases.flat(),true,true,true,70,1,1,1));kernel.end();
+// Births, duplicate inserts, a new bucket and a capacity boundary retain the
+// complete ordered independent oracle throughout the current movement phase.
+kernel.begin(grid);let dynamicComparisons=0;
+for(let i=0;i<700;i++){
+ const q={...actors[i],id:2000+i,alive:true,transit:null};
+ const bucket=i===10?[]:grid.active[i%16];if(i===10)grid.active.push(bucket);
+ bucket.push(q);grid.inserts++;q.vx+=11; // caller finishes launch setup
+ if(i%9===0){bucket.push(q);grid.inserts++;}
+ if(i%17===0){actors[i].alive=false;kernel.observe(actors[i]);}
+ const s=actors[0],expected=ref(s,grid.active.flat(),true,true,true,70,1,1,1),actual=kernel.calculate(s,grid.active,70,true,true,true,1,1,1);
+ assert.ok(actual,'A birth disabled acceleration');for(let k=0;k<8;k++)assert.ok(Object.is(expected[k],actual[k]));dynamicComparisons++;
+}
+assert.ok(kernel.stats().appended>=700);assert.equal(kernel.stats().invalidations,0);
+grid.builds++;grid.active.reverse();const rebuilt=kernel.calculate(actors[0],grid.active,70,true,true,true,1,1,1),rebuiltRef=ref(actors[0],grid.active.flat(),true,true,true,70,1,1,1);
+assert.deepEqual([...rebuilt],rebuiltRef);assert.equal(kernel.stats().rebuilds,1);kernel.end();
+// Unavailable WASM still retains the full JS reference path.
 const disabled=new SteeringKernel(systemOf,{disabled:true});disabled.begin(grid);assert.equal(disabled.calculate(actors[0],grid.active,70,true,true,true,1,1,1),null);assert.equal(disabled.ready,false);
 kernel.clear();assert.equal(kernel.stats().capacity,0);assert.ok(kernel.stats().memoryBytes<131072);
 // Repeated growth/shrink/reset cycles release peak-size numeric storage, and
 // the bridge has no strong actor-list cache to retain destroyed ships.
-for(let i=0;i<4;i++){kernel.begin(grid);assert.equal(kernel.stats().capacity,2048);kernel.end();assert.equal(kernel.grid,null);assert.equal(kernel.actorList,undefined);kernel.clear();assert.equal(kernel.stats().capacity,0);assert.ok(kernel.stats().memoryBytes<131072);}
-const result={comparisons,values:comparisons*8,stats:final,fallbackPassed:true,resetPassed:true};console.log(JSON.stringify(result));
+for(let i=0;i<4;i++){kernel.begin(grid);assert.ok(kernel.stats().capacity>=grid.active.reduce((n,b)=>n+b.length,0));kernel.end();assert.equal(kernel.grid,null);assert.equal(kernel.actorList,undefined);kernel.clear();assert.equal(kernel.stats().capacity,0);assert.ok(kernel.stats().memoryBytes<131072);}
+const result={comparisons,dynamicComparisons,values:(comparisons+dynamicComparisons+1)*8,stats:final,fallbackPassed:true,resetPassed:true};console.log(JSON.stringify(result));
 if(process.env.VF_EVIDENCE_NAME){if(!/^[\w-]+\.json$/.test(process.env.VF_EVIDENCE_NAME))throw Error('Invalid evidence name');fs.writeFileSync(new URL('./perf_evidence/'+process.env.VF_EVIDENCE_NAME,import.meta.url),JSON.stringify(result,null,2)+'\n');}

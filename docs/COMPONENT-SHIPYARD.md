@@ -1,4 +1,4 @@
-# V3 component shipyard — VF-049
+# V3 component shipyard — VF-050
 
 Open **Shipyard** in the navigation beside the battle. Load any of the 138
 legal faction/class designs, or choose **New** and paint your own connected
@@ -60,6 +60,26 @@ center of mass and rotational inertia used for contact and recoil. Detached
 pieces retain their block weights, including when wreckage breaks again.
 Collision bounds cover the occupied grid and surviving component wrecks;
 an empty editor margin does not enlarge every ship's broadphase query.
+
+New V3 movement uses mounted engine forces. Main thrusters push along their
+rotation: 0° forward, 90° starboard, 180° aft, 270° port. Maneuver modules have
+opposed pairs for braking, strafing and torque correction. Their distance
+from the surviving mass center determines turning authority; losing an engine
+or jet can leave an imbalance that the remaining drives cannot fully correct.
+Repair restores output. Unpowered ships coast with their remaining inertia.
+The controller uses existing class thrust/turn ratings to calibrate engine
+strength; weapon and faction ratings are unchanged.
+
+**Flight check → Engine balance** reports forward-thrust offset in grid cells.
+**Systems** marks the mass center so engines and jets can be placed knowingly.
+Empty editor margins do not change engine strength. Engine force allocation
+uses a small cached matrix per hull revision and fixed 60 Hz integration.
+
+Battle saves preserve drive angular velocity and the movement rule. Archives
+without that rule keep their former motion. Reset/new battle uses new physics.
+Component force integration remains on the host when GPU compute is selected;
+GPU contacts and shields continue. This is an arcade fleet controller using
+physical mounted forces, without exhaust-obstruction or fuel simulation.
 
 Custom kinetic mounts need surviving ammo storage. Lasers use energy and are
 blocked by real hulls, directional shields, terrain, wrecks, and Biters.

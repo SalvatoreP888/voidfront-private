@@ -32,7 +32,11 @@ physical hulls and damage; starting or resetting a battle creates V3 ships.
 Open **Shipyard** to customize any stock design or build a new connected ship.
 **Hull** shows faction-painted armor; **Systems** reveals the parts underneath.
 Save/export blueprints and deploy them on either side. Engines, power, sensors,
-shields, ammo and connections take real damage. **New V3 battle** opens setup.
+shields, ammo and connections take real damage. Main engines apply force at
+their mounted positions; maneuver jets counter rotation and provide braking
+and lateral control. Damaged drives can produce drift. The Shipyard flight
+check reports engine balance; Systems view marks the center of mass.
+Older saved battles retain their original movement. **New V3 battle** opens setup.
 See the [V3 faction guide](docs/V3_FACTIONS.md) and
 [component shipyard guide](docs/COMPONENT-SHIPYARD.md).
 

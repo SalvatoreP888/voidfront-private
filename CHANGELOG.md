@@ -1,5 +1,30 @@
 # Voidfront — Changelog
 
+## 2026-10-06 — VF-050: mounted thruster physics and sustained fleet performance
+
+- New V3 battles apply real engine force at each component's mounted position.
+  Main engines push in their rotated direction; opposed maneuver jet pairs
+  brake, strafe and counter torque. Surviving block mass, center and inertia
+  determine acceleration and rotation. Damaged drives can produce drift;
+  repaired jets regain control. Turning pivots around the surviving mass center.
+- Shipyard shows an engine-balance readout and a mass-center marker in Systems
+  view. Faction ships retain their connected designs, palettes and weapons.
+- Saves preserve angular drive velocity and the movement rule. Older saved
+  battles continue with their original movement; reset creates a new V3 battle.
+  Malformed angular velocities are rejected before load commits.
+- Native ordered steering supports births and spatial rebuilds within a tick,
+  packs only actors used by dense queries, and reuses the query's candidate
+  count. Sparse neighborhoods keep their complete ordered JavaScript path.
+- Pristine component output/health and intact propulsion matrices are shared;
+  damaged hulls retain revision-based independent state. Reuse owned damaged
+  sprite canvases and notify the GPU atlas after repainting.
+- Component forces integrate once on the host when compute is selected. Full
+  and compact device recovery retain that result rather than advancing it twice.
+  GPU shield/contact work and archived motion integration remain available.
+- Added physical force/torque, control, save, archive, mobile editor and mocked
+  device recovery gates. Historical goldens and prior release evidence remain.
+
+
 ## 2026-10-06 — VF-049: default V3 and distinct component faction fleets
 
 - V3 begins immediately with grid ships. Old V1/V2 preferences and reusable

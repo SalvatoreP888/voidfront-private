@@ -10,7 +10,7 @@
   constructor(systemOf,options={}){this.systemOf=systemOf;this.disabled=!!options.disabled;this.clear();}
   clear(){
    this.active=false;this.grid=null;this.actors=new WeakMap();this.groups=new WeakMap();this.buckets=new WeakMap();this.used=[];this.nextGroup=1;this.frame=0;this.capacity=0;this.count=0;
-   this.counters={calls:0,candidates:0,jsCalls:0,invalidations:0,packed:0};this.ready=false;this.reason='';this.instance=null;this.memory=null;this.records=this.indices=this.output=null;
+   this.counters={calls:0,candidates:0,jsCalls:0,invalidations:0,packed:0,appended:0,rebuilds:0};this.ready=false;this.reason='';this.instance=null;this.memory=null;this.records=this.indices=this.output=null;
    try{
     if(this.disabled||typeof WebAssembly==='undefined')throw Error('WebAssembly unavailable or disabled');
     if(!compiled)compiled=new WebAssembly.Module(STEERING_WASM);
@@ -19,13 +19,14 @@
    }catch(error){this.reason=String(error.message||error);}
   }
   reserve(count){
-   if(count<=this.capacity)return;this.capacity=Math.max(512,2**Math.ceil(Math.log2(count)));
+   if(count<=this.capacity)return;const retained=this.active?this.records.slice(0,this.count*16):null;this.capacity=Math.max(512,2**Math.ceil(Math.log2(count)));
    this.recordBase=65600;this.indexBase=this.recordBase+this.capacity*128;
    const bytes=this.indexBase+this.capacity*4,pages=Math.ceil(bytes/65536);
    const current=this.memory.buffer.byteLength/65536;if(pages>current)this.memory.grow(pages-current);
    this.records=new Float64Array(this.memory.buffer,this.recordBase,this.capacity*16);
    this.indices=new Uint32Array(this.memory.buffer,this.indexBase,this.capacity);
    this.output=new Float64Array(this.memory.buffer,65536,8);
+   if(retained)this.records.set(retained);
   }
   groupTag(group){if(!group)return 0;let tag=this.groups.get(group);if(tag===undefined){tag=this.nextGroup++;this.groups.set(group,tag);}return tag;}
   write(q,index){
@@ -43,40 +44,48 @@
    if(!this.ready||count<512)return;
    try{
     this.reserve(count);this.count=0;
-    for(const bucket of grid.active)for(const q of bucket){let slot=this.actors.get(q);if(slot?.frame===this.frame)continue;if(!slot){slot={frame:0,index:0};this.actors.set(q,slot);}slot.frame=this.frame;slot.index=this.count++;this.write(q,slot.index);}
-    this.counters.packed+=this.count;this.active=true;
+    // Sparse neighborhoods never use the native loop. Pack actors on their
+    // first dense query, then observe only those records already in use.
+    this.active=true;
    }catch(error){this.reason=String(error.message||error);this.counters.invalidations++;}
   }
   observe(q){
-   if(!this.active)return;const slot=this.actors.get(q);if(slot?.frame!==this.frame){this.active=false;return;}
+   if(!this.active)return;const slot=this.actors.get(q);if(slot?.frame!==this.frame)return;
    try{this.write(q,slot.index);}catch(error){this.reason=String(error.message||error);this.active=false;this.counters.invalidations++;}
   }
   end(){this.active=false;this.grid=null;}
-  prepare(s,buckets){
+  ordinal(q){
+   let slot=this.actors.get(q);if(slot?.frame===this.frame)return slot.index;
+   // Births append to the live grid during movement. Register them lazily,
+   // after their caller has finished setting launch velocity/group/system.
+   this.reserve(this.count+1);if(!slot){slot={frame:0,index:0};this.actors.set(q,slot);}
+   slot.frame=this.frame;slot.index=this.count++;this.write(q,slot.index);this.counters.packed++;this.counters.appended++;return slot.index;
+  }
+  prepare(s,buckets,countHint){
    if(!this.active){this.counters.jsCalls++;return -1;}
-   if(this.grid.builds!==this.build||this.grid.inserts!==this.insert){this.counters.invalidations++;this.active=false;return -1;}
-   let count=0;for(const bucket of buckets)count+=bucket.length;
+   if(this.grid.builds!==this.build){const grid=this.grid;this.counters.rebuilds++;this.begin(grid);if(!this.active){this.counters.jsCalls++;return -1;}}
+   let count=countHint;if(count===undefined){count=0;for(const bucket of buckets)count+=bucket.length;}
    // Tiny neighborhoods run the unchanged JS loop; this is a cost threshold,
    // not a cap. A large neighborhood always includes every ordered candidate.
-   if(count<48||count>this.capacity){this.counters.jsCalls++;return -1;}
-   const owner=this.actors.get(s);if(owner?.frame!==this.frame){this.active=false;return -1;}
+   if(count<48){this.counters.jsCalls++;return -1;}
    try{
-    this.write(s,owner.index);let at=0;
+    this.reserve(Math.max(count,this.count+1));
+    const owner=this.ordinal(s);this.write(s,owner);let at=0;
     for(const bucket of buckets){
      let row=this.buckets.get(bucket);
-     if(!row||row.frame!==this.frame){
+     if(!row||row.frame!==this.frame||row.view.length!==bucket.length){
       if(!row){row={frame:0,indices:new Uint32Array(0),view:null};this.buckets.set(bucket,row);}
       if(row.indices.length<bucket.length||row.indices.length>Math.max(64,bucket.length*4))row.indices=new Uint32Array(Math.max(32,2**Math.ceil(Math.log2(bucket.length))));
-      for(let i=0;i<bucket.length;i++){const slot=this.actors.get(bucket[i]);if(slot?.frame!==this.frame)throw Error('Spatial membership changed');row.indices[i]=slot.index;}
-      row.frame=this.frame;row.view=row.indices.subarray(0,bucket.length);this.used.push(row);
+      for(let i=0;i<bucket.length;i++)row.indices[i]=this.ordinal(bucket[i]);
+      if(row.frame!==this.frame)this.used.push(row);row.frame=this.frame;row.view=row.indices.subarray(0,bucket.length);
      }
      this.indices.set(row.view,at);at+=row.view.length;
     }
-    this.queryCount=count;return owner.index;
+    this.queryCount=count;return owner;
    }catch(error){this.reason=String(error.message||error);this.counters.invalidations++;this.active=false;return -1;}
   }
-  calculate(s,buckets,pad,small,fighter,tactical,goalX,goalY,goalDistance){
-   const owner=this.prepare(s,buckets);if(owner<0)return null;
+  calculate(s,buckets,pad,small,fighter,tactical,goalX,goalY,goalDistance,countHint){
+   const owner=this.prepare(s,buckets,countHint);if(owner<0)return null;
    this.instance.exports.neighbors(this.recordBase,this.indexBase,this.queryCount,owner,pad,small,fighter,!!s.battle,tactical,s.factionKey==='imperium',goalX,goalY,goalDistance,65536);
    this.counters.calls++;this.counters.candidates+=this.queryCount;return this.output;
   }

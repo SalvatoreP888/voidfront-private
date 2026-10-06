@@ -33,7 +33,7 @@ try{
    for(let i=0;i<3;i++)t.finishAutoTrial(.01,100,1);
    const armed=t.autoTrial();
    wing.strike.reviewAt=-1; // A probe must not consume the live wing's next decision.
-   const snapshot=()=>JSON.stringify({sim:t.state().sim,tick:t.state().tick,rng:t.rngState(),wing:wing.strike,ships:fleet.map(s=>({id:s.id,x:s.x,y:s.y,vx:s.vx,vy:s.vy,angle:s.angle,scan:s.scan,target:s.target?.id||null,pilot:s.pilot||null,shield:s.shield,banks:s.shieldBanks})),counters:t.state().warCounters,rounds:t.state().rounds.length});
+   const snapshot=()=>JSON.stringify({sim:t.state().sim,tick:t.state().tick,rng:t.rngState(),wing:wing.strike,ships:fleet.map(s=>({id:s.id,x:s.x,y:s.y,vx:s.vx,vy:s.vy,angle:s.angle,driveOmega:s.driveOmega,scan:s.scan,target:s.target?.id||null,pilot:s.pilot||null,shield:s.shield,banks:s.shieldBanks})),counters:t.state().warCounters,rounds:t.state().rounds.length});
    const before=snapshot();if(probe)await t.runReprobe();const same=before===snapshot();
    const goals=fleet.map(s=>({id:s.id,goal:t.pilotTransitGoal(s,{x:n.x,y:n.y,stop:true}),pilot:s.pilot}));
    await root.__compute.select('cpu');

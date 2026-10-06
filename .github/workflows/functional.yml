@@ -54,6 +54,16 @@ jobs:
           node tools/regress_v2_save.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node tools/regress_components.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/regress_thrusters.cjs
+      - name: Mounted thruster physics, angular saves and compute recovery
+        env:
+          VF_THRUSTER_REPORT: _scratch/vf050-thrusters-ci.json
+          VF_THRUSTER_BRIDGE_REPORT: _scratch/vf050-thruster-bridge-ci.json
+        run: |
+          node tools/regress_thrusters.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/regress_thruster_bridge.mjs
       - name: V3 defaults, unique factions, preference migration and frozen archive continuation
         env:
           VF_EVIDENCE_NAME: vf049-v3-modular-ci.json

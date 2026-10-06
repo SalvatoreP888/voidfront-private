@@ -15,8 +15,8 @@
   ['reactor','Reactor','Power',2,2,255,3,0,80,'Powers all attached systems.','#d8a446'],
   ['battery','Battery bank','Power',1,2,210,1,0,0,'Stores power for weapon bursts.','#97c693'],
   ['cooler','Heat sink','Power',1,2,190,.8,2,0,'Improves sustained weapon cooling.','#5eb5b6'],
-  ['thruster','Main thruster','Propulsion',1,2,210,1.2,8,0,'Forward thrust; exhaust points aft.','#67d5ea'],
-  ['maneuver','Maneuver jets','Propulsion',1,1,170,.5,3,0,'Improves turning and lateral control.','#90dce7'],
+  ['thruster','Main thruster','Propulsion',1,2,210,1.2,8,0,'Pushes in its rotated direction. Offset engines also turn the ship.','#67d5ea'],
+  ['maneuver','Maneuver jets','Propulsion',1,1,170,.5,3,0,'Opposed jet pairs brake and strafe. Place away from the mass center for stronger turns.','#90dce7'],
   ['cannon','Cannon turret','Weapons',2,1,220,1.4,3,0,'Rotating kinetic turret. Needs an ammo store.','#ddae6a'],
   ['laser','Laser turret','Weapons',2,1,210,1.2,12,0,'Rotating beam; hulls and terrain block its ray.','#eb8b89'],
   ['railgun','Rail accelerator','Weapons',3,1,240,2.5,15,0,'Fixed forward penetrator. Needs ammo and alignment.','#bad9ec'],
@@ -277,6 +277,50 @@
   }
   return{generation,demand,power:clamp(generation/Math.max(1,demand),0,1),thrust,turn,shield,bridge,core,hangar,ammo,warp,sensor,crew,battery,cooling,weaponsAlive,repair};
  }
+ const propulsionGeometry=new WeakMap();
+ function massGeometry(model){
+  let geometry=propulsionGeometry.get(model);if(geometry)return geometry;
+  let mass=0,sx=0,sy=0,polar=0;
+  for(let i=0;i<model.mat.length;i++)if(model.mat[i]){const p=i%model.plane,x=(p%model.nx+.5-model.nx/2)*model.cs,y=(Math.floor(p/model.nx)+.5-model.ny/2)*model.cs,m=model.componentDensity[i];mass+=m;sx+=x*m;sy+=y*m;polar+=(x*x+y*y+model.cs*model.cs/6)*m;}
+  const cx=sx/mass,cy=sy/mass;geometry={mass,cx,cy,polar:polar-mass*(cx*cx+cy*cy)};propulsionGeometry.set(model,geometry);return geometry;
+ }
+ // Force and torque come from real mounting positions and surviving output.
+ // Cache this small matrix per hull revision; the controller scans engines,
+ // never all of the ship's blocks, during the fixed 60 Hz integration.
+ function propulsion(model,healths,options){
+  const bp=model.blueprint,geometry=massGeometry(model),mass=options.mass,acceleration=options.acceleration,turn=options.turn,
+   cx=options.cx??geometry.cx,cy=options.cy??geometry.cy,normal=outputs(bp),forceScale=Math.max(.001,mass*acceleration),
+   inertia=geometry.polar*mass/geometry.mass,torqueScale=Math.max(.001,inertia*turn*4),
+   mainForce=forceScale/Math.max(1,normal.thrust),jetForce=Math.max(forceScale*.8,torqueScale/Math.max(model.cs,Math.sqrt(geometry.polar/geometry.mass)))/Math.max(1,normal.turn),axes=[];
+  const add=(i,x,y,fx,fy,positive)=>{const torque=(x-cx)*fy-(y-cy)*fx;axes.push({part:i,x:fx,y:fy,torque,a:fx/forceScale,b:fy/forceScale,c:torque/torqueScale,positive});};
+  for(let i=0;i<bp.parts.length;i++){
+   const p=bp.parts[i],h=healths[i]>=.25?healths[i]:0;if(!h||!['thruster','maneuver'].includes(p.kind))continue;
+   const s=size(p),x=(p.x+s.w/2-model.nx/2)*model.cs,y=(p.y+s.h/2-model.ny/2)*model.cs;
+   if(p.kind==='thruster'){const fx=[1,0,-1,0][p.rotation]*mainForce*h,fy=[0,1,0,-1][p.rotation]*mainForce*h;add(i,x,y,fx,fy,true);}
+   else{add(i,x,y,jetForce*h,0,false);add(i,x,y,0,jetForce*h,false);}
+  }
+  let aa=0,ab=0,ac=0,bb=0,bc=0,cc=0;for(const q of axes){aa+=q.a*q.a;ab+=q.a*q.b;ac+=q.a*q.c;bb+=q.b*q.b;bc+=q.b*q.c;cc+=q.c*q.c;}
+  const ridge=Math.max(1,aa,bb,cc)*1e-9;aa+=ridge;bb+=ridge;cc+=ridge;
+  const A=bb*cc-bc*bc,B=ac*bc-ab*cc,C=ab*bc-ac*bb,D=aa*cc-ac*ac,E=ab*ac-aa*bc,F=aa*bb-ab*ab,det=aa*A+ab*B+ac*C;
+  return{axes,forceScale,torqueScale,inverse:[A/det,B/det,C/det,D/det,E/det,F/det],throttles:new Float64Array(axes.length),result:{x:0,y:0,torque:0,effort:0},cx,cy};
+ }
+ function solvePropulsion(drive,x,y,torque,power=1){
+  const {axes,inverse:g,throttles:u}=drive,out=drive.result;u.fill(0);let fx=0,fy=0,ft=0;
+  const dx=x/drive.forceScale,dy=y/drive.forceScale,dt=torque/drive.torqueScale;
+  // Bounded least-squares allocation. Opposed maneuver pairs can reverse;
+  // main engines can only push. Saturation leaves real residual drift/torque.
+  for(let pass=0;pass<4;pass++){
+   const rx=dx-fx,ry=dy-fy,rt=dt-ft,vx=g[0]*rx+g[1]*ry+g[2]*rt,vy=g[1]*rx+g[3]*ry+g[4]*rt,vt=g[2]*rx+g[4]*ry+g[5]*rt;fx=fy=ft=0;
+   for(let i=0;i<axes.length;i++){const q=axes[i];u[i]=clamp(u[i]+q.a*vx+q.b*vy+q.c*vt,q.positive?0:-power,power);fx+=q.a*u[i];fy+=q.b*u[i];ft+=q.c*u[i];}
+  }
+  out.x=fx*drive.forceScale;out.y=fy*drive.forceScale;out.torque=ft*drive.torqueScale;out.effort=0;for(const v of u)out.effort=Math.max(out.effort,Math.abs(v));return out;
+ }
+ function propulsionCheck(bp){
+  let mass=0,sx=0,sy=0;for(const p of bp.parts){const s=size(p),m=catalog[p.kind].mass;mass+=m;sx+=(p.x+s.w/2)*m;sy+=(p.y+s.h/2)*m;}
+  const cx=mass?sx/mass:bp.width/2,cy=mass?sy/mass:bp.height/2;let thrust=0,moment=0,lever=0,jets=0;
+  for(const p of bp.parts){const s=size(p),x=p.x+s.w/2-cx,y=p.y+s.h/2-cy;if(p.kind==='thruster'&&p.rotation===0){thrust++;moment-=y;}if(p.kind==='maneuver'){jets++;lever+=Math.hypot(x,y);}}
+  return{cx,cy,offset:thrust?moment/thrust:0,lever:jets?lever/jets:0,jets};
+ }
  // Editor and physical sprites share the same part geometry and palette.
  // Exterior armor carries faction paint; Cutaway reveals system colors.
  // Geometry and all damage clipping still come from the physical grid.
@@ -311,5 +355,5 @@
   if(health<.8){g.fillStyle='#181d2670';g.fillRect(w*.25,h*.25,w*.5,h*.5);}g.restore();
  }
 
- return{VERSION,MAX_GRID,classes,groups,catalog,weapons,widths,copy,size,signature,normalize,analyze,blank,preset,compile,health,outputs,setPalette,paletteFor,appearance,paintPart};
+ return{VERSION,MAX_GRID,classes,groups,catalog,weapons,widths,copy,size,signature,normalize,analyze,blank,preset,compile,health,outputs,massGeometry,propulsion,solvePropulsion,propulsionCheck,setPalette,paletteFor,appearance,paintPart};
 });
