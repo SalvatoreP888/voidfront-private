@@ -9,6 +9,13 @@ intentionally different from `ef13d8e`; V1 must preserve its complete ordered
 state against that accepted baseline. The original historical golden remains
 untouched; its already documented baseline mismatch is not a new regression.
 
+VF-047 corrects the V2 strike-craft half-strength damage cliff: the shock
+footprint grows continuously between half and full rated hull strength.
+Ricochet chips and internal burn/corrosion remain local on fighters/bombers.
+Direct heavy hits, near explosions, V1, capital hulls and weapon stats retain
+their accepted behavior. V2 battles intentionally change in this damage band;
+implementation fidelity compares the same corrected damage rules.
+
 1. Fixed `1/60` timestep and current subsystem cadences. Render
    interpolation may change presentation, never authoritative combat state.
 2. Preserve factions, weapon behavior, directional shields, shield surges,

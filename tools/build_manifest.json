@@ -1,5 +1,5 @@
 {
-  "builder": "vf046-1",
+  "builder": "vf047-1",
   "inputs": {
     "modular/index.html": "dbde2542aac64f24256eadc0c3103502613afeecadbceaa7452a15ee84f29d61",
     "modular/css/01-voidfront.css": "11885524a0b1deaf416e1c475b5eb6f43a286c48bc62168691c9d08897264d1c",
@@ -12,12 +12,12 @@
     "modular/js/05-save-codec.js": "21e818689f8a46064618704d1b70313845bfc368154a3c734cff815986f68fa0",
     "modular/js/07-v2-assets.js": "158c1be8981602e07a88c8ef403c34b364d7ee38bcd59c941663b2fbf6608b1e",
     "modular/js/09-performance-core.js": "f98d42e44ebd7055f3fc9057077fee606f779ea709c9585092572853f46a41c4",
-    "modular/js/03-main.js": "8ea63e850cfdd6e370a9a30c3de72e5cda4e443e20ec95768f3f0fecac5a6923",
+    "modular/js/03-main.js": "0148bdb492b2d8112229f97297bde6288bdb20edbef457efeb70a0b8649a7857",
     "modular/js/08-v2-ui.js": "357391f6a8d825e52014f6cc8764dcfacf6097023d331f5597f166458f4ff1ad"
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "3f789974476894ce52a5f9ec63c27281658a9726489ca57b2a629ae821f4e642",
-    "chars": 982355
+    "sha256": "f2956a1b50092d30e4e090d8ebc545855b77b9b37c3ce6a5c38bba16f10ae72b",
+    "chars": 982847
   }
 }

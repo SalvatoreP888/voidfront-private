@@ -4704,10 +4704,20 @@ function damageHull(s,wx,wy,energy,dx=1,dy=0,kind='shell',by=-1,opts={}){if(shou
  const localRadius=clamp(1.0+Math.sqrt(energy)*.13,1.2,8.5);
  // VF-045: heavy impacts must couple to a small hull's physical volume.
  // A fixed voxel-radius crater discarded almost all overmatching energy.
- // Grow the shock footprint only when a live V2 hull takes >= half its rated
- // hull strength; shields and incidence have already reduced this energy.
+ // Shields and incidence have already reduced this energy. Capital hulls
+ // retain the accepted footprint; strike craft blend into overmatch instead
+ // of jumping from a tiny chip to a hull-wide failure at half rated strength.
  const overmatch=gameEdition==='v2'&&!s.isWreck&&!cut&&energy>=s.d.hp*.5;
- const R=cut?Math.max(.7,energy/v.cs):overmatch?Math.max(localRadius,Math.min(Math.hypot(v.nx,v.ny),v.nx*.5*Math.sqrt(energy/s.d.hp))):localRadius;
+ let R=cut?Math.max(.7,energy/v.cs):localRadius;
+ if(overmatch){
+  const shockRadius=Math.max(localRadius,Math.min(Math.hypot(v.nx,v.ny),v.nx*.5*Math.sqrt(energy/s.d.hp)));
+  if(s.type==='fighter'||s.type==='bomber'){
+   // A ricochet or a burn/corrosion tick damages its contacted patch. Blast
+   // energy still spreads, with its existing distance falloff before blending.
+   const t=kind==='glance'||internal?0:clamp(energy/s.d.hp*2-1,0,1),spread=t*t*(3-2*t);
+   R=spread===1?shockRadius:localRadius+(shockRadius-localRadius)*spread;
+  }else R=shockRadius;
+ }
  const longitudinal=AP?R*1.6:R,lateral=AP?Math.max(.72,R*.45):R;
  const cx=q.x+(cut||internal?0:nx*longitudinal*.42),cy=q.y+(cut||internal?0:ny*longitudinal*.42),cz=Math.min(v.nz-1.5,1.5+R*.3);
  const candidates=[],extent=Math.max(longitudinal,lateral);let weights=0;

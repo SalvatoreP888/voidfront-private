@@ -1,5 +1,22 @@
 # Voidfront — Changelog
 
+## 2026-10-06 — VF-047: stop fighters collapsing at the damage threshold
+
+- Smoothed the V2 fighter/bomber shock footprint between half and full rated
+  hull strength. Previously, crossing exactly half strength changed a small
+  chip into whole-hull destruction across all thirteen strike-craft factions.
+  Ricochet chips and internal burns/corrosion now stay local on strike craft.
+- Retained physical contact, shields, blast-distance falloff, component
+  detachment, direct heavy-hit lethality and repeated light-fire destruction.
+  Capital hulls, V1, weapon statistics and VF-046 performance kernels are
+  unchanged. V2 damage outcomes deliberately change in the corrected band.
+- Expanded physical impact gates to 679 checks per shipped build, covering
+  light/medium hits, adjacent threshold energies, localized damage, actual
+  fighter ricochets, blast distances, repeated fire and the existing heavy-hit
+  contracts. Modular and standalone pass; the accepted V1 fingerprint matches.
+  A paired 1,000-ship V1 battle retains complete state and painted pixels.
+  Four 60-second V2 production battles restore and continue exactly from saves.
+
 ## 2026-10-06 — VF-046: faster massive battles with exact outcomes
 
 - Added an embedded Float64 steering kernel for dense fleets, preserving

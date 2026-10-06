@@ -1,8 +1,8 @@
-// VF-045: physical heavy hits, light fire, shields and obstruction in V2.
+// VF-045/047: direct heavy hits, graduated strike-craft damage and obstruction.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter,readBackendStatus} from './harness.mjs';
-const filename=process.env.VF_EVIDENCE_NAME||'vf045-v2-impacts.json';
+const filename=process.env.VF_EVIDENCE_NAME||'vf047-v2-impacts.json';
 if(!/^[\w-]+\.json$/.test(filename))throw Error('Invalid evidence filename');
 const {browser,args}=await launchBrowser(),{page,errors}=await openAppPage(browser),reporter=createReporter(),{check,summary,applyExit}=reporter;
 const evidence={capturedAt:new Date().toISOString(),label:'software CPU/Canvas physical combat',args,base:resolveBaseUrl(),errors};
@@ -17,15 +17,28 @@ try{
   const round=(s,{kind='shell',damage=540,r=4,dy=0,team=1-s.team,penetration=0,speed=1000,fuse=Infinity}={})=>t.initRound({x:s.x-400,y:s.y+dy,px:s.x-400,py:s.y+dy,vx:speed,vy:0,ivx:speed,ivy:0,team,source:-999,factionKey:'aegis',damage,r,kind,fuse,age:0,maxAge:5,weapon:{shield:1,penetration,ricochet:false,shards:0}});
   const run=p=>{const st=t.state();st.rounds.push(p);t.refreshSpatialIndex();for(let i=0;i<100&&st.rounds.length;i++)t.updateRounds();t.flushDamage();};
   const info=s=>({id:s.id,alive:s.alive,hp:s.hp,ratedHP:s.d.hp,structure:s.structure,shield:s.shield,shieldCap:s.shieldCap,core:s.systems.core});
-  const heavy=[],light=[],rotated=[];
+  const heavy=[],light=[],rotated=[],graduated=[],localized=[],splash=[],repeated=[];
   for(const f of v.factions().filter(f=>f.classes.includes('fighter'))){
    await start(f.key,f.key);
    for(const team of [0,1])for(const type of ['fighter','bomber']){
     for(const shot of [{kind:'fort',damage:350,r:5},{kind:'fort',damage:730,r:5},{kind:'shell',damage:540,r:4},{kind:'rail',damage:850,r:2.1,penetration:4}]){
      clear();const s=spawn(team,type);run(round(s,shot));heavy.push({faction:f.key,team,type,...shot,...info(s)});
     }
-    clear();const s=spawn(team,type);run(round(s,{kind:'round',damage:16,r:1}));light.push({faction:f.key,team,type,...info(s)});
+    for(const damage of [16,24,32]){clear();const s=spawn(team,type);run(round(s,{kind:'round',damage,r:1}));light.push({faction:f.key,team,type,damage,...info(s)});}
+    const band=[];
+    for(const fraction of [.49,.50,.51,.65]){clear();const s=spawn(team,type);run(round(s,{kind:'round',damage:s.d.hp*fraction,r:1}));band.push({fraction,...info(s)});}
+    graduated.push({faction:f.key,team,type,band});
+    for(const kind of ['glance','internal']){clear();const s=spawn(team,type),p=round(s,{damage:s.d.hp*.75,r:1}),h=t.traceHullWide(s,p,s.x+100,s.y);
+     if(!h)throw Error('Missing physical contact');const v=t.hullData(s),x=s.x+(h.x+.5-v.nx/2)*v.cs,y=s.y+(h.y+.5-v.ny/2)*v.cs;
+     t.damageHull(s,x,y,p.damage,1,0,kind,1-team,{defer:true,bypassShield:true});t.flushDamage();localized.push({faction:f.key,team,type,kind,...info(s)});
+    }
    }
+   for(const distance of [30,100,200]){clear();const s=spawn(0,'fighter'),p=round(s,{kind:'fort',damage:730,r:5});p.x=s.x-distance;p.y=s.y;p.directHit=-999;
+    t.refreshSpatialIndex();t.detonate(p);t.flushDamage();splash.push({faction:f.key,distance,...info(s)});
+   }
+   clear();const s=spawn(0,'fighter'),sequence=[];
+   for(let i=0;i<60&&s.alive;i++){run(round(s,{kind:'round',damage:32,r:1}));sequence.push(info(s));}
+   repeated.push({faction:f.key,sequence});
    for(const angle of [Math.PI/2,Math.PI,Math.PI*1.5]){clear();const s=spawn(1,'fighter');s.angle=angle;run(round(s,{kind:'fort',damage:350,r:5}));rotated.push({faction:f.key,angle,...info(s)});}
   }
   await start();const constraints={};
@@ -47,6 +60,17 @@ try{
    for(let col=0;col<base.top.length;col++)if(base.top[col]>=0)s.vox.mat[col+base.top[col]*base.plane]=1;
    const p=round(s,{damage:160,r:.5});p.x=p.px=s.x-100;p.y=p.py=s.y-dy;p.vy=p.ivy=160;p.weapon.ricochet=true;run(p);if(p.bounces)constraints.graze={target:info(s),bounces:p.bounces,reason:p.lastVelocityReason};}
   clear();s=spawn(1,'fighter');s.px=s.x+20;run(round(s,{speed:30000}));constraints.moving=info(s);
+  // Actual shallow physical contact through the ricochet path, with the same
+  // armored-contour isolation used above. Only top material changes; HP,
+  // support roles and the connected physical hull remain the original asset.
+  for(let dy=0;dy<24&&!constraints.fighterGraze;dy+=.1){clear();s=spawn(0,'fighter');const base=s.model;
+   s.vox={...base,mat:base.mat.slice(),hp:base.hp.slice(),top:base.top.slice(),sprite:null,dirty:true,version:0};
+   for(let col=0;col<base.top.length;col++)if(base.top[col]>=0)s.vox.mat[col+base.top[col]*base.plane]=1;
+   const p=round(s,{damage:730,r:.5});p.x=p.px=s.x-100;p.y=p.py=s.y-dy;p.vy=p.ivy=160;p.weapon.ricochet=true;
+   const ex=s.x+100,ey=p.y+32,h=t.traceHullWide(s,p,ex,ey);if(!h)continue;
+   p.x+=(ex-p.x)*h.t;p.y+=(ey-p.y)*h.t;t.impactProjectile(p,s,h);t.flushDamage();
+   if(p.bounces)constraints.fighterGraze={target:info(s),bounces:p.bounces,reason:p.lastVelocityReason};
+  }
   clear();s=spawn(1,'fighter');run(round(s,{kind:'fort',damage:350,r:5}));constraints.offscreen={target:info(s),cameraDistance:Math.hypot(t.state().camera.x-s.x,t.state().camera.y-s.y),roster:t.rosterAudit().mismatches};
   // Genuine ship fire: main battery alignment, launch and swept impacts.
   const fired=[];
@@ -64,10 +88,17 @@ try{
    t.step(1);const packets=t.state().rounds.filter(p=>p.siteSource===n.id).map(p=>({kind:p.kind,damage:p.damage,r:p.r}));
    for(let i=0;i<120&&target.alive;i++)t.step(1);sites.push({siteType,packets,target:info(target),finite:t.invariants().finite});
   }
-  return{heavy,light,rotated,constraints,fired,sites};
+  return{heavy,light,rotated,graduated,localized,splash,repeated,constraints,fired,sites};
  });evidence.rows=result;
  for(const row of result.heavy)check(`${row.faction}/${row.team}/${row.type}: ${row.kind} ${row.damage} direct hit is lethal`,!row.alive&&row.hp<row.ratedHP,JSON.stringify(row));
- for(const row of result.light)check(`${row.faction}/${row.team}/${row.type}: light fire damages without one-shot destruction`,row.alive&&row.hp>0&&row.hp<row.ratedHP,JSON.stringify(row));
+ for(const row of result.light)check(`${row.faction}/${row.team}/${row.type}: ${row.damage} light fire chips without one-shot destruction`,row.alive&&row.hp>0&&row.hp<row.ratedHP,JSON.stringify(row));
+ for(const row of result.graduated){
+  check(`${row.faction}/${row.team}/${row.type}: medium hits damage without the old half-HP death cliff`,row.band.every(s=>s.alive&&s.hp>0&&s.hp<s.ratedHP),JSON.stringify(row));
+  const edge=row.band.slice(0,3);check(`${row.faction}/${row.team}/${row.type}: adjacent half-HP hits retain comparable hull strength`,Math.max(...edge.map(s=>s.hp/s.ratedHP))-Math.min(...edge.map(s=>s.hp/s.ratedHP))<.05,JSON.stringify(edge));
+ }
+ for(const row of result.localized)check(`${row.faction}/${row.team}/${row.type}: ${row.kind} damages a local patch`,row.alive&&row.hp>row.ratedHP*.75&&row.hp<row.ratedHP,JSON.stringify(row));
+ for(const row of result.splash)check(`${row.faction}: fort blast at ${row.distance} respects distance falloff`,row.distance===30?!row.alive:row.distance===100?row.alive&&row.hp>0&&row.hp<row.ratedHP:row.alive&&row.hp===row.ratedHP,JSON.stringify(row));
+ for(const row of result.repeated)check(`${row.faction}: repeated light fire still wears down and destroys fighters`,row.sequence[0].alive&&!row.sequence.at(-1).alive&&row.sequence.at(-1).hp<row.sequence[0].hp,JSON.stringify(row));
  for(const row of result.rotated)check(`${row.faction}: rotated direct outpost hit is lethal (${row.angle})`,!row.alive,JSON.stringify(row));
  const c=result.constraints,untouched=s=>s.alive&&s.hp===s.ratedHP;
  check('Physical miss leaves fighter unharmed',untouched(c.miss));
@@ -77,6 +108,7 @@ try{
  check('Charged cruiser bank absorbs a sub-capacity hit',untouched(c.shield)&&c.shield.shield<c.shield.shieldCap,JSON.stringify(c.shield));
  check('Bank collapse passes remaining energy into hull',c.shieldOverflow.alive&&c.shieldOverflow.hp<c.shieldOverflow.ratedHP&&c.shieldOverflow.shield<c.shield.shield,JSON.stringify(c.shieldOverflow));
  check('Shallow armor impact still ricochets with limited hull damage',!!c.graze&&c.graze.target.alive&&c.graze.target.hp<c.graze.target.ratedHP&&c.graze.reason==='armor ricochet',JSON.stringify(c.graze));
+ check('Heavy fighter ricochet chips its edge instead of causing hull-wide shock',!!c.fighterGraze&&c.fighterGraze.target.alive&&c.fighterGraze.target.hp<c.fighterGraze.target.ratedHP&&c.fighterGraze.reason==='armor ricochet',JSON.stringify(c.fighterGraze));
  check('Moving swept hull takes fast impact',!c.moving.alive,JSON.stringify(c.moving));
  check('Offscreen impact is lethal with a correct live roster',!c.offscreen.target.alive&&c.offscreen.cameraDistance>1000&&c.offscreen.roster.length===0,JSON.stringify(c.offscreen));
  for(const row of result.fired)check(`${row.shooterType}: actual main battery kills a fighter`,row.launched&&row.packets.length>0&&!row.target.alive,JSON.stringify(row));
