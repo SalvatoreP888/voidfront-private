@@ -38,6 +38,9 @@ original coordination behavior. Saved physical templates
 continue against frozen VF-048, including legacy custom-stat normalization.
 V3 native/JS gates compare identical new content and complete state/pixels.
 Historical golden files and prior evidence are unchanged.
+Compact hull deltas compare complete canonical metadata values so recreated
+templates do not duplicate identical fields after loading. Changed nested
+data and typed-array bytes remain exact; the physical simulation is unchanged.
 
 1. Fixed `1/60` timestep and current subsystem cadences. Render
    interpolation may change presentation, never authoritative combat state.

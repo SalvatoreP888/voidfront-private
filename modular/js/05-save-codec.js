@@ -318,7 +318,15 @@
     var fields = {}, chunks = {};
     for (var k of Object.keys(v)) {
       if (k === 'sprite' || k === 'dirty' || k === 'mat' || k === 'hp' || k === 'top' || k === 'role') continue;
-      if (v[k] !== base[k]) fields[k] = freezePlain(v[k]);
+      if (v[k] === base[k]) continue;
+      var value = freezePlain(v[k]);
+      // Recreated component models can own different copies of identical
+      // metadata. Compare their complete saved values, retaining every real
+      // change (including typed-array bytes); identity alone bloats the delta
+      // and makes production after load encode a different committed state.
+      if (v[k] && base[k] && typeof v[k] === 'object' && typeof base[k] === 'object' &&
+          JSON.stringify(canonicalize(value)) === JSON.stringify(canonicalize(freezePlain(base[k])))) continue;
+      fields[k] = value;
     }
     for (var name of ['mat', 'hp', 'top', 'role']) {
       var a = v[name], b = base[name];

@@ -87,4 +87,28 @@ assert.equal(codec.encode(codec.captureCompact(recreatedLive,{rng:1,idNext:83}))
 recreatedLive.ships[1].vox.dirty=false;
 assert.equal(codec.encode(codec.captureCompact(recreatedLive,{rng:1,idNext:83})),codec.encode(recreatedDoc));
 console.log('PASS Recreated models retain exact damage independently of drawing-cache warmth');
+// Production after a portable load can recreate the same component model.
+// Its nested metadata and typed arrays are equal but have different identities.
+const richBase={...base,blueprint:{name:'Component cruiser',parts:[{kind:'reactor',x:2,y:2,rotation:0}]},componentDensity:new Float64Array(n).fill(.65),partAt:new Int32Array(nx*ny).fill(0),gunX:[.5,0,0],escalationMounts:{xenohive:[]}};
+const richCopy=structuredClone(richBase),richVox=core.forkHull(richCopy);richVox.hp[21]=219;
+const firstRich=ship(90),secondRich=ship(91,richVox);firstRich.model=richBase;secondRich.model=richCopy;
+const richWorld={...world,ships:[firstRich,secondRich],groups:[],pending:[],wrecks:[]};
+const richDoc=codec.captureCompact(richWorld,{rng:1,idNext:92});
+for(const key of ['blueprint','componentDensity','partAt','gunX','escalationMounts','compartments','roles','massProps'])assert.equal(richDoc.ships[1].vox.fields[key],undefined,key+' duplicated identical template metadata');
+const richLive={...live,ships:[],groups:[],rounds:[],wrecks:[],pending:[]};
+codec.apply(codec.decode(codec.encode(richDoc)),richLive,{def:()=>({hp:1000,mass:10})});
+assert.equal(richLive.ships[1].vox.hp[21],219);
+assert.equal(richLive.ships[1].vox.blueprint,richLive.ships[1].model.blueprint);
+assert.equal(codec.encode(codec.captureCompact(richLive,{rng:1,idNext:92})),codec.encode(richDoc));
+// Value comparison must preserve genuinely changed nested data and one-bit
+// typed-array changes, rather than dropping whole categories of hull metadata.
+richVox.blueprint=structuredClone(richCopy.blueprint);richVox.blueprint.parts[0].x=3;
+richVox.componentDensity=richCopy.componentDensity.slice();new Uint8Array(richVox.componentDensity.buffer)[5*8]^=1;
+richVox.partAt=richCopy.partAt.slice();richVox.partAt[7]=1;
+const changedRich=codec.captureCompact(richWorld,{rng:1,idNext:92}),changedLive={...richLive,ships:[]};
+assert.ok(changedRich.ships[1].vox.fields.blueprint);assert.ok(changedRich.ships[1].vox.fields.componentDensity);assert.ok(changedRich.ships[1].vox.fields.partAt);
+codec.apply(codec.decode(codec.encode(changedRich)),changedLive,{def:()=>({hp:1000,mass:10})});
+assert.equal(changedLive.ships[1].vox.blueprint.parts[0].x,3);assert.equal(changedLive.ships[1].vox.componentDensity[5],richVox.componentDensity[5]);assert.equal(changedLive.ships[1].vox.partAt[7],1);
+assert.equal(codec.encode(codec.captureCompact(changedLive,{rng:1,idNext:92})),codec.encode(changedRich));
+console.log('PASS Recreated component metadata stays canonical while exact changed values survive');
 console.log('V2 save data tests passed');

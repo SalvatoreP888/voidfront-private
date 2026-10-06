@@ -26,6 +26,9 @@
 - Fixed idle V3 strike wings overriding stable guard/escort formations and
   cross-system transfer goals, and retained fighter cover for withdrawing
   wing leaders; active combat coordination remains enabled.
+- Canonicalized identical recreated hull metadata in compact damage pages.
+  Production after loading a capital battle no longer duplicates blueprint,
+  density or compartment data; genuine changes and exact typed bytes remain.
 - Updated CI for mandatory V3, independent old-save continuation and full-state/
   pixel equivalence of native and JS steering. Prior goldens and evidence remain
   intact. See `docs/VF049_VERIFICATION.md` for release checks and limits.

@@ -66,6 +66,7 @@ try{
    check(`${size} ${name} ${run+1}: finite combat and complete roster`,iv.finite&&bench.status.engaged>0&&bench.status.rounds>0&&roster.mismatches.length===0,JSON.stringify({ships:bench.status.ships,engaged:bench.status.engaged,rounds:bench.status.rounds,wrecks:bench.status.wrecks}));
    variant.samples.push({...bench,fingerprint:state});variant.backends=await readBackendStatus(page);
    variant.mainSHA256=hash(await(await fetch(new URL('js/03-main.js',variant.url))).text());
+   variant.codecSHA256=hash(await(await fetch(new URL('js/05-save-codec.js',variant.url))).text());
    variant.componentSHA256=hash(await(await fetch(new URL('js/10-component-core.js',variant.url))).text());
    if(name==='candidate')variant.kernelSHA256=hash(await(await fetch(new URL('js/09-performance-core.js',variant.url))).text());
   }
