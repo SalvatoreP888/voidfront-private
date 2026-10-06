@@ -1,0 +1,256 @@
+{
+  "capturedAt": "2026-10-06T19:23:00.829Z",
+  "label": "Software CPU/Canvas V3 complete-state allocator recovery",
+  "browser": "Chrome/151.0.7922.173",
+  "errors": [],
+  "variants": [
+    {
+      "mode": "native",
+      "cleared": {
+        "calls": 0,
+        "axes": 0,
+        "jsCalls": 0,
+        "invalidations": 0,
+        "ready": true,
+        "reason": "",
+        "maxAxes": 0,
+        "memoryBytes": 0
+      },
+      "state": "b69ea08f7ba492ec915f9cdaa042cf2dca6fba525a68a075d065fa95a78bc1e2",
+      "kernel": {
+        "calls": 119953,
+        "axes": 719718,
+        "jsCalls": 0,
+        "invalidations": 0,
+        "ready": true,
+        "reason": "",
+        "maxAxes": 6,
+        "memoryBytes": 131072
+      },
+      "finite": true,
+      "roster": [],
+      "status": {
+        "edition": "v3",
+        "seed": 79321,
+        "ships": 995,
+        "rounds": 91,
+        "wrecks": 0,
+        "engaged": 995,
+        "damaged": 10,
+        "visible": 995,
+        "sim": 2.9999999999999942,
+        "tick": 180,
+        "paused": true,
+        "compute": "cpu",
+        "renderer": "canvas",
+        "memory": {
+          "voxelBytes": 50412,
+          "estimatedSpriteBytes": 2269888,
+          "models": 10,
+          "damaged": 10,
+          "buffers": 80
+        },
+        "engine": {
+          "queryCache": false,
+          "topology": false,
+          "lazyMaterial": false
+        },
+        "kernels": {
+          "queryHits": 0,
+          "queryMisses": 0,
+          "topologyJobs": 0,
+          "materialCopiesAvoided": 0,
+          "materialCopies": 0
+        }
+      }
+    },
+    {
+      "mode": "disabled",
+      "cleared": {
+        "calls": 0,
+        "axes": 0,
+        "jsCalls": 0,
+        "invalidations": 0,
+        "ready": false,
+        "reason": "WebAssembly unavailable or disabled",
+        "maxAxes": 0,
+        "memoryBytes": 0
+      },
+      "state": "b1c609e0df6f545f12aa72ac18f43ba9ef3e319b539335e418014c790a18ed4e",
+      "kernel": {
+        "calls": 0,
+        "axes": 0,
+        "jsCalls": 119953,
+        "invalidations": 0,
+        "ready": false,
+        "reason": "WebAssembly unavailable or disabled",
+        "maxAxes": 0,
+        "memoryBytes": 0
+      },
+      "finite": true,
+      "roster": [],
+      "status": {
+        "edition": "v3",
+        "seed": 79321,
+        "ships": 995,
+        "rounds": 91,
+        "wrecks": 0,
+        "engaged": 995,
+        "damaged": 10,
+        "visible": 995,
+        "sim": 2.9999999999999942,
+        "tick": 180,
+        "paused": true,
+        "compute": "cpu",
+        "renderer": "canvas",
+        "memory": {
+          "voxelBytes": 50412,
+          "estimatedSpriteBytes": 2269888,
+          "models": 10,
+          "damaged": 10,
+          "buffers": 80
+        },
+        "engine": {
+          "queryCache": false,
+          "topology": false,
+          "lazyMaterial": false
+        },
+        "kernels": {
+          "queryHits": 0,
+          "queryMisses": 0,
+          "topologyJobs": 0,
+          "materialCopiesAvoided": 0,
+          "materialCopies": 0
+        }
+      }
+    },
+    {
+      "mode": "failed",
+      "cleared": {
+        "calls": 0,
+        "axes": 0,
+        "jsCalls": 0,
+        "invalidations": 0,
+        "ready": true,
+        "reason": "",
+        "maxAxes": 0,
+        "memoryBytes": 0
+      },
+      "state": "02527e4064fb2a53a90119569ebaefedfe07fc4667117f9056de377c1a03de55",
+      "kernel": {
+        "calls": 9,
+        "axes": 54,
+        "jsCalls": 119943,
+        "invalidations": 1,
+        "ready": false,
+        "reason": "Forced allocator failure after private scratch writes",
+        "maxAxes": 6,
+        "memoryBytes": 131072
+      },
+      "finite": true,
+      "roster": [],
+      "status": {
+        "edition": "v3",
+        "seed": 79321,
+        "ships": 995,
+        "rounds": 91,
+        "wrecks": 0,
+        "engaged": 995,
+        "damaged": 10,
+        "visible": 995,
+        "sim": 2.9999999999999942,
+        "tick": 180,
+        "paused": true,
+        "compute": "cpu",
+        "renderer": "canvas",
+        "memory": {
+          "voxelBytes": 50412,
+          "estimatedSpriteBytes": 2269888,
+          "models": 10,
+          "damaged": 10,
+          "buffers": 80
+        },
+        "engine": {
+          "queryCache": false,
+          "topology": false,
+          "lazyMaterial": false
+        },
+        "kernels": {
+          "queryHits": 0,
+          "queryMisses": 0,
+          "topologyJobs": 0,
+          "materialCopiesAvoided": 0,
+          "materialCopies": 0
+        }
+      }
+    },
+    {
+      "mode": "reset",
+      "cleared": {
+        "calls": 0,
+        "axes": 0,
+        "jsCalls": 0,
+        "invalidations": 0,
+        "ready": true,
+        "reason": "",
+        "maxAxes": 0,
+        "memoryBytes": 0
+      },
+      "state": "d8a9dcbb8d8da90d8eabe070f8638b9dd66211e71f34b602ef03819b9f47e458",
+      "kernel": {
+        "calls": 119953,
+        "axes": 719718,
+        "jsCalls": 0,
+        "invalidations": 0,
+        "ready": true,
+        "reason": "",
+        "maxAxes": 6,
+        "memoryBytes": 131072
+      },
+      "finite": true,
+      "roster": [],
+      "status": {
+        "edition": "v3",
+        "seed": 79321,
+        "ships": 995,
+        "rounds": 91,
+        "wrecks": 0,
+        "engaged": 995,
+        "damaged": 10,
+        "visible": 995,
+        "sim": 2.9999999999999942,
+        "tick": 180,
+        "paused": true,
+        "compute": "cpu",
+        "renderer": "canvas",
+        "memory": {
+          "voxelBytes": 50412,
+          "estimatedSpriteBytes": 2269888,
+          "models": 10,
+          "damaged": 10,
+          "buffers": 80
+        },
+        "engine": {
+          "queryCache": false,
+          "topology": false,
+          "lazyMaterial": false
+        },
+        "kernels": {
+          "queryHits": 0,
+          "queryMisses": 0,
+          "topologyJobs": 0,
+          "materialCopiesAvoided": 0,
+          "materialCopies": 0
+        }
+      }
+    }
+  ],
+  "result": {
+    "fails": 1,
+    "skips": 0
+  },
+  "modules": {
+    "03-main.js": "0b215b2caf94b4291aec892ae7a43764b69d9eb365220213ae8cdc4f276e022c",
+    "09-performance-core.js": "7107a224265aa86ba85f67f0f28d861be8b49949da24c37ed172cb038c6146ca"
+  }
+}

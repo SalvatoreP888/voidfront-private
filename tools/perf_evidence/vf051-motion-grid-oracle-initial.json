@@ -1,0 +1,23 @@
+{
+  "capturedAt": "2026-10-06T20:11:04.606Z",
+  "label": "Software browser Float64 motion oracle, original ordered static sweeps",
+  "browser": "Chrome/151.0.7922.173",
+  "errors": [],
+  "oracle": {
+    "values": 30000,
+    "native": 13283,
+    "fallback": 1717,
+    "changed": 13126,
+    "queries": 19443,
+    "released": true,
+    "issues": []
+  },
+  "result": {
+    "fails": 0,
+    "skips": 0
+  },
+  "modules": {
+    "03-main.js": "7c98fb72535a521a5df0bfb1bc5284dfc63beea24d5df46621769d7d27cd4f17",
+    "09-performance-core.js": "b8941dc19c36b70bd694aec799ce7503efeb4fa67affcca00feaf2d3c415a58b"
+  }
+}

@@ -15,6 +15,10 @@
 - Add independent coordinate, motion, ordered-grid and partial-failure gates
   for modular/standalone builds. Final source-bound measurements and regression
   coverage are documented in [VF-051 verification](docs/VF051_VERIFICATION.md).
+- All 43 final verification runs pass, with one expected GPU-adapter
+  skip. Five-pair 1,000/2,000/5,000-ship comparisons use 7.0%–12.0% less
+  simulation time on this software runner. All complete states and pixel pairs
+  match VF-050; four 3,600-tick battles and continuations also match it exactly.
 
 
 ## 2026-10-06 — VF-050: mounted thruster physics and sustained fleet performance

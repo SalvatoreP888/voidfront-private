@@ -1,0 +1,17 @@
+{
+  "label": "Software CPU/Canvas; independent VF-050 swept movement oracle",
+  "browser": "Chrome/151.0.7922.173",
+  "errors": [],
+  "oracle": {
+    "values": 48804,
+    "certificates": 10390,
+    "occupied": 1810,
+    "revisions": 123,
+    "issues": []
+  },
+  "result": {
+    "fails": 0,
+    "skips": 0
+  },
+  "mainSHA256": "206895b9b0101130af4a90d241ec58a82304b05a7f54b8212fb07c50e3dc7747"
+}

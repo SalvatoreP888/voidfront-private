@@ -1,0 +1,55 @@
+{
+  "capturedAt": "2026-10-06T19:19:31.497Z",
+  "label": "Node Float64 exact force and throttle oracle; unchanged VF-050 allocator",
+  "cases": 24978,
+  "values": 318695,
+  "growth": {
+    "calls": 23545,
+    "candidates": 213154,
+    "jsCalls": 1430,
+    "invalidations": 0,
+    "packed": 0,
+    "appended": 0,
+    "rebuilds": 0,
+    "ready": true,
+    "active": false,
+    "reason": "",
+    "capacity": 0,
+    "packedActors": 0,
+    "memoryBytes": 262144,
+    "rows": 0
+  },
+  "final": {
+    "calls": 1,
+    "candidates": 8,
+    "jsCalls": 0,
+    "invalidations": 0,
+    "packed": 0,
+    "appended": 0,
+    "rebuilds": 0,
+    "ready": true,
+    "active": false,
+    "reason": "",
+    "capacity": 0,
+    "packedActors": 0,
+    "memoryBytes": 131072,
+    "rows": 0
+  },
+  "checks": [
+    "all 138 designs, three damaged/offset revisions",
+    "zero/partial power and saturated forces",
+    "signed zero, underflow, overflow, NaN, infinities",
+    "changed matrix contents",
+    "sparse fallback and 4096 axes without truncation",
+    "failure after private scratch writes",
+    "reset releases storage; unavailable native fallback"
+  ],
+  "modules": {
+    "09-performance-core.js": "2d40ab7c4f6a091875e934d02591e9c9e25c39b1f2ed27f2777f7d4d1d236550",
+    "10-component-core.js": "a9ee4a2b1cac1ec134bece317185e5face1b4051d5eaabdea7fa4d7eda67e70e"
+  },
+  "result": {
+    "fails": 0,
+    "skips": 0
+  }
+}
