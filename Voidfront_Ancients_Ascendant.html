@@ -9527,7 +9527,7 @@ root.__v3=root.__v2;
 root.__shipyard={
  version:Components.VERSION,catalog:Components.catalog,
  validate:validateComponentDesign,
- preset(faction,type){return Components.preset(faction,type,V2Assets);},
+ preset(faction,type){return Components.copy(componentPreset(faction,type));},
  configuration(){return{componentFleet};},
  inspect(s){return s?.model?.componentVersion?{blueprint:Components.copy(s.model.blueprint),health:s.componentState.health.slice(),output:{...s.componentState.output}}:null;},
  definition:componentDefinition,

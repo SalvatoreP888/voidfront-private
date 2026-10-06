@@ -16,13 +16,13 @@
     "modular/js/10-component-core.js": "a9ee4a2b1cac1ec134bece317185e5face1b4051d5eaabdea7fa4d7eda67e70e",
     "modular/js/12-battle-pacing.js": "28bfe34292185254904f60a1e7d991153b091db8ae4dac1846bfbde104f08ff7",
     "modular/js/13-combat-refinement.js": "caac02db8e6948e224d22a7ae13e903bd30060d1b01985ea46707d522fa09db5",
-    "modular/js/03-main.js": "7c0a26e5b8f0466473b2624e741495c62761b6e43378a2da3d36e38f96c57bf3",
+    "modular/js/03-main.js": "cb49f2d356186d084d190cca9a17cfc32ae95e0f4a4a628d294dc2606a6e2ec2",
     "modular/js/08-v2-ui.js": "d79583e41fb4b4ab98547849436fac034960ddc0e3777e7baa7bc2500bc5d31a",
     "modular/js/11-shipyard-ui.js": "4c221b8e2561332591682cd4e6b7360b115e65b97128684d327382eb5bee9d71"
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "470384256f1efa1e3ece4285f5343488b7ba13ab6d37395b6700409b96f4b59c",
-    "chars": 1100091
+    "sha256": "9115d68b71c33026c8c3e32a3a01703d197c5275bf8eea23e0b6af7d3a08d305",
+    "chars": 1100097
   }
 }
