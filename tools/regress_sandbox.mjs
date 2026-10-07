@@ -55,9 +55,13 @@ try{
   for(const s of [b1,b2,f]){s.objective=6;s.target=enemy;s.scan=999;s.homeStart=false;s.aiNext=999;}
   const target=t.pilotTarget(b2),g1=t.pilotCombatGoal(b1,enemy,b1.d),g2=t.pilotCombatGoal(b2,enemy,b2.d);
   check('Bombers share an actual target and launch window',target===enemy&&group.strike.targetId===enemy.id&&b1.pilot.phase==='Rally strike'&&b2.pilot.phase==='Rally strike',{plan:group.strike,g1,g2});
-  t.pilotCombatGoal(f,enemy,f.d);check('Fighter covers the strike wing',f.pilot.phase==='Cover strike');
+  t.pilotCombatGoal(f,enemy,f.d);check('Frontline fighter attacks instead of waiting beside its bomber',!['Cover strike','Cover withdrawal'].includes(f.pilot.phase));
+  // VF-055 intentionally replaces passive cover in new battles. Keep the
+  // original coordination contract independently exercised for old archives.
+  t.setFrontlineCommitment(false);t.pilotCombatGoal(f,enemy,f.d);check('Archived fighter covers the strike wing',f.pilot.phase==='Cover strike');
   f.order={kind:'move',x:f.x+500,y:f.y};check('Manual order bypasses coordination',t.squadronGoal(f,enemy)===null);f.order=null;f.retreating=true;check('Withdrawal bypasses coordination',t.squadronGoal(f,enemy)===null);f.retreating=false;
-  b1.retreating=true;t.step(1);t.pilotCombatGoal(f,enemy,f.d);check('Fighter covers a withdrawing wing',f.pilot.phase==='Cover withdrawal');b1.retreating=false;
+  b1.retreating=true;t.step(1);t.pilotCombatGoal(f,enemy,f.d);check('Archived fighter covers a withdrawing wing',f.pilot.phase==='Cover withdrawal');
+  t.setFrontlineCommitment(true);t.pilotCombatGoal(f,enemy,f.d);check('Frontline fighter keeps its attack commitment while a bomber withdraws',!['Cover strike','Cover withdrawal'].includes(f.pilot.phase));b1.retreating=false;
   const carrier=t.spawn(0,'carrier',67700,39000,false);f.escortId=carrier.id;carrier.alive=false;t.__save.syncRoster(t.state().ships);t.pilotCombatGoal(f,enemy,f.d);check('Carrier loss creates a committed regroup',f.pilot.phase==='Regroup'&&f.pilot.regroupUntil>t.state().sim);
   pair('xenohive','xenohive');vf().__biters.options.enabled=true;
   for(const team of [0,1]){const host=vf().__biters.spawnBroodship(team,68000+team*1400,39000,false),foe=t.spawn(1-team,'fighter',host.x+(team?-1:1)*500,host.y,false);const p=vf().__biters.hatch(host,foe);check('Broodship hatch allegiance on side '+team,!!p&&p.team===team&&p.source===host.id&&p.biter.target.team!==team);}
