@@ -2,7 +2,7 @@
 // physical-save continuation. Legacy generators are intentionally removed.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter} from './harness.mjs';
+import {evidencePath,launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter} from './harness.mjs';
 const {browser,args}=await launchBrowser(),{page,errors}=await openAppPage(browser),reporter=createReporter(),{check,summary,applyExit}=reporter;
 const url=new URL(process.env.VF_APP_PATH||'',resolveBaseUrl()).href;
 const filename=process.env.VF_EVIDENCE_NAME||'vf049-v3.json';if(!/^[\w-]+\.json$/.test(filename))throw Error('Invalid evidence filename');
@@ -60,5 +60,5 @@ try{
   }
  }
  check('No browser or console errors',errors.length===0,errors.join(' | '));summary('V3 default and faction identity');
-}finally{evidence.result={fails:reporter.fails,skips:reporter.skips};evidence.modules=Object.fromEntries(['03-main.js','07-v2-assets.js','08-v2-ui.js','10-component-core.js','11-shipyard-ui.js'].map(name=>[name,crypto.createHash('sha256').update(fs.readFileSync(new URL('../modular/js/'+name,import.meta.url))).digest('hex')]));fs.writeFileSync(new URL('./perf_evidence/'+filename,import.meta.url),JSON.stringify(evidence,null,2)+'\n');await browser.close();}
+}finally{evidence.result={fails:reporter.fails,skips:reporter.skips};evidence.modules=Object.fromEntries(['03-main.js','07-v2-assets.js','08-v2-ui.js','10-component-core.js','11-shipyard-ui.js'].map(name=>[name,crypto.createHash('sha256').update(fs.readFileSync(new URL('../modular/js/'+name,import.meta.url))).digest('hex')]));fs.writeFileSync(evidencePath(filename),JSON.stringify(evidence,null,2)+'\n');await browser.close();}
 applyExit();

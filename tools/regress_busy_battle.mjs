@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import {execFileSync} from 'node:child_process';
-import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter} from './harness.mjs';
+import {evidencePath,launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter} from './harness.mjs';
 import {setupSustainedBattle} from './sustained_fixture.mjs';
 const baseline=process.env.VF_BASELINE_URL;if(!baseline)throw new Error('VF_BASELINE_URL required');
 const evidenceName=process.env.VF_EVIDENCE_NAME||'vf038-busy-checkpoint.json';if(!/^[\w-]+\.json$/.test(evidenceName))throw Error('Invalid evidence filename');
@@ -39,5 +39,5 @@ try{
  const median=a=>a.slice().sort((a,b)=>a-b)[Math.floor(a.length/2)];for(const v of Object.values(variants))v.median=Object.fromEntries(['simMsPerTick','renderMsPerFrame','hudMsPerCall'].map(k=>[k,median(v.samples.map(s=>s[k]))]));
  result={capturedAt:new Date().toISOString(),baselineCommit:process.env.VF_BASELINE_COMMIT||'unspecified',candidateCommit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),dirtyWorktree:!!execFileSync('git',['status','--porcelain'],{encoding:'utf8'}).trim(),browser:await browser.version(),software:true,args,viewport:{width:1280,height:800,dpr:1},fixture:'loaded mixed battle at tick 1800',snapshot:{...snapshot,bytes:snapshot.bytes.length,SHA256:hash(snapshot.bytes)},warmupTicks:120,timedTicks:180,repeats:5,variants,errors};
  check('No console/page errors',errors.length===0,errors.join(' | '));console.log(JSON.stringify({baseline:variants.baseline.median,candidate:variants.candidate.median}));summary('busy checkpoint / fidelity');
-}finally{if(result)fs.writeFileSync(new URL('./perf_evidence/'+evidenceName,import.meta.url),JSON.stringify(result,null,2)+'\n');await browser.close();}
+}finally{if(result)fs.writeFileSync(evidencePath(evidenceName),JSON.stringify(result,null,2)+'\n');await browser.close();}
 applyExit();

@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import {execFileSync} from 'node:child_process';
-import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,readBackendStatus,createReporter,resolveBaseUrl} from './harness.mjs';
+import {evidencePath,launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,readBackendStatus,createReporter,resolveBaseUrl} from './harness.mjs';
 import {setupSwarmBattle} from './swarm_fixture.mjs';
 const baseline=process.env.VF_BASELINE_URL;
 if(!baseline)throw new Error('VF_BASELINE_URL is required');
@@ -89,7 +89,7 @@ try{
  }
  check('No console/page errors',errors.length===0,errors.join(' | '));summary('large battle scale / telemetry');
 }finally{
- fs.mkdirSync(new URL('./perf_evidence/',import.meta.url),{recursive:true});
- fs.writeFileSync(new URL('./perf_evidence/'+evidenceName,import.meta.url),JSON.stringify(evidence,null,2)+'\n');await browser.close();
+
+ fs.writeFileSync(evidencePath(evidenceName),JSON.stringify(evidence,null,2)+'\n');await browser.close();
 }
 applyExit();

@@ -1,7 +1,7 @@
 // Loaded specialist registries must point at the restored physical actors.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter} from './harness.mjs';
+import {evidencePath,launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter} from './harness.mjs';
 const {browser}=await launchBrowser(),{page,errors}=await openAppPage(browser),r=createReporter();
 try{
  await gotoApp(page,resolveBaseUrl());await waitAppReady(page);await selectComputeBackend(page,'cpu');await selectRenderBackend(page,'canvas');
@@ -35,5 +35,5 @@ try{
   check('Loaded relics preserve finite physics and roster',t.invariants().finite&&t.rosterAudit().mismatches.length===0);return checks;
  });
  for(const row of rows)r.check(row.name,row.ok,JSON.stringify(row.detail));r.check('No app errors',errors.length===0,errors.join(' | '));r.summary('specialist save regression');
- const main=await(await fetch(new URL('js/03-main.js',resolveBaseUrl()))).text();fs.writeFileSync(new URL('./perf_evidence/'+(process.env.VF_EVIDENCE_NAME||'vf041-specialist-save.json'),import.meta.url),JSON.stringify({label:'CPU/Canvas restored specialist registry and physical continuation',mainSHA256:crypto.createHash('sha256').update(main).digest('hex'),rows,errors,fails:r.fails,skips:r.skips},null,2)+'\n');
+ const main=await(await fetch(new URL('js/03-main.js',resolveBaseUrl()))).text();fs.writeFileSync(evidencePath((process.env.VF_EVIDENCE_NAME||'vf041-specialist-save.json')),JSON.stringify({label:'CPU/Canvas restored specialist registry and physical continuation',mainSHA256:crypto.createHash('sha256').update(main).digest('hex'),rows,errors,fails:r.fails,skips:r.skips},null,2)+'\n');
 }finally{await browser.close();}r.applyExit();

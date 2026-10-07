@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import {execFileSync} from 'node:child_process';
-import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,readBackendStatus,createReporter,resolveBaseUrl} from './harness.mjs';
+import {evidencePath,launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,readBackendStatus,createReporter,resolveBaseUrl} from './harness.mjs';
 import {setupSwarmBattle} from './swarm_fixture.mjs';
 const baseline=process.env.VF_BASELINE_URL;
 if(!baseline)throw new Error('VF_BASELINE_URL must point to the unmodified baseline app');
@@ -54,8 +54,8 @@ try {
   const median=a=>a.slice().sort((a,b)=>a-b)[Math.floor(a.length/2)];
   for(const v of Object.values(variants))v.median=Object.fromEntries(['simMsPerTick','renderMsPerFrame','hudMsPerCall'].map(k=>[k,median(v.samples.map(s=>s[k]))]));
   const result={capturedAt:new Date().toISOString(),candidateCommit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),dirtyWorktree:!!execFileSync('git',['status','--porcelain'],{encoding:'utf8'}).trim(),browser:await browser.version(),args,software:true,viewport:{width:1280,height:800,dpr:1},fixture:'swarm-battle',seed:79321,simSteps:300,warmupSteps:120,renderFrames:120,repeats,modules:Object.fromEntries(['06-v2-core.js','07-v2-assets.js','08-v2-ui.js','05-save-codec.js'].map(name=>[name,hash(fs.readFileSync(new URL('../modular/js/'+name,import.meta.url)))])),variants,errors};
-  fs.mkdirSync(new URL('./perf_evidence/',import.meta.url),{recursive:true});
-  const path=new URL('./perf_evidence/'+evidenceName,import.meta.url);fs.writeFileSync(path,JSON.stringify(result,null,2)+'\n');
+
+  const path=evidencePath(evidenceName);fs.writeFileSync(path,JSON.stringify(result,null,2)+'\n');
   console.log(JSON.stringify({baseline:variants.baseline.median,candidate:variants.candidate.median,simulationGainPercent:(1-variants.candidate.median.simMsPerTick/variants.baseline.median.simMsPerTick)*100,evidence:path.pathname}));
   summary('battle performance / fidelity');
 } finally {await browser.close();}

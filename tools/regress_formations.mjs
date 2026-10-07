@@ -1,7 +1,7 @@
 // VF-039: stable hull-aware fan-out, manual priority and saved pilot memory.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,
+import {evidencePath,launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,
   selectRenderBackend,resolveBaseUrl,createReporter} from './harness.mjs';
 
 const {browser,args}=await launchBrowser(),{page,errors}=await openAppPage(browser);
@@ -13,7 +13,7 @@ try{
   await selectComputeBackend(page,'cpu');await selectRenderBackend(page,'canvas');
   await page.evaluate(fs.readFileSync(new URL('../modular/js/05-save-codec.js',import.meta.url),'utf8'));
   const report=await page.evaluate(()=>{
-    const t=vf().__test;t.pause(true);t.fractureLab();t.pause(true);t.setPilotMode('tactical');t.setFrontlineCommitment(false);
+    const t=vf().__test;t.pause(true);t.fractureLab();t.pause(true);t.setPilotMode('tactical');t.setTeamworkCommitment?.(false);t.setFrontlineCommitment(false);
     let st=t.state();for(const s of st.ships)s.alive=false;t.__save.syncRoster(st.ships);t.refreshSpatialIndex();
     const site=st.sites.find(n=>n.system===1),fleet=[];
     // The actual objective drives goals; physical ships start in clear lab space.
@@ -105,6 +105,6 @@ try{
   check('No console or page errors',errors.length===0,errors.join(' | '));
   summary('formation regress');const result={fails:reporter.fails,skips:reporter.skips};
   const main=await(await fetch(new URL('js/03-main.js',resolveBaseUrl()))).text();
-  fs.writeFileSync(new URL(`./perf_evidence/${evidenceName}`,import.meta.url),JSON.stringify({label:'software CPU/Canvas functional coverage, not hardware GPU',base:resolveBaseUrl(),mainSHA256:crypto.createHash('sha256').update(main).digest('hex'),browser:await browser.version(),args,report,arrival,errors,result},null,2)+'\n');
+  fs.writeFileSync(evidencePath(evidenceName),JSON.stringify({label:'software CPU/Canvas functional coverage, not hardware GPU',base:resolveBaseUrl(),mainSHA256:crypto.createHash('sha256').update(main).digest('hex'),browser:await browser.version(),args,report,arrival,errors,result},null,2)+'\n');
 }finally{await browser.close();}
 applyExit();

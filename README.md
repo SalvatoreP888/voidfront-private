@@ -36,7 +36,12 @@ shields, ammo and connections take real damage. Main engines apply force at
 their mounted positions; maneuver jets counter rotation and provide braking
 and lateral control. Damaged drives can produce drift. The Shipyard flight
 check reports engine balance; Systems view marks the center of mass.
-Older saved battles retain their original movement. **New V3 battle** opens setup.
+Wounded ships now show breaches at exposed armor cells, flickering damaged
+systems and venting at surviving damaged engines. Emergency-power readouts
+reflect real component output; refits clear the damage cues. These visuals
+consume no fuel or power and do not change the simulation.
+Older saved battles retain their original movement and presentation.
+**New V3 battle** opens setup.
 See the [V3 faction guide](docs/V3_FACTIONS.md) and
 [component shipyard guide](docs/COMPONENT-SHIPYARD.md).
 
@@ -86,7 +91,14 @@ local opposing contacts and approach through wider lanes. Militia uses broad
 flanks, Veyra pairs converge, Machine cells coordinate focus preferences within
 each ship's sensors, and human capitals maintain firing lines. Fighters keep
 their attack and evasion passes; your orders still take priority.
-See [VF-056 verification](docs/VF056_VERIFICATION.md) for the tactics,
+New fleets also share contacts actually observed by local allies. Wings exploit
+lighter approach lanes, rear wings commit to pressured fronts, and escorts
+attack the pursuers of damaged capitals. Fighters keep aggressive passes;
+support does not supply healing or additional sensor range. Select a ship to
+see its current decision. Manual reinforcement placement now has an explicit
+**Cancel placement** button; Escape also works from the class and count fields,
+and changing command panels cancels placement without clearing selection.
+See [VF-056 verification](docs/VF056_VERIFICATION.md) for the previous tactics,
 compatibility and measured large-battle optimizations.
 Enable Sound to hear faction signatures. **Overview → Battle chronicle** tracks
 actual hull damage, losses, Concord captures and standout ships.

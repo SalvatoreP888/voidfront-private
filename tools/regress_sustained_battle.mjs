@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import {execFileSync} from 'node:child_process';
-import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter,readBackendStatus} from './harness.mjs';
+import {evidencePath,launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter,readBackendStatus} from './harness.mjs';
 import {setupSustainedBattle} from './sustained_fixture.mjs';
 const baseline=process.env.VF_BASELINE_URL;if(!baseline)throw new Error('VF_BASELINE_URL required');
 const ticks=Number(process.env.VF_SUSTAINED_TICKS||7200),kinds=(process.env.VF_SUSTAINED_KINDS||'mixed,militia,capital').split(',');
@@ -52,5 +52,5 @@ try{
   }evidence.cases.push(scenario);
  }
  check('No console/page errors',errors.length===0,errors.join(' | '));summary('sustained battle / fidelity');
-}finally{fs.writeFileSync(new URL('./perf_evidence/'+filename,import.meta.url),JSON.stringify(evidence,null,2)+'\n');await browser.close();}
+}finally{fs.writeFileSync(evidencePath(filename),JSON.stringify(evidence,null,2)+'\n');await browser.close();}
 applyExit();

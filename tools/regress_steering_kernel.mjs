@@ -1,3 +1,4 @@
+import {evidencePath} from './evidence.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createRequire} from 'node:module';
@@ -46,4 +47,4 @@ kernel.clear();assert.equal(kernel.stats().capacity,0);assert.ok(kernel.stats().
 // the bridge has no strong actor-list cache to retain destroyed ships.
 for(let i=0;i<4;i++){kernel.begin(grid);assert.ok(kernel.stats().capacity>=grid.active.reduce((n,b)=>n+b.length,0));kernel.end();assert.equal(kernel.grid,null);assert.equal(kernel.actorList,undefined);kernel.clear();assert.equal(kernel.stats().capacity,0);assert.ok(kernel.stats().memoryBytes<131072);}
 const result={comparisons,dynamicComparisons,values:(comparisons+dynamicComparisons+1)*8,stats:final,fallbackPassed:true,resetPassed:true};console.log(JSON.stringify(result));
-if(process.env.VF_EVIDENCE_NAME){if(!/^[\w-]+\.json$/.test(process.env.VF_EVIDENCE_NAME))throw Error('Invalid evidence name');fs.writeFileSync(new URL('./perf_evidence/'+process.env.VF_EVIDENCE_NAME,import.meta.url),JSON.stringify(result,null,2)+'\n');}
+if(process.env.VF_EVIDENCE_NAME){if(!/^[\w-]+\.json$/.test(process.env.VF_EVIDENCE_NAME))throw Error('Invalid evidence name');fs.writeFileSync(evidencePath(process.env.VF_EVIDENCE_NAME),JSON.stringify(result,null,2)+'\n');}

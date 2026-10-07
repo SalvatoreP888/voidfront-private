@@ -19,9 +19,9 @@ try{
  check('Visible Start commits both selected factions to the new front',await page.evaluate(()=>vf().__test.frontlineMode()&&[0,1].every(team=>vf().__test.state().ships.some(s=>s.alive&&s.team===team))));
  // This historical VF-055 gate pins its own frontline rule; VF-056 doctrine
  // behavior is qualified separately by regress_fronts.mjs.
- await page.evaluate(()=>vf().__test.setDoctrineCommitment?.(false));
+ await page.evaluate(()=>{vf().__test.setTeamworkCommitment?.(false);vf().__test.setDoctrineCommitment?.(false);});
  evidence.battle=await page.evaluate(async()=>{
-  const t=vf().__test,v=vf().__v3;await v.start({...v.configuration(),seed:55055,rules:{...v.defaultRules(),doctrine:'classic'},production:false,reinforceDefender:false,reinforceAttacker:false,squadrons:true});t.pause(true);
+  const t=vf().__test,v=vf().__v3;await v.start({...v.configuration(),seed:55055,rules:{...v.defaultRules(),doctrine:'classic',teamwork:'classic'},production:false,reinforceDefender:false,reinforceAttacker:false,squadrons:true});t.pause(true);
   const st=t.state();for(const s of st.ships)s.alive=false;st.rounds.length=st.wrecks.length=st.pending.length=0;st.options.production=st.options.reinforce=st.options.director=false;t.__save.syncRoster(st.ships);t.refreshSpatialIndex();
   const fleet=[],anchors=[st.sites[7],st.sites[8]];t.setFrontlineCommitment(false);
   for(let team=0;team<2;team++)for(let i=0;i<160;i++){
@@ -48,7 +48,7 @@ try{
  check('The battle retains finite physics, valid projectile events and the complete roster',b.finite&&b.velocityEvents&&b.roster.length===0,b.roster);
  await page.screenshot({path:screenshot('frontline-combat')});
  evidence.priority=await page.evaluate(async()=>{
-  const t=vf().__test,v=vf().__v3;await v.start({...v.configuration(),defender:'helios',attacker:'veyra',seed:55055,rules:{...v.defaultRules(),doctrine:'classic'},production:false,reinforceDefender:false,reinforceAttacker:false});t.pause(true);
+  const t=vf().__test,v=vf().__v3;await v.start({...v.configuration(),defender:'helios',attacker:'veyra',seed:55055,rules:{...v.defaultRules(),doctrine:'classic',teamwork:'classic'},production:false,reinforceDefender:false,reinforceAttacker:false});t.pause(true);
   const st=t.state();for(const s of st.ships)s.alive=false;st.rounds.length=0;st.options.production=st.options.reinforce=st.options.director=false;t.__save.syncRoster(st.ships);t.refreshSpatialIndex();
   const fleet=[];for(let team=0;team<2;team++)for(const type of ['fighter','bomber','frigate','cruiser','battleship','carrier']){
    const s=t.spawn(team,type,team?75000:69000,39000+fleet.length*280,false);s.objective=team?8:7;s.systemId=1;s.homeStart=null;s.target=null;s.order=null;s.aiNext=9999;s.scan=0;fleet.push(s);
@@ -77,7 +77,7 @@ try{
  evidence.factions=await page.evaluate(async()=>{
   const v=vf().__v3,t=vf().__test,rows=[];
   for(const faction of v.factions()){
-   await v.start({...v.configuration(),defender:faction.key,attacker:faction.key,seed:55055,rules:{...v.defaultRules(),doctrine:'classic'},production:false,reinforceDefender:false,reinforceAttacker:false});t.pause(true);
+   await v.start({...v.configuration(),defender:faction.key,attacker:faction.key,seed:55055,rules:{...v.defaultRules(),doctrine:'classic',teamwork:'classic'},production:false,reinforceDefender:false,reinforceAttacker:false});t.pause(true);
    const st=t.state();for(const s of st.ships)s.alive=false;t.__save.syncRoster(st.ships);t.refreshSpatialIndex();
    const fleet=[];for(let team=0;team<2;team++){
     const n=st.sites[team?8:7],type=faction.classes.includes('fighter')?'fighter':'cruiser',s=t.spawn(team,type,n.x+(team?1:-1)*800,n.y-1500,false);
@@ -96,7 +96,7 @@ try{
  });
  for(const row of evidence.factions)check(row.faction+': both fleets advance and fighters commit their own attack passes',row.sides.every(s=>s.forward&&s.ownDesign&&s.activePass),row);
  evidence.save=await page.evaluate(async()=>{
-  const v=vf().__v3,t=vf().__test;await v.start({...v.configuration(),defender:'helios',attacker:'veyra',seed:55055,rules:{...v.defaultRules(),doctrine:'classic'},production:true,reinforceDefender:true,reinforceAttacker:true});t.pause(true);
+  const v=vf().__v3,t=vf().__test;await v.start({...v.configuration(),defender:'helios',attacker:'veyra',seed:55055,rules:{...v.defaultRules(),doctrine:'classic',teamwork:'classic'},production:true,reinforceDefender:true,reinforceAttacker:true});t.pause(true);
   // Opening home ships are still staging. Add real front patrols to exercise
   // a positive cached contact halfway through its 12-tick decision frame.
   for(let team=0;team<2;team++)for(let i=0;i<4;i++){
@@ -128,7 +128,7 @@ try{
   return{state:await hash(new TextEncoder().encode(JSON.stringify(norm(await vf().__v3.capture())))),canvas:await pixels('space'),map:await pixels('map')};
  });
  if(process.env.VF_FRONTLINE_REFERENCE_URL){
-  const scene=async base=>{await gotoApp(page,base);await ready();const start=async()=>{const v=vf().__v3;await v.start({...v.configuration(),defender:'helios',attacker:'veyra',seed:55055,rules:{...v.defaultRules(),doctrine:'classic'},production:true,reinforceDefender:true,reinforceAttacker:true});vf().__test.pause(true);};await page.evaluate(start);await page.reload({waitUntil:'load'});await ready();await page.evaluate(start);};
+  const scene=async base=>{await gotoApp(page,base);await ready();const start=async()=>{const v=vf().__v3;await v.start({...v.configuration(),defender:'helios',attacker:'veyra',seed:55055,rules:{...v.defaultRules(),doctrine:'classic',teamwork:'classic'},production:true,reinforceDefender:true,reinforceAttacker:true});vf().__test.pause(true);};await page.evaluate(start);await page.reload({waitUntil:'load'});await ready();await page.evaluate(start);};
   await scene(process.env.VF_FRONTLINE_REFERENCE_URL);await page.evaluate(()=>vf().__test.step(600));const archive=await page.evaluate(()=>vf().__v3.capture());await page.evaluate(()=>vf().__test.step(120));const before=await snapshot();
   await scene(url);await page.evaluate(async archive=>{await vf().__v3.load(archive);vf().__test.pause(true);vf().__test.step(120);},archive);const after=await snapshot();
   evidence.archive={reference:process.env.VF_FRONTLINE_REFERENCE_URL,before,after,legacyMode:await page.evaluate(()=>!vf().__test.frontlineMode())};

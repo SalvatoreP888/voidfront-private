@@ -2,7 +2,7 @@
 // No GPU shader, device physics or hardware throughput claim.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter} from './harness.mjs';
+import {evidencePath,launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter} from './harness.mjs';
 import {setupSwarmBattle} from './swarm_fixture.mjs';
 const baseline=process.env.VF_BASELINE_URL,filename=process.env.VF_EVIDENCE_NAME;
 if(!baseline||!filename||!/^[\w-]+\.json$/.test(filename))throw Error('Baseline URL and new evidence name required');
@@ -41,6 +41,6 @@ try{
 }catch(error){fatalError=String(error);throw error;
 }finally{
  evidence.modules=Object.fromEntries(['03-main.js','09-performance-core.js','10-component-core.js'].map(name=>[name,crypto.createHash('sha256').update(fs.readFileSync(new URL('../modular/js/'+name,import.meta.url))).digest('hex')]));
- evidence.result={fails:reporter.fails,skips:reporter.skips,completed,fatalError};fs.writeFileSync(new URL('./perf_evidence/'+filename,import.meta.url),JSON.stringify(evidence,null,2)+'\n');await browser.close();
+ evidence.result={fails:reporter.fails,skips:reporter.skips,completed,fatalError};fs.writeFileSync(evidencePath(filename),JSON.stringify(evidence,null,2)+'\n');await browser.close();
 }
 applyExit();

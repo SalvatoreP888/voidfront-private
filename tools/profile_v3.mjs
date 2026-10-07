@@ -1,5 +1,7 @@
 // Sampled CPU diagnosis; use uninstrumented paired runs for throughput claims.
 import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
 import crypto from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,readBackendStatus} from './harness.mjs';
@@ -26,6 +28,6 @@ try{
  const top=profile.nodes.map(n=>({name:n.callFrame.functionName||'(anonymous)',url:n.callFrame.url,line:n.callFrame.lineNumber+1,selfMs:self.get(n.id)||0,inclusiveMs:inclusive.get(n.id)||0,positions:n.positionTicks||[]})).sort((a,b)=>b.selfMs-a.selfMs).slice(0,70);
  const hash=s=>crypto.createHash('sha256').update(s).digest('hex'),modules={};for(const name of ['03-main.js','09-performance-core.js','10-component-core.js'])modules[name]=hash(await(await fetch(new URL('js/'+name,base))).text());
  const result={capturedAt:new Date().toISOString(),sourceParent:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),label:'Sampled software CPU/Canvas diagnosis; instrumented timings are not throughput evidence',base,browser:await browser.version(),args,viewport:{width:1280,height:800,dpr:1},kind,ships,warm,ticks,frames,autonomous,doctrineOff,setup,measured,top,modules,backends:await readBackendStatus(page),errors,profile};
- fs.writeFileSync(new URL('./perf_evidence/'+filename,import.meta.url),JSON.stringify(result,null,2)+'\n');
+ const directory=path.resolve(process.env.VF_EVIDENCE_DIR||fileURLToPath(new URL('./perf_evidence/',import.meta.url)));fs.mkdirSync(directory,{recursive:true});fs.writeFileSync(path.join(directory,filename),JSON.stringify(result,null,2)+'\n');
  console.log(JSON.stringify({kind,measured,top:top.slice(0,25).map(({positions,url,...v})=>v),errors}));if(errors.length)process.exitCode=1;
 }finally{await browser.close();}

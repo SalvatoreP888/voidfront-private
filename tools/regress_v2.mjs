@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
 import {gunzipSync} from 'node:zlib';
-import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter,readBackendStatus} from './harness.mjs';
+import {evidencePath,launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter,readBackendStatus} from './harness.mjs';
 import {setupSwarmBattle} from './swarm_fixture.mjs';
 const {browser,args}=await launchBrowser(),{page,errors}=await openAppPage(browser),reporter=createReporter(),rows=[];
 const {check,summary,applyExit}=reporter;
@@ -104,6 +104,6 @@ try{
  check('Zero page and console errors',errors.length===0,errors.join(' | '));summary('V2 player regress');
  const modules=Object.fromEntries(['03-main.js','05-save-codec.js','06-v2-core.js','07-v2-assets.js','08-v2-ui.js'].map(name=>[name,hash(fs.readFileSync(new URL('../modular/js/'+name,import.meta.url)))]));
  const bundleSHA256=process.env.VF_APP_PATH==='Voidfront_Ancients_Ascendant.html'?hash(fs.readFileSync(new URL('../Voidfront_Ancients_Ascendant.html',import.meta.url))):null;
- fs.writeFileSync(new URL('./perf_evidence/'+evidenceName,import.meta.url),JSON.stringify({capturedAt:new Date().toISOString(),label:'software CPU/Canvas functional coverage; not hardware GPU',base:appUrl,bundleSHA256,browser:await browser.version(),args,modules,backends:await readBackendStatus(page),ownership,taskforces,malformed,roster,mobile,rows,errors,result:{fails:reporter.fails,skips:reporter.skips}},null,2)+'\n');
+ fs.writeFileSync(evidencePath(evidenceName),JSON.stringify({capturedAt:new Date().toISOString(),label:'software CPU/Canvas functional coverage; not hardware GPU',base:appUrl,bundleSHA256,browser:await browser.version(),args,modules,backends:await readBackendStatus(page),ownership,taskforces,malformed,roster,mobile,rows,errors,result:{fails:reporter.fails,skips:reporter.skips}},null,2)+'\n');
 }finally{await browser.close();fs.rmSync(downloadDir,{recursive:true,force:true});}
 applyExit();

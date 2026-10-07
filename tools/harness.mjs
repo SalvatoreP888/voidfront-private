@@ -26,6 +26,7 @@
 //     available; the label is 'unknown' when the platform does not disclose it.
 import fs from 'node:fs';
 import puppeteer from 'puppeteer-core';
+export {evidencePath} from './evidence.mjs';
 
 export const DEFAULT_CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 // Software-rendering flags: keep local/headless runs working without a GPU.

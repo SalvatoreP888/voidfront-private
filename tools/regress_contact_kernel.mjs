@@ -1,7 +1,7 @@
 // Independent original three-pass contact solver and ordered hull-query oracle.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter} from './harness.mjs';
+import {evidencePath,launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter} from './harness.mjs';
 const filename=process.env.VF_EVIDENCE_NAME||'vf051-contact-kernel.json';if(!/^[\w-]+\.json$/.test(filename))throw Error('Invalid report name');
 const {browser}=await launchBrowser(),{page,errors}=await openAppPage(browser),reporter=createReporter(),{check,summary,applyExit}=reporter;
 const evidence={label:'Software CPU/Canvas; independent original ordered contact response oracle',checks:[],errors};
@@ -33,5 +33,5 @@ try{
  check('Native responses, unavailable WASM, failure after scratch writes and reset retain the complete solver',result.nativeCases.length===4&&result.nativeCases[0].calls>0&&result.nativeCases[1].calls===0&&result.nativeCases[2].invalidations===1&&result.nativeCases[3].calls>0&&result.nativeCases[3].stages>0&&result.nativeCases.every(c=>c.heldActors===0));
  check('No browser or console errors',errors.length===0,errors.join(' | '));summary('complete native contact response');
 }finally{
- evidence.result={fails:reporter.fails,skips:reporter.skips};evidence.mainSHA256=crypto.createHash('sha256').update(fs.readFileSync(new URL('../modular/js/03-main.js',import.meta.url))).digest('hex');fs.writeFileSync(new URL('./perf_evidence/'+filename,import.meta.url),JSON.stringify(evidence,null,2)+'\n');await browser.close();
+ evidence.result={fails:reporter.fails,skips:reporter.skips};evidence.mainSHA256=crypto.createHash('sha256').update(fs.readFileSync(new URL('../modular/js/03-main.js',import.meta.url))).digest('hex');fs.writeFileSync(evidencePath(filename),JSON.stringify(evidence,null,2)+'\n');await browser.close();
 }applyExit();

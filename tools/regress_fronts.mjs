@@ -23,7 +23,7 @@ try{
  // New tests are kept separate from the VF-055 gate: old continuation remains
  // an independent oracle, while default tactical outcomes intentionally change.
  evidence.fronts=await page.evaluate(async()=>{
-  const t=vf().__test,v=vf().__v3;await v.start({...v.configuration(),defender:'militia',attacker:'veyra',seed:56056,rules:v.defaultRules(),production:false,reinforceDefender:false,reinforceAttacker:false,squadrons:true});t.pause(true);
+  const t=vf().__test,v=vf().__v3;await v.start({...v.configuration(),defender:'militia',attacker:'veyra',seed:56056,rules:{...v.defaultRules(),teamwork:'classic'},production:false,reinforceDefender:false,reinforceAttacker:false,squadrons:true});t.pause(true);
   const st=t.state();for(const s of st.ships)s.alive=false;st.rounds.length=st.wrecks.length=st.pending.length=0;st.options.production=st.options.reinforce=st.options.director=false;t.__save.syncRoster(st.ships);t.refreshSpatialIndex();
   const fleet=[],capitals=[];
   for(let team=0;team<2;team++){
@@ -62,7 +62,7 @@ try{
  check('Distributed fronts retain finite hull physics, legal projectile events and the complete roster',f.finite&&f.velocityEvents&&f.roster.length===0,f.roster);
  await page.screenshot({path:path.join(os.tmpdir(),'vf056-fronts-combat.png')});
  evidence.priority=await page.evaluate(async()=>{
-  const t=vf().__test,v=vf().__v3;await v.start({...v.configuration(),defender:'helios',attacker:'veyra',seed:56056,rules:v.defaultRules(),production:false,reinforceDefender:false,reinforceAttacker:false});t.pause(true);
+  const t=vf().__test,v=vf().__v3;await v.start({...v.configuration(),defender:'helios',attacker:'veyra',seed:56056,rules:{...v.defaultRules(),teamwork:'classic'},production:false,reinforceDefender:false,reinforceAttacker:false});t.pause(true);
   const st=t.state();for(const s of st.ships)s.alive=false;st.rounds.length=st.wrecks.length=st.pending.length=0;st.options.production=st.options.reinforce=st.options.director=false;t.__save.syncRoster(st.ships);t.refreshSpatialIndex();
   const fleet=[];for(let team=0;team<2;team++)for(const type of ['fighter','bomber','frigate','cruiser','battleship','carrier']){
    const s=t.spawn(team,type,team?75000:69000,39000+fleet.length*280,false);s.objective=team?8:7;s.systemId=1;s.homeStart=null;s.departAt=0;s.order=s.target=s.escortId=null;s.aiNext=9999;s.scan=0;fleet.push(s);
@@ -89,7 +89,7 @@ try{
  evidence.factions=await page.evaluate(async()=>{
   const v=vf().__v3,t=vf().__test,rows=[];
   for(const faction of v.factions()){
-   await v.start({...v.configuration(),defender:faction.key,attacker:faction.key,seed:56056,rules:v.defaultRules(),production:false,reinforceDefender:false,reinforceAttacker:false});t.pause(true);
+   await v.start({...v.configuration(),defender:faction.key,attacker:faction.key,seed:56056,rules:{...v.defaultRules(),teamwork:'classic'},production:false,reinforceDefender:false,reinforceAttacker:false});t.pause(true);
    const st=t.state();for(const s of st.ships)s.alive=false;st.rounds.length=st.wrecks.length=st.pending.length=0;t.__save.syncRoster(st.ships);t.refreshSpatialIndex();
    const sides=[];
    for(let team=0;team<2;team++){
@@ -118,7 +118,7 @@ try{
  check('Imperial and Pirate broadside hulls retain their existing combat maneuver',by.imperium.every(s=>s.positions.length===0)&&by.pirates.every(s=>s.positions.length===0));
  evidence.focus=await page.evaluate(async()=>{
   const t=vf().__test,v=vf().__v3,rows=[];
-  await v.start({...v.configuration(),defender:'machine',attacker:'machine',seed:56056,rules:v.defaultRules(),production:false,reinforceDefender:false,reinforceAttacker:false});t.pause(true);t.setFactionTactics(true);
+  await v.start({...v.configuration(),defender:'machine',attacker:'machine',seed:56056,rules:{...v.defaultRules(),teamwork:'classic'},production:false,reinforceDefender:false,reinforceAttacker:false});t.pause(true);t.setFactionTactics(true);
   for(let team=0;team<2;team++){
    const st=t.state();for(const s of st.ships)s.alive=false;st.rounds.length=st.wrecks.length=st.pending.length=0;t.__save.syncRoster(st.ships);t.refreshSpatialIndex();
    const sign=team?-1:1,foes=[-1,1].map(side=>{const s=t.spawn(1-team,'cruiser',69000+sign*800,40000+side*180,false);s.x=s.px=69000+sign*800;s.y=s.py=40000+side*180;s.systemId=1;s.homeStart=null;s.order=s.target=null;return s;});
@@ -137,7 +137,7 @@ try{
  check('Machine three-wing cells share local target preferences while separate cells distribute fire',evidence.focus.every(r=>r.selections.every(ids=>new Set(ids).size===1&&r.foeIds.includes(ids[0]))&&new Set(r.selections.map(ids=>ids[0])).size===2),evidence.focus);
  check('Machine focus honors explicit orders, sensor range and the original disabled rule',evidence.focus.every(r=>new Set(r.original).size===1&&r.manual.every(id=>id===r.original[0])&&r.sensorBounded),evidence.focus);
  evidence.save=await page.evaluate(async()=>{
-  const v=vf().__v3,t=vf().__test;await v.start({...v.configuration(),defender:'militia',attacker:'machine',seed:56056,rules:v.defaultRules(),production:true,reinforceDefender:true,reinforceAttacker:true});t.pause(true);
+  const v=vf().__v3,t=vf().__test;await v.start({...v.configuration(),defender:'militia',attacker:'machine',seed:56056,rules:{...v.defaultRules(),teamwork:'classic'},production:true,reinforceDefender:true,reinforceAttacker:true});t.pause(true);
   for(let team=0;team<2;team++)for(let i=0;i<16;i++){
    const n=t.state().sites[team?8:7],s=t.spawn(team,'fighter',n.x+(team?1:-1)*1200,n.y-900+i*100,false);
    s.objective=n.id;s.systemId=1;s.homeStart=null;s.departAt=0;s.order=s.target=s.escortId=null;s.aiNext=9999;s.scan=0;s.angle=team?Math.PI:0;
@@ -163,7 +163,7 @@ try{
  const s=evidence.save;check('Mid-frame save preserves committed doctrine plans and exact portable continuation',s.tick%12!==0&&s.memory?.plans.length>0&&s.before===s.roundtrip&&s.uninterrupted===s.resumed&&s.finite&&s.roster.length===0,s);
  check('Invalid doctrine versions and decision plans reject atomically',s.rejects.every(r=>r.rejected&&r.atomic),s.rejects);
  if(process.env.VF_FRONTS_REFERENCE_URL){
-  const scene=async base=>{await gotoApp(page,base);await ready();const start=async()=>{const v=vf().__v3;await v.start({...v.configuration(),defender:'helios',attacker:'veyra',seed:56056,rules:v.defaultRules(),production:true,reinforceDefender:true,reinforceAttacker:true});vf().__test.pause(true);};await page.evaluate(start);await page.reload({waitUntil:'load'});await ready();await page.evaluate(start);};
+  const scene=async base=>{await gotoApp(page,base);await ready();const start=async()=>{const v=vf().__v3;await v.start({...v.configuration(),defender:'helios',attacker:'veyra',seed:56056,rules:{...v.defaultRules(),teamwork:'classic'},production:true,reinforceDefender:true,reinforceAttacker:true});vf().__test.pause(true);};await page.evaluate(start);await page.reload({waitUntil:'load'});await ready();await page.evaluate(start);};
   await scene(process.env.VF_FRONTS_REFERENCE_URL);await page.evaluate(()=>vf().__test.step(605));const archive=await page.evaluate(()=>vf().__v3.capture());await page.evaluate(()=>vf().__test.step(120));const before=await snapshot();
   await scene(url);await page.evaluate(async archive=>{await vf().__v3.load(archive);vf().__test.pause(true);vf().__test.step(120);},archive);const after=await snapshot();
   evidence.archive={reference:process.env.VF_FRONTS_REFERENCE_URL,before,after,legacyMode:await page.evaluate(()=>!vf().__test.doctrineMode()&&vf().__test.frontlineMode())};

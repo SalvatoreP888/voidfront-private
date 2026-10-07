@@ -45,7 +45,7 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..');
-const EVIDENCE_DIR = path.join(HERE, 'perf_evidence');
+const EVIDENCE_DIR = path.resolve(process.env.VF_EVIDENCE_DIR || path.join(HERE, 'perf_evidence'));
 
 // ---------------------------------------------------------------- CLI ----
 const argv = process.argv.slice(2);

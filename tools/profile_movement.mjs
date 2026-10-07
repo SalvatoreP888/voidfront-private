@@ -1,7 +1,7 @@
 // VF-038: sampled CPU profile, separate from uninstrumented throughput tests.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl} from './harness.mjs';
+import {evidencePath,launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl} from './harness.mjs';
 import {setupSwarmBattle} from './swarm_fixture.mjs';
 const {browser,args}=await launchBrowser(),{page,errors}=await openAppPage(browser);
 const base=resolveBaseUrl();
@@ -18,6 +18,6 @@ try{
  const top=profile.nodes.map(n=>({name:n.callFrame.functionName||'(anonymous)',url:n.callFrame.url,line:n.callFrame.lineNumber+1,selfMs:self.get(n.id)||0,inclusiveMs:inclusive.get(n.id)||0,positions:n.positionTicks||[]})).sort((a,b)=>b.selfMs-a.selfMs).slice(0,35);
  const cache=await page.evaluate(()=>vf().__test.steeringCacheStats?.()||null);
  const result={capturedAt:new Date().toISOString(),base,browser:await browser.version(),software:true,args,viewport:{width:1280,height:800,dpr:1},setup,bench,cache,autonomous:process.env.VF_AUTONOMOUS==='1',mainSHA256:crypto.createHash('sha256').update(await(await fetch(new URL('js/03-main.js',base))).text()).digest('hex'),top,errors,profile};
- const filename=process.env.VF_PROFILE_NAME||'vf038-baseline-profile.json';if(!/^[\w-]+\.json$/.test(filename))throw new Error('Invalid profile filename');fs.writeFileSync(new URL('./perf_evidence/'+filename,import.meta.url),JSON.stringify(result,null,2)+'\n');
+ const filename=process.env.VF_PROFILE_NAME||'vf038-baseline-profile.json';if(!/^[\w-]+\.json$/.test(filename))throw new Error('Invalid profile filename');fs.writeFileSync(evidencePath(filename),JSON.stringify(result,null,2)+'\n');
  console.log(JSON.stringify({bench,top:top.slice(0,18).map(({positions,url,...v})=>v),errors}));if(errors.length)process.exitCode=1;
 }finally{await browser.close();}

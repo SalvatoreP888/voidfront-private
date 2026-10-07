@@ -2,7 +2,7 @@
 // Hardware execution is covered separately by the native-adapter diagnostic.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import {launchBrowser,openAppPage,gotoApp,waitAppReady,resolveBaseUrl,selectComputeBackend,selectRenderBackend,createReporter} from './harness.mjs';
+import {evidencePath,launchBrowser,openAppPage,gotoApp,waitAppReady,resolveBaseUrl,selectComputeBackend,selectRenderBackend,createReporter} from './harness.mjs';
 const factions=[['aegis',0],['martian',0],['helios',0],['nomad',0],['imperium',0],['aurora',0],['militia',0],['federation',0],['xenohive',1],['machine',1],['reavers',1],['choir',1],['crystal',1],['pirates',1],['ancients',1],['veyra',1]];
 const evidenceName=process.env.VF_EVIDENCE_NAME||'vf040-faction-tactics.json';if(!/^[\w-]+\.json$/.test(evidenceName))throw new Error('Invalid evidence filename');
 const {browser}=await launchBrowser(),{page,errors}=await openAppPage(browser),reporter=createReporter(),{check,summary,applyExit}=reporter,rows=[];
@@ -75,6 +75,6 @@ try{
  check('Tactics toggle and Classic preserve the live world and original decision path',saved.off&&saved.worldSame&&saved.classic,JSON.stringify(saved));
  check('Save extras restore tactics choice; legacy saves retain original pilots',saved.restored&&saved.legacyOff);
  check('No page/console errors',errors.length===0,errors.join(' | '));summary('faction tactics');
- const source=await(await fetch(new URL('js/03-main.js',resolveBaseUrl()))).text();fs.writeFileSync(new URL('./perf_evidence/'+evidenceName,import.meta.url),JSON.stringify({label:'CPU physical hull / host goal / tactical invariants',sourceSHA256:crypto.createHash('sha256').update(source).digest('hex'),browser:await browser.version(),rows,screen,saved,errors,result:{fails:reporter.fails,skips:reporter.skips}},null,2)+'\n');
+ const source=await(await fetch(new URL('js/03-main.js',resolveBaseUrl()))).text();fs.writeFileSync(evidencePath(evidenceName),JSON.stringify({label:'CPU physical hull / host goal / tactical invariants',sourceSHA256:crypto.createHash('sha256').update(source).digest('hex'),browser:await browser.version(),rows,screen,saved,errors,result:{fails:reporter.fails,skips:reporter.skips}},null,2)+'\n');
 }finally{await browser.close();}
 applyExit();

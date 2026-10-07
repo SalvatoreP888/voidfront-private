@@ -2,7 +2,7 @@
 // Exact velocity, smoothing memory, route and side parity across edge cases.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter} from './harness.mjs';
+import {evidencePath,launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter} from './harness.mjs';
 const baseline=process.env.VF_BASELINE_URL;if(!baseline)throw new Error('VF_BASELINE_URL required');
 const filename=process.env.VF_EVIDENCE_NAME||'vf038-steering-cases.json';
 if(!/^[\w-]+\.json$/.test(filename))throw new Error('Invalid evidence filename');
@@ -51,6 +51,6 @@ try{
  const a=variants.baseline,b=variants.candidate;let difference=null;for(let i=0;i<Math.max(a.length,b.length);i++)if(JSON.stringify(a[i])!==JSON.stringify(b[i])){difference={index:i,baseline:a[i],candidate:b[i]};break;}
  check('Exact baseline steering, smoothing memory and route parity',!difference,difference?JSON.stringify(difference):`${a.length} cases, two steering calls each`);
  check('No page/console errors',errors.length===0,errors.join(' | '));summary('steering edge cases');
- fs.writeFileSync(new URL(`./perf_evidence/${filename}`,import.meta.url),JSON.stringify({capturedAt:new Date().toISOString(),fixture:'canonical motion inputs; includes synthetic Concord legacy small craft',software:true,browser:await browser.version(),baselineCommit:process.env.VF_BASELINE_COMMIT||'unspecified',sources,resultSHA256:Object.fromEntries(Object.entries(variants).map(([k,v])=>[k,crypto.createHash('sha256').update(JSON.stringify(v)).digest('hex')])),cases:a.length,equal:!difference,difference,errors},null,2)+'\n');
+ fs.writeFileSync(evidencePath(filename),JSON.stringify({capturedAt:new Date().toISOString(),fixture:'canonical motion inputs; includes synthetic Concord legacy small craft',software:true,browser:await browser.version(),baselineCommit:process.env.VF_BASELINE_COMMIT||'unspecified',sources,resultSHA256:Object.fromEntries(Object.entries(variants).map(([k,v])=>[k,crypto.createHash('sha256').update(JSON.stringify(v)).digest('hex')])),cases:a.length,equal:!difference,difference,errors},null,2)+'\n');
 }finally{await browser.close();}
 applyExit();

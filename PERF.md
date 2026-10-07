@@ -1,5 +1,59 @@
 # Voidfront — Performance Ledger
 
+## VF-057 — measured movement work and wall-clock stress checks (2026-10-07)
+
+A source-frozen updated-engine profile still places movement first, followed
+by ship contacts and weapon updates. Keep ship movement and propulsion
+semantics intact: goal evaluation updates persistent pilot decisions, turret
+tracking remains visible on arsenal ships, and the thruster solver is a small
+fraction of the measured tick. Diagnostic batching, contact entry-word hoisting
+and a shared numeric steering packet cache did not produce a reliable
+5,000-ship speedup and were rejected. Physical arithmetic, pair order and
+original diagnostic increments remain unchanged.
+`node tools/regress_contact_packets.mjs` compares all 24 header words,
+live actor records and ordered grids against frozen VF-056 source, including
+host mutation and resumption.
+
+The retained candidate skips navigation coordinates immediately discarded by
+an engaged tactical attack, while still running formation cleanup and each
+combat decision. Pending home assembly, manual orders, withdrawal and classic
+pilots retain their original path. Both CPU and staged compute paths agree.
+Tiny movements keep the original suppression threshold and world clamps while
+avoiding unnecessary collision-region preparation. Independent gates cover
+7,872 navigation/formation scenarios and 27,949 original movement sweeps.
+
+Against frozen VF-056, three alternating autonomous 5,000-ship CPU/Canvas
+pairs measured median simulation time of 88.48 → 81.93 ms/tick (7.40% less).
+Individual paired gains were 2.63%, 6.08% and 9.04%. Complete state and painted
+battle/minimap pixels matched in every pair. These measurements isolate the
+optimization with the new teamwork and damage presentation disabled; they
+are software CPU timings, not device FPS or a hardware-GPU claim. Rendering
+was unchanged; its median varied 1.67% slower with mixed paired results.
+
+The same three-pair protocol at 1,000 ships measured 21.46 → 19.23 ms/tick
+(10.37% less time); at 2,000 ships it measured 40.62 → 39.24 ms/tick (3.40%).
+All 1,000-ship pairs favored the candidate. The 2,000-ship paired gains were
+3.80%, -6.00% and 13.31%, so smaller-load results remain noisy. There is no
+consistent adverse simulation trend, but three repetitions do not establish
+a universal performance guarantee. Every complete-state and canvas gate passed.
+
+Run a real 15-minute player-loop stress check with:
+
+```bash
+CHROME_BIN=/usr/bin/chromium VF_BASE_URL=http://127.0.0.1:8742/ \
+VF_SOAK_SECONDS=900 VF_SOAK_SHIPS=2000 \
+VF_SOAK_OUTPUT=/tmp/voidfront-soak.json node tools/regress_battle_soak.mjs
+```
+
+Use 1800 seconds for a 30-minute run. The soak does not accelerate simulation
+or cap actors. It records actual wall time and simulation time separately,
+30-second bounded metric windows, roster/kernel health, heap and fleet growth,
+real production/relief, and complete portable continuation. A shorter smoke
+is explicitly nonqualifying. Archives do not retain every transient visual
+particle; the soak records battle pixels separately and gates complete saved
+state and tactical minimap continuation. `VF_EVIDENCE_DIR` redirects legacy
+harness output without changing historical default paths or golden records.
+
 ## VF-046 — exact dense-battle steering (2026-10-06)
 
 Against released VF-045 (`f1fef09`), three alternating same-browser software

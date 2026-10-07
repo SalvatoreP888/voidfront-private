@@ -1,7 +1,7 @@
 // Unchanged VF-050 ordered static sweep versus the actual native motion helper.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,resolveBaseUrl,createReporter} from './harness.mjs';
+import {evidencePath,launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,resolveBaseUrl,createReporter} from './harness.mjs';
 const name=process.env.VF_EVIDENCE_NAME||'vf051-contact-motion.json';if(!/^[\w-]+\.json$/.test(name))throw Error('Invalid report name');
 const {browser}=await launchBrowser(),{page,errors}=await openAppPage(browser),report=createReporter(),{check,summary,applyExit}=report;
 const evidence={capturedAt:new Date().toISOString(),label:'Software browser Float64 motion oracle, original ordered static sweeps',browser:await browser.version(),errors};
@@ -44,4 +44,4 @@ try{
  check('Long sweeps and center fallbacks remain atomic for host recovery',evidence.oracle.fallback>100&&evidence.oracle.issues.length===0);
  check('Reset releases snapshot, local lists, geometry and peak native storage',evidence.oracle.released);
  check('No browser errors',errors.length===0,errors.join(' | '));summary('native static motion');
-}finally{evidence.result={fails:report.fails,skips:report.skips};evidence.modules=Object.fromEntries(['03-main.js','09-performance-core.js'].map(name=>[name,crypto.createHash('sha256').update(fs.readFileSync(new URL('../modular/js/'+name,import.meta.url))).digest('hex')]));fs.writeFileSync(new URL('./perf_evidence/'+name,import.meta.url),JSON.stringify(evidence,null,2)+'\n');await browser.close();}applyExit();
+}finally{evidence.result={fails:report.fails,skips:report.skips};evidence.modules=Object.fromEntries(['03-main.js','09-performance-core.js'].map(name=>[name,crypto.createHash('sha256').update(fs.readFileSync(new URL('../modular/js/'+name,import.meta.url))).digest('hex')]));fs.writeFileSync(evidencePath(name),JSON.stringify(evidence,null,2)+'\n');await browser.close();}applyExit();

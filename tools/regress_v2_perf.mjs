@@ -2,7 +2,7 @@
 // disposable query/topology/material kernels change. CPU/Canvas software test.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter,readBackendStatus} from './harness.mjs';
+import {evidencePath,launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter,readBackendStatus} from './harness.mjs';
 import {setupSwarmBattle} from './swarm_fixture.mjs';
 const repeats=Number(process.env.VF_REPEAT||3),ships=Number(process.env.VF_SHIPS||1000),ticks=Number(process.env.VF_TICKS||180);
 const candidateFlags=process.env.VF_V2_KERNELS?JSON.parse(process.env.VF_V2_KERNELS):{queryCache:true,topology:true,lazyMaterial:true};
@@ -30,6 +30,6 @@ try{
  check('Zero console and page errors',errors.length===0,errors.join(' | '));
  const median=a=>a.slice().sort((a,b)=>a-b)[Math.floor(a.length/2)];for(const v of Object.values(variants))v.median=Object.fromEntries(['simMsPerTick','renderMsPerFrame','hudMsPerCall'].map(key=>[key,median(v.samples.map(s=>s[key]))]));
  const result={capturedAt:new Date().toISOString(),label:'software CPU/Canvas; no hardware GPU or sustained FPS qualification',browser:await browser.version(),args,viewport:{width:1280,height:800,dpr:1},base:resolveBaseUrl(),fixture:'swarm-battle',ships,seed:79321,autonomous:process.env.VF_AUTONOMOUS==='1',repeats,measuredTicks:ticks,warmupTicks:120,excluded:['derived _staticMark','implementation selector globals.extras.v2.engine'],collidingActors:null,modules:Object.fromEntries(['03-main.js','05-save-codec.js','06-v2-core.js','07-v2-assets.js','08-v2-ui.js'].map(name=>[name,hash(fs.readFileSync(new URL('../modular/js/'+name,import.meta.url)))])),variants,errors,result:{fails:reporter.fails,skips:reporter.skips}};
- fs.writeFileSync(new URL('./perf_evidence/'+evidenceName,import.meta.url),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify({reference:variants.reference.median,candidate:variants.candidate.median,simulationGainPercent:(1-variants.candidate.median.simMsPerTick/variants.reference.median.simMsPerTick)*100,evidence:evidenceName}));summary('V2 performance / fidelity');
+ fs.writeFileSync(evidencePath(evidenceName),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify({reference:variants.reference.median,candidate:variants.candidate.median,simulationGainPercent:(1-variants.candidate.median.simMsPerTick/variants.reference.median.simMsPerTick)*100,evidence:evidenceName}));summary('V2 performance / fidelity');
 }finally{await browser.close();}
 applyExit();

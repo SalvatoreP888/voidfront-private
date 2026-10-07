@@ -45,4 +45,14 @@ for(const radius of [0,5.5,20,80,420]){
  a.statics=b.statics=[];a.rg.revision++;b.rg.revision++;
  compare({...s,x:radius+.5,y:radius+.2},-5,-5);compare({...s,x:100000-radius-.3,y:100000-radius-.2},5,5);
 }
+// Suppression is inclusive at the exact binary threshold. Signed zero,
+// nonfinite coordinates, both velocity modes, cold queries and stale/valid
+// certificates must retain every position/velocity bit of the original sweep.
+const tiny=[0,-0,1e-12,-1e-12,.000005,-.000005,.00001,-.00001,.000010000000000002,-.000010000000000002,NaN,Infinity,-Infinity];
+a.statics=b.statics=[];
+for(const x of [0,-0,.5,99999.5,NaN,Infinity,-Infinity])for(const y of [0,40000,100001])for(const dx of tiny)for(const dy of tiny)for(const velocity of [true,false]){
+ const s={id:9,x,y,vx:-0,vy:11,r:5};seeded=false;compare(s,dx,dy,velocity);
+ compare(s,dx,dy,velocity,{empty:true,revision:a.rg.revision-1,r:5,x0:-Infinity,x1:Infinity,y0:-Infinity,y1:Infinity});
+ compare(s,dx,dy,velocity,{empty:true,revision:a.rg.revision,r:5,x0:-Infinity,x1:Infinity,y0:-Infinity,y1:Infinity});
+}
 console.log(`PASS ${checks} exact empty-region and fallback sweeps, tiny motion, geometry/radius invalidation, singular centers and world boundaries`);

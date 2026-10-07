@@ -1,5 +1,28 @@
 # Voidfront — Changelog
 
+## 2026-10-07 — VF-057: component damage, fleet teamwork and sustained-battle checks
+
+- Show armor breaches, flickering damaged systems, actual emergency power and
+  venting from surviving damaged thrusters. Revision caches and detail bounds
+  keep the presentation separate from simulation; refits clear the cues.
+- Coordinate nine approach lanes from allied sensor locks. Commit rear wings
+  to pressured fronts and attack wounded allies’ pursuers while fighters retain
+  their attack passes. Save shared decisions and isolate them during compute
+  probes; older archives retain their recorded tactics and presentation.
+- Fix reinforcement focus jumps and cancellation from form fields. Provide a
+  visible cancel action and clear hidden placement when changing panels or
+  opening another workspace. Preserve Shift repeats and Shipyard deployment.
+- Profile movement and collision work before changing it; reject native
+  bookkeeping and copied-packet experiments without reliable large-battle
+  gains. Skip only discarded engaged-pilot navigation coordinates and redundant
+  tiny-motion collision preparation. Preserve attack decisions, home assembly,
+  formation cleanup, physical arithmetic and diagnostic increments; add
+  independent navigation, movement and frozen-kernel contact oracles.
+- Add an actual 15–30-minute unpaused battle soak with bounded metric windows,
+  production, relief, finite-state checks, kernel recovery and portable
+  continuation. Timing and gradual growth are reported separately from saved
+  simulation fidelity. Local evidence can use `VF_EVIDENCE_DIR` outside the repo.
+
 ## 2026-10-07 — VF-056: wider faction fronts and ordered simulation optimizations
 
 - New V3 battles distribute wings across local opposing contacts and wider

@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import {makeGridReference,makeTraceReference} from './fixtures/vf045-kernels.mjs';
-import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter} from './harness.mjs';
+import {evidencePath,launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter} from './harness.mjs';
 const filename=process.env.VF_EVIDENCE_NAME;
 if(!filename||!/^[\w-]+\.json$/.test(filename))throw Error('A new VF_EVIDENCE_NAME is required');
 const {browser}=await launchBrowser(),{page,errors}=await openAppPage(browser),reporter=createReporter(),{check,summary,applyExit}=reporter;
@@ -60,6 +60,6 @@ try{
  }
  check('Zero page and console errors',errors.length===0,errors.join(' | '));summary('large battle kernel fidelity');
 }finally{
- evidence.mainSHA256=crypto.createHash('sha256').update(fs.readFileSync(new URL('../modular/js/03-main.js',import.meta.url))).digest('hex');evidence.result={fails:reporter.fails,skips:reporter.skips};fs.writeFileSync(new URL('./perf_evidence/'+filename,import.meta.url),JSON.stringify(evidence,null,2)+'\n');await browser.close();
+ evidence.mainSHA256=crypto.createHash('sha256').update(fs.readFileSync(new URL('../modular/js/03-main.js',import.meta.url))).digest('hex');evidence.result={fails:reporter.fails,skips:reporter.skips};fs.writeFileSync(evidencePath(filename),JSON.stringify(evidence,null,2)+'\n');await browser.close();
 }
 applyExit();

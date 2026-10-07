@@ -1,7 +1,7 @@
 // VF-045/047: direct heavy hits, graduated strike-craft damage and obstruction.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter,readBackendStatus} from './harness.mjs';
+import {evidencePath,launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter,readBackendStatus} from './harness.mjs';
 const filename=process.env.VF_EVIDENCE_NAME||'vf047-v2-impacts.json';
 if(!/^[\w-]+\.json$/.test(filename))throw Error('Invalid evidence filename');
 const {browser,args}=await launchBrowser(),{page,errors}=await openAppPage(browser),reporter=createReporter(),{check,summary,applyExit}=reporter;
@@ -119,5 +119,5 @@ try{
 }finally{
  evidence.sourceSHA256=crypto.createHash('sha256').update(fs.readFileSync(new URL('../modular/js/03-main.js',import.meta.url))).digest('hex');
  evidence.result={fails:reporter.fails,skips:reporter.skips,completed,fatalError};
- fs.writeFileSync(new URL('./perf_evidence/'+filename,import.meta.url),JSON.stringify(evidence,null,2)+'\n');await browser.close();
+ fs.writeFileSync(evidencePath(filename),JSON.stringify(evidence,null,2)+'\n');await browser.close();
 }applyExit();

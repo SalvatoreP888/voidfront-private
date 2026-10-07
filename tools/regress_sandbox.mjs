@@ -1,7 +1,7 @@
 // VF-041: sandbox behavior, both allegiances and strict save continuation.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter,readBackendStatus} from './harness.mjs';
+import {evidencePath,launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter,readBackendStatus} from './harness.mjs';
 const {browser,args}=await launchBrowser(),{page,errors}=await openAppPage(browser),r=createReporter(),rows=[];
 try{
  await gotoApp(page,resolveBaseUrl());await waitAppReady(page);await selectComputeBackend(page,'cpu');await selectRenderBackend(page,'canvas');
@@ -137,5 +137,5 @@ try{
  });
  rows.push(...report);for(const row of rows)r.check(row.name,row.ok,JSON.stringify(row.detail));r.check('No page or console errors',errors.length===0,errors.join(' | '));r.summary('sandbox regress');
  const main=await(await fetch(new URL('js/03-main.js',resolveBaseUrl()))).text();
- fs.writeFileSync(new URL('./perf_evidence/'+(process.env.VF_EVIDENCE_NAME||'vf041-sandbox.json'),import.meta.url),JSON.stringify({label:'software CPU/Canvas functional coverage',mainSHA256:crypto.createHash('sha256').update(main).digest('hex'),browser:await browser.version(),args,backends:await readBackendStatus(page),rows,errors,fails:r.fails,skips:r.skips},null,2)+'\n');
+ fs.writeFileSync(evidencePath((process.env.VF_EVIDENCE_NAME||'vf041-sandbox.json')),JSON.stringify({label:'software CPU/Canvas functional coverage',mainSHA256:crypto.createHash('sha256').update(main).digest('hex'),browser:await browser.version(),args,backends:await readBackendStatus(page),rows,errors,fails:r.fails,skips:r.skips},null,2)+'\n');
 }finally{await browser.close();}r.applyExit();
