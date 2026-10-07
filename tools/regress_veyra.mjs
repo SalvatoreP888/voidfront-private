@@ -23,7 +23,7 @@ try{
  const library=await page.evaluate(()=>{const g=[...document.getElementById('yardLibrarySelect').children].find(g=>g.label==='Veyra Visitors');return g&&{names:[...g.children].map(o=>o.textContent),value:[...g.children].find(o=>o.textContent==='Syzygy battlesaucer')?.value};});
  record('Shipyard library exposes all eight original saucer designs',library?.names.length===8,library);
  await page.select('#yardLibrarySelect',library.value);await page.click('#yardLibraryUse');
- record('Shipyard loads a connected saucer with all three physical weapon systems',await page.evaluate(()=>{const bp=vf().__shipyardUI.draft();return bp.faction==='veyra'&&vf().__shipyard.validate(bp).valid&&['lens','convergence','pulse'].every(k=>bp.parts.some(p=>p.kind===k));}));
+ record('Shipyard loads a connected saucer with all three physical weapon systems',await page.evaluate(()=>{const bp=vf().__shipyardUI.draft();return bp.faction==='veyra'&&vf().__shipyard.validate(bp).valid&&['phaseLens','phaseConvergence','screenPulse'].every(k=>bp.parts.some(p=>p.kind===k));}));
  await page.click('#yardHull');await page.screenshot({path:screenshot('shipyard-desktop')});
  await page.select('#yardSide','0');await page.click('#yardDeploy');await page.waitForFunction(()=>document.getElementById('yardNotice').textContent.includes('deployed'));
  record('Visible Shipyard deploy creates a real custom Veyra ship',await page.evaluate(()=>vf().__test.state().ships.some(s=>s.alive&&s.componentCustom&&s.factionKey==='veyra')));
@@ -94,7 +94,7 @@ try{
   }
  }
  await page.evaluate(async()=>{const v=vf().__v3,t=vf().__test;await v.start({...v.configuration(),defender:'veyra',attacker:'aegis',seed:54054,rules:v.defaultRules(),production:false,reinforceDefender:false,reinforceAttacker:false});t.pause(true);for(const s of t.state().ships)s.alive=false;t.__save.syncRoster(t.state().ships);t.refreshSpatialIndex();let selected;for(let i=0;i<VFVeyra.classes.length;i++){const s=t.spawn(0,VFVeyra.classes[i],69000+(i%4)*480,38000+Math.floor(i/4)*520,false);s.angle=s.turret=0;s.order={kind:'hold',x:s.x,y:s.y};s.scan=s.aiNext=s.reload=9999;if(s.type==='battleship')selected=s;}t.refreshSpatialIndex();t.select(selected.id);v.visitCamera({x:69700,y:38250,z:80,tx:69700,ty:38250,tz:80});t.render();});
- record('Selected saucer displays all three actual mounted weapon readouts',await page.evaluate(()=>!document.getElementById('escalationInspector').hidden&&['Lens emitter','Convergence chamber','Pulse projector'].every(name=>document.getElementById('escalationRows').textContent.includes(name))));
+ record('Selected saucer displays all three actual mounted weapon readouts',await page.evaluate(()=>!document.getElementById('escalationInspector').hidden&&['Phase-shear lens','Phase convergence chamber','Split-pulse projector'].every(name=>document.getElementById('escalationRows').textContent.includes(name))));
  await page.screenshot({path:screenshot('saucers-desktop')});await page.setViewport({width:390,height:844});await page.click('#v2Workspace');await page.select('#v2Defender','veyra');await page.screenshot({path:screenshot('faction-mobile')});
  record('Mobile battle setup exposes the saucer faction without horizontal overflow',await page.evaluate(()=>{const d=document.getElementById('v2Dialog');return d.scrollWidth<=d.clientWidth+1&&document.getElementById('v2Defender').value==='veyra';}));
  evidence.backends=await readBackendStatus(page);record('No browser or console errors',errors.length===0,errors);reporter.summary('Veyra visitors');completed=true;
