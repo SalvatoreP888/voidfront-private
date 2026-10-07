@@ -23,7 +23,7 @@ rebuild(rounds);
 for(let i=0;i<1600;i++)compare({id:20000+i,x:4000+(i%16)*2,y:4000+Math.floor(i/16)%16*2,vx:(i%7-3)*5,vy:(i%5-2)*5,r:6,team:i%2,d:{hp:90}},130+(i%3));
 assert.ok(field.queryHits>1500,'Dense fighters reuse rectangles without caching target decisions');
 const s={id:30000,x:4000,y:4000,vx:0,vy:0,r:6,team:0,d:{hp:90}},incoming={x:4000,y:3600,vx:0,vy:500,r:2,damage:300,team:1,source:1,age:0,maxAge:3};
-rebuild([incoming,{...incoming,source:2}]);compare(s);assert.equal(field.nearest(s,130).p,incoming,'Exact ties preserve first swept-cell encounter');reference.nearest(s,130);checks++;
+rebuild([incoming,{...incoming,source:2},...Array.from({length:62},()=>({...incoming,_gone:true}))]);compare(s);assert.equal(field.nearest(s,130).p,incoming,'Exact ties preserve first swept-cell encounter');reference.nearest(s,130);checks++;
 incoming._intercepted=true;compare(s);assert.equal(field.nearest(s,130).p.source,2);reference.nearest(s,130);checks++;
 field.rounds[1].vx=900;field.rounds[1].vy=-500;compare(s);
 incoming._intercepted=false;incoming.age=2.9;compare(s);
@@ -34,11 +34,17 @@ incoming.team=1;field.serial=reference.serial=4294967295;compare(s);assert.equal
 for(let i=0;i<4096;i++)field.queries.set(i,{x0:Infinity,x1:Infinity,y0:Infinity,y1:Infinity,indices:[]});
 compare({...s,x:4150});assert.ok(field.queries.size<=4096);checks++;
 compare(s);const oldRecord=[...field.queries.values()].at(-1),oldStorage=oldRecord.indices;
-rebuild([{...incoming,source:99,age:0}, {...incoming,source:98,age:0}]);compare(s);
+rebuild([{...incoming,source:99,age:0}, {...incoming,source:98,age:0},...Array.from({length:62},()=>({...incoming,_gone:true}))]);compare(s);
 assert.equal(field.nearest(s,130).p.source,99);reference.nearest(s,130);checks++;
 assert.ok([...field.queries.values()].includes(oldRecord),'Build changes retain the existing query record');
 assert.equal(oldRecord.build,field.builds,'Retained storage contains membership recomputed for the new build');
 assert.equal(oldRecord.indices,oldStorage,'Membership storage is reused, then rebuilt in the new round order');checks++;
+for(const count of [1,2,8,32,63]){
+ const sparse=Array.from({length:count},(_,i)=>({...incoming,source:400+i,age:0,_gone:false,x:4000+(i%4)*2}));
+ rebuild(sparse);const hits=field.queryHits,misses=field.queryMisses;
+ for(let i=0;i<30;i++)compare({...s,x:4000+i%4,y:4000+i%3,team:i%2});
+ assert.equal(field.queryHits,hits);assert.equal(field.queryMisses,misses);checks++;
+}
 rebuild([]);compare(s);assert.equal(field.nearest(s,130),null);reference.nearest(s,130);checks++;
 field.clear();assert.equal(field.queries.size,0);assert.equal(field.queryHits,0);assert.equal(field.queryMisses,0);checks++;
 console.log(`PASS ${checks} exact ordered threat queries: dense shared rectangles, live shot mutations, equal-score order, serial overflow, bounded-cache fallback, build/clear reset`);

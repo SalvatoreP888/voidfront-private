@@ -73,6 +73,8 @@ jobs:
           VF_FRONTS_REPORT: _scratch/vf056-fronts-modular-ci.json
           VF_FRONTS_REFERENCE_URL: http://127.0.0.1:8750/
         run: |
+          node tools/regress_target_buckets.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node tools/regress_threat_queries.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node tools/regress_empty_motion.cjs

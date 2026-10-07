@@ -64,8 +64,23 @@
   nearest(s,cruise){
    if(++this.serial===4294967296){this.seen.fill(0);this.serial=1;}
    const r=s.r+6+this.radius+Math.max(cruise,Math.hypot(s.vx,s.vy))*HORIZON,c=this.cell;
-   const x0=Math.floor((s.x-r)/c),x1=Math.floor((s.x+r)/c),y0=Math.floor((s.y-r)/c),y1=Math.floor((s.y+r)/c),
-    key=(Math.imul(x0,73856093)^Math.imul(x1,19349663)^Math.imul(y0,83492791)^Math.imul(y1,15485863))>>>0;
+   const x0=Math.floor((s.x-r)/c),x1=Math.floor((s.x+r)/c),y0=Math.floor((s.y-r)/c),y1=Math.floor((s.y+r)/c);
+   if(!this.active.length)return null;
+   // Sparse shot fields use the original ordered traversal. The threshold
+   // selects a cheaper representation; every ordinal still receives the same
+   // live physical forecast, with identical counters, serials and tie order.
+   if(this.rounds.length<64){
+    let best=null,score=Infinity;
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+     const bucket=this.cells.get(this.key(x,y));if(!bucket)continue;
+     for(const i of bucket){if(this.seen[i]===this.serial)continue;this.seen[i]=this.serial;this.candidates++;
+      const p=this.rounds[i],hit=threatTime(s,p);if(!hit)continue;
+      const value=hit.time/(1+Math.min(3,(p.damage||0)/Math.max(1,s.d.hp))*.15);
+      if(value<score){score=value;best={p,...hit};}
+     }
+    }return best;
+   }
+   const key=(Math.imul(x0,73856093)^Math.imul(x1,19349663)^Math.imul(y0,83492791)^Math.imul(y1,15485863))>>>0;
    let query=this.queries.get(key);
    if(!query||query.build!==this.builds||query.x0!==x0||query.x1!==x1||query.y0!==y0||query.y1!==y1){
     this.queryMisses++;if(this.queries.size>=4096)this.queries.clear();

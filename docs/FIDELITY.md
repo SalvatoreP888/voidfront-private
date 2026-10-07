@@ -140,9 +140,13 @@ Implementation optimizations preserve ordered arithmetic and original tests:
 projectile query caches retain only ordered numeric membership, never chosen
 threats; every query evaluates live velocities, lifetime and interception.
 Each build invalidates membership while numeric buffers may be reused.
+Sparse projectile fields keep the original ordered traversal. Sensor scans
+consume ordered bucket views with the same live checks, target reservations
+and interception accounting; no contacts are omitted.
 Conservative steering circle rejection removes only noncontributing candidates.
 Static sweep skipping requires a revisioned, radius-specific empty rectangle
-containing the whole center segment; full original sweeps remain the fallback.
+containing the whole center segment; cold, stale or nonempty regions use full
+original sweeps, without creating a new certificate in the movement stage.
 Arsenal arrays compact stably; repeated eligibility is reused only before a
 target can change. Performance comparisons against VF-055 disable only the new
 doctrine on both sides and require complete state and battle/minimap pixels.

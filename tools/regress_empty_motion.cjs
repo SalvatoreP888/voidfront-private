@@ -6,7 +6,7 @@ const source=fs.readFileSync('modular/js/03-main.js','utf8');
 const extract=(name,end)=>source.slice(source.indexOf('function '+name+'('),source.indexOf(end,source.indexOf('function '+name+'(')));
 let candidate=extract('moveSafe','// Optional presentation-only telemetry.');
 if(process.env.VF_PREVIEW_HUNK){const h=JSON.parse(fs.readFileSync(process.env.VF_PREVIEW_HUNK,'utf8'))[0];candidate=candidate.replace(h.old,h.new);}
-assert.ok(candidate.includes('emptyRegion.empty'),'Empty-static-region optimization is required for this gate');
+assert.ok(candidate.includes('emptyRegion?.empty')||candidate.includes('emptyRegion.empty'),'Empty-static-region optimization is required for this gate');
 const geometry=extract('contactEmptyRegion','const contactBuckets=');
 const segment=source.split('\n').find(line=>line.startsWith('function segCircle('));
 const original=`function moveSafe(s,dx,dy,velocity=true){
@@ -22,19 +22,26 @@ function fixture(code){
 }
 const a=fixture(candidate),b=fixture(original);let checks=0,seed=79321;
 const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-function compare(s,dx,dy,velocity=true){const c={...s},r={...s};a.moveSafe(c,dx,dy,velocity);b.moveSafe(r,dx,dy,velocity);assert.deepEqual(c,r);checks++;return c;}
+let seeded=false;
+function compare(s,dx,dy,velocity=true,certificate){const c={...s},r={...s};if(certificate)a.contactRegions.set(c,certificate);else if(seeded)a.contactRegions.set(c,a.contactEmptyRegion(s));a.moveSafe(c,dx,dy,velocity);b.moveSafe(r,dx,dy,velocity);assert.deepEqual(c,r);checks++;return c;}
 for(const radius of [0,5.5,20,80,420]){
  const s={id:7,x:50000,y:40000,vx:200,vy:-120,r:radius};
  a.statics=b.statics=[{x:s.x+1026+radius+501,y:s.y,r:500}];a.rg.revision++;b.rg.revision++;
+ // Cold movement uses the original sweep; the contacts stage then establishes
+ // a certificate, which is only reused while geometry/radius/bounds stay valid.
+ seeded=false;const cold=a.calls;compare(s,20,0);assert.ok(a.calls>cold);a.contactEmptyRegion(s);seeded=true;
  const before=a.calls;
  for(let i=0;i<1000;i++)compare(s,(random()-.5)*2048,(random()-.5)*2048,i%2===0);
- if(candidate.includes('emptyRegion.empty'))assert.equal(a.calls,before,'Certified empty sweeps avoid contact traversal');
+ if(candidate.includes('emptyRegion?.empty')||candidate.includes('emptyRegion.empty'))assert.equal(a.calls,before,'Certified empty sweeps avoid contact traversal');
  for(const dx of [0,1e-6,.000005,.00001,.000010000001,1024,1024.000000001,2048])for(const dy of [0,1e-6,1024])compare(s,dx,dy);
  // Geometry revisions, radius edits and long sweeps must invalidate/reject
  // certificates and keep the complete physical slide/contact path.
  a.statics=b.statics=[{x:s.x+100,y:s.y+30,r:20},{x:s.x-90,y:s.y-20,r:30}];a.rg.revision++;b.rg.revision++;
  for(let i=0;i<300;i++)compare({...s,r:i%2?radius:radius+3},(random()-.5)*500,(random()-.5)*500,i%2===0);
  compare({...s,x:s.x+100,y:s.y+30},50,-100);
+ a.statics=b.statics=[];a.rg.revision++;b.rg.revision++;
+ const stored=a.contactEmptyRegion(s);a.statics=b.statics=[{x:s.x+100,y:s.y+30,r:20}];a.rg.revision++;b.rg.revision++;
+ compare(s,200,20,true,stored);compare({...s,r:radius+10},200,20,true,stored);compare({...s,x:s.x+1500},-1800,20,true,stored);
  a.statics=b.statics=[];a.rg.revision++;b.rg.revision++;
  compare({...s,x:radius+.5,y:radius+.2},-5,-5);compare({...s,x:100000-radius-.3,y:100000-radius-.2},5,5);
 }

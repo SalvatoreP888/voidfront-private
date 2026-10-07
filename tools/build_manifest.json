@@ -15,16 +15,16 @@
     "modular/js/09-performance-core.js": "0975cb702f90fd76b6ced7101357476c9da9b937ef2c119d4018ad609fa607ee",
     "modular/js/10-component-core.js": "a40971dcbd785bcde8495e3e715e19a535734711750a19ded1c043b7e3ddaa53",
     "modular/js/12-battle-pacing.js": "28bfe34292185254904f60a1e7d991153b091db8ae4dac1846bfbde104f08ff7",
-    "modular/js/13-combat-refinement.js": "d628a077f440c30ac07be2017f6763a1bc217fed35695de0ab5d15d3b165c15b",
+    "modular/js/13-combat-refinement.js": "3fd8b09c8d3e80c40bf7e7f5d70dfd65746cf8e9a5b9e05cf9a424415268d80b",
     "modular/js/14-veyra.js": "3eb6fbef958b42377eb4a75775c0baa89370d29f4279ebca7ab69f25569e1bbc",
     "modular/js/15-frontline.js": "11cd4854c280913005a8375d34b0c0d65c3960c2624359e8973622eac675cbfc",
-    "modular/js/03-main.js": "34f144d8005e95528dd4464f3eea92a76950e96103d87bcd455cfed43971c0b1",
+    "modular/js/03-main.js": "89dfe099772d2d38fad86b0f2bdc4a8318212eb123d5e5440bf3ddd8600acde9",
     "modular/js/08-v2-ui.js": "d5686f10a4d257d71a03ecf25d22c761429e3e8134a1336454efc0bde699fa5e",
     "modular/js/11-shipyard-ui.js": "4c221b8e2561332591682cd4e6b7360b115e65b97128684d327382eb5bee9d71"
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "61915faf0faba8ec26dc4defa12cf5f4b3d14609fb178a087d655b1db0c820a1",
-    "chars": 1133868
+    "sha256": "7045105f5135dcef8a1522012e81655a3891d5826d1bb4593c391a605e45a237",
+    "chars": 1134878
   }
 }

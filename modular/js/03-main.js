@@ -315,7 +315,7 @@ function benchmarkGridLayouts(items,queries,cell=220){
   base:{buildMs:baseBuildMs,queryMs:baseMs,candidates:baseCand,maxOccupancy:base.maxOccupancy},
   compact:{buildMs:candBuildMs,queryMs:candMs,candidates:candCand,maxOccupancy:cand.maxOccupancy}};
 }
-const sg=new Grid(220),rg=new StaticGrid(360),scratch=[],scratch2=[],hitScratch=[],goalScratch=[],reclaimScratch=[],clearA=[],clearB=[],scanScratch=[],overlapScratch=[],staticScratch=[],clearScratch=[],blastLineScratch=[],debrisTraceScratch=[],interceptScratch=[],droneContactScratch=[],biterContactScratch=[];
+const sg=new Grid(220),rg=new StaticGrid(360),scratch=[],scratch2=[],hitScratch=[],goalScratch=[],reclaimScratch=[],clearA=[],clearB=[],scanScratch=[],scanBucketScratch=[],overlapScratch=[],staticScratch=[],clearScratch=[],blastLineScratch=[],debrisTraceScratch=[],interceptScratch=[],droneContactScratch=[],biterContactScratch=[];
 // Hoisted membership sets: these literals sat inside per-ship/per-tick loops and allocated
 // a fresh array on every evaluation. Same members, same predicate, never iterated.
 const CARRIER_CLASSES=new Set(['carrier','flagship','bastion']),LINE_SHIPS=new Set(['frigate','destroyer','cruiser','battleship']),MAJOR_HULLS=new Set(['cruiser','battleship','carrier','flagship','bastion']),REPAIRABLE=new Set(['shipyard','fortress','hive','anchor']),HEAVY_KINDS=new Set(['rail','gauss']),BIO_KINDS=new Set(['spore','sporelet','bioplasma']);
@@ -1160,8 +1160,8 @@ function solarStep(){if(labMode)return;campaignClock+=DT;brainTimer-=DT;if(tick%
 function scanTarget(s){
  if(labMode||s.transit||s.retreating)return null;let best=null,score=Infinity;
  // Tactical sensing uses coarse buckets, not hundreds of fine collision buckets.
- const range=sensorRange(s),list=tactical.near(s.x,s.y,range+160,scanScratch),doctrine=!s.order?pilotDoctrine(s):null,weightContext=doctrineCommitment&&frontlineCommitment&&gameEdition==='v3'&&experience.pilots==='tactical'&&!s.order?Frontline.targetContext(s,doctrineKey(s)):null;
- for(const o of list){if(o.team===s.team||!o.alive||o.transit||o.warp>0)continue;const dx=s.x-o.x,dy=s.y-o.y,dd=dx*dx+dy*dy;if(dd>range*range)continue;
+ const range=sensorRange(s),buckets=tactical.nearBuckets(s.x,s.y,range+160,scanBucketScratch),doctrine=!s.order?pilotDoctrine(s):null,weightContext=doctrineCommitment&&frontlineCommitment&&gameEdition==='v3'&&experience.pilots==='tactical'&&!s.order?Frontline.targetContext(s,doctrineKey(s)):null;
+ for(const bucket of buckets)for(const o of bucket){if(o.team===s.team||!o.alive||o.transit||o.warp>0)continue;const dx=s.x-o.x,dy=s.y-o.y,dd=dx*dx+dy*dy;if(dd>range*range)continue;
   let w=1;
   if(s.type==='battleship'||s.type==='bomber')w=o.r<20?5:o.type==='carrier'?.60:o.type==='battleship'?.80:1.1;
   else if(s.type==='fighter'||s.type==='frigate')w=o.type==='bomber'?.34:o.type==='fighter'?.52:o.type==='frigate'?.78:o.type==='carrier'?1.10:1.50;
@@ -1613,8 +1613,8 @@ function moveSafe(s,dx,dy,velocity=true){
  // The certificate includes every static circle within radius+1026. A
  // segment whose centers stay in its 1024-square cannot reach any obstacle
  // with the mover radius+.6. Preserve tiny-motion suppression and clamps.
- const emptyRegion=contactEmptyRegion(s),ex=s.x+dx,ey=s.y+dy;
- if(emptyRegion.empty&&ex>=emptyRegion.x0&&ex<=emptyRegion.x1&&ey>=emptyRegion.y0&&ey<=emptyRegion.y1){
+ const emptyRegion=contactRegions.get(s),ex=s.x+dx,ey=s.y+dy;
+ if(emptyRegion?.empty&&emptyRegion.revision===rg.revision&&emptyRegion.r===s.r&&s.x>=emptyRegion.x0&&s.x<=emptyRegion.x1&&s.y>=emptyRegion.y0&&s.y<=emptyRegion.y1&&ex>=emptyRegion.x0&&ex<=emptyRegion.x1&&ey>=emptyRegion.y0&&ey<=emptyRegion.y1){
   if(Math.abs(dx)+Math.abs(dy)>.00001){s.x+=dx;s.y+=dy;}
   s.x=clamp(s.x,s.r+1,W-s.r-1);s.y=clamp(s.y,s.r+1,H-s.r-1);return;
  }

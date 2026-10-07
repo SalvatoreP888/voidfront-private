@@ -10,7 +10,9 @@
   against live motion. Reuse numeric query buffers, reject proven irrelevant
   steering neighbors, and skip static sweeps only inside certified empty
   regions. Reuse arsenal scan arrays and repeated eligibility results; avoid
-  redundant tactical distance calculations and targeting setup.
+  redundant tactical distance calculations and targeting setup. Ordered
+  sensor bucket views avoid repeatedly copying the same contacts; sparse
+  projectile fields retain the lightweight original traversal.
 - New doctrine decisions and empty contact plans survive saves and compute
   probes. Older archives preserve their original AI; manual orders, sensors,
   physics, weapons, ship designs, debris, production and warp remain available.
