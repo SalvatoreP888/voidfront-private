@@ -1,6 +1,6 @@
 # V3 component shipyard — VF-050
 
-Open **Shipyard** in the navigation beside the battle. Load any of the 138
+Open **Shipyard** in the navigation beside the battle. Load any of the 146
 legal faction/class designs, or choose **New** and paint your own connected
 assembly. Select a part category, rotate a part, mirror it, inspect it, or
 erase it. Undo and redo cover whole edits. Click the grid dimensions to resize
@@ -101,7 +101,7 @@ existing class restrictions remain: Militia stops at cruiser, Federation
 starts at frigate, and Ancients retains its existing major-hull roster.
 Stock component fleets retain the game's distinctive faction weapon rules,
 specialist variants, and batteries, now supported by destructible grid
-systems. Custom designs use the five explicit modular weapon families.
+systems. Custom designs use the eight explicit modular weapon families.
 Native batteries bind to actual weapon-part cells and lose projectile supply
 when their ammo stores fail. Ancient emitters bind to shield components.
 Stock Machine designs use armor in place of shield modules, preserving their

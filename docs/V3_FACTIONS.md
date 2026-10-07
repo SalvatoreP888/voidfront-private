@@ -1,7 +1,7 @@
 # V3 faction fleets
 
 V3 starts immediately. Every new stock ship, reinforcement and carrier-built
-fighter is a connected component blueprint you can open in Shipyard. All 138
+fighter is a connected component blueprint you can open in Shipyard. All 146
 legal faction/class designs have distinct physical outlines. Their empty
 channels, struts, engine pods, weapons and systems are actual grid geometry.
 
@@ -22,12 +22,13 @@ channels, struts, engine pods, weapons and systems are actual grid geometry.
 | Crystalline Swarm | Turquoise faceted diamonds, connected shard branches and narrow crystal tips. |
 | Pirate Freebooters | Asymmetric stolen gun decks, broadside sponsons, patched sterns and red markings. |
 | The Ancients | Ivory-and-gold monumental diamond arches, octagonal wards, twin-vault carriers and nested command rings. Existing capital roster only. |
+| Veyra Visitors | Silver flying saucers, mint lens rings and violet command domes; scalloped bombers, heavy discs and connected carrier/mothership apertures. Eight fighter-to-flagship designs. |
 
 Each class scales and adapts its faction construction language. Fighters have
 separately authored compact layouts. Carriers have actual hangars; spear hulls
 have forward rail components. Stock ships keep their distinctive native weapon
 families, now bound to real weapon supports and supply systems. Custom designs
-use the five modular weapon families in the part catalog. Every stock assembly
+use the eight modular weapon families in the part catalog. Every stock assembly
 has enough real reactor generation for its fitted systems; larger rail/energy
 ships carry a second reactor. Strike-craft cores sit inside protected sections.
 
@@ -42,7 +43,13 @@ their factions, seed and combat choices and now launch V3. Older battle saves
 retain their stored hulls and damage when resumed; reset and new battles use V3.
 See [Shipyard controls and physical systems](COMPONENT-SHIPYARD.md).
 
-The gallery uses actual blueprints and the shared faction painter: fighters
+The original fifteen-faction gallery uses actual blueprints and the shared faction painter: fighters
 and cruisers, or cruisers and flagships for capital-only factions.
 
-![All fifteen V3 factions with distinct painted component hulls](images/v3-faction-fleets.png)
+![The original fifteen V3 factions with distinct painted component hulls](images/v3-faction-fleets.png)
+
+Veyra's eight saucers below use the same grid and shared painter. Their physical
+lens, convergence and pulse mounts are visible in the selected-ship readout.
+The First Contact preset and all eight editable designs are available in V3.
+
+![Eight Veyra component saucers and their mounted lensing arsenal](images/vf054-veyra-saucers.png)

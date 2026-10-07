@@ -15,6 +15,12 @@
   targeting uses the existing tactical grid; disc objects are safely reused.
   Existing faction designs, paint, arsenal values and combat rules remain.
   Rebuild the standalone with nineteen inputs and builder `vf054-1`.
+- All 48 final local runs pass (3,817 assertion lines,
+  one expected unavailable-WebGPU-adapter skip), including five sustained
+  battles and frozen VF-053 complete-state/pixel comparisons through 5,000
+  ships. All 405 historical golden/evidence files remain unchanged.
+  See [VF-054 verification](docs/VF054_VERIFICATION.md) for source-bound
+  reports, compatibility, measurements and qualification limits.
 
 ## 2026-10-06 — VF-053: warship survival and physical fighter evasion
 

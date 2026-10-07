@@ -5,7 +5,7 @@ strongholds. Choose either fleet and watch their ships fight. Fixed-step simulat
 CPU reference path plus WebGPU-accelerated motion/contact paths, Canvas 2D
 fallback renderer, deterministic regression fixtures.
 
-> **Status (2026-10-06):** private pre-release. Performance evidence uses
+> **Status (2026-10-07):** private pre-release. Performance evidence uses
 > **CPU/Canvas or software rendering (SwiftShader)** — no hardware-GPU
 > numbers exist yet. Do not quote FPS or battle-size support claims beyond
 > `docs/ALPHA_ENVELOPE.md`. No open-source license has been chosen yet; see
@@ -21,7 +21,7 @@ Loopback is required: WebGPU only initializes in a secure context, so opening
 **V3 starts by default.** All ships in new fleets, waves and carrier production
 are connected component assemblies. Old hull generators and version selectors
 have been removed. Every faction has its own ships, layout and original paint;
-all 138 legal faction/class designs have distinct physical outlines. The
+all 146 legal faction/class designs have distinct physical outlines. The
 **Modern UI** header switch changes the interface without replacing the battle.
 
 Open **V3 Battle** to choose both factions, seeds, reinforcement switches and
@@ -40,7 +40,7 @@ Older saved battles retain their original movement. **New V3 battle** opens setu
 See the [V3 faction guide](docs/V3_FACTIONS.md) and
 [component shipyard guide](docs/COMPONENT-SHIPYARD.md).
 
-All **15 factions can fight on either side**, including mirror battles. Choose
+All **16 factions can fight on either side**, including mirror battles. Choose
 them in **Command → Defender faction / Attacker faction**. Changing either
 faction starts a new battle.
 
@@ -56,6 +56,14 @@ Axiom gauss slugs, Clockwork interceptors and Breach induction pods travel and
 hit physically. Foundries assemble support and reclaim wreck mass; individual
 interceptors protect them while siege hulls share detected targets within their
 own sensors. Machine hulls have no shields.
+
+Choose **Veyra Visitors** for silver flying saucers with mint lens rings and
+violet command domes, from Glimmer scouts to the First Contact mothership.
+Paired lens discs curve toward their targets; convergence chambers fire heavy
+triple-disc salvos, and pulse projectors screen against strike craft. All eight
+designs and three weapons are editable in Shipyard. The **First contact** battle
+setup starts a seeded Veyra encounter against Aegis. See
+[VF-054 verification](docs/VF054_VERIFICATION.md) for compatibility and battle checks.
 
 **Command** has independent defender and attacker reinforcement switches.
 These pause home waves and shipyard relief; carrier hangars remain controlled
