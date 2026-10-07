@@ -81,21 +81,31 @@ try{
  evidence.reliefWaveObserved=evidence.samples.at(-1).warWave>1;
  check(seconds>=900?'Qualifying soak exercised capital relief waves':'Short smoke is explicitly nonqualifying for capital relief',seconds<900||evidence.reliefWaveObserved);
  check('Combat progressed in each system',evidence.samples.some(s=>s.perSystem.every(p=>p.engaged>0)));
- // Two hashes and one portable archive, rather than retained window saves or
- // three full reference documents. Hash complete ordered state in the browser.
+ // Keep only the final boundary's portable checkpoint and comparison states,
+ // never per-window archives. A failure exports one checkpoint and bounded
+ // differing paths so the complete-state oracle remains diagnosable.
  evidence.continuation=await page.evaluate(async()=>{
   const v=vf().__v3,t=vf().__test;
   const normalize=value=>Array.isArray(value)?value.map(normalize):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().filter(k=>k!=='_staticMark').map(k=>[k,normalize(value[k])])):value;
   const hash=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(normalize(value)))))).map(n=>n.toString(16).padStart(2,'0')).join('');
   const pixels=async()=>{const out={};for(const id of ['space','map']){const canvas=document.getElementById(id);if(!canvas)throw Error('Missing battle canvas '+id);out[id]=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data))).map(n=>n.toString(16).padStart(2,'0')).join('');}return out;};
   t.render();const config=v.configuration(),saved=JSON.parse(JSON.stringify(await v.capture())),savedHash=await hash(saved),bytes=JSON.stringify(saved).length;
-  t.step(120);t.render();const controlHash=await hash(await v.capture()),controlPixels=await pixels();
+  t.step(120);t.render();const controlState=JSON.parse(JSON.stringify(await v.capture())),controlHash=await hash(controlState),controlPixels=await pixels();
   await v.start({...config,defender:'pirates',attacker:'aurora'});t.pause(true);const afterReset=t.steeringKernelStats();
-  await v.load(JSON.parse(JSON.stringify(saved)));t.pause(true);const afterLoad=t.steeringKernelStats(),restored=v.configuration(),atLoadHash=await hash(await v.capture());
-  t.step(120);t.render();const replayHash=await hash(await v.capture()),replayPixels=await pixels(),finite=t.invariants().finite,roster=t.rosterAudit().mismatches;
-  return{ticks:120,excludedDerivedFields:['_staticMark'],bytes,savedHash,atLoadHash,controlHash,replayHash,controlPixels,replayPixels,finite,roster,edition:restored.edition,defender:restored.defender,attacker:restored.attacker,expectedDefender:config.defender,expectedAttacker:config.attacker,afterReset,afterLoad};
+  await v.load(JSON.parse(JSON.stringify(saved)));t.pause(true);const afterLoad=t.steeringKernelStats(),restored=v.configuration(),atLoadState=JSON.parse(JSON.stringify(await v.capture())),atLoadHash=await hash(atLoadState);
+  t.step(120);t.render();const replayState=JSON.parse(JSON.stringify(await v.capture())),replayHash=await hash(replayState),replayPixels=await pixels(),finite=t.invariants().finite,roster=t.rosterAudit().mismatches;
+  const differences=(a,b)=>{const out=[],preview=x=>x===undefined?{type:'undefined'}:Array.isArray(x)?{type:'array',length:x.length}:x&&typeof x==='object'?{type:'object',keys:Object.keys(x).slice(0,8)}:typeof x==='string'&&x.length>160?x.slice(0,160)+'…':x;function visit(x,y,path){if(out.length>=20||Object.is(x,y))return;if(!x||!y||typeof x!=='object'||typeof y!=='object'||Array.isArray(x)!==Array.isArray(y)){out.push({path,control:preview(x),replay:preview(y)});return;}for(const key of [...new Set([...Object.keys(x),...Object.keys(y)])].sort()){if(key==='_staticMark')continue;visit(x[key],y[key],path+'.'+key);if(out.length>=20)break;}}visit(a,b,'$');return out;};
+  const firstDifferences={atLoad:savedHash===atLoadHash?[]:differences(saved,atLoadState),continuation:controlHash===replayHash?[]:differences(controlState,replayState)};
+  if(savedHash!==atLoadHash||controlHash!==replayHash)window.__vfSoakFailureCheckpoint=saved;
+  return{ticks:120,excludedDerivedFields:['_staticMark'],bytes,savedHash,atLoadHash,controlHash,replayHash,firstDifferences,controlPixels,replayPixels,finite,roster,edition:restored.edition,defender:restored.defender,attacker:restored.attacker,expectedDefender:config.defender,expectedAttacker:config.attacker,afterReset,afterLoad};
  });
  const c=evidence.continuation;
+ if(c.savedHash!==c.atLoadHash||c.controlHash!==c.replayHash){
+  const checkpoint=output.replace(/\.json$/,'')+'.checkpoint.json';
+  if(fs.existsSync(checkpoint))throw Error('Refusing to overwrite a failure checkpoint: '+checkpoint);
+  fs.writeFileSync(checkpoint,await page.evaluate(()=>JSON.stringify(window.__vfSoakFailureCheckpoint)));
+  c.failureCheckpoint=checkpoint;
+ }
  check('Portable save restores both factions and V3',c.edition==='v3'&&c.defender===c.expectedDefender&&c.attacker===c.expectedAttacker);
  check('Portable save restores complete state exactly',c.savedHash===c.atLoadHash);
  // Existing archives do not serialize every transient visual particle or

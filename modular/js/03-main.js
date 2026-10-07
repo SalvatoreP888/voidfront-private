@@ -5243,7 +5243,7 @@ function indexBiterSteering(){
  for(let i=0;i<biterGridItems.length;i++){const p=biterGridItems[i];p._biterOrder=i;p._biterCellX=Math.floor(p.x/96);p._biterCellY=Math.floor(p.y/96);let flock=biterFlocks.get(p.biter.flock);if(!flock){flock=[];biterFlocks.set(p.biter.flock,flock);}flock.push(p);}
  biterSeparationGrid.build(biterGridItems);for(const flock of biterFlocks.values())flock.sort(biterReferenceOrder);
 }
-function resetBiters(){biters=[];biterSeparationGrid.build([]);biterFlocks.clear();biterDenseSteering=false;biterGridItems.length=0;biterGrid.build([]);biterClaims.clear();biterSerial=0;biterTrial=false;biterEpoch++;for(const k of Object.keys(biterStats))biterStats[k]=0;}
+function resetBiters(){biters=[];savedSpecialistRoundRegistries=null;biterSeparationGrid.build([]);biterFlocks.clear();biterDenseSteering=false;biterGridItems.length=0;biterGrid.build([]);biterClaims.clear();biterSerial=0;biterTrial=false;biterEpoch++;for(const k of Object.keys(biterStats))biterStats[k]=0;}
 function isBiterBroodship(s){return !!(s&&s.alive&&s.biterBroodship&&s.type==='carrier'&&s.factionKey==='xenohive'&&shipsById.get(s.id)===s);}
 function broodSupport(model){
  if(model.biterHatches)return model.biterHatches;
@@ -6048,7 +6048,7 @@ function updateChronicleHUD(){
  const entries=battleChronicle.events.slice(0,8),sig=JSON.stringify(entries);
  if($('chronicleEvents').dataset.signature!==sig){$('chronicleEvents').dataset.signature=sig;$('chronicleEvents').replaceChildren(...entries.map(e=>{const li=document.createElement('li');li.textContent=Math.floor(e.at/60)+':'+String(Math.floor(e.at%60)).padStart(2,'0')+' · '+e.text;return li;}));}
 }
-let savedAncientLinks=[];
+let savedAncientLinks=[],savedSpecialistRoundRegistries=null;
 function specialistSaveState(){
  return{droneSerial,biterSerial,biterEpoch,biterTrial,ancientTrial,ancientNetworkClock,
   biterStats:{...biterStats},ancientStats:{...ancientStats},
@@ -6067,8 +6067,8 @@ function restoreSpecialistRegistries(){
  // follow those restored objects, never the opening fleet from the reset.
  ancientNodes=ships.filter(s=>s.ancient);ancientClaims.clear();
  ancientLinks=savedAncientLinks.map(l=>({...l,from:shipsById.get(l.from),to:shipsById.get(l.to)})).filter(l=>l.from&&l.to);savedAncientLinks=[];
- ramDrones=rounds.filter(p=>p.ramDrone&&!p._gone&&!p._intercepted);ramDroneGrid.build(ramDrones);
- biters=rounds.filter(p=>p.biter&&!p._gone&&!p._intercepted);biterClaims.clear();biterFlocks.clear();rebuildBiterGrid();
+ ramDrones=savedSpecialistRoundRegistries?savedSpecialistRoundRegistries.ramDrones:rounds.filter(p=>p.ramDrone&&!p._gone&&!p._intercepted);ramDroneGrid.build(ramDrones);
+ biters=savedSpecialistRoundRegistries?savedSpecialistRoundRegistries.biters:rounds.filter(p=>p.biter&&!p._gone&&!p._intercepted);savedSpecialistRoundRegistries=null;biterClaims.clear();biterFlocks.clear();rebuildBiterGrid();
  for(const p of ramDrones)droneSerial=Math.max(droneSerial,p.ramDrone.id||0);
  for(const p of biters)biterSerial=Math.max(biterSerial,p.biter.id||0);
 }
@@ -6271,10 +6271,11 @@ root.__test.impact={stats(){return {...impactStats,cap:impactBufferCap,tickOpen:
 root.__test.ballistic={sweep:ballisticSweep,families(){return {...familyCommits};},status(){return {...WEAPON_FAMILY_STATUS};},parity(){return {...ballisticParity};}};
 root.__test.topology={check:topologyCheck,stats(){return {cache:{...topoStats},bake:{...bakeStats}};}};
 function v2RoundRuntime(){return{version:1,pool:roundPool.map(q=>[q._gen??null,q._impactId??null]),retired:roundsRetired.map(q=>[q._gen??null,q._impactId??null,q._goneTick]),created:roundPoolCreated,reused:roundPoolReused,cap:roundPoolCap,nextImpactProjId};}
-root.__test.__save.setRuntime=function(runtime,retainedRounds=[]){
+root.__test.__save.setRuntime=function(runtime,retainedRounds=[],decodedRounds=[]){
  const restore=(values,retired,q={})=>{if(values[0]!==null)q._gen=values[0];if(values[1]!==null)q._impactId=values[1];if(retired)q._goneTick=values[2];return q;};
  const poolRefs=new Map(runtime.poolReferences||[]),retiredRefs=new Map(runtime.retiredReferences||[]);
  roundPool.length=0;for(let i=0;i<runtime.pool.length;i++)roundPool.push(restore(runtime.pool[i],false,retainedRounds[poolRefs.get(i)]));roundsRetired=runtime.retired.map((values,i)=>restore(values,true,retainedRounds[retiredRefs.get(i)]));roundPoolCreated=runtime.created;roundPoolReused=runtime.reused;roundPoolCap=runtime.cap;nextImpactProjId=runtime.nextImpactProjId;
+ savedSpecialistRoundRegistries=runtime.specialists?Object.fromEntries(['biters','ramDrones'].map(name=>[name,runtime.specialists[name].map(ref=>(ref[0]===0?decodedRounds:retainedRounds)[ref[1]])])):null;
 };
 // Player-facing commands share the same committed-tick boundary as GPU
 // transactions. A compression worker never owns or advances the simulation.
@@ -6402,7 +6403,7 @@ root.__v2={
  });},
  capture(){return v2Committed(()=>{
   const wasPaused=paused;paused=true;
-  try{return VFSaveCodec.captureCompact(root.__test.state(),{rng:seed,idNext:id,runtime:v2RoundRuntime(),roundObjects:{pool:roundPool,retired:roundsRetired},extras:{...root.__test.__save.getExtra(),player:{format:1,doctrine:SOLAR.doctrine,pressure:SOLAR.wavePeriod,claims:Array.from(claims),rules:v2RuleSettings(),labOptions:labOptions?{...labOptions}:null,trialFlags:trialFlagRestore?{...trialFlagRestore}:null,ledger:{epoch:ledger.epoch,teams:ledger.teams,events:ledger.events.map(({type,...event})=>({...event,vesselType:type}))}}},wing:root.__wingSupport.stats});}
+  try{return VFSaveCodec.captureCompact(root.__test.state(),{rng:seed,idNext:id,runtime:v2RoundRuntime(),roundObjects:{pool:roundPool,retired:roundsRetired,biters,ramDrones},extras:{...root.__test.__save.getExtra(),player:{format:1,doctrine:SOLAR.doctrine,pressure:SOLAR.wavePeriod,claims:Array.from(claims),rules:v2RuleSettings(),labOptions:labOptions?{...labOptions}:null,trialFlags:trialFlagRestore?{...trialFlagRestore}:null,ledger:{epoch:ledger.epoch,teams:ledger.teams,events:ledger.events.map(({type,...event})=>({...event,vesselType:type}))}}},wing:root.__wingSupport.stats});}
   finally{paused=wasPaused;}
  });},
  load(input){return v2Committed(()=>{

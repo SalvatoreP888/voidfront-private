@@ -157,6 +157,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node tools/regress_v2_save.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/regress_specialist_registry.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node tools/regress_components.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node tools/regress_thrusters.cjs
@@ -210,7 +212,7 @@ jobs:
           VF_AUTONOMOUS: '1'
           VF_EVIDENCE_NAME: vf057-scale-ci.json
         run: node tools/regress_v2_battle_scale.mjs
-      - name: Native bookkeeping preserves complete frozen VF-056 state and pixels
+      - name: Movement optimization preserves complete frozen VF-056 state and pixels
         env:
           VF_BASELINE_URL: http://127.0.0.1:8751/
           VF_BASELINE_COMMIT: 78b4e22a60647742bf21bf845a3626e0b2d60202
@@ -246,7 +248,7 @@ jobs:
         run: node tools/regress_steering_bridge.mjs
       - name: Existing pilots, tactics, formations and sandbox behavior
         run: |
-          $cases = @('pilots','faction_tactics','steering_cache','militia','formations','formation_probe','sandbox','specialist_save','save','spatial','roster','telemetry','alpha')
+          $cases = @('pilots','faction_tactics','steering_cache','militia','formations','formation_probe','sandbox','specialist_save','specialist_registry','save','spatial','roster','telemetry','alpha')
           foreach ($case in $cases) {
             $env:VF_EVIDENCE_NAME = "vf049-$case-ci.json"
             node "tools/regress_$case.mjs"
@@ -314,11 +316,18 @@ jobs:
           VF_APP_PATH: Voidfront_Ancients_Ascendant.html
           VF_SHIPYARD_REPORT: _scratch/vf049-shipyard-standalone-ci.json
         run: node tools/regress_shipyard.mjs
+      - name: Standalone ordered swarm weapon saves and physical continuation
+        env:
+          VF_BASE_URL: http://127.0.0.1:8745/
+          VF_APP_PATH: Voidfront_Ancients_Ascendant.html
+          VF_EVIDENCE_NAME: vf057-specialist-registry-standalone-ci.json
+        run: node tools/regress_specialist_registry.mjs
       - name: Fifteen-minute real-time production and combat soak
         env:
           VF_SOAK_SECONDS: '900'
           VF_SOAK_SHIPS: '2000'
           VF_SOAK_OUTPUT: _scratch/vf057-battle-soak-ci.json
+          VF_SOURCE_COMMIT: ${{ github.sha }}
         run: node tools/regress_battle_soak.mjs
       - name: Historical golden audit on its frozen VF-048 implementation
         continue-on-error: true

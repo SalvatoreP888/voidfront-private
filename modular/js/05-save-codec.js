@@ -579,9 +579,33 @@
     var previous = compactCapture, previousContext = compactContext; compactCapture = true;
     compactContext = { active: new Set(st.ships), activeGroups:new Set(st.groups||[]), ships: new Map(), rounds: new Map(),groups:new Map(),bases:new Map() };
     try {
+      var specialistRefs = null;
+      if (aux && aux.runtime && aux.roundObjects &&
+          (aux.roundObjects.biters !== undefined || aux.roundObjects.ramDrones !== undefined)) {
+        var ordered = aux.roundObjects, names = ['biters','ramDrones'];
+        if (!names.every(function(name){return Array.isArray(ordered[name]);})) fail('VF_SAVE_SECTION','missing specialist registry');
+        var changed = names.some(function(name){
+          var field = name === 'biters' ? 'biter' : 'ramDrone';
+          var reconstructed = (st.rounds||[]).filter(function(p){return p[field]&&!p._gone&&!p._intercepted;});
+          return ordered[name].length !== reconstructed.length || ordered[name].some(function(p,i){return p!==reconstructed[i];});
+        });
+        if (changed) {
+          // Registry order drives sequential flock steering and cleanup. Keep
+          // removed entries as the same retained objects used by the allocator
+          // and battery targets, rather than copying or reviving projectiles.
+          var activeRounds = new Map(); (st.rounds||[]).forEach(function(p,i){activeRounds.set(p,i);});
+          specialistRefs = {version:1};
+          for (var name of names) specialistRefs[name] = ordered[name].map(function(p){
+            if (activeRounds.has(p)) return [0,activeRounds.get(p)];
+            if (!compactContext.rounds.has(p)) compactContext.rounds.set(p,compactContext.rounds.size);
+            return [1,compactContext.rounds.get(p)];
+          });
+        }
+      }
       var doc = capture(st, aux);
       doc.schema = COMPACT_SCHEMA_VERSION; doc.encoding = COMPACT_ENCODING;
       if (aux && aux.runtime) doc.runtime = freezePlain(aux.runtime);
+      if (specialistRefs) doc.runtime.specialists = specialistRefs;
       if (doc.runtime && aux.roundObjects) for (var name of ['pool','retired']) {
         doc.runtime[name+'References'] = [];
         (aux.roundObjects[name] || []).forEach(function(p,i){if(compactContext.rounds.has(p))doc.runtime[name+'References'].push([i,compactContext.rounds.get(p)]);});
@@ -693,6 +717,21 @@
         var locations=new Set();for(var ref of refs){
           if(!Array.isArray(ref)||ref.length!==2||!ref.every(Number.isSafeInteger)||ref[0]<0||ref[0]>=rt[name].length||ref[1]<0||ref[1]>=(doc.retainedRounds||[]).length||locations.has(ref[0])||referencedRounds.has(ref[1]))fail('VF_SAVE_SECTION','invalid projectile reference identity');
           locations.add(ref[0]);referencedRounds.add(ref[1]);
+        }
+      }
+      if (rt.specialists !== undefined) {
+        var registries=rt.specialists, specialistNames=['biters','ramDrones'];
+        if(doc.schema!==COMPACT_SCHEMA_VERSION||!registries||registries.version!==1||Object.keys(registries).some(function(k){return !['version','biters','ramDrones'].includes(k);})||!specialistNames.every(function(name){return Array.isArray(registries[name]);}))fail('VF_SAVE_SECTION','invalid specialist registries');
+        var registryReferences=new Set();
+        for(var name of specialistNames){
+          var field=name==='biters'?'biter':'ramDrone', included=new Set();
+          for(var ref of registries[name]){
+            if(!Array.isArray(ref)||ref.length!==2||!ref.every(Number.isSafeInteger)||!([0,1].includes(ref[0]))||ref[1]<0)fail('VF_SAVE_SECTION','invalid specialist reference');
+            var list=ref[0]===0?doc.rounds:doc.retainedRounds||[], key=ref[0]+':'+ref[1], round=list[ref[1]];
+            if(ref[1]>=list.length||registryReferences.has(key)||!round||round.kind!==(name==='biters'?'biter':'ramdrone')||!round[field]||typeof round[field]!=='object'||Array.isArray(round[field])||!Number.isSafeInteger(round[field].id)||round[field].id<1)fail('VF_SAVE_SECTION','invalid specialist reference identity');
+            registryReferences.add(key);if(ref[0]===0)included.add(ref[1]);
+          }
+          for(var i=0;i<doc.rounds.length;i++){var round=doc.rounds[i];if(round[field]&&!round._gone&&!round._intercepted&&!included.has(i))fail('VF_SAVE_SECTION','missing live specialist reference');}
         }
       }
     }
@@ -1002,7 +1041,7 @@
       // closure (see _scratch/apply_vf019.py hunk): sets the `let` bindings
       // (sim/tick/seed/id/mode/labMode) that live refs cannot reach, rebuilds
       api.access.setScalars(Object.assign({}, G, scalars, { labMode: !!G.labMode }));
-      if (doc.runtime && api.access.setRuntime) api.access.setRuntime(thawPlain(doc.runtime, null), retainedRounds);
+      if (doc.runtime && api.access.setRuntime) api.access.setRuntime(thawPlain(doc.runtime, null), retainedRounds, rounds);
       api.access.setExtra(G.extras);
       api.access.syncShips(st.ships);
       api.access.syncRoster(st.ships);

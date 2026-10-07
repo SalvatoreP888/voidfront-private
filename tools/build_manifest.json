@@ -10,7 +10,7 @@
     "modular/js/02-renderer.js": "a6df42751e50e09035270736956771aff8ca45a905c2f6cdcb3f108f0b6f8c35",
     "modular/js/04-engine-core.js": "cdaecf2e14a18c72e49423a652a89f14d2b33dc069b3962eefeac17bef452d9e",
     "modular/js/06-v2-core.js": "295ff5160bb7a622c5a0da906cafc96fee09a070fc1ce2a2137aff0effe8510a",
-    "modular/js/05-save-codec.js": "c655f283c2b8691ce3ddb06dea8c86a0ace99ceb548ad5815006ec7ae230c51c",
+    "modular/js/05-save-codec.js": "01ef8b115dce4350edc45b000d6cc5c9196ed18b7155f3a08aad57ab2c7143f2",
     "modular/js/07-v2-assets.js": "3fceb3c03dc42c58bceb2ce5372f871ed93cfc74674fb673adc4c44d710a2f6d",
     "modular/js/09-performance-core.js": "0975cb702f90fd76b6ced7101357476c9da9b937ef2c119d4018ad609fa607ee",
     "modular/js/10-component-core.js": "a40971dcbd785bcde8495e3e715e19a535734711750a19ded1c043b7e3ddaa53",
@@ -20,13 +20,13 @@
     "modular/js/15-frontline.js": "11cd4854c280913005a8375d34b0c0d65c3960c2624359e8973622eac675cbfc",
     "modular/js/16-damage-presentation.js": "55091557d8563f3fe06262ee00d1fb2109eb7a1858219a846a0aa5d6a013300e",
     "modular/js/17-fleet-teamwork.js": "94b7b532bcfd82aedf21429c68daf2f212581bf03a29ba244f9958910d35387e",
-    "modular/js/03-main.js": "ff7ed5c43b19200305e609d0490357325f52ba4149861fe8b9c0fd58dbafb550",
+    "modular/js/03-main.js": "088c5db87071729289f1479592672ada5de40af385b3a77bc39e3ee6bc283e26",
     "modular/js/08-v2-ui.js": "d5686f10a4d257d71a03ecf25d22c761429e3e8134a1336454efc0bde699fa5e",
     "modular/js/11-shipyard-ui.js": "4c221b8e2561332591682cd4e6b7360b115e65b97128684d327382eb5bee9d71"
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "6b40972443a3e6d786e8fb1d6f1fa8905947b62b9e7f1707e5e6140b05af6270",
-    "chars": 1160347
+    "sha256": "0aaffa460015050cda502fe87a0c523d9115c2a89d7156318d58cdce12e01311",
+    "chars": 1163983
   }
 }
