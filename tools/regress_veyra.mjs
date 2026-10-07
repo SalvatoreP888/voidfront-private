@@ -35,7 +35,7 @@ try{
   const clear=()=>{const st=t.state();for(const s of st.ships)s.alive=false;st.rounds.length=st.wrecks.length=st.pending.length=0;st.options.production=st.options.reinforce=st.options.director=false;t.__save.syncRoster(st.ships);t.refreshSpatialIndex();return st;};
   const mute=s=>{s.arsenal=s.extraArsenal=s.interceptor=null;s.target=null;s.scan=s.aiNext=s.reload=9999;for(const m of s.componentState?.mounts||[])if(m)m.cooldown=9999;};
   const hold=s=>{s.warp=0;s.angle=s.turret=s.team?Math.PI:0;s.scan=s.aiNext=s.reload=9999;s.order={kind:'hold',x:s.x,y:s.y};};
-  const single=kind=>{const bp=y.preset('veyra',kind==='convergence'?'bomber':kind==='pulse'?'fighter':'frigate');let kept=false;
+  const single=kind=>{const bp=C.preset('veyra',kind==='convergence'?'bomber':kind==='pulse'?'fighter':'frigate',VF2Assets);let kept=false;
    bp.parts=bp.parts.flatMap(p=>{if(!C.weapons[p.kind])return[p];if(p.kind===kind&&!kept){kept=true;return[p];}const size=C.size(p),cells=[];for(let yy=p.y;yy<p.y+size.h;yy++)for(let xx=p.x;xx<p.x+size.w;xx++)cells.push({kind:'frame',x:xx,y:yy,rotation:0});return cells;});bp.name='QA single '+kind;return C.normalize(bp);
   };
   const place=(kind,distance=450)=>{clear();const bp=single(kind),s=t.spawn(0,bp.shipClass,70000,39000,false,null,bp),e=t.spawn(1,'frigate',70000+distance,39000,false);hold(s);hold(e);mute(e);s.target=e;t.refreshSpatialIndex();return{s,e,i:bp.parts.findIndex(p=>p.kind===kind)};};

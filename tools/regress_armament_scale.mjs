@@ -1,0 +1,32 @@
+// Source-bound compatibility and load diagnostics for the expanded arsenal.
+// Old/new weapons intentionally change battles; only archived continuations
+// are required to match physical state/pixels. New-loadout timings are reported
+// without claiming identical work or hardware FPS.
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter} from './harness.mjs';
+import {setupSwarmBattle} from './swarm_fixture.mjs';
+const baseline=process.env.VF_ARMAMENT_REFERENCE_URL;if(!baseline)throw Error('VF_ARMAMENT_REFERENCE_URL required');
+const sizes=(process.env.VF_BATTLE_SIZES||'1000,2000,5000').split(',').map(Number),repeats=Number(process.env.VF_REPEAT||3),ticks=Number(process.env.VF_TICKS||180);
+if(!sizes.every(n=>n>=62&&n%2===0)||!Number.isInteger(repeats)||repeats<1||!Number.isInteger(ticks)||ticks<60)throw Error('Invalid scale dimensions');
+const {browser,args}=await launchBrowser(),{page,errors}=await openAppPage(browser),{check,summary,applyExit}=createReporter(),base=resolveBaseUrl();
+const source=async url=>{const r=await fetch(url);if(!r.ok)throw Error('Cannot read entry');const entry=await r.text(),files={entry:crypto.createHash('sha256').update(entry).digest('hex')};for(const m of entry.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/g)){const r=await fetch(new URL(m[1],url));if(!r.ok)throw Error('Cannot read module');files[m[1]]=crypto.createHash('sha256').update(await r.text()).digest('hex');}return files;};
+const evidence={label:'software CPU/Canvas, source-bound; new/old loadout timings use different evolving work',baseline,base,args,ticks,repeats,cases:[],errors,source:{baseline:await source(baseline),candidate:await source(base)}};
+const ready=async url=>{await gotoApp(page,url);await waitAppReady(page);await selectComputeBackend(page,'cpu');await selectRenderBackend(page,'canvas');await page.evaluate(()=>vf().__test.pause(true));};
+const snapshot=()=>page.evaluate(async()=>{const v=vf().__v3,t=vf().__test,norm=x=>Array.isArray(x)?x.map(norm):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().filter(k=>k!=='_staticMark').map(k=>[k,norm(x[k])])):x,hash=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data))).map(n=>n.toString(16).padStart(2,'0')).join('');t.render();return{state:await hash(new TextEncoder().encode(JSON.stringify(norm(await v.capture())))),pixels:await hash(document.getElementById('space').getContext('2d').getImageData(0,0,document.getElementById('space').width,document.getElementById('space').height).data),minimap:await hash(document.getElementById('map').getContext('2d').getImageData(0,0,306,186).data)};});
+const bench=()=>page.evaluate(ticks=>{const t=vf().__test,start=performance.now();t.step(ticks);const step=(performance.now()-start)/ticks,draw=performance.now();for(let i=0;i<30;i++)t.render();return{stepMs:step,renderMs:(performance.now()-draw)/30,ships:t.state().ships.filter(s=>s.alive).length,rounds:t.state().rounds.length,wrecks:t.state().wrecks.length,finite:t.invariants().finite,roster:t.rosterAudit().mismatches,marker:vf().__v3.rules().armaments||null,kernel:t.steeringKernelStats()};},ticks);
+try{
+ await page.setViewport({width:1280,height:800});
+ for(const size of sizes){const row={size,legacy:[],refitted:[]};for(let run=0;run<repeats;run++){
+  // Produce an actual VF057 checkpoint containing original blueprints.
+  await ready(baseline);await page.evaluate(setupSwarmBattle,{ships:size});await page.evaluate(()=>{for(const s of vf().__test.state().ships)if(s.alive){s.order=null;s.scan=0;}vf().__test.refreshSpatialIndex();vf().__test.step(180);});
+  const saved=await page.evaluate(()=>vf().__v3.capture()),original=await bench(),reference=await snapshot();check(size+' original '+run+': complete physical reference is finite',original.finite&&!original.roster.length&&original.rounds>0);
+  await ready(base);await page.evaluate(async saved=>{await vf().__v3.load(saved);vf().__test.pause(true);},saved);const continued=await bench(),resumed=await snapshot();
+  check(size+' archived '+run+': exact complete continuation, battle and minimap',JSON.stringify(reference)===JSON.stringify(resumed),JSON.stringify({reference,resumed}));check(size+' archived '+run+': legacy loadout retained',!continued.marker&&continued.finite&&!continued.roster.length);
+  row.legacy.push({original,continued,reference,resumed});
+  await page.evaluate(setupSwarmBattle,{ships:size});await page.evaluate(()=>{for(const s of vf().__test.state().ships)if(s.alive){s.order=null;s.scan=0;}vf().__test.refreshSpatialIndex();vf().__test.step(180);});const upgraded=await bench();
+  check(size+' upgraded '+run+': all ships physically simulated with actual ordnance',upgraded.marker==='arsenal-v1'&&upgraded.finite&&!upgraded.roster.length&&upgraded.rounds>0&&upgraded.kernel.ready,JSON.stringify(upgraded));row.refitted.push(upgraded);
+ }evidence.cases.push(row);console.log(JSON.stringify(row));}
+ check('Both actual served versions stayed frozen',JSON.stringify(evidence.source.baseline)===JSON.stringify(await source(baseline))&&JSON.stringify(evidence.source.candidate)===JSON.stringify(await source(base)));
+ check('Zero page/console errors',errors.length===0,errors.join(' | '));summary('Arsenal large battles and archives');
+}finally{fs.writeFileSync(process.env.VF_ARMAMENT_SCALE_REPORT||'/tmp/vf058-armament-scale.json',JSON.stringify(evidence,null,2)+'\n');await browser.close();}applyExit();

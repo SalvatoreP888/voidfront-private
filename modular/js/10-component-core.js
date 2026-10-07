@@ -35,8 +35,38 @@
   ['convergence','Convergence chamber','Weapons',3,2,235,3,22,0,'Slow heavy triple-disc salvo with limited guidance and a local blast. Needs power, not ammo.','#b8a0ff'],
   ['pulse','Pulse projector','Weapons',2,1,200,1.2,7,0,'Rapid physical energy bolts. Screens strike craft; cannot intercept ordnance. Needs power, not ammo.','#b9f9ef']
  ];
+ // Refits share their predecessor's footprint, casing, mass and idle draw.
+ // This keeps existing hull connections, propulsion and generation intact.
+ const REFIT_VERSION='arsenal-v1';
+ const refitSpecs=[
+  ['burstCannon','cannon','Twin-burst autocannon','Two tightly spaced physical slugs share one salvo; good against attack craft.','#f3c77d'],
+  ['flechette','cannon','Flechette scattergun','Three low-energy needles fan across a narrow attack lane. Needs ammo.','#a5e2cc'],
+  ['ion','laser','Ion disruptor','Physical ion bolts overload the hit shield bank and delay its recharge; weaker hull damage.','#c5a4ff'],
+  ['plasma','laser','Thermal plasma projector','Slow plasma bolts leave local fires on surviving hull components. Needs power.','#ffba6b'],
+  ['shard','laser','Prism shard accelerator','Dense crystal darts penetrate armor and shed physical impact fragments. Needs power.','#a4ffed'],
+  ['cutter','laser','Coherent cutting beam','Short-range precision ray; friendly hulls, wrecks and terrain block it. Needs power.','#f5e7b9'],
+  ['siegeRail','railgun','Heavy coil penetrator','Forward heavy slug with stronger penetration and a long recovery cycle. Needs ammo.','#bad9ec'],
+  ['torpedo','missile','Breaching torpedo rack','Slow unguided torpedoes deliver a small local blast and armor penetration. Needs ammo.','#ef9868'],
+  ['corrosive','missile','Caustic pod organ','Physical biological pods corrode the surviving patch they actually hit. Needs ammo.','#cced70'],
+  ['phaseLens','lens','Phase-shear lens','Paired converging discs trade hull damage for stronger shield-bank pressure. Needs power.','#91f5d8'],
+  ['phaseConvergence','convergence','Phase convergence chamber','Charged heavy converging discs overload shields before their local blast. Needs power.','#b8a0ff'],
+  ['screenPulse','pulse','Split-pulse projector','Paired unguided energy pulses spread narrowly across an incoming craft lane. Needs power.','#b9f9ef']
+ ];
+ for(const [id,base,name,detail,color]of refitSpecs){const row=specs.find(p=>p[0]===base).slice();row[0]=id;row[1]=name;row[9]=detail;row[10]=color;specs.push(row);}
  const catalog=Object.freeze(Object.fromEntries(specs.map(([id,name,group,w,h,hp,mass,power,generation,detail,color])=>[id,Object.freeze({id,name,group,w,h,hp,mass,power,generation,detail,color})])));
  const weapons=Object.freeze({
+  burstCannon:{damage:24,range:1100,speed:660,cd:.85,kind:'autocannon',penetration:.2,arc:Math.PI*2,energy:2,pellets:2,spread:.012,refit:true},
+  flechette:{damage:24,range:1000,speed:680,cd:.85,kind:'canister',penetration:.6,arc:Math.PI*2,energy:2,pellets:3,spread:.035,refit:true},
+  ion:{damage:14,range:1100,speed:580,cd:.8,kind:'disruptor',penetration:0,arc:Math.PI*2,energy:10,energyOnly:true,shield:2,jam:3,refit:true},
+  plasma:{damage:16,range:1000,speed:380,cd:.9,kind:'bioplasma',penetration:0,arc:Math.PI*2,energy:10,energyOnly:true,burn:3,refit:true},
+  shard:{damage:18,range:1200,speed:720,cd:1,kind:'crystal',penetration:2,arc:Math.PI*2,energy:10,energyOnly:true,shards:2,refit:true},
+  cutter:{damage:18,range:800,speed:0,cd:.6,kind:'laser',penetration:0,arc:Math.PI*2,energy:12,energyOnly:true,beam:true,shield:.85,refit:true},
+  siegeRail:{damage:110,range:2600,speed:850,cd:3.6,kind:'rail',penetration:5,arc:.24,energy:18,refit:true},
+  torpedo:{damage:70,range:1700,speed:260,cd:2.8,kind:'rocket',penetration:1.2,arc:Math.PI*2,energy:4,splash:44,refit:true},
+  corrosive:{damage:60,range:1500,speed:330,cd:2.8,kind:'corrosive',penetration:0,arc:Math.PI*2,energy:4,corrode:4,refit:true},
+  phaseLens:{damage:86,range:1800,speed:620,cd:3.8,kind:'veyra-disc',penetration:0,arc:Math.PI*2,energy:14,energyOnly:true,saucer:true,charge:.45,pellets:2,fan:.32,turn:1.45,shield:1.6,refit:true},
+  phaseConvergence:{damage:225,range:2400,speed:490,cd:8.4,kind:'veyra-disc',penetration:.5,arc:Math.PI*2,energy:28,energyOnly:true,saucer:true,charge:1.25,pellets:3,fan:.24,turn:.9,shield:1.5,splash:42,capital:true,refit:true},
+  screenPulse:{damage:18,range:850,speed:1200,cd:.55,kind:'veyra-pulse',penetration:0,arc:Math.PI*2,energy:3,energyOnly:true,saucer:true,charge:0,pellets:2,fan:.015,shield:.85,screen:true,refit:true},
   cannon:{damage:24,range:1100,speed:600,cd:.75,kind:'shell',penetration:0,arc:Math.PI*2,energy:2},
   laser:{damage:18,range:950,speed:0,cd:.5,kind:'laser',penetration:0,arc:Math.PI*2,energy:12},
   railgun:{damage:110,range:2500,speed:950,cd:3.2,kind:'rail',penetration:4,arc:.24,energy:18},
@@ -266,6 +296,27 @@
   }
   const bp=normalize({magic:'VF-SHIP',version:VERSION,name:factionNames.get(faction)?.[type]||design.name+' '+type,faction,shipClass:type,width,height,parts}),report=analyze(bp);if(!report.valid)throw Error(report.errors.join(' '));return bp;
  }
+ const factionRefits=Object.freeze({
+  aegis:{cannon:'burstCannon',laser:'cutter'},martian:{railgun:'siegeRail'},
+  helios:{laser:'plasma',missile:'torpedo'},nomad:{cannon:'flechette',missile:'torpedo'},
+  imperium:{cannon:'burstCannon',laser:'cutter'},aurora:{laser:'ion'},
+  militia:{cannon:'flechette',missile:'torpedo'},federation:{laser:'ion',missile:'torpedo'},
+  xenohive:{missile:'corrosive',laser:'plasma'},machine:{railgun:'siegeRail'},
+  reavers:{missile:'torpedo',cannon:'flechette'},choir:{laser:'ion'},
+  crystal:{laser:'shard',railgun:'siegeRail'},pirates:{cannon:'flechette',missile:'torpedo'},
+  ancients:{laser:'cutter',railgun:'siegeRail'},veyra:{lens:'phaseLens',convergence:'phaseConvergence',pulse:'screenPulse'}
+ });
+ function refit(input){const bp=normalize(input),map=factionRefits[bp.faction]||{};return normalize({...bp,parts:bp.parts.map(p=>({...p,kind:map[p.kind]|| (p.kind==='railgun'?'siegeRail':p.kind==='missile'?'torpedo':p.kind)}))});}
+ const primaryWeapons=new WeakMap();
+ function primaryWeapon(bp){if(!bp)return null;if(primaryWeapons.has(bp))return primaryWeapons.get(bp);const part=bp.parts.find(p=>weapons[p.kind]),value=part?{part,kit:weapons[part.kind],catalog:catalog[part.kind]}:null;primaryWeapons.set(bp,value);return value;}
+ const nativeWeapons=new WeakMap();
+ function nativeWeapon(bp,base,part){const primary=part?{part,kit:weapons[part.kind],catalog:catalog[part.kind]}:primaryWeapon(bp);if(!primary?.kit?.refit)return base;const k=primary.kit;let cache=nativeWeapons.get(bp);if(!cache)nativeWeapons.set(bp,cache=new Map());let cached=cache.get(base);if(!cached)cache.set(base,cached=new Map());if(cached.has(primary.part.kind))return cached.get(primary.part.kind);
+  const result={...base,label:base.label+' / '+primary.catalog.name,kind:k.beam?'beam':k.kind,color:primary.catalog.color,
+   speed:k.speed?Math.min(base.speed,k.speed/600):base.speed,damage:base.damage*(k.jam?.8:k.burn||k.corrode?.85:1),
+   shield:k.shield||base.shield,penetration:k.penetration,ricochet:false,shards:k.shards||0,
+   splash:k.splash||0,jam:k.jam||0,burn:k.burn||0,corrode:k.corrode||0,
+   pellets:k.pellets||1,spread:k.spread||.004,beam:!!k.beam,energyOnly:!!k.energyOnly,refit:true};cached.set(primary.part.kind,Object.freeze(result));return result;
+ }
  function compile(input,{team=0,radius=5.5,materials={ARMOR:1,FRAME:2,INNER:3,ENGINE:4,CORE:5,HANGAR:6,BRIDGE:7,GUN:8}}={}){
   const report=analyze(input);if(!report.valid)throw Error(report.errors.join(' '));const bp=report.blueprint,nx=bp.width,ny=bp.height,nz=3,plane=nx*ny,cs=radius*1.88/widths[bp.shipClass],mat=new Uint8Array(plane*nz),hp=new Uint8Array(mat.length),role=new Uint8Array(mat.length),partAt=report.cells,top=new Int8Array(plane);top.fill(-1);
   const roles=new Uint32Array(8),componentDensity=new Float64Array(mat.length),guns=Array.from({length:3},()=>({x:0,y:0,n:0})),partRoles=[];let weapon=0,count=0,totalHP=0;
@@ -349,23 +400,23 @@
   const bevel=g.createLinearGradient(0,0,w,h);bevel.addColorStop(0,'#ffffff30');bevel.addColorStop(.45,'#ffffff00');bevel.addColorStop(1,'#04101d65');g.fillStyle=bevel;g.fillRect(inset,inset,w-inset*2,h-inset*2);
   g.strokeStyle=selected?'#d6b8ff':palette.dark+'77';g.lineWidth=selected?2:Math.max(.6,cell*.025);g.strokeRect(inset,inset,w-inset*2,h-inset*2);
   if(cell>=9){
-   g.save();g.translate(w/2,h/2);g.rotate(p.rotation*Math.PI/2);const a=c.w*cell,b=c.h*cell;g.translate(-a/2,-b/2);g.strokeStyle=palette.dark;g.lineWidth=Math.max(1,cell*.05);g.beginPath();
-   if(c.id==='frame'&&cutaway){g.moveTo(3,3);g.lineTo(a-3,b-3);g.moveTo(a-3,3);g.lineTo(3,b-3);}
-   else if(c.id==='cannon'||c.id==='flak'){g.arc(a*.43,b*.5,b*.25,0,Math.PI*2);g.moveTo(a*.42,b*.5);g.lineTo(a*.93,b*.5);if(c.id==='flak'){g.moveTo(a*.5,b*.35);g.lineTo(a*.93,b*.35);}}
-   else if(c.id==='railgun'){for(const j of [.22,.4,.58,.76]){g.moveTo(a*j,b*.24);g.lineTo(a*j,b*.76);}g.moveTo(a*.18,b*.5);g.lineTo(a*.94,b*.5);}
-   else if(c.id==='missile'){for(const dx of [.3,.7])for(const dy of [.3,.7])g.rect(a*dx-b*.08,b*dy-b*.13,b*.16,b*.26);}
-   else if(c.id==='laser'){g.moveTo(a*.18,b*.5);g.lineTo(a*.4,b*.22);g.lineTo(a*.64,b*.5);g.lineTo(a*.4,b*.78);g.closePath();g.moveTo(a*.65,b*.5);g.lineTo(a*.94,b*.5);}
-   else if(c.id==='lens'||c.id==='convergence'||c.id==='pulse'){g.ellipse(a*.48,b*.5,a*.25,b*.30,0,0,Math.PI*2);g.moveTo(a*.62,b*.5);g.lineTo(a*.94,b*.5);if(c.id==='convergence'){g.moveTo(a*.68,b*.5);g.ellipse(a*.48,b*.5,a*.18,b*.21,0,0,Math.PI*2);}}
-   else if(c.id==='reactor'){g.rect(a*.25,b*.25,a*.5,b*.5);g.moveTo(a*.5,b*.25);g.lineTo(a*.5,b*.75);g.moveTo(a*.25,b*.5);g.lineTo(a*.75,b*.5);}
-   else if(c.id==='thruster'||c.id==='cooler'){g.rect(a*.22,b*.17,a*.56,b*.66);for(const j of [.3,.5,.7]){g.moveTo(a*.2,b*j);g.lineTo(a*.8,b*j);}if(c.id==='thruster'){g.moveTo(a*.2,b*.5);g.lineTo(a*.08,b*.5);}}
-   else if(c.id==='armor'||c.id==='heavyArmor'){for(const dx of [.2,.8])for(const dy of [.2,.8]){g.moveTo(a*dx+1,b*dy);g.arc(a*dx,b*dy,Math.max(.7,cell*.04),0,Math.PI*2);}if(c.id==='heavyArmor')g.rect(a*.34,b*.34,a*.32,b*.32);}
-   else if(c.id==='warp'){g.moveTo(a*.5,b*.2);g.lineTo(a*.8,b*.37);g.lineTo(a*.8,b*.63);g.lineTo(a*.5,b*.8);g.lineTo(a*.2,b*.63);g.lineTo(a*.2,b*.37);g.closePath();g.moveTo(a*.58,b*.31);g.lineTo(a*.4,b*.51);g.lineTo(a*.6,b*.51);g.lineTo(a*.42,b*.7);}
-   else if(c.id==='bridge'){g.rect(a*.2,b*.25,a*.6,b*.3);g.moveTo(a*.3,b*.68);g.lineTo(a*.7,b*.68);g.moveTo(a*.5,b*.25);g.lineTo(a*.5,b*.55);}
-   else if(c.id==='shield'){g.moveTo(a*.5,b*.18);g.lineTo(a*.8,b*.33);g.lineTo(a*.72,b*.65);g.lineTo(a*.5,b*.82);g.lineTo(a*.28,b*.65);g.lineTo(a*.2,b*.33);g.closePath();}
-   else if(c.id==='sensor'){g.arc(a*.5,b*.55,a*.25,Math.PI,Math.PI*2);g.moveTo(a*.5,b*.55);g.lineTo(a*.5,b*.82);g.moveTo(a*.33,b*.82);g.lineTo(a*.67,b*.82);}
-   else if(c.id==='maneuver'){g.rect(a*.3,b*.3,a*.4,b*.4);g.moveTo(a*.1,b*.5);g.lineTo(a*.28,b*.5);g.moveTo(a*.5,b*.1);g.lineTo(a*.5,b*.28);}
-   else if(c.id==='repair'){g.moveTo(a*.25,b*.5);g.lineTo(a*.75,b*.5);g.moveTo(a*.5,b*.2);g.lineTo(a*.5,b*.8);}
-   else{g.rect(a*.24,b*.25,a*.52,b*.5);if(c.id==='corridor'||c.id==='hangar'){g.moveTo(a*.24,b*.5);g.lineTo(a*.76,b*.5);}if(c.id==='battery'||c.id==='ammo'){g.moveTo(a*.24,b*.4);g.lineTo(a*.76,b*.4);g.moveTo(a*.24,b*.6);g.lineTo(a*.76,b*.6);}}
+   g.save();g.translate(w/2,h/2);g.rotate(p.rotation*Math.PI/2);const a=c.w*cell,b=c.h*cell,glyph=refitSpecs.find(p=>p[0]===c.id)?.[1]||c.id;g.translate(-a/2,-b/2);g.strokeStyle=palette.dark;g.lineWidth=Math.max(1,cell*.05);g.beginPath();
+   if(glyph==='frame'&&cutaway){g.moveTo(3,3);g.lineTo(a-3,b-3);g.moveTo(a-3,3);g.lineTo(3,b-3);}
+   else if(glyph==='cannon'||glyph==='flak'){g.arc(a*.43,b*.5,b*.25,0,Math.PI*2);g.moveTo(a*.42,b*.5);g.lineTo(a*.93,b*.5);if(glyph==='flak'){g.moveTo(a*.5,b*.35);g.lineTo(a*.93,b*.35);}}
+   else if(glyph==='railgun'){for(const j of [.22,.4,.58,.76]){g.moveTo(a*j,b*.24);g.lineTo(a*j,b*.76);}g.moveTo(a*.18,b*.5);g.lineTo(a*.94,b*.5);}
+   else if(glyph==='missile'){for(const dx of [.3,.7])for(const dy of [.3,.7])g.rect(a*dx-b*.08,b*dy-b*.13,b*.16,b*.26);}
+   else if(glyph==='laser'){g.moveTo(a*.18,b*.5);g.lineTo(a*.4,b*.22);g.lineTo(a*.64,b*.5);g.lineTo(a*.4,b*.78);g.closePath();g.moveTo(a*.65,b*.5);g.lineTo(a*.94,b*.5);}
+   else if(glyph==='lens'||glyph==='convergence'||glyph==='pulse'){g.ellipse(a*.48,b*.5,a*.25,b*.30,0,0,Math.PI*2);g.moveTo(a*.62,b*.5);g.lineTo(a*.94,b*.5);if(glyph==='convergence'){g.moveTo(a*.68,b*.5);g.ellipse(a*.48,b*.5,a*.18,b*.21,0,0,Math.PI*2);}}
+   else if(glyph==='reactor'){g.rect(a*.25,b*.25,a*.5,b*.5);g.moveTo(a*.5,b*.25);g.lineTo(a*.5,b*.75);g.moveTo(a*.25,b*.5);g.lineTo(a*.75,b*.5);}
+   else if(glyph==='thruster'||glyph==='cooler'){g.rect(a*.22,b*.17,a*.56,b*.66);for(const j of [.3,.5,.7]){g.moveTo(a*.2,b*j);g.lineTo(a*.8,b*j);}if(glyph==='thruster'){g.moveTo(a*.2,b*.5);g.lineTo(a*.08,b*.5);}}
+   else if(glyph==='armor'||glyph==='heavyArmor'){for(const dx of [.2,.8])for(const dy of [.2,.8]){g.moveTo(a*dx+1,b*dy);g.arc(a*dx,b*dy,Math.max(.7,cell*.04),0,Math.PI*2);}if(glyph==='heavyArmor')g.rect(a*.34,b*.34,a*.32,b*.32);}
+   else if(glyph==='warp'){g.moveTo(a*.5,b*.2);g.lineTo(a*.8,b*.37);g.lineTo(a*.8,b*.63);g.lineTo(a*.5,b*.8);g.lineTo(a*.2,b*.63);g.lineTo(a*.2,b*.37);g.closePath();g.moveTo(a*.58,b*.31);g.lineTo(a*.4,b*.51);g.lineTo(a*.6,b*.51);g.lineTo(a*.42,b*.7);}
+   else if(glyph==='bridge'){g.rect(a*.2,b*.25,a*.6,b*.3);g.moveTo(a*.3,b*.68);g.lineTo(a*.7,b*.68);g.moveTo(a*.5,b*.25);g.lineTo(a*.5,b*.55);}
+   else if(glyph==='shield'){g.moveTo(a*.5,b*.18);g.lineTo(a*.8,b*.33);g.lineTo(a*.72,b*.65);g.lineTo(a*.5,b*.82);g.lineTo(a*.28,b*.65);g.lineTo(a*.2,b*.33);g.closePath();}
+   else if(glyph==='sensor'){g.arc(a*.5,b*.55,a*.25,Math.PI,Math.PI*2);g.moveTo(a*.5,b*.55);g.lineTo(a*.5,b*.82);g.moveTo(a*.33,b*.82);g.lineTo(a*.67,b*.82);}
+   else if(glyph==='maneuver'){g.rect(a*.3,b*.3,a*.4,b*.4);g.moveTo(a*.1,b*.5);g.lineTo(a*.28,b*.5);g.moveTo(a*.5,b*.1);g.lineTo(a*.5,b*.28);}
+   else if(glyph==='repair'){g.moveTo(a*.25,b*.5);g.lineTo(a*.75,b*.5);g.moveTo(a*.5,b*.2);g.lineTo(a*.5,b*.8);}
+   else{g.rect(a*.24,b*.25,a*.52,b*.5);if(glyph==='corridor'||glyph==='hangar'){g.moveTo(a*.24,b*.5);g.lineTo(a*.76,b*.5);}if(glyph==='battery'||glyph==='ammo'){g.moveTo(a*.24,b*.4);g.lineTo(a*.76,b*.4);g.moveTo(a*.24,b*.6);g.lineTo(a*.76,b*.6);}}
    g.stroke();g.restore();g.strokeStyle='#ffffff45';g.beginPath();g.moveTo(inset+1,h-inset-1);g.lineTo(inset+1,inset+1);g.lineTo(w-inset-1,inset+1);g.stroke();
    if(c.id==='bridge'){g.fillStyle=palette.window;g.fillRect(w*.22,h*.28,w*.56,Math.max(1,cell*.12));}
    if(c.id==='thruster'||c.id==='maneuver'){g.save();g.translate(w/2,h/2);g.rotate(p.rotation*Math.PI/2);g.fillStyle=palette.engine;g.fillRect(-c.w*cell/2+inset,c.h*cell*-.28,Math.max(1,cell*.13),c.h*cell*.56);g.restore();}
@@ -374,5 +425,5 @@
   if(health<.8){g.fillStyle='#181d2670';g.fillRect(w*.25,h*.25,w*.5,h*.5);}g.restore();
  }
 
- return{VERSION,MAX_GRID,classes,groups,catalog,weapons,widths,copy,size,signature,normalize,analyze,blank,preset,compile,health,outputs,massGeometry,propulsion,solvePropulsion,propulsionCheck,setPalette,paletteFor,appearance,paintPart};
+ return{VERSION,REFIT_VERSION,refitSpecs,factionRefits,refit,primaryWeapon,nativeWeapon,MAX_GRID,classes,groups,catalog,weapons,widths,copy,size,signature,normalize,analyze,blank,preset,compile,health,outputs,massGeometry,propulsion,solvePropulsion,propulsionCheck,setPalette,paletteFor,appearance,paintPart};
 });

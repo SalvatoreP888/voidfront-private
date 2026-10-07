@@ -1,11 +1,11 @@
 // Browser-serializable, fixed-seed battle. No caps, balance overrides or camera
 // shortcuts: both builds run the same real weapons, collisions and wreck rules.
-export function setupSwarmBattle({ships = 460} = {}) {
+export function setupSwarmBattle({ships = 460,armaments} = {}) {
   if (!Number.isInteger(ships) || ships < 62 || ships % 2) throw new Error("Swarm size must be an even integer >= 62");
   const fightersPerTeam = ships / 2 - 30;
   const t = document.getElementById('vf').__test;
   t.pause(true);
-  document.getElementById('reset').click();
+  if(armaments!==undefined&&t.resetWithArmaments)t.resetWithArmaments(armaments);else document.getElementById('reset').click();
   t.pause(true);
   const st = t.state();
   st.options.production = false;
