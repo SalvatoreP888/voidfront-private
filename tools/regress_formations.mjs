@@ -13,7 +13,7 @@ try{
   await selectComputeBackend(page,'cpu');await selectRenderBackend(page,'canvas');
   await page.evaluate(fs.readFileSync(new URL('../modular/js/05-save-codec.js',import.meta.url),'utf8'));
   const report=await page.evaluate(()=>{
-    const t=vf().__test;t.pause(true);t.fractureLab();t.pause(true);t.setPilotMode('tactical');
+    const t=vf().__test;t.pause(true);t.fractureLab();t.pause(true);t.setPilotMode('tactical');t.setFrontlineCommitment(false);
     let st=t.state();for(const s of st.ships)s.alive=false;t.__save.syncRoster(st.ships);t.refreshSpatialIndex();
     const site=st.sites.find(n=>n.system===1),fleet=[];
     // The actual objective drives goals; physical ships start in clear lab space.
