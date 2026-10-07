@@ -40,7 +40,7 @@
  }
  class ThreatField{
   constructor(cell=256){this.cell=cell;this.clear();}
-  clear(){this.cells=new Map();this.active=[];this.seen=new Uint32Array(0);this.serial=0;this.radius=0;this.rounds=[];this.builds=0;this.candidates=0;}
+  clear(){this.cells=new Map();this.active=[];this.seen=new Uint32Array(0);this.serial=0;this.radius=0;this.rounds=[];this.builds=0;this.candidates=0;this.queries=new Map();this.queryHits=0;this.queryMisses=0;}
   key(x,y){return y*16384+x;}
   build(rounds){
    this.builds++;this.rounds=rounds;this.radius=0;for(const bucket of this.active)bucket.length=0;this.active.length=0;
@@ -64,14 +64,30 @@
   nearest(s,cruise){
    if(++this.serial===4294967296){this.seen.fill(0);this.serial=1;}
    const r=s.r+6+this.radius+Math.max(cruise,Math.hypot(s.vx,s.vy))*HORIZON,c=this.cell;
-   let best=null,score=Infinity;
-   for(let y=Math.floor((s.y-r)/c);y<=Math.floor((s.y+r)/c);y++)for(let x=Math.floor((s.x-r)/c);x<=Math.floor((s.x+r)/c);x++){
-    const bucket=this.cells.get(this.key(x,y));if(!bucket)continue;
-    for(const i of bucket){if(this.seen[i]===this.serial)continue;this.seen[i]=this.serial;this.candidates++;
-     const p=this.rounds[i],hit=threatTime(s,p);if(!hit)continue;
-     const value=hit.time/(1+Math.min(3,(p.damage||0)/Math.max(1,s.d.hp))*.15);
-     if(value<score){score=value;best={p,...hit};}
+   const x0=Math.floor((s.x-r)/c),x1=Math.floor((s.x+r)/c),y0=Math.floor((s.y-r)/c),y1=Math.floor((s.y+r)/c),
+    key=(Math.imul(x0,73856093)^Math.imul(x1,19349663)^Math.imul(y0,83492791)^Math.imul(y1,15485863))>>>0;
+   let query=this.queries.get(key);
+   if(!query||query.build!==this.builds||query.x0!==x0||query.x1!==x1||query.y0!==y0||query.y1!==y1){
+    this.queryMisses++;if(this.queries.size>=4096)this.queries.clear();
+    // Reuse only numeric storage between builds. The stamp always rebuilds
+    // membership before use, including reordered/replaced round arrays.
+    if(!query)query={indices:[]};
+    query.build=this.builds;query.x0=x0;query.x1=x1;query.y0=y0;query.y1=y1;query.indices.length=0;
+    // Membership is immutable until build(), while shot positions, velocity,
+    // lifetime and interception flags remain live. Keep first encounter order
+    // across row/cell/round traversal, including ties, and only deduplicate the
+    // same ordinal visited in multiple swept cells. Never cache a chosen threat.
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+     const bucket=this.cells.get(this.key(x,y));if(!bucket)continue;
+     for(const i of bucket){if(this.seen[i]===this.serial)continue;this.seen[i]=this.serial;query.indices.push(i);}
     }
+    this.queries.set(key,query);
+   }else this.queryHits++;
+   let best=null,score=Infinity;this.candidates+=query.indices.length;
+   for(const i of query.indices){
+    const p=this.rounds[i],hit=threatTime(s,p);if(!hit)continue;
+    const value=hit.time/(1+Math.min(3,(p.damage||0)/Math.max(1,s.d.hp))*.15);
+    if(value<score){score=value;best={p,...hit};}
    }return best;
   }
  }

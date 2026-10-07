@@ -11,7 +11,7 @@ if(!baseline)throw Error('VF_BASELINE_URL is required');
 const sizes=(process.env.VF_BATTLE_SIZES||'1000,2000,5000').split(',').map(Number);
 const repeats=Number(process.env.VF_REPEAT||3),ticks=Number(process.env.VF_TICKS||180),warm=Number(process.env.VF_WARM||180),frames=Number(process.env.VF_FRAMES||60);
 const kind=process.env.VF_KIND||'swarm',autonomous=process.env.VF_AUTONOMOUS==='1',profile=process.env.VF_PROFILE==='1';
-const edition=process.env.VF_EDITION||'v3',wasmOff=process.env.VF_WASM_OFF==='1';
+const edition=process.env.VF_EDITION||'v3',wasmOff=process.env.VF_WASM_OFF==='1',doctrineOff=process.env.VF_DOCTRINE_OFF==='1';
 const components=process.env.VF_COMPONENTS==='1',baselineWasmOff=process.env.VF_BASELINE_WASM_OFF==='1',thrustersOff=process.env.VF_THRUSTERS_OFF==='1';
 const filename=process.env.VF_EVIDENCE_NAME;
 if(!filename||!/^[\w-]+\.json$/.test(filename))throw Error('A new VF_EVIDENCE_NAME is required');
@@ -23,11 +23,11 @@ if(wasmOff)await page.evaluateOnNewDocument(()=>{window.WebAssembly=undefined;})
 if(baselineWasmOff)await page.evaluateOnNewDocument(url=>{if(location.href===url)window.WebAssembly=undefined;},new URL(baseline).href);
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 const median=a=>a.slice().sort((a,b)=>a-b)[Math.floor(a.length/2)];
-const evidence={capturedAt:new Date().toISOString(),label:'software CPU/Canvas; hardware FPS unqualified',baselineCommit:process.env.VF_BASELINE_COMMIT||'unspecified',candidateParent:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),browser:await browser.version(),args,viewport:{width:1280,height:800,dpr:1},seed:79321,kind,edition,wasmOff,baselineWasmOff,thrustersOff,components,autonomous,repeats,measuredTicks:ticks,warmupTicks:warm,renderFrames:frames,stageProfiling:profile,excluded:['derived _staticMark'],battles:[],errors};
+const evidence={capturedAt:new Date().toISOString(),label:'software CPU/Canvas; hardware FPS unqualified',baselineCommit:process.env.VF_BASELINE_COMMIT||'unspecified',candidateParent:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),browser:await browser.version(),args,viewport:{width:1280,height:800,dpr:1},seed:79321,kind,edition,wasmOff,baselineWasmOff,thrustersOff,components,autonomous,doctrineOff,repeats,measuredTicks:ticks,warmupTicks:warm,renderFrames:frames,stageProfiling:profile,excluded:['derived _staticMark'],battles:[],errors};
 let completed=false,fatalError=null;
 async function prepare(url,ships){
  await gotoApp(page,url);await waitAppReady(page);await selectComputeBackend(page,'cpu');await selectRenderBackend(page,'canvas');
- await page.evaluate(async({edition,components})=>{const t=vf().__test,v=vf().__v2;t.pause(true);await v.start({...v.configuration(),edition,defender:'aegis',attacker:'xenohive',seed:79321,production:false,reinforceDefender:false,reinforceAttacker:false,...(components?{rules:{...v.defaultRules(),components:true}}:{})});t.pause(true);},{edition,components});
+ await page.evaluate(async({edition,components,doctrineOff})=>{const t=vf().__test,v=vf().__v2;t.pause(true);await v.start({...v.configuration(),edition,defender:'aegis',attacker:'xenohive',seed:79321,production:false,reinforceDefender:false,reinforceAttacker:false,...((components||doctrineOff)?{rules:{...v.defaultRules(),...(components?{components:true}:{}),...(doctrineOff?{doctrine:'classic'}:{})}}:{})});t.pause(true);},{edition,components,doctrineOff});
  const placed=await fixture(ships);
  await page.evaluate(()=>vf().__test.bench(60,2)); // JIT warmup, then a fresh battle.
  await fixture(ships);
@@ -36,7 +36,7 @@ async function prepare(url,ships){
 }
 async function fixture(ships){
  const placed=await page.evaluate(kind==='swarm'?setupSwarmBattle:setupSustainedBattle,kind==='swarm'?{ships}:{kind,ships});
- await page.evaluate(thrustersOff=>{if(thrustersOff)vf().__test.setThrusterPhysics?.(false);},thrustersOff);
+ await page.evaluate(flags=>{if(flags.thrustersOff)vf().__test.setThrusterPhysics?.(false);if(flags.doctrineOff)vf().__test.setDoctrineCommitment?.(false);},{thrustersOff,doctrineOff});
  await page.evaluate(autonomous=>{const t=vf().__test;t.state().options.shakes=false;if(autonomous)for(const s of t.state().ships)if(s.alive){s.order=null;s.scan=0;}t.refreshSpatialIndex();},autonomous);
  if(placed.ships!==ships)throw Error('Fixture truncated ships');
  return placed;

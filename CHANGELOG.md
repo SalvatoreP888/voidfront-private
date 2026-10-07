@@ -1,5 +1,21 @@
 # Voidfront — Changelog
 
+## 2026-10-07 — VF-056: wider faction fronts and ordered simulation optimizations
+
+- New V3 battles distribute wings across local opposing contacts and wider
+  approach lanes. Militia attacks from broad flanks, Veyra pairs converge,
+  Machine cells share focus preferences, and human capitals establish firing
+  lines. Fighters retain their physical attack and evasion passes.
+- Cache ordered projectile broadphase membership while testing each threat
+  against live motion. Reuse numeric query buffers, reject proven irrelevant
+  steering neighbors, and skip static sweeps only inside certified empty
+  regions. Reuse arsenal scan arrays and repeated eligibility results; avoid
+  redundant tactical distance calculations and targeting setup.
+- New doctrine decisions and empty contact plans survive saves and compute
+  probes. Older archives preserve their original AI; manual orders, sensors,
+  physics, weapons, ship designs, debris, production and warp remain available.
+- Release qualification is recorded in the VF-056 verification report.
+
 ## 2026-10-06 (ET) — VF-055: commit both fleets to the front
 
 - New V3 battles send autonomous fighters toward enemy fleets instead of

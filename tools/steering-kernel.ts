@@ -21,10 +21,16 @@ export function neighbors(base: usize, indices: usize, count: i32, owner: i32,
     const safe = sr + radius + pad;
     const reach = Math.max(small ? 240.0 : 0.0, safe + 180.0) + 1.0;
     if (Math.abs(ox) > reach || Math.abs(oy) > reach) continue;
+    // The original axis guard retains the square's distant corners. All
+    // contributors are inside safe+180 (or 240 for cohesion), including the
+    // close-obstacle and hostile-hull tests. Keep its extra unit as a rounding
+    // margin, then reject only a strictly outside squared-distance value.
+    // No contributing arithmetic or ordered accumulation is changed.
+    const d2 = ox * ox + oy * oy;
+    if (d2 > reach * reach) continue;
     const closeReach = sr + radius + 22.0;
     if (tactical && !closeObstacle && Math.abs(ox) <= closeReach + 1.0 && Math.abs(oy) <= closeReach + 1.0 && exactHypot(ox, oy) < closeReach) closeObstacle = true;
     if (load<f64>(o + 112) > 0) continue;
-    const d2 = ox * ox + oy * oy;
     if (d2 < safe * safe) {
       const root = Math.sqrt(d2), od = root == 0 ? .1 : root, f = (safe - od) / safe;
       sepX += ox / od * f; sepY += oy / od * f;

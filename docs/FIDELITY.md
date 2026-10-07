@@ -122,6 +122,33 @@ weapon values, physical rules, cadences, production governors, historical
 goldens and prior evidence remain unchanged. No actor, projectile, contact or
 debris budget is reduced.
 
+VF-056 implements the user's requested wider fronts and stronger faction
+behavior under the separately saved `doctrine-v1` rule. Deterministic wing
+cells distribute strategic contacts; Militia uses broad flanks, Veyra paired
+convergence, Machines cell focus preferences, and human capitals aligned
+firing circles. Local target scoring has a soft per-cell preference; original
+sensor eligibility, class/threat/reservation priorities, physical firing,
+attack/evasion passes, broadside geometry, bomber windows, staging, withdrawal,
+manual orders and legal warp remain. These intentional AI changes affect new
+battle outcomes. Complete ordered contact portfolios and cached empty decisions
+are saved and isolated from compute probes. Archives without the marker retain
+VF-055 and earlier AI exactly. No stock hull, paint, weapon value, timestep,
+subsystem cadence, production governor, actor/contact/projectile budget or
+debris lifetime changes.
+
+Implementation optimizations preserve ordered arithmetic and original tests:
+projectile query caches retain only ordered numeric membership, never chosen
+threats; every query evaluates live velocities, lifetime and interception.
+Each build invalidates membership while numeric buffers may be reused.
+Conservative steering circle rejection removes only noncontributing candidates.
+Static sweep skipping requires a revisioned, radius-specific empty rectangle
+containing the whole center segment; full original sweeps remain the fallback.
+Arsenal arrays compact stably; repeated eligibility is reused only before a
+target can change. Performance comparisons against VF-055 disable only the new
+doctrine on both sides and require complete state and battle/minimap pixels.
+Default new-AI comparisons use identical doctrine content and native/JS paths.
+Historical goldens and prior evidence remain unchanged.
+
 1. Fixed `1/60` timestep and current subsystem cadences. Render
    interpolation may change presentation, never authoritative combat state.
 2. Preserve factions, weapon behavior, directional shields, shield surges,

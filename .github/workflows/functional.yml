@@ -34,7 +34,7 @@ jobs:
       - name: Install harness from committed lockfile
         working-directory: tools
         run: npm ci
-      - name: Serve apps and frozen VF-048, VF-051, VF-052, VF-053 and VF-054 references
+      - name: Serve apps and frozen VF-048, VF-051, VF-052, VF-053, VF-054 and VF-055 references
         run: |
           New-Item -ItemType Directory -Force _scratch/vf048 | Out-Null
           git archive --format=tar --output=_scratch/vf048.tar 8269b4a2f350563a93edcd6f3088c028624fc13d modular
@@ -61,8 +61,25 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           tar -xf _scratch/vf054.tar -C _scratch/vf054
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node -e "const {spawn}=require('node:child_process'); const path=require('node:path'); for(const [port,root] of [[8742,'modular'],[8743,'_scratch/vf048/modular'],[8745,'.'],[8746,'_scratch/vf051/modular'],[8747,'_scratch/vf052/modular'],[8748,'_scratch/vf053/modular'],[8749,'_scratch/vf054/modular']]) { const p=spawn(process.execPath,['tools/serve.mjs',String(port)],{detached:true,stdio:'ignore',env:{...process.env,VF_SERVE_ROOT:path.resolve(root)}}); p.unref(); }"
-          node tools/wait_server.mjs $env:VF_BASE_URL $env:VF_REFERENCE_URL http://127.0.0.1:8745/Voidfront_Ancients_Ascendant.html http://127.0.0.1:8746/ http://127.0.0.1:8747/ http://127.0.0.1:8748/ http://127.0.0.1:8749/
+          New-Item -ItemType Directory -Force _scratch/vf055 | Out-Null
+          git archive --format=tar --output=_scratch/vf055.tar baadbb6a5ea090e89256c17927b0ee0482d42e18 modular
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          tar -xf _scratch/vf055.tar -C _scratch/vf055
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node -e "const {spawn}=require('node:child_process'); const path=require('node:path'); for(const [port,root] of [[8742,'modular'],[8743,'_scratch/vf048/modular'],[8745,'.'],[8746,'_scratch/vf051/modular'],[8747,'_scratch/vf052/modular'],[8748,'_scratch/vf053/modular'],[8749,'_scratch/vf054/modular'],[8750,'_scratch/vf055/modular']]) { const p=spawn(process.execPath,['tools/serve.mjs',String(port)],{detached:true,stdio:'ignore',env:{...process.env,VF_SERVE_ROOT:path.resolve(root)}}); p.unref(); }"
+          node tools/wait_server.mjs $env:VF_BASE_URL $env:VF_REFERENCE_URL http://127.0.0.1:8745/Voidfront_Ancients_Ascendant.html http://127.0.0.1:8746/ http://127.0.0.1:8747/ http://127.0.0.1:8748/ http://127.0.0.1:8749/ http://127.0.0.1:8750/
+      - name: Distributed faction fronts, committed attacks and frozen VF-055 continuation
+        env:
+          VF_FRONTS_REPORT: _scratch/vf056-fronts-modular-ci.json
+          VF_FRONTS_REFERENCE_URL: http://127.0.0.1:8750/
+        run: |
+          node tools/regress_threat_queries.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/regress_empty_motion.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/regress_neighbor_boundaries.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/regress_fronts.mjs
       - name: Both-side frontline flight, individual attack passes and frozen VF-054 continuation
         env:
           VF_FRONTLINE_REPORT: _scratch/vf055-frontline-modular-ci.json
@@ -149,17 +166,26 @@ jobs:
       - name: V3 complete-state and painted-pixel equivalence of native and ordered JS steering
         env:
           VF_BASELINE_URL: http://127.0.0.1:8742/?v3-reference=js
-          VF_BASELINE_COMMIT: VF-055 same frontline content, ordered JS arithmetic
+          VF_BASELINE_COMMIT: VF-056 same faction fronts, ordered JS arithmetic
           VF_BASELINE_WASM_OFF: '1'
           VF_BATTLE_SIZES: 1000,2000
           VF_AUTONOMOUS: '1'
-          VF_EVIDENCE_NAME: vf055-scale-ci.json
+          VF_EVIDENCE_NAME: vf056-scale-ci.json
+        run: node tools/regress_v2_battle_scale.mjs
+      - name: Pure optimization preserves complete frozen VF-055 AI state and pixels
+        env:
+          VF_BASELINE_URL: http://127.0.0.1:8750/
+          VF_BASELINE_COMMIT: baadbb6a5ea090e89256c17927b0ee0482d42e18
+          VF_DOCTRINE_OFF: '1'
+          VF_BATTLE_SIZES: 1000,2000
+          VF_AUTONOMOUS: '1'
+          VF_EVIDENCE_NAME: vf056-legacy-scale-ci.json
         run: node tools/regress_v2_battle_scale.mjs
       - name: Sustained three-system V3 battles, production and portable continuation
         env:
           VF_SUSTAINED_TICKS: 3600
           VF_SUSTAINED_KINDS: mixed,militia,capital,machine,veyra
-          VF_EVIDENCE_NAME: vf055-sustained-ci.json
+          VF_EVIDENCE_NAME: vf056-sustained-ci.json
         run: node tools/regress_v2_sustained.mjs
       - name: Complete V3 CPU/GPU host packet equivalence
         env:
@@ -176,6 +202,13 @@ jobs:
             node "tools/regress_$case.mjs"
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
+      - name: Standalone distributed fronts, faction identity and exact saved decisions
+        env:
+          VF_BASE_URL: http://127.0.0.1:8745/
+          VF_APP_PATH: Voidfront_Ancients_Ascendant.html
+          VF_FRONTS_REPORT: _scratch/vf056-fronts-standalone-ci.json
+          VF_FRONTS_REFERENCE_URL: http://127.0.0.1:8750/
+        run: node tools/regress_fronts.mjs
       - name: Standalone frontline flight, commands and exact saved decisions
         env:
           VF_BASE_URL: http://127.0.0.1:8745/
@@ -248,11 +281,13 @@ jobs:
             tools/perf_evidence/vf053-*.json
             tools/perf_evidence/vf054-*.json
             tools/perf_evidence/vf055-*.json
+            tools/perf_evidence/vf056-*.json
             _scratch/vf049-*.json
             _scratch/vf052-*.json
             _scratch/vf053-*.json
             _scratch/vf054-*.json
             _scratch/vf055-*.json
+            _scratch/vf056-*.json
 # V3 intentionally replaces stock geometry and makes grid ships mandatory.
 # Old edition-selection/pixel goldens cannot describe these new ships. Blocking
 # gates cover new V3 behavior, unchanged physical impact rules, complete native
