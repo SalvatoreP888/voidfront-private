@@ -21,6 +21,9 @@ try{
  }
  await page.evaluate(async()=>{const v=vf().__v3;await v.start({...v.configuration(),edition:'v1',rules:{...v.defaultRules(),components:false,art:'legacy'}});vf().__test.pause(true);});
  check('Historical setup requests normalize to V3 component fleets',await page.evaluate(()=>vf().__v3.configuration().edition==='v3'&&vf().__v3.rules().components&&vf().__v3.rules().art==='components'));
+ const beforeInvalid=await page.evaluate(()=>vf().__v3.capture());
+ const rejectedComponentType=await page.evaluate(async()=>{const v=vf().__v3;try{await v.start({...v.configuration(),rules:{...v.defaultRules(),components:'invalid'}});return false;}catch{return true;}});
+ check('Component setup normalization retains invalid-type rejection without changing the battle',rejectedComponentType&&digest(beforeInvalid)===digest(await page.evaluate(()=>vf().__v3.capture())));
  const initial=await page.evaluate(()=>vf().__v3.capture());await page.click('#v2Workspace');await page.select('#v2Defender','machine');await page.select('#v2Attacker','ancients');await page.click('#v2Close');
  check('Previewing and canceling a new matchup leaves the full battle intact',digest(initial)===digest(await page.evaluate(()=>vf().__v3.capture())));
  const fleet=await page.evaluate(async()=>{

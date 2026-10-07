@@ -20,13 +20,13 @@
     "modular/js/15-frontline.js": "11cd4854c280913005a8375d34b0c0d65c3960c2624359e8973622eac675cbfc",
     "modular/js/16-damage-presentation.js": "55091557d8563f3fe06262ee00d1fb2109eb7a1858219a846a0aa5d6a013300e",
     "modular/js/17-fleet-teamwork.js": "94b7b532bcfd82aedf21429c68daf2f212581bf03a29ba244f9958910d35387e",
-    "modular/js/03-main.js": "5aa011a4bcf7451b0499c360fd22224aebc2ef37e1d05e2e3b2d40e32735adbf",
+    "modular/js/03-main.js": "ff7ed5c43b19200305e609d0490357325f52ba4149861fe8b9c0fd58dbafb550",
     "modular/js/08-v2-ui.js": "d5686f10a4d257d71a03ecf25d22c761429e3e8134a1336454efc0bde699fa5e",
     "modular/js/11-shipyard-ui.js": "4c221b8e2561332591682cd4e6b7360b115e65b97128684d327382eb5bee9d71"
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "164dc03d59af7bfb0e2660fbef530316eef866f35e3c36c35df4951b643adcf7",
-    "chars": 1160069
+    "sha256": "6b40972443a3e6d786e8fb1d6f1fa8905947b62b9e7f1707e5e6140b05af6270",
+    "chars": 1160347
   }
 }

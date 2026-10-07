@@ -10042,7 +10042,11 @@ function v2ValidateConfig(config){
  if(!config||config.format!==1||!['v1','v2','v3'].includes(config.edition)||!FACTION_LIBRARY[0][config.defender]||!FACTION_LIBRARY[1][config.attacker])throw new Error('This battle setup is incompatible.');
  if(!Number.isSafeInteger(config.seed)||config.seed<0||config.seed>4294967295)throw new Error('Use a seed between 0 and 4294967295.');
  for(const key of ['reinforceDefender','reinforceAttacker','production','agileFighters','squadrons','concordWarp'])if(typeof config[key]!=='boolean')throw new Error('Missing battle option: '+key);
- if(config.rules)v2ValidateRules(config.rules);
+ if(config.rules){
+  // Setup requests always create a component fleet. Validate that normalized
+  // choice while retaining invalid-type checks and strict saved-battle rules.
+  const rules={...config.rules};if(rules.components===undefined||typeof rules.components==='boolean')rules.components=true;v2ValidateRules(rules);
+ }
  // Historical saved setups retain their rules and factions, then start in V3.
  return{...config,edition:'v3',rules:{...(config.rules||v2DefaultRules),pacing:config.rules?.pacing==='classic'?'classic':Pacing.VERSION,combat:config.rules?.pacing==='classic'||config.rules?.combat==='classic'?undefined:Combat.VERSION,frontline:config.rules?.frontline==='classic'?undefined:Frontline.VERSION,doctrine:config.rules?.frontline==='classic'||config.rules?.doctrine==='classic'?undefined:Frontline.DOCTRINE_VERSION,art:'components',components:true}};
 }
