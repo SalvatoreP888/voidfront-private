@@ -1,0 +1,272 @@
+{
+  "label": "Mock engine host integration/recovery only; no device/shader qualification",
+  "runs": [
+    {
+      "variant": "cpu",
+      "calls": 0,
+      "hostOnly": true,
+      "pose": {
+        "x": 69999.99483717252,
+        "y": 39000.02390274388,
+        "vx": 0.07930801641631134,
+        "vy": 0.0237924049248934,
+        "angle": 0.20497152264825957,
+        "driveOmega": 0.2982913588955734,
+        "omega": 0.2982913588955738
+      },
+      "compute": {
+        "active": "cpu",
+        "preference": "cpu",
+        "checking": false,
+        "inFlight": false,
+        "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+        "stats": {
+          "gpuTicks": 0,
+          "cpuRecoveryTicks": 0,
+          "safetyCorrections": 0,
+          "topologyVolumes": 0,
+          "queuedCommands": 0,
+          "lastTickMs": 0,
+          "safetyScans": 0,
+          "safetyIslands": 0,
+          "safetyIslandShips": 0,
+          "safetyFallbacks": 0,
+          "cpuTickMs": 18.843862503446346
+        },
+        "performanceTrial": {
+          "samples": [],
+          "decision": null,
+          "reprobing": false
+        },
+        "errors": [
+          "No compatible WebGPU adapter."
+        ],
+        "lossGuard": {
+          "count": 0,
+          "first": 0
+        },
+        "device": null
+      },
+      "finite": true
+    },
+    {
+      "variant": "full",
+      "calls": 1,
+      "hostOnly": true,
+      "pose": {
+        "x": 69999.9921875,
+        "y": 39000.0234375,
+        "vx": 0.07930801808834076,
+        "vy": 0.023792404681444168,
+        "angle": 0.20497152264825957,
+        "driveOmega": 0.2982913588955734,
+        "omega": 0.2982913588955738
+      },
+      "compute": {
+        "active": "webgpu",
+        "preference": "webgpu",
+        "checking": false,
+        "inFlight": false,
+        "reason": "Validated WebGPU compute pipelines active.",
+        "stats": {
+          "gpuTicks": 1,
+          "cpuRecoveryTicks": 0,
+          "safetyCorrections": 0,
+          "topologyVolumes": 0,
+          "queuedCommands": 0,
+          "lastTickMs": 2.0999999940395355,
+          "safetyScans": 0,
+          "safetyIslands": 0,
+          "safetyIslandShips": 0,
+          "safetyFallbacks": 0,
+          "cpuTickMs": 16.030785008360443
+        },
+        "performanceTrial": {
+          "samples": [],
+          "decision": null,
+          "reprobing": false
+        },
+        "errors": [
+          "No compatible WebGPU adapter."
+        ],
+        "lossGuard": {
+          "count": 0,
+          "first": 0
+        },
+        "device": {
+          "ready": true,
+          "mock": true
+        }
+      },
+      "finite": true
+    },
+    {
+      "variant": "compact",
+      "calls": 1,
+      "hostOnly": true,
+      "pose": {
+        "x": 69999.9921875,
+        "y": 39000.0234375,
+        "vx": 0.07930801808834076,
+        "vy": 0.023792404681444168,
+        "angle": 0.20497152264825957,
+        "driveOmega": 0.2982913588955734,
+        "omega": 0.2982913588955738
+      },
+      "compute": {
+        "active": "webgpu",
+        "preference": "webgpu",
+        "checking": false,
+        "inFlight": false,
+        "reason": "Validated WebGPU compute pipelines active.",
+        "stats": {
+          "gpuTicks": 1,
+          "cpuRecoveryTicks": 0,
+          "safetyCorrections": 0,
+          "topologyVolumes": 0,
+          "queuedCommands": 0,
+          "lastTickMs": 1.2999999821186066,
+          "safetyScans": 0,
+          "safetyIslands": 0,
+          "safetyIslandShips": 0,
+          "safetyFallbacks": 0,
+          "cpuTickMs": 19.749150003100436
+        },
+        "performanceTrial": {
+          "samples": [],
+          "decision": null,
+          "reprobing": false
+        },
+        "errors": [
+          "No compatible WebGPU adapter."
+        ],
+        "lossGuard": {
+          "count": 0,
+          "first": 0
+        },
+        "device": {
+          "ready": true,
+          "mock": true
+        }
+      },
+      "finite": true
+    },
+    {
+      "variant": "failed-full",
+      "calls": 1,
+      "hostOnly": true,
+      "pose": {
+        "x": 69999.99483717252,
+        "y": 39000.02390274388,
+        "vx": 0.07930801641631134,
+        "vy": 0.0237924049248934,
+        "angle": 0.20497152264825957,
+        "driveOmega": 0.2982913588955734,
+        "omega": 0.2982913588955738
+      },
+      "compute": {
+        "active": "cpu",
+        "preference": "webgpu",
+        "checking": false,
+        "inFlight": false,
+        "reason": "A compute tick failed validation. It was completed using the original physics, with every ship retained.",
+        "stats": {
+          "gpuTicks": 0,
+          "cpuRecoveryTicks": 1,
+          "safetyCorrections": 0,
+          "topologyVolumes": 0,
+          "queuedCommands": 0,
+          "lastTickMs": 2.0999999940395355,
+          "safetyScans": 0,
+          "safetyIslands": 0,
+          "safetyIslandShips": 0,
+          "safetyFallbacks": 0,
+          "cpuTickMs": 29.669999992847444
+        },
+        "performanceTrial": {
+          "samples": [],
+          "decision": null,
+          "reprobing": false
+        },
+        "errors": [
+          "No compatible WebGPU adapter.",
+          "Motion fell back to reference: Intentional lost readback"
+        ],
+        "lossGuard": {
+          "count": 0,
+          "first": 0
+        },
+        "device": {
+          "ready": true,
+          "mock": true
+        }
+      },
+      "finite": true
+    },
+    {
+      "variant": "failed-compact",
+      "calls": 2,
+      "hostOnly": true,
+      "pose": {
+        "x": 69999.99483717252,
+        "y": 39000.02390274388,
+        "vx": 0.07930801641631134,
+        "vy": 0.0237924049248934,
+        "angle": 0.20497152264825957,
+        "driveOmega": 0.2982913588955734,
+        "omega": 0.2982913588955738
+      },
+      "compute": {
+        "active": "cpu",
+        "preference": "webgpu",
+        "checking": false,
+        "inFlight": false,
+        "reason": "A compute tick failed validation. It was completed using the original physics, with every ship retained.",
+        "stats": {
+          "gpuTicks": 0,
+          "cpuRecoveryTicks": 1,
+          "safetyCorrections": 0,
+          "topologyVolumes": 0,
+          "queuedCommands": 0,
+          "lastTickMs": 1.5,
+          "safetyScans": 0,
+          "safetyIslands": 0,
+          "safetyIslandShips": 0,
+          "safetyFallbacks": 0,
+          "cpuTickMs": 17.263399982109664
+        },
+        "performanceTrial": {
+          "samples": [],
+          "decision": null,
+          "reprobing": false
+        },
+        "errors": [
+          "No compatible WebGPU adapter.",
+          "Compact bridge used full motion: Intentional compact failure",
+          "Motion fell back to reference: forced recovery probe"
+        ],
+        "lossGuard": {
+          "count": 0,
+          "first": 0
+        },
+        "device": {
+          "ready": true,
+          "mock": true
+        }
+      },
+      "finite": true
+    }
+  ],
+  "errors": [],
+  "result": {
+    "fails": 0,
+    "skips": 0,
+    "completed": true,
+    "fatalError": null
+  },
+  "modules": {
+    "03-main.js": "3fd1142f188b01b303bf113b43dd274c8cf0a119a27cb957b8d3168982659322",
+    "09-performance-core.js": "758041b005414e4ab24a3f15319f44e8df76c837fcf6c92118f73ddf6b7ef8ee",
+    "10-component-core.js": "a40971dcbd785bcde8495e3e715e19a535734711750a19ded1c043b7e3ddaa53"
+  }
+}

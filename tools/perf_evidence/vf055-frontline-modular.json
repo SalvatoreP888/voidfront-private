@@ -1,0 +1,2210 @@
+{
+  "label": "VF-055 real fixed-tick CPU/Canvas frontline flight; software Chromium, hardware FPS unqualified",
+  "url": "http://127.0.0.1:53060/",
+  "args": [
+    "--no-sandbox",
+    "--disable-gpu-sandbox",
+    "--enable-unsafe-swiftshader"
+  ],
+  "checks": [
+    {
+      "name": "Fresh V3 battles enable frontline commitment by default",
+      "pass": true
+    },
+    {
+      "name": "Visible Start commits both selected factions to the new front",
+      "pass": true
+    },
+    {
+      "name": "All 320 previously parked fighters receive moving forward goals",
+      "pass": true,
+      "detail": {
+        "frame": 0,
+        "cohorts": 2
+      }
+    },
+    {
+      "name": "Frontline search is shared across two team/objective cohorts",
+      "pass": true,
+      "detail": {
+        "frame": 0,
+        "cohorts": 2
+      }
+    },
+    {
+      "name": "Both fleets physically close the distance within 20 seconds",
+      "pass": true,
+      "detail": [
+        {
+          "second": 10,
+          "alive": [
+            160,
+            160
+          ],
+          "engaged": [
+            0,
+            0
+          ],
+          "fired": [
+            0,
+            0
+          ],
+          "advance": [
+            1037.2683903340264,
+            936.7270681264938
+          ],
+          "impacts": 0
+        },
+        {
+          "second": 20,
+          "alive": [
+            160,
+            160
+          ],
+          "engaged": [
+            0,
+            0
+          ],
+          "fired": [
+            0,
+            0
+          ],
+          "advance": [
+            2146.852346184199,
+            1934.5051698171155
+          ],
+          "impacts": 0
+        },
+        {
+          "second": 30,
+          "alive": [
+            160,
+            160
+          ],
+          "engaged": [
+            2,
+            0
+          ],
+          "fired": [
+            0,
+            0
+          ],
+          "advance": [
+            3253.671905087474,
+            2931.838488523729
+          ],
+          "impacts": 0
+        },
+        {
+          "second": 40,
+          "alive": [
+            150,
+            98
+          ],
+          "engaged": [
+            113,
+            84
+          ],
+          "fired": [
+            111,
+            157
+          ],
+          "advance": [
+            4077.591252471598,
+            3673.443666065762
+          ],
+          "impacts": 618
+        },
+        {
+          "second": 50,
+          "alive": [
+            137,
+            0
+          ],
+          "engaged": [
+            0,
+            0
+          ],
+          "fired": [
+            156,
+            158
+          ],
+          "advance": [
+            4500.276599914139,
+            3779.711614839775
+          ],
+          "impacts": 1714
+        },
+        {
+          "second": 60,
+          "alive": [
+            137,
+            0
+          ],
+          "engaged": [
+            0,
+            0
+          ],
+          "fired": [
+            156,
+            158
+          ],
+          "advance": [
+            4445.872377382437,
+            3779.711614839775
+          ],
+          "impacts": 1715
+        },
+        {
+          "second": 70,
+          "alive": [
+            137,
+            0
+          ],
+          "engaged": [
+            0,
+            0
+          ],
+          "fired": [
+            156,
+            158
+          ],
+          "advance": [
+            4434.147454813847,
+            3779.711614839775
+          ],
+          "impacts": 1715
+        },
+        {
+          "second": 80,
+          "alive": [
+            137,
+            0
+          ],
+          "engaged": [
+            0,
+            0
+          ],
+          "fired": [
+            156,
+            158
+          ],
+          "advance": [
+            4412.920544268376,
+            3779.711614839775
+          ],
+          "impacts": 1715
+        },
+        {
+          "second": 90,
+          "alive": [
+            137,
+            0
+          ],
+          "engaged": [
+            0,
+            0
+          ],
+          "fired": [
+            156,
+            158
+          ],
+          "advance": [
+            4425.699565711428,
+            3779.711614839775
+          ],
+          "impacts": 1715
+        },
+        {
+          "second": 100,
+          "alive": [
+            137,
+            0
+          ],
+          "engaged": [
+            0,
+            0
+          ],
+          "fired": [
+            156,
+            158
+          ],
+          "advance": [
+            4464.831096625132,
+            3779.711614839775
+          ],
+          "impacts": 1715
+        },
+        {
+          "second": 110,
+          "alive": [
+            137,
+            0
+          ],
+          "engaged": [
+            0,
+            0
+          ],
+          "fired": [
+            156,
+            158
+          ],
+          "advance": [
+            4472.750462762612,
+            3779.711614839775
+          ],
+          "impacts": 1715
+        },
+        {
+          "second": 120,
+          "alive": [
+            137,
+            0
+          ],
+          "engaged": [
+            0,
+            0
+          ],
+          "fired": [
+            156,
+            158
+          ],
+          "advance": [
+            4480.585871470175,
+            3779.711614839775
+          ],
+          "impacts": 1715
+        }
+      ]
+    },
+    {
+      "name": "Both fighter fleets independently fire and take real damage",
+      "pass": true,
+      "detail": {
+        "fired": [
+          156,
+          158
+        ],
+        "damage": [
+          true,
+          true
+        ],
+        "trace": [
+          {
+            "second": 10,
+            "alive": [
+              160,
+              160
+            ],
+            "engaged": [
+              0,
+              0
+            ],
+            "fired": [
+              0,
+              0
+            ],
+            "advance": [
+              1037.2683903340264,
+              936.7270681264938
+            ],
+            "impacts": 0
+          },
+          {
+            "second": 20,
+            "alive": [
+              160,
+              160
+            ],
+            "engaged": [
+              0,
+              0
+            ],
+            "fired": [
+              0,
+              0
+            ],
+            "advance": [
+              2146.852346184199,
+              1934.5051698171155
+            ],
+            "impacts": 0
+          },
+          {
+            "second": 30,
+            "alive": [
+              160,
+              160
+            ],
+            "engaged": [
+              2,
+              0
+            ],
+            "fired": [
+              0,
+              0
+            ],
+            "advance": [
+              3253.671905087474,
+              2931.838488523729
+            ],
+            "impacts": 0
+          },
+          {
+            "second": 40,
+            "alive": [
+              150,
+              98
+            ],
+            "engaged": [
+              113,
+              84
+            ],
+            "fired": [
+              111,
+              157
+            ],
+            "advance": [
+              4077.591252471598,
+              3673.443666065762
+            ],
+            "impacts": 618
+          },
+          {
+            "second": 50,
+            "alive": [
+              137,
+              0
+            ],
+            "engaged": [
+              0,
+              0
+            ],
+            "fired": [
+              156,
+              158
+            ],
+            "advance": [
+              4500.276599914139,
+              3779.711614839775
+            ],
+            "impacts": 1714
+          },
+          {
+            "second": 60,
+            "alive": [
+              137,
+              0
+            ],
+            "engaged": [
+              0,
+              0
+            ],
+            "fired": [
+              156,
+              158
+            ],
+            "advance": [
+              4445.872377382437,
+              3779.711614839775
+            ],
+            "impacts": 1715
+          },
+          {
+            "second": 70,
+            "alive": [
+              137,
+              0
+            ],
+            "engaged": [
+              0,
+              0
+            ],
+            "fired": [
+              156,
+              158
+            ],
+            "advance": [
+              4434.147454813847,
+              3779.711614839775
+            ],
+            "impacts": 1715
+          },
+          {
+            "second": 80,
+            "alive": [
+              137,
+              0
+            ],
+            "engaged": [
+              0,
+              0
+            ],
+            "fired": [
+              156,
+              158
+            ],
+            "advance": [
+              4412.920544268376,
+              3779.711614839775
+            ],
+            "impacts": 1715
+          },
+          {
+            "second": 90,
+            "alive": [
+              137,
+              0
+            ],
+            "engaged": [
+              0,
+              0
+            ],
+            "fired": [
+              156,
+              158
+            ],
+            "advance": [
+              4425.699565711428,
+              3779.711614839775
+            ],
+            "impacts": 1715
+          },
+          {
+            "second": 100,
+            "alive": [
+              137,
+              0
+            ],
+            "engaged": [
+              0,
+              0
+            ],
+            "fired": [
+              156,
+              158
+            ],
+            "advance": [
+              4464.831096625132,
+              3779.711614839775
+            ],
+            "impacts": 1715
+          },
+          {
+            "second": 110,
+            "alive": [
+              137,
+              0
+            ],
+            "engaged": [
+              0,
+              0
+            ],
+            "fired": [
+              156,
+              158
+            ],
+            "advance": [
+              4472.750462762612,
+              3779.711614839775
+            ],
+            "impacts": 1715
+          },
+          {
+            "second": 120,
+            "alive": [
+              137,
+              0
+            ],
+            "engaged": [
+              0,
+              0
+            ],
+            "fired": [
+              156,
+              158
+            ],
+            "advance": [
+              4480.585871470175,
+              3779.711614839775
+            ],
+            "impacts": 1715
+          }
+        ]
+      }
+    },
+    {
+      "name": "The battle retains finite physics, valid projectile events and the complete roster",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "0/fighter: advances without overriding commands, retreat, transfers, staging or firing locks",
+      "pass": true,
+      "detail": {
+        "team": 0,
+        "type": "fighter",
+        "forward": true,
+        "manual": true,
+        "retreat": true,
+        "transfer": true,
+        "staging": true,
+        "target": true,
+        "maxSpeed": 112.32
+      }
+    },
+    {
+      "name": "0/bomber: advances without overriding commands, retreat, transfers, staging or firing locks",
+      "pass": true,
+      "detail": {
+        "team": 0,
+        "type": "bomber",
+        "forward": true,
+        "manual": true,
+        "retreat": true,
+        "transfer": true,
+        "staging": true,
+        "target": true,
+        "maxSpeed": 46.592000000000006
+      }
+    },
+    {
+      "name": "0/frigate: advances without overriding commands, retreat, transfers, staging or firing locks",
+      "pass": true,
+      "detail": {
+        "team": 0,
+        "type": "frigate",
+        "forward": true,
+        "manual": true,
+        "retreat": true,
+        "transfer": true,
+        "staging": true,
+        "target": true,
+        "maxSpeed": 25.234
+      }
+    },
+    {
+      "name": "0/cruiser: advances without overriding commands, retreat, transfers, staging or firing locks",
+      "pass": true,
+      "detail": {
+        "team": 0,
+        "type": "cruiser",
+        "forward": true,
+        "manual": true,
+        "retreat": true,
+        "transfer": true,
+        "staging": true,
+        "target": true,
+        "maxSpeed": 9.504
+      }
+    },
+    {
+      "name": "0/battleship: advances without overriding commands, retreat, transfers, staging or firing locks",
+      "pass": true,
+      "detail": {
+        "team": 0,
+        "type": "battleship",
+        "forward": true,
+        "manual": true,
+        "retreat": true,
+        "transfer": true,
+        "staging": true,
+        "target": true,
+        "maxSpeed": 5.5440000000000005
+      }
+    },
+    {
+      "name": "0/carrier: advances without overriding commands, retreat, transfers, staging or firing locks",
+      "pass": true,
+      "detail": {
+        "team": 0,
+        "type": "carrier",
+        "forward": true,
+        "manual": true,
+        "retreat": true,
+        "transfer": true,
+        "staging": true,
+        "target": true,
+        "maxSpeed": 4.62
+      }
+    },
+    {
+      "name": "1/fighter: advances without overriding commands, retreat, transfers, staging or firing locks",
+      "pass": true,
+      "detail": {
+        "team": 1,
+        "type": "fighter",
+        "forward": true,
+        "manual": true,
+        "retreat": true,
+        "transfer": true,
+        "staging": true,
+        "target": true,
+        "maxSpeed": 101.088
+      }
+    },
+    {
+      "name": "1/bomber: advances without overriding commands, retreat, transfers, staging or firing locks",
+      "pass": true,
+      "detail": {
+        "team": 1,
+        "type": "bomber",
+        "forward": true,
+        "manual": true,
+        "retreat": true,
+        "transfer": true,
+        "staging": true,
+        "target": true,
+        "maxSpeed": 44.928000000000004
+      }
+    },
+    {
+      "name": "1/frigate: advances without overriding commands, retreat, transfers, staging or firing locks",
+      "pass": true,
+      "detail": {
+        "team": 1,
+        "type": "frigate",
+        "forward": true,
+        "manual": true,
+        "retreat": true,
+        "transfer": true,
+        "staging": true,
+        "target": true,
+        "maxSpeed": 21.5636
+      }
+    },
+    {
+      "name": "1/cruiser: advances without overriding commands, retreat, transfers, staging or firing locks",
+      "pass": true,
+      "detail": {
+        "team": 1,
+        "type": "cruiser",
+        "forward": true,
+        "manual": true,
+        "retreat": true,
+        "transfer": true,
+        "staging": true,
+        "target": true,
+        "maxSpeed": 8.121599999999999
+      }
+    },
+    {
+      "name": "1/battleship: advances without overriding commands, retreat, transfers, staging or firing locks",
+      "pass": true,
+      "detail": {
+        "team": 1,
+        "type": "battleship",
+        "forward": true,
+        "manual": true,
+        "retreat": true,
+        "transfer": true,
+        "staging": true,
+        "target": true,
+        "maxSpeed": 4.7376
+      }
+    },
+    {
+      "name": "1/carrier: advances without overriding commands, retreat, transfers, staging or firing locks",
+      "pass": true,
+      "detail": {
+        "team": 1,
+        "type": "carrier",
+        "forward": true,
+        "manual": true,
+        "retreat": true,
+        "transfer": true,
+        "staging": true,
+        "target": true,
+        "maxSpeed": 3.947999999999999
+      }
+    },
+    {
+      "name": "Fighters attack independently; bomber rally windows and carrier-loss regroup remain",
+      "pass": true,
+      "detail": {
+        "rows": [
+          {
+            "team": 0,
+            "type": "fighter",
+            "forward": true,
+            "manual": true,
+            "retreat": true,
+            "transfer": true,
+            "staging": true,
+            "target": true,
+            "maxSpeed": 112.32
+          },
+          {
+            "team": 0,
+            "type": "bomber",
+            "forward": true,
+            "manual": true,
+            "retreat": true,
+            "transfer": true,
+            "staging": true,
+            "target": true,
+            "maxSpeed": 46.592000000000006
+          },
+          {
+            "team": 0,
+            "type": "frigate",
+            "forward": true,
+            "manual": true,
+            "retreat": true,
+            "transfer": true,
+            "staging": true,
+            "target": true,
+            "maxSpeed": 25.234
+          },
+          {
+            "team": 0,
+            "type": "cruiser",
+            "forward": true,
+            "manual": true,
+            "retreat": true,
+            "transfer": true,
+            "staging": true,
+            "target": true,
+            "maxSpeed": 9.504
+          },
+          {
+            "team": 0,
+            "type": "battleship",
+            "forward": true,
+            "manual": true,
+            "retreat": true,
+            "transfer": true,
+            "staging": true,
+            "target": true,
+            "maxSpeed": 5.5440000000000005
+          },
+          {
+            "team": 0,
+            "type": "carrier",
+            "forward": true,
+            "manual": true,
+            "retreat": true,
+            "transfer": true,
+            "staging": true,
+            "target": true,
+            "maxSpeed": 4.62
+          },
+          {
+            "team": 1,
+            "type": "fighter",
+            "forward": true,
+            "manual": true,
+            "retreat": true,
+            "transfer": true,
+            "staging": true,
+            "target": true,
+            "maxSpeed": 101.088
+          },
+          {
+            "team": 1,
+            "type": "bomber",
+            "forward": true,
+            "manual": true,
+            "retreat": true,
+            "transfer": true,
+            "staging": true,
+            "target": true,
+            "maxSpeed": 44.928000000000004
+          },
+          {
+            "team": 1,
+            "type": "frigate",
+            "forward": true,
+            "manual": true,
+            "retreat": true,
+            "transfer": true,
+            "staging": true,
+            "target": true,
+            "maxSpeed": 21.5636
+          },
+          {
+            "team": 1,
+            "type": "cruiser",
+            "forward": true,
+            "manual": true,
+            "retreat": true,
+            "transfer": true,
+            "staging": true,
+            "target": true,
+            "maxSpeed": 8.121599999999999
+          },
+          {
+            "team": 1,
+            "type": "battleship",
+            "forward": true,
+            "manual": true,
+            "retreat": true,
+            "transfer": true,
+            "staging": true,
+            "target": true,
+            "maxSpeed": 4.7376
+          },
+          {
+            "team": 1,
+            "type": "carrier",
+            "forward": true,
+            "manual": true,
+            "retreat": true,
+            "transfer": true,
+            "staging": true,
+            "target": true,
+            "maxSpeed": 3.947999999999999
+          }
+        ],
+        "fighterOwnPass": true,
+        "bomberRally": true,
+        "regroup": true,
+        "movingPatrol": true
+      }
+    },
+    {
+      "name": "A clear front produces a moving fighter patrol instead of a parking grid",
+      "pass": true
+    },
+    {
+      "name": "aegis: both fleets advance and fighters commit their own attack passes",
+      "pass": true,
+      "detail": {
+        "faction": "aegis",
+        "sides": [
+          {
+            "team": 0,
+            "type": "fighter",
+            "ownDesign": true,
+            "forward": true,
+            "activePass": true
+          },
+          {
+            "team": 1,
+            "type": "fighter",
+            "ownDesign": true,
+            "forward": true,
+            "activePass": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "martian: both fleets advance and fighters commit their own attack passes",
+      "pass": true,
+      "detail": {
+        "faction": "martian",
+        "sides": [
+          {
+            "team": 0,
+            "type": "fighter",
+            "ownDesign": true,
+            "forward": true,
+            "activePass": true
+          },
+          {
+            "team": 1,
+            "type": "fighter",
+            "ownDesign": true,
+            "forward": true,
+            "activePass": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "helios: both fleets advance and fighters commit their own attack passes",
+      "pass": true,
+      "detail": {
+        "faction": "helios",
+        "sides": [
+          {
+            "team": 0,
+            "type": "fighter",
+            "ownDesign": true,
+            "forward": true,
+            "activePass": true
+          },
+          {
+            "team": 1,
+            "type": "fighter",
+            "ownDesign": true,
+            "forward": true,
+            "activePass": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "nomad: both fleets advance and fighters commit their own attack passes",
+      "pass": true,
+      "detail": {
+        "faction": "nomad",
+        "sides": [
+          {
+            "team": 0,
+            "type": "fighter",
+            "ownDesign": true,
+            "forward": true,
+            "activePass": true
+          },
+          {
+            "team": 1,
+            "type": "fighter",
+            "ownDesign": true,
+            "forward": true,
+            "activePass": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "imperium: both fleets advance and fighters commit their own attack passes",
+      "pass": true,
+      "detail": {
+        "faction": "imperium",
+        "sides": [
+          {
+            "team": 0,
+            "type": "fighter",
+            "ownDesign": true,
+            "forward": true,
+            "activePass": true
+          },
+          {
+            "team": 1,
+            "type": "fighter",
+            "ownDesign": true,
+            "forward": true,
+            "activePass": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "aurora: both fleets advance and fighters commit their own attack passes",
+      "pass": true,
+      "detail": {
+        "faction": "aurora",
+        "sides": [
+          {
+            "team": 0,
+            "type": "fighter",
+            "ownDesign": true,
+            "forward": true,
+            "activePass": true
+          },
+          {
+            "team": 1,
+            "type": "fighter",
+            "ownDesign": true,
+            "forward": true,
+            "activePass": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "militia: both fleets advance and fighters commit their own attack passes",
+      "pass": true,
+      "detail": {
+        "faction": "militia",
+        "sides": [
+          {
+            "team": 0,
+            "type": "fighter",
+            "ownDesign": true,
+            "forward": true,
+            "activePass": true
+          },
+          {
+            "team": 1,
+            "type": "fighter",
+            "ownDesign": true,
+            "forward": true,
+            "activePass": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "federation: both fleets advance and fighters commit their own attack passes",
+      "pass": true,
+      "detail": {
+        "faction": "federation",
+        "sides": [
+          {
+            "team": 0,
+            "type": "cruiser",
+            "ownDesign": true,
+            "forward": true,
+            "activePass": true
+          },
+          {
+            "team": 1,
+            "type": "cruiser",
+            "ownDesign": true,
+            "forward": true,
+            "activePass": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "xenohive: both fleets advance and fighters commit their own attack passes",
+      "pass": true,
+      "detail": {
+        "faction": "xenohive",
+        "sides": [
+          {
+            "team": 0,
+            "type": "fighter",
+            "ownDesign": true,
+            "forward": true,
+            "activePass": true
+          },
+          {
+            "team": 1,
+            "type": "fighter",
+            "ownDesign": true,
+            "forward": true,
+            "activePass": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "machine: both fleets advance and fighters commit their own attack passes",
+      "pass": true,
+      "detail": {
+        "faction": "machine",
+        "sides": [
+          {
+            "team": 0,
+            "type": "fighter",
+            "ownDesign": true,
+            "forward": true,
+            "activePass": true
+          },
+          {
+            "team": 1,
+            "type": "fighter",
+            "ownDesign": true,
+            "forward": true,
+            "activePass": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "reavers: both fleets advance and fighters commit their own attack passes",
+      "pass": true,
+      "detail": {
+        "faction": "reavers",
+        "sides": [
+          {
+            "team": 0,
+            "type": "fighter",
+            "ownDesign": true,
+            "forward": true,
+            "activePass": true
+          },
+          {
+            "team": 1,
+            "type": "fighter",
+            "ownDesign": true,
+            "forward": true,
+            "activePass": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "choir: both fleets advance and fighters commit their own attack passes",
+      "pass": true,
+      "detail": {
+        "faction": "choir",
+        "sides": [
+          {
+            "team": 0,
+            "type": "fighter",
+            "ownDesign": true,
+            "forward": true,
+            "activePass": true
+          },
+          {
+            "team": 1,
+            "type": "fighter",
+            "ownDesign": true,
+            "forward": true,
+            "activePass": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "crystal: both fleets advance and fighters commit their own attack passes",
+      "pass": true,
+      "detail": {
+        "faction": "crystal",
+        "sides": [
+          {
+            "team": 0,
+            "type": "fighter",
+            "ownDesign": true,
+            "forward": true,
+            "activePass": true
+          },
+          {
+            "team": 1,
+            "type": "fighter",
+            "ownDesign": true,
+            "forward": true,
+            "activePass": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "pirates: both fleets advance and fighters commit their own attack passes",
+      "pass": true,
+      "detail": {
+        "faction": "pirates",
+        "sides": [
+          {
+            "team": 0,
+            "type": "fighter",
+            "ownDesign": true,
+            "forward": true,
+            "activePass": true
+          },
+          {
+            "team": 1,
+            "type": "fighter",
+            "ownDesign": true,
+            "forward": true,
+            "activePass": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "veyra: both fleets advance and fighters commit their own attack passes",
+      "pass": true,
+      "detail": {
+        "faction": "veyra",
+        "sides": [
+          {
+            "team": 0,
+            "type": "fighter",
+            "ownDesign": true,
+            "forward": true,
+            "activePass": true
+          },
+          {
+            "team": 1,
+            "type": "fighter",
+            "ownDesign": true,
+            "forward": true,
+            "activePass": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "ancients: both fleets advance and fighters commit their own attack passes",
+      "pass": true,
+      "detail": {
+        "faction": "ancients",
+        "sides": [
+          {
+            "team": 0,
+            "type": "cruiser",
+            "ownDesign": true,
+            "forward": true,
+            "activePass": true
+          },
+          {
+            "team": 1,
+            "type": "cruiser",
+            "ownDesign": true,
+            "forward": true,
+            "activePass": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "A mid-frame save retains committed contact decisions and every battle record",
+      "pass": true,
+      "detail": {
+        "tick": 1205,
+        "memory": {
+          "frame": 100,
+          "targets": [
+            [
+              "0:7",
+              195
+            ],
+            [
+              "1:8",
+              191
+            ]
+          ]
+        },
+        "before": "7aa289909fa0be33cb46a70cb349ca685f06a2904b88b0961a21bd1f29b84a91",
+        "roundtrip": "7aa289909fa0be33cb46a70cb349ca685f06a2904b88b0961a21bd1f29b84a91",
+        "uninterrupted": "85d49a0550fad81f363a97652a5eb145f6cd088ee5dd2070284f73acf23c6aa3",
+        "resumed": "85d49a0550fad81f363a97652a5eb145f6cd088ee5dd2070284f73acf23c6aa3",
+        "rejects": [
+          {
+            "corrupt": "version",
+            "rejected": true,
+            "atomic": true
+          },
+          {
+            "corrupt": "mismatch",
+            "rejected": true,
+            "atomic": true
+          },
+          {
+            "corrupt": "future",
+            "rejected": true,
+            "atomic": true
+          },
+          {
+            "corrupt": "duplicate",
+            "rejected": true,
+            "atomic": true
+          },
+          {
+            "corrupt": "site",
+            "rejected": true,
+            "atomic": true
+          }
+        ],
+        "finite": true,
+        "roster": []
+      }
+    },
+    {
+      "name": "Invalid navigation versions and decisions reject atomically",
+      "pass": true,
+      "detail": [
+        {
+          "corrupt": "version",
+          "rejected": true,
+          "atomic": true
+        },
+        {
+          "corrupt": "mismatch",
+          "rejected": true,
+          "atomic": true
+        },
+        {
+          "corrupt": "future",
+          "rejected": true,
+          "atomic": true
+        },
+        {
+          "corrupt": "duplicate",
+          "rejected": true,
+          "atomic": true
+        },
+        {
+          "corrupt": "site",
+          "rejected": true,
+          "atomic": true
+        }
+      ]
+    },
+    {
+      "name": "Frozen VF-054 Helios/Veyra battle resumes with exact complete state and both painted canvases",
+      "pass": true,
+      "detail": {
+        "reference": "http://127.0.0.1:53059/",
+        "before": {
+          "state": "a9a4904ce2e578553ae5dcfb0115d3ce9a6c6914504ae6f1ea726ede3ca8761f",
+          "canvas": "74c78e193dcba87d8d9c061033321ccee9b7e65b681d6efe86d178a75b6f14e3",
+          "map": "a33ead8f77b30feb5545414580cc764d5b9a54e632dcc08970780ee644481fd1"
+        },
+        "after": {
+          "state": "a9a4904ce2e578553ae5dcfb0115d3ce9a6c6914504ae6f1ea726ede3ca8761f",
+          "canvas": "74c78e193dcba87d8d9c061033321ccee9b7e65b681d6efe86d178a75b6f14e3",
+          "map": "a33ead8f77b30feb5545414580cc764d5b9a54e632dcc08970780ee644481fd1"
+        },
+        "legacyMode": true
+      }
+    },
+    {
+      "name": "Battle setup keeps both faction controls usable on mobile",
+      "pass": {
+        "0": {},
+        "1": {},
+        "2": {},
+        "3": {},
+        "4": {},
+        "5": {},
+        "6": {},
+        "7": {},
+        "8": {},
+        "9": {},
+        "10": {},
+        "11": {},
+        "12": {},
+        "13": {},
+        "14": {},
+        "15": {}
+      }
+    },
+    {
+      "name": "No page or console errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "battle": {
+    "rosterSize": 320,
+    "oldParking": true,
+    "forward": true,
+    "cache": {
+      "frame": 0,
+      "cohorts": 2
+    },
+    "trace": [
+      {
+        "second": 10,
+        "alive": [
+          160,
+          160
+        ],
+        "engaged": [
+          0,
+          0
+        ],
+        "fired": [
+          0,
+          0
+        ],
+        "advance": [
+          1037.2683903340264,
+          936.7270681264938
+        ],
+        "impacts": 0
+      },
+      {
+        "second": 20,
+        "alive": [
+          160,
+          160
+        ],
+        "engaged": [
+          0,
+          0
+        ],
+        "fired": [
+          0,
+          0
+        ],
+        "advance": [
+          2146.852346184199,
+          1934.5051698171155
+        ],
+        "impacts": 0
+      },
+      {
+        "second": 30,
+        "alive": [
+          160,
+          160
+        ],
+        "engaged": [
+          2,
+          0
+        ],
+        "fired": [
+          0,
+          0
+        ],
+        "advance": [
+          3253.671905087474,
+          2931.838488523729
+        ],
+        "impacts": 0
+      },
+      {
+        "second": 40,
+        "alive": [
+          150,
+          98
+        ],
+        "engaged": [
+          113,
+          84
+        ],
+        "fired": [
+          111,
+          157
+        ],
+        "advance": [
+          4077.591252471598,
+          3673.443666065762
+        ],
+        "impacts": 618
+      },
+      {
+        "second": 50,
+        "alive": [
+          137,
+          0
+        ],
+        "engaged": [
+          0,
+          0
+        ],
+        "fired": [
+          156,
+          158
+        ],
+        "advance": [
+          4500.276599914139,
+          3779.711614839775
+        ],
+        "impacts": 1714
+      },
+      {
+        "second": 60,
+        "alive": [
+          137,
+          0
+        ],
+        "engaged": [
+          0,
+          0
+        ],
+        "fired": [
+          156,
+          158
+        ],
+        "advance": [
+          4445.872377382437,
+          3779.711614839775
+        ],
+        "impacts": 1715
+      },
+      {
+        "second": 70,
+        "alive": [
+          137,
+          0
+        ],
+        "engaged": [
+          0,
+          0
+        ],
+        "fired": [
+          156,
+          158
+        ],
+        "advance": [
+          4434.147454813847,
+          3779.711614839775
+        ],
+        "impacts": 1715
+      },
+      {
+        "second": 80,
+        "alive": [
+          137,
+          0
+        ],
+        "engaged": [
+          0,
+          0
+        ],
+        "fired": [
+          156,
+          158
+        ],
+        "advance": [
+          4412.920544268376,
+          3779.711614839775
+        ],
+        "impacts": 1715
+      },
+      {
+        "second": 90,
+        "alive": [
+          137,
+          0
+        ],
+        "engaged": [
+          0,
+          0
+        ],
+        "fired": [
+          156,
+          158
+        ],
+        "advance": [
+          4425.699565711428,
+          3779.711614839775
+        ],
+        "impacts": 1715
+      },
+      {
+        "second": 100,
+        "alive": [
+          137,
+          0
+        ],
+        "engaged": [
+          0,
+          0
+        ],
+        "fired": [
+          156,
+          158
+        ],
+        "advance": [
+          4464.831096625132,
+          3779.711614839775
+        ],
+        "impacts": 1715
+      },
+      {
+        "second": 110,
+        "alive": [
+          137,
+          0
+        ],
+        "engaged": [
+          0,
+          0
+        ],
+        "fired": [
+          156,
+          158
+        ],
+        "advance": [
+          4472.750462762612,
+          3779.711614839775
+        ],
+        "impacts": 1715
+      },
+      {
+        "second": 120,
+        "alive": [
+          137,
+          0
+        ],
+        "engaged": [
+          0,
+          0
+        ],
+        "fired": [
+          156,
+          158
+        ],
+        "advance": [
+          4480.585871470175,
+          3779.711614839775
+        ],
+        "impacts": 1715
+      }
+    ],
+    "damage": [
+      true,
+      true
+    ],
+    "fired": [
+      156,
+      158
+    ],
+    "finite": true,
+    "velocityEvents": true,
+    "roster": []
+  },
+  "priority": {
+    "rows": [
+      {
+        "team": 0,
+        "type": "fighter",
+        "forward": true,
+        "manual": true,
+        "retreat": true,
+        "transfer": true,
+        "staging": true,
+        "target": true,
+        "maxSpeed": 112.32
+      },
+      {
+        "team": 0,
+        "type": "bomber",
+        "forward": true,
+        "manual": true,
+        "retreat": true,
+        "transfer": true,
+        "staging": true,
+        "target": true,
+        "maxSpeed": 46.592000000000006
+      },
+      {
+        "team": 0,
+        "type": "frigate",
+        "forward": true,
+        "manual": true,
+        "retreat": true,
+        "transfer": true,
+        "staging": true,
+        "target": true,
+        "maxSpeed": 25.234
+      },
+      {
+        "team": 0,
+        "type": "cruiser",
+        "forward": true,
+        "manual": true,
+        "retreat": true,
+        "transfer": true,
+        "staging": true,
+        "target": true,
+        "maxSpeed": 9.504
+      },
+      {
+        "team": 0,
+        "type": "battleship",
+        "forward": true,
+        "manual": true,
+        "retreat": true,
+        "transfer": true,
+        "staging": true,
+        "target": true,
+        "maxSpeed": 5.5440000000000005
+      },
+      {
+        "team": 0,
+        "type": "carrier",
+        "forward": true,
+        "manual": true,
+        "retreat": true,
+        "transfer": true,
+        "staging": true,
+        "target": true,
+        "maxSpeed": 4.62
+      },
+      {
+        "team": 1,
+        "type": "fighter",
+        "forward": true,
+        "manual": true,
+        "retreat": true,
+        "transfer": true,
+        "staging": true,
+        "target": true,
+        "maxSpeed": 101.088
+      },
+      {
+        "team": 1,
+        "type": "bomber",
+        "forward": true,
+        "manual": true,
+        "retreat": true,
+        "transfer": true,
+        "staging": true,
+        "target": true,
+        "maxSpeed": 44.928000000000004
+      },
+      {
+        "team": 1,
+        "type": "frigate",
+        "forward": true,
+        "manual": true,
+        "retreat": true,
+        "transfer": true,
+        "staging": true,
+        "target": true,
+        "maxSpeed": 21.5636
+      },
+      {
+        "team": 1,
+        "type": "cruiser",
+        "forward": true,
+        "manual": true,
+        "retreat": true,
+        "transfer": true,
+        "staging": true,
+        "target": true,
+        "maxSpeed": 8.121599999999999
+      },
+      {
+        "team": 1,
+        "type": "battleship",
+        "forward": true,
+        "manual": true,
+        "retreat": true,
+        "transfer": true,
+        "staging": true,
+        "target": true,
+        "maxSpeed": 4.7376
+      },
+      {
+        "team": 1,
+        "type": "carrier",
+        "forward": true,
+        "manual": true,
+        "retreat": true,
+        "transfer": true,
+        "staging": true,
+        "target": true,
+        "maxSpeed": 3.947999999999999
+      }
+    ],
+    "fighterOwnPass": true,
+    "bomberRally": true,
+    "regroup": true,
+    "movingPatrol": true
+  },
+  "factions": [
+    {
+      "faction": "aegis",
+      "sides": [
+        {
+          "team": 0,
+          "type": "fighter",
+          "ownDesign": true,
+          "forward": true,
+          "activePass": true
+        },
+        {
+          "team": 1,
+          "type": "fighter",
+          "ownDesign": true,
+          "forward": true,
+          "activePass": true
+        }
+      ]
+    },
+    {
+      "faction": "martian",
+      "sides": [
+        {
+          "team": 0,
+          "type": "fighter",
+          "ownDesign": true,
+          "forward": true,
+          "activePass": true
+        },
+        {
+          "team": 1,
+          "type": "fighter",
+          "ownDesign": true,
+          "forward": true,
+          "activePass": true
+        }
+      ]
+    },
+    {
+      "faction": "helios",
+      "sides": [
+        {
+          "team": 0,
+          "type": "fighter",
+          "ownDesign": true,
+          "forward": true,
+          "activePass": true
+        },
+        {
+          "team": 1,
+          "type": "fighter",
+          "ownDesign": true,
+          "forward": true,
+          "activePass": true
+        }
+      ]
+    },
+    {
+      "faction": "nomad",
+      "sides": [
+        {
+          "team": 0,
+          "type": "fighter",
+          "ownDesign": true,
+          "forward": true,
+          "activePass": true
+        },
+        {
+          "team": 1,
+          "type": "fighter",
+          "ownDesign": true,
+          "forward": true,
+          "activePass": true
+        }
+      ]
+    },
+    {
+      "faction": "imperium",
+      "sides": [
+        {
+          "team": 0,
+          "type": "fighter",
+          "ownDesign": true,
+          "forward": true,
+          "activePass": true
+        },
+        {
+          "team": 1,
+          "type": "fighter",
+          "ownDesign": true,
+          "forward": true,
+          "activePass": true
+        }
+      ]
+    },
+    {
+      "faction": "aurora",
+      "sides": [
+        {
+          "team": 0,
+          "type": "fighter",
+          "ownDesign": true,
+          "forward": true,
+          "activePass": true
+        },
+        {
+          "team": 1,
+          "type": "fighter",
+          "ownDesign": true,
+          "forward": true,
+          "activePass": true
+        }
+      ]
+    },
+    {
+      "faction": "militia",
+      "sides": [
+        {
+          "team": 0,
+          "type": "fighter",
+          "ownDesign": true,
+          "forward": true,
+          "activePass": true
+        },
+        {
+          "team": 1,
+          "type": "fighter",
+          "ownDesign": true,
+          "forward": true,
+          "activePass": true
+        }
+      ]
+    },
+    {
+      "faction": "federation",
+      "sides": [
+        {
+          "team": 0,
+          "type": "cruiser",
+          "ownDesign": true,
+          "forward": true,
+          "activePass": true
+        },
+        {
+          "team": 1,
+          "type": "cruiser",
+          "ownDesign": true,
+          "forward": true,
+          "activePass": true
+        }
+      ]
+    },
+    {
+      "faction": "xenohive",
+      "sides": [
+        {
+          "team": 0,
+          "type": "fighter",
+          "ownDesign": true,
+          "forward": true,
+          "activePass": true
+        },
+        {
+          "team": 1,
+          "type": "fighter",
+          "ownDesign": true,
+          "forward": true,
+          "activePass": true
+        }
+      ]
+    },
+    {
+      "faction": "machine",
+      "sides": [
+        {
+          "team": 0,
+          "type": "fighter",
+          "ownDesign": true,
+          "forward": true,
+          "activePass": true
+        },
+        {
+          "team": 1,
+          "type": "fighter",
+          "ownDesign": true,
+          "forward": true,
+          "activePass": true
+        }
+      ]
+    },
+    {
+      "faction": "reavers",
+      "sides": [
+        {
+          "team": 0,
+          "type": "fighter",
+          "ownDesign": true,
+          "forward": true,
+          "activePass": true
+        },
+        {
+          "team": 1,
+          "type": "fighter",
+          "ownDesign": true,
+          "forward": true,
+          "activePass": true
+        }
+      ]
+    },
+    {
+      "faction": "choir",
+      "sides": [
+        {
+          "team": 0,
+          "type": "fighter",
+          "ownDesign": true,
+          "forward": true,
+          "activePass": true
+        },
+        {
+          "team": 1,
+          "type": "fighter",
+          "ownDesign": true,
+          "forward": true,
+          "activePass": true
+        }
+      ]
+    },
+    {
+      "faction": "crystal",
+      "sides": [
+        {
+          "team": 0,
+          "type": "fighter",
+          "ownDesign": true,
+          "forward": true,
+          "activePass": true
+        },
+        {
+          "team": 1,
+          "type": "fighter",
+          "ownDesign": true,
+          "forward": true,
+          "activePass": true
+        }
+      ]
+    },
+    {
+      "faction": "pirates",
+      "sides": [
+        {
+          "team": 0,
+          "type": "fighter",
+          "ownDesign": true,
+          "forward": true,
+          "activePass": true
+        },
+        {
+          "team": 1,
+          "type": "fighter",
+          "ownDesign": true,
+          "forward": true,
+          "activePass": true
+        }
+      ]
+    },
+    {
+      "faction": "veyra",
+      "sides": [
+        {
+          "team": 0,
+          "type": "fighter",
+          "ownDesign": true,
+          "forward": true,
+          "activePass": true
+        },
+        {
+          "team": 1,
+          "type": "fighter",
+          "ownDesign": true,
+          "forward": true,
+          "activePass": true
+        }
+      ]
+    },
+    {
+      "faction": "ancients",
+      "sides": [
+        {
+          "team": 0,
+          "type": "cruiser",
+          "ownDesign": true,
+          "forward": true,
+          "activePass": true
+        },
+        {
+          "team": 1,
+          "type": "cruiser",
+          "ownDesign": true,
+          "forward": true,
+          "activePass": true
+        }
+      ]
+    }
+  ],
+  "save": {
+    "tick": 1205,
+    "memory": {
+      "frame": 100,
+      "targets": [
+        [
+          "0:7",
+          195
+        ],
+        [
+          "1:8",
+          191
+        ]
+      ]
+    },
+    "before": "7aa289909fa0be33cb46a70cb349ca685f06a2904b88b0961a21bd1f29b84a91",
+    "roundtrip": "7aa289909fa0be33cb46a70cb349ca685f06a2904b88b0961a21bd1f29b84a91",
+    "uninterrupted": "85d49a0550fad81f363a97652a5eb145f6cd088ee5dd2070284f73acf23c6aa3",
+    "resumed": "85d49a0550fad81f363a97652a5eb145f6cd088ee5dd2070284f73acf23c6aa3",
+    "rejects": [
+      {
+        "corrupt": "version",
+        "rejected": true,
+        "atomic": true
+      },
+      {
+        "corrupt": "mismatch",
+        "rejected": true,
+        "atomic": true
+      },
+      {
+        "corrupt": "future",
+        "rejected": true,
+        "atomic": true
+      },
+      {
+        "corrupt": "duplicate",
+        "rejected": true,
+        "atomic": true
+      },
+      {
+        "corrupt": "site",
+        "rejected": true,
+        "atomic": true
+      }
+    ],
+    "finite": true,
+    "roster": []
+  },
+  "archive": {
+    "reference": "http://127.0.0.1:53059/",
+    "before": {
+      "state": "a9a4904ce2e578553ae5dcfb0115d3ce9a6c6914504ae6f1ea726ede3ca8761f",
+      "canvas": "74c78e193dcba87d8d9c061033321ccee9b7e65b681d6efe86d178a75b6f14e3",
+      "map": "a33ead8f77b30feb5545414580cc764d5b9a54e632dcc08970780ee644481fd1"
+    },
+    "after": {
+      "state": "a9a4904ce2e578553ae5dcfb0115d3ce9a6c6914504ae6f1ea726ede3ca8761f",
+      "canvas": "74c78e193dcba87d8d9c061033321ccee9b7e65b681d6efe86d178a75b6f14e3",
+      "map": "a33ead8f77b30feb5545414580cc764d5b9a54e632dcc08970780ee644481fd1"
+    },
+    "legacyMode": true
+  },
+  "backends": {
+    "compute": {
+      "active": "cpu",
+      "preference": "cpu",
+      "checking": false,
+      "inFlight": false,
+      "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+      "stats": {
+        "gpuTicks": 0,
+        "cpuRecoveryTicks": 0,
+        "safetyCorrections": 0,
+        "topologyVolumes": 0,
+        "queuedCommands": 0,
+        "lastTickMs": 0,
+        "safetyScans": 0,
+        "safetyIslands": 0,
+        "safetyIslandShips": 0,
+        "safetyFallbacks": 0,
+        "cpuTickMs": 11.17730998440504
+      },
+      "performanceTrial": {
+        "samples": [],
+        "decision": null,
+        "reprobing": false
+      },
+      "errors": [],
+      "lossGuard": {
+        "count": 0,
+        "first": 0
+      },
+      "device": null
+    },
+    "graphics": {
+      "preference": "canvas",
+      "active": "canvas",
+      "checking": false,
+      "reason": "Canvas renderer selected. All gameplay features stay active.",
+      "errors": [],
+      "secureContext": true,
+      "apiAvailable": true,
+      "stats": null,
+      "adapter": null,
+      "contextId": null,
+      "lossGuard": {
+        "count": 0,
+        "first": 0
+      }
+    },
+    "dom": {
+      "rendererStatusText": "CANVAS 2D ACTIVE",
+      "rendererBackend": "canvas",
+      "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+      "rendererBadge": "CANVAS 2D",
+      "simulationStatusText": "COMPATIBILITY SIMULATION",
+      "simulationEngine": "cpu",
+      "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+      "simulationBadge": "CPU SIM",
+      "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+      "simulationTests": "DEVICE TESTS NOT YET RUN"
+    }
+  },
+  "browser": "Chrome/151.0.7922.173",
+  "modules": {
+    "03-main.js": "3fd1142f188b01b303bf113b43dd274c8cf0a119a27cb957b8d3168982659322",
+    "15-frontline.js": "5f55cc49ffed91d9fa3cf48e6185543984ccdf4a67b82f102a54ab5130d74476"
+  },
+  "result": {
+    "fails": 0,
+    "skips": 0,
+    "completed": true,
+    "fatalError": null
+  }
+}

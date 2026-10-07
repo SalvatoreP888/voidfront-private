@@ -1,0 +1,125 @@
+{
+  "label": "mock-engine host isolation only; no shaders or hardware GPU exercised",
+  "sourceSHA256": "3fd1142f188b01b303bf113b43dd274c8cf0a119a27cb957b8d3168982659322",
+  "browser": "Chrome/151.0.7922.173",
+  "runs": [
+    {
+      "probe": false,
+      "frontline": false,
+      "motionCalls": 0,
+      "armed": {
+        "samples": 3,
+        "decision": {
+          "cpuMedianMs": 0.01,
+          "gpuMedianMs": 100,
+          "selected": "cpu",
+          "actors": 1
+        },
+        "reprobing": false,
+        "active": "cpu",
+        "preference": "auto",
+        "epoch": 2,
+        "ready": true,
+        "checking": false,
+        "inFlight": false,
+        "errors": [
+          "No compatible WebGPU adapter."
+        ],
+        "token": 3
+      },
+      "same": true,
+      "finite": true,
+      "goalsSHA256": "271c6df144fc5c515ba51ada91d085a0945f54acadff79890e950b8819818f59"
+    },
+    {
+      "probe": true,
+      "frontline": false,
+      "motionCalls": 1,
+      "armed": {
+        "samples": 3,
+        "decision": {
+          "cpuMedianMs": 0.01,
+          "gpuMedianMs": 100,
+          "selected": "cpu",
+          "actors": 1
+        },
+        "reprobing": false,
+        "active": "cpu",
+        "preference": "auto",
+        "epoch": 2,
+        "ready": true,
+        "checking": false,
+        "inFlight": false,
+        "errors": [
+          "No compatible WebGPU adapter."
+        ],
+        "token": 3
+      },
+      "same": true,
+      "finite": true,
+      "goalsSHA256": "271c6df144fc5c515ba51ada91d085a0945f54acadff79890e950b8819818f59"
+    },
+    {
+      "probe": false,
+      "frontline": true,
+      "motionCalls": 0,
+      "armed": {
+        "samples": 3,
+        "decision": {
+          "cpuMedianMs": 0.01,
+          "gpuMedianMs": 100,
+          "selected": "cpu",
+          "actors": 1
+        },
+        "reprobing": false,
+        "active": "cpu",
+        "preference": "auto",
+        "epoch": 2,
+        "ready": true,
+        "checking": false,
+        "inFlight": false,
+        "errors": [
+          "No compatible WebGPU adapter."
+        ],
+        "token": 3
+      },
+      "same": true,
+      "finite": true,
+      "goalsSHA256": "77aabfc25d981c9708e0933b066edf0f1c967b6fa4a7726d8cf33d9aece61cc8"
+    },
+    {
+      "probe": true,
+      "frontline": true,
+      "motionCalls": 1,
+      "armed": {
+        "samples": 3,
+        "decision": {
+          "cpuMedianMs": 0.01,
+          "gpuMedianMs": 100,
+          "selected": "cpu",
+          "actors": 1
+        },
+        "reprobing": false,
+        "active": "cpu",
+        "preference": "auto",
+        "epoch": 2,
+        "ready": true,
+        "checking": false,
+        "inFlight": false,
+        "errors": [
+          "No compatible WebGPU adapter."
+        ],
+        "token": 3
+      },
+      "same": true,
+      "finite": true,
+      "goalsSHA256": "77aabfc25d981c9708e0933b066edf0f1c967b6fa4a7726d8cf33d9aece61cc8"
+    }
+  ],
+  "equal": true,
+  "errors": [],
+  "result": {
+    "fails": 0,
+    "skips": 0
+  }
+}

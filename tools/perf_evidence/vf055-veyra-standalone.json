@@ -1,0 +1,893 @@
+{
+  "label": "VF-054 software CPU/Canvas; saucer combat and frozen VF-053 compatibility",
+  "url": "http://127.0.0.1:53058/Voidfront_Ancients_Ascendant.html",
+  "args": [
+    "--no-sandbox",
+    "--disable-gpu-sandbox",
+    "--enable-unsafe-swiftshader"
+  ],
+  "checks": [
+    {
+      "name": "Veyra is selectable on either side, including mirror battles",
+      "pass": true
+    },
+    {
+      "name": "Visible Start creates two live V3 saucer fleets",
+      "pass": true
+    },
+    {
+      "name": "First contact preset configures Aegis versus Veyra",
+      "pass": true
+    },
+    {
+      "name": "Shipyard library exposes all eight original saucer designs",
+      "pass": true,
+      "detail": {
+        "names": [
+          "Glimmer scout",
+          "Eclipse bomber",
+          "Orbit surveyor",
+          "Umbra sentinel",
+          "Parallax cruiser",
+          "Syzygy battlesaucer",
+          "Cradle carrier",
+          "First Contact mothership"
+        ],
+        "value": "138"
+      }
+    },
+    {
+      "name": "Shipyard loads a connected saucer with all three physical weapon systems",
+      "pass": true
+    },
+    {
+      "name": "Visible Shipyard deploy creates a real custom Veyra ship",
+      "pass": true
+    },
+    {
+      "name": "Mobile saucer editor keeps its grid and deploy control within the screen",
+      "pass": true
+    },
+    {
+      "name": "lens: real physical volley preserves its total energy and damages a hull",
+      "pass": true,
+      "detail": {
+        "kind": "lens",
+        "charged": true,
+        "volley": {
+          "count": 2,
+          "damage": 96,
+          "speeds": [
+            329.99999999999994,
+            329.99999999999994
+          ],
+          "guided": true,
+          "events": 0
+        },
+        "shots": 4,
+        "damage": 76.42334096109835,
+        "impacts": 4,
+        "finite": true,
+        "velocityProtocol": true
+      }
+    },
+    {
+      "name": "lens: actual mounted charge precedes guided flight",
+      "pass": true,
+      "detail": {
+        "kind": "lens",
+        "charged": true,
+        "volley": {
+          "count": 2,
+          "damage": 96,
+          "speeds": [
+            329.99999999999994,
+            329.99999999999994
+          ],
+          "guided": true,
+          "events": 0
+        },
+        "shots": 4,
+        "damage": 76.42334096109835,
+        "impacts": 4,
+        "finite": true,
+        "velocityProtocol": true
+      }
+    },
+    {
+      "name": "convergence: real physical volley preserves its total energy and damages a hull",
+      "pass": true,
+      "detail": {
+        "kind": "convergence",
+        "charged": true,
+        "volley": {
+          "count": 3,
+          "damage": 250,
+          "speeds": [
+            260,
+            260,
+            260
+          ],
+          "guided": true,
+          "events": 0
+        },
+        "shots": 3,
+        "damage": 81.04622425629293,
+        "impacts": 7,
+        "finite": true,
+        "velocityProtocol": true
+      }
+    },
+    {
+      "name": "convergence: actual mounted charge precedes guided flight",
+      "pass": true,
+      "detail": {
+        "kind": "convergence",
+        "charged": true,
+        "volley": {
+          "count": 3,
+          "damage": 250,
+          "speeds": [
+            260,
+            260,
+            260
+          ],
+          "guided": true,
+          "events": 0
+        },
+        "shots": 3,
+        "damage": 81.04622425629293,
+        "impacts": 7,
+        "finite": true,
+        "velocityProtocol": true
+      }
+    },
+    {
+      "name": "pulse: real physical volley preserves its total energy and damages a hull",
+      "pass": true,
+      "detail": {
+        "kind": "pulse",
+        "charged": false,
+        "volley": {
+          "count": 1,
+          "damage": 18,
+          "speeds": [
+            700
+          ],
+          "guided": false,
+          "events": 0
+        },
+        "shots": 16,
+        "damage": 144.7878718535469,
+        "impacts": 22,
+        "finite": true,
+        "velocityProtocol": true
+      }
+    },
+    {
+      "name": "Disc contacts drain real directional shields",
+      "pass": true,
+      "detail": {
+        "before": 1724.9999999999998,
+        "after": 1604.9999999999998,
+        "shots": 2
+      }
+    },
+    {
+      "name": "Pulse screen chooses a fighter ahead of a closer capital",
+      "pass": true,
+      "detail": {
+        "target": 201,
+        "fighter": 201,
+        "capital": 200,
+        "shots": 1
+      }
+    },
+    {
+      "name": "Energy-fed emitters still fire after the physical ammo store is cut",
+      "pass": true,
+      "detail": {
+        "alive": true,
+        "ammo": 0,
+        "shots": 2
+      }
+    },
+    {
+      "name": "Cutting a charging emitter cancels launch; repair restores it",
+      "pass": true,
+      "detail": {
+        "wasCharging": true,
+        "health": 0,
+        "shots": 0,
+        "charging": false,
+        "alive": true,
+        "repairedShots": 2
+      }
+    },
+    {
+      "name": "Friendly capital hulls obstruct a saucer firing lane",
+      "pass": true,
+      "detail": {
+        "shots": 0,
+        "alive": true
+      }
+    },
+    {
+      "name": "Damaged ship, charging emitter and in-flight discs resume the entire saved graph exactly",
+      "pass": true,
+      "detail": {
+        "activeDiscs": 2,
+        "activeCharge": true,
+        "uninterrupted": "1ee64c10bc44133ff77dd95e5136f6478a76a96d25ffc5b5336614eee27a2b2b",
+        "resumed": "1ee64c10bc44133ff77dd95e5136f6478a76a96d25ffc5b5336614eee27a2b2b",
+        "rejected": true,
+        "mountRejected": true,
+        "atomic": true
+      }
+    },
+    {
+      "name": "Invalid disc guidance and emitter charge reject without changing the battle",
+      "pass": true,
+      "detail": {
+        "activeDiscs": 2,
+        "activeCharge": true,
+        "uninterrupted": "1ee64c10bc44133ff77dd95e5136f6478a76a96d25ffc5b5336614eee27a2b2b",
+        "resumed": "1ee64c10bc44133ff77dd95e5136f6478a76a96d25ffc5b5336614eee27a2b2b",
+        "rejected": true,
+        "mountRejected": true,
+        "atomic": true
+      }
+    },
+    {
+      "name": "Reused disc objects cannot give ordinary shells alien guidance",
+      "pass": true,
+      "detail": {
+        "before": {
+          "created": 12,
+          "reused": 24,
+          "pooled": 2,
+          "retired": 0
+        },
+        "after": {
+          "created": 12,
+          "reused": 26,
+          "pooled": 0,
+          "retired": 0
+        },
+        "count": 2,
+        "actualReuse": true,
+        "clean": true
+      }
+    },
+    {
+      "name": "Fully armed Veyra / aegis capital duel survives the opening and exchanges real hits",
+      "pass": true,
+      "detail": {
+        "enemy": "aegis",
+        "death": 65,
+        "trace": [
+          {
+            "second": 15,
+            "a": 0.9469430799544861,
+            "b": 1,
+            "aShots": 17,
+            "bShot": 14.816666666666983
+          },
+          {
+            "second": 30,
+            "a": 0.442019815169428,
+            "b": 1,
+            "aShots": 30,
+            "bShot": 29.999999999999577
+          },
+          {
+            "second": 45,
+            "a": 0.38444481447561957,
+            "b": 1,
+            "aShots": 30,
+            "bShot": 44.73333333333208
+          },
+          {
+            "second": 60,
+            "a": 0.32352010656897845,
+            "b": 1,
+            "aShots": 30,
+            "bShot": 59.93333333333121
+          }
+        ],
+        "shots": 30,
+        "bShot": 63.13333333333103,
+        "impacts": 682,
+        "finite": true,
+        "roster": []
+      }
+    },
+    {
+      "name": "Fully armed Veyra / imperium capital duel survives the opening and exchanges real hits",
+      "pass": true,
+      "detail": {
+        "enemy": "imperium",
+        "death": null,
+        "trace": [
+          {
+            "second": 15,
+            "a": 0.9423694946299226,
+            "b": 1,
+            "aShots": 19,
+            "bShot": 14.76666666666698
+          },
+          {
+            "second": 30,
+            "a": 0.8442705297921349,
+            "b": 1,
+            "aShots": 43,
+            "bShot": 29.24999999999962
+          },
+          {
+            "second": 45,
+            "a": 0.4127855021785585,
+            "b": 1,
+            "aShots": 43,
+            "bShot": 44.316666666665434
+          },
+          {
+            "second": 60,
+            "a": 0.3436683040546166,
+            "b": 1,
+            "aShots": 43,
+            "bShot": 59.83333333333122
+          },
+          {
+            "second": 75,
+            "a": 0.26848166958066216,
+            "b": 1,
+            "aShots": 43,
+            "bShot": 74.9666666666637
+          },
+          {
+            "second": 90,
+            "a": 0.23167374351289097,
+            "b": 1,
+            "aShots": 43,
+            "bShot": 89.76666666666286
+          },
+          {
+            "second": 105,
+            "a": 0.1679710265589876,
+            "b": 1,
+            "aShots": 43,
+            "bShot": 103.86666666666206
+          },
+          {
+            "second": 120,
+            "a": 0.1159575944273305,
+            "b": 1,
+            "aShots": 43,
+            "bShot": 119.38333333332784
+          }
+        ],
+        "shots": 43,
+        "bShot": 119.38333333332784,
+        "impacts": 1920,
+        "finite": true,
+        "roster": []
+      }
+    },
+    {
+      "name": "Fully armed Veyra / veyra capital duel survives the opening and exchanges real hits",
+      "pass": true,
+      "detail": {
+        "enemy": "veyra",
+        "death": null,
+        "trace": [
+          {
+            "second": 15,
+            "a": 0.9484167291094275,
+            "b": 0.9484167291094275,
+            "aShots": 18,
+            "bShot": 13.866666666666935
+          },
+          {
+            "second": 30,
+            "a": 0.9076402186884246,
+            "b": 0.9076402186884246,
+            "aShots": 30,
+            "bShot": 28.483333333332997
+          },
+          {
+            "second": 45,
+            "a": 0.8715372020092693,
+            "b": 0.8715372020092693,
+            "aShots": 38,
+            "bShot": 39.683333333332364
+          },
+          {
+            "second": 60,
+            "a": 0.8579163544528625,
+            "b": 0.8579163544528625,
+            "aShots": 46,
+            "bShot": 50.88333333333173
+          },
+          {
+            "second": 75,
+            "a": 0.8579163544528625,
+            "b": 0.8579163544528625,
+            "aShots": 46,
+            "bShot": 50.88333333333173
+          },
+          {
+            "second": 90,
+            "a": 0.8579163544528625,
+            "b": 0.8579163544528625,
+            "aShots": 46,
+            "bShot": 50.88333333333173
+          },
+          {
+            "second": 105,
+            "a": 0.8579163544528625,
+            "b": 0.8579163544528625,
+            "aShots": 46,
+            "bShot": 50.88333333333173
+          },
+          {
+            "second": 120,
+            "a": 0.8579163544528625,
+            "b": 0.8579163544528625,
+            "aShots": 46,
+            "bShot": 50.88333333333173
+          }
+        ],
+        "shots": 46,
+        "bShot": 50.88333333333173,
+        "impacts": 90,
+        "finite": true,
+        "roster": []
+      }
+    },
+    {
+      "name": "Frozen VF-053 aegis / xenohive retains complete state and both painted canvases",
+      "pass": true,
+      "detail": {
+        "defender": "aegis",
+        "attacker": "xenohive",
+        "before": {
+          "state": "d4ac06c484b4b8c72d2025472d952a2d4e24f31528148fec45b9e9ea269e9e22",
+          "canvas": "6a94145e1ec2a33ae1620f4dc4344d5b90d3297166721a64692e6d887a1644ed",
+          "map": "c0e9802386c5b7c35a68d466db17f14732ab39c0f728e879f75f6f96bd55ae59"
+        },
+        "after": {
+          "state": "d4ac06c484b4b8c72d2025472d952a2d4e24f31528148fec45b9e9ea269e9e22",
+          "canvas": "6a94145e1ec2a33ae1620f4dc4344d5b90d3297166721a64692e6d887a1644ed",
+          "map": "c0e9802386c5b7c35a68d466db17f14732ab39c0f728e879f75f6f96bd55ae59"
+        }
+      }
+    },
+    {
+      "name": "Frozen VF-053 machine / militia retains complete state and both painted canvases",
+      "pass": true,
+      "detail": {
+        "defender": "machine",
+        "attacker": "militia",
+        "before": {
+          "state": "fb337b618f655ab4fd2ca3807841d1b6bb854544c60c2db804701cf1f1d620c2",
+          "canvas": "7b06983b6a276abca235ae283aab331c404e1fb29ca7c93bc8345d195e455a7c",
+          "map": "63066aaeed86ad4a86e7ba68090f6c222b757d2a030c01be29cde2dd11edba33"
+        },
+        "after": {
+          "state": "fb337b618f655ab4fd2ca3807841d1b6bb854544c60c2db804701cf1f1d620c2",
+          "canvas": "7b06983b6a276abca235ae283aab331c404e1fb29ca7c93bc8345d195e455a7c",
+          "map": "63066aaeed86ad4a86e7ba68090f6c222b757d2a030c01be29cde2dd11edba33"
+        }
+      }
+    },
+    {
+      "name": "Selected saucer displays all three actual mounted weapon readouts",
+      "pass": true
+    },
+    {
+      "name": "Mobile battle setup exposes the saucer faction without horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "No browser or console errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "combat": {
+    "rows": [
+      {
+        "kind": "lens",
+        "charged": true,
+        "volley": {
+          "count": 2,
+          "damage": 96,
+          "speeds": [
+            329.99999999999994,
+            329.99999999999994
+          ],
+          "guided": true,
+          "events": 0
+        },
+        "shots": 4,
+        "damage": 76.42334096109835,
+        "impacts": 4,
+        "finite": true,
+        "velocityProtocol": true
+      },
+      {
+        "kind": "convergence",
+        "charged": true,
+        "volley": {
+          "count": 3,
+          "damage": 250,
+          "speeds": [
+            260,
+            260,
+            260
+          ],
+          "guided": true,
+          "events": 0
+        },
+        "shots": 3,
+        "damage": 81.04622425629293,
+        "impacts": 7,
+        "finite": true,
+        "velocityProtocol": true
+      },
+      {
+        "kind": "pulse",
+        "charged": false,
+        "volley": {
+          "count": 1,
+          "damage": 18,
+          "speeds": [
+            700
+          ],
+          "guided": false,
+          "events": 0
+        },
+        "shots": 16,
+        "damage": 144.7878718535469,
+        "impacts": 22,
+        "finite": true,
+        "velocityProtocol": true
+      }
+    ],
+    "shields": {
+      "before": 1724.9999999999998,
+      "after": 1604.9999999999998,
+      "shots": 2
+    },
+    "screening": {
+      "target": 201,
+      "fighter": 201,
+      "capital": 200,
+      "shots": 1
+    },
+    "energyOnly": {
+      "alive": true,
+      "ammo": 0,
+      "shots": 2
+    },
+    "damaged": {
+      "wasCharging": true,
+      "health": 0,
+      "shots": 0,
+      "charging": false,
+      "alive": true,
+      "repairedShots": 2
+    },
+    "blocked": {
+      "shots": 0,
+      "alive": true
+    },
+    "save": {
+      "activeDiscs": 2,
+      "activeCharge": true,
+      "uninterrupted": "1ee64c10bc44133ff77dd95e5136f6478a76a96d25ffc5b5336614eee27a2b2b",
+      "resumed": "1ee64c10bc44133ff77dd95e5136f6478a76a96d25ffc5b5336614eee27a2b2b",
+      "rejected": true,
+      "mountRejected": true,
+      "atomic": true
+    },
+    "pool": {
+      "before": {
+        "created": 12,
+        "reused": 24,
+        "pooled": 2,
+        "retired": 0
+      },
+      "after": {
+        "created": 12,
+        "reused": 26,
+        "pooled": 0,
+        "retired": 0
+      },
+      "count": 2,
+      "actualReuse": true,
+      "clean": true
+    }
+  },
+  "duels": [
+    {
+      "enemy": "aegis",
+      "death": 65,
+      "trace": [
+        {
+          "second": 15,
+          "a": 0.9469430799544861,
+          "b": 1,
+          "aShots": 17,
+          "bShot": 14.816666666666983
+        },
+        {
+          "second": 30,
+          "a": 0.442019815169428,
+          "b": 1,
+          "aShots": 30,
+          "bShot": 29.999999999999577
+        },
+        {
+          "second": 45,
+          "a": 0.38444481447561957,
+          "b": 1,
+          "aShots": 30,
+          "bShot": 44.73333333333208
+        },
+        {
+          "second": 60,
+          "a": 0.32352010656897845,
+          "b": 1,
+          "aShots": 30,
+          "bShot": 59.93333333333121
+        }
+      ],
+      "shots": 30,
+      "bShot": 63.13333333333103,
+      "impacts": 682,
+      "finite": true,
+      "roster": []
+    },
+    {
+      "enemy": "imperium",
+      "death": null,
+      "trace": [
+        {
+          "second": 15,
+          "a": 0.9423694946299226,
+          "b": 1,
+          "aShots": 19,
+          "bShot": 14.76666666666698
+        },
+        {
+          "second": 30,
+          "a": 0.8442705297921349,
+          "b": 1,
+          "aShots": 43,
+          "bShot": 29.24999999999962
+        },
+        {
+          "second": 45,
+          "a": 0.4127855021785585,
+          "b": 1,
+          "aShots": 43,
+          "bShot": 44.316666666665434
+        },
+        {
+          "second": 60,
+          "a": 0.3436683040546166,
+          "b": 1,
+          "aShots": 43,
+          "bShot": 59.83333333333122
+        },
+        {
+          "second": 75,
+          "a": 0.26848166958066216,
+          "b": 1,
+          "aShots": 43,
+          "bShot": 74.9666666666637
+        },
+        {
+          "second": 90,
+          "a": 0.23167374351289097,
+          "b": 1,
+          "aShots": 43,
+          "bShot": 89.76666666666286
+        },
+        {
+          "second": 105,
+          "a": 0.1679710265589876,
+          "b": 1,
+          "aShots": 43,
+          "bShot": 103.86666666666206
+        },
+        {
+          "second": 120,
+          "a": 0.1159575944273305,
+          "b": 1,
+          "aShots": 43,
+          "bShot": 119.38333333332784
+        }
+      ],
+      "shots": 43,
+      "bShot": 119.38333333332784,
+      "impacts": 1920,
+      "finite": true,
+      "roster": []
+    },
+    {
+      "enemy": "veyra",
+      "death": null,
+      "trace": [
+        {
+          "second": 15,
+          "a": 0.9484167291094275,
+          "b": 0.9484167291094275,
+          "aShots": 18,
+          "bShot": 13.866666666666935
+        },
+        {
+          "second": 30,
+          "a": 0.9076402186884246,
+          "b": 0.9076402186884246,
+          "aShots": 30,
+          "bShot": 28.483333333332997
+        },
+        {
+          "second": 45,
+          "a": 0.8715372020092693,
+          "b": 0.8715372020092693,
+          "aShots": 38,
+          "bShot": 39.683333333332364
+        },
+        {
+          "second": 60,
+          "a": 0.8579163544528625,
+          "b": 0.8579163544528625,
+          "aShots": 46,
+          "bShot": 50.88333333333173
+        },
+        {
+          "second": 75,
+          "a": 0.8579163544528625,
+          "b": 0.8579163544528625,
+          "aShots": 46,
+          "bShot": 50.88333333333173
+        },
+        {
+          "second": 90,
+          "a": 0.8579163544528625,
+          "b": 0.8579163544528625,
+          "aShots": 46,
+          "bShot": 50.88333333333173
+        },
+        {
+          "second": 105,
+          "a": 0.8579163544528625,
+          "b": 0.8579163544528625,
+          "aShots": 46,
+          "bShot": 50.88333333333173
+        },
+        {
+          "second": 120,
+          "a": 0.8579163544528625,
+          "b": 0.8579163544528625,
+          "aShots": 46,
+          "bShot": 50.88333333333173
+        }
+      ],
+      "shots": 46,
+      "bShot": 50.88333333333173,
+      "impacts": 90,
+      "finite": true,
+      "roster": []
+    }
+  ],
+  "reference": "http://127.0.0.1:53061/",
+  "archives": [
+    {
+      "defender": "aegis",
+      "attacker": "xenohive",
+      "before": {
+        "state": "d4ac06c484b4b8c72d2025472d952a2d4e24f31528148fec45b9e9ea269e9e22",
+        "canvas": "6a94145e1ec2a33ae1620f4dc4344d5b90d3297166721a64692e6d887a1644ed",
+        "map": "c0e9802386c5b7c35a68d466db17f14732ab39c0f728e879f75f6f96bd55ae59"
+      },
+      "after": {
+        "state": "d4ac06c484b4b8c72d2025472d952a2d4e24f31528148fec45b9e9ea269e9e22",
+        "canvas": "6a94145e1ec2a33ae1620f4dc4344d5b90d3297166721a64692e6d887a1644ed",
+        "map": "c0e9802386c5b7c35a68d466db17f14732ab39c0f728e879f75f6f96bd55ae59"
+      }
+    },
+    {
+      "defender": "machine",
+      "attacker": "militia",
+      "before": {
+        "state": "fb337b618f655ab4fd2ca3807841d1b6bb854544c60c2db804701cf1f1d620c2",
+        "canvas": "7b06983b6a276abca235ae283aab331c404e1fb29ca7c93bc8345d195e455a7c",
+        "map": "63066aaeed86ad4a86e7ba68090f6c222b757d2a030c01be29cde2dd11edba33"
+      },
+      "after": {
+        "state": "fb337b618f655ab4fd2ca3807841d1b6bb854544c60c2db804701cf1f1d620c2",
+        "canvas": "7b06983b6a276abca235ae283aab331c404e1fb29ca7c93bc8345d195e455a7c",
+        "map": "63066aaeed86ad4a86e7ba68090f6c222b757d2a030c01be29cde2dd11edba33"
+      }
+    }
+  ],
+  "backends": {
+    "compute": {
+      "active": "cpu",
+      "preference": "cpu",
+      "checking": false,
+      "inFlight": false,
+      "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+      "stats": {
+        "gpuTicks": 0,
+        "cpuRecoveryTicks": 0,
+        "safetyCorrections": 0,
+        "topologyVolumes": 0,
+        "queuedCommands": 0,
+        "lastTickMs": 0,
+        "safetyScans": 0,
+        "safetyIslands": 0,
+        "safetyIslandShips": 0,
+        "safetyFallbacks": 0,
+        "cpuTickMs": 12.787393340844005
+      },
+      "performanceTrial": {
+        "samples": [],
+        "decision": null,
+        "reprobing": false
+      },
+      "errors": [],
+      "lossGuard": {
+        "count": 0,
+        "first": 0
+      },
+      "device": null
+    },
+    "graphics": {
+      "preference": "canvas",
+      "active": "canvas",
+      "checking": false,
+      "reason": "Canvas renderer selected. All gameplay features stay active.",
+      "errors": [],
+      "secureContext": true,
+      "apiAvailable": true,
+      "stats": null,
+      "adapter": null,
+      "contextId": null,
+      "lossGuard": {
+        "count": 0,
+        "first": 0
+      }
+    },
+    "dom": {
+      "rendererStatusText": "CANVAS 2D ACTIVE",
+      "rendererBackend": "canvas",
+      "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+      "rendererBadge": "CANVAS 2D",
+      "simulationStatusText": "COMPATIBILITY SIMULATION",
+      "simulationEngine": "cpu",
+      "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+      "simulationBadge": "CPU SIM",
+      "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+      "simulationTests": "DEVICE TESTS NOT YET RUN"
+    }
+  },
+  "modules": {
+    "03-main.js": "3fd1142f188b01b303bf113b43dd274c8cf0a119a27cb957b8d3168982659322",
+    "07-v2-assets.js": "3fceb3c03dc42c58bceb2ce5372f871ed93cfc74674fb673adc4c44d710a2f6d",
+    "08-v2-ui.js": "d5686f10a4d257d71a03ecf25d22c761429e3e8134a1336454efc0bde699fa5e",
+    "10-component-core.js": "a40971dcbd785bcde8495e3e715e19a535734711750a19ded1c043b7e3ddaa53",
+    "14-veyra.js": "3eb6fbef958b42377eb4a75775c0baa89370d29f4279ebca7ab69f25569e1bbc"
+  },
+  "result": {
+    "fails": 0,
+    "skips": 0,
+    "completed": true,
+    "fatalError": null
+  }
+}

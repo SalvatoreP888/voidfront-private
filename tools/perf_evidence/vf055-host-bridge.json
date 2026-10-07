@@ -1,0 +1,129 @@
+{
+  "capturedAt": "2026-10-07T03:55:08.488Z",
+  "label": "Software host packet fidelity; GPU shaders/devices unqualified",
+  "reference": "bd29b89da859bac8c504896e5d224eeca441fc57 same frontline rules, complete ordered JS arithmetic",
+  "editions": [
+    "v3"
+  ],
+  "baselineWasmOff": true,
+  "browser": "Chrome/151.0.7922.173",
+  "args": [
+    "--no-sandbox",
+    "--disable-gpu-sandbox",
+    "--enable-unsafe-swiftshader"
+  ],
+  "cases": [
+    {
+      "edition": "v3",
+      "count": 1000,
+      "variants": {
+        "baseline": {
+          "actors": 1000,
+          "bytes": 384000,
+          "packet": "06cf49b1fe6c439ab8e20f5f83639fd414e6555ff48a81562723706cb1e515a6",
+          "state": "1503843ecc7918aff4e49af813b415a10485fc91c0acbb0b3a5e63d4f79f2ef7",
+          "kernel": {
+            "calls": 0,
+            "candidates": 0,
+            "jsCalls": 40953,
+            "invalidations": 0,
+            "packed": 0,
+            "appended": 0,
+            "rebuilds": 0,
+            "ready": false,
+            "active": false,
+            "reason": "WebAssembly unavailable or disabled",
+            "capacity": 0,
+            "packedActors": 0,
+            "memoryBytes": 0,
+            "rows": 0
+          }
+        },
+        "candidate": {
+          "actors": 1000,
+          "bytes": 384000,
+          "packet": "06cf49b1fe6c439ab8e20f5f83639fd414e6555ff48a81562723706cb1e515a6",
+          "state": "1503843ecc7918aff4e49af813b415a10485fc91c0acbb0b3a5e63d4f79f2ef7",
+          "kernel": {
+            "calls": 39799,
+            "candidates": 5078858,
+            "jsCalls": 1154,
+            "invalidations": 0,
+            "packed": 120724,
+            "appended": 120724,
+            "rebuilds": 0,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 1024,
+            "packedActors": 1000,
+            "memoryBytes": 262144,
+            "rows": 107
+          }
+        }
+      }
+    },
+    {
+      "edition": "v3",
+      "count": 2000,
+      "variants": {
+        "baseline": {
+          "actors": 2000,
+          "bytes": 768000,
+          "packet": "cc0a47ec250b0f9462c2003f981c82eab06ea9fb88601375375f29b1013ed45b",
+          "state": "938f077c52b666422dffeb39e6ea4c3a801dde35c2f4c6a08b58a315efd296e1",
+          "kernel": {
+            "calls": 0,
+            "candidates": 0,
+            "jsCalls": 82619,
+            "invalidations": 0,
+            "packed": 0,
+            "appended": 0,
+            "rebuilds": 0,
+            "ready": false,
+            "active": false,
+            "reason": "WebAssembly unavailable or disabled",
+            "capacity": 0,
+            "packedActors": 0,
+            "memoryBytes": 0,
+            "rows": 0
+          }
+        },
+        "candidate": {
+          "actors": 2000,
+          "bytes": 768000,
+          "packet": "cc0a47ec250b0f9462c2003f981c82eab06ea9fb88601375375f29b1013ed45b",
+          "state": "938f077c52b666422dffeb39e6ea4c3a801dde35c2f4c6a08b58a315efd296e1",
+          "kernel": {
+            "calls": 82522,
+            "candidates": 13732431,
+            "jsCalls": 97,
+            "invalidations": 0,
+            "packed": 242000,
+            "appended": 242000,
+            "rebuilds": 0,
+            "ready": true,
+            "active": false,
+            "reason": "",
+            "capacity": 2048,
+            "packedActors": 2000,
+            "memoryBytes": 393216,
+            "rows": 120
+          }
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "modules": {
+    "03-main.js": "3fd1142f188b01b303bf113b43dd274c8cf0a119a27cb957b8d3168982659322",
+    "09-performance-core.js": "758041b005414e4ab24a3f15319f44e8df76c837fcf6c92118f73ddf6b7ef8ee",
+    "10-component-core.js": "a40971dcbd785bcde8495e3e715e19a535734711750a19ded1c043b7e3ddaa53"
+  },
+  "result": {
+    "fails": 0,
+    "skips": 0,
+    "completed": true,
+    "fatalError": null
+  }
+}

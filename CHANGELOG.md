@@ -18,6 +18,11 @@
   objective. Contact IDs and empty decisions survive mid-frame saves and are
   isolated from compute probes. Archived battles keep their recorded AI rules;
   starting a new battle uses frontline commitment.
+- Verification: all 51 command gates pass, including standalone frontline
+  controls, all sixteen factions, frozen complete-state/pixel continuation,
+  five sustained scenarios and nine autonomous fleet comparisons through
+  5,000 ships. See [VF-055 verification](docs/VF055_VERIFICATION.md) for exact
+  source hashes, raw results and measurement limits.
 
 ## 2026-10-07 — VF-054: Veyra Visitors saucer fleet
 

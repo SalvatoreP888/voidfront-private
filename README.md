@@ -82,6 +82,8 @@ Bombers share strike windows, fighters prioritize threats to their wing, and
 surviving wings regroup after carrier loss. Your orders and repair withdrawals
 still take priority. Loading an older live battle retains its recorded rules;
 start a new battle to use frontline commitment.
+See [VF-055 verification](docs/VF055_VERIFICATION.md) for the flight, archive
+and large-fleet checks.
 Enable Sound to hear faction signatures. **Overview → Battle chronicle** tracks
 actual hull damage, losses, Concord captures and standout ships.
 
