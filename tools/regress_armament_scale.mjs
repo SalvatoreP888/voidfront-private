@@ -22,10 +22,15 @@ try{
  for(const size of sizes){const row={size,legacy:[],refitted:[]};for(let run=0;run<repeats;run++){
   // Produce an actual VF057 checkpoint containing original blueprints.
   await ready(baseline);await page.evaluate(setupSwarmBattle,{ships:size});await page.evaluate(()=>{vf().__test.state().options.shakes=false;for(const s of vf().__test.state().ships)if(s.alive){s.order=null;s.scan=0;}vf().__test.refreshSpatialIndex();vf().__test.step(180);});
-  const saved=await page.evaluate(()=>vf().__v3.capture()),original=await bench(),reference=await snapshot();check(size+' original '+run+': complete physical reference is finite',original.finite&&!original.roster.length&&original.rounds>0);
+  const saved=await page.evaluate(()=>vf().__v3.capture()),original=await bench(),uninterrupted=await snapshot();check(size+' original '+run+': complete physical reference is finite',original.finite&&!original.roster.length&&original.rounds>0);
+  // SaveCodec intentionally omits transient hit flashes. Load the same archive
+  // in VF057 as well: compare exact uninterrupted physical state, and exact
+  // actually resumed pixels between both builds without removing any effects.
+  await ready(baseline);await page.evaluate(async saved=>{await vf().__v3.load(saved);vf().__test.pause(true);},saved);const referenceAfterLoad=await bench(),reference=await snapshot();
+  check(size+' original reload '+run+': uninterrupted complete state retained',uninterrupted.state===reference.state&&uninterrupted.minimap===reference.minimap);
   await ready(base);await page.evaluate(async saved=>{await vf().__v3.load(saved);vf().__test.pause(true);},saved);const continued=await bench(),resumed=await snapshot();
   check(size+' archived '+run+': exact complete continuation, battle and minimap',JSON.stringify(reference)===JSON.stringify(resumed),JSON.stringify({reference,resumed}));check(size+' archived '+run+': legacy loadout retained',!continued.marker&&continued.finite&&!continued.roster.length);
-  row.legacy.push({original,continued,reference,resumed});
+  row.legacy.push({original,referenceAfterLoad,continued,uninterrupted,reference,resumed});
   await page.evaluate(setupSwarmBattle,{ships:size});await page.evaluate(()=>{vf().__test.state().options.shakes=false;for(const s of vf().__test.state().ships)if(s.alive){s.order=null;s.scan=0;}vf().__test.refreshSpatialIndex();vf().__test.step(180);});const upgraded=await bench();
   check(size+' upgraded '+run+': all ships physically simulated with actual ordnance',upgraded.marker==='arsenal-v1'&&upgraded.finite&&!upgraded.roster.length&&upgraded.rounds>0&&upgraded.kernel.ready,JSON.stringify(upgraded));row.refitted.push(upgraded);
  }evidence.cases.push(row);console.log(JSON.stringify(row));}
