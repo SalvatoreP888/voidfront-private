@@ -81,9 +81,13 @@ they sweep a clear front rather than parking in square grids behind the gates.
 Bombers share strike windows, fighters prioritize threats to their wing, and
 surviving wings regroup after carrier loss. Your orders and repair withdrawals
 still take priority. Loading an older live battle retains its recorded rules;
-start a new battle to use frontline commitment.
-See [VF-055 verification](docs/VF055_VERIFICATION.md) for the flight, archive
-and large-fleet checks.
+start a new battle to use the latest faction tactics. Wings now spread across
+local opposing contacts and approach through wider lanes. Militia uses broad
+flanks, Veyra pairs converge, Machine cells coordinate focus preferences within
+each ship's sensors, and human capitals maintain firing lines. Fighters keep
+their attack and evasion passes; your orders still take priority.
+See [VF-056 verification](docs/VF056_VERIFICATION.md) for the tactics,
+compatibility and measured large-battle optimizations.
 Enable Sound to hear faction signatures. **Overview → Battle chronicle** tracks
 actual hull damage, losses, Concord captures and standout ships.
 

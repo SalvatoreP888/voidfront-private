@@ -192,9 +192,9 @@ jobs:
       - name: Complete V3 CPU/GPU host packet equivalence
         env:
           VF_BASELINE_URL: http://127.0.0.1:8742/?v3-reference=js
-          VF_BASELINE_COMMIT: VF-049 same content, ordered JS arithmetic
+          VF_BASELINE_COMMIT: VF-056 same faction fronts, ordered JS arithmetic
           VF_BASELINE_WASM_OFF: '1'
-          VF_EVIDENCE_NAME: vf049-host-bridge-ci.json
+          VF_EVIDENCE_NAME: vf056-host-bridge-ci.json
         run: node tools/regress_steering_bridge.mjs
       - name: Existing pilots, tactics, formations and sandbox behavior
         run: |

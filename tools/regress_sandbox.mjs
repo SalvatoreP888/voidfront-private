@@ -12,6 +12,10 @@ try{
   function clear(){for(const s of t.state().ships)s.alive=false;t.state().rounds.length=0;t.state().pending.length=0;t.__save.syncRoster(t.state().ships);t.refreshSpatialIndex();}
   function pair(a='aegis',b='xenohive'){t.setFaction(0,a,true);t.setFaction(1,b,true);t.pause(true);t.state().options.production=false;t.state().options.reinforce=true;clear();}
   pair();
+  // Retain one real, undamaged human assembly for detached guard fixtures.
+  // It remains outside the later live world after the ordinary resets below.
+  const guardTemplate=t.state().ships.find(s=>s.type==='cruiser'&&s.arsenal?.mounts.length&&s.extraArsenal?.mounts.length);
+  if(!guardTemplate)throw Error('Missing real dual-arsenal generation-guard fixture');
   for(const disabled of [0,1]){
    const st=t.state();st.options.reinforceDefender=disabled!==0;st.options.reinforceAttacker=disabled!==1;st.homeTimer[0]=st.homeTimer[1]=0;
    for(const n of st.sites)n.build=0;
@@ -101,13 +105,33 @@ try{
   const chron=t.chronicle();check('Chronicle records actual enemy hull damage',chron.damage.some(d=>d>0)&&Object.values(chron.heroes).some(h=>h.damage>0),{damage:chron.damage,heroes:Object.keys(chron.heroes).length});
   // Use the player's portable save API: dead gun targets and pooled rounds
   // must remain in the complete graph during an actual component battle.
+  const generationGuards=()=>t.state().ships.flatMap(s=>['arsenal','extraArsenal'].flatMap(kind=>(s[kind]?.mounts||[]).flatMap((m,index)=>m.targetType==='round'&&m.target?[{ship:s.id,kind,index,targetGen:m.targetGen,generation:m.target._gen||0,gone:!!m.target._gone,intercepted:!!m.target._intercepted,active:t.state().rounds.includes(m.target)}]:[])));
   const capture=async()=>VFSaveCodec.encode(await vf().__v3.capture());
-  const bytes=await capture(),apply=()=>vf().__v3.load(bytes);
-  t.step(1);const firstControl=await capture();t.step(119);const control=await capture();await apply();const restored=await capture();t.step(1);const firstLoaded=await capture();t.step(119);const loaded=await capture();
+  const bytes=await capture(),apply=()=>vf().__v3.load(bytes),guardsBefore=generationGuards();
+  t.step(1);const firstControl=await capture(),guardsFirstControl=generationGuards();t.step(119);const control=await capture(),guardsControl=generationGuards();await apply();const restored=await capture(),guardsRestored=generationGuards();t.step(1);const firstLoaded=await capture(),guardsFirstLoaded=generationGuards();t.step(119);const loaded=await capture(),guardsLoaded=generationGuards();
   const differences=[];function diff(a,b,path=''){if(differences.length>=12)return;if(typeof a!==typeof b||a===null||b===null){if(a!==b)differences.push({path,a,b});return;}if(typeof a!=='object'){if(a!==b)differences.push({path,a,b});return;}for(const k of [...new Set([...Object.keys(a),...Object.keys(b)])].sort((a,b)=>(['savedAt','rng','globals','ships','rounds','chips'].indexOf(a)+100)%100-(['savedAt','rng','globals','ships','rounds','chips'].indexOf(b)+100)%100)){if(['_staticMark'].includes(k))continue;diff(a[k],b[k],path+'.'+k);}}diff(JSON.parse(control),JSON.parse(loaded));
   check('Machine battle and chronicle exact portable continuation including pooled ordnance',differences.length===0,{controlBytes:control.length,loadedBytes:loaded.length,differences,initial:(()=>{const a=JSON.parse(bytes),b=JSON.parse(restored);const before=differences.splice(0);diff(a,b);const immediate=differences.splice(0);diff(JSON.parse(firstControl),JSON.parse(firstLoaded));const first=differences.splice(0);differences.push(...before);return{immediate,first,rng:[a.rng,b.rng],missing:JSON.parse(loaded).globals.combat,targets:a.ships.map((s,i)=>({id:s.id,before:s.extraArsenal?.mounts.map(m=>m.targetId),after:b.ships[i]?.extraArsenal?.mounts.map(m=>m.targetId)}))};})()});
+  check('Saved projectile generation guards match immediate, first-tick and full continuation',JSON.stringify(guardsBefore)===JSON.stringify(guardsRestored)&&JSON.stringify(guardsFirstControl)===JSON.stringify(guardsFirstLoaded)&&JSON.stringify(guardsControl)===JSON.stringify(guardsLoaded),{before:guardsBefore,restored:guardsRestored,control:guardsControl,loaded:guardsLoaded});
   t.__save.setExtra({pilotMode:'tactical',factionTactics:true});check('Legacy saves preserve original handling and waves',!t.experience.agileFighters&&!t.experience.squadrons&&!t.experience.concordWarp&&t.state().options.reinforceDefender&&t.state().options.reinforceAttacker);
-  check('Restored projectile target generation guards remain valid',t.state().ships.every(s=>[s.arsenal,s.extraArsenal].every(a=>!a||a.mounts.every(m=>m.targetType!=='round'||!m.target||m.targetGen===(m.target._gen||0)))));
+  // A severed/cooling mount may keep an old pooled pointer. Exact saves retain
+  // that graph; actual firing must reject its generation rather than erase it.
+  const staleRejects=[];
+  for(const s of t.state().ships)for(const kind of ['arsenal','extraArsenal'])for(const m of s[kind]?.mounts||[]){
+   if(m.targetType!=='round'||!m.target||m.targetGen===(m.target._gen||0))continue;
+   const before=await capture(),result=kind==='arsenal'?t.fireTerranBattery(s,m):t.launchEscalation(s,m);
+   staleRejects.push({ship:s.id,kind,result,unchanged:before===await capture(),disabled:m.disabled,health:m.healthNow});
+  }
+  check('Naturally stale pooled targets cannot fire or change the saved world',staleRejects.every(r=>r.result===false&&r.unchanged),staleRejects);
+  const round=t.state().rounds.find(p=>!p._gone&&!p._intercepted&&[p.x,p.y,p.vx,p.vy].every(Number.isFinite)),forcedRejects=[];
+  if(round)for(const kind of ['arsenal','extraArsenal']){
+   const original=guardTemplate,host={...original,alive:true,team:1-round.team,x:round.x-100,y:round.y,vx:0,vy:0,vox:null,
+    componentState:original.componentState?{...original.componentState,health:original.componentState.health.slice().fill(1),output:{...original.componentState.output,power:1,bridge:1,ammo:100}}:null};
+   const mount={...original[kind].mounts[0],healthNow:1,disabled:false,state:'ready',timer:0,cooldown:0,target:round,targetType:'round',targetGen:(round._gen||0)+1};
+   host[kind]={...original[kind],mounts:[mount]};
+   const integrity=t.mountIntegrity(host,mount),before=await capture(),result=kind==='arsenal'?t.fireTerranBattery(host,mount):t.launchEscalation(host,mount);
+   forcedRejects.push({kind,integrity,hostile:round.team!==host.team,inRange:Math.hypot(round.x-host.x,round.y-host.y)<(kind==='arsenal'?host.d.range:t.escalationRange(host,mount)),result,unchanged:before===await capture()});
+  }
+  check('Both healthy arsenal firing paths reject a recycled generation without mutation',forcedRejects.length===2&&forcedRejects.every(r=>r.integrity>=.99&&r.hostile&&r.inRange&&r.result===false&&r.unchanged),forcedRejects);
   check('Live invariants and roster remain valid',t.invariants().finite&&t.rosterAudit().mismatches.length===0);
   return checks;
  });
