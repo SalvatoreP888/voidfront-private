@@ -1,8 +1,8 @@
 {
-  "capturedAt": "2026-10-07T15:39:13.935Z",
+  "capturedAt": "2026-10-07T16:37:39.113Z",
   "label": "software CPU/Canvas; hardware FPS unqualified",
   "baselineCommit": "baadbb6a5ea090e89256c17927b0ee0482d42e18",
-  "candidateParent": "a98fa6df6cefc2730a23a53f55d10b204ee561be",
+  "candidateParent": "9bb2c9f7ee1c79134770ad89d939951baefe0387",
   "browser": "Chrome/151.0.7922.173",
   "args": [
     "--no-sandbox",
@@ -39,8 +39,8 @@
           "url": "http://127.0.0.1:53067/",
           "samples": [
             {
-              "simMsPerTick": 20.352222222255335,
-              "renderMsPerFrame": 12.53499999990066,
+              "simMsPerTick": 20.22222222222222,
+              "renderMsPerFrame": 13.701666666567325,
               "status": {
                 "edition": "v3",
                 "seed": 79321,
@@ -126,7 +126,7 @@
                 "pooled": 308,
                 "retired": 298
               },
-              "heap": 43126604,
+              "heap": 25360688,
               "fingerprint": {
                 "state": "b13ba0875fb661831e22fd50a963d6e4edc0b5b37f53d8886639cbd002689e51",
                 "bytes": 5405263,
@@ -141,8 +141,8 @@
               }
             },
             {
-              "simMsPerTick": 21.958333333333332,
-              "renderMsPerFrame": 12.979999999701977,
+              "simMsPerTick": 23.311666666633553,
+              "renderMsPerFrame": 13.52833333313465,
               "status": {
                 "edition": "v3",
                 "seed": 79321,
@@ -228,7 +228,7 @@
                 "pooled": 308,
                 "retired": 298
               },
-              "heap": 95781387,
+              "heap": 130493172,
               "fingerprint": {
                 "state": "b13ba0875fb661831e22fd50a963d6e4edc0b5b37f53d8886639cbd002689e51",
                 "bytes": 5405263,
@@ -243,8 +243,8 @@
               }
             },
             {
-              "simMsPerTick": 23.395000000132455,
-              "renderMsPerFrame": 12.85,
+              "simMsPerTick": 20.51333333320088,
+              "renderMsPerFrame": 13.011666666467985,
               "status": {
                 "edition": "v3",
                 "seed": 79321,
@@ -330,7 +330,7 @@
                 "pooled": 308,
                 "retired": 298
               },
-              "heap": 106896981,
+              "heap": 117009857,
               "fingerprint": {
                 "state": "b13ba0875fb661831e22fd50a963d6e4edc0b5b37f53d8886639cbd002689e51",
                 "bytes": 5405263,
@@ -369,7 +369,7 @@
                 "safetyIslands": 0,
                 "safetyIslandShips": 0,
                 "safetyFallbacks": 0,
-                "cpuTickMs": 15.0675149953872
+                "cpuTickMs": 17.684172996492688
               },
               "performanceTrial": {
                 "samples": [],
@@ -416,16 +416,16 @@
           "codecSHA256": "c655f283c2b8691ce3ddb06dea8c86a0ace99ceb548ad5815006ec7ae230c51c",
           "componentSHA256": "a40971dcbd785bcde8495e3e715e19a535734711750a19ded1c043b7e3ddaa53",
           "median": {
-            "simMsPerTick": 21.958333333333332,
-            "renderMsPerFrame": 12.85
+            "simMsPerTick": 20.51333333320088,
+            "renderMsPerFrame": 13.52833333313465
           }
         },
         "candidate": {
           "url": "http://127.0.0.1:53066/",
           "samples": [
             {
-              "simMsPerTick": 20.35388888898823,
-              "renderMsPerFrame": 12.151666666567326,
+              "simMsPerTick": 19.28166666660044,
+              "renderMsPerFrame": 13.40999999990066,
               "status": {
                 "edition": "v3",
                 "seed": 79321,
@@ -511,7 +511,7 @@
                 "pooled": 308,
                 "retired": 298
               },
-              "heap": 64149828,
+              "heap": 74612958,
               "fingerprint": {
                 "state": "b13ba0875fb661831e22fd50a963d6e4edc0b5b37f53d8886639cbd002689e51",
                 "bytes": 5405263,
@@ -526,8 +526,8 @@
               }
             },
             {
-              "simMsPerTick": 26.01500000009934,
-              "renderMsPerFrame": 14.53499999990066,
+              "simMsPerTick": 20.526111111044884,
+              "renderMsPerFrame": 13.020000000298023,
               "status": {
                 "edition": "v3",
                 "seed": 79321,
@@ -613,7 +613,7 @@
                 "pooled": 308,
                 "retired": 298
               },
-              "heap": 101486409,
+              "heap": 124330547,
               "fingerprint": {
                 "state": "b13ba0875fb661831e22fd50a963d6e4edc0b5b37f53d8886639cbd002689e51",
                 "bytes": 5405263,
@@ -628,8 +628,8 @@
               }
             },
             {
-              "simMsPerTick": 21.91777777771155,
-              "renderMsPerFrame": 12.753333333134652,
+              "simMsPerTick": 20.218333333233993,
+              "renderMsPerFrame": 12.60166666706403,
               "status": {
                 "edition": "v3",
                 "seed": 79321,
@@ -715,7 +715,7 @@
                 "pooled": 308,
                 "retired": 298
               },
-              "heap": 138973215,
+              "heap": 101383797,
               "fingerprint": {
                 "state": "b13ba0875fb661831e22fd50a963d6e4edc0b5b37f53d8886639cbd002689e51",
                 "bytes": 5405263,
@@ -754,7 +754,7 @@
                 "safetyIslands": 0,
                 "safetyIslandShips": 0,
                 "safetyFallbacks": 0,
-                "cpuTickMs": 17.840200009167198
+                "cpuTickMs": 16.081250000000004
               },
               "performanceTrial": {
                 "samples": [],
@@ -797,19 +797,19 @@
               "simulationTests": "DEVICE TESTS NOT YET RUN"
             }
           },
-          "mainSHA256": "34f144d8005e95528dd4464f3eea92a76950e96103d87bcd455cfed43971c0b1",
+          "mainSHA256": "89dfe099772d2d38fad86b0f2bdc4a8318212eb123d5e5440bf3ddd8600acde9",
           "codecSHA256": "c655f283c2b8691ce3ddb06dea8c86a0ace99ceb548ad5815006ec7ae230c51c",
           "componentSHA256": "a40971dcbd785bcde8495e3e715e19a535734711750a19ded1c043b7e3ddaa53",
           "kernelSHA256": "0975cb702f90fd76b6ced7101357476c9da9b937ef2c119d4018ad609fa607ee",
           "median": {
-            "simMsPerTick": 21.91777777771155,
-            "renderMsPerFrame": 12.753333333134652
+            "simMsPerTick": 20.218333333233993,
+            "renderMsPerFrame": 13.020000000298023
           }
         }
       },
       "gainPercent": {
-        "simMsPerTick": 0.18469323243316405,
-        "renderMsPerFrame": 0.7522697810532941
+        "simMsPerTick": 1.4380890476216712,
+        "renderMsPerFrame": 3.7575458877227574
       }
     },
     {
@@ -819,8 +819,8 @@
           "url": "http://127.0.0.1:53067/",
           "samples": [
             {
-              "simMsPerTick": 36.965000000099344,
-              "renderMsPerFrame": 14.838333333532015,
+              "simMsPerTick": 40.59500000013246,
+              "renderMsPerFrame": 15.515000000099342,
               "status": {
                 "edition": "v3",
                 "seed": 79321,
@@ -906,7 +906,7 @@
                 "pooled": 384,
                 "retired": 405
               },
-              "heap": 250076879,
+              "heap": 127743468,
               "fingerprint": {
                 "state": "39fe7715fc8c0f9aa7cc2236294ccd977fe69ebcb37e03301c9860f57cbc27dc",
                 "bytes": 9469471,
@@ -921,8 +921,8 @@
               }
             },
             {
-              "simMsPerTick": 40.73888888888889,
-              "renderMsPerFrame": 15.913333333532016,
+              "simMsPerTick": 39.237777777844,
+              "renderMsPerFrame": 16.15999999990066,
               "status": {
                 "edition": "v3",
                 "seed": 79321,
@@ -1008,7 +1008,7 @@
                 "pooled": 384,
                 "retired": 405
               },
-              "heap": 351469065,
+              "heap": 133723428,
               "fingerprint": {
                 "state": "39fe7715fc8c0f9aa7cc2236294ccd977fe69ebcb37e03301c9860f57cbc27dc",
                 "bytes": 9469471,
@@ -1023,8 +1023,8 @@
               }
             },
             {
-              "simMsPerTick": 42.251111111044885,
-              "renderMsPerFrame": 16.68666666696469,
+              "simMsPerTick": 42.69444444444444,
+              "renderMsPerFrame": 14.878333333134652,
               "status": {
                 "edition": "v3",
                 "seed": 79321,
@@ -1110,7 +1110,7 @@
                 "pooled": 384,
                 "retired": 405
               },
-              "heap": 181806570,
+              "heap": 212074871,
               "fingerprint": {
                 "state": "39fe7715fc8c0f9aa7cc2236294ccd977fe69ebcb37e03301c9860f57cbc27dc",
                 "bytes": 9469471,
@@ -1149,7 +1149,7 @@
                 "safetyIslands": 0,
                 "safetyIslandShips": 0,
                 "safetyFallbacks": 0,
-                "cpuTickMs": 34.44446666765214
+                "cpuTickMs": 30.97317099147618
               },
               "performanceTrial": {
                 "samples": [],
@@ -1196,16 +1196,16 @@
           "codecSHA256": "c655f283c2b8691ce3ddb06dea8c86a0ace99ceb548ad5815006ec7ae230c51c",
           "componentSHA256": "a40971dcbd785bcde8495e3e715e19a535734711750a19ded1c043b7e3ddaa53",
           "median": {
-            "simMsPerTick": 40.73888888888889,
-            "renderMsPerFrame": 15.913333333532016
+            "simMsPerTick": 40.59500000013246,
+            "renderMsPerFrame": 15.515000000099342
           }
         },
         "candidate": {
           "url": "http://127.0.0.1:53066/",
           "samples": [
             {
-              "simMsPerTick": 45.130000000033114,
-              "renderMsPerFrame": 16.456666666766008,
+              "simMsPerTick": 38.938333333366444,
+              "renderMsPerFrame": 15.321666666368644,
               "status": {
                 "edition": "v3",
                 "seed": 79321,
@@ -1291,7 +1291,7 @@
                 "pooled": 384,
                 "retired": 405
               },
-              "heap": 192285019,
+              "heap": 95729765,
               "fingerprint": {
                 "state": "39fe7715fc8c0f9aa7cc2236294ccd977fe69ebcb37e03301c9860f57cbc27dc",
                 "bytes": 9469471,
@@ -1306,8 +1306,8 @@
               }
             },
             {
-              "simMsPerTick": 42.82888888882266,
-              "renderMsPerFrame": 14.433333333333334,
+              "simMsPerTick": 41.20722222228845,
+              "renderMsPerFrame": 16.20999999990066,
               "status": {
                 "edition": "v3",
                 "seed": 79321,
@@ -1393,7 +1393,7 @@
                 "pooled": 384,
                 "retired": 405
               },
-              "heap": 209387940,
+              "heap": 190733615,
               "fingerprint": {
                 "state": "39fe7715fc8c0f9aa7cc2236294ccd977fe69ebcb37e03301c9860f57cbc27dc",
                 "bytes": 9469471,
@@ -1408,8 +1408,8 @@
               }
             },
             {
-              "simMsPerTick": 39.11277777767844,
-              "renderMsPerFrame": 15.138333333532016,
+              "simMsPerTick": 43.42777777777778,
+              "renderMsPerFrame": 18.345000000298022,
               "status": {
                 "edition": "v3",
                 "seed": 79321,
@@ -1495,7 +1495,7 @@
                 "pooled": 384,
                 "retired": 405
               },
-              "heap": 182324605,
+              "heap": 155084027,
               "fingerprint": {
                 "state": "39fe7715fc8c0f9aa7cc2236294ccd977fe69ebcb37e03301c9860f57cbc27dc",
                 "bytes": 9469471,
@@ -1534,7 +1534,7 @@
                 "safetyIslands": 0,
                 "safetyIslandShips": 0,
                 "safetyFallbacks": 0,
-                "cpuTickMs": 23.697999999672174
+                "cpuTickMs": 18.81554999385774
               },
               "performanceTrial": {
                 "samples": [],
@@ -1577,19 +1577,19 @@
               "simulationTests": "DEVICE TESTS NOT YET RUN"
             }
           },
-          "mainSHA256": "34f144d8005e95528dd4464f3eea92a76950e96103d87bcd455cfed43971c0b1",
+          "mainSHA256": "89dfe099772d2d38fad86b0f2bdc4a8318212eb123d5e5440bf3ddd8600acde9",
           "codecSHA256": "c655f283c2b8691ce3ddb06dea8c86a0ace99ceb548ad5815006ec7ae230c51c",
           "componentSHA256": "a40971dcbd785bcde8495e3e715e19a535734711750a19ded1c043b7e3ddaa53",
           "kernelSHA256": "0975cb702f90fd76b6ced7101357476c9da9b937ef2c119d4018ad609fa607ee",
           "median": {
-            "simMsPerTick": 42.82888888882266,
-            "renderMsPerFrame": 15.138333333532016
+            "simMsPerTick": 41.20722222228845,
+            "renderMsPerFrame": 16.20999999990066
           }
         }
       },
       "gainPercent": {
-        "simMsPerTick": -5.1302331922552735,
-        "renderMsPerFrame": 4.8701298700690625
+        "simMsPerTick": -1.5081222371080116,
+        "renderMsPerFrame": -4.47953593165884
       }
     },
     {
@@ -1599,8 +1599,8 @@
           "url": "http://127.0.0.1:53067/",
           "samples": [
             {
-              "simMsPerTick": 94.50888888885578,
-              "renderMsPerFrame": 24.241666666666667,
+              "simMsPerTick": 91.34444444444445,
+              "renderMsPerFrame": 26.711666666467984,
               "status": {
                 "edition": "v3",
                 "seed": 79321,
@@ -1686,7 +1686,7 @@
                 "pooled": 207,
                 "retired": 464
               },
-              "heap": 271187904,
+              "heap": 265720684,
               "fingerprint": {
                 "state": "1b795ee59eb00ae5adcd56f9be8e045cce1b2d7859d82094da844a4d73510bf5",
                 "bytes": 20473526,
@@ -1701,8 +1701,8 @@
               }
             },
             {
-              "simMsPerTick": 94.54277777771155,
-              "renderMsPerFrame": 23.815000000099342,
+              "simMsPerTick": 90.95777777781089,
+              "renderMsPerFrame": 25.780000000198683,
               "status": {
                 "edition": "v3",
                 "seed": 79321,
@@ -1788,7 +1788,7 @@
                 "pooled": 207,
                 "retired": 464
               },
-              "heap": 408534821,
+              "heap": 316588880,
               "fingerprint": {
                 "state": "1b795ee59eb00ae5adcd56f9be8e045cce1b2d7859d82094da844a4d73510bf5",
                 "bytes": 20473526,
@@ -1803,8 +1803,8 @@
               }
             },
             {
-              "simMsPerTick": 85.268888888922,
-              "renderMsPerFrame": 24.991666666666667,
+              "simMsPerTick": 85.60722222212289,
+              "renderMsPerFrame": 25.58499999990066,
               "status": {
                 "edition": "v3",
                 "seed": 79321,
@@ -1890,7 +1890,7 @@
                 "pooled": 207,
                 "retired": 464
               },
-              "heap": 113281642,
+              "heap": 103859599,
               "fingerprint": {
                 "state": "1b795ee59eb00ae5adcd56f9be8e045cce1b2d7859d82094da844a4d73510bf5",
                 "bytes": 20473526,
@@ -1929,7 +1929,7 @@
                 "safetyIslands": 0,
                 "safetyIslandShips": 0,
                 "safetyFallbacks": 0,
-                "cpuTickMs": 42.46569998966157
+                "cpuTickMs": 48.61233332514764
               },
               "performanceTrial": {
                 "samples": [],
@@ -1976,16 +1976,16 @@
           "codecSHA256": "c655f283c2b8691ce3ddb06dea8c86a0ace99ceb548ad5815006ec7ae230c51c",
           "componentSHA256": "a40971dcbd785bcde8495e3e715e19a535734711750a19ded1c043b7e3ddaa53",
           "median": {
-            "simMsPerTick": 94.50888888885578,
-            "renderMsPerFrame": 24.241666666666667
+            "simMsPerTick": 90.95777777781089,
+            "renderMsPerFrame": 25.780000000198683
           }
         },
         "candidate": {
           "url": "http://127.0.0.1:53066/",
           "samples": [
             {
-              "simMsPerTick": 93.643333333234,
-              "renderMsPerFrame": 27.278333333631355,
+              "simMsPerTick": 86.81555555562178,
+              "renderMsPerFrame": 25.596666666368645,
               "status": {
                 "edition": "v3",
                 "seed": 79321,
@@ -2071,7 +2071,7 @@
                 "pooled": 207,
                 "retired": 464
               },
-              "heap": 270954930,
+              "heap": 218153673,
               "fingerprint": {
                 "state": "1b795ee59eb00ae5adcd56f9be8e045cce1b2d7859d82094da844a4d73510bf5",
                 "bytes": 20473526,
@@ -2086,8 +2086,8 @@
               }
             },
             {
-              "simMsPerTick": 85.67944444434511,
-              "renderMsPerFrame": 22.80500000019868,
+              "simMsPerTick": 91.82444444447756,
+              "renderMsPerFrame": 26.020000000298023,
               "status": {
                 "edition": "v3",
                 "seed": 79321,
@@ -2173,7 +2173,7 @@
                 "pooled": 207,
                 "retired": 464
               },
-              "heap": 325634820,
+              "heap": 248805821,
               "fingerprint": {
                 "state": "1b795ee59eb00ae5adcd56f9be8e045cce1b2d7859d82094da844a4d73510bf5",
                 "bytes": 20473526,
@@ -2188,8 +2188,8 @@
               }
             },
             {
-              "simMsPerTick": 82.80777777764533,
-              "renderMsPerFrame": 23.411666666467983,
+              "simMsPerTick": 85.42166666669978,
+              "renderMsPerFrame": 24.96333333303531,
               "status": {
                 "edition": "v3",
                 "seed": 79321,
@@ -2275,7 +2275,7 @@
                 "pooled": 207,
                 "retired": 464
               },
-              "heap": 85391508,
+              "heap": 243280479,
               "fingerprint": {
                 "state": "1b795ee59eb00ae5adcd56f9be8e045cce1b2d7859d82094da844a4d73510bf5",
                 "bytes": 20473526,
@@ -2314,7 +2314,7 @@
                 "safetyIslands": 0,
                 "safetyIslandShips": 0,
                 "safetyFallbacks": 0,
-                "cpuTickMs": 13.948894100014366
+                "cpuTickMs": 11.307499878101632
               },
               "performanceTrial": {
                 "samples": [],
@@ -2357,19 +2357,19 @@
               "simulationTests": "DEVICE TESTS NOT YET RUN"
             }
           },
-          "mainSHA256": "34f144d8005e95528dd4464f3eea92a76950e96103d87bcd455cfed43971c0b1",
+          "mainSHA256": "89dfe099772d2d38fad86b0f2bdc4a8318212eb123d5e5440bf3ddd8600acde9",
           "codecSHA256": "c655f283c2b8691ce3ddb06dea8c86a0ace99ceb548ad5815006ec7ae230c51c",
           "componentSHA256": "a40971dcbd785bcde8495e3e715e19a535734711750a19ded1c043b7e3ddaa53",
           "kernelSHA256": "0975cb702f90fd76b6ced7101357476c9da9b937ef2c119d4018ad609fa607ee",
           "median": {
-            "simMsPerTick": 85.67944444434511,
-            "renderMsPerFrame": 23.411666666467983
+            "simMsPerTick": 86.81555555562178,
+            "renderMsPerFrame": 25.596666666368645
           }
         }
       },
       "gainPercent": {
-        "simMsPerTick": 9.342448682149108,
-        "renderMsPerFrame": 3.423856996350705
+        "simMsPerTick": 4.554005521449311,
+        "renderMsPerFrame": 0.7111455928185628
       }
     }
   ],

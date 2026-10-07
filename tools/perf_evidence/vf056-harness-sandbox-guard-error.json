@@ -1,0 +1,1959 @@
+{
+  "classification": "harness assumption error",
+  "applicationFreeze": "2e948004683dbd1dca67f9c00cef9437508c3ca0",
+  "reason": "The previous test incorrectly required every inactive mount to keep a live generation-matched projectile pointer. A physically severed Clockwork mount already retained a stale pointer before saving; full continuation preserves it and real firing rejects it.",
+  "failedAttempt": {
+    "case": "sandbox",
+    "sourceCommit": "2e948004683dbd1dca67f9c00cef9437508c3ca0",
+    "inputFingerprint": "1cadb6904ceda866fc8caccae1126661777787c8ef24ade8cf6e9394a4f73e79",
+    "returncode": 1,
+    "seconds": 7.34,
+    "log": "/tmp/vf056-sandbox-blanket-generation-error.log",
+    "command": [
+      "node",
+      "tools/regress_sandbox.mjs"
+    ],
+    "environment": {
+      "VF_EVIDENCE_NAME": "vf056-sandbox.json"
+    }
+  },
+  "rawOutputSHA256": "b364987808a9ffab7e1e9e670ab1bf51235e84522797c80828c9c1f74517eb05",
+  "rawOutput": "PASS Side 0 receives no home or shipyard reinforcement \u2014 {\"born\":120,\"teams\":[1]}\nPASS Disabled wave timer stays frozen\nPASS Side 1 receives no home or shipyard reinforcement \u2014 {\"born\":29,\"teams\":[0]}\nPASS Disabled wave timer stays frozen\nPASS Master reinforcement switch still gates both sides\nPASS Side 0 can warp to controlled Concord \u2014 {\"arrival\":[71556,41835],\"gate\":{\"site\":7,\"x\":66000,\"y\":42000,\"heading\":0}}\nPASS Ownership change completes the jump through a legal arrival lane \u2014 {\"x\":66200,\"y\":41835,\"system\":1,\"expected\":[66000,42000]}\nPASS Enemy control keeps ordinary gate arrival\nPASS Contested Concord closes forward arrivals\nPASS Unsupplied Concord closes forward arrivals\nPASS Side 1 can warp to controlled Concord \u2014 {\"arrival\":[72444,41835],\"gate\":{\"site\":8,\"x\":78000,\"y\":42000,\"heading\":3.141592653589793}}\nPASS Ownership change completes the jump through a legal arrival lane \u2014 {\"x\":77800,\"y\":41835,\"system\":1,\"expected\":[78000,42000]}\nPASS Enemy control keeps ordinary gate arrival\nPASS Contested Concord closes forward arrivals\nPASS Unsupplied Concord closes forward arrivals\nPASS Agile fighter changes direction faster in real integration \u2014 [{\"agile\":false,\"xTravel\":91.38610721632722,\"vx\":62.95704389235491,\"maxDisplacement\":1.8633553745304519,\"maxTurn\":0.06293718920408975,\"speed\":112.32,\"accel\":68.6,\"turn\":4.08,\"hostAccel\":68.5999984741211,\"hostTurn\":4.079999923706055},{\"agile\":true,\"xTravel\":75.55851698147308,\"vx\":26.769959961468796,\"maxDisplacement\":1.856746698183224,\"maxTurn\":0.08639836066099661,\"speed\":112.32,\"accel\":109.75999999999999,\"turn\":5.9159999999999995,\"hostAccel\":109.76000213623047,\"hostTurn\":5.915999889373779}]\nPASS Agile fighters retain finite sublight movement \u2014 [{\"agile\":false,\"xTravel\":91.38610721632722,\"vx\":62.95704389235491,\"maxDisplacement\":1.8633553745304519,\"maxTurn\":0.06293718920408975,\"speed\":112.32,\"accel\":68.6,\"turn\":4.08,\"hostAccel\":68.5999984741211,\"hostTurn\":4.079999923706055},{\"agile\":true,\"xTravel\":75.55851698147308,\"vx\":26.769959961468796,\"maxDisplacement\":1.856746698183224,\"maxTurn\":0.08639836066099661,\"speed\":112.32,\"accel\":109.75999999999999,\"turn\":5.9159999999999995,\"hostAccel\":109.76000213623047,\"hostTurn\":5.915999889373779}]\nPASS Host compute packing preserves agile and original drive values \u2014 [{\"agile\":false,\"xTravel\":91.38610721632722,\"vx\":62.95704389235491,\"maxDisplacement\":1.8633553745304519,\"maxTurn\":0.06293718920408975,\"speed\":112.32,\"accel\":68.6,\"turn\":4.08,\"hostAccel\":68.5999984741211,\"hostTurn\":4.079999923706055},{\"agile\":true,\"xTravel\":75.55851698147308,\"vx\":26.769959961468796,\"maxDisplacement\":1.856746698183224,\"maxTurn\":0.08639836066099661,\"speed\":112.32,\"accel\":109.75999999999999,\"turn\":5.9159999999999995,\"hostAccel\":109.76000213623047,\"hostTurn\":5.915999889373779}]\nPASS Bombers share an actual target and launch window \u2014 {\"plan\":{\"targetId\":327,\"leaderId\":324,\"x\":69000,\"y\":39000,\"reviewAt\":0.75,\"launchAt\":2.4,\"withdrawUntil\":0},\"g1\":{\"x\":68975,\"y\":39090,\"stop\":true},\"g2\":{\"x\":68971.94196114544,\"y\":39034.78593071357,\"stop\":true}}\nPASS Frontline fighter attacks instead of waiting beside its bomber\nPASS Archived fighter covers the strike wing\nPASS Manual order bypasses coordination\nPASS Withdrawal bypasses coordination\nPASS Archived fighter covers a withdrawing wing\nPASS Frontline fighter keeps its attack commitment while a bomber withdraws\nPASS Carrier loss creates a committed regroup\nPASS Broodship hatch allegiance on side 0\nPASS Broodship hatch allegiance on side 1\nPASS Tender launch allegiance on side 0\nPASS Tender launch allegiance on side 1\nPASS Tender placement arms the eligible side 0\nPASS Tender trial honors chosen allegiance and hostile targets on side 0\nPASS Tender trial physically launches hostile drones on side 0 \u2014 {\"launched\":1,\"sawHostile\":true,\"live\":1,\"hostAlive\":true,\"enabled\":true}\nPASS Tender placement arms the eligible side 1\nPASS Tender trial honors chosen allegiance and hostile targets on side 1\nPASS Tender trial physically launches hostile drones on side 1 \u2014 {\"launched\":1,\"sawHostile\":true,\"live\":1,\"hostAlive\":true,\"enabled\":true}\nPASS Militia defender can place eligible attacker drones\nPASS Fleets without human specialist kits disable those controls\nPASS Machine siege shares a detected hostile focus on side 0\nPASS Machine frontline fighter attacks a capital instead of parking at its foundry on side 0\nPASS Archived Machine interceptor screens its own foundry on side 0\nPASS Machine shared focus respects each hull sensor on side 0\nPASS Machine manual order bypasses lattice screen on side 0\nPASS Machine withdrawal bypasses lattice screen on side 0\nPASS Machine siege shares a detected hostile focus on side 1\nPASS Machine frontline fighter attacks a capital instead of parking at its foundry on side 1\nPASS Archived Machine interceptor screens its own foundry on side 1\nPASS Machine shared focus respects each hull sensor on side 1\nPASS Machine manual order bypasses lattice screen on side 1\nPASS Machine withdrawal bypasses lattice screen on side 1\nPASS Machine rebuild fires its physical Axiom/Breach kits \u2014 [\"Axiom gauss slug\",\"Nullspace mass accelerator\",\"Breach induction pod\",\"Clockwork interceptor\",\"Array gauss accelerator\"]\nPASS Machine targets stay hostile in mirror battles\nPASS Chronicle records actual enemy hull damage \u2014 {\"damage\":[3256.721505259732,3726.269946603637],\"heroes\":4}\nPASS Machine battle and chronicle exact portable continuation including pooled ordnance \u2014 {\"controlBytes\":503162,\"loadedBytes\":503162,\"differences\":[],\"initial\":{\"immediate\":[],\"first\":[],\"rng\":[865852147,865852147],\"missing\":{\"explosions\":3,\"fracturePasses\":39,\"impulses\":180,\"penetrations\":37,\"ricochets\":0,\"satContacts\":0,\"satTests\":0,\"shieldBreaks\":0,\"shieldHits\":0,\"spall\":50},\"targets\":[{\"id\":213,\"before\":[214,214,214,null,null,null,214,214],\"after\":[214,214,214,null,null,null,214,214]},{\"id\":214,\"before\":[216,216,216,null,null,null,216],\"after\":[216,216,216,null,null,null,216]},{\"id\":215,\"before\":[216,216,216,null,null,null,216,216],\"after\":[216,216,216,null,null,null,216,216]},{\"id\":216,\"before\":[null,null,214,null,null,null,214],\"after\":[null,null,214,null,null,null,214]}]}}\nPASS Legacy saves preserve original handling and waves\nFAIL Restored projectile target generation guards remain valid\nPASS Live invariants and roster remain valid\nPASS No page or console errors\nsandbox regress: 1 fail, 0 skip\n",
+  "candidateDiagnosis": {
+    "label": "software CPU/Canvas functional coverage",
+    "mainSHA256": "89dfe099772d2d38fad86b0f2bdc4a8318212eb123d5e5440bf3ddd8600acde9",
+    "browser": "Chrome/151.0.7922.173",
+    "args": [
+      "--no-sandbox",
+      "--disable-gpu-sandbox",
+      "--enable-unsafe-swiftshader"
+    ],
+    "backends": {
+      "compute": {
+        "active": "cpu",
+        "preference": "cpu",
+        "checking": false,
+        "inFlight": false,
+        "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+        "stats": {
+          "gpuTicks": 0,
+          "cpuRecoveryTicks": 0,
+          "safetyCorrections": 0,
+          "topologyVolumes": 0,
+          "queuedCommands": 0,
+          "lastTickMs": 0,
+          "safetyScans": 0,
+          "safetyIslands": 0,
+          "safetyIslandShips": 0,
+          "safetyFallbacks": 0,
+          "cpuTickMs": 20.855873653587764
+        },
+        "performanceTrial": {
+          "samples": [],
+          "decision": null,
+          "reprobing": false
+        },
+        "errors": [
+          "No compatible WebGPU adapter."
+        ],
+        "lossGuard": {
+          "count": 0,
+          "first": 0
+        },
+        "device": null
+      },
+      "graphics": {
+        "preference": "canvas",
+        "active": "canvas",
+        "checking": false,
+        "reason": "Canvas renderer selected. All gameplay features stay active.",
+        "errors": [
+          "No WebGPU adapter was available. Canvas 2D remains active."
+        ],
+        "secureContext": true,
+        "apiAvailable": true,
+        "stats": null,
+        "adapter": null,
+        "contextId": null,
+        "lossGuard": {
+          "count": 0,
+          "first": 0
+        }
+      },
+      "dom": {
+        "rendererStatusText": "CANVAS 2D ACTIVE",
+        "rendererBackend": "canvas",
+        "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+        "rendererBadge": "CANVAS 2D",
+        "simulationStatusText": "COMPATIBILITY SIMULATION",
+        "simulationEngine": "cpu",
+        "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+        "simulationBadge": "CPU SIM",
+        "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+        "simulationTests": "DEVICE TESTS NOT YET RUN"
+      }
+    },
+    "rows": [
+      {
+        "name": "Side 0 receives no home or shipyard reinforcement",
+        "ok": true,
+        "detail": {
+          "born": 120,
+          "teams": [
+            1
+          ]
+        }
+      },
+      {
+        "name": "Disabled wave timer stays frozen",
+        "ok": true
+      },
+      {
+        "name": "Side 1 receives no home or shipyard reinforcement",
+        "ok": true,
+        "detail": {
+          "born": 29,
+          "teams": [
+            0
+          ]
+        }
+      },
+      {
+        "name": "Disabled wave timer stays frozen",
+        "ok": true
+      },
+      {
+        "name": "Master reinforcement switch still gates both sides",
+        "ok": true
+      },
+      {
+        "name": "Side 0 can warp to controlled Concord",
+        "ok": true,
+        "detail": {
+          "arrival": [
+            71556,
+            41835
+          ],
+          "gate": {
+            "site": 7,
+            "x": 66000,
+            "y": 42000,
+            "heading": 0
+          }
+        }
+      },
+      {
+        "name": "Ownership change completes the jump through a legal arrival lane",
+        "ok": true,
+        "detail": {
+          "x": 66200,
+          "y": 41835,
+          "system": 1,
+          "expected": [
+            66000,
+            42000
+          ]
+        }
+      },
+      {
+        "name": "Enemy control keeps ordinary gate arrival",
+        "ok": true
+      },
+      {
+        "name": "Contested Concord closes forward arrivals",
+        "ok": true
+      },
+      {
+        "name": "Unsupplied Concord closes forward arrivals",
+        "ok": true
+      },
+      {
+        "name": "Side 1 can warp to controlled Concord",
+        "ok": true,
+        "detail": {
+          "arrival": [
+            72444,
+            41835
+          ],
+          "gate": {
+            "site": 8,
+            "x": 78000,
+            "y": 42000,
+            "heading": 3.141592653589793
+          }
+        }
+      },
+      {
+        "name": "Ownership change completes the jump through a legal arrival lane",
+        "ok": true,
+        "detail": {
+          "x": 77800,
+          "y": 41835,
+          "system": 1,
+          "expected": [
+            78000,
+            42000
+          ]
+        }
+      },
+      {
+        "name": "Enemy control keeps ordinary gate arrival",
+        "ok": true
+      },
+      {
+        "name": "Contested Concord closes forward arrivals",
+        "ok": true
+      },
+      {
+        "name": "Unsupplied Concord closes forward arrivals",
+        "ok": true
+      },
+      {
+        "name": "Agile fighter changes direction faster in real integration",
+        "ok": true,
+        "detail": [
+          {
+            "agile": false,
+            "xTravel": 91.38610721632722,
+            "vx": 62.95704389235491,
+            "maxDisplacement": 1.8633553745304519,
+            "maxTurn": 0.06293718920408975,
+            "speed": 112.32,
+            "accel": 68.6,
+            "turn": 4.08,
+            "hostAccel": 68.5999984741211,
+            "hostTurn": 4.079999923706055
+          },
+          {
+            "agile": true,
+            "xTravel": 75.55851698147308,
+            "vx": 26.769959961468796,
+            "maxDisplacement": 1.856746698183224,
+            "maxTurn": 0.08639836066099661,
+            "speed": 112.32,
+            "accel": 109.75999999999999,
+            "turn": 5.9159999999999995,
+            "hostAccel": 109.76000213623047,
+            "hostTurn": 5.915999889373779
+          }
+        ]
+      },
+      {
+        "name": "Agile fighters retain finite sublight movement",
+        "ok": true,
+        "detail": [
+          {
+            "agile": false,
+            "xTravel": 91.38610721632722,
+            "vx": 62.95704389235491,
+            "maxDisplacement": 1.8633553745304519,
+            "maxTurn": 0.06293718920408975,
+            "speed": 112.32,
+            "accel": 68.6,
+            "turn": 4.08,
+            "hostAccel": 68.5999984741211,
+            "hostTurn": 4.079999923706055
+          },
+          {
+            "agile": true,
+            "xTravel": 75.55851698147308,
+            "vx": 26.769959961468796,
+            "maxDisplacement": 1.856746698183224,
+            "maxTurn": 0.08639836066099661,
+            "speed": 112.32,
+            "accel": 109.75999999999999,
+            "turn": 5.9159999999999995,
+            "hostAccel": 109.76000213623047,
+            "hostTurn": 5.915999889373779
+          }
+        ]
+      },
+      {
+        "name": "Host compute packing preserves agile and original drive values",
+        "ok": true,
+        "detail": [
+          {
+            "agile": false,
+            "xTravel": 91.38610721632722,
+            "vx": 62.95704389235491,
+            "maxDisplacement": 1.8633553745304519,
+            "maxTurn": 0.06293718920408975,
+            "speed": 112.32,
+            "accel": 68.6,
+            "turn": 4.08,
+            "hostAccel": 68.5999984741211,
+            "hostTurn": 4.079999923706055
+          },
+          {
+            "agile": true,
+            "xTravel": 75.55851698147308,
+            "vx": 26.769959961468796,
+            "maxDisplacement": 1.856746698183224,
+            "maxTurn": 0.08639836066099661,
+            "speed": 112.32,
+            "accel": 109.75999999999999,
+            "turn": 5.9159999999999995,
+            "hostAccel": 109.76000213623047,
+            "hostTurn": 5.915999889373779
+          }
+        ]
+      },
+      {
+        "name": "Bombers share an actual target and launch window",
+        "ok": true,
+        "detail": {
+          "plan": {
+            "targetId": 327,
+            "leaderId": 324,
+            "x": 69000,
+            "y": 39000,
+            "reviewAt": 0.75,
+            "launchAt": 2.4,
+            "withdrawUntil": 0
+          },
+          "g1": {
+            "x": 68975,
+            "y": 39090,
+            "stop": true
+          },
+          "g2": {
+            "x": 68971.94196114544,
+            "y": 39034.78593071357,
+            "stop": true
+          }
+        }
+      },
+      {
+        "name": "Frontline fighter attacks instead of waiting beside its bomber",
+        "ok": true
+      },
+      {
+        "name": "Archived fighter covers the strike wing",
+        "ok": true
+      },
+      {
+        "name": "Manual order bypasses coordination",
+        "ok": true
+      },
+      {
+        "name": "Withdrawal bypasses coordination",
+        "ok": true
+      },
+      {
+        "name": "Archived fighter covers a withdrawing wing",
+        "ok": true
+      },
+      {
+        "name": "Frontline fighter keeps its attack commitment while a bomber withdraws",
+        "ok": true
+      },
+      {
+        "name": "Carrier loss creates a committed regroup",
+        "ok": true
+      },
+      {
+        "name": "Broodship hatch allegiance on side 0",
+        "ok": true
+      },
+      {
+        "name": "Broodship hatch allegiance on side 1",
+        "ok": true
+      },
+      {
+        "name": "Tender launch allegiance on side 0",
+        "ok": true
+      },
+      {
+        "name": "Tender launch allegiance on side 1",
+        "ok": true
+      },
+      {
+        "name": "Tender placement arms the eligible side 0",
+        "ok": true
+      },
+      {
+        "name": "Tender trial honors chosen allegiance and hostile targets on side 0",
+        "ok": true
+      },
+      {
+        "name": "Tender trial physically launches hostile drones on side 0",
+        "ok": true,
+        "detail": {
+          "launched": 1,
+          "sawHostile": true,
+          "live": 1,
+          "hostAlive": true,
+          "enabled": true
+        }
+      },
+      {
+        "name": "Tender placement arms the eligible side 1",
+        "ok": true
+      },
+      {
+        "name": "Tender trial honors chosen allegiance and hostile targets on side 1",
+        "ok": true
+      },
+      {
+        "name": "Tender trial physically launches hostile drones on side 1",
+        "ok": true,
+        "detail": {
+          "launched": 1,
+          "sawHostile": true,
+          "live": 1,
+          "hostAlive": true,
+          "enabled": true
+        }
+      },
+      {
+        "name": "Militia defender can place eligible attacker drones",
+        "ok": true
+      },
+      {
+        "name": "Fleets without human specialist kits disable those controls",
+        "ok": true
+      },
+      {
+        "name": "Machine siege shares a detected hostile focus on side 0",
+        "ok": true
+      },
+      {
+        "name": "Machine frontline fighter attacks a capital instead of parking at its foundry on side 0",
+        "ok": true
+      },
+      {
+        "name": "Archived Machine interceptor screens its own foundry on side 0",
+        "ok": true
+      },
+      {
+        "name": "Machine shared focus respects each hull sensor on side 0",
+        "ok": true
+      },
+      {
+        "name": "Machine manual order bypasses lattice screen on side 0",
+        "ok": true
+      },
+      {
+        "name": "Machine withdrawal bypasses lattice screen on side 0",
+        "ok": true
+      },
+      {
+        "name": "Machine siege shares a detected hostile focus on side 1",
+        "ok": true
+      },
+      {
+        "name": "Machine frontline fighter attacks a capital instead of parking at its foundry on side 1",
+        "ok": true
+      },
+      {
+        "name": "Archived Machine interceptor screens its own foundry on side 1",
+        "ok": true
+      },
+      {
+        "name": "Machine shared focus respects each hull sensor on side 1",
+        "ok": true
+      },
+      {
+        "name": "Machine manual order bypasses lattice screen on side 1",
+        "ok": true
+      },
+      {
+        "name": "Machine withdrawal bypasses lattice screen on side 1",
+        "ok": true
+      },
+      {
+        "name": "Machine rebuild fires its physical Axiom/Breach kits",
+        "ok": true,
+        "detail": [
+          "Axiom gauss slug",
+          "Nullspace mass accelerator",
+          "Breach induction pod",
+          "Clockwork interceptor",
+          "Array gauss accelerator"
+        ]
+      },
+      {
+        "name": "Machine targets stay hostile in mirror battles",
+        "ok": true
+      },
+      {
+        "name": "Chronicle records actual enemy hull damage",
+        "ok": true,
+        "detail": {
+          "damage": [
+            3256.721505259732,
+            3726.269946603637
+          ],
+          "heroes": 4
+        }
+      },
+      {
+        "name": "Machine battle and chronicle exact portable continuation including pooled ordnance",
+        "ok": true,
+        "detail": {
+          "controlBytes": 503162,
+          "loadedBytes": 503162,
+          "differences": [],
+          "initial": {
+            "immediate": [],
+            "first": [],
+            "rng": [
+              865852147,
+              865852147
+            ],
+            "missing": {
+              "explosions": 3,
+              "fracturePasses": 39,
+              "impulses": 180,
+              "penetrations": 37,
+              "ricochets": 0,
+              "satContacts": 0,
+              "satTests": 0,
+              "shieldBreaks": 0,
+              "shieldHits": 0,
+              "spall": 50
+            },
+            "targets": [
+              {
+                "id": 213,
+                "before": [
+                  214,
+                  214,
+                  214,
+                  null,
+                  null,
+                  null,
+                  214,
+                  214
+                ],
+                "after": [
+                  214,
+                  214,
+                  214,
+                  null,
+                  null,
+                  null,
+                  214,
+                  214
+                ]
+              },
+              {
+                "id": 214,
+                "before": [
+                  216,
+                  216,
+                  216,
+                  null,
+                  null,
+                  null,
+                  216
+                ],
+                "after": [
+                  216,
+                  216,
+                  216,
+                  null,
+                  null,
+                  null,
+                  216
+                ]
+              },
+              {
+                "id": 215,
+                "before": [
+                  216,
+                  216,
+                  216,
+                  null,
+                  null,
+                  null,
+                  216,
+                  216
+                ],
+                "after": [
+                  216,
+                  216,
+                  216,
+                  null,
+                  null,
+                  null,
+                  216,
+                  216
+                ]
+              },
+              {
+                "id": 216,
+                "before": [
+                  null,
+                  null,
+                  214,
+                  null,
+                  null,
+                  null,
+                  214
+                ],
+                "after": [
+                  null,
+                  null,
+                  214,
+                  null,
+                  null,
+                  null,
+                  214
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "Legacy saves preserve original handling and waves",
+        "ok": true
+      },
+      {
+        "name": "Generation guard diagnosis",
+        "ok": true,
+        "detail": {
+          "before": [
+            {
+              "ship": 214,
+              "alive": true,
+              "kind": "extraArsenal",
+              "index": 4,
+              "state": "cooling",
+              "disabled": true,
+              "health": 0,
+              "cooldown": 1.05,
+              "timer": 1.05,
+              "weapon": "clockwork",
+              "targetGen": 3,
+              "currentGen": 8,
+              "gone": true,
+              "intercepted": false,
+              "roundInActiveList": false,
+              "targetTeam": 1,
+              "validGeneration": false
+            }
+          ],
+          "firstControl": [
+            {
+              "ship": 214,
+              "alive": true,
+              "kind": "extraArsenal",
+              "index": 4,
+              "state": "cooling",
+              "disabled": true,
+              "health": 0,
+              "cooldown": 1.05,
+              "timer": 1.05,
+              "weapon": "clockwork",
+              "targetGen": 3,
+              "currentGen": 8,
+              "gone": true,
+              "intercepted": false,
+              "roundInActiveList": false,
+              "targetTeam": 1,
+              "validGeneration": false
+            }
+          ],
+          "control": [
+            {
+              "ship": 214,
+              "alive": true,
+              "kind": "extraArsenal",
+              "index": 4,
+              "state": "cooling",
+              "disabled": true,
+              "health": 0,
+              "cooldown": 1.05,
+              "timer": 1.05,
+              "weapon": "clockwork",
+              "targetGen": 3,
+              "currentGen": 9,
+              "gone": false,
+              "intercepted": false,
+              "roundInActiveList": true,
+              "targetTeam": 1,
+              "validGeneration": false
+            }
+          ],
+          "immediate": [
+            {
+              "ship": 214,
+              "alive": true,
+              "kind": "extraArsenal",
+              "index": 4,
+              "state": "cooling",
+              "disabled": true,
+              "health": 0,
+              "cooldown": 1.05,
+              "timer": 1.05,
+              "weapon": "clockwork",
+              "targetGen": 3,
+              "currentGen": 8,
+              "gone": true,
+              "intercepted": false,
+              "roundInActiveList": false,
+              "targetTeam": 1,
+              "validGeneration": false
+            }
+          ],
+          "firstLoaded": [
+            {
+              "ship": 214,
+              "alive": true,
+              "kind": "extraArsenal",
+              "index": 4,
+              "state": "cooling",
+              "disabled": true,
+              "health": 0,
+              "cooldown": 1.05,
+              "timer": 1.05,
+              "weapon": "clockwork",
+              "targetGen": 3,
+              "currentGen": 8,
+              "gone": true,
+              "intercepted": false,
+              "roundInActiveList": false,
+              "targetTeam": 1,
+              "validGeneration": false
+            }
+          ],
+          "loaded": [
+            {
+              "ship": 214,
+              "alive": true,
+              "kind": "extraArsenal",
+              "index": 4,
+              "state": "cooling",
+              "disabled": true,
+              "health": 0,
+              "cooldown": 1.05,
+              "timer": 1.05,
+              "weapon": "clockwork",
+              "targetGen": 3,
+              "currentGen": 9,
+              "gone": false,
+              "intercepted": false,
+              "roundInActiveList": true,
+              "targetTeam": 1,
+              "validGeneration": false
+            }
+          ],
+          "afterLegacy": [
+            {
+              "ship": 214,
+              "alive": true,
+              "kind": "extraArsenal",
+              "index": 4,
+              "state": "cooling",
+              "disabled": true,
+              "health": 0,
+              "cooldown": 1.05,
+              "timer": 1.05,
+              "weapon": "clockwork",
+              "targetGen": 3,
+              "currentGen": 9,
+              "gone": false,
+              "intercepted": false,
+              "roundInActiveList": true,
+              "targetTeam": 1,
+              "validGeneration": false
+            }
+          ],
+          "rejections": [
+            {
+              "ship": 214,
+              "kind": "extraArsenal",
+              "index": 4,
+              "result": false,
+              "unchanged": true
+            }
+          ]
+        }
+      },
+      {
+        "name": "Restored projectile target generation guards remain valid",
+        "ok": false
+      },
+      {
+        "name": "Live invariants and roster remain valid",
+        "ok": true
+      }
+    ],
+    "errors": [],
+    "fails": 1,
+    "skips": 0
+  },
+  "frozenVF055Diagnosis": {
+    "label": "software CPU/Canvas functional coverage",
+    "mainSHA256": "3fd1142f188b01b303bf113b43dd274c8cf0a119a27cb957b8d3168982659322",
+    "browser": "Chrome/151.0.7922.173",
+    "args": [
+      "--no-sandbox",
+      "--disable-gpu-sandbox",
+      "--enable-unsafe-swiftshader"
+    ],
+    "backends": {
+      "compute": {
+        "active": "cpu",
+        "preference": "cpu",
+        "checking": false,
+        "inFlight": false,
+        "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+        "stats": {
+          "gpuTicks": 0,
+          "cpuRecoveryTicks": 0,
+          "safetyCorrections": 0,
+          "topologyVolumes": 0,
+          "queuedCommands": 0,
+          "lastTickMs": 0,
+          "safetyScans": 0,
+          "safetyIslands": 0,
+          "safetyIslandShips": 0,
+          "safetyFallbacks": 0,
+          "cpuTickMs": 23.340966662406924
+        },
+        "performanceTrial": {
+          "samples": [],
+          "decision": null,
+          "reprobing": false
+        },
+        "errors": [
+          "No compatible WebGPU adapter."
+        ],
+        "lossGuard": {
+          "count": 0,
+          "first": 0
+        },
+        "device": null
+      },
+      "graphics": {
+        "preference": "canvas",
+        "active": "canvas",
+        "checking": false,
+        "reason": "Canvas renderer selected. All gameplay features stay active.",
+        "errors": [
+          "No WebGPU adapter was available. Canvas 2D remains active."
+        ],
+        "secureContext": true,
+        "apiAvailable": true,
+        "stats": null,
+        "adapter": null,
+        "contextId": null,
+        "lossGuard": {
+          "count": 0,
+          "first": 0
+        }
+      },
+      "dom": {
+        "rendererStatusText": "CANVAS 2D ACTIVE",
+        "rendererBackend": "canvas",
+        "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+        "rendererBadge": "CANVAS 2D",
+        "simulationStatusText": "COMPATIBILITY SIMULATION",
+        "simulationEngine": "cpu",
+        "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+        "simulationBadge": "CPU SIM",
+        "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+        "simulationTests": "DEVICE TESTS NOT YET RUN"
+      }
+    },
+    "rows": [
+      {
+        "name": "Side 0 receives no home or shipyard reinforcement",
+        "ok": true,
+        "detail": {
+          "born": 120,
+          "teams": [
+            1
+          ]
+        }
+      },
+      {
+        "name": "Disabled wave timer stays frozen",
+        "ok": true
+      },
+      {
+        "name": "Side 1 receives no home or shipyard reinforcement",
+        "ok": true,
+        "detail": {
+          "born": 29,
+          "teams": [
+            0
+          ]
+        }
+      },
+      {
+        "name": "Disabled wave timer stays frozen",
+        "ok": true
+      },
+      {
+        "name": "Master reinforcement switch still gates both sides",
+        "ok": true
+      },
+      {
+        "name": "Side 0 can warp to controlled Concord",
+        "ok": true,
+        "detail": {
+          "arrival": [
+            71556,
+            41835
+          ],
+          "gate": {
+            "site": 7,
+            "x": 66000,
+            "y": 42000,
+            "heading": 0
+          }
+        }
+      },
+      {
+        "name": "Ownership change completes the jump through a legal arrival lane",
+        "ok": true,
+        "detail": {
+          "x": 66200,
+          "y": 41835,
+          "system": 1,
+          "expected": [
+            66000,
+            42000
+          ]
+        }
+      },
+      {
+        "name": "Enemy control keeps ordinary gate arrival",
+        "ok": true
+      },
+      {
+        "name": "Contested Concord closes forward arrivals",
+        "ok": true
+      },
+      {
+        "name": "Unsupplied Concord closes forward arrivals",
+        "ok": true
+      },
+      {
+        "name": "Side 1 can warp to controlled Concord",
+        "ok": true,
+        "detail": {
+          "arrival": [
+            72444,
+            41835
+          ],
+          "gate": {
+            "site": 8,
+            "x": 78000,
+            "y": 42000,
+            "heading": 3.141592653589793
+          }
+        }
+      },
+      {
+        "name": "Ownership change completes the jump through a legal arrival lane",
+        "ok": true,
+        "detail": {
+          "x": 77800,
+          "y": 41835,
+          "system": 1,
+          "expected": [
+            78000,
+            42000
+          ]
+        }
+      },
+      {
+        "name": "Enemy control keeps ordinary gate arrival",
+        "ok": true
+      },
+      {
+        "name": "Contested Concord closes forward arrivals",
+        "ok": true
+      },
+      {
+        "name": "Unsupplied Concord closes forward arrivals",
+        "ok": true
+      },
+      {
+        "name": "Agile fighter changes direction faster in real integration",
+        "ok": true,
+        "detail": [
+          {
+            "agile": false,
+            "xTravel": 91.38610721632722,
+            "vx": 62.95704389235491,
+            "maxDisplacement": 1.8633553745304519,
+            "maxTurn": 0.06293718920408975,
+            "speed": 112.32,
+            "accel": 68.6,
+            "turn": 4.08,
+            "hostAccel": 68.5999984741211,
+            "hostTurn": 4.079999923706055
+          },
+          {
+            "agile": true,
+            "xTravel": 75.55851698147308,
+            "vx": 26.769959961468796,
+            "maxDisplacement": 1.856746698183224,
+            "maxTurn": 0.08639836066099661,
+            "speed": 112.32,
+            "accel": 109.75999999999999,
+            "turn": 5.9159999999999995,
+            "hostAccel": 109.76000213623047,
+            "hostTurn": 5.915999889373779
+          }
+        ]
+      },
+      {
+        "name": "Agile fighters retain finite sublight movement",
+        "ok": true,
+        "detail": [
+          {
+            "agile": false,
+            "xTravel": 91.38610721632722,
+            "vx": 62.95704389235491,
+            "maxDisplacement": 1.8633553745304519,
+            "maxTurn": 0.06293718920408975,
+            "speed": 112.32,
+            "accel": 68.6,
+            "turn": 4.08,
+            "hostAccel": 68.5999984741211,
+            "hostTurn": 4.079999923706055
+          },
+          {
+            "agile": true,
+            "xTravel": 75.55851698147308,
+            "vx": 26.769959961468796,
+            "maxDisplacement": 1.856746698183224,
+            "maxTurn": 0.08639836066099661,
+            "speed": 112.32,
+            "accel": 109.75999999999999,
+            "turn": 5.9159999999999995,
+            "hostAccel": 109.76000213623047,
+            "hostTurn": 5.915999889373779
+          }
+        ]
+      },
+      {
+        "name": "Host compute packing preserves agile and original drive values",
+        "ok": true,
+        "detail": [
+          {
+            "agile": false,
+            "xTravel": 91.38610721632722,
+            "vx": 62.95704389235491,
+            "maxDisplacement": 1.8633553745304519,
+            "maxTurn": 0.06293718920408975,
+            "speed": 112.32,
+            "accel": 68.6,
+            "turn": 4.08,
+            "hostAccel": 68.5999984741211,
+            "hostTurn": 4.079999923706055
+          },
+          {
+            "agile": true,
+            "xTravel": 75.55851698147308,
+            "vx": 26.769959961468796,
+            "maxDisplacement": 1.856746698183224,
+            "maxTurn": 0.08639836066099661,
+            "speed": 112.32,
+            "accel": 109.75999999999999,
+            "turn": 5.9159999999999995,
+            "hostAccel": 109.76000213623047,
+            "hostTurn": 5.915999889373779
+          }
+        ]
+      },
+      {
+        "name": "Bombers share an actual target and launch window",
+        "ok": true,
+        "detail": {
+          "plan": {
+            "targetId": 327,
+            "leaderId": 324,
+            "x": 69000,
+            "y": 39000,
+            "reviewAt": 0.75,
+            "launchAt": 2.4,
+            "withdrawUntil": 0
+          },
+          "g1": {
+            "x": 68975,
+            "y": 39090,
+            "stop": true
+          },
+          "g2": {
+            "x": 68971.94196114544,
+            "y": 39034.78593071357,
+            "stop": true
+          }
+        }
+      },
+      {
+        "name": "Frontline fighter attacks instead of waiting beside its bomber",
+        "ok": true
+      },
+      {
+        "name": "Archived fighter covers the strike wing",
+        "ok": true
+      },
+      {
+        "name": "Manual order bypasses coordination",
+        "ok": true
+      },
+      {
+        "name": "Withdrawal bypasses coordination",
+        "ok": true
+      },
+      {
+        "name": "Archived fighter covers a withdrawing wing",
+        "ok": true
+      },
+      {
+        "name": "Frontline fighter keeps its attack commitment while a bomber withdraws",
+        "ok": true
+      },
+      {
+        "name": "Carrier loss creates a committed regroup",
+        "ok": true
+      },
+      {
+        "name": "Broodship hatch allegiance on side 0",
+        "ok": true
+      },
+      {
+        "name": "Broodship hatch allegiance on side 1",
+        "ok": true
+      },
+      {
+        "name": "Tender launch allegiance on side 0",
+        "ok": true
+      },
+      {
+        "name": "Tender launch allegiance on side 1",
+        "ok": true
+      },
+      {
+        "name": "Tender placement arms the eligible side 0",
+        "ok": true
+      },
+      {
+        "name": "Tender trial honors chosen allegiance and hostile targets on side 0",
+        "ok": true
+      },
+      {
+        "name": "Tender trial physically launches hostile drones on side 0",
+        "ok": true,
+        "detail": {
+          "launched": 1,
+          "sawHostile": true,
+          "live": 1,
+          "hostAlive": true,
+          "enabled": true
+        }
+      },
+      {
+        "name": "Tender placement arms the eligible side 1",
+        "ok": true
+      },
+      {
+        "name": "Tender trial honors chosen allegiance and hostile targets on side 1",
+        "ok": true
+      },
+      {
+        "name": "Tender trial physically launches hostile drones on side 1",
+        "ok": true,
+        "detail": {
+          "launched": 1,
+          "sawHostile": true,
+          "live": 1,
+          "hostAlive": true,
+          "enabled": true
+        }
+      },
+      {
+        "name": "Militia defender can place eligible attacker drones",
+        "ok": true
+      },
+      {
+        "name": "Fleets without human specialist kits disable those controls",
+        "ok": true
+      },
+      {
+        "name": "Machine siege shares a detected hostile focus on side 0",
+        "ok": true
+      },
+      {
+        "name": "Machine frontline fighter attacks a capital instead of parking at its foundry on side 0",
+        "ok": true
+      },
+      {
+        "name": "Archived Machine interceptor screens its own foundry on side 0",
+        "ok": true
+      },
+      {
+        "name": "Machine shared focus respects each hull sensor on side 0",
+        "ok": true
+      },
+      {
+        "name": "Machine manual order bypasses lattice screen on side 0",
+        "ok": true
+      },
+      {
+        "name": "Machine withdrawal bypasses lattice screen on side 0",
+        "ok": true
+      },
+      {
+        "name": "Machine siege shares a detected hostile focus on side 1",
+        "ok": true
+      },
+      {
+        "name": "Machine frontline fighter attacks a capital instead of parking at its foundry on side 1",
+        "ok": true
+      },
+      {
+        "name": "Archived Machine interceptor screens its own foundry on side 1",
+        "ok": true
+      },
+      {
+        "name": "Machine shared focus respects each hull sensor on side 1",
+        "ok": true
+      },
+      {
+        "name": "Machine manual order bypasses lattice screen on side 1",
+        "ok": true
+      },
+      {
+        "name": "Machine withdrawal bypasses lattice screen on side 1",
+        "ok": true
+      },
+      {
+        "name": "Machine rebuild fires its physical Axiom/Breach kits",
+        "ok": true,
+        "detail": [
+          "Axiom gauss slug",
+          "Nullspace mass accelerator",
+          "Breach induction pod",
+          "Clockwork interceptor",
+          "Array gauss accelerator"
+        ]
+      },
+      {
+        "name": "Machine targets stay hostile in mirror battles",
+        "ok": true
+      },
+      {
+        "name": "Chronicle records actual enemy hull damage",
+        "ok": true,
+        "detail": {
+          "damage": [
+            3230.28080261821,
+            3846.1317551939783
+          ],
+          "heroes": 4
+        }
+      },
+      {
+        "name": "Machine battle and chronicle exact portable continuation including pooled ordnance",
+        "ok": true,
+        "detail": {
+          "controlBytes": 523833,
+          "loadedBytes": 523833,
+          "differences": [],
+          "initial": {
+            "immediate": [],
+            "first": [],
+            "rng": [
+              1860916349,
+              1860916349
+            ],
+            "missing": {
+              "explosions": 2,
+              "fracturePasses": 50,
+              "impulses": 227,
+              "penetrations": 51,
+              "ricochets": 1,
+              "satContacts": 0,
+              "satTests": 0,
+              "shieldBreaks": 0,
+              "shieldHits": 0,
+              "spall": 60
+            },
+            "targets": [
+              {
+                "id": 213,
+                "before": [
+                  214,
+                  214,
+                  214,
+                  null,
+                  null,
+                  null,
+                  214,
+                  214
+                ],
+                "after": [
+                  214,
+                  214,
+                  214,
+                  null,
+                  null,
+                  null,
+                  214,
+                  214
+                ]
+              },
+              {
+                "id": 214,
+                "before": [
+                  216,
+                  216,
+                  216,
+                  null,
+                  null,
+                  null,
+                  216
+                ],
+                "after": [
+                  216,
+                  216,
+                  216,
+                  null,
+                  null,
+                  null,
+                  216
+                ]
+              },
+              {
+                "id": 215,
+                "before": [
+                  216,
+                  216,
+                  216,
+                  null,
+                  null,
+                  null,
+                  216,
+                  216
+                ],
+                "after": [
+                  216,
+                  216,
+                  216,
+                  null,
+                  null,
+                  null,
+                  216,
+                  216
+                ]
+              },
+              {
+                "id": 216,
+                "before": [
+                  214,
+                  214,
+                  214,
+                  null,
+                  null,
+                  null,
+                  214
+                ],
+                "after": [
+                  214,
+                  214,
+                  214,
+                  null,
+                  null,
+                  null,
+                  214
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "Legacy saves preserve original handling and waves",
+        "ok": true
+      },
+      {
+        "name": "Generation guard diagnosis",
+        "ok": true,
+        "detail": {
+          "before": [],
+          "firstControl": [],
+          "control": [],
+          "immediate": [],
+          "firstLoaded": [],
+          "loaded": [],
+          "afterLegacy": [],
+          "rejections": []
+        }
+      },
+      {
+        "name": "Restored projectile target generation guards remain valid",
+        "ok": true
+      },
+      {
+        "name": "Live invariants and roster remain valid",
+        "ok": true
+      }
+    ],
+    "errors": [],
+    "fails": 0,
+    "skips": 0
+  },
+  "replacementChecks": [
+    "Physical generation records match before and immediately after saving, first tick and full continuation.",
+    "Naturally stale mounts are rejected by actual firing without changing the saved world.",
+    "Detached healthy mounts in both arsenals reject a forced stale generation on a real hostile active round without changing the saved world."
+  ],
+  "passedRowsAtStoppedFreeze": [
+    {
+      "case": "target-buckets-pure",
+      "sourceCommit": "2e948004683dbd1dca67f9c00cef9437508c3ca0",
+      "inputFingerprint": "1cadb6904ceda866fc8caccae1126661777787c8ef24ade8cf6e9394a4f73e79",
+      "returncode": 0,
+      "seconds": 0.49,
+      "log": "/tmp/vf056-qualification-before-harness-fix/vf056-target-buckets-pure.log",
+      "command": [
+        "node",
+        "tools/regress_target_buckets.cjs"
+      ],
+      "environment": {},
+      "outputSHA256": "349f3585aebac1762393c997c96d9a4c0f42e936d2d3b192b8c657837647117c"
+    },
+    {
+      "case": "threat-queries-pure",
+      "sourceCommit": "2e948004683dbd1dca67f9c00cef9437508c3ca0",
+      "inputFingerprint": "1cadb6904ceda866fc8caccae1126661777787c8ef24ade8cf6e9394a4f73e79",
+      "returncode": 0,
+      "seconds": 0.07,
+      "log": "/tmp/vf056-qualification-before-harness-fix/vf056-threat-queries-pure.log",
+      "command": [
+        "node",
+        "tools/regress_threat_queries.cjs"
+      ],
+      "environment": {},
+      "outputSHA256": "fbad341aac67e5fcb68f2e3f599adc9edd6c7883370bd81e9d3896fc213525c1"
+    },
+    {
+      "case": "empty-motion-pure",
+      "sourceCommit": "2e948004683dbd1dca67f9c00cef9437508c3ca0",
+      "inputFingerprint": "1cadb6904ceda866fc8caccae1126661777787c8ef24ade8cf6e9394a4f73e79",
+      "returncode": 0,
+      "seconds": 0.07,
+      "log": "/tmp/vf056-qualification-before-harness-fix/vf056-empty-motion-pure.log",
+      "command": [
+        "node",
+        "tools/regress_empty_motion.cjs"
+      ],
+      "environment": {},
+      "outputSHA256": "6194028dc6bb58055a3e0a2881bb236cc8c91b6362700a6559d95ca413afbcd2"
+    },
+    {
+      "case": "neighbor-boundaries-pure",
+      "sourceCommit": "2e948004683dbd1dca67f9c00cef9437508c3ca0",
+      "inputFingerprint": "1cadb6904ceda866fc8caccae1126661777787c8ef24ade8cf6e9394a4f73e79",
+      "returncode": 0,
+      "seconds": 1.96,
+      "log": "/tmp/vf056-qualification-before-harness-fix/vf056-neighbor-boundaries-pure.log",
+      "command": [
+        "node",
+        "tools/regress_neighbor_boundaries.mjs"
+      ],
+      "environment": {},
+      "outputSHA256": "a38989a0f2e7329a40f8c4e978d2f0a52a86619b03f54c77063de3be0b99bb4b"
+    },
+    {
+      "case": "fronts",
+      "sourceCommit": "2e948004683dbd1dca67f9c00cef9437508c3ca0",
+      "inputFingerprint": "1cadb6904ceda866fc8caccae1126661777787c8ef24ade8cf6e9394a4f73e79",
+      "returncode": 0,
+      "seconds": 25.08,
+      "log": "/tmp/vf056-qualification-before-harness-fix/vf056-fronts.log",
+      "command": [
+        "node",
+        "tools/regress_fronts.mjs"
+      ],
+      "environment": {
+        "VF_FRONTS_REFERENCE_URL": "http://127.0.0.1:53067/",
+        "VF_FRONTS_REPORT": "/tmp/vf056-fronts-modular.json"
+      },
+      "outputSHA256": "5773aa20b399b8caee426d81a9fd1b59d78e9167e17dee3a360c98012d74eec1"
+    },
+    {
+      "case": "frontline-pure",
+      "sourceCommit": "2e948004683dbd1dca67f9c00cef9437508c3ca0",
+      "inputFingerprint": "1cadb6904ceda866fc8caccae1126661777787c8ef24ade8cf6e9394a4f73e79",
+      "returncode": 0,
+      "seconds": 0.13,
+      "log": "/tmp/vf056-qualification-before-harness-fix/vf056-frontline-pure.log",
+      "command": [
+        "node",
+        "tools/regress_frontline.cjs"
+      ],
+      "environment": {},
+      "outputSHA256": "d083b333d0a4c53d1e1c075526860c893e3f03eb242ac698b65ce0995554402b"
+    },
+    {
+      "case": "frontline",
+      "sourceCommit": "2e948004683dbd1dca67f9c00cef9437508c3ca0",
+      "inputFingerprint": "1cadb6904ceda866fc8caccae1126661777787c8ef24ade8cf6e9394a4f73e79",
+      "returncode": 0,
+      "seconds": 23.15,
+      "log": "/tmp/vf056-qualification-before-harness-fix/vf056-frontline.log",
+      "command": [
+        "node",
+        "tools/regress_frontline.mjs"
+      ],
+      "environment": {
+        "VF_FRONTLINE_REFERENCE_URL": "http://127.0.0.1:53068/",
+        "VF_FRONTLINE_REPORT": "/tmp/vf056-frontline-modular.json"
+      },
+      "outputSHA256": "8f67d7cccdf60a25ae3801b6ea9361197620e4ace33a9ac55f5b155077a1cfb5"
+    },
+    {
+      "case": "veyra-pure",
+      "sourceCommit": "2e948004683dbd1dca67f9c00cef9437508c3ca0",
+      "inputFingerprint": "1cadb6904ceda866fc8caccae1126661777787c8ef24ade8cf6e9394a4f73e79",
+      "returncode": 0,
+      "seconds": 1.45,
+      "log": "/tmp/vf056-qualification-before-harness-fix/vf056-veyra-pure.log",
+      "command": [
+        "node",
+        "tools/regress_veyra.cjs"
+      ],
+      "environment": {},
+      "outputSHA256": "f1cebc202a5e1ef83970906e62db0c4fb27c447e6434b4fb6a43b541c08a9461"
+    },
+    {
+      "case": "veyra",
+      "sourceCommit": "2e948004683dbd1dca67f9c00cef9437508c3ca0",
+      "inputFingerprint": "1cadb6904ceda866fc8caccae1126661777787c8ef24ade8cf6e9394a4f73e79",
+      "returncode": 0,
+      "seconds": 19.48,
+      "log": "/tmp/vf056-qualification-before-harness-fix/vf056-veyra.log",
+      "command": [
+        "node",
+        "tools/regress_veyra.mjs"
+      ],
+      "environment": {
+        "VF_VEYRA_REFERENCE_URL": "http://127.0.0.1:53069/",
+        "VF_VEYRA_REPORT": "/tmp/vf056-veyra-modular.json"
+      },
+      "outputSHA256": "6430dbb732883342e542b2acf20e3354b403730469686f99d10fd893ad2224e8"
+    },
+    {
+      "case": "combat-pure",
+      "sourceCommit": "2e948004683dbd1dca67f9c00cef9437508c3ca0",
+      "inputFingerprint": "1cadb6904ceda866fc8caccae1126661777787c8ef24ade8cf6e9394a4f73e79",
+      "returncode": 0,
+      "seconds": 0.36,
+      "log": "/tmp/vf056-qualification-before-harness-fix/vf056-combat-pure.log",
+      "command": [
+        "node",
+        "tools/regress_combat_refinement.cjs"
+      ],
+      "environment": {},
+      "outputSHA256": "5208ca8a408433c84c9ed0bf89b449fb974c53b560341b7193b70d011e7b0033"
+    },
+    {
+      "case": "combat",
+      "sourceCommit": "2e948004683dbd1dca67f9c00cef9437508c3ca0",
+      "inputFingerprint": "1cadb6904ceda866fc8caccae1126661777787c8ef24ade8cf6e9394a4f73e79",
+      "returncode": 0,
+      "seconds": 42.17,
+      "log": "/tmp/vf056-qualification-before-harness-fix/vf056-combat.log",
+      "command": [
+        "node",
+        "tools/regress_warship_combat.mjs"
+      ],
+      "environment": {
+        "VF_COMBAT_REFERENCE_URL": "http://127.0.0.1:53070/",
+        "VF_COMBAT_REPORT": "/tmp/vf056-combat-modular.json"
+      },
+      "outputSHA256": "2fdbae5d475c813c7a89fd5f73bd17312df427cac887f7ea9bbd237391bc45ad"
+    },
+    {
+      "case": "pacing",
+      "sourceCommit": "2e948004683dbd1dca67f9c00cef9437508c3ca0",
+      "inputFingerprint": "1cadb6904ceda866fc8caccae1126661777787c8ef24ade8cf6e9394a4f73e79",
+      "returncode": 0,
+      "seconds": 11.7,
+      "log": "/tmp/vf056-qualification-before-harness-fix/vf056-pacing.log",
+      "command": [
+        "node",
+        "tools/regress_battle_pacing.mjs"
+      ],
+      "environment": {
+        "VF_PACING_ARCHIVE_URL": "http://127.0.0.1:53071/",
+        "VF_PACING_REPORT": "/tmp/vf056-pacing-modular.json"
+      },
+      "outputSHA256": "9003c2a1398ce525420c84009e052572d1c40b0f8a959330d3ecdca4a5cc9e85"
+    },
+    {
+      "case": "build",
+      "sourceCommit": "2e948004683dbd1dca67f9c00cef9437508c3ca0",
+      "inputFingerprint": "1cadb6904ceda866fc8caccae1126661777787c8ef24ade8cf6e9394a4f73e79",
+      "returncode": 0,
+      "seconds": 0.06,
+      "log": "/tmp/vf056-qualification-before-harness-fix/vf056-build.log",
+      "command": [
+        "python",
+        "tools/build_monolith.py",
+        "--check",
+        "--manifest",
+        "tools/build_manifest.json"
+      ],
+      "environment": {},
+      "outputSHA256": "0a996d3b9de80d5b89bc3e6e8bbe7c05a29a6ae7dd21a29b36d78eb395b1a9fd"
+    },
+    {
+      "case": "wasm-build",
+      "sourceCommit": "2e948004683dbd1dca67f9c00cef9437508c3ca0",
+      "inputFingerprint": "1cadb6904ceda866fc8caccae1126661777787c8ef24ade8cf6e9394a4f73e79",
+      "returncode": 0,
+      "seconds": 1.07,
+      "log": "/tmp/vf056-qualification-before-harness-fix/vf056-wasm-build.log",
+      "command": [
+        "node",
+        "tools/build_steering_wasm.mjs",
+        "--check"
+      ],
+      "environment": {},
+      "outputSHA256": "37555c5a0f40ba329bb262c45fde93eb53b004ad9e48eb131bed2078a3236804"
+    },
+    {
+      "case": "wasm-kernel",
+      "sourceCommit": "2e948004683dbd1dca67f9c00cef9437508c3ca0",
+      "inputFingerprint": "1cadb6904ceda866fc8caccae1126661777787c8ef24ade8cf6e9394a4f73e79",
+      "returncode": 0,
+      "seconds": 1.28,
+      "log": "/tmp/vf056-qualification-before-harness-fix/vf056-wasm-kernel.log",
+      "command": [
+        "node",
+        "tools/regress_steering_kernel.mjs"
+      ],
+      "environment": {
+        "VF_EVIDENCE_NAME": "vf056-wasm-kernel.json"
+      },
+      "outputSHA256": "14fcd814729eeae0f3234a9b15f1b971e89d13a3c190bbe2f2631b4c8271d521"
+    },
+    {
+      "case": "core",
+      "sourceCommit": "2e948004683dbd1dca67f9c00cef9437508c3ca0",
+      "inputFingerprint": "1cadb6904ceda866fc8caccae1126661777787c8ef24ade8cf6e9394a4f73e79",
+      "returncode": 0,
+      "seconds": 0.1,
+      "log": "/tmp/vf056-qualification-before-harness-fix/vf056-core.log",
+      "command": [
+        "node",
+        "tools/regress_v2_core.cjs"
+      ],
+      "environment": {},
+      "outputSHA256": "ec4d88983aa0a145812ccfd9cfe960e24a91a6ce0ec704a83d1d49a095eb52c8"
+    },
+    {
+      "case": "codec",
+      "sourceCommit": "2e948004683dbd1dca67f9c00cef9437508c3ca0",
+      "inputFingerprint": "1cadb6904ceda866fc8caccae1126661777787c8ef24ade8cf6e9394a4f73e79",
+      "returncode": 0,
+      "seconds": 0.05,
+      "log": "/tmp/vf056-qualification-before-harness-fix/vf056-codec.log",
+      "command": [
+        "node",
+        "tools/regress_v2_save.cjs"
+      ],
+      "environment": {},
+      "outputSHA256": "55687a23266207251c3a7a21b2480911f9a0fb592b3b6e51e33627fbb9a871b5"
+    },
+    {
+      "case": "components",
+      "sourceCommit": "2e948004683dbd1dca67f9c00cef9437508c3ca0",
+      "inputFingerprint": "1cadb6904ceda866fc8caccae1126661777787c8ef24ade8cf6e9394a4f73e79",
+      "returncode": 0,
+      "seconds": 0.3,
+      "log": "/tmp/vf056-qualification-before-harness-fix/vf056-components.log",
+      "command": [
+        "node",
+        "tools/regress_components.cjs"
+      ],
+      "environment": {},
+      "outputSHA256": "281943bb77b5063ff927c9ab72c7a461ebe2647957d4f1ee2c525184b69e4ed6"
+    },
+    {
+      "case": "physics",
+      "sourceCommit": "2e948004683dbd1dca67f9c00cef9437508c3ca0",
+      "inputFingerprint": "1cadb6904ceda866fc8caccae1126661777787c8ef24ade8cf6e9394a4f73e79",
+      "returncode": 0,
+      "seconds": 0.18,
+      "log": "/tmp/vf056-qualification-before-harness-fix/vf056-physics.log",
+      "command": [
+        "node",
+        "tools/regress_thrusters.cjs"
+      ],
+      "environment": {},
+      "outputSHA256": "fdf01df85becba1e64535a26f5f4f474d4fcb033132ed83d466ad28f853bf701"
+    },
+    {
+      "case": "thrusters",
+      "sourceCommit": "2e948004683dbd1dca67f9c00cef9437508c3ca0",
+      "inputFingerprint": "1cadb6904ceda866fc8caccae1126661777787c8ef24ade8cf6e9394a4f73e79",
+      "returncode": 0,
+      "seconds": 5.1,
+      "log": "/tmp/vf056-qualification-before-harness-fix/vf056-thrusters.log",
+      "command": [
+        "node",
+        "tools/regress_thrusters.mjs"
+      ],
+      "environment": {
+        "VF_ARCHIVE_URL": "http://127.0.0.1:53072/",
+        "VF_THRUSTER_REPORT": "/tmp/vf056-thrusters.json"
+      },
+      "outputSHA256": "33da5a29207963e37e90374dcbf4a7792be6aaf71e844778f8b2afc700641c0d"
+    },
+    {
+      "case": "thruster-bridge",
+      "sourceCommit": "2e948004683dbd1dca67f9c00cef9437508c3ca0",
+      "inputFingerprint": "1cadb6904ceda866fc8caccae1126661777787c8ef24ade8cf6e9394a4f73e79",
+      "returncode": 0,
+      "seconds": 3.26,
+      "log": "/tmp/vf056-qualification-before-harness-fix/vf056-thruster-bridge.log",
+      "command": [
+        "node",
+        "tools/regress_thruster_bridge.mjs"
+      ],
+      "environment": {
+        "VF_THRUSTER_BRIDGE_REPORT": "/tmp/vf056-thruster-bridge.json"
+      },
+      "outputSHA256": "3fb5f65666df6fd13dc1d227839bed692205ba89302cf54d87c876db95e1ca31"
+    },
+    {
+      "case": "contacts",
+      "sourceCommit": "2e948004683dbd1dca67f9c00cef9437508c3ca0",
+      "inputFingerprint": "1cadb6904ceda866fc8caccae1126661777787c8ef24ade8cf6e9394a4f73e79",
+      "returncode": 0,
+      "seconds": 2.64,
+      "log": "/tmp/vf056-qualification-before-harness-fix/vf056-contacts.log",
+      "command": [
+        "node",
+        "tools/regress_contact_kernel.mjs"
+      ],
+      "environment": {
+        "VF_EVIDENCE_NAME": "vf056-contacts.json"
+      },
+      "outputSHA256": "d8f720ecbc5492a6789f7448e5076d3135a569a31b41846c567f341e10e3a4db"
+    },
+    {
+      "case": "contact-motion",
+      "sourceCommit": "2e948004683dbd1dca67f9c00cef9437508c3ca0",
+      "inputFingerprint": "1cadb6904ceda866fc8caccae1126661777787c8ef24ade8cf6e9394a4f73e79",
+      "returncode": 0,
+      "seconds": 1.43,
+      "log": "/tmp/vf056-qualification-before-harness-fix/vf056-contact-motion.log",
+      "command": [
+        "node",
+        "tools/regress_contact_motion.mjs"
+      ],
+      "environment": {
+        "VF_EVIDENCE_NAME": "vf056-contact-motion.json"
+      },
+      "outputSHA256": "2332b5ccc010f63343f4bf7ac24391364bd92f92fe162acbfb9d8d4b0e2c0490"
+    },
+    {
+      "case": "v3",
+      "sourceCommit": "2e948004683dbd1dca67f9c00cef9437508c3ca0",
+      "inputFingerprint": "1cadb6904ceda866fc8caccae1126661777787c8ef24ade8cf6e9394a4f73e79",
+      "returncode": 0,
+      "seconds": 11.26,
+      "log": "/tmp/vf056-qualification-before-harness-fix/vf056-v3.log",
+      "command": [
+        "node",
+        "tools/regress_v3.mjs"
+      ],
+      "environment": {
+        "VF_REFERENCE_URL": "http://127.0.0.1:53073/",
+        "VF_EVIDENCE_NAME": "vf056-v3-modular.json"
+      },
+      "outputSHA256": "4660900d26d32905a7edaebba636177539c7ff5d0e287c8fd676d8fee11fcb11"
+    },
+    {
+      "case": "shipyard",
+      "sourceCommit": "2e948004683dbd1dca67f9c00cef9437508c3ca0",
+      "inputFingerprint": "1cadb6904ceda866fc8caccae1126661777787c8ef24ade8cf6e9394a4f73e79",
+      "returncode": 0,
+      "seconds": 9.72,
+      "log": "/tmp/vf056-qualification-before-harness-fix/vf056-shipyard.log",
+      "command": [
+        "node",
+        "tools/regress_shipyard.mjs"
+      ],
+      "environment": {
+        "VF_SHIPYARD_REPORT": "/tmp/vf056-shipyard-modular.json"
+      },
+      "outputSHA256": "cd0a4aa2c02489b45da33b432a46f34d682603e52e5068847da7f52c583dd74b"
+    },
+    {
+      "case": "impacts",
+      "sourceCommit": "2e948004683dbd1dca67f9c00cef9437508c3ca0",
+      "inputFingerprint": "1cadb6904ceda866fc8caccae1126661777787c8ef24ade8cf6e9394a4f73e79",
+      "returncode": 0,
+      "seconds": 3.15,
+      "log": "/tmp/vf056-qualification-before-harness-fix/vf056-impacts.log",
+      "command": [
+        "node",
+        "tools/regress_v2_impacts.mjs"
+      ],
+      "environment": {
+        "VF_EVIDENCE_NAME": "vf056-impacts.json"
+      },
+      "outputSHA256": "f28961e73a33d99bb09b3a44c719016b147647f11df8e0f30f785f645b2effb3"
+    },
+    {
+      "case": "workspace",
+      "sourceCommit": "2e948004683dbd1dca67f9c00cef9437508c3ca0",
+      "inputFingerprint": "1cadb6904ceda866fc8caccae1126661777787c8ef24ade8cf6e9394a4f73e79",
+      "returncode": 0,
+      "seconds": 14.63,
+      "log": "/tmp/vf056-qualification-before-harness-fix/vf056-workspace.log",
+      "command": [
+        "node",
+        "tools/regress_v2.mjs"
+      ],
+      "environment": {
+        "VF_EVIDENCE_NAME": "vf056-workspace-modular.json"
+      },
+      "outputSHA256": "a408daf499957b54150e8f6df05107d56c0a5076431e1813fde397bf7fef4282"
+    },
+    {
+      "case": "factions",
+      "sourceCommit": "2e948004683dbd1dca67f9c00cef9437508c3ca0",
+      "inputFingerprint": "1cadb6904ceda866fc8caccae1126661777787c8ef24ade8cf6e9394a4f73e79",
+      "returncode": 0,
+      "seconds": 19.82,
+      "log": "/tmp/vf056-qualification-before-harness-fix/vf056-factions.log",
+      "command": [
+        "node",
+        "tools/regress_factions.mjs"
+      ],
+      "environment": {
+        "VF_V2_CONTENT": "1",
+        "VF_EVIDENCE_NAME": "vf056-factions.json"
+      },
+      "outputSHA256": "f31b4463f27b432c3d042d6667df7ad4563210d82a574ea6b87cf4cf00e63150"
+    },
+    {
+      "case": "kernels",
+      "sourceCommit": "2e948004683dbd1dca67f9c00cef9437508c3ca0",
+      "inputFingerprint": "1cadb6904ceda866fc8caccae1126661777787c8ef24ade8cf6e9394a4f73e79",
+      "returncode": 0,
+      "seconds": 2.34,
+      "log": "/tmp/vf056-qualification-before-harness-fix/vf056-kernels.log",
+      "command": [
+        "node",
+        "tools/regress_battle_kernels.mjs"
+      ],
+      "environment": {
+        "VF_EVIDENCE_NAME": "vf056-kernels.json"
+      },
+      "outputSHA256": "8927739b0561eb14b216c6b7c1ed7b9b6c8c0486337ff9104cbcde5fd7974048"
+    },
+    {
+      "case": "pilots",
+      "sourceCommit": "2e948004683dbd1dca67f9c00cef9437508c3ca0",
+      "inputFingerprint": "1cadb6904ceda866fc8caccae1126661777787c8ef24ade8cf6e9394a4f73e79",
+      "returncode": 0,
+      "seconds": 15.55,
+      "log": "/tmp/vf056-qualification-before-harness-fix/vf056-pilots.log",
+      "command": [
+        "node",
+        "tools/regress_pilots.mjs"
+      ],
+      "environment": {
+        "VF_EVIDENCE_NAME": "vf056-pilots.json"
+      },
+      "outputSHA256": "a090b6b10d694ff358aa5eb6e77e6e29b817165019129836f821039222927d4b"
+    },
+    {
+      "case": "faction_tactics",
+      "sourceCommit": "2e948004683dbd1dca67f9c00cef9437508c3ca0",
+      "inputFingerprint": "1cadb6904ceda866fc8caccae1126661777787c8ef24ade8cf6e9394a4f73e79",
+      "returncode": 0,
+      "seconds": 2.91,
+      "log": "/tmp/vf056-qualification-before-harness-fix/vf056-faction_tactics.log",
+      "command": [
+        "node",
+        "tools/regress_faction_tactics.mjs"
+      ],
+      "environment": {
+        "VF_EVIDENCE_NAME": "vf056-faction_tactics.json"
+      },
+      "outputSHA256": "f86ffae9b2fa7d21daaa2beba03eb46f1fff9f19efb9cf549bb157fc3e5d54d2"
+    },
+    {
+      "case": "steering_cache",
+      "sourceCommit": "2e948004683dbd1dca67f9c00cef9437508c3ca0",
+      "inputFingerprint": "1cadb6904ceda866fc8caccae1126661777787c8ef24ade8cf6e9394a4f73e79",
+      "returncode": 0,
+      "seconds": 1.59,
+      "log": "/tmp/vf056-qualification-before-harness-fix/vf056-steering_cache.log",
+      "command": [
+        "node",
+        "tools/regress_steering_cache.mjs"
+      ],
+      "environment": {
+        "VF_EVIDENCE_NAME": "vf056-steering_cache.json"
+      },
+      "outputSHA256": "b11599374cc55f4aae8ef4aa76b1ede42fcc39105d6fb8e7f74e2bd173a6c2e5"
+    },
+    {
+      "case": "militia",
+      "sourceCommit": "2e948004683dbd1dca67f9c00cef9437508c3ca0",
+      "inputFingerprint": "1cadb6904ceda866fc8caccae1126661777787c8ef24ade8cf6e9394a4f73e79",
+      "returncode": 0,
+      "seconds": 11.29,
+      "log": "/tmp/vf056-qualification-before-harness-fix/vf056-militia.log",
+      "command": [
+        "node",
+        "tools/regress_militia.mjs"
+      ],
+      "environment": {
+        "VF_EVIDENCE_NAME": "vf056-militia.json"
+      },
+      "outputSHA256": "a3c6d427d0ccb86e3f5769d84d67f108aeb4b116abf39cf2e2ea4bd476a08b35"
+    },
+    {
+      "case": "formations",
+      "sourceCommit": "2e948004683dbd1dca67f9c00cef9437508c3ca0",
+      "inputFingerprint": "1cadb6904ceda866fc8caccae1126661777787c8ef24ade8cf6e9394a4f73e79",
+      "returncode": 0,
+      "seconds": 1.97,
+      "log": "/tmp/vf056-qualification-before-harness-fix/vf056-formations.log",
+      "command": [
+        "node",
+        "tools/regress_formations.mjs"
+      ],
+      "environment": {
+        "VF_EVIDENCE_NAME": "vf056-formations.json"
+      },
+      "outputSHA256": "3fec94e54d3c8818f9cc04fbe844bd15eeff8a41a29a325b819247d001a74aa3"
+    },
+    {
+      "case": "formation_probe",
+      "sourceCommit": "2e948004683dbd1dca67f9c00cef9437508c3ca0",
+      "inputFingerprint": "1cadb6904ceda866fc8caccae1126661777787c8ef24ade8cf6e9394a4f73e79",
+      "returncode": 0,
+      "seconds": 4.28,
+      "log": "/tmp/vf056-qualification-before-harness-fix/vf056-formation_probe.log",
+      "command": [
+        "node",
+        "tools/regress_formation_probe.mjs"
+      ],
+      "environment": {
+        "VF_EVIDENCE_NAME": "vf056-formation_probe.json"
+      },
+      "outputSHA256": "6fa4c8d8dfb17a6c7ef9e1cfacf79911462e7dd09f6ecb9958abf695eb183ac0"
+    }
+  ]
+}

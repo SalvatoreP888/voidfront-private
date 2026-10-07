@@ -16,7 +16,7 @@
 - New doctrine decisions and empty contact plans survive saves and compute
   probes. Older archives preserve their original AI; manual orders, sensors,
   physics, weapons, ship designs, debris, production and warp remain available.
-- Release qualification is recorded in the VF-056 verification report.
+- Release qualification is recorded in the [VF-056 verification report](docs/VF056_VERIFICATION.md).
 
 ## 2026-10-06 (ET) — VF-055: commit both fleets to the front
 
