@@ -87,7 +87,8 @@ try{
   t.refreshSpatialIndex();t.step(1);
   for(const {team,foundry,screen,siege,foe} of circuits){
    check('Machine siege shares a detected hostile focus on side '+team,t.pilotTarget(siege)===foe);
-   t.pilotCombatGoal(screen,foe,screen.d);check('Machine interceptor screens its own foundry on side '+team,screen.pilot.phase==='Lattice screen'&&foundry.team===screen.team);
+   t.pilotCombatGoal(screen,foe,screen.d);check('Machine frontline fighter attacks a capital instead of parking at its foundry on side '+team,screen.pilot.phase==='Intercept'&&foundry.team===screen.team);
+   t.setFrontlineCommitment(false);t.pilotCombatGoal(screen,foe,screen.d);check('Archived Machine interceptor screens its own foundry on side '+team,screen.pilot.phase==='Lattice screen'&&foundry.team===screen.team);t.setFrontlineCommitment(true);
    siege.d.sensor=1;check('Machine shared focus respects each hull sensor on side '+team,t.pilotTarget(siege)===null);
    screen.order={kind:'move',x:screen.x+500,y:screen.y};screen.pilot.phase='Manual';t.pilotCombatGoal(screen,foe,screen.d);check('Machine manual order bypasses lattice screen on side '+team,screen.pilot.phase!=='Lattice screen');screen.order=null;
    screen.retreating=true;screen.pilot.phase='Withdraw';t.pilotCombatGoal(screen,foe,screen.d);check('Machine withdrawal bypasses lattice screen on side '+team,screen.pilot.phase!=='Lattice screen');

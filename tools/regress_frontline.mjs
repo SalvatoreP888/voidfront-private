@@ -79,11 +79,19 @@ try{
    const fleet=[];for(let team=0;team<2;team++){
     const n=st.sites[team?8:7],type=faction.classes.includes('fighter')?'fighter':'cruiser',s=t.spawn(team,type,n.x+(team?1:-1)*800,n.y-1500,false);
     s.objective=n.id;s.systemId=1;s.homeStart=null;s.departAt=0;s.order=s.target=s.escortId=null;s.aiNext=9999;fleet.push(s);
-   }t.refreshSpatialIndex();
-   rows.push({faction:faction.key,sides:fleet.map(s=>{const n=st.sites[s.objective],g=t.frontlineTransitGoal(s,{x:n.x,y:n.y});return{team:s.team,type:s.type,ownDesign:s.model.blueprint.faction===faction.key,forward:!!g&&!g.stop&&(g.x-s.x)*(s.team?-1:1)>0};})});
+   }
+   const engagements=fleet.map(s=>{
+    if(s.type!=='fighter')return null;
+    const sign=s.team?-1:1,host=t.spawn(s.team,faction.classes.includes('carrier')?'carrier':'cruiser',s.x-sign*150,s.y-150,false),enemy=t.spawn(1-s.team,'cruiser',s.x+sign*900,s.y,false);
+    for(const o of [host,enemy]){o.objective=s.objective;o.systemId=1;o.homeStart=null;o.order=null;o.target=null;}
+    return enemy;
+   });t.__save.syncShips(st.ships);t.refreshSpatialIndex();
+   rows.push({faction:faction.key,sides:fleet.map((s,i)=>{const n=st.sites[s.objective],g=t.frontlineTransitGoal(s,{x:n.x,y:n.y});let activePass=true;
+    if(engagements[i]){s.target=engagements[i];const combat=t.pilotCombatGoal(s,s.target,s.d);activePass=s.pilot.phase==='Intercept'&&(combat.x-s.x)*(s.team?-1:1)>0;}
+    return{team:s.team,type:s.type,ownDesign:s.model.blueprint.faction===faction.key,forward:!!g&&!g.stop&&(g.x-s.x)*(s.team?-1:1)>0,activePass};})});
   }return rows;
  });
- for(const row of evidence.factions)check(row.faction+': both fleets advance with their own legal component ships',row.sides.every(s=>s.forward&&s.ownDesign),row);
+ for(const row of evidence.factions)check(row.faction+': both fleets advance and fighters commit their own attack passes',row.sides.every(s=>s.forward&&s.ownDesign&&s.activePass),row);
  evidence.save=await page.evaluate(async()=>{
   const v=vf().__v3,t=vf().__test;await v.start({...v.configuration(),defender:'helios',attacker:'veyra',seed:55055,rules:v.defaultRules(),production:true,reinforceDefender:true,reinforceAttacker:true});t.pause(true);
   // Opening home ships are still staging. Add real front patrols to exercise

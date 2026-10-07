@@ -10,7 +10,8 @@
   reassign uncontested rear guards to the active front; fighters patrol a clear
   front while awaiting the next wave. Capital speed, durability and weapons
   retain their existing faction settings.
-- Fighters with a firing target prioritize their own attack run. Bomber launch
+- Fighters with a firing target prioritize their own attack run, including
+  Machine interceptors that previously parked beside their foundry. Bomber launch
   windows, carrier-loss regroup, manual commands, home staging, cross-system
   travel and damaged-capital repair withdrawals remain available.
 - Strategic contacts share the existing spatial grid at five Hz by team and

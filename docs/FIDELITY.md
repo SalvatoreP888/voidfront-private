@@ -106,7 +106,9 @@ VF-055 applies the user's explicit request for both fleets and their fighters
 to commit to the front. New V3 battles save the `frontline-v1` rule. Autonomous
 unengaged ships advance toward opposing local fleets; fighters use individual
 approach lanes and moving patrols, and active fighters prioritize their own
-attack passes over passive bomber-cover positions. Uncontested rear guards
+attack passes over passive bomber-cover positions and Machine foundry parking.
+Larger Machine escorts retain their foundry screen; interceptors retain vector
+breaks. Uncontested rear guards
 are reassigned to the front. These AI decisions and consequent new battle
 outcomes intentionally change. Manual commands, sensor/firing limits, actual
 thrust, collision, evasion, bomber windows, carrier-loss regroup, staging,

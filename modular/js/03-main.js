@@ -6051,7 +6051,7 @@ function machineTarget(s){
 function machineCombatGoal(s,t){
  const circuit=machineNetwork(s),foundry=circuit?.foundry;if(!circuit||s.order||s.retreating)return null;
  const p=shipPilot(s),dd=dist(s,t);
- if(foundry&&(gameEdition==='v1'||foundry.alive&&!foundry.transit&&foundry.warp<=0)&&s!==foundry&&['fighter','frigate','destroyer'].includes(s.type)&&t.r>=20&&dist(s,foundry)<sensorRange(s)){
+ if(foundry&&(!frontlineCommitment||s.type!=='fighter')&&(gameEdition==='v1'||foundry.alive&&!foundry.transit&&foundry.warp<=0)&&s!==foundry&&['fighter','frigate','destroyer'].includes(s.type)&&t.r>=20&&dist(s,foundry)<sensorRange(s)){
   const a=Math.atan2(t.y-foundry.y,t.x-foundry.x),r=foundry.r+220+(s.id%5)*60,side=p.side;
   p.phase='Lattice screen';p.reason='Protecting '+hullName(foundry)+' while its foundry assembles support. Local threats remain individual targets.';s.aiMode='LATTICE / FOUNDRY SCREEN';
   return{x:foundry.x+Math.cos(a)*r-Math.sin(a)*side*(90+s.r),y:foundry.y+Math.sin(a)*r+Math.cos(a)*side*(90+s.r),stop:true};
