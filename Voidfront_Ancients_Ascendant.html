@@ -3312,6 +3312,7 @@ window.VoidfrontGPU={GPUCanvas2D,shader:SHADER,version:'1.0.0'};
  const ammo=Object.freeze({label:'Lensing discs / convergence chambers / pulse projectors',kind:'veyra-disc',color:'#91f5d8',speed:1,damage:1,shield:1.2,penetration:0,pellets:2,splash:0,ricochet:false,shards:0});
  const definitions=new WeakMap();
  function definition(base,type){let d=definitions.get(base);if(!d){const small=type==='fighter'||type==='bomber';d=Object.freeze({...base,label:names[type]||base.label,hp:Math.round(base.hp*.94),v:base.v*(small?1.08:.94),a:base.a*(small?1.12:1),turn:base.turn*(small?1.12:.96),sensor:Math.round(base.sensor*1.12)});definitions.set(base,d);}return d;}
+ function launchPattern(kit,range,speed){const pace=speed/kit.speed,flight=Math.max(.16,range/speed),turn=kit.turn*pace;return{fan:kit.fan*Math.min(1,flight*turn*.65),turn,fanLife:Math.max(.16,Math.min(1.4/pace,flight*.35)),guideLife:5/pace};}
  function guide(p,t,dt){
   if(!t||!t.alive||t.team===p.team||t.transit||t.warp>0||p.age<.16||p.age>p.discGuideLife)return null;
   const dx=t.x-p.x,dy=t.y-p.y,range=Math.hypot(dx,dy),speed=Math.hypot(p.vx,p.vy);if(range<1||speed<1)return null;
@@ -3321,7 +3322,7 @@ window.VoidfrontGPU={GPUCanvas2D,shader:SHADER,version:'1.0.0'};
   const turn=Math.max(-p.discTurn*dt,Math.min(p.discTurn*dt,delta)),a=angle+turn;
   return{vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,angle:a};
  }
- const api=Object.freeze({classes,names,profile,art,doctrine,ammo,definition,guide});
+ const api=Object.freeze({classes,names,profile,art,doctrine,ammo,definition,launchPattern,guide});
  if(typeof module==='object'&&module.exports)module.exports=api;else root.VFVeyra=api;
 })(typeof globalThis==='object'?globalThis:this);
 
@@ -3845,10 +3846,11 @@ function updateSaucerMount(s,m,part,index,kit){
  // Native saucers concentrate their class battery rating in a few emitters.
  const factor=s.componentCustom?1:Math.max(.2,s.d.damage/96)*(s.r>=20?3:1),energy=kit.damage*factor*state.health[index]*out.power,nx=Math.cos(m.angle),ny=Math.sin(m.angle),x=pose.x+nx*s.model.cs*1.2,y=pose.y+ny*s.model.cs*1.2;
  const weapon={label:Components.catalog[part.kind].name,kind:kit.kind,color:Components.catalog[part.kind].color,shield:kit.shield,penetration:kit.penetration,ricochet:false,shards:0,splash:kit.splash||0};
+ const pattern=kit.kind==='veyra-disc'?Veyra.launchPattern(kit,dist(pose,target),speed):null;
  for(let i=0;i<kit.pellets;i++){
-  const side=kit.pellets===1?0:(i/(kit.pellets-1)*2-1),angle=m.angle+side*kit.fan,vx=Math.cos(angle)*speed+s.vx,vy=Math.sin(angle)*speed+s.vy;
+  const side=kit.pellets===1?0:(i/(kit.pellets-1)*2-1),angle=m.angle+side*(pattern?.fan||kit.fan),vx=Math.cos(angle)*speed+s.vx,vy=Math.sin(angle)*speed+s.vy;
   const p=pooledRound({x,y,px:x,py:y,vx,vy,ivx:vx,ivy:vy,team:s.team,source:s.id,factionKey:s.factionKey,damage:energy/kit.pellets,r:Math.max(.8,Math.min(2.8,s.model.cs*.22)),kind:kit.kind,color:weapon.color,weapon,blastRadius:kit.splash||0,age:0,fuse:Infinity,maxAge:Math.max(4,kit.range/speed*1.7)});
-  if(kit.kind==='veyra-disc'){const pace=speed/kit.speed;p.veyraDisc=true;p.guided=true;p.seekerTarget=target;p.targetId=target.id;p.systemId=systemOf(s);p.orbitSide=side;p.discTurn=kit.turn*pace;p.discFanLife=1.4/pace;p.discGuideLife=5/pace;}
+  if(pattern){p.veyraDisc=true;p.guided=true;p.seekerTarget=target;p.targetId=target.id;p.systemId=systemOf(s);p.orbitSide=side;p.discTurn=pattern.turn;p.discFanLife=pattern.fanLife;p.discGuideLife=pattern.guideLife;}
   initRound(p);rounds.push(p);
  }
  state.energy-=kit.energy;state.shots+=kit.pellets;m.cooldown=kit.cd*pacedCycle(s,kit.kind);m.heat+=.25;m.charging=false;m.charge=0;s.lastShot=sim;

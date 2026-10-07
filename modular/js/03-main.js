@@ -516,10 +516,11 @@ function updateSaucerMount(s,m,part,index,kit){
  // Native saucers concentrate their class battery rating in a few emitters.
  const factor=s.componentCustom?1:Math.max(.2,s.d.damage/96)*(s.r>=20?3:1),energy=kit.damage*factor*state.health[index]*out.power,nx=Math.cos(m.angle),ny=Math.sin(m.angle),x=pose.x+nx*s.model.cs*1.2,y=pose.y+ny*s.model.cs*1.2;
  const weapon={label:Components.catalog[part.kind].name,kind:kit.kind,color:Components.catalog[part.kind].color,shield:kit.shield,penetration:kit.penetration,ricochet:false,shards:0,splash:kit.splash||0};
+ const pattern=kit.kind==='veyra-disc'?Veyra.launchPattern(kit,dist(pose,target),speed):null;
  for(let i=0;i<kit.pellets;i++){
-  const side=kit.pellets===1?0:(i/(kit.pellets-1)*2-1),angle=m.angle+side*kit.fan,vx=Math.cos(angle)*speed+s.vx,vy=Math.sin(angle)*speed+s.vy;
+  const side=kit.pellets===1?0:(i/(kit.pellets-1)*2-1),angle=m.angle+side*(pattern?.fan||kit.fan),vx=Math.cos(angle)*speed+s.vx,vy=Math.sin(angle)*speed+s.vy;
   const p=pooledRound({x,y,px:x,py:y,vx,vy,ivx:vx,ivy:vy,team:s.team,source:s.id,factionKey:s.factionKey,damage:energy/kit.pellets,r:Math.max(.8,Math.min(2.8,s.model.cs*.22)),kind:kit.kind,color:weapon.color,weapon,blastRadius:kit.splash||0,age:0,fuse:Infinity,maxAge:Math.max(4,kit.range/speed*1.7)});
-  if(kit.kind==='veyra-disc'){const pace=speed/kit.speed;p.veyraDisc=true;p.guided=true;p.seekerTarget=target;p.targetId=target.id;p.systemId=systemOf(s);p.orbitSide=side;p.discTurn=kit.turn*pace;p.discFanLife=1.4/pace;p.discGuideLife=5/pace;}
+  if(pattern){p.veyraDisc=true;p.guided=true;p.seekerTarget=target;p.targetId=target.id;p.systemId=systemOf(s);p.orbitSide=side;p.discTurn=pattern.turn;p.discFanLife=pattern.fanLife;p.discGuideLife=pattern.guideLife;}
   initRound(p);rounds.push(p);
  }
  state.energy-=kit.energy;state.shots+=kit.pellets;m.cooldown=kit.cd*pacedCycle(s,kit.kind);m.heat+=.25;m.charging=false;m.charge=0;s.lastShot=sim;

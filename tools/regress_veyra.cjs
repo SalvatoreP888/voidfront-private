@@ -41,5 +41,10 @@ check('Guidance drops friendly, destroyed, warping and expired locks without ret
  const p={x:0,y:0,vx:450,vy:0,team:0,age:1,orbitSide:1,discTurn:1,discFanLife:2,discGuideLife:8},t={x:1000,y:100,vx:20,vy:0,alive:true,team:1,warp:0};
  assert.ok(V.guide(p,t,1/60));for(const change of [{team:0},{alive:false},{warp:1},{transit:{}}])assert.equal(V.guide(p,{...t,...change},1/60),null);assert.equal(V.guide({...p,age:9},t,1/60),null);assert.equal(V.guide(p,null,1/60),null);
 });
+check('Distance-aware lens fans converge on narrow close-range hulls',()=>{
+ for(const range of [150,350,650,1100])for(const side of [-1,1]){const speed=330,pattern=V.launchPattern(C.weapons.lens,range,speed),target={x:range,y:0,vx:0,vy:0,alive:true,team:1,warp:0},p={x:0,y:0,vx:Math.cos(side*pattern.fan)*speed,vy:Math.sin(side*pattern.fan)*speed,team:0,age:0,orbitSide:side,discTurn:pattern.turn,discFanLife:pattern.fanLife,discGuideLife:pattern.guideLife};let closest=Infinity;
+  for(let i=0;i<360;i++){const change=V.guide(p,target,1/60);if(change){p.vx=change.vx;p.vy=change.vy;}p.x+=p.vx/60;p.y+=p.vy/60;p.age+=1/60;closest=Math.min(closest,Math.hypot(p.x-range,p.y));}assert.ok(closest<6,JSON.stringify({range,side,closest}));
+ }
+});
 check('Saucer definitions are cached immutable clones',()=>{const base={label:'old',hp:100,v:50,a:20,turn:1,sensor:500},before={...base},d=V.definition(base,'fighter');assert.deepEqual(base,before);assert.ok(Object.isFrozen(d));assert.equal(d,V.definition(base,'fighter'));assert.equal(d.label,V.names.fighter);});
 console.log('Veyra pure contracts: '+checks+' passed, 0 failed; frozen reference '+reference);

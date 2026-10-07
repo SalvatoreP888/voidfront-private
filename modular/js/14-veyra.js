@@ -9,6 +9,7 @@
  const ammo=Object.freeze({label:'Lensing discs / convergence chambers / pulse projectors',kind:'veyra-disc',color:'#91f5d8',speed:1,damage:1,shield:1.2,penetration:0,pellets:2,splash:0,ricochet:false,shards:0});
  const definitions=new WeakMap();
  function definition(base,type){let d=definitions.get(base);if(!d){const small=type==='fighter'||type==='bomber';d=Object.freeze({...base,label:names[type]||base.label,hp:Math.round(base.hp*.94),v:base.v*(small?1.08:.94),a:base.a*(small?1.12:1),turn:base.turn*(small?1.12:.96),sensor:Math.round(base.sensor*1.12)});definitions.set(base,d);}return d;}
+ function launchPattern(kit,range,speed){const pace=speed/kit.speed,flight=Math.max(.16,range/speed),turn=kit.turn*pace;return{fan:kit.fan*Math.min(1,flight*turn*.65),turn,fanLife:Math.max(.16,Math.min(1.4/pace,flight*.35)),guideLife:5/pace};}
  function guide(p,t,dt){
   if(!t||!t.alive||t.team===p.team||t.transit||t.warp>0||p.age<.16||p.age>p.discGuideLife)return null;
   const dx=t.x-p.x,dy=t.y-p.y,range=Math.hypot(dx,dy),speed=Math.hypot(p.vx,p.vy);if(range<1||speed<1)return null;
@@ -18,6 +19,6 @@
   const turn=Math.max(-p.discTurn*dt,Math.min(p.discTurn*dt,delta)),a=angle+turn;
   return{vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,angle:a};
  }
- const api=Object.freeze({classes,names,profile,art,doctrine,ammo,definition,guide});
+ const api=Object.freeze({classes,names,profile,art,doctrine,ammo,definition,launchPattern,guide});
  if(typeof module==='object'&&module.exports)module.exports=api;else root.VFVeyra=api;
 })(typeof globalThis==='object'?globalThis:this);
