@@ -24,7 +24,11 @@ async function duel({a,b=a,type='battleship',angle=0,distance=1000,seconds=150})
 }
 async function fighterScenario({mode,kind}){
  const v=vf().__v3,t=vf().__test;
- await v.start({...v.configuration(),defender:'aegis',attacker:'imperium',seed:79321,rules:{...v.defaultRules(),...(mode==='classic'?{combat:'classic'}:{})},reinforceDefender:false,reinforceAttacker:false,production:false,squadrons:false});t.pause(true);
+ // This single-volley oracle isolates the original VF-053 cannon. Refit
+ // rounds deliberately fly more slowly and can miss without forcing a dodge.
+ // Full-fleet, movement, point-defense and capital tests retain new defaults.
+ const rules={...v.defaultRules(),...(mode==='classic'?{combat:'classic'}:{})};if(kind==='cannon')delete rules.armaments;
+ await v.start({...v.configuration(),defender:'aegis',attacker:'imperium',seed:79321,rules,reinforceDefender:false,reinforceAttacker:false,production:false,squadrons:false});t.pause(true);
  const st=t.state();st.options.production=st.options.reinforce=st.options.director=false;for(const a of st.ships)a.alive=false;t.__save.syncRoster(st.ships);st.rounds.length=0;t.refreshSpatialIndex();
  const c=t.spawn(1,'battleship',70500,38000,false),fighters=[],count=kind==='fleet'?24:1;
  for(let i=0;i<count;i++){const f=t.spawn(0,'fighter',kind==='fleet'?69700-(i%4)*35:70000,38000+(i-(count-1)/2)*35,false);f.angle=0;f.order=kind==='movementAuto'?null:{kind:'attack',id:c.id};f.target=c;f.scan=f.aiNext=9999;fighters.push(f);}
@@ -78,6 +82,7 @@ try{
   const a=setup(69000),b=setup(71000);t.damageHull(a.s,a.p.x,a.p.y,100,-1,0,'beam',1,{bypassShield:true});for(let i=0;i<1000;i++)t.damageHull(b.s,b.p.x,b.p.y,.1,-1,0,'beam',1,{bypassShield:true});
   const lossA=1-a.s.hp/a.s.d.hp,lossB=1-b.s.hp/b.s.d.hp;return{lossA,lossB,alive:a.s.alive&&b.s.alive,credit:!!b.s.hullDamageRemainder};
  });evidence.wear=wear;record('Splitting beam energy into tiny ticks cannot amplify damage',wear.alive&&wear.credit&&wear.lossA>0&&Math.abs(wear.lossA-wear.lossB)<.001,wear);
+ if(!evasiveSave)throw Error('Original cannon fixture did not produce an active-evasion checkpoint');
  const save=await page.evaluate(async snapshot=>{const v=vf().__v3,t=vf().__test;await v.load(snapshot);const a=t.state().ships.find(s=>s.alive&&s.type==='battleship'),h=t.rayHull(a,a.x+a.r*2,a.y,a.x-a.r*2,a.y),p=t.hullWorld(a,h.x+.5,h.y+.5);t.damageHull(a,p.x,p.y,.01,-1,0,'beam',1,{bypassShield:true});const saved=await v.capture();t.step(120);const control=await v.capture();await v.load(saved);t.step(120);return{saved,control,resumed:await v.capture(),hasWear:saved.ships.some(s=>s.hullDamageRemainder),hasPilot:saved.ships.some(s=>s.pilot?.evadeUntil>saved.savedAt.sim)};},evasiveSave);
  record('New combat saves continue with exact complete state',save.hasWear&&save.hasPilot&&digest(save.control)===digest(save.resumed),{control:digest(save.control),resumed:digest(save.resumed),hasWear:save.hasWear,hasPilot:save.hasPilot});
  const invalid=structuredClone(save.saved);invalid.globals.extras.v2.combat='unknown';const before=await page.evaluate(()=>vf().__v3.capture());let rejected=false;try{await page.evaluate(d=>vf().__v3.load(d),invalid);}catch{rejected=true;}record('Unknown combat versions reject without changing the battle',rejected&&digest(before)===digest(await page.evaluate(()=>vf().__v3.capture())));
