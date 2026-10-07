@@ -27,6 +27,15 @@ try{
   await page.evaluate(setupSwarmBattle,{ships:size});await page.evaluate(()=>{for(const s of vf().__test.state().ships)if(s.alive){s.order=null;s.scan=0;}vf().__test.refreshSpatialIndex();vf().__test.step(180);});const upgraded=await bench();
   check(size+' upgraded '+run+': all ships physically simulated with actual ordnance',upgraded.marker==='arsenal-v1'&&upgraded.finite&&!upgraded.roster.length&&upgraded.rounds>0&&upgraded.kernel.ready,JSON.stringify(upgraded));row.refitted.push(upgraded);
  }evidence.cases.push(row);console.log(JSON.stringify(row));}
+ // An original custom laser keeps its legacy shield-journal kind as well as
+ // physical state and pixels. No archive metadata or counters are ignored.
+ await ready(baseline);await page.evaluate(async()=>{const v=vf().__v3,t=vf().__test,C=VFComponents;await v.start({...v.configuration(),defender:'aegis',attacker:'aegis',production:false,reinforceDefender:false,reinforceAttacker:false});t.pause(true);const st=t.state();for(const s of st.ships)s.alive=false;st.rounds.length=st.wrecks.length=st.pending.length=0;st.options.production=st.options.reinforce=st.options.director=false;t.__save.syncRoster(st.ships);t.refreshSpatialIndex();const bp=C.preset('aegis','frigate',VF2Assets);bp.parts.find(p=>p.kind==='cannon').kind='laser';const a=t.spawn(0,'frigate',70000,39000,false,null,C.normalize(bp)),b=t.spawn(1,'cruiser',70400,39000,false);for(const s of [a,b]){s.warp=0;s.homeStart=null;s.departAt=0;s.angle=s.turret=0;s.scan=s.aiNext=s.reload=99999;s.order={kind:'hold',x:s.x,y:s.y};}a.target=b;b.arsenal=b.extraArsenal=b.interceptor=null;b.target=null;t.refreshSpatialIndex();});
+ const customSave=await page.evaluate(()=>vf().__v3.capture());await page.evaluate(()=>vf().__test.step(120));const customReference=await snapshot(),originalFamilies=await page.evaluate(()=>vf().__test.ballistic.families());
+ await ready(base);await page.evaluate(async saved=>{await vf().__v3.load(saved);vf().__test.pause(true);vf().__test.step(120);},customSave);const customReplay=await snapshot(),continuedFamilies=await page.evaluate(()=>vf().__test.ballistic.families());
+ const ordered=x=>JSON.stringify(Object.fromEntries(Object.entries(x).sort(([a],[b])=>a.localeCompare(b))));
+ evidence.customLaser={reference:customReference,replay:customReplay,originalFamilies,continuedFamilies};
+ check('Original custom laser retains complete state and painted pixels',JSON.stringify(customReference)===JSON.stringify(customReplay));
+ check('Original custom laser retains actual shield and hull impact families',ordered(originalFamilies)===ordered(continuedFamilies),JSON.stringify(evidence.customLaser));
  check('Both actual served versions stayed frozen',JSON.stringify(evidence.source.baseline)===JSON.stringify(await source(baseline))&&JSON.stringify(evidence.source.candidate)===JSON.stringify(await source(base)));
  check('Zero page/console errors',errors.length===0,errors.join(' | '));summary('Arsenal large battles and archives');
 }finally{fs.writeFileSync(process.env.VF_ARMAMENT_SCALE_REPORT||'/tmp/vf058-armament-scale.json',JSON.stringify(evidence,null,2)+'\n');await browser.close();}applyExit();
