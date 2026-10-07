@@ -1,5 +1,23 @@
 # Voidfront — Changelog
 
+## 2026-10-06 (ET) — VF-055: commit both fleets to the front
+
+- New V3 battles send autonomous fighters toward enemy fleets instead of
+  parking hundreds of them in stationary square formations behind warp gates.
+  Each fighter approaches through an individual lane, acquires targets through
+  its own sensors and makes its existing physical attack and evasion passes.
+- Both sides' unengaged ships advance toward local opposition. Commanders
+  reassign uncontested rear guards to the active front; fighters patrol a clear
+  front while awaiting the next wave. Capital speed, durability and weapons
+  retain their existing faction settings.
+- Fighters with a firing target prioritize their own attack run. Bomber launch
+  windows, carrier-loss regroup, manual commands, home staging, cross-system
+  travel and damaged-capital repair withdrawals remain available.
+- Strategic contacts share the existing spatial grid at five Hz by team and
+  objective. Contact IDs and empty decisions survive mid-frame saves and are
+  isolated from compute probes. Archived battles keep their recorded AI rules;
+  starting a new battle uses frontline commitment.
+
 ## 2026-10-07 — VF-054: Veyra Visitors saucer fleet
 
 - Add eight original silver, mint and violet V3 saucer designs, from Glimmer

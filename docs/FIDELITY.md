@@ -102,6 +102,24 @@ Historical goldens and evidence remain untouched. Local target acquisition
 uses the existing tactical grid at five Hz, including cached empty scans;
 guidance uses one retained target without a global projectile/ship scan.
 
+VF-055 applies the user's explicit request for both fleets and their fighters
+to commit to the front. New V3 battles save the `frontline-v1` rule. Autonomous
+unengaged ships advance toward opposing local fleets; fighters use individual
+approach lanes and moving patrols, and active fighters prioritize their own
+attack passes over passive bomber-cover positions. Uncontested rear guards
+are reassigned to the front. These AI decisions and consequent new battle
+outcomes intentionally change. Manual commands, sensor/firing limits, actual
+thrust, collision, evasion, bomber windows, carrier-loss regroup, staging,
+repair withdrawals and legal warp travel remain. Strategic contacts share
+the existing tactical spatial grid at five Hz; the chosen IDs and empty
+contacts are saved as committed AI memory and isolated from compute probes.
+Older live archives retain their original AI and exact continuation against
+frozen VF-054 and earlier references. Implementation comparisons use identical
+frontline content and complete state/pixels. All 146 ship assemblies, paint,
+weapon values, physical rules, cadences, production governors, historical
+goldens and prior evidence remain unchanged. No actor, projectile, contact or
+debris budget is reduced.
+
 1. Fixed `1/60` timestep and current subsystem cadences. Render
    interpolation may change presentation, never authoritative combat state.
 2. Preserve factions, weapon behavior, directional shields, shield surges,
