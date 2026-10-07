@@ -28,7 +28,7 @@ Individual paired gains were 2.63%, 6.08% and 9.04%. Complete state and painted
 battle/minimap pixels matched in every pair. These measurements isolate the
 optimization with the new teamwork and damage presentation disabled; they
 are software CPU timings, not device FPS or a hardware-GPU claim. Rendering
-was unchanged; its median varied 1.67% slower with mixed paired results.
+produced matching pixels; its median varied 1.67% slower with mixed paired results.
 
 The same three-pair protocol at 1,000 ships measured 21.46 → 19.23 ms/tick
 (10.37% less time); at 2,000 ships it measured 40.62 → 39.24 ms/tick (3.40%).
@@ -53,6 +53,28 @@ is explicitly nonqualifying. Archives do not retain every transient visual
 particle; the soak records battle pixels separately and gates complete saved
 state and tactical minimap continuation. `VF_EVIDENCE_DIR` redirects legacy
 harness output without changing historical default paths or golden records.
+
+Corrected source `2276d6f` passes 71 command gates and a real 900.090-second
+unpaused battle with 2,000 initial ships, production and relief enabled. All
+30 windows pass finite-state, roster and native-kernel checks. Complete portable
+state and 120 subsequent ticks match exactly; reset/load release peak steering
+storage. The test caught an existing Biter registry load-order bug, now fixed
+by preserving ordered active and retained projectile references.
+
+The actual soak advances 367.883 simulated seconds. Its early/late step medians
+are 30.21/26.22 ms under changing ship, round and wreck counts; reported heap
+fluctuates between 47 and 79 MB. These observations do not establish a paired
+speedup or prove the absence of leaks.
+
+The isolated 7.40% result above retains its actual `e95b7f0` source identity;
+later setup/save fixes change no simulation hot loop. Fresh corrected-build
+legacy comparisons against VF-055 show mixed pairs: 5,000 ships has a 1.91%
+median tick reduction, while 2,000 ships is 5.78% slower. The current engine's
+WebAssembly/ordered-JavaScript comparison has a 19.06% median tick reduction
+at 5,000 ships, with identical state and pixels; this measures retained backend
+acceleration. Rendering timings are mixed, and hardware WebGPU is unavailable
+on this host. [VF-057 verification](docs/VF057_VERIFICATION.md) records the
+source bindings, complete tables, adverse results and qualification limits.
 
 ## VF-046 — exact dense-battle steering (2026-10-06)
 

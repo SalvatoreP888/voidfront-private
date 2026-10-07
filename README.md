@@ -98,8 +98,8 @@ support does not supply healing or additional sensor range. Select a ship to
 see its current decision. Manual reinforcement placement now has an explicit
 **Cancel placement** button; Escape also works from the class and count fields,
 and changing command panels cancels placement without clearing selection.
-See [VF-056 verification](docs/VF056_VERIFICATION.md) for the previous tactics,
-compatibility and measured large-battle optimizations.
+See [VF-057 verification](docs/VF057_VERIFICATION.md) for component damage,
+fleet teamwork, save compatibility and measured large-battle optimizations.
 Enable Sound to hear faction signatures. **Overview → Battle chronicle** tracks
 actual hull damage, losses, Concord captures and standout ships.
 

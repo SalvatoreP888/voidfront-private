@@ -22,6 +22,15 @@
   production, relief, finite-state checks, kernel recovery and portable
   continuation. Timing and gradual growth are reported separately from saved
   simulation fidelity. Local evidence can use `VF_EVIDENCE_DIR` outside the repo.
+- Preserve the exact Biter and ram-drone registry order in portable saves,
+  including removed projectile references and allocator/battery aliases. The
+  long battle test exposed this existing load-order error; strict corruption
+  checks and exact resumed combat now pass without changing weapon physics.
+- Qualify both builds with 71 successful command gates and a real 900-second
+  battle, including exact 120-tick portable continuation. Three unavailable
+  hardware-WebGPU checks remain explicit skips. See
+  [VF-057 verification](docs/VF057_VERIFICATION.md) for timings and limits,
+  including the adverse 2,000-ship legacy comparison.
 
 ## 2026-10-07 — VF-056: wider faction fronts and ordered simulation optimizations
 
