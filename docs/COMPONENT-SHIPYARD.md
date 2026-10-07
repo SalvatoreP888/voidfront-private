@@ -200,3 +200,25 @@ standalone file. Export newer saves before returning to an earlier executable;
 that executable does not understand the V3 edition flag. A rollback removes
 the new fleet defaults and V3 designs, while preserving the separate VF-047
 fighter impact correction.
+
+## Veyra Visitors (VF-054)
+
+Choose **Veyra Visitors** in either faction selector in **V3 Battle**. The
+**First contact** setup under reusable battle setups pits the Visitors against
+Terran Aegis. Shipyard's **Load design** library includes all eight saucers,
+from the Glimmer scout to the First Contact mothership. Their silver hulls,
+mint lens rings and violet centers are painted connected components.
+
+The weapon palette adds **Lens emitter**, **Convergence chamber** and **Pulse
+projector**. Lens emitters charge paired discs that fan outward and converge
+on one retained target. Convergence chambers charge slow triple-disc salvos
+for larger vessels. Pulse projectors prioritize fighters and bombers; they
+fire physical bolts rather than intercepting ordnance. All three need power
+and intact mounts, and can be fitted to custom designs of any faction.
+Damage, friendly hull obstruction, shields, terrain and point-defense still
+apply. Guidance does not grant another target after losing its original lock.
+
+New Veyra saves include charge, cooldown, mount health and in-flight disc
+guidance. Earlier executables cannot load this new faction. VF-054 continues
+existing faction saves without regenerating their designs or changing their
+combat rules.

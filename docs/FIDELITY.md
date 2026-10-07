@@ -89,6 +89,19 @@ outcomes are intentionally changed. Archives lacking the new marker retain
 VF-052 heavy-v1 or their older rules and exact continuation. Native/JS gates
 compare identical new combat content; old goldens and evidence remain intact.
 
+VF-054 adds the requested Veyra Visitors faction: eight original V3 saucer
+assemblies and three physical energy-fed emitter components. Limited disc
+convergence changes only new disc velocities; ordered swept contacts, shields,
+interception, damage, crew, repair, warp and connected breakup remain. Stock
+saucers use their fitted emitters rather than invisible generic batteries or
+the human flagship nuclear ability. The existing 138 designs, paint, weapon
+values, physics, AI cadences, governors and archives remain unchanged against
+frozen VF-053. New emitters are available in custom Shipyard designs on either
+side. New faction saves require VF-054; old saves retain full continuation.
+Historical goldens and evidence remain untouched. Local target acquisition
+uses the existing tactical grid at five Hz, including cached empty scans;
+guidance uses one retained target without a global projectile/ship scan.
+
 1. Fixed `1/60` timestep and current subsystem cadences. Render
    interpolation may change presentation, never authoritative combat state.
 2. Preserve factions, weapon behavior, directional shields, shield surges,

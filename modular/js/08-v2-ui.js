@@ -30,7 +30,8 @@
  const builtins=[
   {id:'militia',name:"Militia's last stand",config:{format:1,edition:'v3',defender:'militia',attacker:'machine',seed:79321,reinforceDefender:true,reinforceAttacker:true,production:true,agileFighters:true,squadrons:true,concordWarp:true}},
   {id:'mirror',name:'Aegis mirror battle',config:{format:1,edition:'v3',defender:'aegis',attacker:'aegis',seed:43117,reinforceDefender:false,reinforceAttacker:false,production:false,agileFighters:true,squadrons:true,concordWarp:true}},
-  {id:'relic',name:'Relics versus the swarm',config:{format:1,edition:'v3',defender:'ancients',attacker:'xenohive',seed:92840,reinforceDefender:true,reinforceAttacker:true,production:true,agileFighters:true,squadrons:true,concordWarp:true}}
+  {id:'relic',name:'Relics versus the swarm',config:{format:1,edition:'v3',defender:'ancients',attacker:'xenohive',seed:92840,reinforceDefender:true,reinforceAttacker:true,production:true,agileFighters:true,squadrons:true,concordWarp:true}},
+  {id:'veyra',name:'First contact · Veyra versus Aegis',config:{format:1,edition:'v3',defender:'aegis',attacker:'veyra',seed:54054,reinforceDefender:true,reinforceAttacker:true,production:true,agileFighters:true,squadrons:true,concordWarp:true}}
  ];
  const factions=game.factions();
  for(const id of ['v2Defender','v2Attacker'])for(const f of factions){const option=document.createElement('option');option.value=f.key;option.textContent=f.name;$(id).append(option);}

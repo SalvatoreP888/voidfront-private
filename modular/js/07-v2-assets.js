@@ -23,7 +23,8 @@
     choir: { name: 'Void Choir', theme: 'Resonance hoops and ribbed chambers', weapon: 'Resonance beams / disruptor slugs', width: .29, decks: 5, engines: [[-.72, -.19], [-.72, .19]], mounts: [[.56, 0], [-.03, -.28], [-.03, .28]] },
     crystal: { name: 'Crystalline Swarm', theme: 'Faceted prisms and joined shard branches', weapon: 'Crystal lances / fragmenting shards', width: .36, decks: 6, engines: [[-.67, -.28], [-.67, .28]], mounts: [[.59, 0], [-.05, -.30], [-.05, .30]] },
     pirates: { name: 'Pirate Freebooters', theme: 'Stolen warships and mismatched gun decks', weapon: 'Ember broadsides / salvage ordnance', width: .30, decks: 5, engines: [[-.73, -.24], [-.63, .20]], mounts: [[.49, 0], [-.04, -.27], [-.22, .25]] },
-    ancients: { name: 'The Ancients', theme: 'Relic arches, nested wards and emitter vaults', weapon: 'Canticle / Judgement / Corona', width: .36, decks: 7, engines: [[-.68, -.19], [-.68, .19]], mounts: [[.61, 0], [-.07, -.32], [-.07, .32]], allowed: ['cruiser', 'battleship', 'carrier', 'flagship', 'bastion'] }
+    ancients: { name: 'The Ancients', theme: 'Relic arches, nested wards and emitter vaults', weapon: 'Canticle / Judgement / Corona', width: .36, decks: 7, engines: [[-.68, -.19], [-.68, .19]], mounts: [[.61, 0], [-.07, -.32], [-.07, .32]], allowed: ['cruiser', 'battleship', 'carrier', 'flagship', 'bastion'] },
+    veyra: { name: 'Veyra Visitors', theme: 'Silver saucers, luminous lens rings and violet command domes', weapon: 'Paired lens discs / convergence salvos / pulse projectors', width: .86, decks: 6, engines: [[-.56, -.35], [-.56, .35]], mounts: [[.56, -.24], [.56, .24], [-.08, 0]], allowed: classes.slice(0, 8) }
   };
   for (const [key, design] of Object.entries(designs)) {
     design.key = key; design.allowed = Object.freeze(design.allowed || classes.slice());

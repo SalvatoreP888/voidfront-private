@@ -32,7 +32,7 @@ try{
    }
   }
   return{spawned,unique:outlines.size,issues};
- });evidence.fleet=fleet;check('All 138 unique faction designs spawn on both sides with functional components and supported native arsenals',fleet.spawned===276&&fleet.unique===138&&fleet.issues.length===0,JSON.stringify(fleet));
+ });evidence.fleet=fleet;check('All 146 unique faction designs spawn on both sides with functional components and supported native arsenals',fleet.spawned===292&&fleet.unique===146&&fleet.issues.length===0,JSON.stringify(fleet));
  const paints=await page.evaluate(()=>{
   const expected={aegis:'#aab8c1',martian:'#b0a69b',helios:'#c4b78e',nomad:'#8daaa5',imperium:'#8a6f3c',aurora:'#e1dce8',militia:'#b2a48a',federation:'#8fa8c8',xenohive:'#9b7794',machine:'#779793',reavers:'#9c8776',choir:'#a69ac1',crystal:'#8bbeb8',pirates:'#8a8474',ancients:'#c9c5b1'};
   return Object.entries(expected).map(([f,color])=>{const p={kind:'reactor',x:1,y:1,rotation:0},C=VFComponents;return{f,color,actual:C.appearance(p,f).cover,cutaway:C.appearance(p,f,true).cover,expectedSystem:C.catalog.reactor.color};});

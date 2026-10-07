@@ -8,7 +8,7 @@ import {setupSustainedBattle} from './sustained_fixture.mjs';
 const ticks=Number(process.env.VF_SUSTAINED_TICKS||3600);
 const kinds=(process.env.VF_SUSTAINED_KINDS||'mixed,militia,capital,machine').split(',');
 const filename=process.env.VF_EVIDENCE_NAME||'vf043-v2-sustained.json';
-if(!Number.isInteger(ticks)||ticks<600||ticks%600||!kinds.every(k=>['mixed','militia','capital','machine'].includes(k))||!/^[\w-]+\.json$/.test(filename))throw Error('Invalid sustained settings');
+if(!Number.isInteger(ticks)||ticks<600||ticks%600||!kinds.every(k=>['mixed','militia','capital','machine','veyra'].includes(k))||!/^[\w-]+\.json$/.test(filename))throw Error('Invalid sustained settings');
 const {browser,args}=await launchBrowser(),{page,errors}=await openAppPage(browser);
 const reporter=createReporter(),{check,summary,applyExit}=reporter;
 const evidence={capturedAt:new Date().toISOString(),label:'software CPU/Canvas functional coverage; no hardware FPS qualification',browser:await browser.version(),args,base:resolveBaseUrl(),components:process.env.VF_COMPONENTS==='1',ticks,chunkTicks:600,cases:[],errors};

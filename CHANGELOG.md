@@ -1,5 +1,21 @@
 # Voidfront — Changelog
 
+## 2026-10-07 — VF-054: Veyra Visitors saucer fleet
+
+- Add eight original silver, mint and violet V3 saucer designs, from Glimmer
+  scouts to the First Contact mothership. Carrier apertures, scalloped heavy
+  hulls, real maneuver jets, bridges, reactors and connected blocks give the
+  Visitors their own construction style. Play them on either side or together.
+- Fit three editable physical energy weapons: paired lens discs that fan out
+  and converge, deliberate triple-disc convergence salvos, and rapid pulse
+  projectors that prioritize strike craft. Charges, power, cooling, destroyed
+  mounts, friendly obstruction, shields and point-defense remain physical.
+- Add the First contact battle setup, all eight Shipyard presets, alien crew
+  names, weapon readouts and portable charge/guidance state. Local cached
+  targeting uses the existing tactical grid; disc objects are safely reused.
+  Existing faction designs, paint, arsenal values and combat rules remain.
+  Rebuild the standalone with nineteen inputs and builder `vf054-1`.
+
 ## 2026-10-06 — VF-053: warship survival and physical fighter evasion
 
 - Correct capital durability using fully armed duels: stronger rated hulls,

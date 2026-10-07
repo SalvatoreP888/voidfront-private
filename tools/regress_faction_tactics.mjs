@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import {launchBrowser,openAppPage,gotoApp,waitAppReady,resolveBaseUrl,selectComputeBackend,selectRenderBackend,createReporter} from './harness.mjs';
-const factions=[['aegis',0],['martian',0],['helios',0],['nomad',0],['imperium',0],['aurora',0],['militia',0],['federation',0],['xenohive',1],['machine',1],['reavers',1],['choir',1],['crystal',1],['pirates',1],['ancients',1]];
+const factions=[['aegis',0],['martian',0],['helios',0],['nomad',0],['imperium',0],['aurora',0],['militia',0],['federation',0],['xenohive',1],['machine',1],['reavers',1],['choir',1],['crystal',1],['pirates',1],['ancients',1],['veyra',1]];
 const evidenceName=process.env.VF_EVIDENCE_NAME||'vf040-faction-tactics.json';if(!/^[\w-]+\.json$/.test(evidenceName))throw new Error('Invalid evidence filename');
 const {browser}=await launchBrowser(),{page,errors}=await openAppPage(browser),reporter=createReporter(),{check,summary,applyExit}=reporter,rows=[];
 try{
@@ -47,7 +47,7 @@ try{
   if(['imperium','pirates'].includes(key))check(`${key}: real broadside facing changes hull orientation`,row.facing!==null&&row.turned);
  }
  const by=Object.fromEntries(rows.map(r=>[r.key,r]));
- check('All fifteen factions have distinct named doctrines',new Set(rows.map(r=>r.name)).size===15);
+ check('All sixteen factions have distinct named doctrines',new Set(rows.map(r=>r.name)).size===16);
  check('Siege factions hold farther normalized ranges than assault factions',by.helios.normalizedRange>by.martian.normalizedRange&&by.crystal.normalizedRange>by.xenohive.normalizedRange&&by.ancients.normalizedRange>by.martian.normalizedRange);
  check('Militia breaks early while the Hive maintains close swarm pressure',by.militia.strike.earlyBreak&&!by.xenohive.strike.earlyBreak);
  check('Nomad and Reaver capitals take wider flank lanes than Aegis',Math.abs(by.nomad.goal.y-40000)>Math.abs(by.aegis.goal.y-40000)+100&&Math.abs(by.reavers.goal.y-40000)>Math.abs(by.aegis.goal.y-40000)+100);

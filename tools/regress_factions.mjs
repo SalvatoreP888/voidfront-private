@@ -1,11 +1,11 @@
-// VF-041: all 15 factions on both sides, physical hulls, weapons and restrictions.
+// VF-041: all 16 factions on both sides, physical hulls, weapons and restrictions.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import {launchBrowser, openAppPage, gotoApp, waitAppReady, selectComputeBackend,
   selectRenderBackend, resolveBaseUrl, createReporter, readBackendStatus} from './harness.mjs';
 
 const defenders=['aegis','martian','helios','nomad','imperium','aurora','militia','federation'];
-const attackers=['xenohive','machine','reavers','choir','crystal','pirates','ancients'];
+const attackers=['xenohive','machine','reavers','choir','crystal','pirates','ancients','veyra'];
 const factions=[...defenders,...attackers];
 const classes=['fighter','bomber','frigate','destroyer','cruiser','battleship','carrier','flagship','bastion','spear'];
 const evidenceName=process.env.VF_EVIDENCE_NAME||'vf041-factions.json';
@@ -18,14 +18,14 @@ try {
   if(process.env.VF_V2_CONTENT==='1')await page.evaluate(components=>vf().__v2.start({...vf().__v2.configuration(),edition:'v2',...(components?{rules:{...vf().__v2.defaultRules(),components:true}}:{})}),process.env.VF_COMPONENTS==='1');
   await page.evaluate(()=>vf().__test.pause(true));
   const options=await page.evaluate(()=>['humanFaction','enemyFaction'].map(id=>[...document.getElementById(id).options].map(o=>o.value)));
-  check('All 15 faction choices are present',options.every((list,i)=>JSON.stringify(list.slice().sort())===JSON.stringify(factions.slice().sort())),JSON.stringify(options));
+  check('All 16 faction choices are present',options.every((list,i)=>JSON.stringify(list.slice().sort())===JSON.stringify(factions.slice().sort())),JSON.stringify(options));
   for(const [team,keys] of [[0,factions],[1,factions]])for(const key of keys){
     const report=await page.evaluate(({team,key,classes})=>{
       const t=vf().__test,sel=document.getElementById(team?'enemyFaction':'humanFaction');
       sel.value=key;sel.dispatchEvent(new Event('change'));t.pause(true);
       const allowed=type=>key==='militia'?['fighter','bomber','frigate','destroyer','cruiser'].includes(type):
         key==='federation'?!['fighter','bomber'].includes(type):
-        key==='ancients'?['cruiser','battleship','carrier','flagship','bastion'].includes(type):true;
+        key==='veyra'?!['bastion','spear'].includes(type):key==='ancients'?['cruiser','battleship','carrier','flagship','bastion'].includes(type):true;
       const opening=t.state().ships.filter(s=>s.alive&&s.team===team).map(s=>s.variant||s.type);
       document.querySelector(`[data-team="${team}"]`).click();
       const deploy=[...document.getElementById('shiptype').options].map(o=>({type:o.value,disabled:o.disabled,hidden:o.hidden,label:o.textContent}));

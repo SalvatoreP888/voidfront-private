@@ -20,7 +20,7 @@ try{
     valid:d.v===base.v*p.speed&&d.a===base.a*p.acceleration&&d.turn===base.turn*p.turn&&d.hp===Math.round(Math.round(base.hp*p.hull)*(vf().__test.combatRefinement?.()?VFCombatRefinement.hullFactors[type]||1:1)),mirror:JSON.stringify(d)===JSON.stringify(mirror)});
   }return rows;
  });evidence.definitions=definitions;
- record('Every faction keeps its relative stats on either side',definitions.length===138&&definitions.every(r=>r.valid&&r.mirror),{designs:definitions.length});
+ record('Every faction keeps its relative stats on either side',definitions.length===146&&definitions.every(r=>r.valid&&r.mirror),{designs:definitions.length});
  record('Heavy hulls are markedly slower and sturdier; fighters stay agile',definitions.every(r=>r.type==='fighter'?r.hull===r.oldHull&&r.speed/r.oldSpeed>.65:['battleship','carrier','flagship','bastion','spear'].includes(r.type)?r.speed/r.oldSpeed<.45&&r.acceleration/r.oldAcceleration<.27&&r.turn/r.oldTurn<.33&&r.hull/r.oldHull>=1.99:true));
  const physics=await page.evaluate(()=>{
   const t=vf().__test,st=t.state();st.options.production=st.options.reinforce=false;

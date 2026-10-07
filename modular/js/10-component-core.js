@@ -30,7 +30,10 @@
   ['crew','Crew quarters','Systems',2,1,170,.6,1,0,'Provides the assembly crew complement.','#b7bba2'],
   ['ammo','Ammo store','Systems',1,2,190,.8,0,0,'Feeds connected projectile weapon mounts.','#cb8c67'],
   ['cargo','Cargo hold','Systems',2,2,180,.8,0,0,'Structural payload space for civilian hulls.','#a89b83'],
-  ['repair','Repair workshop','Systems',2,1,210,1,3,0,'Speeds supplied shipyard refits.','#91b596']
+  ['repair','Repair workshop','Systems',2,1,210,1,3,0,'Speeds supplied shipyard refits.','#91b596'],
+  ['lens','Lens emitter','Weapons',2,1,220,1.6,12,0,'Charges paired energy discs. They fan outward, then steer inward; shields, hulls and terrain still stop them. Needs power, not ammo.','#91f5d8'],
+  ['convergence','Convergence chamber','Weapons',3,2,235,3,22,0,'Slow heavy triple-disc salvo with limited guidance and a local blast. Needs power, not ammo.','#b8a0ff'],
+  ['pulse','Pulse projector','Weapons',2,1,200,1.2,7,0,'Rapid physical energy bolts. Screens strike craft; cannot intercept ordnance. Needs power, not ammo.','#b9f9ef']
  ];
  const catalog=Object.freeze(Object.fromEntries(specs.map(([id,name,group,w,h,hp,mass,power,generation,detail,color])=>[id,Object.freeze({id,name,group,w,h,hp,mass,power,generation,detail,color})])));
  const weapons=Object.freeze({
@@ -38,7 +41,10 @@
   laser:{damage:18,range:950,speed:0,cd:.5,kind:'laser',penetration:0,arc:Math.PI*2,energy:12},
   railgun:{damage:110,range:2500,speed:950,cd:3.2,kind:'rail',penetration:4,arc:.24,energy:18},
   missile:{damage:75,range:1700,speed:310,cd:2.4,kind:'rocket',penetration:0,arc:Math.PI*2,energy:4,splash:70},
-  flak:{damage:12,range:820,speed:720,cd:.28,kind:'flak',penetration:0,arc:Math.PI*2,energy:2,splash:34}
+  flak:{damage:12,range:820,speed:720,cd:.28,kind:'flak',penetration:0,arc:Math.PI*2,energy:2,splash:34},
+  lens:{damage:96,range:1800,speed:660,cd:3.8,kind:'veyra-disc',penetration:0,arc:Math.PI*2,energy:14,energyOnly:true,saucer:true,charge:.45,pellets:2,fan:.32,turn:1.45,shield:1.25},
+  convergence:{damage:250,range:2400,speed:520,cd:8.4,kind:'veyra-disc',penetration:.5,arc:Math.PI*2,energy:28,energyOnly:true,saucer:true,charge:1.25,pellets:3,fan:.24,turn:.9,shield:1.15,splash:42,capital:true},
+  pulse:{damage:18,range:850,speed:1400,cd:.5,kind:'veyra-pulse',penetration:0,arc:Math.PI*2,energy:3,energyOnly:true,saucer:true,charge:0,pellets:1,fan:0,shield:.85,screen:true}
  });
  const widths={fighter:14,bomber:16,frigate:20,destroyer:24,cruiser:28,battleship:32,carrier:34,flagship:38,bastion:36,spear:34};
  const palettes=new Map(),factionNames=new Map();
@@ -59,9 +65,11 @@
     imperium:av>.35||Math.abs(u-.13)<.06,aurora:av>.33&&av<.47,militia:(p.x*7+p.y*3)%17===0,
     federation:Math.hypot((u-.38)/.48,v/.39)>.82&&u>-.08,xenohive:(p.x+p.y*2)%11===0,
     machine:p.x%7===0||av>.33&&av<.39,reavers:u>.50,choir:Math.hypot((u+.13)/.69,v/.48)>.84,
-    crystal:Math.abs(u+.10)*.78+av*1.45>.50,pirates:v>.15&&v<.28,ancients:av>.34||u>.63};
+    crystal:Math.abs(u+.10)*.78+av*1.45>.50,pirates:v>.15&&v<.28,ancients:av>.34||u>.63,
+    veyra:faction==='veyra'&&(Math.hypot(u,v)>.69&&Math.hypot(u,v)<.87||Math.abs(Math.hypot(u,v)-.43)<.045)};
    if(stripes[faction])cover=faction==='pirates'?palette.accent:palette.trim;
    else if(faction==='militia'&&(p.x*3+p.y*7)%13===0||faction==='crystal'&&v<0&&u>-.2)cover=palette.shadow;
+   else if(faction==='veyra'&&Math.hypot(u,v)<.27)cover=palette.accent;
   }
   if(cutaway&&!structural)cover=c.color;
   return{cover,accent,palette,cutaway};
@@ -96,7 +104,7 @@
   if(!counts.bridge)errors.push('Add a command bridge.');if(!counts.reactor)errors.push('Add a reactor.');
   if(!parts.some(p=>p.kind==='thruster'&&p.rotation===0))errors.push('Add a forward-facing main thruster (rotation 0).');
   if(generation<power)warnings.push('Power demand exceeds generation; systems will run at reduced output.');
-  if(parts.some(p=>weapons[p.kind]&&p.kind!=='laser')&&!counts.ammo)warnings.push('Projectile weapons need an ammo store to fire.');
+  if(parts.some(p=>weapons[p.kind]&&p.kind!=='laser'&&!weapons[p.kind].energyOnly)&&!counts.ammo)warnings.push('Projectile weapons need an ammo store to fire.');
   if(!counts.maneuver)warnings.push('No maneuver jets: slower turns.');if(!counts.sensor)warnings.push('No sensor array: short acquisition range.');if(!counts.warp)warnings.push('No warp drive: this ship stays in its current system.');
   return{blueprint:bp,cells,errors,warnings,valid:errors.length===0,connected:components===1,components,occupied,parts:parts.length,mass,hull,power,generation,counts};
  }
@@ -118,7 +126,8 @@
   choir:{bridge:[.54,.5],core:[.31,.5],engines:[[.16,.32],[.16,.68]],guns:[[.80,.5],[.44,.16]],primary:'laser',secondary:'laser'},
   crystal:{bridge:[.58,.5],core:[.37,.5],engines:[[.15,.29],[.15,.71]],guns:[[.84,.5],[.47,.22]],primary:'laser',secondary:'railgun'},
   pirates:{bridge:[.39,.44],core:[.54,.52],engines:[[.12,.30],[.23,.72]],guns:[[.83,.43],[.47,.74]],primary:'cannon',secondary:'missile'},
-  ancients:{bridge:[.48,.5],core:[.34,.5],engines:[[.13,.30],[.13,.70]],guns:[[.84,.5],[.56,.15]],primary:'laser',secondary:'laser'}
+  ancients:{bridge:[.48,.5],core:[.34,.5],engines:[[.13,.30],[.13,.70]],guns:[[.84,.5],[.56,.15]],primary:'laser',secondary:'laser'},
+  veyra:{bridge:[.55,.5],core:[.40,.5],engines:[[.22,.32],[.22,.68]],guns:[[.76,.35],[.76,.65]],primary:'lens',secondary:'lens'}
  };
  const fighterPlans={
   aegis:['..............','..............','.....###......','...#######....','.###########..','.############.','.############.','...#######....','.....###......','..............','..............','..............'],
@@ -182,6 +191,12 @@
     body=keel||bay||facet<.68||branches||u>.41&&u<.92&&ay<(.94-u)*.25;break;}
    case'pirates': // Stolen asymmetric gun decks, one broadside sponson and a patched stern.
     body=keel||bay||u>-.78&&u<.78&&y>-.28*(1-Math.max(0,u)*.7)&&y<.32*(1-Math.max(0,u)*.4)||rect(-.58,.17,.30,.49)||rect(-.82,-.48,-.37,-.18)||rect(.30,.61,-.38,-.14);break;
+   case'veyra':{ // Whole discs, nested lens rings and distinct carrier apertures.
+    const r=Math.hypot(u,v),theta=Math.atan2(v,u),rim=type==='flagship'?.84+.055*Math.cos(theta*8):type==='bomber'?.82+.06*Math.cos(theta*4):type==='destroyer'?.82+.035*Math.cos(theta*6):.87;
+    body=r<rim;
+    if(type==='carrier')body=body&&!(Math.abs(u)<.31&&av>.32&&av<.59);
+    if(type==='flagship')body=body&&!(r>.46&&r<.58&&Math.abs(Math.sin(theta*4))>.60);
+    break;}
    case'ancients':{
     // Each relic class has a different monumental arch topology.
     const rx=u+.06,ring=ellipse(-.06,.83,.58),spokes=(Math.abs(u+.17)<edge||Math.abs(ay-Math.abs(rx)*.67)<edge)&&ring<.96;
@@ -194,7 +209,7 @@
   }
   // Class roles stay visible within the faction's own construction grammar.
   if(type==='bomber'&&faction!=='militia')body=body||rect(-.22,.28,-.28,.28);
-  if(type==='carrier'&&!['ancients','machine','federation'].includes(faction))body=body||rect(-.48,.03,-.28,.28);
+  if(type==='carrier'&&!['ancients','machine','federation','veyra'].includes(faction))body=body||rect(-.48,.03,-.28,.28);
   if(type==='bastion'&&faction!=='ancients')body=body||rect(-.64,-.26,-.46,.46);
   if(type==='spear')body=body&&!(u>.28&&ay>.19)||keel;
   return body;
@@ -214,9 +229,9 @@
  }
  function preset(faction,type,assets){
   const design=assets.designs[faction];if(!design?.allowed.includes(type))throw Error('This faction does not build '+type+' hulls.');
-  const width=widths[type],aspect={ancients:.98,federation:.94,machine:.86,aurora:.88,nomad:.88,choir:.88,reavers:.82,xenohive:.82,helios:.84,imperium:.84,militia:.80,pirates:.80}[faction]||.76;
+  const width=widths[type],aspect={ancients:.98,federation:.94,machine:.86,aurora:.88,nomad:.88,choir:.88,reavers:.82,xenohive:.82,helios:.84,imperium:.84,militia:.80,pirates:.80,veyra:1}[faction]||.76;
   const height=Math.max(12,Math.round(width*aspect)),tiny=type==='fighter'||type==='bomber',mask=new Uint8Array(width*height),reserved=new Uint8Array(mask.length),parts=[],layout=layouts[faction];
-  for(let y=1;y<height-1;y++)for(let x=1;x<width-1;x++)if(type==='fighter'?fighterPlans[faction]?.[y]?.[x]==='#':assemblyCell(faction,type,(x+.5)/width*2-1,(y+.5-height/2)*2/width,2/width))mask[x+y*width]=1;
+  for(let y=1;y<height-1;y++)for(let x=1;x<width-1;x++)if(type==='fighter'&&faction!=='veyra'?fighterPlans[faction]?.[y]?.[x]==='#':assemblyCell(faction,type,(x+.5)/width*2-1,(y+.5-height/2)*2/width,2/width))mask[x+y*width]=1;
   connectAssembly(mask,width,height);
   function install(kind,position,rotation=0){
    const part={kind,x:0,y:0,rotation},s=size(part),tx=position[0]*width,ty=position[1]*height;let best=null,score=Infinity;
@@ -232,12 +247,15 @@
   install('reactor',tiny?(faction==='aurora'?[.68,.30]:[.50,.50]):layout.core);install('bridge',layout.bridge);
   install('warp',[.28,.5]);
   for(const position of layout.engines)install('thruster',position);
-  install(type==='spear'?'railgun':type==='bomber'&&layout.primary==='cannon'?'missile':layout.primary,layout.guns[0]);
+  install(faction==='veyra'?(type==='fighter'?'pulse':type==='bomber'?'convergence':layout.primary):type==='spear'?'railgun':type==='bomber'&&layout.primary==='cannon'?'missile':layout.primary,layout.guns[0]);
   // Fit the large functional rooms before singles, including on hollow relics.
-  if(!tiny){install(faction==='machine'?'heavyArmor':'shield',[.49,.69]);install('battery',[.37,.30]);install('cooler',[.28,.68]);install('repair',[.25,.5]);install(layout.secondary,layout.guns[1]);install('flak',[.45,.78]);}
+  if(!tiny){install(faction==='machine'?'heavyArmor':'shield',[.49,.69]);install('battery',[.37,.30]);install('cooler',[.28,.68]);install('repair',[.25,.5]);install(layout.secondary,layout.guns[1]);install(faction==='veyra'?'pulse':'flak',[.45,.78]);}
   install('crew',[.54,.64]);install('ammo',[.67,.70]);
   if(['carrier','flagship','bastion'].includes(type))install('hangar',[.38,.30]);
   if(faction==='militia'&&!tiny)install('cargo',[.27,.60]);
+  if(faction==='veyra'&&['battleship','flagship'].includes(type))install('convergence',[.69,.50]);
+  if(faction==='veyra'&&type==='carrier')install('hangar',[.51,.70]);
+  if(faction==='veyra'){install('maneuver',[.70,.22]);install('maneuver',[.70,.78],2);}
   // Supply the fitted banks, shields and forthcoming jets/sensor at full power.
   // Larger energy/rail hulls receive a second real reactor, not a free multiplier.
   if(parts.reduce((sum,p)=>sum+catalog[p.kind].power,0)+9>80)install('reactor',[.56,.38]);
@@ -337,6 +355,7 @@
    else if(c.id==='railgun'){for(const j of [.22,.4,.58,.76]){g.moveTo(a*j,b*.24);g.lineTo(a*j,b*.76);}g.moveTo(a*.18,b*.5);g.lineTo(a*.94,b*.5);}
    else if(c.id==='missile'){for(const dx of [.3,.7])for(const dy of [.3,.7])g.rect(a*dx-b*.08,b*dy-b*.13,b*.16,b*.26);}
    else if(c.id==='laser'){g.moveTo(a*.18,b*.5);g.lineTo(a*.4,b*.22);g.lineTo(a*.64,b*.5);g.lineTo(a*.4,b*.78);g.closePath();g.moveTo(a*.65,b*.5);g.lineTo(a*.94,b*.5);}
+   else if(c.id==='lens'||c.id==='convergence'||c.id==='pulse'){g.ellipse(a*.48,b*.5,a*.25,b*.30,0,0,Math.PI*2);g.moveTo(a*.62,b*.5);g.lineTo(a*.94,b*.5);if(c.id==='convergence'){g.moveTo(a*.68,b*.5);g.ellipse(a*.48,b*.5,a*.18,b*.21,0,0,Math.PI*2);}}
    else if(c.id==='reactor'){g.rect(a*.25,b*.25,a*.5,b*.5);g.moveTo(a*.5,b*.25);g.lineTo(a*.5,b*.75);g.moveTo(a*.25,b*.5);g.lineTo(a*.75,b*.5);}
    else if(c.id==='thruster'||c.id==='cooler'){g.rect(a*.22,b*.17,a*.56,b*.66);for(const j of [.3,.5,.7]){g.moveTo(a*.2,b*j);g.lineTo(a*.8,b*j);}if(c.id==='thruster'){g.moveTo(a*.2,b*.5);g.lineTo(a*.08,b*.5);}}
    else if(c.id==='armor'||c.id==='heavyArmor'){for(const dx of [.2,.8])for(const dy of [.2,.8]){g.moveTo(a*dx+1,b*dy);g.arc(a*dx,b*dy,Math.max(.7,cell*.04),0,Math.PI*2);}if(c.id==='heavyArmor')g.rect(a*.34,b*.34,a*.32,b*.32);}

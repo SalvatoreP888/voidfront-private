@@ -11,8 +11,8 @@ for(const [f,design]of Object.entries(assets.designs))for(const type of design.a
  check(f+'/'+type+' destroyed reactor modules lose power, not other parts',()=>{const next=c.health(model,vox);assert.ok(reactors.every(i=>next[i]===0));assert.ok(next.some(h=>h===1));assert.equal(c.outputs(bp,next).power,0);});
 }
 check('Every stock ship has enough real generation for its fitted systems',()=>{for(const[f,d]of Object.entries(assets.designs))for(const t of d.allowed){const bp=c.preset(f,t,assets);assert.equal(c.outputs(bp).power,1,f+'/'+t+' starts underpowered');}});
-check('All 138 stock outlines are distinct physical grids, independent of paint',()=>{
- const seen=new Set();for(const [f,d]of Object.entries(assets.designs))for(const t of d.allowed){const r=c.analyze(c.preset(f,t,assets)),bp=r.blueprint,key=JSON.stringify([bp.width,bp.height,Array.from(r.cells,k=>+(k>=0))]);assert.ok(!seen.has(key),f+'/'+t+' shares a stock outline');seen.add(key);}assert.equal(seen.size,138);
+check('All 146 stock outlines are distinct physical grids, independent of paint',()=>{
+ const seen=new Set();for(const [f,d]of Object.entries(assets.designs))for(const t of d.allowed){const r=c.analyze(c.preset(f,t,assets)),bp=r.blueprint,key=JSON.stringify([bp.width,bp.height,Array.from(r.cells,k=>+(k>=0))]);assert.ok(!seen.has(key),f+'/'+t+' shares a stock outline');seen.add(key);}assert.equal(seen.size,146);
 });
 check('Faction structures retain their real channels and asymmetry',()=>{
  const holes=f=>{const r=c.analyze(c.preset(f,'cruiser',assets)),bp=r.blueprint;let n=0;for(let y=1;y<bp.height-1;y++)for(let x=1;x<bp.width-1;x++)if(r.cells[x+y*bp.width]<0&&r.cells.slice(y*bp.width,y*bp.width+x).some(k=>k>=0)&&r.cells.slice(y*bp.width+x+1,(y+1)*bp.width).some(k=>k>=0))n++;return n;};
@@ -33,4 +33,4 @@ check('Detached islands are reported as a design error',()=>{const draft=c.blank
 check('Faction class restrictions remain intact',()=>{assert.throws(()=>c.preset('militia','flagship',assets));assert.throws(()=>c.preset('ancients','fighter',assets));assert.throws(()=>c.preset('federation','fighter',assets));});
 check('Machine presets use physical armor in place of nonexistent native shields',()=>{for(const type of assets.designs.machine.allowed){const bp=c.preset('machine',type,assets);assert.ok(!bp.parts.some(p=>p.kind==='shield'));if(!['fighter','bomber'].includes(type))assert.ok(bp.parts.some(p=>p.kind==='heavyArmor'));}});
 check('Offline parts stop output before the entire ship disappears',()=>{const h=base.parts.map(()=>1),i=base.parts.findIndex(p=>p.kind==='thruster');h[i]=.1;assert.equal(c.outputs(base,h).thrust,1);});
-console.log('Component assemblies:',checks,'passed, 0 failed; 138 faction/class presets.');
+console.log('Component assemblies:',checks,'passed, 0 failed; 146 faction/class presets.');

@@ -50,6 +50,6 @@ test('Faction identities and historical save IDs remain legal and deterministic'
   const a=assets.describe(key,type);assert.deepEqual(a,assets.describe(key,type));assert.equal(a.id,assets.assetId(key,type));assert.ok(a.nx>0&&a.ny>0&&a.nz>0);assert.ok(!signatures.has(a.id));signatures.add(a.id);
   const basis=assets.componentReference[key+':'+type];assert.ok(basis&&['mass','hull','thrust','turn'].every(k=>basis[k]>0));hulls++;
  }
- assert.equal(hulls,138);assert.equal(assets.cell,undefined,'Removed hull generators cannot create new legacy ships');
+ assert.equal(hulls,146);assert.equal(assets.cell,undefined,'Removed hull generators cannot create new legacy ships');
 });
 console.log('V2 core: '+tests+' tests passed');
