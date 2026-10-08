@@ -29,7 +29,7 @@ pilots. Save slots, portable exports/imports, camera bookmarks and contributor
 follow buttons remain available. Existing V1/V2 battle saves retain their stored
 physical hulls and damage; starting or resetting a battle creates V3 ships.
 
-**New fleets include the arsenal refit.** All 146 stock designs receive faction-specific weapon components while retaining their shapes, paint, armor, propulsion and room layouts. Twelve new Shipyard weapons add ion shield disruption, local plasma fires and corrosion, penetrators, physical scatter, breaching torpedoes and phase emitters. Human fighters retain beams and Kestrel missiles alongside their charged primary refit. Existing battle saves keep their recorded weapons; **Reset sector** starts the latest fleet.
+**New fleets include the arsenal refit.** All 146 stock designs receive faction-specific weapon components while retaining their shapes, paint, armor, propulsion and room layouts. Twelve new Shipyard weapons add ion shield disruption, local plasma fires and corrosion, penetrators, physical scatter, breaching torpedoes and phase emitters. Human fighters retain beams and Kestrel missiles alongside their charged primary refit. Existing battle saves keep their recorded weapons; **Reset sector** starts the latest fleet. See [arsenal verification](docs/VF058_VERIFICATION.md) for weapon behavior, compatibility and test results.
 
 Open **Shipyard** to customize any stock design or build a new connected ship.
 **Hull** shows faction-painted armor; **Systems** reveals the parts underneath.

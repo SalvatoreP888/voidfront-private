@@ -1,5 +1,26 @@
 # Voidfront — Changelog
 
+## 2026-10-08 — VF-058: faction arsenal refit
+
+- Add twelve editable Shipyard weapons: twin bursts, flechettes, ion
+  disruption, thermal plasma, crystal shards, cutting beams, heavy coil
+  penetrators, breaching torpedoes, caustic pods and three phase emitters.
+  Use actual physical impacts, power, ammo, surviving mounts and local damage.
+- Refit all 146 stock component designs with faction-specific arsenals.
+  Preserve hulls, paint, room connections, armor, mass, propulsion and existing
+  specialist guns, missile systems, point defense, capacitors and production.
+- Preserve human fighter beams and Kestrel seekers. Fund their additional
+  physical primary from a finite share of the existing beam budget; divide
+  scatter energy across pellets and retain individual attack/evasion passes.
+  Native capital batteries use their actual surviving support components.
+- Save `arsenal-v1` and exact interceptor reserves. Existing archives retain
+  their original loadouts and reinforcement version; unknown versions and
+  malformed mounts/reserves reject atomically. Reset sector starts the refit.
+- Qualify 31 command gates, three repeated trials up to 5,000 ships, five
+  sustained scenarios and a separate 180-second player-loop smoke. Keep
+  historical golden data unchanged and hardware-GPU limits explicit. See
+  [VF058 verification](docs/VF058_VERIFICATION.md).
+
 ## 2026-10-07 — VF-057: component damage, fleet teamwork and sustained-battle checks
 
 - Show armor breaches, flickering damaged systems, actual emergency power and

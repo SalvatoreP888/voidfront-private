@@ -1,5 +1,44 @@
 # Voidfront — Performance Ledger
 
+## VF-058 — expanded physical arsenal load checks (2026-10-08)
+
+The twelve new component weapons deliberately change projectile profiles and
+battle outcomes. No speedup is claimed. WeakMap caches reuse normalized primary
+and native battery profiles; stock ships retain existing mount counts rather
+than running a second set of component guns. Refitted native beam presentation
+uses simulation timestamps, avoiding an extra per-tick scan of stock mounts.
+Actor caps, debris, physical arithmetic and movement kernels are unchanged.
+
+Three source-bound repetitions at each requested size measured:
+
+| Requested ships | VF057 original CPU ms/tick | Fresh refit CPU ms/tick | Fresh refit Canvas ms/frame |
+|---:|---:|---:|---:|
+| 1,000 | 20.34 | 19.41 | 12.76 |
+| 2,000 | 38.59 | 42.72 | 18.04 |
+| 5,000 | 88.70 | 90.43 | 24.94 |
+
+Medians follow 180 warmup ticks, 180 measured ticks and 30 renders. The arsenals
+produce different evolving work, so these are load diagnostics, not identical-work
+optimization or performance-regression verdicts, and not hardware FPS.
+
+All nine actual VF057 archives preserve uninterrupted complete physical state
+and match complete resumed state and painted battle/minimap pixels between
+versions. Historical saves intentionally omit transient hit flashes; both
+versions therefore load the same checkpoint before comparing resumed images.
+Camera shake is the existing wall-clock presentation option and is disabled
+on both compared scenes. No actors or effects are removed. An unchanged VF057
+self-reload reproduced the original diagnostic's flash difference; resumed old
+and new renders matched exactly. Current served sources are hashed before/after.
+
+Five sustained scenarios complete 3,600 ticks each with production, relief,
+physical damage and exact portable continuation. These are accelerated functional
+stress checks. A separate 180.06-second unpaused player-loop smoke starts with 2,000
+ships, retains healthy kernels and exact save continuation, and is explicitly
+nonqualifying for 15-minute duration or a leak proof. It advances 56.25 simulated
+seconds; its falling ship count prevents an early/late speedup claim.
+The existing 900-second wall-clock soak remains in CI. See
+[VF058 verification](docs/VF058_VERIFICATION.md) for commands and compatibility limits.
+
 ## VF-057 — measured movement work and wall-clock stress checks (2026-10-07)
 
 A source-frozen updated-engine profile still places movement first, followed

@@ -34,7 +34,7 @@ jobs:
       - name: Install harness from committed lockfile
         working-directory: tools
         run: npm ci
-      - name: Serve apps and frozen VF-048 through VF-056 references
+      - name: Serve apps and frozen VF-048 through VF-057 references
         run: |
           New-Item -ItemType Directory -Force _scratch/vf048 | Out-Null
           git archive --format=tar --output=_scratch/vf048.tar 8269b4a2f350563a93edcd6f3088c028624fc13d modular
@@ -373,6 +373,7 @@ jobs:
             tools/perf_evidence/vf055-*.json
             tools/perf_evidence/vf056-*.json
             tools/perf_evidence/vf057-*.json
+            tools/perf_evidence/vf058-*.json
             _scratch/vf049-*.json
             _scratch/vf052-*.json
             _scratch/vf053-*.json
@@ -380,6 +381,7 @@ jobs:
             _scratch/vf055-*.json
             _scratch/vf056-*.json
             _scratch/vf057-*.json
+            _scratch/vf058-*.json
 # V3 intentionally replaces stock geometry and makes grid ships mandatory.
 # Old edition-selection/pixel goldens cannot describe these new ships. Blocking
 # gates cover new V3 behavior, unchanged physical impact rules, complete native
