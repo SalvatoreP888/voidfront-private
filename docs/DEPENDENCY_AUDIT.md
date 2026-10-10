@@ -1,36 +1,137 @@
-# Dependency audit (VF-030)
+# Dependency inventory (2026-10-10)
 
-Date: 2026-10-03. Scope: everything bundled into or required to build/test
-the game. No license has been chosen yet — obligations below are conditional
-on the owner's choice (see `LICENSE_DEFERRED.md`).
+Scope: the browser/standalone runtime, development/build/test tools and optional
+Electron desktop workflow. This inventory is derived from the committed
+`tools/build_monolith.py` input list and npm v3 lockfiles; it is not a vulnerability
+scan or a legal clearance. The owner's game-license decision remains recorded in
+[LICENSE_DEFERRED.md](../LICENSE_DEFERRED.md).
 
-## Runtime (shipped to players)
+## Browser and standalone artifacts
 
-| Dependency | Where | License / terms | Obligation |
-|---|---|---|---|
-| None (stdlib-only) | `modular/` game, `modular/launcher.py`, `tools/build_monolith.py` | — | The game and both entrypoints have zero runtime dependencies. |
+The game loads first-party JS/WGSL and browser APIs. It imports no npm runtime
+package and fetches no third-party fonts, libraries or binary assets. The build
+input allowlist currently contains **five CSS and 22 JS files**, plus
+`modular/index.html`: **28 manifest inputs**. Their individual SHA-256 values and
+the standalone output checksum are generated in `tools/build_manifest.json`.
+The current module map is [Architecture](ARCHITECTURE.md).
 
-The monolith builder inlines only first-party `modular/css/*.css` and
-`modular/js/*.js`. No vendored libraries, fonts, or binary assets are bundled.
+`modular/js/09-performance-core.js` also embeds a WebAssembly kernel compiled
+from first-party `tools/steering-kernel.ts`. It is part of the shipped runtime,
+although the AssemblyScript/Binaryen compiler packages are not shipped with the
+browser game. Keep applicable generated-runtime/upstream license and notice
+obligations in distribution review; a first-party source input does not by itself
+resolve every compiler/runtime obligation. No additional compiler download is
+needed by players, including standalone/offline play.
 
-## Test / tooling (not shipped)
+`modular/launcher.py` and `tools/build_monolith.py` use Python standard-library
+APIs. Chrome/Edge, Python and Node.js are prerequisites on the developer/player
+machine as applicable; this repository does not redistribute them with the
+browser source/standalone artifact.
 
-| Dependency | Where | License | Note |
-|---|---|---|---|
-| `puppeteer-core` ^25.12.0 | `tools/package.json` (+ lockfile) | Apache-2.0 | Drives local Chrome only; never bundled. Permissive; keep the lockfile pinned. |
-| Chrome/Edge browser | local machine (`CHROME_BIN`) | Proprietary (Google/Microsoft) | Test driver only, not distributed. |
-| Python 3 (stdlib) | builder, launcher | PSF | Not distributed. |
-| Node.js | `tools/serve.mjs`, suites | MIT | Not distributed. |
+## Direct npm requirements
 
-`tools/package.json` declares `"license": "ISC"` — a placeholder for the
-harness package, **not** the game's license. Align or remove it when the owner
-chooses the project license; until then it must not be read as a decision.
+| Package | Declared requirement | Locked version | Metadata license | Role |
+|---|---|---|---|---|
+| `puppeteer-core` | `^25.12.0` | 25.12.0 | Apache-2.0 | Browser test driver; uses an installed Chromium/Chrome |
+| `assemblyscript` | `0.28.20` | 0.28.20 | Apache-2.0 | Reproducible embedded Float64 WASM build |
+| `electron` | `44.7.0` | 44.7.0 | MIT | Optional desktop runtime; includes upstream Chromium/Node notices |
+| `electron-builder` | `26.15.3` | 26.15.3 | MIT | Optional local desktop packaging tool |
 
-## Flags before publication
+Use `npm ci --prefix tools` and, when developing the desktop wrapper,
+`npm ci --prefix electron`. The desktop manifest overrides `global-agent` to
+`4.1.3` to remove the obsolete vulnerable proxy-logger dependency chain. Its
+explicit `install-electron` postinstall invokes the supported Electron 44 binary
+installer; package integrity and upstream binary SHA-256 verification remain
+required. Preserve registry integrity checks, package-lock
+pinning and upstream notices. The harness manifest's `"license": "ISC"` is a
+historical package placeholder; it is not the owner's game-license selection.
 
-- [ ] Re-run this audit at publication time (`npm ls`, lockfile diff).
-- [ ] Confirm no new bundled dependency slipped in (builder INPUTS table is
-      the allow-list: 2 CSS + 3 JS, all first-party).
-- [ ] Resolve the `tools/package.json` license placeholder.
-- [ ] Electron scaffold (`electron/`) adds **zero** runtime dependencies by
-      design; if a packager adds any later, record it here first.
+## Generated tools lockfile inventory
+
+The table below contains all **28 non-root lockfile package entries** from
+`tools/package-lock.json`. Nested duplicate package versions count as separate
+entries because their resolved path is part of npm's dependency graph. License
+strings are upstream lockfile metadata, not a substituted project license.
+
+| Resolved package path (without leading `node_modules/`) | Locked version | Metadata license |
+|---|---|---|
+| `@puppeteer/browsers` | 3.2.3 | Apache-2.0 |
+| `ansi-regex` | 6.4.0 | MIT |
+| `ansi-styles` | 6.2.3 | MIT |
+| `assemblyscript` | 0.28.20 | Apache-2.0 |
+| `binaryen` | 131.0.0-nightly.20260721 | Apache-2.0 |
+| `chromium-bidi` | 17.0.2 | Apache-2.0 |
+| `cliui` | 9.0.1 | ISC |
+| `cliui/node_modules/string-width` | 7.2.0 | MIT |
+| `devtools-protocol` | 0.0.1687809 | BSD-3-Clause |
+| `emoji-regex` | 10.6.0 | MIT |
+| `escalade` | 3.2.0 | MIT |
+| `get-caller-file` | 2.0.5 | ISC |
+| `get-east-asian-width` | 1.7.0 | MIT |
+| `long` | 5.3.2 | Apache-2.0 |
+| `mitt` | 3.0.1 | MIT |
+| `modern-tar` | 0.8.5 | MIT |
+| `puppeteer-core` | 25.12.0 | Apache-2.0 |
+| `string-width` | 8.3.0 | MIT |
+| `strip-ansi` | 7.2.0 | MIT |
+| `typed-query-selector` | 2.12.3 | MIT |
+| `webdriver-bidi-protocol` | 0.4.3 | Apache-2.0 |
+| `wrap-ansi` | 9.0.2 | MIT |
+| `wrap-ansi/node_modules/string-width` | 7.2.0 | MIT |
+| `ws` | 8.22.0 | MIT |
+| `y18n` | 5.0.8 | ISC |
+| `yargs` | 18.2.0 | MIT |
+| `yargs-parser` | 22.0.0 | ISC |
+| `zod` | 3.25.76 | MIT |
+
+## Generated desktop lockfile inventory summary
+
+`electron/package-lock.json` records **277 non-root package entries** for the
+pinned runtime and packager, including optional/platform entries. The complete
+resolved paths, versions, download URLs and integrity checksums are in that
+lockfile; the generated license-count summary is:
+
+| Metadata license expression | Lockfile entries |
+|---|---:|
+| (MIT OR CC0-1.0) | 1 |
+| (WTFPL OR MIT) | 1 |
+| 0BSD | 1 |
+| Apache-2.0 | 6 |
+| BSD-2-Clause | 6 |
+| BSD-3-Clause | 7 |
+| BlueOak-1.0.0 | 8 |
+| ISC | 35 |
+| MIT | 209 |
+| Python-2.0 | 1 |
+| WTFPL | 1 |
+| WTFPL OR ISC | 1 |
+
+Desktop packaging is dependency-bearing: Electron is a shipped runtime, unlike
+the browser game's tool-only npm packages. Preserve Electron's bundled
+`LICENSE`, Chromium `LICENSES.chromium.html` and other upstream notices in any
+archive. `electron-builder` is a build dependency. npm metadata and an unsigned
+local archive do not qualify signing, notarization, distribution, updates,
+third-party vulnerability status or gameplay performance. See
+[desktop setup](../electron/README.md) and [Releasing](RELEASING.md).
+
+## Recheck on dependency or build-input changes
+
+```bash
+npm ls --prefix tools --all
+npm ls --prefix electron --all            # optional installed desktop workflow
+node tools/build_steering_wasm.mjs --check
+python tools/build_monolith.py --check
+python tools/build_monolith.py --manifest tools/build_manifest.json
+```
+
+The manifest-writing command intentionally regenerates the tracked release
+record. Review its diff together with source/build changes. Count runtime inputs
+from the builder/manifest rather than copying a previous audit's count. Generate
+npm inventories from each lockfile's nonempty `packages` entries; verify declared
+and locked direct versions separately. npm `ls` validates the installed graph,
+while lockfile inventory also includes uninstalled optional/platform packages.
+
+Before publication, review dependency changes, upstream license/NOTICE files,
+applicable generated-runtime terms, security scan results and the owner's game
+license. This document reports the current graph; it grants no publication or
+redistribution authorization.

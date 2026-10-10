@@ -32,7 +32,7 @@ import json
 import pathlib
 import sys
 
-BUILDER_VERSION = "vf058-1"
+BUILDER_VERSION = "vf059-1"
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 INDEX = ROOT / "modular" / "index.html"
@@ -44,6 +44,7 @@ INPUTS = [
     ("css", "css/02-living-fleets.css", '<link rel="stylesheet" href="{rel}">'),
     ("css", "css/03-v2.css", '<link rel="stylesheet" href="{rel}">'),
     ("css", "css/04-shipyard.css", '<link rel="stylesheet" href="{rel}">'),
+    ("css", "css/05-fleet-studio.css", '<link rel="stylesheet" href="{rel}">'),
     ("js", "js/01-compute.js", '<script src="{rel}"></script>'),
     ("js", "js/02-renderer.js", '<script src="{rel}"></script>'),
     ("js", "js/04-engine-core.js", '<script src="{rel}"></script>'),
@@ -58,9 +59,14 @@ INPUTS = [
     ("js", "js/15-frontline.js", '<script src="{rel}"></script>'),
     ("js", "js/16-damage-presentation.js", '<script src="{rel}"></script>'),
     ("js", "js/17-fleet-teamwork.js", '<script src="{rel}"></script>'),
+    ("js", "js/18-input-controller.js", '<script src="{rel}"></script>'),
+    ("js", "js/19-hud-metrics.js", '<script src="{rel}"></script>'),
+    ("js", "js/20-custom-factions.js", '<script src="{rel}"></script>'),
+    ("js", "js/21-combat-presentation.js", '<script src="{rel}"></script>'),
     ("js", "js/03-main.js", '<script src="{rel}"></script>'),
     ("js", "js/08-v2-ui.js", '<script src="{rel}"></script>'),
     ("js", "js/11-shipyard-ui.js", '<script src="{rel}"></script>'),
+    ("js", "js/22-fleet-studio-ui.js", '<script src="{rel}"></script>'),
 ]
 
 

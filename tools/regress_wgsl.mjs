@@ -11,9 +11,11 @@
 //       checks (a real GPU compile stays the browser suites' job)
 //
 // Run: node tools/regress_wgsl.mjs [--browser]
-//   --browser additionally attempts a real WebGPU compile via tools/harness.mjs
+//   --browser additionally attempts a WebGPU compile via tools/harness.mjs
 //   (needs node tools/serve.mjs + CHROME_BIN); SKIPs gracefully when unavailable.
-// Exit 0 all pass, 1 any FAIL. SKIPs never fail.
+//   VF_REQUIRE_GPU=1 also requests browser compilation and makes missing GPU
+//   capability a failure. SwiftShader compilation remains labeled software.
+// Exit 0 all required checks pass, 1 any FAIL. Optional SKIPs do not fail.
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -24,6 +26,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const COMPUTE = path.join(ROOT, 'modular', 'js', '01-compute.js');
 const MOTION_WGSL = path.join(ROOT, 'modular', 'js', 'shaders', 'motion.wgsl');
 const TOPOLOGY_WGSL = path.join(ROOT, 'modular', 'js', 'shaders', 'topology.wgsl');
+const requireGpu = process.env.VF_REQUIRE_GPU === '1';
 
 let fails = 0, passes = 0, skips = 0;
 function check(name, ok, detail = '') {
@@ -32,6 +35,10 @@ function check(name, ok, detail = '') {
   return !!ok;
 }
 function skip(name, detail = '') {
+  if (requireGpu && /\bGPU\b|WebGPU/i.test(name + ' ' + detail)) {
+    check(name, false, 'VF_REQUIRE_GPU=1: ' + detail);
+    return;
+  }
   skips++; console.log(`SKIP ${name}${detail ? ' — ' + detail : ''}`);
 }
 
@@ -195,12 +202,15 @@ if (naga) {
   }
 }
 
-// ---- optional real-GPU compile ----------------------------------------------------
-if (process.argv.includes('--browser')) {
+// ---- optional or explicitly required WebGPU compile -------------------------
+if (process.argv.includes('--browser') || requireGpu) {
+  let b;
   try {
-    const { resolveBaseUrl, launchBrowser, openAppPage } = await import('./harness.mjs');
+    const { resolveBaseUrl, launchBrowser, openAppPage, backendKindLabel } = await import('./harness.mjs');
     const BASE = resolveBaseUrl();
-    const { browser: b } = await launchBrowser();
+    const launched = await launchBrowser();
+    b = launched.browser;
+    console.log('WGSL compilation rendering claim: ' + backendKindLabel(launched.swiftShader));
     const { page: p } = await openAppPage(b);
     await p.goto(BASE, { waitUntil: 'load' });
     const result = await p.evaluate(async (shaders) => {
@@ -219,9 +229,10 @@ if (process.argv.includes('--browser')) {
     }, [['motion', motion], ['topology', topology]]);
     if (result.skipped) skip('W7 browser GPU compile', result.skipped);
     else for (const r of result.out) check(`W7 browser compiles ${r.name}.wgsl`, r.errors.length === 0, r.errors.join('; ') || 'no errors');
-    await b.close();
   } catch (e) {
     skip('W7 browser GPU compile', String((e && e.message) || e).slice(0, 160));
+  } finally {
+    if (b) await b.close();
   }
 } else {
   skip('W7 browser GPU compile', 'opt-in via --browser (browser suites own GPU coverage)');

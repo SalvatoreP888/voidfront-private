@@ -4,7 +4,11 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node run_tests.mjs core",
+    "test:core": "node run_tests.mjs core",
+    "test:smoke": "node run_tests.mjs smoke",
+    "test:compatibility": "node run_tests.mjs compatibility",
+    "test:release": "node run_tests.mjs release"
   },
   "keywords": [],
   "author": "",

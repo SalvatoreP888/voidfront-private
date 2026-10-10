@@ -61,7 +61,7 @@
   }
   info.active=!!(info.scars.length||info.edges.length||info.systems.length||info.vents.length);cache.set(s,info);return info;
  }
- function draw(g,s,scale,time,components){
+ function draw(g,s,scale,time,components,hotEdges=false){
   // Called in the original ship transform, after its real clipped hull sprite.
   // LOD suppresses only these new subpixel cues, never an actor or existing FX.
   if(!s.alive||s.transit||s.warp>0||!s.componentState||s.r*scale<10)return false;
@@ -78,6 +78,13 @@
    const side=row.face<2,offset=(row.face===0||row.face===2?-.5:.5)*cs;
    g.globalAlpha=originalAlpha*.82;g.strokeStyle='#10171c';g.beginPath();
    if(side){g.moveTo(row.x+offset,row.y-cs*.42);g.lineTo(row.x+offset,row.y+cs*.42);}else{g.moveTo(row.x-cs*.42,row.y+offset);g.lineTo(row.x+cs*.42,row.y+offset);}g.stroke();
+  }
+  // Hot breach rims follow recent physical impacts on surviving cells. The
+  // cue cools with simulation time, so pausing also freezes damage animation.
+  if(hotEdges&&s.r*scale>=18&&s.damageSites?.length){
+   g.globalCompositeOperation='screen';for(const row of info.edges){let heat=0;for(const hit of s.damageSites){const age=time-hit.t;if(age>=0&&age<3.5&&Math.hypot(hit.x-row.x,hit.y-row.y)<cs*3)heat=Math.max(heat,(1-age/3.5)*(hit.power??.2));}if(heat<=0)continue;
+    const side=row.face<2,offset=(row.face===0||row.face===2?-.5:.5)*cs;g.strokeStyle='#ffc582';g.lineWidth=cs*(.16+.17*heat);g.globalAlpha=originalAlpha*heat*.85;g.beginPath();if(side){g.moveTo(row.x+offset,row.y-cs*.38);g.lineTo(row.x+offset,row.y+cs*.38);}else{g.moveTo(row.x-cs*.38,row.y+offset);g.lineTo(row.x+cs*.38,row.y+offset);}g.stroke();
+   }g.globalCompositeOperation='source-over';
   }
   if(s.r*scale>=18){
    for(const row of info.systems){

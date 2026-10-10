@@ -1,0 +1,58 @@
+import fs from 'node:fs';
+import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter} from './harness.mjs';
+const {browser}=await launchBrowser(),{page,errors}=await openAppPage(browser),reporter=createReporter();
+const evidence={label:'Software Chromium, CPU/Canvas; custom rosters and real combat',checks:[],errors};
+function record(name,pass,detail){reporter.check(name,pass,JSON.stringify(detail));evidence.checks.push({name,pass,detail});}
+try{
+ await page.setViewport({width:1280,height:800});await gotoApp(page,new URL(process.env.VF_APP_PATH||'',resolveBaseUrl()).href);await waitAppReady(page);await selectComputeBackend(page,'cpu');await selectRenderBackend(page,'canvas');
+ const results=await page.evaluate(async()=>{
+  const g=vf(),F=VFCustomFactions,C=VFComponents,out=[],assert=(name,pass,detail)=>out.push({name,pass:!!pass,detail});g.__studio.pause(true);
+  const initial=JSON.stringify(await g.__v3.capture());let invalidRejected=true;for(const key of ['constructor','toString','__proto__']){try{await g.__v3.start({...g.__v3.configuration(),defender:key});invalidRejected=false;}catch{}}assert('Inherited object properties cannot become factions or mutate a battle',invalidRejected&&JSON.stringify(await g.__v3.capture())===initial);
+  let f=F.blank('Regression fleet');f=g.__factions.save(f);assert('New faction starts from an empty roster',f.roster.length===0);
+  const make=(id,type,count=1)=>({id,count,production:true,role:id,blueprint:g.__shipyard.preset('aegis',type)});
+  f.roster=[make('escort','frigate',2),make('variant','frigate',1),make('carrier','carrier',0),make('launch','fighter',0)];f.roster[1].blueprint.name='Second escort';f.launch='launch';f=g.__factions.save(f);
+  assert('All catalogue components remain available to original factions',g.__v3.factions().find(q=>q.key===f.id).classes.length===C.classes.length);
+  const scene={version:1,formation:'line',distance:1000,teams:[f.roster.slice(0,2).map(r=>({id:r.id,count:r.count,blueprint:r.blueprint})),[{blueprint:g.__shipyard.preset('machine','frigate'),count:2}]]};
+  const config={...g.__v3.configuration(),defender:f.id,attacker:'machine',customFactions:[f],scene,rules:{...g.__v3.defaultRules(),flight:'flight-v2'},production:false,reinforceDefender:false,reinforceAttacker:false};
+  await g.__studio.scene(config);g.__studio.pause(true);const originalIds=g.__test.state().ships.filter(s=>s.team===0).map(s=>s.model.blueprint.id);
+  assert('Scene deploys every requested variant and count',originalIds.length===3&&new Set(originalIds).size===2,originalIds);
+  const edit=g.__factions.get(f.id);edit.name='Edited library';edit.roster[0].blueprint.name='Edited escort';edit.revision++;g.__factions.save(edit);
+  assert('Library edits do not alter deployed ships or the active production roster',JSON.stringify(originalIds)===JSON.stringify(g.__test.state().ships.filter(s=>s.team===0).map(s=>s.model.blueprint.id))&&g.__v3.configuration().customFactions[0].name==='Regression fleet');
+  g.__test.step(600);assert('Custom weapons fire and cause physical damage',g.__test.state().ships.some(s=>s.componentState.shots>0)&&g.__test.state().destruction.impacts>0,g.__test.state().destruction.impacts);
+  const before=JSON.stringify(await g.__v3.capture());g.__presentation.enabled=false;g.__test.render();g.__presentation.enabled=true;g.__test.render();assert('Rendering and presentation toggles cannot change saved battle state',JSON.stringify(await g.__v3.capture())===before);
+  const saved=JSON.parse(before),bad=JSON.parse(before);bad.globals.extras.customFactions[0].launch='missing';let rejected=false;try{await g.__v3.load(bad);}catch{rejected=true;}assert('Corrupt faction save rejects before mutating the running battle',rejected&&JSON.stringify(await g.__v3.capture())===before);
+  g.__test.step(120);const control=JSON.stringify(await g.__v3.capture());await g.__v3.load(JSON.parse(before));g.__test.step(120);assert('Custom factions and flight-v2 preserve exact future save continuation',JSON.stringify(await g.__v3.capture())===control);await g.__v3.load(JSON.parse(before));
+  await g.__studio.trial(f.roster[0].blueprint,'machine','frigate',231);g.__studio.pause(true);const trialStart=JSON.stringify(await g.__v3.capture());g.__test.step(120);const trial=g.__studio.status();assert('Trial reports real hull, power, thrust and firepower',trial.rows.length===2&&trial.rows.every(r=>['hull','power','thrust','firepower'].every(k=>Number.isFinite(r[k]))),trial);
+  await g.__studio.retry();g.__studio.pause(true);const retried=await g.__v3.capture(),first=JSON.parse(trialStart),differences=[];function compare(a,b,path=''){if(a===b)return;if(!a||!b||typeof a!=='object'||typeof b!=='object'){if(differences.length<20)differences.push({path,a,b});return;}for(const k of new Set([...Object.keys(a),...Object.keys(b)]))compare(a[k],b[k],path+'.'+k);}compare(first,retried);const epochPaths=new Set(['.globals.extras.player.ledger.epoch','.globals.extras.sandbox.specialists.biterEpoch',...first.ships.map((_,i)=>'.ships.'+i+'.ledgerEpoch')]);assert('Retry recreates all gameplay state and RNG while session epochs advance',differences.every(d=>epochPaths.has(d.path)),differences);
+  g.__test.state().ships[0].alive=false;const lost=g.__studio.status().rows[0];assert('Destroyed trial vessels report no available power, thrust or weapons',!lost.alive&&lost.hull===0&&lost.power===0&&lost.thrust===0&&lost.firepower===0);
+  await g.__studio.return();assert('Returning from trial restores the prior actors, projectiles and RNG',JSON.stringify(await g.__v3.capture())===before);
+  const portable=JSON.parse(JSON.stringify(await g.__v3.capture()));g.__factions.recover();await g.__v3.start({...config,defender:'aegis',customFactions:[],scene:undefined});await g.__v3.load(portable);assert('A portable save restores a custom faction without its local library',g.__v3.configuration().defender===f.id&&g.__test.state().ships.some(s=>s.model.blueprint.faction===f.id));
+  const noLaunch=F.clone(f);noLaunch.launch=null;noLaunch.roster=noLaunch.roster.filter(r=>r.id==='carrier');noLaunch.roster[0].count=1;
+  await g.__v3.start({...config,customFactions:[noLaunch],production:true,scene:{...scene,distance:6000,teams:[[{blueprint:noLaunch.roster[0].blueprint,count:1}],[{blueprint:g.__shipyard.preset('machine','frigate'),count:1}]]}});g.__studio.pause(true);g.__test.state().ships.find(s=>s.team===0).launch=0;g.__test.step(120);assert('Unassigned custom carriers never create stock fighters or queued wings',g.__test.state().ships.filter(s=>s.team===0).length===1&&g.__test.state().ships.find(s=>s.team===0).hangar.length===0);
+  await g.__v3.start({...config,customFactions:[f],production:true,scene:{...scene,distance:6000,teams:[[{blueprint:f.roster[2].blueprint,count:1}],[{blueprint:g.__shipyard.preset('machine','frigate'),count:1}]]}});g.__studio.pause(true);g.__test.state().ships.find(s=>s.team===0).launch=0;g.__test.step(120);assert('Carrier launches use the assigned player blueprint',g.__test.state().ships.some(s=>s.team===0&&s.type==='fighter'&&s.model.blueprint.id===f.roster[3].blueprint.id));
+  return out;
+ });for(const r of results)record(r.name,r.pass,r.detail);
+ await page.evaluate(()=>vf().__studio.pause(false));await page.click('#studioOpen');await page.click('#studioNew');await page.select('#studioClass','frigate');await page.click('#studioAdd');
+ record('Building a new roster ship opens a blank grid',await page.evaluate(()=>vf().__shipyardUI.draft().parts.length===0&&document.getElementById('shipyardDialog').open&&!document.getElementById('studioDialog').open));
+ record('Studio to Shipyard handoff keeps the background battle paused',await page.evaluate(()=>vf().__studio.paused()));
+ await page.evaluate(()=>{const g=vf(),draft=g.__shipyardUI.draft(),bp=g.__shipyard.preset('aegis','frigate');g.__shipyardUI.load({...bp,faction:draft.faction,name:'UI roster design'});});
+ await page.click('#yardSave');
+ record('Saving in Shipyard adds the design to its original roster',await page.evaluate(()=>vf().__factions.get(vf().__shipyardUI.draft().faction).roster.length===1));
+ await page.click('#yardName');await page.keyboard.down('Control');await page.keyboard.press('a');await page.keyboard.up('Control');await page.type('#yardName','UI revised design');await page.click('#yardSave');
+ const revision=await page.evaluate(()=>{const f=vf().__factions.get(vf().__shipyardUI.draft().faction);return{rows:f.roster.length,name:f.roster[0].blueprint.name,history:f.roster[0].history?.map(r=>r.blueprint.name),notice:document.getElementById('yardNotice').textContent};});record('Design revisions preserve the roster identity and previous blueprint',revision.rows===1&&revision.name==='UI revised design'&&revision.history?.length===1&&revision.history[0]==='UI roster design',revision);
+ await page.click('#yardTest');
+ record('Test ship opens trials without leaving the editor underneath',await page.evaluate(()=>document.getElementById('studioDialog').open&&!document.getElementById('shipyardDialog').open&&vf().__studio.paused()));
+ await page.click('#studioClose');await page.waitForFunction(()=>!vf().__studio.paused());record('Closing a chain of editors restores the previously running battle',await page.evaluate(()=>!vf().__studio.paused()));
+ await page.evaluate(()=>{vf().__studio.pause(true);vf().__studioUI.open('trials');});await page.click('#studioTrialStart');await page.waitForFunction(()=>!!vf().__studio.status()&&!document.getElementById('studioDialog').open);
+ await page.evaluate(()=>vf().__studioUI.open('trials'));await page.click('#studioReturn');await page.waitForFunction(()=>!document.getElementById('studioDialog').open);
+ record('UI return from a live trial preserves the previous battle pause',await page.evaluate(()=>vf().__studio.paused()&&!vf().__studio.status()&&document.getElementById('pause').textContent==='Resume'&&document.getElementById('pause').getAttribute('aria-pressed')==='true'));
+ await page.click('#shipyardOpen');await page.click('#yardInspect');await page.mouse.move(650,430);
+ record('FRONT remains visible while inspecting the editor',await page.$eval('#yardFront',n=>n.textContent.includes('FRONT')&&n.textContent.includes('→')&&n.getBoundingClientRect().width>0));
+ const directory=process.env.VF_EVIDENCE_DIR||'_scratch/vf060';fs.mkdirSync(directory,{recursive:true});await page.screenshot({path:directory+'/fleet-studio-editor-desktop.png'});
+ await page.setViewport({width:390,height:844});await page.screenshot({path:directory+'/fleet-studio-editor-mobile.png'});
+ record('Mobile front marker stays inside the viewport',await page.$eval('#yardFront',n=>{const r=n.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight;}));
+ await page.click('#yardClose');await page.click('#studioOpen');await page.screenshot({path:directory+'/fleet-studio-mobile.png'});
+ record('Mobile studio has no horizontal overflow',await page.$eval('#studioDialog',n=>n.scrollWidth<=n.clientWidth+1));
+ record('Browser has no page or console errors',errors.length===0,errors);
+ fs.writeFileSync(directory+'/fleet-studio-report.json',JSON.stringify(evidence,null,2));reporter.summary('Fleet Studio');reporter.applyExit();
+}finally{await browser.close();}

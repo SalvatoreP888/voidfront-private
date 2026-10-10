@@ -39,6 +39,8 @@
   var v2 = root && root.VF2Core;
   if (!v2 && typeof module !== 'undefined' && module.exports) v2 = require('./06-v2-core.js');
   var api = factory(root && root.VFEngineCore, v2);
+  // Reuse this exact validator inside a Blob worker, including standalone HTML.
+  api.workerSource = function () { return "(" + factory.toString() + ")(null,null)"; };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else if (typeof define === 'function' && define.amd) define([], function () { return api; });
   else root.VFSaveCodec = api;
@@ -50,6 +52,18 @@
   var GAME_VERSION = 'Voidfront Terran Bulwark 1.0';
   var COMPACT_SCHEMA_VERSION = 2;
   var COMPACT_ENCODING = 'le-base64-chunks-1';
+  // Largest recorded sustained save is 118,910,410 bytes (VF-041). Generous
+  // explicit limits protect imports without reducing any simulation actor cap.
+  var IMPORT_LIMITS = Object.freeze({ maxInputBytes:256*1048576, maxOutputBytes:512*1048576,
+    maxDecodedBytes:512*1048576, maxNodes:64000000, maxEntities:1000000 });
+  function importLimits(options) {
+    var out = Object.assign({}, IMPORT_LIMITS, options || {});
+    for (var key of Object.keys(IMPORT_LIMITS)) if (!Number.isSafeInteger(out[key]) || out[key] < 1) fail('VF_SAVE_LIMIT', 'invalid import limit ' + key);
+    return out;
+  }
+  function budgetError(what, limit) {
+    fail('VF_SAVE_LIMIT', what + ' exceeds the import limit (' + limit.toLocaleString() + '). Increase importLimits for a trusted larger battle.');
+  }
   var compactCapture = false, compactContext = null;
   function noteRetainedShip(v) {
     if (compactContext && v && v.alive === false && !v.isWreck && v.model && v.d && Number.isSafeInteger(v.id) && !compactContext.active.has(v)) compactContext.ships.set(v.id, v);
@@ -618,7 +632,9 @@
   function encode(doc) {
     return JSON.stringify(canonicalize(doc));
   }
-  function validate(doc) {
+  function validate(doc, options) {
+    var limits = importLimits(options), nodes = 0, decodedBytes = 0;
+    function addDecoded(bytes) { decodedBytes += bytes; if (!Number.isSafeInteger(decodedBytes) || decodedBytes > limits.maxDecodedBytes) budgetError("Decoded hull arrays", limits.maxDecodedBytes); }
     if (!doc || typeof doc !== 'object' || Array.isArray(doc)) fail('VF_SAVE_SECTION', 'document is not an object');
     if (doc.magic !== MAGIC) fail('VF_SAVE_MAGIC', 'bad magic ' + JSON.stringify(doc.magic));
     if (doc.schema !== SCHEMA_VERSION && doc.schema !== COMPACT_SCHEMA_VERSION) fail('VF_SAVE_SCHEMA', 'unsupported schema ' + JSON.stringify(doc.schema));
@@ -634,10 +650,13 @@
     if (!doc.globals || typeof doc.globals !== 'object') fail('VF_SAVE_SECTION', 'globals missing');
     if (!doc.templates || typeof doc.templates !== 'object') fail('VF_SAVE_SECTION', 'templates missing');
     for (var extraSection of ['retainedShips','retainedRounds','retainedGroups']) if (doc[extraSection] !== undefined && !Array.isArray(doc[extraSection])) fail('VF_SAVE_SECTION','invalid '+extraSection);
+    var entities = sections.concat(['retainedShips','retainedRounds','retainedGroups']).reduce(function(total, key){ return total + (doc[key] || []).length; }, 0);
+    if (entities > limits.maxEntities) budgetError('Saved entity records', limits.maxEntities);
     // Validate before rebuilding or touching live state. Binary records are
     // checked again when decoded; page ranges cannot change a base hull's shape.
     var sizes = {u8:1,i8:1,u16:2,i16:2,u32:4,i32:4,f32:4,f64:8};
     function walk(value, depth, path) {
+      if (++nodes > limits.maxNodes) budgetError('Saved values', limits.maxNodes);
       if (depth > 128) fail('VF_SAVE_SECTION', 'nested data too deep');
       if (typeof value === 'number' && !Number.isFinite(value)) fail('VF_SAVE_FINITE', 'non-finite saved value at ' + path);
       if (!value || typeof value !== 'object') return;
@@ -645,11 +664,15 @@
       // those exact metadata values; never permit a marker in live physics.
       if (value.__number === 'NaN' && !/^\$\.wrecks\.\d+\.(hp|proxyVersion|vox\.version)$/.test(path) && !/^\$\.templates\.[01]:[a-z]+\.version$/.test(path)) fail('VF_SAVE_FINITE', 'NaN marker outside legacy wreck metadata at ' + path);
       if (value.__typed) {
-        if (!sizes[value.__typed]) fail('VF_SAVE_VOX', 'unknown array type');
+        if (!Object.hasOwn(sizes,value.__typed)) fail('VF_SAVE_VOX', 'unknown array type');
+        for (var typedKey of Object.keys(value)) if (typedKey === '__proto__' || typedKey === 'constructor' || typedKey === 'prototype') fail('VF_SAVE_SECTION', 'invalid data key');
         if (typeof value.base64 === 'string') {
           var pad = value.base64.endsWith('==') ? 2 : value.base64.endsWith('=') ? 1 : 0;
           if (!Number.isSafeInteger(value.length) || value.length < 0 || value.base64.length % 4 || value.base64.length / 4 * 3 - pad !== value.length * sizes[value.__typed] || /[^A-Za-z0-9+/]/.test(value.base64.slice(0,value.base64.length-pad))) fail('VF_SAVE_VOX', 'invalid binary array');
         } else if (!Array.isArray(value.data) || value.data.some(function(n){return !Number.isFinite(n);})) fail('VF_SAVE_VOX', 'invalid numeric array');
+        var count = typeof value.base64 === 'string' ? value.length : value.data.length;
+        nodes += count; if (nodes > limits.maxNodes) budgetError('Saved values', limits.maxNodes);
+        addDecoded(count * sizes[value.__typed]);
         return;
       }
       for (var key of Object.keys(value)) {
@@ -684,6 +707,12 @@
         var base = doc.templates[sh.modelKey || sh.team+':'+sh.type], delta = sh.vox;
         if (!base || !base.mat || !delta.fields || !delta.chunks) fail('VF_SAVE_VOX', 'damage pages missing base');
         for (var shape of ['nx','ny','nz','cs','plane','assetId','assetRevision']) if (Object.hasOwn(delta.fields,shape) && delta.fields[shape] !== base[shape]) fail('VF_SAVE_VOX', 'damage pages changed base identity');
+        // Reconstruction also copies inherited HP/top and each changed material
+        // or role base; a tiny delta must not disguise a large allocation.
+        for (var inherited of ['hp','top'].concat(Object.keys(delta.chunks).filter(function(k){return k==='mat'||k==='role';}))) {
+          if (!base[inherited] || !Object.hasOwn(sizes,base[inherited].__typed)) fail('VF_SAVE_VOX','damage base missing array');
+          addDecoded(lengthOf(base[inherited]) * sizes[base[inherited].__typed]);
+        }
         for (var name of Object.keys(delta.chunks)) {
           if (!VOX_ARRAYS.includes(name) || !Array.isArray(delta.chunks[name])) fail('VF_SAVE_VOX','invalid damage field');
           var end = 0;
@@ -737,14 +766,29 @@
     }
     return doc;
   }
-  function decode(input) {
-    var doc = input;
+  function decode(input, options) {
+    var doc = input, limits = importLimits(options);
+    if (typeof input === 'string') {
+      // Count UTF-8 without allocating another full copy of a large save.
+      var bytes = 0;
+      for (var at=0; at<input.length; at++) {
+        var cp=input.charCodeAt(at);
+        bytes += cp<128 ? 1 : cp<2048 ? 2 : cp>=0xd800 && cp<=0xdbff && input.charCodeAt(at+1)>=0xdc00 && input.charCodeAt(at+1)<=0xdfff ? (at++,4) : 3;
+        if (bytes > limits.maxOutputBytes) budgetError('Battle JSON bytes', limits.maxOutputBytes);
+      }
+    }
     if (typeof input === 'string') {
       try { doc = JSON.parse(input); }
       catch (e) { fail('VF_SAVE_JSON', 'unparseable JSON'); }
     }
+    // Legacy migration canonicalizes recursively. Bound depth/structure before
+    // entering it, using a schema view so validation remains a single source.
+    if (doc && doc.schema === undefined && doc.version === 0) {
+      var view = Object.assign({}, doc, {schema:SCHEMA_VERSION, game:typeof doc.game==='string'?doc.game:GAME_VERSION, rng:typeof doc.rng==='number'?doc.rng:doc.seed, globals:doc.globals||{}, pending:Array.isArray(doc.pending)?doc.pending:[], templates:doc.templates||{}});
+      validate(view, limits);
+    }
     var migrated = migrate(doc);
-    return validate(migrated.doc);
+    return validate(migrated.doc, limits);
   }
   // Migrate legacy documents to the current schema. Returns
   // { doc, migrated, migrations[] }. Unknown future schemas are rejected.
@@ -787,8 +831,8 @@
     return dst;
   }
   function apply(doc, st, api) {
-    validate(doc);
     api = api || {};
+    validate(doc, api.importLimits);
     // Hosts can resolve definitions from the saved faction without changing
     // the running battle before the new world has been rebuilt successfully.
     if (!api.savedFactionDefinitions && st.factionChoice && doc.globals.factionChoice) assignInto(st.factionChoice, doc.globals.factionChoice);
@@ -1063,6 +1107,8 @@
     SCHEMA_VERSION: SCHEMA_VERSION,
     COMPACT_SCHEMA_VERSION: COMPACT_SCHEMA_VERSION,
     GAME_VERSION: GAME_VERSION,
+    IMPORT_LIMITS: IMPORT_LIMITS,
+    importLimits: importLimits,
     capture: capture,
     captureCompact: captureCompact,
     encode: encode,

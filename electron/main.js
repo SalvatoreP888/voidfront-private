@@ -7,11 +7,48 @@
 //   navigation restricted to the bundled game, no --no-sandbox shortcut.
 'use strict';
 const path = require('node:path');
+const { URL, pathToFileURL } = require('node:url');
 const { app, BrowserWindow, shell } = require('electron');
 
 // Absolute allow-list: only the bundled game may load in app windows.
-const GAME_FILE = path.join(__dirname, '..', 'modular', 'index.html');
-const ALLOWED_PREFIX = 'file://';
+const GAME_FILE = app.isPackaged
+  ? path.join(process.resourcesPath, 'modular', 'index.html')
+  : path.join(__dirname, '..', 'modular', 'index.html');
+const GAME_URL = pathToFileURL(GAME_FILE).href;
+
+function isGameURL(value) {
+  try {
+    const url = new URL(value);
+    url.hash = '';
+    return url.href === GAME_URL;
+  } catch {
+    return false;
+  }
+}
+
+function openExternalHTTPS(value) {
+  let url;
+  try {
+    url = new URL(value);
+    if (url.protocol !== 'https:' || url.username || url.password) return;
+  } catch {
+    return;
+  }
+  // OS handlers can fail (for example, no desktop browser is installed).
+  // Handle both promise rejections and synchronous failures explicitly.
+  try {
+    Promise.resolve(shell.openExternal(url.href)).catch(error => {
+      console.warn('Could not open external HTTPS link:', error.message);
+    });
+  } catch (error) {
+    console.warn('Could not open external HTTPS link:', error.message);
+  }
+}
+
+function failStartup(error) {
+  console.error('Voidfront desktop could not start:', error.message);
+  app.quit();
+}
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -27,19 +64,26 @@ function createWindow() {
     },
   });
 
-  // Keep navigation inside the bundle. Anything else opens in the OS browser.
-  win.webContents.on('will-navigate', (event, url) => {
-    if (!url.startsWith(ALLOWED_PREFIX)) {
+  // Only this game's exact file URL (with an optional fragment) stays in-app.
+  // HTTPS links use the OS browser; other files/protocols are denied outright.
+  const restrictNavigation = (event, legacyURL) => {
+    const url = event.url ?? legacyURL;
+    if (!isGameURL(url)) {
       event.preventDefault();
-      shell.openExternal(url);
+      if (event.isMainFrame !== false) openExternalHTTPS(url);
     }
+  };
+  win.webContents.on('will-navigate', restrictNavigation);
+  win.webContents.on('will-redirect', restrictNavigation);
+  win.webContents.on('will-frame-navigate', event => {
+    if (!event.isMainFrame && !isGameURL(event.url)) event.preventDefault();
   });
   win.webContents.setWindowOpenHandler(({ url }) => {
-    shell.openExternal(url);
+    openExternalHTTPS(url);
     return { action: 'deny' };
   });
 
-  win.loadFile(GAME_FILE);
+  win.loadFile(GAME_FILE).catch(failStartup);
 }
 
 app.whenReady().then(() => {
@@ -47,7 +91,7 @@ app.whenReady().then(() => {
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
-});
+}).catch(failStartup);
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();

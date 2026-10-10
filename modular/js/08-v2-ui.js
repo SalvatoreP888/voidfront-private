@@ -15,16 +15,19 @@
  <div class="v2-matchup"><article class="v2-faction-card"><span class="v2-kicker">01 / DEFENDING FLEET</span><label class="v2-field">Faction<select id="v2Defender"></select></label><canvas id="v2Hull0" width="640" height="210" aria-label="Defending faction hull silhouettes"></canvas><h4 id="v2Theme0"></h4><p id="v2Faction0"></p><label class="v2-check"><input type="checkbox" id="v2Wave0">Reinforcements</label></article>
  <button type="button" id="v2Swap" class="v2-swap" aria-label="Swap defending and attacking factions">⇄</button>
  <article class="v2-faction-card"><span class="v2-kicker">02 / ATTACKING FLEET</span><label class="v2-field">Faction<select id="v2Attacker"></select></label><canvas id="v2Hull1" width="640" height="210" aria-label="Attacking faction hull silhouettes"></canvas><h4 id="v2Theme1"></h4><p id="v2Faction1"></p><label class="v2-check"><input type="checkbox" id="v2Wave1">Reinforcements</label></article></div>
- <div class="v2-battle-options"><label class="v2-check"><input type="checkbox" id="v2Production">Carrier production</label><label class="v2-check"><input type="checkbox" id="v2Agile">Agile fighters</label><label class="v2-check"><input type="checkbox" id="v2Wings">Coordinated strike wings</label><label class="v2-check"><input type="checkbox" id="v2Concord">Concord forward warp</label><label class="v2-field">Ship pilots<select id="v2Pilots"><option value="tactical">Individual pilots</option><option value="classic">Classic steering</option></select></label></div>
+ <div class="v2-battle-options"><label class="v2-check"><input type="checkbox" id="v2Flight">Refined maneuvering</label><label class="v2-check"><input type="checkbox" id="v2Production">Carrier production</label><label class="v2-check"><input type="checkbox" id="v2Agile">Agile fighters</label><label class="v2-check"><input type="checkbox" id="v2Wings">Coordinated strike wings</label><label class="v2-check"><input type="checkbox" id="v2Concord">Concord forward warp</label><label class="v2-field">Ship pilots<select id="v2Pilots"><option value="tactical">Individual pilots</option><option value="classic">Classic steering</option></select></label></div>
  <p class="v2-muted">Reinforcements control home waves and shipyards for each side. Carrier production is separate. Controlled, supplied Concord opens forward warp arrivals.</p>
  <div class="v2-seed-row"><label class="v2-field">Battle seed<input type="number" id="v2Seed" min="0" max="4294967295" step="1" required></label><button type="button" id="v2RandomSeed">Randomize</button><p class="v2-muted">Use the same setup and seed to repeat a battle.</p></div>
  <details class="v2-preset-details"><summary>Reusable battle setups</summary><div class="v2-inline"><label class="v2-field">Saved setup<select id="v2Preset"></select></label><button type="button" id="v2UsePreset">Use setup</button><button type="button" id="v2DeletePreset">Remove</button></div><div class="v2-inline"><label class="v2-field">Setup name<input id="v2PresetName" maxlength="60" placeholder="Militia's last stand"></label><button type="button" id="v2SavePreset">Save setup</button></div></details>
  <footer class="v2-start-row"><p>Starting a new battle replaces the current fight. Save it first to return later.</p><button type="submit" id="v2Start" class="v2-primary">Start new battle <span aria-hidden="true">↗</span></button></footer></form>
  </section><section id="v2PanelSaves" role="tabpanel" aria-labelledby="v2TabSaves" hidden><div class="v2-section-heading"><div><h3>Keep the battles you love.</h3><p>Save the current fight, then pick up at the same moment. Saves stay in this browser; export a copy to take them with you.</p></div></div><div class="v2-inline v2-save-actions"><label class="v2-field">Battle name<input id="v2SaveName" maxlength="60" placeholder="Battle of Concord"></label><button type="button" id="v2SaveBattle" class="v2-primary">Save battle</button><button type="button" id="v2Export">Export current battle</button></div><div class="v2-import-row"><label class="v2-file" for="v2Import">Import a battle<input id="v2Import" type="file" accept=".vfb,.json,.gz,application/json,application/gzip"></label><p class="v2-muted">Loading a save replaces the current fight and leaves it paused.</p></div><div id="v2SavedList" class="v2-saved-list"></div></section>
  <section id="v2PanelWatch" role="tabpanel" aria-labelledby="v2TabWatch" hidden><div class="v2-section-heading"><div><h3>Find your favorite moment.</h3><p>Save a camera view or follow a surviving ship making a difference.</p></div></div><div class="v2-inline"><label class="v2-field">View name<input id="v2BookmarkName" maxlength="60" placeholder="The Concord frontline"></label><button type="button" id="v2Bookmark">Bookmark this view</button></div><div id="v2Bookmarks" class="v2-bookmarks"></div><h4 class="v2-list-heading">Battle contributors</h4><div id="v2Contributors"></div><details class="v2-diagnostics"><summary>Battle diagnostics</summary><pre id="v2Diagnostics"></pre><p class="v2-muted">Voxel memory counts unique typed buffers. Sprite memory is an estimate. These are live counts, not a hardware performance rating.</p></details></section></div>
+ <footer id="v2MobileActions" class="v2-mobile-actions"><span>Replaces the current battle</span><button type="submit" form="v2Setup" id="v2StartMobile" class="v2-primary">Start new battle</button></footer>
+ <button type="button" id="v2CancelImport" class="v2-cancel-import" hidden>Cancel import</button>
  <div id="v2WorkStatus" class="v2-work-status" role="status" aria-live="polite"></div>`;
  root.append(dialog);
- let tab='Setup',busy=false,worker=null,workerReady=null,serial=0,database=null,lastFocus=null,draftRules=game.rules();
+ let tab='Setup',busy=false,worker=null,workerReady=null,serial=0,database=null,lastFocus=null,draftRules=game.rules(),activeJob=null,rejectReady=null,workerTimer=null;
+ let importLimits=VFSaveCodec.importLimits(root.__v2ImportLimits);
  const requests=new Map();
  const storage={presets:'voidfront.setups.v2',bookmarks:'voidfront.views.v2'};
  const builtins=[
@@ -33,35 +36,45 @@
   {id:'relic',name:'Relics versus the swarm',config:{format:1,edition:'v3',defender:'ancients',attacker:'xenohive',seed:92840,reinforceDefender:true,reinforceAttacker:true,production:true,agileFighters:true,squadrons:true,concordWarp:true}},
   {id:'veyra',name:'First contact · Veyra versus Aegis',config:{format:1,edition:'v3',defender:'aegis',attacker:'veyra',seed:54054,reinforceDefender:true,reinforceAttacker:true,production:true,agileFighters:true,squadrons:true,concordWarp:true}}
  ];
- const factions=game.factions();
- for(const id of ['v2Defender','v2Attacker'])for(const f of factions){const option=document.createElement('option');option.value=f.key;option.textContent=f.name;$(id).append(option);}
+ let factions=game.factions();
+ function refreshFactions(){factions=game.factions();for(const id of ['v2Defender','v2Attacker']){const value=$(id).value;$(id).replaceChildren();for(const f of factions){const option=document.createElement('option');option.value=f.key;option.textContent=f.name;$(id).append(option);}if(factions.some(f=>f.key===value))$(id).value=value;}}refreshFactions();on(root,'vf-factions-change',refreshFactions);on(root,'vf-battle-change',refreshFactions);
  function readLocal(key){try{const value=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(value)?value:[];}catch{return[];}}
  function writeLocal(key,value){try{localStorage.setItem(key,JSON.stringify(value));}catch{throw new Error('Browser storage is unavailable. Export a battle to keep a copy.');}}
  function uid(){return typeof crypto.randomUUID==='function'?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);}
  function notify(text,error=false){$('v2WorkStatus').textContent=text;$('v2WorkStatus').dataset.error=String(error);$('v2WorkStatus').setAttribute('role',error?'alert':'status');}
- async function job(message,action){if(busy)return;busy=true;dialog.setAttribute('aria-busy','true');const disabled=new Map([...dialog.querySelectorAll('button,input,select')].map(el=>[el,el.disabled]));for(const el of disabled.keys())el.disabled=true;$('v2Close').disabled=false;notify(message);
-  try{await new Promise(resolve=>requestAnimationFrame(resolve));await action();}catch(error){notify(error?.message||String(error),true);}
-  finally{busy=false;dialog.removeAttribute('aria-busy');for(const el of dialog.querySelectorAll('button,input,select'))el.disabled=disabled.get(el)||false;pilotControls();}
+ function cancelImport(){if(activeJob?.cancellable)activeJob.controller.abort(new DOMException('Battle import cancelled. The current battle was kept.','AbortError'));}
+ async function job(message,action,options={}){
+  if(busy)return;busy=true;const current=activeJob={controller:new AbortController(),cancellable:options.cancellable===true};
+  const taskSignal=current.controller.signal;dialog.setAttribute('aria-busy','true');
+  const disabled=new Map([...dialog.querySelectorAll('button,input,select')].map(el=>[el,el.disabled]));
+  for(const el of disabled.keys())el.disabled=true;$('v2Close').disabled=false;
+  $('v2CancelImport').hidden=!current.cancellable;$('v2CancelImport').disabled=false;notify(message);
+  const cancelWorker=()=>stopWorker(taskSignal.reason);taskSignal.addEventListener('abort',cancelWorker,{once:true});
+  try{await new Promise(resolve=>requestAnimationFrame(resolve));taskSignal.throwIfAborted();await action(taskSignal);}
+  catch(error){notify(error?.message||String(error),error?.name!=='AbortError');}
+  finally{taskSignal.removeEventListener('abort',cancelWorker);if(activeJob===current)activeJob=null;busy=false;dialog.removeAttribute('aria-busy');for(const el of dialog.querySelectorAll('button,input,select'))el.disabled=disabled.get(el)||false;$('v2CancelImport').hidden=true;pilotControls();}
  }
+ on($('v2CancelImport'),'click',cancelImport);
  function activate(name){tab=name;for(const b of dialog.querySelectorAll('[data-v2-tab]')){const active=b.dataset.v2Tab===name;b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;$('v2Panel'+b.dataset.v2Tab).hidden=!active;}
+  $('v2MobileActions').hidden=name!=='Setup';
   if(name==='Saves')refreshSaves().catch(error=>notify(error.message,true));if(name==='Watch')refreshWatch();
  }
  function drawFaction(team,key){
   const faction=factions.find(f=>f.key===key),design=VF2Assets.designs[key],canvas=$('v2Hull'+team),ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);
-  const allowed=design.allowed,types=['fighter','destroyer','cruiser'].filter(type=>allowed.includes(type));
-  if(!types.length)types.push(allowed[0]);ctx.imageSmoothingEnabled=false;
+  const custom=root.__factions?.get(key),allowed=design?.allowed||[...new Set((custom?.roster||[]).map(r=>r.blueprint.shipClass))],types=['fighter','destroyer','cruiser'].filter(type=>allowed.includes(type));
+  if(!types.length&&allowed.length)types.push(allowed[0]);ctx.imageSmoothingEnabled=false;
   for(let i=0;i<types.length;i++){
    const type=types[i],bp=root.__shipyard.preset(key,type),cell=Math.min((canvas.width/types.length-26)/bp.width,139/bp.height),ox=canvas.width*(i+.5)/types.length-bp.width*cell/2,oy=84-bp.height*cell/2;
    for(const p of bp.parts)VFComponents.paintPart(ctx,p,ox+p.x*cell,oy+p.y*cell,cell,1,false,key,false,bp);
    ctx.fillStyle='#b4becd';ctx.font='18px system-ui';ctx.textAlign='center';ctx.fillText(type,canvas.width*(i+.5)/types.length,188);
   }
-  $('v2Theme'+team).textContent=design.theme;$('v2Faction'+team).textContent=key==='militia'?'Civilian fighters, workboats and patched haulers. Fighter to cruiser only: no capital ships.':key==='ancients'?'A fleet of relic capitals with physical emitter supports and finite weapon reserves.':design.weapon+'.';
-  canvas.setAttribute('aria-label',faction.name+': '+design.theme+'. '+types.join(', ')+'. V3 component ships.');
+  $('v2Theme'+team).textContent=design?.theme||'Your original fleet';$('v2Faction'+team).textContent=key==='militia'?'Civilian fighters, workboats and patched haulers. Fighter to cruiser only: no capital ships.':key==='ancients'?'A fleet of relic capitals with physical emitter supports and finite weapon reserves.':design?design.weapon+'.':(custom?.description||'Build roster ships in Fleet Studio.');
+  canvas.setAttribute('aria-label',(faction?.name||key)+': '+(design?.theme||'Your original fleet')+'. '+types.join(', ')+'. V3 component ships.');
  }
  function pilotControls(){for(const id of ['v2Agile','v2Wings']){$(id).disabled=$('v2Pilots').value==='classic';$(id).closest('label').title=$('v2Pilots').value==='classic'?'Choose individual pilots to enable this behavior.':'';}}
- function configFromForm(){const rules={...draftRules,pilots:$('v2Pilots').value,art:'components',components:true};return{format:1,edition:'v3',defender:$('v2Defender').value,attacker:$('v2Attacker').value,seed:Number($('v2Seed').value),reinforceDefender:$('v2Wave0').checked,reinforceAttacker:$('v2Wave1').checked,production:$('v2Production').checked,agileFighters:$('v2Agile').checked,squadrons:$('v2Wings').checked,concordWarp:$('v2Concord').checked,rules};}
- function fillConfig(input){const config=game.validateConfiguration(input);$('v2Defender').value=config.defender;$('v2Attacker').value=config.attacker;$('v2Seed').value=config.seed;
-  draftRules=JSON.parse(JSON.stringify(config.rules));$('v2Pilots').value=draftRules.pilots;pilotControls();
+ function configFromForm(){const rules={...draftRules,pilots:$('v2Pilots').value,art:'components',components:true,effects:'effects-v2',flight:$('v2Flight').checked?'flight-v2':undefined};return{format:1,edition:'v3',defender:$('v2Defender').value,attacker:$('v2Attacker').value,seed:Number($('v2Seed').value),reinforceDefender:$('v2Wave0').checked,reinforceAttacker:$('v2Wave1').checked,production:$('v2Production').checked,agileFighters:$('v2Agile').checked,squadrons:$('v2Wings').checked,concordWarp:$('v2Concord').checked,rules};}
+ function fillConfig(input){refreshFactions();const config=game.validateConfiguration(input);$('v2Defender').value=config.defender;$('v2Attacker').value=config.attacker;$('v2Seed').value=config.seed;
+  draftRules=JSON.parse(JSON.stringify(config.rules));$('v2Flight').checked=draftRules.flight==='flight-v2';$('v2Pilots').value=draftRules.pilots;pilotControls();
   for(const [id,key] of [['v2Wave0','reinforceDefender'],['v2Wave1','reinforceAttacker'],['v2Production','production'],['v2Agile','agileFighters'],['v2Wings','squadrons'],['v2Concord','concordWarp']])$(id).checked=config[key];drawFaction(0,config.defender);drawFaction(1,config.attacker);
  }
  function refreshPresets(){const select=$('v2Preset'),selected=select.value;select.replaceChildren();for(const item of [...builtins,...readLocal(storage.presets)]){try{game.validateConfiguration(item.config);}catch{continue;}const option=document.createElement('option');option.value=item.id;option.textContent=item.name;select.append(option);}if([...select.options].some(o=>o.value===selected))select.value=selected;}
@@ -71,12 +84,13 @@
   const config=game.validateConfiguration(game.configuration());
   if(!dialog.open)lastFocus=document.activeElement;
   fillConfig(config);refreshPresets();notify('');activate(options.setup?'Setup':tab);
-  if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
+  if(!dialog.open)dialog.showModal();dialog.scrollTop=0;dialog.querySelector('.v2-work-body').scrollTop=0;
  }
  on(button,'click',()=>openWorkspace());
  on(root,'vf-open-battle-setup',event=>openWorkspace(event.detail));
- on($('v2Close'),'click',()=>dialog.close());on(dialog,'close',()=>lastFocus?.focus({preventScroll:true}));
- on(dialog,'keydown',event=>{event.stopPropagation();if(event.key==='Escape'&&busy)event.preventDefault();});
+ on($('v2Close'),'click',()=>{cancelImport();dialog.close();});on(dialog,'close',()=>{cancelImport();lastFocus?.focus({preventScroll:true});});
+ on(dialog,'cancel',event=>{if(busy){event.preventDefault();cancelImport();}});
+ on(dialog,'keydown',event=>{event.stopPropagation();if(event.key==='Escape'&&busy){event.preventDefault();cancelImport();}});
  on(dialog.querySelector('.v2-work-tabs'),'click',event=>{const b=event.target.closest('[data-v2-tab]');if(b&&!busy)activate(b.dataset.v2Tab);});
  on(dialog.querySelector('.v2-work-tabs'),'keydown',event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const tabs=[...dialog.querySelectorAll('[data-v2-tab]')],index=tabs.indexOf(document.activeElement),next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(index+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;tabs[next].focus();activate(tabs[next].dataset.v2Tab);});
  for(const team of [0,1])on($(team?'v2Attacker':'v2Defender'),'change',event=>drawFaction(team,event.target.value));
@@ -96,30 +110,77 @@
  });return database;}
  async function databaseRead(store,key){const db=await openDatabase();return new Promise((resolve,reject)=>{const request=key===undefined?db.transaction(store).objectStore(store).getAll():db.transaction(store).objectStore(store).get(key);request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(new Error('Could not read saved battles.'));});}
  async function databaseWrite(meta,bytes,remove=false){const db=await openDatabase();return new Promise((resolve,reject)=>{const tx=db.transaction(['meta','data'],'readwrite');if(remove){tx.objectStore('meta').delete(meta.id);tx.objectStore('data').delete(meta.id);}else{tx.objectStore('meta').put(meta);tx.objectStore('data').put({id:meta.id,bytes});}tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(new Error('Battle storage is full or unavailable. Export a copy instead.'));});}
- function createWorker(){if(workerReady)return workerReady;workerReady=new Promise((resolve,reject)=>{try{
-  const url=URL.createObjectURL(new Blob(['('+VF2Core.compressionWorker.toString()+')()'],{type:'text/javascript'}));worker=new Worker(url);URL.revokeObjectURL(url);
-  worker.onmessage=event=>{if(event.data.ready){resolve();return;}const task=requests.get(event.data.id);if(!task)return;requests.delete(event.data.id);event.data.error?task.reject(new Error(event.data.error)):task.resolve(new Uint8Array(event.data.bytes));};
-  worker.onerror=()=>{reject(new Error('Compression worker unavailable.'));for(const task of requests.values())task.reject(new Error('Compression failed.'));requests.clear();worker?.terminate();worker=null;};
- }catch(error){reject(error);}});return workerReady;}
+ function stopWorker(error=new Error('Battle closed.')){
+  clearTimeout(workerTimer);workerTimer=null;worker?.terminate();worker=null;workerReady=null;
+  const reject=rejectReady;rejectReady=null;if(reject)reject(error);
+  for(const task of requests.values())task.reject(error);requests.clear();
+ }
+ function createWorker(){
+  if(workerReady)return workerReady;
+  workerReady=new Promise((resolve,reject)=>{rejectReady=reject;let url;
+   try{
+    const source='('+VF2Core.compressionWorker.toString()+')('+VF2Core.readBounded.toString()+','+VFSaveCodec.workerSource()+')';
+    url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));worker=new Worker(url);const currentWorker=worker;
+    workerTimer=setTimeout(()=>{if(worker===currentWorker)stopWorker(new Error('Battle worker did not start. Retry the operation.'));},15000);
+    worker.onmessage=event=>{
+     if(worker!==currentWorker)return;
+     if(event.data.ready){clearTimeout(workerTimer);workerTimer=null;rejectReady=null;resolve();return;}
+     const task=requests.get(event.data.id);if(!task)return;requests.delete(event.data.id);
+     if(event.data.error){const error=new Error(event.data.error);error.code=event.data.code;task.reject(error);}
+     else task.resolve(event.data.doc||new Uint8Array(event.data.bytes));
+    };
+    worker.onerror=event=>{event.preventDefault();if(worker!==currentWorker)return;stopWorker(new Error('Battle worker failed. Retry the operation.'));};
+    worker.onmessageerror=()=>{if(worker===currentWorker)stopWorker(new Error('Battle worker response could not be read. Retry the operation.'));};
+   }catch(error){rejectReady=null;worker?.terminate();worker=null;reject(error);}
+   finally{if(url)URL.revokeObjectURL(url);}
+  });
+  // Failed initialization must not cache a rejected promise forever.
+  const current=workerReady;current.catch(()=>{if(workerReady===current)workerReady=null;});return current;
+ }
+ function workerTask(bytes,kind,limits){return new Promise((resolve,reject)=>{
+  const id=++serial;requests.set(id,{resolve,reject});
+  try{worker.postMessage({id,kind,bytes:bytes.buffer,limits},[bytes.buffer]);}
+  catch(error){requests.delete(id);stopWorker(error);reject(error);}
+ });}
  async function gzip(bytes,kind){
   const Transform=kind==='compress'?globalThis.CompressionStream:globalThis.DecompressionStream;
   if(typeof Transform!=='function'){if(kind==='compress')return bytes;throw new Error('This browser cannot open gzip saves. Use an uncompressed JSON save.');}
-  try{await createWorker();return await new Promise((resolve,reject)=>{const id=++serial;requests.set(id,{resolve,reject});worker.postMessage({id,kind,bytes:bytes.buffer},[bytes.buffer]);});}
-  catch(error){if(!bytes.byteLength)throw error;return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new Transform('gzip'))).arrayBuffer());}
+  try{await createWorker();}catch{
+   const stream=new Blob([bytes]).stream().pipeThrough(new Transform('gzip'));
+   return kind==='decompress'?VF2Core.readBounded(stream,importLimits.maxOutputBytes):new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+  // Once transferred, failures are explicit. A detached input cannot be retried.
+  return workerTask(bytes,kind,importLimits);
  }
- async function unpack(bytes){const content=bytes[0]===31&&bytes[1]===139?await gzip(bytes,'decompress'):bytes;const text=new TextDecoder('utf-8',{fatal:true}).decode(content);return game.validateBattle(text);}
- function describe(doc){const c=doc.globals.factionChoice,edition={v1:'V1',v2:'V2',v3:'V3'}[doc.globals.extras?.v2?.edition]||'V1';return edition+' · '+factions.find(f=>f.key===c[0]).name+' vs '+factions.find(f=>f.key===c[1]).name;}
+ async function unpack(bytes,taskSignal){
+  taskSignal.throwIfAborted();const limits=VFSaveCodec.importLimits(importLimits);
+  if(bytes.byteLength>limits.maxInputBytes)throw new Error('Battle file exceeds the import input byte limit ('+(limits.maxInputBytes/1048576).toFixed(2)+' MiB). Increase importLimits for a trusted larger battle.');
+  try{await createWorker();}catch(error){taskSignal.throwIfAborted();
+   let stream=new Blob([bytes]).stream();if(bytes[0]===31&&bytes[1]===139){if(typeof DecompressionStream!=='function')throw new Error('This browser cannot open gzip saves. Use an uncompressed JSON save.');stream=stream.pipeThrough(new DecompressionStream('gzip'));}
+   const content=await VF2Core.readBounded(stream,limits.maxOutputBytes,taskSignal);taskSignal.throwIfAborted();
+   return VFSaveCodec.decode(new TextDecoder('utf-8',{fatal:true}).decode(content),limits);
+  }
+  taskSignal.throwIfAborted();return workerTask(bytes,'import',limits);
+ }
+ async function importFile(file,taskSignal){
+  if(file.size>importLimits.maxInputBytes)throw new Error('Battle file exceeds the import input byte limit ('+(importLimits.maxInputBytes/1048576).toFixed(2)+' MiB). Increase importLimits for a trusted larger battle.');
+  const bytes=await VF2Core.readBounded(file.stream(),importLimits.maxInputBytes,taskSignal);
+  return unpack(bytes,taskSignal);
+ }
+ function describe(doc){const c=doc.globals.factionChoice,edition={v1:'V1',v2:'V2',v3:'V3'}[doc.globals.extras?.v2?.edition]||'V1';return edition+' · '+(doc.globals.extras?.customFactions?.find(f=>f.id===c[0])?.name||factions.find(f=>f.key===c[0])?.name||c[0])+' vs '+(doc.globals.extras?.customFactions?.find(f=>f.id===c[1])?.name||factions.find(f=>f.key===c[1])?.name||c[1]);}
  async function packCurrent(){const doc=await game.capture(),bytes=await gzip(new TextEncoder().encode(VFSaveCodec.encode(doc)),'compress');return{doc,bytes};}
  const fileDownload=(bytes,name)=>{const url=URL.createObjectURL(new Blob([bytes],{type:bytes[0]===31&&bytes[1]===139?'application/gzip':'application/json'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);};
  async function refreshSaves(){const host=$('v2SavedList');try{const items=(await databaseRead('meta')).sort((a,b)=>b.at-a.at);host.replaceChildren();if(!items.length){const p=document.createElement('p');p.className='v2-empty';p.textContent='Your saved battles will appear here.';host.append(p);}
   for(const item of items){const row=document.createElement('article');row.className='v2-save-card';const info=document.createElement('div'),name=document.createElement('h4'),detail=document.createElement('p'),time=document.createElement('small');name.textContent=item.name;detail.textContent=item.description;time.textContent=new Date(item.at).toLocaleString()+' · '+Math.floor(item.sim/60)+':'+String(Math.floor(item.sim%60)).padStart(2,'0')+' in battle · '+(item.size/1048576).toFixed(2)+' MB';info.append(name,detail,time);const actions=document.createElement('div');actions.className='v2-card-actions';
-   for(const [label,action] of [['Resume',async()=>{const data=await databaseRead('data',item.id);if(!data)throw new Error('Saved battle data is missing.');await game.load(await unpack(new Uint8Array(data.bytes)));notify('Battle restored and paused. Press Resume to continue.');dialog.close();}],['Export',async()=>{const data=await databaseRead('data',item.id);if(!data)throw new Error('Saved battle data is missing.');fileDownload(new Uint8Array(data.bytes),'Voidfront_'+item.id+'.vfb');notify('Saved battle exported.');}],['Remove',async()=>{await databaseWrite(item,null,true);await refreshSaves();notify('Saved battle removed.');}]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-label',label+' '+item.name);on(b,'click',()=>job(label==='Resume'?'Restoring the battle…':label==='Export'?'Preparing export…':'Removing save…',action));actions.append(b);}
+   for(const [label,action] of [['Resume',async taskSignal=>{const data=await databaseRead('data',item.id);if(!data)throw new Error('Saved battle data is missing.');await game.load(await unpack(new Uint8Array(data.bytes),taskSignal),{signal:taskSignal,importLimits});notify('Battle restored and paused. Press Resume to continue.');dialog.close();}],['Export',async()=>{const data=await databaseRead('data',item.id);if(!data)throw new Error('Saved battle data is missing.');fileDownload(new Uint8Array(data.bytes),'Voidfront_'+item.id+'.vfb');notify('Saved battle exported.');}],['Remove',async()=>{await databaseWrite(item,null,true);await refreshSaves();notify('Saved battle removed.');}]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-label',label+' '+item.name);on(b,'click',()=>job(label==='Resume'?'Restoring the battle…':label==='Export'?'Preparing export…':'Removing save…',action,{cancellable:label==='Resume'}));actions.append(b);}
    row.append(info,actions);host.append(row);
   }
  }catch(error){host.replaceChildren();const p=document.createElement('p');p.className='v2-empty';p.textContent=error.message;host.append(p);}}
  on($('v2SaveBattle'),'click',()=>job('Saving this moment…',async()=>{const {doc,bytes}=await packCurrent(),item={id:uid(),name:$('v2SaveName').value.trim()||'Battle of Concord',description:describe(doc),at:Date.now(),sim:doc.savedAt.sim,size:bytes.byteLength};await databaseWrite(item,bytes.buffer);await refreshSaves();notify('Battle saved. Your fleets can keep fighting.');}));
  on($('v2Export'),'click',()=>job('Preparing your battle file…',async()=>{const {bytes}=await packCurrent();fileDownload(bytes,'Voidfront_battle_'+Date.now()+'.vfb');notify('Battle exported.');}));
- on($('v2Import'),'change',event=>{const file=event.target.files[0];if(!file)return;job('Reading the battle file…',async()=>{try{const doc=await unpack(new Uint8Array(await file.arrayBuffer()));await game.load(doc);notify('Battle imported and paused. Press Resume to continue.');dialog.close();}finally{event.target.value='';}});});
+ on($('v2Import'),'change',event=>{const file=event.target.files[0];if(!file)return;job('Reading the battle file…',async taskSignal=>{
+  const doc=await importFile(file,taskSignal);taskSignal.throwIfAborted();await game.load(doc,{signal:taskSignal,importLimits});notify('Battle imported and paused. Press Resume to continue.');dialog.close();
+ },{cancellable:true}).finally(()=>{event.target.value='';});});
 
  function refreshWatch(){
   const bookmarks=$('v2Bookmarks');bookmarks.replaceChildren();for(const item of readLocal(storage.bookmarks)){const row=document.createElement('div');row.className='v2-bookmark';const visit=document.createElement('button');visit.type='button';visit.textContent=item.name;on(visit,'click',()=>{try{game.visitCamera(item.point);dialog.close();}catch(error){notify(error.message,true);}});const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.setAttribute('aria-label','Remove '+item.name+' bookmark');on(remove,'click',()=>{try{writeLocal(storage.bookmarks,readLocal(storage.bookmarks).filter(x=>x.id!==item.id));refreshWatch();}catch(error){notify(error.message,true);}});row.append(visit,remove);bookmarks.append(row);}
@@ -132,7 +193,7 @@
  on(root,'vf-battle-change',syncEdition);on(root,'change',event=>{if(['humanFaction','enemyFaction'].includes(event.target.id))syncEdition();});
  // No fleet scans while the workspace is closed.
  const timer=setInterval(()=>{if(!root.isConnected){dispose();return;}if(dialog.open&&tab==='Watch'&&!busy&&!$('v2Contributors').contains(document.activeElement))refreshWatch();},2000);
- function dispose(){abort.abort();clearInterval(timer);worker?.terminate();worker=null;for(const task of requests.values())task.reject(new Error('Battle closed.'));requests.clear();database?.then(db=>db.close()).catch(()=>{});}
- root.__v2UI={open:openWorkspace,dispose,compression(){return{worker:!!worker,pending:requests.size};}};
+ function dispose(){abort.abort();clearInterval(timer);cancelImport();stopWorker();database?.then(db=>db.close()).catch(()=>{});}
+ root.__v2UI={open:openWorkspace,dispose,importLimits(value){if(value!==undefined){if(busy)throw new Error('Wait for the current operation before changing import limits.');importLimits=VFSaveCodec.importLimits(value);}return{...importLimits};},compression(){return{worker:!!worker,pending:requests.size};}};
  fillConfig(game.configuration());refreshPresets();syncEdition();
 })();

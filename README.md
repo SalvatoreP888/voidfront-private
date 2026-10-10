@@ -1,15 +1,21 @@
 # VOIDFRONT V3 — Component Fleets
 
 A browser-based fleet battle sandbox across three systems and 21 connected
-strongholds. Choose either fleet and watch their ships fight. Fixed-step simulation (`1/60` s tick),
+strongholds. Build original faction rosters in Fleet Studio, compose repeatable
+matchups, test your ships and watch their battles. Fixed-step simulation (`1/60` s tick),
 CPU reference path plus WebGPU-accelerated motion/contact paths, Canvas 2D
 fallback renderer, deterministic regression fixtures.
 
-> **Status (2026-10-07):** private pre-release. Performance evidence uses
+> **Status (2026-10-10):** private pre-release. Performance evidence uses
 > **CPU/Canvas or software rendering (SwiftShader)** — no hardware-GPU
 > numbers exist yet. Do not quote FPS or battle-size support claims beyond
 > `docs/ALPHA_ENVELOPE.md`. No open-source license has been chosen yet; see
 > `LICENSE_DEFERRED.md` — **do not redistribute** until the owner picks one.
+
+Current implementation and qualification limits: [current status](docs/VF_STATUS.md).
+Fleet creation, battle composition and trials: [Fleet Studio guide](docs/FLEET_STUDIO.md).
+Upgrade qualification: [VF-060 verification](docs/VF060_VERIFICATION.md).
+Earlier review fixes: [VF-059 verification](docs/VF059_VERIFICATION.md).
 
 ## Run
 
@@ -130,49 +136,72 @@ identical bytes. See `docs/RELEASING.md`.
 
 ## Test
 
+Install the committed harness/toolchain lockfile, then use the named profiles:
+
 ```bash
-node tools/serve.mjs 8742          # one static server for all suites
-node tools/regress_alpha.mjs       # 25-check core invariants
-node tools/regress_imperium.mjs    # faction armament/hulls
-node tools/regress_probe.mjs       # probe isolation + stale results
-node tools/regress_rounds.mjs      # projectile ordering + golden fingerprint
-node tools/regress_roster.mjs      # roster parity + ≤3-bastion rule
-node tools/regress_recovery.mjs    # forced-failure recovery
-node tools/regress_pool.mjs        # pool reuse + golden re-check
-node tools/regress_obstacles.mjs   # revisioned static-obstacle uploads
-node tools/regress_pilots.mjs      # UX v2, Aurora, pilot tactics + save/load
-node tools/regress_militia.mjs     # legal civilian fleet, weapons, production, save/load
-node tools/regress_sandbox.mjs     # both sides, waves, Concord, agile wings, Machine kits
-node tools/regress_specialist_save.mjs # restored Ancient emitters, Biters and ram drones
-node tools/regress_v2_core.cjs     # exact kernels, typed data and 138 connected hull designs
-node tools/regress_v2_save.cjs     # compact pages, sharing and invalid-save rejection
-node tools/regress_v2.mjs          # player workspace, exact continuation, slots and mobile UI
-node tools/regress_components.cjs # 138 connected presets, physical support, malformed blueprints
-node tools/regress_shipyard.mjs   # build/import/deploy, real parts/weapons, mass and exact restore
-node tools/regress_thrusters.cjs  # mounted force/torque, all 138 designs and damage/power bounds
-node tools/regress_thrusters.mjs  # real flight, saved spin, archive compatibility and editor balance
-node tools/regress_thruster_bridge.mjs # mock full/compact compute recovery; host coverage only
+npm ci --prefix tools
+npm --prefix tools test                   # default: core, no browser required
+npm --prefix tools run test:core          # pure contracts, kernels and tooling
+npm --prefix tools run test:smoke         # core plus focused browser/player flows
+npm --prefix tools run test:compatibility # archived continuation + standalone
+npm --prefix tools run test:release       # full software battery + 900-second soak
+node tools/run_tests.mjs release --list   # list commands/settings without running
 ```
 
-Install the harness dependencies with `npm ci --prefix tools`; its lockfile is committed. The Node server resolves `modular/` relative to its own file on Windows and Linux. `VF_SERVE_ROOT` can point to a separate baseline checkout. On Linux, set the Chromium path and server URL before running suites. For example, with `node tools/serve.mjs 8742`:
+The runner prepares loopback servers and pinned reference archives, runs child
+suites **one at a time**, and retains logs, exact commands/settings and evidence
+under ignored `_scratch/vf059/test-runs/<runId>/`. Use the existing checkout in a cloud
+task; reference snapshots are archives, and do not require a new Git worktree.
+For Linux browser profiles, select an installed Chromium/Chrome explicitly:
 
 ```bash
-export VF_BASE_URL=http://127.0.0.1:8742/
 export CHROME_BIN=/usr/bin/chromium
-node tools/regress_pilots.mjs
+npm --prefix tools run test:smoke
+VF_REQUIRE_GPU=1 npm --prefix tools run test:smoke
 ```
 
-The historical golden scenario selects Classic steering explicitly; tactical
-battle fixtures opt in with `captureScenario(..., {pilots: 'tactical'})`.
+`VF_REQUIRE_GPU=1` rejects a missing adapter, inactive requested GPU backend or
+GPU-related skip in browser profiles; the pure core profile rejects this mode.
+It proves requested GPU coverage, not hardware performance.
+Default browser flags enable software SwiftShader; a GPU adapter under these
+flags is still software. CPU/Canvas fallback and skipped GPU checks are reported
+separately. Real hardware qualification uses `tools/benchmark_hardware.mjs` on an
+appropriate machine and remains distinct from these software profiles.
 
-Rules: run suites **foreground, one at a time** (background launch on Windows
-can fail with `stdin is not a tty`); kill the server when done. Software flags
-are on by default — label every run **software (SwiftShader)**, never hardware.
+The release profile is intentionally long: it includes frozen-reference
+state/pixel gates and the 900-second real-time soak. A shorter smoke run cannot
+replace it. Listing a profile does not run or qualify its checks. Exact completed
+gates and any limitations are recorded in the corresponding verification report.
 
-Behavior gate: golden fingerprint `a80212f3…4ca4d0`
-(`tools/golden/rounds_cpu.json`) must stay bit-identical across every change. The accepted V1 baseline already differs from that historical file (see CHANGELOG). CI retains the historical audit and separately blocks on Classic parity and complete battle-state parity against `65394667862d3e2902cd180d34242e3c6c3d2770` on the same runner; it never regenerates the historical golden.
+Individual suites remain available for diagnosis:
 
-For paired large-battle measurements, serve that baseline separately, set `VF_BASELINE_URL`, then run `node tools/regress_battle_perf.mjs`. It alternates five samples per build and writes raw evidence under `tools/perf_evidence/`. See [VF-036 performance evidence](docs/VF036_PERFORMANCE.md).
+```bash
+node tools/serve.mjs 8742
+# In a second terminal, with CHROME_BIN set when needed:
+VF_BASE_URL=http://127.0.0.1:8742/ node tools/regress_alpha.mjs
+```
+
+The server resolves `modular/` relative to its own file; `VF_SERVE_ROOT` selects
+another root when needed. Run browser jobs in the foreground, serially, and stop
+manually started servers when done. The runner manages its own servers.
+
+Historical golden datasets are preserved; do not regenerate them to make a
+comparison pass. The old `a80212f3…4ca4d0` rounds fingerprint describes its frozen
+implementation, and current V3 ships/rules intentionally differ. Current
+compatibility gates compare complete saved physical state and rendered pixels
+against the actual pinned archive implementations, with explicit rule/version
+settings in the shared test manifest. Native/ordered-JS parity remains a separate
+gate. See [fidelity](docs/FIDELITY.md) and the profile command list.
+
+For paired large-battle measurements, serve the documented baseline separately,
+set `VF_BASELINE_URL`, then run `node tools/regress_battle_perf.mjs`. It alternates
+five samples per build and writes raw evidence under `tools/perf_evidence/`.
+See [VF-036 performance evidence](docs/VF036_PERFORMANCE.md) for that historical
+protocol and [current status](docs/VF_STATUS.md) for current qualification limits.
+
+The optional desktop wrapper has its own pinned install and policy checks; see
+[electron/README.md](electron/README.md). Browser test success does not qualify
+an unsigned desktop archive, signing, distribution or packaged performance.
 
 ## Repository map
 
@@ -189,10 +218,14 @@ For paired large-battle measurements, serve that baseline separately, set `VF_BA
 
 ## Docs
 
+- [Current status](docs/VF_STATUS.md) — implemented capabilities and qualification limits
+- [VF-059 verification](docs/VF059_VERIFICATION.md) — latest review fixes and regression evidence
+- [Architecture](docs/ARCHITECTURE.md) — current modules, shared GPU ownership and compact bridge
+- [Dependency inventory](docs/DEPENDENCY_AUDIT.md) — build inputs, embedded WASM and both lockfiles
+- [Historical remaining-work handoff](docs/VOIDFRONT_REMAINING_WORK_HANDOFF.md) — archived 2026-10-03 planning snapshot
 - [VF-050 verification](docs/VF050_VERIFICATION.md) — mounted thrusters, archive compatibility and sustained performance measurements
 - `docs/V2_PREVIEW.md` — playable V2, measured texture savings and promotion gates
 - `docs/VOIDFRONT_MASTER_PLAN.md` — the 34-item plan (VF-001 → VF-034)
-- `docs/ARCHITECTURE.md` — module map and backend boundaries
 - `docs/PERFORMANCE.md` — how to measure (fixtures, recorder, protocol)
 - `docs/FIDELITY.md` — the non-negotiable fidelity contract
 - `docs/RELEASING.md` — release checklist and distribution stages

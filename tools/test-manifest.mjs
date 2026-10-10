@@ -1,0 +1,105 @@
+// Existing assertions/fixtures remain in their suites. This manifest only names
+// commands, pinned references, settings and where their evidence is written.
+export const references = {
+  vf048:'8269b4a2f350563a93edcd6f3088c028624fc13d',
+  vf051:'e2e23ad7b8f499f54574c383142a8469dd3a4b1a',
+  vf052:'7c584fff0f8a1b42e043a1ff24682bbb0bdac753',
+  vf053:'708066d6b377f99e7ce08312dbcd62a113902bcb',
+  vf054:'1a0953d774e5aab6cc25ffec2519a053bfdd579c',
+  vf055:'baadbb6a5ea090e89256c17927b0ee0482d42e18',
+  vf056:'78b4e22a60647742bf21bf845a3626e0b2d60202',
+  vf057:'0a89311e9e668993c1f09c8869b42c3568de55e2',
+};
+export const defaults = {VF_REPEAT:'1', VF_COMPONENTS:'1', VF_EDITION:'v3'};
+export const evidenceRoot = '_scratch/vf059/test-runs';
+const steps = [];
+function node(id, file = `tools/regress_${id}.mjs`, options = {}) {
+  const step = {id, executable:'node', args:[file], browser:false, app:'candidate', env:{}, reports:[], ...options};
+  steps.push(step); return id;
+}
+const pureNames = ['steering_kernel','v2_core','v2_save','specialist_registry','components','thrusters','armaments',
+  'discarded_goals','damage_presentation','teamwork','target_buckets','threat_queries','empty_motion',
+  'frontline','veyra','combat_refinement','import_limits','hud_metrics','electron_policy','fleet_studio'];
+const pureMjs = new Set(['steering_kernel']);
+const core = [
+  'standalone-build','steering-build',
+  ...pureNames.map(name => node(`pure-${name}`, `tools/regress_${name}.${pureMjs.has(name) ? 'mjs' : 'cjs'}`)),
+  node('server'), node('harness','tools/regress_harness.cjs'), node('runner','tools/regress_test_runner.mjs'),
+];
+steps.push({id:'standalone-build', executable:'python', args:['tools/build_monolith.py','--check'], browser:false, env:{}, reports:[]});
+steps.push({id:'steering-build', executable:'node', args:['tools/build_steering_wasm.mjs','--check'], browser:false, env:{}, reports:[]});
+const browser = (id, file = `tools/regress_${id}.mjs`, options = {}) => node(id, file, {browser:true, ...options});
+const smoke = [...core,
+  ...['input_ui','blueprint_storage','import_ui','stock_model_cache','alpha','v2','shipyard','save','fleet_studio'].map(name => browser(name, `tools/regress_${name}.mjs`,
+    {reports:name === 'input_ui' ? ['VF_INPUT_UI_REPORT'] : name === 'shipyard' ? ['VF_SHIPYARD_REPORT'] : []})),
+];
+const archiveCases = [
+  ['v3','VF_REFERENCE_URL','vf048'],
+  ['battle_pacing','VF_PACING_ARCHIVE_URL','vf051','VF_PACING_REPORT'],
+  ['warship_combat','VF_COMBAT_REFERENCE_URL','vf052','VF_COMBAT_REPORT'],
+  ['veyra','VF_VEYRA_REFERENCE_URL','vf053','VF_VEYRA_REPORT'],
+  ['frontline','VF_FRONTLINE_REFERENCE_URL','vf054','VF_FRONTLINE_REPORT'],
+  ['fronts','VF_FRONTS_REFERENCE_URL','vf055','VF_FRONTS_REPORT'],
+  ['teamwork','VF_TEAMWORK_REFERENCE_URL','vf056','VF_TEAMWORK_REPORT'],
+];
+const archive = archiveCases.map(([name, variable, reference, report]) => browser(`archive-${name}`, `tools/regress_${name}.mjs`,
+  {env:{[variable]:`$${reference}`}, reports:report ? [report] : []}));
+const standalone = ['fleet_studio','input_ui','blueprint_storage','import_ui','stock_model_cache','v2','shipyard','armaments','specialist_registry','damage_presentation',
+  'contact_kernel','contact_motion', ...archiveCases.map(row => row[0])].map(name => {
+  const archiveCase = archiveCases.find(row => row[0] === name);
+  const env = archiveCase ? {[archiveCase[1]]:`$${archiveCase[2]}`} : {};
+  return browser(`standalone-${name}`, `tools/regress_${name}.mjs`, {app:'standalone', env:{...env, VF_APP_PATH:'Voidfront_Ancients_Ascendant.html'},
+    reports:archiveCase?.[3] ? [archiveCase[3]] : name === 'shipyard' ? ['VF_SHIPYARD_REPORT'] : name === 'damage_presentation' ? ['VF_DAMAGE_REPORT'] : name === 'armaments' ? ['VF_ARMAMENT_REPORT'] : name === 'input_ui' ? ['VF_INPUT_UI_REPORT'] : []});
+});
+const compatibility = [...archive, browser('armaments', 'tools/regress_armaments.mjs', {reports:['VF_ARMAMENT_REPORT']}), ...standalone,
+  node('historical-golden','tools/golden_rounds.mjs', {browser:true, app:'vf048',
+    args:['tools/golden_rounds.mjs','--expect','tools/golden/rounds_cpu.json'], historicalAudit:true}),
+];
+const reports = {reinforcement_ui:'VF_REINFORCEMENT_UI_REPORT', damage_presentation:'VF_DAMAGE_REPORT',
+  thrusters:'VF_THRUSTER_REPORT', thruster_bridge:'VF_THRUSTER_BRIDGE_REPORT'};
+const releaseOther = ['contact_packets','reinforcement_ui','damage_presentation','neighbor_boundaries','thrusters','thruster_bridge',
+  'contact_kernel','contact_motion','factions','v2_impacts','battle_kernels',
+  'pilots','faction_tactics','steering_cache','militia','formations','formation_probe','sandbox','specialist_save',
+  'specialist_registry','spatial','roster','telemetry'].map(name => browser(name, `tools/regress_${name}.mjs`,
+    {env:name === 'factions' ? {VF_V2_CONTENT:'1'} : {}, reports:reports[name] ? [reports[name]] : []}));
+const comparisonDefaults = {VF_BATTLE_SIZES:'1000,2000', VF_AUTONOMOUS:'1'};
+const sameJs = {VF_BASELINE_URL:'$candidate?v3-reference=js', VF_BASELINE_COMMIT:'same content, ordered JS arithmetic', VF_BASELINE_WASM_OFF:'1'};
+const releaseComparisons = [
+  browser('armament-scale','tools/regress_armament_scale.mjs', {env:{VF_ARMAMENT_REFERENCE_URL:'$vf057', VF_BATTLE_SIZES:'1000,2000'}, reports:['VF_ARMAMENT_SCALE_REPORT']}),
+  browser('scale-native-js','tools/regress_v2_battle_scale.mjs', {env:{...comparisonDefaults, ...sameJs}}),
+  browser('scale-vf056','tools/regress_v2_battle_scale.mjs', {env:{...comparisonDefaults,
+    VF_BASELINE_URL:'$vf056', VF_BASELINE_COMMIT:references.vf056, VF_ARMAMENTS_OFF:'1', VF_TEAMWORK_OFF:'1', VF_DAMAGE_OFF:'1', VF_EFFECTS_OFF:'1'}}),
+  browser('scale-vf055','tools/regress_v2_battle_scale.mjs', {env:{...comparisonDefaults,
+    VF_BASELINE_URL:'$vf055', VF_BASELINE_COMMIT:references.vf055, VF_ARMAMENTS_OFF:'1', VF_DOCTRINE_OFF:'1', VF_TEAMWORK_OFF:'1', VF_DAMAGE_OFF:'1', VF_EFFECTS_OFF:'1'}}),
+  browser('sustained','tools/regress_v2_sustained.mjs', {env:{VF_SUSTAINED_TICKS:'3600', VF_SUSTAINED_KINDS:'mixed,militia,capital,machine,veyra'}}),
+  browser('host-bridge','tools/regress_steering_bridge.mjs', {env:sameJs}),
+  browser('battle-soak','tools/regress_battle_soak.mjs', {env:{VF_SOAK_SECONDS:'900', VF_SOAK_SHIPS:'2000'}, reports:['VF_SOAK_OUTPUT']}),
+];
+// VF-057 stock geometry and old arsenal state are checked by the paired scale
+// fixture; the ordinary armaments UI suite does not consume a reference URL.
+compatibility.push(releaseComparisons[0]);
+export const gpuCapability = {id:'gpu-capability', executable:'node', args:['tools/regress_gpu_capability.mjs'], browser:true, app:'candidate', env:{}, reports:[]};
+export const tests = Object.fromEntries(steps.map(step => [step.id, step]));
+export const profiles = {core, smoke, compatibility, release:[...new Set([...smoke, ...compatibility, ...releaseOther, ...releaseComparisons])]};
+
+export function profileSteps(profile, {requireGpu = false} = {}) {
+  if (!Object.hasOwn(profiles, profile)) throw new Error(`Unknown profile "${profile}"; choose ${Object.keys(profiles).join(', ')}`);
+  const selected = profiles[profile].map(id => tests[id]);
+  if (requireGpu) {
+    if (!selected.some(step => step.browser)) throw new Error('VF_REQUIRE_GPU=1 needs a browser profile: smoke, compatibility or release');
+    selected.unshift(gpuCapability);
+  }
+  return selected;
+}
+
+export function requiredReferences(selected) {
+  const used = new Set();
+  for (const step of selected) {
+    if (Object.hasOwn(references, step.app)) used.add(step.app);
+    for (const value of Object.values(step.env)) {
+      const match = /^\$(vf\d+)/.exec(value);
+      if (match) used.add(match[1]);
+    }
+  }
+  return [...used];
+}

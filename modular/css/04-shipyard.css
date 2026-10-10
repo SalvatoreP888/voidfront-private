@@ -105,3 +105,9 @@
 @media(max-width:650px){#vf .yard-main>aside.yard-palette{padding:7px 10px;border-right:0;border-bottom:1px solid #293d53}#vf .yard-show-details .yard-main>aside.yard-inspector{top:132px;bottom:118px;width:min(280px,92vw)}}
 
 @media(max-width:650px){#vf .yard-work{position:relative}#vf #yardDetails{position:absolute;right:10px;top:45px;z-index:1;min-height:29px;background:#18263a;color:#d3c0ef}}
+
+/* The forward cue is independent of cursor/mode instructions. */
+#vf .yard-front{position:absolute;right:14px;top:12px;padding:7px 11px;border:1px solid #67d5ea88;border-radius:6px;background:#101c2eee;color:#bcefff;font:700 12px/1.2 ui-monospace,monospace;letter-spacing:.12em;pointer-events:none;z-index:1}
+#vf .yard-front span{font-size:20px;vertical-align:-1px;margin-left:5px}
+
+@media(max-width:650px){#vf .yard-front{top:46px}}

@@ -1,3 +1,21 @@
+# Historical remaining-work handoff (2026-10-03)
+
+**Archived planning snapshot, not the current work queue.** The text below
+records `main` at `65e67e4` after VF-001–VF-009. Later work implemented shared GPU
+ownership, atlas pinning, compact bridging, SaveCodec, component fleets and many
+other items; its “not started” rows and next-assignment recommendation are no
+longer current.
+
+Start with [Current status](VF_STATUS.md), [Architecture](ARCHITECTURE.md),
+[latest verification](VF059_VERIFICATION.md) and [the current test commands](../README.md#test).
+Consult per-item verification documents for implementation/qualification evidence;
+do not infer today's readiness from this historical green battery or historical
+software performance. The original master plan remains useful as a design
+contract, with current source and source-bound evidence taking precedence for
+what has actually shipped.
+
+---
+
 # VOIDFRONT — Continuation Handoff: Remaining Work
 
 **For:** the next coding agent / session working on Voidfront

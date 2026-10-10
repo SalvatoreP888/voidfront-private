@@ -33,6 +33,21 @@ export const DEFAULT_CHROME = 'C:/Program Files/Google/Chrome/Application/chrome
 // Any run launched with these flags is SOFTWARE rendering, not hardware GPU.
 export const DEFAULT_ARGS = ['--no-sandbox', '--disable-gpu-sandbox', '--enable-unsafe-swiftshader'];
 
+// This is a capability gate, not a hardware claim: SwiftShader stays software.
+export function gpuRequired() { return process.env.VF_REQUIRE_GPU === '1'; }
+
+export function assertGpuBackend(status, kind, required = gpuRequired()) {
+  const selected = kind === 'compute' ? status?.compute : status?.graphics;
+  if (required && selected?.active !== 'webgpu') {
+    throw new Error(`VF_REQUIRE_GPU=1: actual ${kind} backend is ${selected?.active || 'unknown'}; ${selected?.reason || 'WebGPU did not activate'}`);
+  }
+  return selected?.active === 'webgpu';
+}
+
+export function isGpuSkip(name, detail = '') {
+  return /webgpu|\bgpu\b|adapter|device|both-webgpu|(?:render|compute)[^\n]*(?:unavailable|not active|did not activate)/i.test(name + ' ' + detail);
+}
+
 export function resolveChrome() {
   const fromEnv = process.env.CHROME_BIN;
   const resolved = fromEnv || DEFAULT_CHROME;
@@ -174,7 +189,9 @@ export async function selectComputeBackend(page, value, { timeout = 60000 } = {}
     sel.dispatchEvent(new Event('change'));
   }, value);
   await waitForComputeIdle(page, { timeout });
-  return readBackendStatus(page);
+  const status = await readBackendStatus(page);
+  if (value === 'webgpu') assertGpuBackend(status, 'compute');
+  return status;
 }
 
 export async function selectRenderBackend(page, value, { timeout = 60000 } = {}) {
@@ -187,7 +204,9 @@ export async function selectRenderBackend(page, value, { timeout = 60000 } = {})
     sel.dispatchEvent(new Event('change'));
   }, value);
   await waitForRenderIdle(page, { timeout });
-  return readBackendStatus(page);
+  const status = await readBackendStatus(page);
+  if (value === 'webgpu') assertGpuBackend(status, 'render');
+  return status;
 }
 
 export async function readRuntimeInfo(page, browser) {
@@ -210,6 +229,11 @@ export function createReporter() {
       return !!cond;
     },
     skip(name, detail = '') {
+      if (gpuRequired() && isGpuSkip(name, detail)) {
+        console.log('FAIL ' + name + ' — VF_REQUIRE_GPU=1 forbids skipping this GPU assertion' + (detail ? ': ' + detail : ''));
+        fails++;
+        return;
+      }
       console.log('SKIP ' + name + (detail ? ' — ' + detail : ''));
       skips++;
     },

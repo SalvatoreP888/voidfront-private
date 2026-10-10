@@ -1,5 +1,50 @@
 # Voidfront — Changelog
 
+## 2026-10-10 — VF-060: Fleet Studio and combat presentation
+
+- Create empty custom factions with the full component catalogue, original
+  identities/colors, multiple designs per class, roster counts, production
+  choices, assigned carrier fighters and portable faction packages.
+- Keep deployed faction revisions separate from library edits. Preserve stable
+  roster IDs and the last 20 previous design revisions with restore controls.
+  Embed custom definitions in portable battle saves and validate before loading.
+- Add two-sided battle composition, formations, scene packages, seeded rematches
+  and repeatable ship trials with actual damage/system reports and a return
+  checkpoint. Let the Director favor player creations and follow selected ships.
+- Keep a persistent FRONT arrow in Shipyard on desktop and mobile.
+- Add mounted exhaust and maneuver jets, muzzle signatures, trails, beam cores,
+  directional impacts, shield ripples, explosion waves, cooling breach rims and
+  capped layered sound. Keep decorative events outside gameplay state and RNG.
+- Add optional versioned inertial maneuvering in scenes, trials and V3 setup.
+  Preserve exact legacy movement arithmetic and rendering when loading archives.
+- Rebuild the standalone HTML and add pure/browser Fleet Studio regression gates.
+  See [the guide](docs/FLEET_STUDIO.md) and [qualification](docs/VF060_VERIFICATION.md).
+
+## 2026-10-10 — VF-059: review fixes and regression tooling
+
+- Isolate Help input, contain and restore keyboard focus, preserve background
+  inert state, and clear held keys/pointers when opening it. Extract input
+  routing and HUD measurement helpers without changing fixed-step combat.
+- Recover malformed Shipyard storage without losing the original raw data.
+  Keep stock and healthy saved designs available; require an explicit backed-up
+  recovery before replacing a damaged storage key.
+- Bound battle-file input, streamed expansion, decoded arrays and entity
+  records. Parse and structurally validate in the worker, support cancellation,
+  and preserve the active battle when import fails. Keep legacy migration and
+  exact portable continuation. Make Start battle visible on narrow screens.
+- Measure FPS from raw visible-frame time and retain real stall percentiles.
+  Preserve the simulation delta clamp and 1/60-second tick.
+- Include combat and arsenal variants in stock-model cache identity. Switching
+  rules during reset now builds the requested weapons instead of reusing a
+  model from the previous arsenal; ordinary same-rule resets retain caching.
+- Keep the development server alive after malformed URLs and bind to loopback.
+  Add portable core, smoke, compatibility and release commands with serial
+  browser execution, source-bound evidence and an explicit GPU-required mode.
+- Restrict Electron navigation and external links, preserve its sandbox,
+  pin dependencies and add a frozen install and unsigned packaging workflow.
+- Refresh current architecture, dependency and release documentation. Record
+  qualification and host limits in [VF-059 verification](docs/VF059_VERIFICATION.md).
+
 ## 2026-10-08 — VF-058: faction arsenal refit
 
 - Add twelve editable Shipyard weapons: twin bursts, flechettes, ion

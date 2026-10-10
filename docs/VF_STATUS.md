@@ -1,3 +1,71 @@
+# Voidfront current status
+
+Updated 2026-10-10. This is the current navigation/index document. Source
+capabilities below are verified against the present modules; completed test
+results belong to the pinned verification reports, not this overview.
+
+## Implemented source capabilities
+
+- V3 component fleets: 16 factions and 146 legal stock designs, original physical
+  weapons, mounted thrusters and component/voxel damage. Existing archives retain
+  their stored geometry/loadouts and versioned behavior.
+- Fleet Studio: empty custom factions with the full parts catalogue, roster
+  variants/history, portable definitions, two-sided seeded scenes, rematches
+  and repeatable ship trials with battle return checkpoints.
+- Versioned procedural combat effects, mounted exhaust/maneuver jets, optional
+  inertial maneuvering and a persistent editor FRONT arrow. See the
+  [Fleet Studio guide](FLEET_STUDIO.md).
+- Shared `GpuContext` ownership, renderer atlas pinning/reclaim, extracted WGSL,
+  compact 25-value motion readback and full-motion fallback/comparison.
+- Pure command/snapshot contracts, full/compact SaveCodec, Battle workspace,
+  IndexedDB slots, portable saves and Shipyard blueprints.
+- Ordered JS/Float64 WebAssembly acceleration, physical impacts, campaign travel,
+  production, versioned faction tactics/teamwork and read-only damage presentation.
+- Input/modal routing and HUD frame-time measurement are separate modules; one
+  authoritative world and the fixed tick/compatibility hooks remain in the host.
+- Named core/smoke/compatibility/release test profiles reuse existing suites and
+  pinned historical references, run browser jobs serially and retain source-bound
+  evidence. See [README](../README.md#test).
+
+The modular build and standalone artifact use the same ordered inputs. Current
+source/module responsibilities are documented in [Architecture](ARCHITECTURE.md);
+[Dependency audit](DEPENDENCY_AUDIT.md) covers the committed toolchain/runtime
+inventory. Electron is an optional local desktop workflow; signing, distribution,
+auto-update and hardware qualification remain separate work.
+
+## Verification and promotion limits
+
+- [VF-060 verification](VF060_VERIFICATION.md): Fleet Studio and combat upgrade
+  gates and qualification limits.
+- [VF-059 verification](VF059_VERIFICATION.md): earlier review fixes and their
+  source-specific regression coverage.
+- [VF-058 verification](VF058_VERIFICATION.md): historical arsenal/source freeze,
+  preserved archives, scale/sustained CPU/Canvas checks and qualification limits.
+- [VF-057 verification](VF057_VERIFICATION.md): historical damage/teamwork and
+  movement checks. Earlier per-item verification documents remain historical
+  evidence tied to their stated source/harness freezes.
+- [Fidelity](FIDELITY.md), [Performance](PERFORMANCE.md),
+  [Alpha envelope](ALPHA_ENVELOPE.md) and
+  [large-battle gates](LARGE_BATTLE_GATES.md): contracts and promotion criteria,
+  not automatic claims about current hardware support.
+
+CPU/Canvas and SwiftShader measurements do not qualify real hardware GPU
+performance. Adapter absence/skips must be explicit; `VF_REQUIRE_GPU=1` rejects
+missing requested GPU coverage. A passing software or shortened soak profile
+cannot replace the required hardware/long-run release evidence. Owner license
+selection and release/signing decisions remain outstanding as documented in
+[LICENSE_DEFERRED.md](../LICENSE_DEFERRED.md) and [Releasing](RELEASING.md).
+
+## Historical VF-001–VF-004 report
+
+The following report is preserved as a record of the first assignment on
+2026-10-03. Its branch/commit, worktree wording, counts, next steps and execution
+results describe that historical snapshot. In particular, its statement that
+VF-005 and later work had not started is superseded by the current source and
+verification links above.
+
+---
+
 # VF-001 – VF-004 — FINAL status (master-plan work items)
 
 Written 2026-10-03 ~08:42 EDT · Repo `C:/Users/sal/Desktop/New folder` · Branch `perf/vf001-vf004-foundation` · HEAD `9a48df5` (9 commits ahead of reviewed baseline `65d0735`).

@@ -11,9 +11,20 @@ python tools/build_monolith.py --manifest tools/build_manifest.json
 - Default output is byte-identical on Windows and Unix (LF-normalized I/O,
   fixed input order from the builder's INPUTS table).
 - `tools/build_manifest.json` is the committed parity record: SHA-256 of the
-  6 inputs + output hash. Regenerate it with every release commit; `--check`
+  28 inputs (shell, five CSS and 22 JS) + output hash. Regenerate it with every release commit; `--check`
   in CI rejects a stale artifact or a stale claim.
 - Never hand-edit `Voidfront_Ancients_Ascendant.html`.
+
+## Current validation entrypoints
+
+Use `npm --prefix tools run test:compatibility` for pinned archive/standalone
+continuation gates and `npm --prefix tools run test:release` for the complete
+software battery, including the 900-second soak. The runner prepares references,
+manages servers and keeps browser jobs serial. Inspect the exact matrix with
+`node tools/run_tests.mjs release --list`; listing is not validation. See
+[README](../README.md#test) and [current status](VF_STATUS.md) for GPU-required mode
+and hardware qualification limits. Exact completed runs are recorded in
+[VF-060 verification](VF060_VERIFICATION.md), not inferred from command availability.
 
 ## Both-entrypoints gate (VF-031)
 
@@ -28,8 +39,11 @@ node tools/regress_alpha.mjs          # modular entrypoint
 VF_BASE_URL=http://127.0.0.1:<port>/ node tools/regress_alpha.mjs
 ```
 
-Both runs green with 0 fail / 0 skip, plus `build_monolith.py --check`
-exit 0, is the release-parity evidence. Monolith-only deviations are builder
+This two-entrypoint alpha check is a focused parity diagnostic, not the complete
+current release matrix. Require no failures, account for every capability skip,
+and use `VF_REQUIRE_GPU=1` when GPU coverage is required. The standalone build
+must also pass `build_monolith.py --check`; the compatibility/release profiles
+provide the wider source-bound continuation and functional evidence. Monolith-only deviations are builder
 bugs, not game bugs — fix the builder.
 
 ## Desktop packaging (VF-032, packaging only)
@@ -38,8 +52,14 @@ bugs, not game bugs — fix the builder.
 defaults (context isolation, sandbox, restricted navigation, limited IPC).
 Packaging makes no speed claim — benchmark the packaged runtime separately
 from the browser (see `electron/README.md`). Ship only tested OS packages;
-label unsigned previews honestly. Save integration waits on VF-020
-`SaveCodec`; until then the package must not design around unsaved state.
+label unsigned previews honestly. `SaveCodec` and portable saves are implemented; use the existing format rather
+than a separate desktop-only state model. Install the pinned desktop graph with
+`npm ci --prefix electron` and run `npm run test:policy --prefix electron` before
+local packaging. `npm run package --prefix electron` creates an unsigned directory;
+`npm run package:archive --prefix electron` creates an unsigned archive for the
+current platform with publication disabled. These are local development artifacts,
+not signing, distribution, auto-update or cross-platform qualification evidence.
+See `electron/README.md` for completed checks and platform limits.
 
 ## Distribution stages
 

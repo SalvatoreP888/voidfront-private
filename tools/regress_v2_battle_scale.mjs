@@ -14,6 +14,7 @@ const sizes=(process.env.VF_BATTLE_SIZES||'1000,2000,5000').split(',').map(Numbe
 const repeats=Number(process.env.VF_REPEAT||3),ticks=Number(process.env.VF_TICKS||180),warm=Number(process.env.VF_WARM||180),frames=Number(process.env.VF_FRAMES||60);
 const kind=process.env.VF_KIND||'swarm',autonomous=process.env.VF_AUTONOMOUS==='1',profile=process.env.VF_PROFILE==='1';
 const edition=process.env.VF_EDITION||'v3',wasmOff=process.env.VF_WASM_OFF==='1',doctrineOff=process.env.VF_DOCTRINE_OFF==='1';
+const effectsOff=process.env.VF_EFFECTS_OFF==='1';
 const armamentsOff=process.env.VF_ARMAMENTS_OFF==='1';
 const teamworkOff=process.env.VF_TEAMWORK_OFF==='1'||doctrineOff,damageOff=process.env.VF_DAMAGE_OFF==='1';
 const components=process.env.VF_COMPONENTS==='1',baselineWasmOff=process.env.VF_BASELINE_WASM_OFF==='1',thrustersOff=process.env.VF_THRUSTERS_OFF==='1';
@@ -28,7 +29,7 @@ if(baselineWasmOff)await page.evaluateOnNewDocument(url=>{if(location.href===url
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 const median=a=>a.slice().sort((a,b)=>a-b)[Math.floor(a.length/2)];
 async function servedSource(url){const response=await fetch(url);if(!response.ok)throw Error('Cannot hash served entrypoint');const entry=await response.text(),names=[...new Set([...entry.matchAll(/<script\b[^>]*\bsrc=["']js\/([^"']+\.js)["']/g)].map(m=>m[1]))].sort(),modules={};for(const name of names){const module=await fetch(new URL('js/'+name,url));if(!module.ok)throw Error('Cannot hash served module '+name);modules[name]=hash(await module.text());}return{entrySHA256:hash(entry),modules};}
-const evidence={capturedAt:new Date().toISOString(),label:'software CPU/Canvas; hardware FPS unqualified',baselineCommit:process.env.VF_BASELINE_COMMIT||'unspecified',candidateParent:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),browser:await browser.version(),args,viewport:{width:1280,height:800,dpr:1},seed:79321,kind,edition,wasmOff,baselineWasmOff,thrustersOff,components,autonomous,doctrineOff,teamworkOff,damageOff,armamentsOff,repeats,measuredTicks:ticks,warmupTicks:warm,renderFrames:frames,stageProfiling:profile,excluded:['derived _staticMark'],battles:[],errors};
+const evidence={capturedAt:new Date().toISOString(),label:'software CPU/Canvas; hardware FPS unqualified',baselineCommit:process.env.VF_BASELINE_COMMIT||'unspecified',candidateParent:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),browser:await browser.version(),args,viewport:{width:1280,height:800,dpr:1},seed:79321,kind,edition,wasmOff,baselineWasmOff,thrustersOff,components,autonomous,doctrineOff,teamworkOff,damageOff,effectsOff,armamentsOff,repeats,measuredTicks:ticks,warmupTicks:warm,renderFrames:frames,stageProfiling:profile,excluded:['derived _staticMark'],battles:[],errors};
 let completed=false,fatalError=null;
 async function prepare(url,ships){
  await gotoApp(page,url);await waitAppReady(page);await selectComputeBackend(page,'cpu');await selectRenderBackend(page,'canvas');
@@ -41,7 +42,7 @@ async function prepare(url,ships){
 }
 async function fixture(ships){
  const placed=await page.evaluate(kind==='swarm'?setupSwarmBattle:setupSustainedBattle,kind==='swarm'?{ships,...(armamentsOff?{armaments:false}:{})}:{kind,ships,...(armamentsOff?{armaments:false}:{})});
- await page.evaluate(flags=>{if(flags.thrustersOff)vf().__test.setThrusterPhysics?.(false);if(flags.doctrineOff)vf().__test.setDoctrineCommitment?.(false);if(flags.teamworkOff)vf().__test.setTeamworkCommitment?.(false);if(flags.damageOff)vf().__test.setDamagePresentation?.(false);},{thrustersOff,doctrineOff,teamworkOff,damageOff});
+ await page.evaluate(flags=>{if(flags.thrustersOff)vf().__test.setThrusterPhysics?.(false);if(flags.doctrineOff)vf().__test.setDoctrineCommitment?.(false);if(flags.teamworkOff)vf().__test.setTeamworkCommitment?.(false);if(flags.damageOff)vf().__test.setDamagePresentation?.(false);if(flags.effectsOff)vf().__test.setEffectsPresentation?.(false);},{thrustersOff,doctrineOff,teamworkOff,damageOff,effectsOff});
  await page.evaluate(autonomous=>{const t=vf().__test;t.state().options.shakes=false;if(autonomous)for(const s of t.state().ships)if(s.alive){s.order=null;s.scan=0;}t.refreshSpatialIndex();},autonomous);
  if(placed.ships!==ships)throw Error('Fixture truncated ships');
  return placed;

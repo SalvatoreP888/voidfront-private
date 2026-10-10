@@ -1,16 +1,17 @@
 {
-  "builder": "vf058-1",
+  "builder": "vf059-1",
   "inputs": {
-    "modular/index.html": "c75b2045f88cfa8ed5d96228febf3013653d3f5274ce9fd5c631bea7a4336d23",
+    "modular/index.html": "b7dd3bee6ad0ae605ecfa68b6606f56500dd21039da96720e5e90699c071db9c",
     "modular/css/01-voidfront.css": "11885524a0b1deaf416e1c475b5eb6f43a286c48bc62168691c9d08897264d1c",
-    "modular/css/02-living-fleets.css": "0ffcf1da7032ab6b16d0a38b4a2f70cbf85940a39f6e3f46b8cb7133ef176d3c",
-    "modular/css/03-v2.css": "72d3f5dfc6a889e26e4255b0dc8cd2b78dcbc4e1df0653d4ed767613339c2123",
-    "modular/css/04-shipyard.css": "ab7cab58e6c8bfecf00fd3ee940340f054a183942cfcec4d72c9109e7cd3bcfe",
+    "modular/css/02-living-fleets.css": "d593a398dd986eabb888e3e3fc255da7e334c397d4ff1cf066ddd29e00fdd64f",
+    "modular/css/03-v2.css": "001c018f34d9bc8f0b1bbdc1a6c0f449c21de531193d3e54f39bd592240aa49c",
+    "modular/css/04-shipyard.css": "b7a0009ecf693b6c6515319f2a3d2a4130033880c81651895281152b76bc6ef2",
+    "modular/css/05-fleet-studio.css": "2c8bc7f312fef51867b4ccf52dfda9fe64c8adb9e5506727dc619a5b40203e42",
     "modular/js/01-compute.js": "9677f58299218cea8d5870c5019de84c0b628c349bbc65ba3c10430043f2dc59",
     "modular/js/02-renderer.js": "a6df42751e50e09035270736956771aff8ca45a905c2f6cdcb3f108f0b6f8c35",
     "modular/js/04-engine-core.js": "cdaecf2e14a18c72e49423a652a89f14d2b33dc069b3962eefeac17bef452d9e",
-    "modular/js/06-v2-core.js": "295ff5160bb7a622c5a0da906cafc96fee09a070fc1ce2a2137aff0effe8510a",
-    "modular/js/05-save-codec.js": "01ef8b115dce4350edc45b000d6cc5c9196ed18b7155f3a08aad57ab2c7143f2",
+    "modular/js/06-v2-core.js": "741520ef8e8c8dbee679713011ca9a497bf06c9c73dc124af515e88745fef7a7",
+    "modular/js/05-save-codec.js": "64358d7806d071466e63ff2268b89ca31d7c9eba43b3f813ab3dbe5714beaab6",
     "modular/js/07-v2-assets.js": "3fceb3c03dc42c58bceb2ce5372f871ed93cfc74674fb673adc4c44d710a2f6d",
     "modular/js/09-performance-core.js": "0975cb702f90fd76b6ced7101357476c9da9b937ef2c119d4018ad609fa607ee",
     "modular/js/10-component-core.js": "72006d5cbbb989fb937031e188af3e5d50ac62f3a16463de2f12f542bbe49261",
@@ -18,15 +19,20 @@
     "modular/js/13-combat-refinement.js": "3fd8b09c8d3e80c40bf7e7f5d70dfd65746cf8e9a5b9e05cf9a424415268d80b",
     "modular/js/14-veyra.js": "3eb6fbef958b42377eb4a75775c0baa89370d29f4279ebca7ab69f25569e1bbc",
     "modular/js/15-frontline.js": "11cd4854c280913005a8375d34b0c0d65c3960c2624359e8973622eac675cbfc",
-    "modular/js/16-damage-presentation.js": "55091557d8563f3fe06262ee00d1fb2109eb7a1858219a846a0aa5d6a013300e",
+    "modular/js/16-damage-presentation.js": "543a0eb73bb8d971de6138409970dab0e5cbcfbb61691e4afb4f8362b52a7bba",
     "modular/js/17-fleet-teamwork.js": "94b7b532bcfd82aedf21429c68daf2f212581bf03a29ba244f9958910d35387e",
-    "modular/js/03-main.js": "269406b89a3d489c1dbecf2bbb9ee42a5c630d8fd6bf887a8ec4092469114700",
-    "modular/js/08-v2-ui.js": "d5686f10a4d257d71a03ecf25d22c761429e3e8134a1336454efc0bde699fa5e",
-    "modular/js/11-shipyard-ui.js": "4c221b8e2561332591682cd4e6b7360b115e65b97128684d327382eb5bee9d71"
+    "modular/js/18-input-controller.js": "3b83a912e95be68dd1b20d963a305e73c70962e259daae3b700d9510741a686e",
+    "modular/js/19-hud-metrics.js": "92bbc28504de60023a887b7cd02101a60d36a467e1a6d4fa47969933a2adb9cf",
+    "modular/js/20-custom-factions.js": "d66eb1822efc46377f596063e6c896f1123c07303d61e199a2c101f7d3642a7f",
+    "modular/js/21-combat-presentation.js": "2b01fc09a351da5ec63a210e9e845e9680daee91d30724e624221b6970c75ace",
+    "modular/js/03-main.js": "8a6e65d2dcad41f10cca300159c53f9d4cf3a3ad587bb1fb5d9fc18b11b6305c",
+    "modular/js/08-v2-ui.js": "4d7ad46a2fffd7619b8ec0d3ce66676f48c0e1c715098624b3e7e3dd255045a2",
+    "modular/js/11-shipyard-ui.js": "f0ea4507f7ac5b5b31ecb66c77d5887a10998088b6bf3864479cdbc8601e7c83",
+    "modular/js/22-fleet-studio-ui.js": "61d6da7b96dd1c35061522306d22bd4dcb97f14ed5b8a51d97ee838e55edf6c1"
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "bf1f34bb1467c8217dbb965a5ec7e3fe3c9b398e764fd734163c95bb5a688636",
-    "chars": 1177097
+    "sha256": "7e9515997b05618b478ebdd42b839b3983e23906209a59dfa219fd7dae2e8544",
+    "chars": 1263207
   }
 }

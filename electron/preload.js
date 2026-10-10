@@ -1,8 +1,7 @@
 // electron/preload.js — the ONLY renderer↔main bridge.
-// Exposes nothing today beyond a version tag. Save/load file access waits on
-// VF-020 SaveCodec: no filesystem bridge is exposed until the save format,
-// migration, and corrupt-input handling exist and are tested. Do not grow
-// this surface ad hoc — every addition needs a documented IPC contract.
+// Exposes nothing beyond a version tag. The game's existing browser save/load
+// workflow needs no filesystem bridge. Do not grow this surface ad hoc — every
+// addition needs a documented IPC contract.
 'use strict';
 const { contextBridge } = require('electron');
 

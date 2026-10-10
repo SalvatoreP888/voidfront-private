@@ -152,8 +152,10 @@
   function decodeTyped(record) {
     const types = { u8: [Uint8Array, 'getUint8'], i8: [Int8Array, 'getInt8'], u16: [Uint16Array, 'getUint16'], i16: [Int16Array, 'getInt16'], u32: [Uint32Array, 'getUint32'], i32: [Int32Array, 'getInt32'], f32: [Float32Array, 'getFloat32'], f64: [Float64Array, 'getFloat64'] };
     const spec = types[record.__typed];
-    if (!spec || !Number.isSafeInteger(record.length) || record.length < 0) throw new Error('Invalid typed array length.');
-    const bytes = base64ToBytes(record.base64), size = spec[0].BYTES_PER_ELEMENT;
+    if (!Object.hasOwn(types,record.__typed) || !spec || !Number.isSafeInteger(record.length) || record.length < 0) throw new Error('Invalid typed array length.');
+    const size = spec[0].BYTES_PER_ELEMENT, text = record.base64, padding = typeof text === 'string' && text.endsWith('==') ? 2 : typeof text === 'string' && text.endsWith('=') ? 1 : 0;
+    if (typeof text !== 'string' || text.length / 4 * 3 - padding !== record.length * size) throw new Error('Compact voxel byte count does not match its length.');
+    const bytes = base64ToBytes(text);
     if (bytes.length !== record.length * size) throw new Error('Compact voxel byte count does not match its length.');
     const array = new spec[0](record.length), view = new DataView(bytes.buffer);
     if (size === 1) new Uint8Array(array.buffer).set(bytes);
@@ -161,20 +163,60 @@
     return array;
   }
 
-  // The same worker source works in the modular app and the standalone HTML.
-  // Compression never owns or mutates authoritative live simulation state.
-  function compressionWorker() {
+  // Accumulate only bounded stream chunks; reject/cancel before concatenation.
+  // This exact function is supplied to both the worker and UI fallback.
+  async function readBounded(stream, maxBytes, signal) {
+    if (!Number.isSafeInteger(maxBytes) || maxBytes < 1) throw new Error('Invalid battle byte limit.');
+    const reader = stream.getReader(), chunks = []; let size = 0;
+    const abort = () => reader.cancel(signal.reason).catch(() => {});
+    if (signal) signal.addEventListener('abort', abort, {once:true});
+    try {
+      while (true) {
+        if (signal) signal.throwIfAborted();
+        const {done,value} = await reader.read();
+        if (signal) signal.throwIfAborted();
+        if (done) break;
+        size += value.byteLength;
+        if (size > maxBytes) {
+          const error = new Error('Battle data exceeds the import byte limit (' + (maxBytes/1048576).toFixed(2) + ' MiB). Increase importLimits for a trusted larger battle.');
+          error.code = 'VF_SAVE_LIMIT'; throw error;
+        }
+        chunks.push(value);
+      }
+      const out = new Uint8Array(size); let at = 0;
+      for (const chunk of chunks) { out.set(chunk,at); at += chunk.byteLength; }
+      return out;
+    } catch (error) { await reader.cancel(error).catch(() => {}); throw error; }
+    finally { if (signal) signal.removeEventListener('abort',abort); reader.releaseLock(); }
+  }
+
+  // The same worker source works in modular and standalone builds. Import
+  // parsing and structural validation reuse the exact SaveCodec factory.
+  function compressionWorker(readBounded, codec) {
     globalThis.onmessage = async function (event) {
-      const { id, kind, bytes } = event.data;
+      const {id,kind,bytes,limits} = event.data;
       try {
-        const Transform = kind === 'compress' ? globalThis.CompressionStream : globalThis.DecompressionStream;
-        if (typeof Transform !== 'function') throw new Error('Gzip streams unavailable.');
-        const stream = new Blob([bytes]).stream().pipeThrough(new Transform('gzip'));
-        const output = await new Response(stream).arrayBuffer();
-        globalThis.postMessage({ id, bytes: output }, [output]);
-      } catch (error) { globalThis.postMessage({ id, error: error.message || String(error) }); }
+        const input = new Uint8Array(bytes);
+        if (kind === 'import') {
+          if (input.byteLength > limits.maxInputBytes) throw new Error('Battle file exceeds the import input byte limit.');
+          let stream = new Blob([input]).stream();
+          if (input[0] === 31 && input[1] === 139) {
+            if (typeof globalThis.DecompressionStream !== 'function') throw new Error('This browser cannot open gzip saves. Use an uncompressed JSON save.');
+            stream = stream.pipeThrough(new DecompressionStream('gzip'));
+          }
+          const content = await readBounded(stream,limits.maxOutputBytes);
+          const doc = codec.decode(new TextDecoder('utf-8',{fatal:true}).decode(content),limits);
+          globalThis.postMessage({id,doc});
+        } else {
+          const Transform = kind === 'compress' ? globalThis.CompressionStream : globalThis.DecompressionStream;
+          if (typeof Transform !== 'function') throw new Error('Gzip streams unavailable.');
+          const stream = new Blob([input]).stream().pipeThrough(new Transform('gzip'));
+          const output = kind === 'decompress' ? (await readBounded(stream,limits.maxOutputBytes)).buffer : await new Response(stream).arrayBuffer();
+          globalThis.postMessage({id,bytes:output},[output]);
+        }
+      } catch (error) { globalThis.postMessage({id,error:error.message || String(error),code:error.code}); }
     };
-    globalThis.postMessage({ ready: true });
+    globalThis.postMessage({ready:true});
   }
 
   function memoryOf(ships, wrecks = []) {
@@ -199,5 +241,5 @@
   }
 
   return { VERSION, metrics, components, gridNear, forkHull, writableMaterial, interceptTime, fighterVelocity,
-    encodeTyped, decodeTyped, bytesToBase64, base64ToBytes, compressionWorker, memoryOf };
+    encodeTyped, decodeTyped, bytesToBase64, base64ToBytes, readBounded, compressionWorker, memoryOf };
 });

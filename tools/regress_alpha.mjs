@@ -81,7 +81,7 @@ check('render backend reported separately', actualRender === 'canvas' || actualR
 const gpu=await p.evaluate(async()=>{try{
  await vf().__compute.step(600);
  return {ok:true, iv:vf().__test.invariants()};}catch(err){return{ok:false,err:String(err)};}});
-check('WebGPU 600 steps clean', gpu.ok&&gpu.iv&&gpu.iv.finite, JSON.stringify(gpu).slice(0,200));
+check((actualCompute === 'webgpu' ? 'WebGPU' : 'CPU fallback') + ' 600 steps clean', gpu.ok&&gpu.iv&&gpu.iv.finite, JSON.stringify(gpu).slice(0,200));
 // debris lifetime: default 3s, slider reaches 3..30, fade never eats the whole life
 const deb=await p.evaluate(()=>{const d=vf().__debris,o=d.options;const sl=document.getElementById('debrisLifetime');
  const a=d.opacity({life:o.seconds,debrisAge:0}),mid=d.opacity({life:o.seconds*.25,debrisAge:o.seconds*.75}),end=d.opacity({life:0,debrisAge:o.seconds});
