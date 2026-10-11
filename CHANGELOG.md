@@ -2,6 +2,7 @@
 
 ## 2026-10-11 — VF-064: Frontier Defense Command phase 1
 
+- Use platform temporary directories for browser-test screenshots and default reports on Windows and Linux.
 - Run Frontier's physical and save contracts in Windows CI for both builds; explicitly control the cinematic test's normal-motion media preference on hosts that request reduced motion.
 - Add one original playable faction with eight individually authored physical ships, from tiny Kestrel fighters to the Resolute command ship. Preserve all 19 previous factions and 170 previous models.
 - Add charged spinal mass drivers, finite breaching torpedoes, real flak interception and separately powered three-shot gauss bursts, using swept contacts, directional shields and actual muzzle recoil.

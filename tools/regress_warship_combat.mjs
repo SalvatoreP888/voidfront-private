@@ -1,4 +1,6 @@
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import crypto from 'node:crypto';
 import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter} from './harness.mjs';
 const {browser}=await launchBrowser(),{page,errors}=await openAppPage(browser),reporter=createReporter();
@@ -132,5 +134,5 @@ try{
  record('No browser errors',errors.length===0,errors);reporter.summary('warship combat');completed=true;
 }catch(error){fatalError=String(error);throw error;}finally{
  evidence.modules=Object.fromEntries(['03-main.js','13-combat-refinement.js'].map(name=>[name,crypto.createHash('sha256').update(fs.readFileSync(new URL('../modular/js/'+name,import.meta.url))).digest('hex')]));
- evidence.result={fails:reporter.fails,skips:reporter.skips,completed,fatalError};fs.writeFileSync(process.env.VF_COMBAT_REPORT||'/tmp/vf053-combat.json',JSON.stringify(evidence,null,2)+'\n');await browser.close();
+ evidence.result={fails:reporter.fails,skips:reporter.skips,completed,fatalError};fs.writeFileSync(process.env.VF_COMBAT_REPORT||path.join(os.tmpdir(),'vf053-combat.json'),JSON.stringify(evidence,null,2)+'\n');await browser.close();
 }reporter.applyExit();

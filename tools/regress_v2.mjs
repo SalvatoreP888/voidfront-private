@@ -21,7 +21,7 @@ try{
  const choices=await page.evaluate(()=>['v2Defender','v2Attacker'].map(id=>[...document.getElementById(id).options].map(o=>o.value)));
  const expectedFactions=['aegis','martian','helios','nomad','imperium','aurora','militia','federation','xenohive','machine','reavers','choir','crystal','pirates','ancients','veyra','stormglass','loom','inertial','frontier'];
  check('Every legacy and expansion faction is selectable on either side',choices.every(a=>a.length===20&&new Set(a).size===20&&expectedFactions.every(key=>a.includes(key)))&&JSON.stringify(choices[0])===JSON.stringify(choices[1]));
- await page.click('#v2Workspace');await page.waitForFunction(()=>document.getElementById('v2Dialog').open);await page.click('.v2-preset-details summary');await page.select('#v2Preset','militia');await page.click('#v2UsePreset');await page.screenshot({path:'/tmp/vf043-workspace-desktop.png'});
+ await page.click('#v2Workspace');await page.waitForFunction(()=>document.getElementById('v2Dialog').open);await page.click('.v2-preset-details summary');await page.select('#v2Preset','militia');await page.click('#v2UsePreset');await page.screenshot({path:path.join(os.tmpdir(),'vf043-workspace-desktop.png')});
  const untouched=await page.evaluate(()=>({edition:vf().__v2.configuration().edition,dialog:document.getElementById('v2Dialog').open,live:vf().__test.state().factionChoice,form:[document.getElementById('v2Defender').value,document.getElementById('v2Attacker').value]}));
  check('Previewing a setup leaves the running fight intact',untouched.edition==='v3'&&untouched.dialog&&untouched.form[0]==='militia'&&untouched.live[0]==='aegis');
  await page.click('#v2Start');await page.waitForFunction(()=>!document.getElementById('v2Dialog').open);
@@ -78,7 +78,7 @@ try{
  // Use real buttons, browser storage and the gzip worker, then resume the slot.
  await page.click('#v2Workspace');await page.click('#v2TabSaves');await page.type('#v2SaveName','Regression battle');await page.click('#v2SaveBattle');await page.waitForFunction(()=>!document.getElementById('v2Dialog').hasAttribute('aria-busy')&&document.getElementById('v2WorkStatus').textContent.includes('Battle saved'),{timeout:60000});
  check('Player save uses a compression worker and durable slot',await page.evaluate(()=>vf().__v2UI.compression().worker&&document.querySelectorAll('#v2SavedList .v2-save-card').length===1));
- await page.screenshot({path:'/tmp/vf043-saves-desktop.png'});
+ await page.screenshot({path:path.join(os.tmpdir(),'vf043-saves-desktop.png')});
  // Exercise the actual downloaded file and file input, including a different
  // edition in between. The file's captured state is the round-trip reference.
  const downloads=await browser.target().createCDPSession();await downloads.send('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:downloadDir});
@@ -99,7 +99,7 @@ try{
  check('Edition and both selected factions persist on reload',await page.evaluate(()=>{const c=vf().__v2.configuration();return c.edition==='v3'&&c.defender==='aegis'&&c.attacker==='xenohive';}));
  await page.click('#v2Workspace');check('Named battle setups persist on reload',await page.evaluate(()=>[...document.getElementById('v2Preset').options].some(o=>o.textContent==='Persistent V2 setup')));
  await page.click('#v2TabSaves');await page.waitForSelector('#v2SavedList .v2-save-card');check('Saved battles persist across page reload',await page.evaluate(()=>document.querySelectorAll('#v2SavedList .v2-save-card').length===1));
- await page.click('#v2TabSetup');await page.setViewport({width:390,height:844});await page.screenshot({path:'/tmp/vf043-workspace-mobile.png'});
+ await page.click('#v2TabSetup');await page.setViewport({width:390,height:844});await page.screenshot({path:path.join(os.tmpdir(),'vf043-workspace-mobile.png')});
  const mobile=await page.evaluate(()=>{const d=document.getElementById('v2Dialog'),r=d.getBoundingClientRect(),body=d.querySelector('.v2-work-body');return{width:r.width,left:r.left,right:r.right,innerWidth,overflow:d.scrollWidth>d.clientWidth+1,dialog:d.open,scrollable:d.scrollHeight>d.clientHeight||!!body&&body.scrollHeight>body.clientHeight};});check('Mobile workspace fits horizontally and remains scrollable',mobile.left>=0&&mobile.right<=mobile.innerWidth&&!mobile.overflow&&mobile.scrollable,JSON.stringify(mobile));
  await page.keyboard.press('Escape');check('Escape closes the dialog and returns focus to its opener',await page.evaluate(()=>!document.getElementById('v2Dialog').open&&document.activeElement.id==='v2Workspace'));
  check('Zero page and console errors',errors.length===0,errors.join(' | '));summary('V2 player regress');

@@ -156,7 +156,16 @@ standalone builds on a forced-reduced-motion host. Frontier pure contracts
 GitHub CI now runs those Frontier checks against actual published VF063 and
 retains their reports.
 
-These changes affect the cinematic test and CI workflow; all application,
-standalone, golden, build and other test inputs match the original qualification.
+The application, standalone, golden and build inputs match the original
+qualification. Follow-up tooling changes explicitly control the motion fixture,
+register Frontier in CI, and use portable artifact paths; gameplay assertions
+remain unchanged.
 The full source-bound release results above still describe that application;
 the follow-up has separate [raw evidence](../tools/perf_evidence/vf064-merge-readiness.json).
+
+The next Windows run passed Frontier and cinematic checks, then failed while
+writing a screenshot to hard-coded `/tmp` (`D:\tmp` on that runner). Eight
+browser tools now use `path.join(os.tmpdir(), ...)` for screenshots and default
+reports. All eight parse; arsenal, workspace and thruster gates passed in
+both builds (six serial suites). Application and generated-build bytes remain
+unchanged. See [portable CI raw evidence](../tools/perf_evidence/vf064-portable-ci.json).

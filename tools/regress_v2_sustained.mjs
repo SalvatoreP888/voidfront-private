@@ -1,6 +1,8 @@
 // Real V3 production, three-system fighting, capital destruction and portable
 // continuation after switching factions. Software CPU/Canvas.
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import crypto from 'node:crypto';
 import {evidencePath,launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter,readBackendStatus} from './harness.mjs';
 import {setupSustainedBattle} from './sustained_fixture.mjs';
@@ -60,7 +62,7 @@ try{
   check(kind+': complete continuation matches uninterrupted combat',continuation.uninterrupted===continuation.resumed&&continuation.finite&&continuation.roster.length===0,JSON.stringify(continuation));
   if(continuation.afterReset)check(kind+': reset and load release peak packed memory',[continuation.afterReset,continuation.afterLoad].every(s=>s.capacity===0&&s.memoryBytes<131072&&!s.active),JSON.stringify({reset:continuation.afterReset,load:continuation.afterLoad}));
   scenario.backends=await readBackendStatus(page);
-  await page.screenshot({path:'/tmp/'+filename.replace(/\.json$/,'')+'-'+kind+'.png'});
+  await page.screenshot({path:path.join(os.tmpdir(),filename.replace(/\.json$/,'')+'-'+kind+'.png')});
  }
  check('No page or console errors',errors.length===0,errors.join(' | '));summary('V3 sustained combat');completed=true;
 }catch(error){fatalError=String(error);throw error;

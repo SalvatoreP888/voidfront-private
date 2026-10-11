@@ -2,11 +2,13 @@
 // mechanics and doctrine are verified separately by regress_frontier.
 // Physical refit combat, stock coverage, UI, atomic saves, source guards.
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import crypto from 'node:crypto';
 import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter} from './harness.mjs';
 const {browser,args}=await launchBrowser(),{page,errors}=await openAppPage(browser),reporter=createReporter(),{check,summary,applyExit}=reporter;
 const url=new URL(process.env.VF_APP_PATH||'',resolveBaseUrl()).href;
-const output=process.env.VF_ARMAMENT_REPORT||'/tmp/vf058-armaments.json';
+const output=process.env.VF_ARMAMENT_REPORT||path.join(os.tmpdir(),'vf058-armaments.json');
 const source=async()=>{const r=await fetch(url);if(!r.ok)throw Error('Application source unavailable');const entry=await r.text(),files={entry:crypto.createHash('sha256').update(entry).digest('hex')};for(const m of entry.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/g)){const r=await fetch(new URL(m[1],url));if(!r.ok)throw Error('Module unavailable');files[m[1]]=crypto.createHash('sha256').update(await r.text()).digest('hex');}return files;};
 const evidence={label:'software CPU/Canvas; no hardware GPU qualification',url,args,checks:[],errors,source:await source()};
 const record=(name,pass,detail)=>{check(name,pass,detail?JSON.stringify(detail):'');evidence.checks.push({name,pass,detail});};
@@ -72,8 +74,8 @@ try{
  await page.click('#shipyardOpen');await page.click('#yardCategories button:nth-child(4)');
  record('All twelve new components appear as usable Shipyard choices',await page.evaluate(()=>VFComponents.refitSpecs.every(([id])=>!!document.getElementById('yardPart-'+id))));
  await page.click('#yardPart-ion');record('Selecting an ion part shows its actual behavior',await page.evaluate(()=>document.getElementById('yardPartName').textContent==='Ion disruptor'&&document.getElementById('yardPartDetail').textContent.includes('shield')));
- await page.screenshot({path:'/tmp/vf058-shipyard-desktop.png'});await page.setViewport({width:390,height:844});
- record('Mobile editor keeps deploy and canvas visible without horizontal overflow',await page.evaluate(()=>{const d=document.getElementById('shipyardDialog'),b=document.getElementById('yardDeploy').getBoundingClientRect();return d.scrollWidth<=innerWidth&&b.right<=innerWidth&&b.bottom<=innerHeight;}));await page.screenshot({path:'/tmp/vf058-shipyard-mobile.png'});await page.click('#yardClose');
+ await page.screenshot({path:path.join(os.tmpdir(),'vf058-shipyard-desktop.png')});await page.setViewport({width:390,height:844});
+ record('Mobile editor keeps deploy and canvas visible without horizontal overflow',await page.evaluate(()=>{const d=document.getElementById('shipyardDialog'),b=document.getElementById('yardDeploy').getBoundingClientRect();return d.scrollWidth<=innerWidth&&b.right<=innerWidth&&b.bottom<=innerHeight;}));await page.screenshot({path:path.join(os.tmpdir(),'vf058-shipyard-mobile.png')});await page.click('#yardClose');
  record('Page is the populated V3 game',await page.evaluate(()=>document.title.includes('VOIDFRONT V3')&&document.getElementById('v2Workspace').textContent==='V3 Battle'&&document.body.innerText.includes('VOIDFRONT')));
  record('Zero browser/console errors',errors.length===0,errors);
  record('Actual served code stayed frozen throughout testing',JSON.stringify(evidence.source)===JSON.stringify(await source()));

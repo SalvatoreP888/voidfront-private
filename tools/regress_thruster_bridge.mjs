@@ -1,5 +1,7 @@
 // Mock host transaction coverage: no shaders or hardware performance claims.
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import crypto from 'node:crypto';
 import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter} from './harness.mjs';
 const {browser}=await launchBrowser(),{page,errors}=await openAppPage(browser),reporter=createReporter(),{check,summary,applyExit}=reporter,runs=[];
@@ -27,5 +29,5 @@ try{
   if(run.variant.startsWith('failed'))check(run.variant+': full CPU recovery completes the same tick',run.compute.stats.cpuRecoveryTicks===1&&run.compute.active==='cpu');
  }
  check('No page or console errors',errors.length===0,errors.join(' | '));summary('mounted thruster host bridge');completed=true;
-}catch(error){fatalError=String(error);throw error;}finally{const evidence={label:'Mock engine host integration/recovery only; no device/shader qualification',runs,errors,result:{fails:reporter.fails,skips:reporter.skips,completed,fatalError},modules:Object.fromEntries(['03-main.js','09-performance-core.js','10-component-core.js'].map(name=>[name,crypto.createHash('sha256').update(fs.readFileSync(new URL('../modular/js/'+name,import.meta.url))).digest('hex')]))};fs.writeFileSync(process.env.VF_THRUSTER_BRIDGE_REPORT||'/tmp/vf050-thruster-bridge.json',JSON.stringify(evidence,null,2)+'\n');await browser.close();}
+}catch(error){fatalError=String(error);throw error;}finally{const evidence={label:'Mock engine host integration/recovery only; no device/shader qualification',runs,errors,result:{fails:reporter.fails,skips:reporter.skips,completed,fatalError},modules:Object.fromEntries(['03-main.js','09-performance-core.js','10-component-core.js'].map(name=>[name,crypto.createHash('sha256').update(fs.readFileSync(new URL('../modular/js/'+name,import.meta.url))).digest('hex')]))};fs.writeFileSync(process.env.VF_THRUSTER_BRIDGE_REPORT||path.join(os.tmpdir(),'vf050-thruster-bridge.json'),JSON.stringify(evidence,null,2)+'\n');await browser.close();}
 applyExit();
