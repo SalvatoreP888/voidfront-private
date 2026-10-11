@@ -38,7 +38,9 @@ async function install(){await page.evaluate(()=>{
  window.__fc={hold,clean,start,read,fixture,exact,pixels,frame};
  });}
 async function inventory(){return page.evaluate(async()=>{
- const t=vf().__test,v=vf().__v3,rows=[],keys=v.factions().filter(f=>!f.custom),C=VFComponents;
+ // Compare the actual published nineteen-faction inventory in stable order.
+ // Added Frontier geometry, launches and fighter contacts have their own gate.
+ const t=vf().__test,v=vf().__v3,rows=[],keys=v.factions().filter(f=>!f.custom&&f.key!=='frontier'),C=VFComponents;
  for(const faction of keys){await __fc.start(faction.key,faction.key);for(const team of [0,1])for(const type of ['fighter','bomber']){
    const legal=faction.classes.includes(type),s=t.spawn(team,type,70000+team*1300,38000+(type==='bomber'?1000:0),false),row={key:faction.key,team,type,legal,spawned:!!s,data:__fc.read(s)};
    if(s){__fc.hold(s);const h=s.model;let y=0;for(let p=0;p<h.plane;p++)if(h.top[p]>=0){const q=(Math.floor(p/h.nx)+.5-h.ny/2)*h.cs*Math.cos(s.angle)+(p%h.nx+.5-h.nx/2)*h.cs*Math.sin(s.angle);if(Math.abs(q)>Math.abs(y))y=q;}
