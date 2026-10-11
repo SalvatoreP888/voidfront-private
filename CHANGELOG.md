@@ -1,5 +1,12 @@
 # Voidfront — Changelog
 
+## 2026-10-11 — VF-065 fighter ammunition containment hotfix
+
+- Contain failing compact V3 fighter magazines, including detached stores, to their own surviving ammunition cells. Consume only the remaining inventory once; emit no cookoff gun salvos, collateral blast or cookoff recoil.
+- Preserve healthy 480-unit magazines, normal weapon logistics, material fragments, bomber/capital failures and unmarked historical saves. Fresh battles explicitly save `fighter-safety-v1`; both host and worker imports reject conflicting or incompatible markers.
+- Use a short hull-sized local ammunition cue. Generate the standalone from the unchanged twenty-faction modular registry, using builder `vf065-fighter-safety-1`.
+- Add before/after browser reproduction and complete marked/unmarked checkpoint continuation contracts. Exact evidence and environment limits are recorded in `docs/VF065_FIGHTER_SAFETY_VERIFICATION.md`.
+
 ## 2026-10-11 — VF-064: Frontier Defense Command phase 1
 
 - Reacquire refreshed trial-timeline controls during browser tests while preserving disclosure and scroll-position assertions.

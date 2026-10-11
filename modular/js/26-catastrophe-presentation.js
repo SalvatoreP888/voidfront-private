@@ -25,7 +25,7 @@
   function configure(value={}){for(const key of ['enabled','reducedFlash'])if(typeof value[key]==='boolean')prefs[key]=value[key];return{...prefs};}
   function note(input){
    if(!input||typeof input!=='object')return false;const x=Number(input.x??input.position?.x),y=Number(input.y??input.position?.y),time=Number(input.time??input.at??(finite(input.tick)?input.tick/60:0));if(!finite(x)||!finite(y)||!finite(time))return false;
-   const kind=String(input.kind||input.type||input.outcome||'fracture').slice(0,80),compact=input.compact===true&&(family(kind)==='reactor'||['hull-loss','section-detached','debris-impact','engine-exhausted'].includes(kind)),radius=clamp(Number(input.radius??input.size??20)||20,compact?.5:2,compact?32:1200),points=[];
+   const kind=String(input.kind||input.type||input.outcome||'fracture').slice(0,80),compact=input.compact===true&&(family(kind)==='reactor'||['hull-loss','section-detached','debris-impact','engine-exhausted'].includes(kind))||input.fighterSafety==='fighter-safety-v1'&&family(kind)==='magazine',radius=clamp(Number(input.radius??input.size??20)||20,compact?.5:2,compact?32:1200),points=[];
    for(const point of (Array.isArray(input.points)?input.points:[]).slice(0,MAX_POINTS)){const p=copyPoint(point);if(p)points.push(p);}if(!points.length){const end=copyPoint(input.to||input.target);if(end)points.push({x,y},end);}
    const event={id:input.id??serial,serial:serial++,kind,family:family(kind),x,y,time,radius,direction:finite(input.direction)?input.direction:finite(input.angle)?input.angle:finite(input.dx+input.dy)?Math.atan2(input.dy,input.dx):finite(input.rotation)?input.rotation*Math.PI/2:0,points,life:clamp(Number(input.duration??input.life??(/charge|warning|fuse|tension/.test(kind)?3.5:1.8))||1.8,.08,8),label:String(input.label||'').slice(0,60)};
    if(compact){event.compact=true;if(event.family==='fracture')event.life=Math.min(.3,event.life);}
@@ -81,7 +81,8 @@
     if(e.family==='inertial'){
      const radius=e.radius*(warning?.8:.6+age*.4);g.setLineDash([Math.max(2/scale,radius*.12),Math.max(3/scale,radius*.08)]);g.beginPath();g.arc(0,0,radius,-2.4,2.4);g.stroke();g.setLineDash([]);g.globalAlpha=.75*gain;g.beginPath();g.moveTo(radius*.7,-radius*.17);g.lineTo(radius,0);g.lineTo(radius*.7,radius*.17);g.stroke();for(const sign of [-1,1]){g.strokeRect(-radius*.13,sign*radius*.75-radius*.13,radius*.26,radius*.26);}
     }else if(e.family==='magazine'){
-     const distance=e.radius*(.15+age*.9);g.beginPath();g.moveTo(0,0);g.lineTo(distance,-distance*.3);g.moveTo(0,0);g.lineTo(distance,distance*.3);g.stroke();for(let k=0;k<(prefs.reducedFlash?3:7);k++){const angle=(k/6-.5)*.8,d=distance*(.65+(k%3)*.15);g.beginPath();g.moveTo(Math.cos(angle)*d*.65,Math.sin(angle)*d*.65);g.lineTo(Math.cos(angle)*d,Math.sin(angle)*d);g.stroke();}
+     if(e.compact){const r=e.radius;if(warning){g.globalAlpha=.4*gain;g.strokeRect(-r*.3,-r*.3,r*.6,r*.6);}else{g.globalAlpha=q*q*.6*gain;for(let k=0;k<3;k++){const a=k*TAU/3+hash(e.id)%9,d=r*(.2+.45*q);g.beginPath();g.moveTo(Math.cos(a)*d*.35,Math.sin(a)*d*.35);g.lineTo(Math.cos(a)*d,Math.sin(a)*d);g.stroke();}}}
+     else{const distance=e.radius*(.15+age*.9);g.beginPath();g.moveTo(0,0);g.lineTo(distance,-distance*.3);g.moveTo(0,0);g.lineTo(distance,distance*.3);g.stroke();for(let k=0;k<(prefs.reducedFlash?3:7);k++){const angle=(k/6-.5)*.8,d=distance*(.65+(k%3)*.15);g.beginPath();g.moveTo(Math.cos(angle)*d*.65,Math.sin(angle)*d*.65);g.lineTo(Math.cos(angle)*d,Math.sin(angle)*d);g.stroke();}}
     }else if(e.family==='reactor'){
      if(e.compact){
       // Small cores show a local status mark, not a expanding blast radius.

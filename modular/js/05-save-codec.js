@@ -637,6 +637,9 @@
   // a malformed hazard or tether cannot partially replace a running world.
   function validateDramaticState(doc) {
     var extras = doc.globals.extras || {}, rules = extras.player && extras.player.rules || {};
+    var fighterSafety=extras.v2 && extras.v2.fighterSafety;
+    if(fighterSafety!==rules.fighterSafety || fighterSafety!==undefined && fighterSafety!=='fighter-safety-v1')fail('VF_SAVE_FIGHTER_SAFETY','incompatible compact fighter ammunition safety');
+    if(fighterSafety!==undefined && (extras.v2.edition!=='v3' || extras.v2.compactFighters!=='compact-fighters-v1' || rules.compactFighters!=='compact-fighters-v1' || rules.components!==true || extras.catastrophe!=='catastrophe-v1' || rules.catastrophe!=='catastrophe-v1'))fail('VF_SAVE_FIGHTER_SAFETY','fighter ammunition safety requires V3 physical compact craft');
     function error(what) { fail('VF_SAVE_DRAMATIC', what); }
     function object(v, what, allowed, required) {
       if (!v || typeof v !== 'object' || Array.isArray(v)) error('invalid ' + what);
