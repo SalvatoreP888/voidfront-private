@@ -70,6 +70,7 @@ const releaseOther = ['contact_packets','reinforcement_ui','damage_presentation'
 const comparisonDefaults = {VF_BATTLE_SIZES:'1000,2000', VF_AUTONOMOUS:'1'};
 const sameJs = {VF_BASELINE_URL:'$candidate?v3-reference=js', VF_BASELINE_COMMIT:'same content, ordered JS arithmetic', VF_BASELINE_WASM_OFF:'1'};
 const releaseComparisons = [
+  browser('frontier-performance','tools/perf_frontier.mjs'),
   browser('armament-scale','tools/regress_armament_scale.mjs', {env:{VF_ARMAMENT_REFERENCE_URL:'$vf057', VF_BATTLE_SIZES:'1000,2000'}, reports:['VF_ARMAMENT_SCALE_REPORT']}),
   browser('scale-native-js','tools/regress_v2_battle_scale.mjs', {env:{...comparisonDefaults, ...sameJs}}),
   browser('scale-vf056','tools/regress_v2_battle_scale.mjs', {env:{...comparisonDefaults,
@@ -82,7 +83,7 @@ const releaseComparisons = [
 ];
 // VF-057 stock geometry and old arsenal state are checked by the paired scale
 // fixture; the ordinary armaments UI suite does not consume a reference URL.
-compatibility.push(releaseComparisons[0]);
+compatibility.push(releaseComparisons.find(id=>id==='armament-scale'));
 export const gpuCapability = {id:'gpu-capability', executable:'node', args:['tools/regress_gpu_capability.mjs'], browser:true, app:'candidate', env:{}, reports:[]};
 export const tests = Object.fromEntries(steps.map(step => [step.id, step]));
 export const profiles = {core, smoke, compatibility, release:[...new Set([...smoke, ...compatibility, ...releaseOther, ...releaseComparisons])]};

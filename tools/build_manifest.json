@@ -31,14 +31,14 @@
     "modular/js/23-destruction-core.js": "4908cb09edd2f281d2645d705a49817412611c0dbd79a06bb90331ea19d217c4",
     "modular/js/25-exotic-arsenal.js": "08b2034e65cea9fb6e3ea915b7ee5892ee728902b4490cd0927f0d92badbed31",
     "modular/js/26-catastrophe-presentation.js": "6d1b5a410c84b354b328974f81ecf87466466a3af479fab18916da051304cc5d",
-    "modular/js/03-main.js": "61febf4474ac0dea707777dd1da10d221051caa8720eba02ddcd6ee0f589599f",
+    "modular/js/03-main.js": "fe86930fe2395b2fd652cf5e4730bc2664dcde1970a427aafd3f5308c60b45de",
     "modular/js/08-v2-ui.js": "833f1e4575095750abb0c5ba5dc637af57f49e2f9844417acff19bd868b75f2f",
     "modular/js/11-shipyard-ui.js": "d895002971081bd043c64ad9f0e264d43ff9538aa38c37a70e4f0113a0374687",
     "modular/js/22-fleet-studio-ui.js": "f23a493ca6f3bcd993ea9be186a9bf87a658fd89289d3acb2c98c9f36d853f2b"
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "2e18e283b4b5c27d2f8568c16c7e3f95e132f7bc1ddb14e9965ab7c2900dbb19",
-    "chars": 1479982
+    "sha256": "246452b4f17ee679af09c99e500f0a52ee60f32cda574d16b35706d210f8d339",
+    "chars": 1480010
   }
 }
