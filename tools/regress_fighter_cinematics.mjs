@@ -52,6 +52,11 @@ async function inventory(){return page.evaluate(async()=>{
  });}
 let completed=false,fatalError=null;
 try{
+ // Windows hosts can already request reduced motion. Fix the media preference
+ // for the normal-art fixture; the quieter-art gate below still toggles the
+ // player's actual motion/flash options and keeps exact state/pixel assertions.
+ evidence.hostReducedMotion=await page.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
+ await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'no-preference'}]);
  await page.exposeFunction('__fcScreenshot',async name=>{const file=path.join(screenshotDir,name+'.png');fs.mkdirSync(screenshotDir,{recursive:true});await page.screenshot({path:file});evidence.screenshots.push({name,file});});
  evidence.sourceBefore={reference:await servedIdentity(referenceURL),candidate:await servedIdentity(url)};
  await page.setViewport({width:1440,height:900});await open(referenceURL);await install();

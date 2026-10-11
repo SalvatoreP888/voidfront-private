@@ -134,6 +134,29 @@ See the [Frontier guide](FRONTIER_DEFENSE_COMMAND.md),
 
 Revert the VF064 feature commits together and regenerate the standalone to
 roll back. Back up new Frontier saves: older builds cannot resume unsupported
-new components/rules. Older saves remain supported. This branch is a draft
-for owner review; main, licensing and repository visibility were not changed.
-The owner reviews Phase 1 before Phase 2 starts.
+new components/rules. Older saves remain supported. This qualification was presented as a draft
+for owner review; main, licensing and repository visibility were unchanged at
+that point. The owner subsequently authorized merging Phase 1. The remaining
+five factions are future implementation phases.
+
+## Merge-readiness follow-up
+
+GitHub's first Windows run failed the normal/reduced-motion art comparison.
+The renderer also respects the operating system's media preference. Forcing
+Chromium to request reduced motion reproduced that single failure locally;
+both normal and reduced renders were correctly quiet. The fixture now records
+the host preference and explicitly selects `no-preference` before comparing
+the player's actual motion and flash options. All original state and pixel
+assertions remain.
+
+The corrected fighter cinematic gate passed **46/46** in both modular and
+standalone builds on a forced-reduced-motion host. Frontier pure contracts
+(**9**), host/worker save contracts (**4**) and both-build browser gates
+(**30/30** each) passed again, serially. Workflow YAML parsed successfully.
+GitHub CI now runs those Frontier checks against actual published VF063 and
+retains their reports.
+
+These changes affect the cinematic test and CI workflow; all application,
+standalone, golden, build and other test inputs match the original qualification.
+The full source-bound release results above still describe that application;
+the follow-up has separate [raw evidence](../tools/perf_evidence/vf064-merge-readiness.json).
