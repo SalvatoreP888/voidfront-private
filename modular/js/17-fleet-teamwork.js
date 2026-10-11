@@ -20,7 +20,13 @@
   crystal:{name:'Fractal relief',gap:1.2,support:.44,cell:1},
   pirates:{name:'Freebooter rescue',gap:1.65,support:.32,cell:1},
   ancients:{name:'Relic relief',gap:.8,support:.66,cell:1},
-  veyra:{name:'Paired relief',gap:1.4,support:.46,cell:2}
+  veyra:{name:'Paired relief',gap:1.4,support:.46,cell:2},
+  // Capacitor escorts seek lower-pressure gaps independently, cutters favor
+  // both crossing flanks, and counterweight trios commit a stable relief line.
+  // These use the same observed-contact contract as the existing factions.
+  stormglass:{name:'Spaced capacitor relays',gap:1.75,support:.48,cell:1},
+  loom:{name:'Crossing cutter flanks',gap:2.4,support:.30,cell:1},
+  inertial:{name:'Counterweight relief line',gap:.65,support:.74,cell:3}
  };
  for(const key of Object.keys(profiles))Object.freeze(profiles[key]);Object.freeze(profiles);
  function profile(key){return Object.prototype.hasOwnProperty.call(profiles,key)?profiles[key]:profiles.generic;}

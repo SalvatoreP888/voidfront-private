@@ -1,12 +1,12 @@
 # Voidfront current status
 
-Updated 2026-10-10. This is the current navigation/index document. Source
+Updated 2026-10-11. This is the current navigation/index document. Source
 capabilities below are verified against the present modules; completed test
 results belong to the pinned verification reports, not this overview.
 
 ## Implemented source capabilities
 
-- V3 component fleets: 16 factions and 146 legal stock designs, original physical
+- V3 component fleets: 19 factions and 170 legal stock designs, original physical
   weapons, mounted thrusters and component/voxel damage. Existing archives retain
   their stored geometry/loadouts and versioned behavior.
 - Fleet Studio: empty custom factions with the full parts catalogue, roster
@@ -15,6 +15,11 @@ results belong to the pinned verification reports, not this overview.
 - Versioned procedural combat effects, mounted exhaust/maneuver jets, optional
   inertial maneuvering and a persistent editor FRONT arrow. See the
   [Fleet Studio guide](FLEET_STUDIO.md).
+- Dramatic reactor/magazine failures, scram controls, physical safety parts,
+  powered wreck hazards and nine original exotic weapons across three new
+  factions. Five seeded showcases and causal trial timelines support testing
+  layouts. See [the expansion guide](DRAMATIC_DESTRUCTION.md) and
+  [VF-061 qualification](VF061_VERIFICATION.md).
 - Shared `GpuContext` ownership, renderer atlas pinning/reclaim, extracted WGSL,
   compact 25-value motion readback and full-motion fallback/comparison.
 - Pure command/snapshot contracts, full/compact SaveCodec, Battle workspace,
@@ -35,6 +40,10 @@ auto-update and hardware qualification remain separate work.
 
 ## Verification and promotion limits
 
+- [VF-061 verification](VF061_VERIFICATION.md): staged destruction, exotic
+  factions, physical weapon state and preserved legacy behavior. All 110
+  required release gates passed; the known historical audit is separate.
+  Measured software-host massive-battle performance remains below 60 FPS.
 - [VF-060 verification](VF060_VERIFICATION.md): Fleet Studio and combat upgrade
   gates and qualification limits.
 - [VF-059 verification](VF059_VERIFICATION.md): earlier review fixes and their

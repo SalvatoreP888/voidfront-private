@@ -1,0 +1,3043 @@
+{
+  "capturedAt": "2026-10-11T01:45:16.412Z",
+  "label": "Software CPU/Canvas candidate diagnosis; all actors and simulation rules retained",
+  "browser": "Chrome/154.0.8037.57",
+  "args": [
+    "--no-sandbox",
+    "--disable-gpu-sandbox",
+    "--enable-unsafe-swiftshader"
+  ],
+  "viewport": {
+    "width": 1280,
+    "height": 800,
+    "dpr": 1
+  },
+  "host": {
+    "platform": "linux",
+    "arch": "x64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "logicalCpus": 5
+  },
+  "workloads": {
+    "ticks": 120,
+    "renderFrames": 120,
+    "warmupTicks": 120,
+    "cachePrimingTicks": 150,
+    "independentNavigations": true,
+    "liveMs": 5000,
+    "requestedSimulationSpeed": 1
+  },
+  "reproductionCommand": "CHROME_BIN=/usr/bin/chromium node tools/profile_massive_battle.mjs",
+  "notes": [
+    "CDP sampling is a separate diagnostic and never enters the timing measurements.",
+    "Paused render timing draws the minimap each frame; normal running frames use the existing minimap cadence.",
+    "Live frame intervals come from headless software rendering and do not establish hardware FPS.",
+    "Only the existing derived _staticMark is excluded from complete state fingerprints."
+  ],
+  "sourceHashes": {
+    "js/01-compute.js": "c4a101b9b749a7a3ce8dd5e7fe3449cccf0116b55d0b4b80db55ac430d89fb26",
+    "js/02-renderer.js": "99eafdc4bc9885cfcf73c00dee0a180a27785e864b8ba95653234366dcdda759",
+    "js/03-main.js": "041744eb8c797f4a7481b1a96d83de6b3e527dcd0f7b0639d68aff67266c2f86",
+    "js/04-engine-core.js": "cdaecf2e14a18c72e49423a652a89f14d2b33dc069b3962eefeac17bef452d9e",
+    "js/05-save-codec.js": "943be2c3e81fbd5545e6c412f958ea01625087c426909a6e2c00c6731543d275",
+    "js/06-v2-core.js": "741520ef8e8c8dbee679713011ca9a497bf06c9c73dc124af515e88745fef7a7",
+    "js/07-v2-assets.js": "35b1471b6a0c07e976318db157500f97394f38ad51182dcd996a6c77ad4c3a04",
+    "js/08-v2-ui.js": "833f1e4575095750abb0c5ba5dc637af57f49e2f9844417acff19bd868b75f2f",
+    "js/09-performance-core.js": "526cc29afafaf0d94fe40ab21de79cd59a8805167d1de5c77ab407d28d119122",
+    "js/10-component-core.js": "79d827f7aaadfb34f09c7034895f439ab746b64e852c1eb59c2802dda689e669",
+    "js/11-shipyard-ui.js": "d895002971081bd043c64ad9f0e264d43ff9538aa38c37a70e4f0113a0374687",
+    "js/12-battle-pacing.js": "28bfe34292185254904f60a1e7d991153b091db8ae4dac1846bfbde104f08ff7",
+    "js/13-combat-refinement.js": "3fd8b09c8d3e80c40bf7e7f5d70dfd65746cf8e9a5b9e05cf9a424415268d80b",
+    "js/14-veyra.js": "3eb6fbef958b42377eb4a75775c0baa89370d29f4279ebca7ab69f25569e1bbc",
+    "js/15-frontline.js": "1c8f41fa618e74912e01ba929bcc53c136dab7fe62ab91d8589c4dd87a8e6287",
+    "js/16-damage-presentation.js": "543a0eb73bb8d971de6138409970dab0e5cbcfbb61691e4afb4f8362b52a7bba",
+    "js/17-fleet-teamwork.js": "146e41c6641558a843a08e50528350baa395dcf992aa7e75976f5b63fb578d77",
+    "js/18-input-controller.js": "3b83a912e95be68dd1b20d963a305e73c70962e259daae3b700d9510741a686e",
+    "js/19-hud-metrics.js": "92bbc28504de60023a887b7cd02101a60d36a467e1a6d4fa47969933a2adb9cf",
+    "js/20-custom-factions.js": "d66eb1822efc46377f596063e6c896f1123c07303d61e199a2c101f7d3642a7f",
+    "js/21-combat-presentation.js": "2b01fc09a351da5ec63a210e9e845e9680daee91d30724e624221b6970c75ace",
+    "js/22-fleet-studio-ui.js": "f23a493ca6f3bcd993ea9be186a9bf87a658fd89289d3acb2c98c9f36d853f2b",
+    "js/23-destruction-core.js": "216d95862d54aadc311a86424d9abd79c428e474af0236e67af65cc9fa499fc0",
+    "js/24-faction-expansion.js": "a93df7a6446e38393532f77e9b7e1223c7fc1e2b01356d46afe2809753d2165a",
+    "js/25-exotic-arsenal.js": "0cd0fd2d63b87efab01e7919a39d7ecbc713d5e82724f866cf2a38dda20ddacf",
+    "js/26-catastrophe-presentation.js": "b8bf70682cd13cafb9a28b424b85fd8cb295df56029428ea49a67d0b8533d485",
+    "css/01-voidfront.css": "11885524a0b1deaf416e1c475b5eb6f43a286c48bc62168691c9d08897264d1c",
+    "css/02-living-fleets.css": "d593a398dd986eabb888e3e3fc255da7e334c397d4ff1cf066ddd29e00fdd64f",
+    "css/03-v2.css": "001c018f34d9bc8f0b1bbdc1a6c0f449c21de531193d3e54f39bd592240aa49c",
+    "css/04-shipyard.css": "b7a0009ecf693b6c6515319f2a3d2a4130033880c81651895281152b76bc6ef2",
+    "css/05-fleet-studio.css": "2c8bc7f312fef51867b4ccf52dfda9fe64c8adb9e5506727dc619a5b40203e42",
+    "css/06-catastrophe.css": "fade9f6a7ebda1ec5ae4f0f4765bd5c434dd7ed19e066546a75c597ce11969f8",
+    "index.html": "af20bfb5adafc87f1be51ce451bcca6fc0b30ea95d39b9b39b9845df91679e1e"
+  },
+  "fixtures": {
+    "combat-2000": {
+      "spec": {
+        "ships": 2000,
+        "defender": "aegis",
+        "attacker": "xenohive"
+      },
+      "setup": {
+        "ships": 2000,
+        "fighters": 1940,
+        "escorts": 36,
+        "bombers": 24
+      },
+      "backends": {
+        "compute": {
+          "active": "cpu",
+          "preference": "cpu",
+          "checking": false,
+          "inFlight": false,
+          "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+          "stats": {
+            "gpuTicks": 0,
+            "cpuRecoveryTicks": 0,
+            "safetyCorrections": 0,
+            "topologyVolumes": 0,
+            "queuedCommands": 0,
+            "lastTickMs": 0,
+            "safetyScans": 0,
+            "safetyIslands": 0,
+            "safetyIslandShips": 0,
+            "safetyFallbacks": 0,
+            "cpuTickMs": 24.389784996298697
+          },
+          "performanceTrial": {
+            "samples": [],
+            "decision": null,
+            "reprobing": false
+          },
+          "errors": [
+            "No compatible WebGPU adapter."
+          ],
+          "lossGuard": {
+            "count": 0,
+            "first": 0
+          },
+          "device": null
+        },
+        "graphics": {
+          "preference": "canvas",
+          "active": "canvas",
+          "checking": false,
+          "reason": "Canvas renderer selected. All gameplay features stay active.",
+          "errors": [
+            "No WebGPU adapter was available. Canvas 2D remains active."
+          ],
+          "secureContext": true,
+          "apiAvailable": true,
+          "stats": null,
+          "adapter": null,
+          "contextId": null,
+          "lossGuard": {
+            "count": 0,
+            "first": 0
+          }
+        },
+        "dom": {
+          "rendererStatusText": "CANVAS 2D ACTIVE",
+          "rendererBackend": "canvas",
+          "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+          "rendererBadge": "CANVAS 2D",
+          "simulationStatusText": "COMPATIBILITY SIMULATION",
+          "simulationEngine": "cpu",
+          "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+          "simulationBadge": "CPU SIM",
+          "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+          "simulationTests": "DEVICE TESTS NOT YET RUN"
+        }
+      },
+      "uninstrumentedTick": {
+        "ticks": 120,
+        "msPerTick": 23.635833333308497
+      },
+      "tickState": {
+        "sha256": "28f82d7e146f7be8f95a4c555336c893581daad8f3636749b45ef73647d12c58",
+        "bytes": 12644859,
+        "rng": 755033089
+      },
+      "tickProfile": {
+        "sampledDurationMs": 3374.494,
+        "topSelf": [
+          {
+            "name": "moveShip",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1759,
+            "selfMs": 265.5459999999998,
+            "inclusiveMs": 1546.0330000000022
+          },
+          {
+            "name": "wasm-function[3]",
+            "url": "wasm://wasm/933535c2",
+            "line": 1,
+            "selfMs": 252.65799999999996,
+            "inclusiveMs": 254.82199999999995
+          },
+          {
+            "name": "(program)",
+            "url": "",
+            "line": 0,
+            "selfMs": 215.47100000000003,
+            "inclusiveMs": 215.47100000000003
+          },
+          {
+            "name": "step",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1932,
+            "selfMs": 190.73100000000005,
+            "inclusiveMs": 3069.001000000012
+          },
+          {
+            "name": "updateEscalationArsenals",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 4081,
+            "selfMs": 185.9489999999999,
+            "inclusiveMs": 441.52400000000006
+          },
+          {
+            "name": "integrateThrusters",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 3034,
+            "selfMs": 149.47499999999988,
+            "inclusiveMs": 356.26399999999967
+          },
+          {
+            "name": "chooseEscalationTarget",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 3988,
+            "selfMs": 148.78699999999995,
+            "inclusiveMs": 149.83599999999996
+          },
+          {
+            "name": "wasm-function[5]",
+            "url": "wasm://wasm/933535c2",
+            "line": 1,
+            "selfMs": 129.4189999999999,
+            "inclusiveMs": 211.10199999999978
+          },
+          {
+            "name": "separateShips",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1918,
+            "selfMs": 92.60199999999995,
+            "inclusiveMs": 455.48
+          },
+          {
+            "name": "terranClearLane",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 3624,
+            "selfMs": 89.96299999999995,
+            "inclusiveMs": 95.33499999999994
+          },
+          {
+            "name": "solvePropulsion",
+            "url": "http://127.0.0.1:8742/js/10-component-core.js",
+            "line": 383,
+            "selfMs": 62.29600000000003,
+            "inclusiveMs": 62.29600000000003
+          },
+          {
+            "name": "step",
+            "url": "http://127.0.0.1:8742/js/23-destruction-core.js",
+            "line": 163,
+            "selfMs": 61.295,
+            "inclusiveMs": 95.04399999999997
+          },
+          {
+            "name": "steeringVelocity",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1703,
+            "selfMs": 57.644999999999996,
+            "inclusiveMs": 563.6080000000009
+          },
+          {
+            "name": "moveSafe",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1856,
+            "selfMs": 56.25500000000002,
+            "inclusiveMs": 78.758
+          },
+          {
+            "name": "wasm-function[6]",
+            "url": "wasm://wasm/933535c2",
+            "line": 1,
+            "selfMs": 49.50600000000002,
+            "inclusiveMs": 54.888000000000034
+          },
+          {
+            "name": "prepare",
+            "url": "http://127.0.0.1:8742/js/09-performance-core.js",
+            "line": 64,
+            "selfMs": 45.210000000000015,
+            "inclusiveMs": 80.729
+          },
+          {
+            "name": "updateHumanArsenals",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 3711,
+            "selfMs": 43.304000000000016,
+            "inclusiveMs": 187.67599999999987
+          },
+          {
+            "name": "pilotCombatGoal",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1644,
+            "selfMs": 43.09299999999999,
+            "inclusiveMs": 65.704
+          },
+          {
+            "name": "nearest",
+            "url": "http://127.0.0.1:8742/js/13-combat-refinement.js",
+            "line": 64,
+            "selfMs": 40.503,
+            "inclusiveMs": 62.14300000000001
+          },
+          {
+            "name": "selectMountTarget",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 3596,
+            "selfMs": 39.94100000000001,
+            "inclusiveMs": 42.04200000000001
+          },
+          {
+            "name": "rememberDrive",
+            "url": "http://127.0.0.1:8742/js/21-combat-presentation.js",
+            "line": 11,
+            "selfMs": 39.931000000000004,
+            "inclusiveMs": 39.931000000000004
+          },
+          {
+            "name": "publishGrids",
+            "url": "http://127.0.0.1:8742/js/09-performance-core.js",
+            "line": 128,
+            "selfMs": 37.907,
+            "inclusiveMs": 50.856000000000016
+          },
+          {
+            "name": "(garbage collector)",
+            "url": "",
+            "line": 0,
+            "selfMs": 36.091,
+            "inclusiveMs": 36.091
+          },
+          {
+            "name": "prepareAll",
+            "url": "http://127.0.0.1:8742/js/09-performance-core.js",
+            "line": 119,
+            "selfMs": 35.27199999999999,
+            "inclusiveMs": 95.70299999999995
+          },
+          {
+            "name": "sensorRange",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 6183,
+            "selfMs": 33.909,
+            "inclusiveMs": 33.909
+          },
+          {
+            "name": "updateRounds",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 2639,
+            "selfMs": 31.922000000000004,
+            "inclusiveMs": 61.679
+          },
+          {
+            "name": "interstellarGoal",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 4958,
+            "selfMs": 26.941000000000003,
+            "inclusiveMs": 46.58500000000001
+          },
+          {
+            "name": "wasm-function[1]",
+            "url": "wasm://wasm/933535c2",
+            "line": 1,
+            "selfMs": 26.795000000000005,
+            "inclusiveMs": 26.795000000000005
+          },
+          {
+            "name": "write",
+            "url": "http://127.0.0.1:8742/js/09-performance-core.js",
+            "line": 114,
+            "selfMs": 24.826,
+            "inclusiveMs": 24.826
+          },
+          {
+            "name": "step",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 6566,
+            "selfMs": 24.696,
+            "inclusiveMs": 3096.9360000000124
+          },
+          {
+            "name": "ordinal",
+            "url": "http://127.0.0.1:8742/js/09-performance-core.js",
+            "line": 57,
+            "selfMs": 23.693,
+            "inclusiveMs": 32.306
+          },
+          {
+            "name": "moveSafe",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1856,
+            "selfMs": 22.614,
+            "inclusiveMs": 41.56600000000001
+          },
+          {
+            "name": "angdiff",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 223,
+            "selfMs": 22.587000000000003,
+            "inclusiveMs": 23.66100000000001
+          },
+          {
+            "name": "finishExpansionTick",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 630,
+            "selfMs": 22.11,
+            "inclusiveMs": 117.15399999999994
+          },
+          {
+            "name": "steeringQuery",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1686,
+            "selfMs": 21.623000000000005,
+            "inclusiveMs": 21.623000000000005
+          }
+        ],
+        "topInclusive": [
+          {
+            "name": "step",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 6566,
+            "selfMs": 24.696,
+            "inclusiveMs": 3096.9360000000124
+          },
+          {
+            "name": "step",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1932,
+            "selfMs": 190.73100000000005,
+            "inclusiveMs": 3069.001000000012
+          },
+          {
+            "name": "moveShip",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1759,
+            "selfMs": 265.5459999999998,
+            "inclusiveMs": 1546.0330000000022
+          },
+          {
+            "name": "steeringVelocity",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1703,
+            "selfMs": 57.644999999999996,
+            "inclusiveMs": 563.6080000000009
+          },
+          {
+            "name": "separateShips",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1918,
+            "selfMs": 92.60199999999995,
+            "inclusiveMs": 455.48
+          },
+          {
+            "name": "updateEscalationArsenals",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 4081,
+            "selfMs": 185.9489999999999,
+            "inclusiveMs": 441.52400000000006
+          },
+          {
+            "name": "integrateThrusters",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 3034,
+            "selfMs": 149.47499999999988,
+            "inclusiveMs": 356.26399999999967
+          },
+          {
+            "name": "calculate",
+            "url": "http://127.0.0.1:8742/js/09-performance-core.js",
+            "line": 90,
+            "selfMs": 13.994,
+            "inclusiveMs": 352.7700000000001
+          },
+          {
+            "name": "solve",
+            "url": "http://127.0.0.1:8742/js/09-performance-core.js",
+            "line": 142,
+            "selfMs": 3.058,
+            "inclusiveMs": 215.23999999999978
+          },
+          {
+            "name": "updateHumanArsenals",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 3711,
+            "selfMs": 43.304000000000016,
+            "inclusiveMs": 187.67599999999987
+          },
+          {
+            "name": "chooseEscalationTarget",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 3988,
+            "selfMs": 148.78699999999995,
+            "inclusiveMs": 149.83599999999996
+          },
+          {
+            "name": "finishExpansionTick",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 630,
+            "selfMs": 22.11,
+            "inclusiveMs": 117.15399999999994
+          },
+          {
+            "name": "prepareAll",
+            "url": "http://127.0.0.1:8742/js/09-performance-core.js",
+            "line": 119,
+            "selfMs": 35.27199999999999,
+            "inclusiveMs": 95.70299999999995
+          },
+          {
+            "name": "terranClearLane",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 3624,
+            "selfMs": 89.96299999999995,
+            "inclusiveMs": 95.33499999999994
+          },
+          {
+            "name": "step",
+            "url": "http://127.0.0.1:8742/js/23-destruction-core.js",
+            "line": 163,
+            "selfMs": 61.295,
+            "inclusiveMs": 95.04399999999997
+          },
+          {
+            "name": "prepare",
+            "url": "http://127.0.0.1:8742/js/09-performance-core.js",
+            "line": 64,
+            "selfMs": 45.210000000000015,
+            "inclusiveMs": 80.729
+          },
+          {
+            "name": "moveSafe",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1856,
+            "selfMs": 56.25500000000002,
+            "inclusiveMs": 78.758
+          },
+          {
+            "name": "pilotCombatGoal",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1644,
+            "selfMs": 43.09299999999999,
+            "inclusiveMs": 65.704
+          },
+          {
+            "name": "solvePropulsion",
+            "url": "http://127.0.0.1:8742/js/10-component-core.js",
+            "line": 383,
+            "selfMs": 62.29600000000003,
+            "inclusiveMs": 62.29600000000003
+          },
+          {
+            "name": "nearest",
+            "url": "http://127.0.0.1:8742/js/13-combat-refinement.js",
+            "line": 64,
+            "selfMs": 40.503,
+            "inclusiveMs": 62.14300000000001
+          },
+          {
+            "name": "updateRounds",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 2639,
+            "selfMs": 31.922000000000004,
+            "inclusiveMs": 61.679
+          },
+          {
+            "name": "ordinal",
+            "url": "http://127.0.0.1:8742/js/09-performance-core.js",
+            "line": 118,
+            "selfMs": 0,
+            "inclusiveMs": 55.22200000000001
+          },
+          {
+            "name": "ordinal",
+            "url": "http://127.0.0.1:8742/js/09-performance-core.js",
+            "line": 57,
+            "selfMs": 20.674,
+            "inclusiveMs": 55.22200000000001
+          },
+          {
+            "name": "publishGrids",
+            "url": "http://127.0.0.1:8742/js/09-performance-core.js",
+            "line": 128,
+            "selfMs": 37.907,
+            "inclusiveMs": 50.856000000000016
+          },
+          {
+            "name": "goalFor",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1313,
+            "selfMs": 3.234,
+            "inclusiveMs": 49.819
+          },
+          {
+            "name": "interstellarGoal",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 4958,
+            "selfMs": 26.941000000000003,
+            "inclusiveMs": 46.58500000000001
+          },
+          {
+            "name": "selectMountTarget",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 3596,
+            "selfMs": 39.94100000000001,
+            "inclusiveMs": 42.04200000000001
+          },
+          {
+            "name": "moveSafe",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1856,
+            "selfMs": 22.614,
+            "inclusiveMs": 41.56600000000001
+          },
+          {
+            "name": "rememberDrive",
+            "url": "http://127.0.0.1:8742/js/21-combat-presentation.js",
+            "line": 11,
+            "selfMs": 39.931000000000004,
+            "inclusiveMs": 39.931000000000004
+          },
+          {
+            "name": "updateBeam",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 3691,
+            "selfMs": 12.303,
+            "inclusiveMs": 39.30200000000001
+          },
+          {
+            "name": "obstacleGoal",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1390,
+            "selfMs": 12.346999999999998,
+            "inclusiveMs": 38.986000000000004
+          },
+          {
+            "name": "shellSpeed",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 2842,
+            "selfMs": 17.610000000000003,
+            "inclusiveMs": 36.97299999999999
+          },
+          {
+            "name": "updateInterceptorArsenals",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 5314,
+            "selfMs": 16.848,
+            "inclusiveMs": 35.25200000000001
+          },
+          {
+            "name": "sensorRange",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 6183,
+            "selfMs": 33.909,
+            "inclusiveMs": 33.909
+          },
+          {
+            "name": "ordinal",
+            "url": "http://127.0.0.1:8742/js/09-performance-core.js",
+            "line": 57,
+            "selfMs": 23.693,
+            "inclusiveMs": 32.306
+          }
+        ]
+      },
+      "tickStages": {
+        "enabled": true,
+        "cap": 512,
+        "requested": 1,
+        "actual": null,
+        "stages": {
+          "renderScene": {
+            "count": 6,
+            "n": 6,
+            "totalMs": 46.8,
+            "p50": 7,
+            "p95": 11.8,
+            "p99": 11.8,
+            "max": 11.8
+          },
+          "updateHUD": {
+            "count": 2,
+            "n": 2,
+            "totalMs": 4.2,
+            "p50": 2.4,
+            "p95": 2.4,
+            "p99": 2.4,
+            "max": 2.4
+          },
+          "movement": {
+            "count": 120,
+            "n": 120,
+            "totalMs": 1727.7,
+            "p50": 13.5,
+            "p95": 21.1,
+            "p99": 24.9,
+            "max": 27.7
+          },
+          "shipContacts": {
+            "count": 120,
+            "n": 120,
+            "totalMs": 468.3,
+            "p50": 3.7,
+            "p95": 5.8,
+            "p99": 6.7,
+            "max": 6.9
+          },
+          "arsenals": {
+            "count": 120,
+            "n": 120,
+            "totalMs": 676.2,
+            "p50": 4.9,
+            "p95": 10.8,
+            "p99": 12.8,
+            "max": 19
+          },
+          "updateRounds": {
+            "count": 120,
+            "n": 120,
+            "totalMs": 61.5,
+            "p50": 0.5,
+            "p95": 1.1,
+            "p99": 1.5,
+            "max": 2.1
+          },
+          "updateWrecks": {
+            "count": 120,
+            "n": 120,
+            "totalMs": 1.2,
+            "p50": 0,
+            "p95": 0.1,
+            "p99": 0.1,
+            "max": 0.1
+          },
+          "step": {
+            "count": 120,
+            "n": 120,
+            "totalMs": 3134.3,
+            "p50": 24.7,
+            "p95": 37.1,
+            "p99": 46,
+            "max": 46.2
+          }
+        }
+      },
+      "renderStateBefore": {
+        "sha256": "28f82d7e146f7be8f95a4c555336c893581daad8f3636749b45ef73647d12c58",
+        "bytes": 12644859,
+        "rng": 755033089
+      },
+      "pixelsBefore": {
+        "space": {
+          "width": 928,
+          "height": 634,
+          "sha256": "bc8602293841ca097263a41dd412e6c0a481254f197005546031a16ed43fd048"
+        },
+        "map": {
+          "width": 306,
+          "height": 186,
+          "sha256": "3cdac4f6b065a439d48ad62e4fcc09c315d70491d351709d42a15b2b610cf2ae"
+        }
+      },
+      "uninstrumentedRender": {
+        "frames": 120,
+        "msPerFrame": 9.25
+      },
+      "renderStateAfter": {
+        "sha256": "28f82d7e146f7be8f95a4c555336c893581daad8f3636749b45ef73647d12c58",
+        "bytes": 12644859,
+        "rng": 755033089
+      },
+      "pixelsAfter": {
+        "space": {
+          "width": 928,
+          "height": 634,
+          "sha256": "bc8602293841ca097263a41dd412e6c0a481254f197005546031a16ed43fd048"
+        },
+        "map": {
+          "width": 306,
+          "height": 186,
+          "sha256": "3cdac4f6b065a439d48ad62e4fcc09c315d70491d351709d42a15b2b610cf2ae"
+        }
+      },
+      "renderProfile": {
+        "sampledDurationMs": 1223.418,
+        "topSelf": [
+          {
+            "name": "restore",
+            "url": "",
+            "line": 0,
+            "selfMs": 336.51899999999995,
+            "inclusiveMs": 336.51899999999995
+          },
+          {
+            "name": "(program)",
+            "url": "",
+            "line": 0,
+            "selfMs": 106.35199999999998,
+            "inclusiveMs": 106.35199999999998
+          },
+          {
+            "name": "restore",
+            "url": "",
+            "line": 0,
+            "selfMs": 102.92499999999995,
+            "inclusiveMs": 102.92499999999995
+          },
+          {
+            "name": "fillRect",
+            "url": "",
+            "line": 0,
+            "selfMs": 100.51500000000003,
+            "inclusiveMs": 100.51500000000003
+          },
+          {
+            "name": "save",
+            "url": "",
+            "line": 0,
+            "selfMs": 93.14299999999997,
+            "inclusiveMs": 93.14299999999997
+          },
+          {
+            "name": "fillRect",
+            "url": "",
+            "line": 0,
+            "selfMs": 51.44800000000001,
+            "inclusiveMs": 51.44800000000001
+          },
+          {
+            "name": "fillRect",
+            "url": "",
+            "line": 0,
+            "selfMs": 33.236,
+            "inclusiveMs": 33.236
+          },
+          {
+            "name": "drawComponentWeaponsEnhanced",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 742,
+            "selfMs": 32.368,
+            "inclusiveMs": 32.368
+          },
+          {
+            "name": "drawComponentWeapons",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 732,
+            "selfMs": 29.106,
+            "inclusiveMs": 61.47400000000002
+          },
+          {
+            "name": "restore",
+            "url": "",
+            "line": 0,
+            "selfMs": 26.756000000000004,
+            "inclusiveMs": 26.756000000000004
+          },
+          {
+            "name": "(garbage collector)",
+            "url": "",
+            "line": 0,
+            "selfMs": 25.935,
+            "inclusiveMs": 25.935
+          },
+          {
+            "name": "renderScene",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1134,
+            "selfMs": 21.619,
+            "inclusiveMs": 1058.795000000001
+          },
+          {
+            "name": "drawMap",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 2007,
+            "selfMs": 20.614,
+            "inclusiveMs": 127.563
+          },
+          {
+            "name": "(idle)",
+            "url": "",
+            "line": 0,
+            "selfMs": 20.533,
+            "inclusiveMs": 20.533
+          },
+          {
+            "name": "shipArtCurrent",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1078,
+            "selfMs": 16.661,
+            "inclusiveMs": 216.41599999999997
+          },
+          {
+            "name": "drawShips",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 965,
+            "selfMs": 13.988,
+            "inclusiveMs": 668.6670000000004
+          },
+          {
+            "name": "trail",
+            "url": "http://127.0.0.1:8742/js/21-combat-presentation.js",
+            "line": 24,
+            "selfMs": 10.849999999999998,
+            "inclusiveMs": 23.783
+          },
+          {
+            "name": "stroke",
+            "url": "",
+            "line": 0,
+            "selfMs": 9.745,
+            "inclusiveMs": 9.745
+          },
+          {
+            "name": "drawTransfers",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 2005,
+            "selfMs": 8.623000000000001,
+            "inclusiveMs": 9.689
+          },
+          {
+            "name": "save",
+            "url": "",
+            "line": 0,
+            "selfMs": 8.622,
+            "inclusiveMs": 8.622
+          },
+          {
+            "name": "stroke",
+            "url": "",
+            "line": 0,
+            "selfMs": 7.579000000000001,
+            "inclusiveMs": 7.579000000000001
+          },
+          {
+            "name": "drawOrdnanceReference",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 2826,
+            "selfMs": 7.55,
+            "inclusiveMs": 125.58899999999994
+          },
+          {
+            "name": "draw",
+            "url": "http://127.0.0.1:8742/js/21-combat-presentation.js",
+            "line": 17,
+            "selfMs": 6.482,
+            "inclusiveMs": 17.229000000000003
+          },
+          {
+            "name": "save",
+            "url": "",
+            "line": 0,
+            "selfMs": 6.4620000000000015,
+            "inclusiveMs": 6.4620000000000015
+          },
+          {
+            "name": "triadMap",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 5167,
+            "selfMs": 6.434,
+            "inclusiveMs": 106.94900000000001
+          },
+          {
+            "name": "drawSeeker",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 4332,
+            "selfMs": 5.389000000000001,
+            "inclusiveMs": 75.113
+          },
+          {
+            "name": "shipArt",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1077,
+            "selfMs": 5.380000000000001,
+            "inclusiveMs": 654.6790000000003
+          },
+          {
+            "name": "save",
+            "url": "",
+            "line": 0,
+            "selfMs": 5.348,
+            "inclusiveMs": 5.348
+          },
+          {
+            "name": "engine",
+            "url": "http://127.0.0.1:8742/js/21-combat-presentation.js",
+            "line": 12,
+            "selfMs": 4.34,
+            "inclusiveMs": 18.367
+          },
+          {
+            "name": "save",
+            "url": "",
+            "line": 0,
+            "selfMs": 4.331999999999999,
+            "inclusiveMs": 4.331999999999999
+          },
+          {
+            "name": "drawShield",
+            "url": "http://127.0.0.1:8742/js/26-catastrophe-presentation.js",
+            "line": 40,
+            "selfMs": 4.323,
+            "inclusiveMs": 17.3
+          },
+          {
+            "name": "save",
+            "url": "",
+            "line": 0,
+            "selfMs": 4.3229999999999995,
+            "inclusiveMs": 4.3229999999999995
+          },
+          {
+            "name": "drawImage",
+            "url": "",
+            "line": 0,
+            "selfMs": 4.319999999999999,
+            "inclusiveMs": 4.319999999999999
+          },
+          {
+            "name": "drawInterceptorWeapons",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 4339,
+            "selfMs": 4.049,
+            "inclusiveMs": 4.049
+          },
+          {
+            "name": "fill",
+            "url": "",
+            "line": 0,
+            "selfMs": 3.2520000000000002,
+            "inclusiveMs": 3.2520000000000002
+          }
+        ],
+        "topInclusive": [
+          {
+            "name": "render",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 76,
+            "selfMs": 0,
+            "inclusiveMs": 1058.795000000001
+          },
+          {
+            "name": "renderScene",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1134,
+            "selfMs": 21.619,
+            "inclusiveMs": 1058.795000000001
+          },
+          {
+            "name": "drawShips",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 965,
+            "selfMs": 13.988,
+            "inclusiveMs": 668.6670000000004
+          },
+          {
+            "name": "shipArt",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1077,
+            "selfMs": 5.380000000000001,
+            "inclusiveMs": 654.6790000000003
+          },
+          {
+            "name": "shipArtCurrent",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1078,
+            "selfMs": 16.661,
+            "inclusiveMs": 216.41599999999997
+          },
+          {
+            "name": "drawOrdnance",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 2825,
+            "selfMs": 3.2279999999999998,
+            "inclusiveMs": 209.67499999999995
+          },
+          {
+            "name": "drawMap",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 2007,
+            "selfMs": 20.614,
+            "inclusiveMs": 127.563
+          },
+          {
+            "name": "drawOrdnanceReference",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 2826,
+            "selfMs": 7.55,
+            "inclusiveMs": 125.58899999999994
+          },
+          {
+            "name": "triadMap",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 5167,
+            "selfMs": 6.434,
+            "inclusiveMs": 106.94900000000001
+          },
+          {
+            "name": "pose",
+            "url": "http://127.0.0.1:8742/js/21-combat-presentation.js",
+            "line": 26,
+            "selfMs": 3.221,
+            "inclusiveMs": 96.36399999999996
+          },
+          {
+            "name": "drawSeeker",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 4332,
+            "selfMs": 5.389000000000001,
+            "inclusiveMs": 75.113
+          },
+          {
+            "name": "drawComponentWeapons",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 732,
+            "selfMs": 29.106,
+            "inclusiveMs": 61.47400000000002
+          },
+          {
+            "name": "drawComponentWeaponsEnhanced",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 742,
+            "selfMs": 32.368,
+            "inclusiveMs": 32.368
+          },
+          {
+            "name": "trail",
+            "url": "http://127.0.0.1:8742/js/21-combat-presentation.js",
+            "line": 24,
+            "selfMs": 10.849999999999998,
+            "inclusiveMs": 23.783
+          },
+          {
+            "name": "engineArt",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1059,
+            "selfMs": 0,
+            "inclusiveMs": 18.367
+          },
+          {
+            "name": "engine",
+            "url": "http://127.0.0.1:8742/js/21-combat-presentation.js",
+            "line": 12,
+            "selfMs": 4.34,
+            "inclusiveMs": 18.367
+          },
+          {
+            "name": "drawShield",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 2226,
+            "selfMs": 0,
+            "inclusiveMs": 17.3
+          },
+          {
+            "name": "drawShield",
+            "url": "http://127.0.0.1:8742/js/26-catastrophe-presentation.js",
+            "line": 40,
+            "selfMs": 4.323,
+            "inclusiveMs": 17.3
+          },
+          {
+            "name": "draw",
+            "url": "http://127.0.0.1:8742/js/21-combat-presentation.js",
+            "line": 17,
+            "selfMs": 6.482,
+            "inclusiveMs": 17.229000000000003
+          },
+          {
+            "name": "frame",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1219,
+            "selfMs": 0,
+            "inclusiveMs": 10.927000000000001
+          },
+          {
+            "name": "render",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 76,
+            "selfMs": 0,
+            "inclusiveMs": 10.927000000000001
+          },
+          {
+            "name": "renderScene",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1134,
+            "selfMs": 1.073,
+            "inclusiveMs": 10.927000000000001
+          },
+          {
+            "name": "drawTransfers",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 2005,
+            "selfMs": 8.623000000000001,
+            "inclusiveMs": 9.689
+          },
+          {
+            "name": "drawSolarBodies",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1968,
+            "selfMs": 1.085,
+            "inclusiveMs": 8.651
+          },
+          {
+            "name": "drawSystemRegions",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 5101,
+            "selfMs": 2.159,
+            "inclusiveMs": 6.490999999999999
+          },
+          {
+            "name": "drawFort",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1994,
+            "selfMs": 1.076,
+            "inclusiveMs": 5.396
+          },
+          {
+            "name": "drawInterceptorWeapons",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 4339,
+            "selfMs": 4.049,
+            "inclusiveMs": 4.049
+          },
+          {
+            "name": "drawOrdnance",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 2825,
+            "selfMs": 0,
+            "inclusiveMs": 3.229
+          },
+          {
+            "name": "drawWarpAnchor",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1983,
+            "selfMs": 0,
+            "inclusiveMs": 3.215
+          },
+          {
+            "name": "drawShips",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 965,
+            "selfMs": 0,
+            "inclusiveMs": 3.1660000000000004
+          },
+          {
+            "name": "shipArt",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1077,
+            "selfMs": 0,
+            "inclusiveMs": 3.1660000000000004
+          },
+          {
+            "name": "drawSolarBodies",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1968,
+            "selfMs": 0,
+            "inclusiveMs": 2.383
+          },
+          {
+            "name": "drawEscalationBeams",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 4144,
+            "selfMs": 2.157,
+            "inclusiveMs": 2.157
+          },
+          {
+            "name": "draw",
+            "url": "http://127.0.0.1:8742/js/26-catastrophe-presentation.js",
+            "line": 70,
+            "selfMs": 1.081,
+            "inclusiveMs": 2.1550000000000002
+          },
+          {
+            "name": "drawComponentWeapons",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 732,
+            "selfMs": 1.078,
+            "inclusiveMs": 2.154
+          }
+        ]
+      },
+      "renderStages": {
+        "enabled": true,
+        "cap": 512,
+        "requested": 1,
+        "actual": null,
+        "stages": {
+          "renderScene": {
+            "count": 126,
+            "n": 126,
+            "totalMs": 1116.5,
+            "p50": 4.1,
+            "p95": 29.8,
+            "p99": 31.8,
+            "max": 35.1
+          },
+          "updateHUD": {
+            "count": 1,
+            "n": 1,
+            "totalMs": 1.9,
+            "p50": 1.9,
+            "p95": 1.9,
+            "p99": 1.9,
+            "max": 1.9
+          }
+        }
+      },
+      "liveStartState": {
+        "sha256": "01812d6e9de2665df8ffe71fc0ef8669b72bf3ae522b40bb3dca123c539b5959",
+        "bytes": 12373923,
+        "rng": 443313014
+      },
+      "live": {
+        "wallMs": 5023.39999999851,
+        "advancedSeconds": 2.0833333333333264,
+        "advancedTicks": 125,
+        "requestedSpeed": 1,
+        "actualSpeed": 0.4147257501560585,
+        "intervalCount": 124,
+        "intervalsMs": [
+          50,
+          33.30000000000018,
+          33.30000000000018,
+          50,
+          50,
+          33.399999999999636,
+          33.30000000000018,
+          33.30000000000018,
+          50.099999999999454,
+          33.30000000000018,
+          33.30000000000018,
+          50.099999999999454,
+          49.900000000000546,
+          33.30000000000018,
+          33.399999999999636,
+          33.29999999999927,
+          33.30000000000109,
+          50.100000000000364,
+          33.29999999999927,
+          33.29999999999927,
+          50,
+          33.400000000001455,
+          33.19999999999891,
+          33.399999999999636,
+          50,
+          33.400000000001455,
+          33.19999999999891,
+          33.399999999999636,
+          33.30000000000109,
+          33.399999999999636,
+          49.899999999999636,
+          33.399999999999636,
+          33.30000000000109,
+          50,
+          33.29999999999927,
+          50,
+          33.399999999999636,
+          50,
+          33.30000000000109,
+          33.29999999999927,
+          50,
+          50,
+          33.30000000000109,
+          33.399999999999636,
+          50,
+          50,
+          33.29999999999927,
+          33.399999999999636,
+          50,
+          50,
+          66.60000000000036,
+          33.30000000000109,
+          50.099999999998545,
+          50,
+          49.900000000001455,
+          50,
+          33.29999999999927,
+          50,
+          50.100000000000364,
+          50,
+          33.29999999999927,
+          50,
+          33.30000000000109,
+          50.099999999998545,
+          49.900000000001455,
+          33.399999999999636,
+          49.899999999999636,
+          33.399999999999636,
+          33.399999999999636,
+          49.900000000001455,
+          50.099999999998545,
+          33.20000000000073,
+          50,
+          33.399999999999636,
+          50,
+          33.30000000000109,
+          50,
+          33.399999999999636,
+          50,
+          33.19999999999891,
+          50.100000000000364,
+          33.30000000000109,
+          50,
+          50,
+          33.29999999999927,
+          33.399999999999636,
+          33.30000000000109,
+          50,
+          33.29999999999927,
+          33.29999999999927,
+          33.400000000001455,
+          50,
+          33.29999999999927,
+          33.29999999999927,
+          33.400000000001455,
+          50,
+          33.29999999999927,
+          33.399999999999636,
+          50,
+          33.30000000000109,
+          33.29999999999927,
+          33.399999999999636,
+          33.30000000000109,
+          33.29999999999927,
+          33.29999999999927,
+          50,
+          33.400000000001455,
+          33.29999999999927,
+          33.29999999999927,
+          50,
+          33.30000000000109,
+          33.399999999999636,
+          33.29999999999927,
+          50,
+          33.400000000001455,
+          49.899999999999636,
+          33.399999999999636,
+          33.29999999999927,
+          50.100000000000364,
+          33.30000000000109,
+          49.899999999999636,
+          50.100000000000364,
+          33.29999999999927,
+          33.29999999999927
+        ],
+        "p50FrameMs": 33.399999999999636,
+        "p95FrameMs": 50.099999999999454,
+        "p99FrameMs": 50.100000000000364,
+        "maxFrameMs": 66.60000000000036,
+        "averageFrameHz": 24.80099203968159,
+        "framesAbove16_7ms": 124,
+        "actors": {
+          "ships": 2000,
+          "wrecks": 0,
+          "rounds": 113
+        },
+        "stages": {
+          "enabled": true,
+          "cap": 512,
+          "requested": 1,
+          "actual": 0.4333333333333318,
+          "stages": {
+            "movement": {
+              "count": 125,
+              "n": 125,
+              "totalMs": 1878.5,
+              "p50": 14.4,
+              "p95": 18.8,
+              "p99": 27.1,
+              "max": 37.5
+            },
+            "shipContacts": {
+              "count": 125,
+              "n": 125,
+              "totalMs": 508.4,
+              "p50": 3.9,
+              "p95": 4.9,
+              "p99": 7.8,
+              "max": 8.3
+            },
+            "arsenals": {
+              "count": 125,
+              "n": 125,
+              "totalMs": 707.8,
+              "p50": 5.2,
+              "p95": 9.4,
+              "p99": 11,
+              "max": 12.3
+            },
+            "updateRounds": {
+              "count": 125,
+              "n": 125,
+              "totalMs": 62.5,
+              "p50": 0.5,
+              "p95": 1,
+              "p99": 1.2,
+              "max": 1.8
+            },
+            "updateWrecks": {
+              "count": 125,
+              "n": 125,
+              "totalMs": 1.8,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "max": 0.2
+            },
+            "step": {
+              "count": 125,
+              "n": 125,
+              "totalMs": 3480.8,
+              "p50": 26.9,
+              "p95": 36.7,
+              "p99": 46.1,
+              "max": 52.2
+            },
+            "frameSteps": {
+              "count": 125,
+              "n": 125,
+              "totalMs": 3482.2,
+              "p50": 27,
+              "p95": 36.7,
+              "p99": 46.1,
+              "max": 52.2
+            },
+            "renderScene": {
+              "count": 125,
+              "n": 125,
+              "totalMs": 606.8,
+              "p50": 4.5,
+              "p95": 7.5,
+              "p99": 9.7,
+              "max": 11.2
+            },
+            "updateHUD": {
+              "count": 22,
+              "n": 22,
+              "totalMs": 49.4,
+              "p50": 2,
+              "p95": 3.3,
+              "p99": 4.7,
+              "max": 4.7
+            }
+          }
+        }
+      },
+      "liveEndState": {
+        "sha256": "19fab6a50f2a276e7a81c9ed4168bcc5e17e16dd3108200f79e45cd701f8c40e",
+        "bytes": 12658761,
+        "rng": 755033089
+      },
+      "invariants": {
+        "finite": true,
+        "minRock": 0.7156435652780146,
+        "projectileDrift": 0,
+        "validVelocityEvents": true,
+        "visualOverlapPairs": 0,
+        "ships": 2000,
+        "rounds": 113,
+        "sim": 4.083333333333324
+      },
+      "roster": {
+        "fighters": [
+          970,
+          970
+        ],
+        "bastions": [
+          0,
+          0
+        ],
+        "mismatches": []
+      }
+    },
+    "exotic-1000": {
+      "spec": {
+        "ships": 1000,
+        "defender": "stormglass",
+        "attacker": "loom"
+      },
+      "setup": {
+        "ships": 1000,
+        "fighters": 940,
+        "escorts": 36,
+        "bombers": 24
+      },
+      "backends": {
+        "compute": {
+          "active": "cpu",
+          "preference": "cpu",
+          "checking": false,
+          "inFlight": false,
+          "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+          "stats": {
+            "gpuTicks": 0,
+            "cpuRecoveryTicks": 0,
+            "safetyCorrections": 0,
+            "topologyVolumes": 0,
+            "queuedCommands": 0,
+            "lastTickMs": 0,
+            "safetyScans": 0,
+            "safetyIslands": 0,
+            "safetyIslandShips": 0,
+            "safetyFallbacks": 0,
+            "cpuTickMs": 16.310493501435516
+          },
+          "performanceTrial": {
+            "samples": [],
+            "decision": null,
+            "reprobing": false
+          },
+          "errors": [],
+          "lossGuard": {
+            "count": 0,
+            "first": 0
+          },
+          "device": null
+        },
+        "graphics": {
+          "preference": "canvas",
+          "active": "canvas",
+          "checking": false,
+          "reason": "Canvas renderer selected. All gameplay features stay active.",
+          "errors": [],
+          "secureContext": true,
+          "apiAvailable": true,
+          "stats": null,
+          "adapter": null,
+          "contextId": null,
+          "lossGuard": {
+            "count": 0,
+            "first": 0
+          }
+        },
+        "dom": {
+          "rendererStatusText": "CANVAS 2D ACTIVE",
+          "rendererBackend": "canvas",
+          "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+          "rendererBadge": "CANVAS 2D",
+          "simulationStatusText": "COMPATIBILITY SIMULATION",
+          "simulationEngine": "cpu",
+          "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+          "simulationBadge": "CPU SIM",
+          "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+          "simulationTests": "DEVICE TESTS NOT YET RUN"
+        }
+      },
+      "uninstrumentedTick": {
+        "ticks": 120,
+        "msPerTick": 17.840833333320916
+      },
+      "tickState": {
+        "sha256": "9ed2c43bca86a61ac937a2730a14f983105b8156264b835854d588e08530bb03",
+        "bytes": 9189735,
+        "rng": 284357148
+      },
+      "tickProfile": {
+        "sampledDurationMs": 2474.036,
+        "topSelf": [
+          {
+            "name": "saucerMountTarget",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 671,
+            "selfMs": 136.75499999999985,
+            "inclusiveMs": 136.75499999999985
+          },
+          {
+            "name": "wasm-function[3]",
+            "url": "wasm://wasm/933535c2",
+            "line": 1,
+            "selfMs": 117.78699999999992,
+            "inclusiveMs": 122.2149999999999
+          },
+          {
+            "name": "(program)",
+            "url": "",
+            "line": 0,
+            "selfMs": 112.63199999999998,
+            "inclusiveMs": 112.63199999999998
+          },
+          {
+            "name": "updateExoticMount",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 611,
+            "selfMs": 105.21100000000001,
+            "inclusiveMs": 399.287
+          },
+          {
+            "name": "step",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1932,
+            "selfMs": 101.715,
+            "inclusiveMs": 2294.7860000000037
+          },
+          {
+            "name": "moveShip",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1759,
+            "selfMs": 91.48799999999999,
+            "inclusiveMs": 774.0270000000002
+          },
+          {
+            "name": "integrateThrusters",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 3034,
+            "selfMs": 73.66000000000001,
+            "inclusiveMs": 169.3789999999999
+          },
+          {
+            "name": "updateRounds",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 2639,
+            "selfMs": 69.66700000000002,
+            "inclusiveMs": 179.55300000000005
+          },
+          {
+            "name": "dist",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 223,
+            "selfMs": 68.35000000000004,
+            "inclusiveMs": 68.35000000000004
+          },
+          {
+            "name": "nearHull",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 264,
+            "selfMs": 57.583000000000006,
+            "inclusiveMs": 57.583000000000006
+          },
+          {
+            "name": "wasm-function[5]",
+            "url": "wasm://wasm/933535c2",
+            "line": 1,
+            "selfMs": 54.948000000000015,
+            "inclusiveMs": 96.179
+          },
+          {
+            "name": "saucerMountTarget",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 671,
+            "selfMs": 54.282000000000004,
+            "inclusiveMs": 149.02299999999997
+          },
+          {
+            "name": "updateComponentWeapons",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 706,
+            "selfMs": 54.04499999999999,
+            "inclusiveMs": 675.9539999999995
+          },
+          {
+            "name": "nearest",
+            "url": "http://127.0.0.1:8742/js/13-combat-refinement.js",
+            "line": 64,
+            "selfMs": 52.87600000000001,
+            "inclusiveMs": 100.145
+          },
+          {
+            "name": "threatTime",
+            "url": "http://127.0.0.1:8742/js/13-combat-refinement.js",
+            "line": 33,
+            "selfMs": 47.26900000000002,
+            "inclusiveMs": 47.26900000000002
+          },
+          {
+            "name": "steeringVelocity",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1703,
+            "selfMs": 46.57000000000002,
+            "inclusiveMs": 357.98799999999994
+          },
+          {
+            "name": "separateShips",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1918,
+            "selfMs": 39.439,
+            "inclusiveMs": 216.45
+          },
+          {
+            "name": "fire",
+            "url": "http://127.0.0.1:8742/js/25-exotic-arsenal.js",
+            "line": 67,
+            "selfMs": 38.488,
+            "inclusiveMs": 136.42099999999996
+          },
+          {
+            "name": "(garbage collector)",
+            "url": "",
+            "line": 0,
+            "selfMs": 37.987,
+            "inclusiveMs": 37.987
+          },
+          {
+            "name": "solvePropulsion",
+            "url": "http://127.0.0.1:8742/js/10-component-core.js",
+            "line": 383,
+            "selfMs": 37.498999999999995,
+            "inclusiveMs": 37.498999999999995
+          },
+          {
+            "name": "step",
+            "url": "http://127.0.0.1:8742/js/23-destruction-core.js",
+            "line": 163,
+            "selfMs": 36.861999999999995,
+            "inclusiveMs": 114.7069999999999
+          },
+          {
+            "name": "ordinal",
+            "url": "http://127.0.0.1:8742/js/09-performance-core.js",
+            "line": 57,
+            "selfMs": 31.419999999999998,
+            "inclusiveMs": 35.74299999999999
+          },
+          {
+            "name": "refresh",
+            "url": "http://127.0.0.1:8742/js/25-exotic-arsenal.js",
+            "line": 33,
+            "selfMs": 28.095000000000002,
+            "inclusiveMs": 31.345000000000002
+          },
+          {
+            "name": "prepareAll",
+            "url": "http://127.0.0.1:8742/js/09-performance-core.js",
+            "line": 119,
+            "selfMs": 26.400999999999996,
+            "inclusiveMs": 55.797999999999995
+          },
+          {
+            "name": "refresh",
+            "url": "http://127.0.0.1:8742/js/25-exotic-arsenal.js",
+            "line": 33,
+            "selfMs": 26.256999999999994,
+            "inclusiveMs": 29.250999999999994
+          },
+          {
+            "name": "pilotCombatGoal",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1644,
+            "selfMs": 23.810999999999993,
+            "inclusiveMs": 35.744
+          },
+          {
+            "name": "wasm-function[6]",
+            "url": "wasm://wasm/933535c2",
+            "line": 1,
+            "selfMs": 22.702999999999996,
+            "inclusiveMs": 22.702999999999996
+          },
+          {
+            "name": "(anonymous)",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 538,
+            "selfMs": 22.53,
+            "inclusiveMs": 22.53
+          },
+          {
+            "name": "rememberDrive",
+            "url": "http://127.0.0.1:8742/js/21-combat-presentation.js",
+            "line": 11,
+            "selfMs": 22.212000000000003,
+            "inclusiveMs": 22.212000000000003
+          },
+          {
+            "name": "publishGrids",
+            "url": "http://127.0.0.1:8742/js/09-performance-core.js",
+            "line": 128,
+            "selfMs": 20.731,
+            "inclusiveMs": 23.961000000000006
+          },
+          {
+            "name": "collide",
+            "url": "http://127.0.0.1:8742/js/23-destruction-core.js",
+            "line": 151,
+            "selfMs": 20.607000000000006,
+            "inclusiveMs": 34.38000000000001
+          },
+          {
+            "name": "distance",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 675,
+            "selfMs": 20.515999999999995,
+            "inclusiveMs": 90.69200000000002
+          },
+          {
+            "name": "recordMount",
+            "url": "http://127.0.0.1:8742/js/25-exotic-arsenal.js",
+            "line": 55,
+            "selfMs": 19.926,
+            "inclusiveMs": 19.926
+          },
+          {
+            "name": "activeHazard",
+            "url": "http://127.0.0.1:8742/js/23-destruction-core.js",
+            "line": 124,
+            "selfMs": 19.52,
+            "inclusiveMs": 22.762
+          },
+          {
+            "name": "refresh",
+            "url": "http://127.0.0.1:8742/js/25-exotic-arsenal.js",
+            "line": 33,
+            "selfMs": 19.489000000000004,
+            "inclusiveMs": 19.489000000000004
+          }
+        ],
+        "topInclusive": [
+          {
+            "name": "step",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 6566,
+            "selfMs": 9.73,
+            "inclusiveMs": 2306.6730000000034
+          },
+          {
+            "name": "step",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1932,
+            "selfMs": 101.715,
+            "inclusiveMs": 2294.7860000000037
+          },
+          {
+            "name": "moveShip",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1759,
+            "selfMs": 91.48799999999999,
+            "inclusiveMs": 774.0270000000002
+          },
+          {
+            "name": "updateComponentWeapons",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 706,
+            "selfMs": 54.04499999999999,
+            "inclusiveMs": 675.9539999999995
+          },
+          {
+            "name": "updateExoticMount",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 611,
+            "selfMs": 105.21100000000001,
+            "inclusiveMs": 399.287
+          },
+          {
+            "name": "steeringVelocity",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1703,
+            "selfMs": 46.57000000000002,
+            "inclusiveMs": 357.98799999999994
+          },
+          {
+            "name": "finishExpansionTick",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 630,
+            "selfMs": 9.621,
+            "inclusiveMs": 282.48200000000014
+          },
+          {
+            "name": "separateShips",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1918,
+            "selfMs": 39.439,
+            "inclusiveMs": 216.45
+          },
+          {
+            "name": "updateRounds",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 2639,
+            "selfMs": 69.66700000000002,
+            "inclusiveMs": 179.55300000000005
+          },
+          {
+            "name": "calculate",
+            "url": "http://127.0.0.1:8742/js/09-performance-core.js",
+            "line": 90,
+            "selfMs": 12.931000000000001,
+            "inclusiveMs": 170.88900000000007
+          },
+          {
+            "name": "integrateThrusters",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 3034,
+            "selfMs": 73.66000000000001,
+            "inclusiveMs": 169.3789999999999
+          },
+          {
+            "name": "saucerMountTarget",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 671,
+            "selfMs": 54.282000000000004,
+            "inclusiveMs": 149.02299999999997
+          },
+          {
+            "name": "saucerMountTarget",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 671,
+            "selfMs": 136.75499999999985,
+            "inclusiveMs": 136.75499999999985
+          },
+          {
+            "name": "fire",
+            "url": "http://127.0.0.1:8742/js/25-exotic-arsenal.js",
+            "line": 67,
+            "selfMs": 38.488,
+            "inclusiveMs": 136.42099999999996
+          },
+          {
+            "name": "update",
+            "url": "http://127.0.0.1:8742/js/25-exotic-arsenal.js",
+            "line": 117,
+            "selfMs": 11.751000000000001,
+            "inclusiveMs": 132.975
+          },
+          {
+            "name": "step",
+            "url": "http://127.0.0.1:8742/js/23-destruction-core.js",
+            "line": 163,
+            "selfMs": 36.861999999999995,
+            "inclusiveMs": 114.7069999999999
+          },
+          {
+            "name": "nearest",
+            "url": "http://127.0.0.1:8742/js/13-combat-refinement.js",
+            "line": 64,
+            "selfMs": 52.87600000000001,
+            "inclusiveMs": 100.145
+          },
+          {
+            "name": "solve",
+            "url": "http://127.0.0.1:8742/js/09-performance-core.js",
+            "line": 142,
+            "selfMs": 1.073,
+            "inclusiveMs": 97.252
+          },
+          {
+            "name": "distance",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 675,
+            "selfMs": 20.515999999999995,
+            "inclusiveMs": 90.69200000000002
+          },
+          {
+            "name": "(anonymous)",
+            "url": "http://127.0.0.1:8742/js/25-exotic-arsenal.js",
+            "line": 120,
+            "selfMs": 1.075,
+            "inclusiveMs": 78.93500000000002
+          },
+          {
+            "name": "fire",
+            "url": "http://127.0.0.1:8742/js/25-exotic-arsenal.js",
+            "line": 67,
+            "selfMs": 19.346000000000004,
+            "inclusiveMs": 71.19099999999999
+          },
+          {
+            "name": "dist",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 223,
+            "selfMs": 68.35000000000004,
+            "inclusiveMs": 68.35000000000004
+          },
+          {
+            "name": "nearHull",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 264,
+            "selfMs": 57.583000000000006,
+            "inclusiveMs": 57.583000000000006
+          },
+          {
+            "name": "prepareAll",
+            "url": "http://127.0.0.1:8742/js/09-performance-core.js",
+            "line": 119,
+            "selfMs": 26.400999999999996,
+            "inclusiveMs": 55.797999999999995
+          },
+          {
+            "name": "clearLine",
+            "url": "http://127.0.0.1:8742/js/25-exotic-arsenal.js",
+            "line": 100,
+            "selfMs": 0,
+            "inclusiveMs": 47.549000000000014
+          },
+          {
+            "name": "expansionContact",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 540,
+            "selfMs": 3.275,
+            "inclusiveMs": 47.549000000000014
+          },
+          {
+            "name": "threatTime",
+            "url": "http://127.0.0.1:8742/js/13-combat-refinement.js",
+            "line": 33,
+            "selfMs": 47.26900000000002,
+            "inclusiveMs": 47.26900000000002
+          },
+          {
+            "name": "firstArc",
+            "url": "http://127.0.0.1:8742/js/25-exotic-arsenal.js",
+            "line": 59,
+            "selfMs": 2.219,
+            "inclusiveMs": 38.64900000000001
+          },
+          {
+            "name": "solvePropulsion",
+            "url": "http://127.0.0.1:8742/js/10-component-core.js",
+            "line": 383,
+            "selfMs": 37.498999999999995,
+            "inclusiveMs": 37.498999999999995
+          },
+          {
+            "name": "pilotCombatGoal",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1644,
+            "selfMs": 23.810999999999993,
+            "inclusiveMs": 35.744
+          },
+          {
+            "name": "prepare",
+            "url": "http://127.0.0.1:8742/js/09-performance-core.js",
+            "line": 64,
+            "selfMs": 0,
+            "inclusiveMs": 35.74299999999999
+          },
+          {
+            "name": "ordinal",
+            "url": "http://127.0.0.1:8742/js/09-performance-core.js",
+            "line": 57,
+            "selfMs": 31.419999999999998,
+            "inclusiveMs": 35.74299999999999
+          },
+          {
+            "name": "expansionBodies",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 538,
+            "selfMs": 7.464,
+            "inclusiveMs": 35.675000000000004
+          },
+          {
+            "name": "collide",
+            "url": "http://127.0.0.1:8742/js/23-destruction-core.js",
+            "line": 151,
+            "selfMs": 20.607000000000006,
+            "inclusiveMs": 34.38000000000001
+          },
+          {
+            "name": "refresh",
+            "url": "http://127.0.0.1:8742/js/25-exotic-arsenal.js",
+            "line": 33,
+            "selfMs": 28.095000000000002,
+            "inclusiveMs": 31.345000000000002
+          }
+        ]
+      },
+      "tickStages": {
+        "enabled": true,
+        "cap": 512,
+        "requested": 1,
+        "actual": null,
+        "stages": {
+          "renderScene": {
+            "count": 6,
+            "n": 6,
+            "totalMs": 41.2,
+            "p50": 6.7,
+            "p95": 7.9,
+            "p99": 7.9,
+            "max": 7.9
+          },
+          "updateHUD": {
+            "count": 2,
+            "n": 2,
+            "totalMs": 4,
+            "p50": 2.4,
+            "p95": 2.4,
+            "p99": 2.4,
+            "max": 2.4
+          },
+          "movement": {
+            "count": 120,
+            "n": 120,
+            "totalMs": 861.9,
+            "p50": 6.9,
+            "p95": 10.3,
+            "p99": 12.2,
+            "max": 15.2
+          },
+          "shipContacts": {
+            "count": 120,
+            "n": 120,
+            "totalMs": 217.8,
+            "p50": 1.8,
+            "p95": 2.5,
+            "p99": 2.7,
+            "max": 3.5
+          },
+          "arsenals": {
+            "count": 120,
+            "n": 120,
+            "totalMs": 721.6,
+            "p50": 2.2,
+            "p95": 38.1,
+            "p99": 52.5,
+            "max": 60.3
+          },
+          "updateRounds": {
+            "count": 120,
+            "n": 120,
+            "totalMs": 189,
+            "p50": 1.6,
+            "p95": 3.1,
+            "p99": 3.9,
+            "max": 4
+          },
+          "updateWrecks": {
+            "count": 120,
+            "n": 120,
+            "totalMs": 6.8,
+            "p50": 0.1,
+            "p95": 0.2,
+            "p99": 0.2,
+            "max": 0.3
+          },
+          "step": {
+            "count": 120,
+            "n": 120,
+            "totalMs": 2343.8,
+            "p50": 16.6,
+            "p95": 55.6,
+            "p99": 68.3,
+            "max": 74.3
+          }
+        }
+      },
+      "renderStateBefore": {
+        "sha256": "9ed2c43bca86a61ac937a2730a14f983105b8156264b835854d588e08530bb03",
+        "bytes": 9189735,
+        "rng": 284357148
+      },
+      "pixelsBefore": {
+        "space": {
+          "width": 928,
+          "height": 634,
+          "sha256": "9732d7029ad9bfc2d8c14ebd7bb10d486b5feae389b875be37cbd0926de6e0c7"
+        },
+        "map": {
+          "width": 306,
+          "height": 186,
+          "sha256": "1d2ba3a7bff509f09afe9b87fc5d987bea2d39d03c15e3911beaca22e3713acd"
+        }
+      },
+      "uninstrumentedRender": {
+        "frames": 120,
+        "msPerFrame": 16.169166666641832
+      },
+      "renderStateAfter": {
+        "sha256": "9ed2c43bca86a61ac937a2730a14f983105b8156264b835854d588e08530bb03",
+        "bytes": 9189735,
+        "rng": 284357148
+      },
+      "pixelsAfter": {
+        "space": {
+          "width": 928,
+          "height": 634,
+          "sha256": "9732d7029ad9bfc2d8c14ebd7bb10d486b5feae389b875be37cbd0926de6e0c7"
+        },
+        "map": {
+          "width": 306,
+          "height": 186,
+          "sha256": "1d2ba3a7bff509f09afe9b87fc5d987bea2d39d03c15e3911beaca22e3713acd"
+        }
+      },
+      "renderProfile": {
+        "sampledDurationMs": 2323.81,
+        "topSelf": [
+          {
+            "name": "restore",
+            "url": "",
+            "line": 0,
+            "selfMs": 320.64000000000004,
+            "inclusiveMs": 320.64000000000004
+          },
+          {
+            "name": "fillRect",
+            "url": "",
+            "line": 0,
+            "selfMs": 178.36899999999991,
+            "inclusiveMs": 178.36899999999991
+          },
+          {
+            "name": "restore",
+            "url": "",
+            "line": 0,
+            "selfMs": 157.64399999999998,
+            "inclusiveMs": 157.64399999999998
+          },
+          {
+            "name": "(program)",
+            "url": "",
+            "line": 0,
+            "selfMs": 127.58099999999996,
+            "inclusiveMs": 127.58099999999996
+          },
+          {
+            "name": "fillRect",
+            "url": "",
+            "line": 0,
+            "selfMs": 112.08199999999992,
+            "inclusiveMs": 112.08199999999992
+          },
+          {
+            "name": "stroke",
+            "url": "",
+            "line": 0,
+            "selfMs": 111.32399999999997,
+            "inclusiveMs": 111.32399999999997
+          },
+          {
+            "name": "save",
+            "url": "",
+            "line": 0,
+            "selfMs": 110.88899999999997,
+            "inclusiveMs": 110.88899999999997
+          },
+          {
+            "name": "restore",
+            "url": "",
+            "line": 0,
+            "selfMs": 110.18899999999995,
+            "inclusiveMs": 110.18899999999995
+          },
+          {
+            "name": "save",
+            "url": "",
+            "line": 0,
+            "selfMs": 105.94699999999995,
+            "inclusiveMs": 105.94699999999995
+          },
+          {
+            "name": "stroke",
+            "url": "",
+            "line": 0,
+            "selfMs": 79.13699999999997,
+            "inclusiveMs": 79.13699999999997
+          },
+          {
+            "name": "save",
+            "url": "",
+            "line": 0,
+            "selfMs": 78.735,
+            "inclusiveMs": 78.735
+          },
+          {
+            "name": "(garbage collector)",
+            "url": "",
+            "line": 0,
+            "selfMs": 77.39899999999997,
+            "inclusiveMs": 77.39899999999997
+          },
+          {
+            "name": "translate",
+            "url": "",
+            "line": 0,
+            "selfMs": 67.88900000000002,
+            "inclusiveMs": 67.88900000000002
+          },
+          {
+            "name": "restore",
+            "url": "",
+            "line": 0,
+            "selfMs": 59.31800000000002,
+            "inclusiveMs": 59.31800000000002
+          },
+          {
+            "name": "stroke",
+            "url": "",
+            "line": 0,
+            "selfMs": 55.216,
+            "inclusiveMs": 55.216
+          },
+          {
+            "name": "fill",
+            "url": "",
+            "line": 0,
+            "selfMs": 55.037000000000006,
+            "inclusiveMs": 55.037000000000006
+          },
+          {
+            "name": "fill",
+            "url": "",
+            "line": 0,
+            "selfMs": 51.251000000000005,
+            "inclusiveMs": 51.251000000000005
+          },
+          {
+            "name": "fillRect",
+            "url": "",
+            "line": 0,
+            "selfMs": 50.919000000000025,
+            "inclusiveMs": 50.919000000000025
+          },
+          {
+            "name": "drawOrdnanceReference",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 2826,
+            "selfMs": 44.95200000000001,
+            "inclusiveMs": 349.66800000000035
+          },
+          {
+            "name": "draw",
+            "url": "http://127.0.0.1:8742/js/26-catastrophe-presentation.js",
+            "line": 70,
+            "selfMs": 36.269000000000005,
+            "inclusiveMs": 657.1099999999992
+          },
+          {
+            "name": "drawComponentWeaponsEnhanced",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 742,
+            "selfMs": 26.24,
+            "inclusiveMs": 26.24
+          },
+          {
+            "name": "(idle)",
+            "url": "",
+            "line": 0,
+            "selfMs": 25.495000000000005,
+            "inclusiveMs": 25.495000000000005
+          },
+          {
+            "name": "line",
+            "url": "http://127.0.0.1:8742/js/26-catastrophe-presentation.js",
+            "line": 66,
+            "selfMs": 21.456000000000003,
+            "inclusiveMs": 104.89699999999995
+          },
+          {
+            "name": "fillRect",
+            "url": "",
+            "line": 0,
+            "selfMs": 17.197000000000003,
+            "inclusiveMs": 17.197000000000003
+          },
+          {
+            "name": "renderScene",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1134,
+            "selfMs": 15.153,
+            "inclusiveMs": 2075.6740000000013
+          },
+          {
+            "name": "drawComponentWeapons",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 732,
+            "selfMs": 15.137,
+            "inclusiveMs": 41.37700000000001
+          },
+          {
+            "name": "rotate",
+            "url": "",
+            "line": 0,
+            "selfMs": 15.064,
+            "inclusiveMs": 15.064
+          },
+          {
+            "name": "drawMap",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 2007,
+            "selfMs": 11.917000000000002,
+            "inclusiveMs": 71.48100000000001
+          },
+          {
+            "name": "stroke",
+            "url": "",
+            "line": 0,
+            "selfMs": 10.124,
+            "inclusiveMs": 10.124
+          },
+          {
+            "name": "shipArt",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1077,
+            "selfMs": 8.648000000000001,
+            "inclusiveMs": 643.4739999999999
+          },
+          {
+            "name": "triadMap",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 5167,
+            "selfMs": 8.645000000000001,
+            "inclusiveMs": 59.56400000000002
+          },
+          {
+            "name": "shipArtCurrent",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1078,
+            "selfMs": 8.213,
+            "inclusiveMs": 235.45099999999988
+          },
+          {
+            "name": "drawImage",
+            "url": "",
+            "line": 0,
+            "selfMs": 7.587000000000001,
+            "inclusiveMs": 7.587000000000001
+          },
+          {
+            "name": "drawShield",
+            "url": "http://127.0.0.1:8742/js/26-catastrophe-presentation.js",
+            "line": 40,
+            "selfMs": 6.508,
+            "inclusiveMs": 17.767999999999997
+          },
+          {
+            "name": "drawShips",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 965,
+            "selfMs": 6.477,
+            "inclusiveMs": 649.9509999999998
+          }
+        ],
+        "topInclusive": [
+          {
+            "name": "render",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 76,
+            "selfMs": 2.1630000000000003,
+            "inclusiveMs": 2077.837000000001
+          },
+          {
+            "name": "renderScene",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1134,
+            "selfMs": 15.153,
+            "inclusiveMs": 2075.6740000000013
+          },
+          {
+            "name": "drawOrdnance",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 2825,
+            "selfMs": 4.305,
+            "inclusiveMs": 1130.4480000000017
+          },
+          {
+            "name": "draw",
+            "url": "http://127.0.0.1:8742/js/26-catastrophe-presentation.js",
+            "line": 70,
+            "selfMs": 36.269000000000005,
+            "inclusiveMs": 657.1099999999992
+          },
+          {
+            "name": "drawShips",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 965,
+            "selfMs": 6.477,
+            "inclusiveMs": 649.9509999999998
+          },
+          {
+            "name": "shipArt",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1077,
+            "selfMs": 8.648000000000001,
+            "inclusiveMs": 643.4739999999999
+          },
+          {
+            "name": "drawOrdnanceReference",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 2826,
+            "selfMs": 44.95200000000001,
+            "inclusiveMs": 349.66800000000035
+          },
+          {
+            "name": "shipArtCurrent",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1078,
+            "selfMs": 8.213,
+            "inclusiveMs": 235.45099999999988
+          },
+          {
+            "name": "drawWrecks",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1108,
+            "selfMs": 2.186,
+            "inclusiveMs": 183.8039999999999
+          },
+          {
+            "name": "debrisOpacity",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 373,
+            "selfMs": 1.078,
+            "inclusiveMs": 179.4469999999999
+          },
+          {
+            "name": "activeHazard",
+            "url": "http://127.0.0.1:8742/js/23-destruction-core.js",
+            "line": 124,
+            "selfMs": 0,
+            "inclusiveMs": 178.36899999999991
+          },
+          {
+            "name": "line",
+            "url": "http://127.0.0.1:8742/js/26-catastrophe-presentation.js",
+            "line": 66,
+            "selfMs": 21.456000000000003,
+            "inclusiveMs": 104.89699999999995
+          },
+          {
+            "name": "pose",
+            "url": "http://127.0.0.1:8742/js/21-combat-presentation.js",
+            "line": 26,
+            "selfMs": 0,
+            "inclusiveMs": 78.735
+          },
+          {
+            "name": "drawMap",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 2007,
+            "selfMs": 11.917000000000002,
+            "inclusiveMs": 71.48100000000001
+          },
+          {
+            "name": "engineArt",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1059,
+            "selfMs": 1.077,
+            "inclusiveMs": 70.18800000000002
+          },
+          {
+            "name": "engine",
+            "url": "http://127.0.0.1:8742/js/21-combat-presentation.js",
+            "line": 12,
+            "selfMs": 1.089,
+            "inclusiveMs": 69.11100000000003
+          },
+          {
+            "name": "draw",
+            "url": "http://127.0.0.1:8742/js/21-combat-presentation.js",
+            "line": 17,
+            "selfMs": 4.333,
+            "inclusiveMs": 67.132
+          },
+          {
+            "name": "triadMap",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 5167,
+            "selfMs": 8.645000000000001,
+            "inclusiveMs": 59.56400000000002
+          },
+          {
+            "name": "drawComponentWeapons",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 732,
+            "selfMs": 15.137,
+            "inclusiveMs": 41.37700000000001
+          },
+          {
+            "name": "drawComponentWeaponsEnhanced",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 742,
+            "selfMs": 26.24,
+            "inclusiveMs": 26.24
+          },
+          {
+            "name": "drawShield",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 2226,
+            "selfMs": 1.084,
+            "inclusiveMs": 18.851999999999997
+          },
+          {
+            "name": "drawShield",
+            "url": "http://127.0.0.1:8742/js/26-catastrophe-presentation.js",
+            "line": 40,
+            "selfMs": 6.508,
+            "inclusiveMs": 17.767999999999997
+          },
+          {
+            "name": "frame",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1219,
+            "selfMs": 0,
+            "inclusiveMs": 14.249
+          },
+          {
+            "name": "render",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 76,
+            "selfMs": 0,
+            "inclusiveMs": 12.092
+          },
+          {
+            "name": "renderScene",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1134,
+            "selfMs": 0,
+            "inclusiveMs": 12.092
+          },
+          {
+            "name": "size",
+            "url": "http://127.0.0.1:8742/js/10-component-core.js",
+            "line": 115,
+            "selfMs": 4.267,
+            "inclusiveMs": 10.796
+          },
+          {
+            "name": "renderData",
+            "url": "http://127.0.0.1:8742/js/25-exotic-arsenal.js",
+            "line": 134,
+            "selfMs": 5.408,
+            "inclusiveMs": 9.786
+          },
+          {
+            "name": "drawFort",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1994,
+            "selfMs": 1.112,
+            "inclusiveMs": 7.587
+          },
+          {
+            "name": "drawSolarBodies",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1968,
+            "selfMs": 4.324,
+            "inclusiveMs": 6.475
+          },
+          {
+            "name": "drawOrdnance",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 2825,
+            "selfMs": 0,
+            "inclusiveMs": 6.3950000000000005
+          },
+          {
+            "name": "drawWarpAnchor",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 1983,
+            "selfMs": 0,
+            "inclusiveMs": 5.395
+          },
+          {
+            "name": "point",
+            "url": "http://127.0.0.1:8742/js/25-exotic-arsenal.js",
+            "line": 43,
+            "selfMs": 0,
+            "inclusiveMs": 4.378
+          },
+          {
+            "name": "hull",
+            "url": "http://127.0.0.1:8742/js/25-exotic-arsenal.js",
+            "line": 28,
+            "selfMs": 0,
+            "inclusiveMs": 4.378
+          },
+          {
+            "name": "hullData",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 434,
+            "selfMs": 4.378,
+            "inclusiveMs": 4.378
+          },
+          {
+            "name": "triadMap",
+            "url": "http://127.0.0.1:8742/js/03-main.js",
+            "line": 5167,
+            "selfMs": 1.079,
+            "inclusiveMs": 4.304
+          }
+        ]
+      },
+      "renderStages": {
+        "enabled": true,
+        "cap": 512,
+        "requested": 1,
+        "actual": null,
+        "stages": {
+          "renderScene": {
+            "count": 126,
+            "n": 126,
+            "totalMs": 2190.8,
+            "p50": 5.4,
+            "p95": 62.2,
+            "p99": 81.3,
+            "max": 100.4
+          },
+          "updateHUD": {
+            "count": 1,
+            "n": 1,
+            "totalMs": 1.9,
+            "p50": 1.9,
+            "p95": 1.9,
+            "p99": 1.9,
+            "max": 1.9
+          }
+        }
+      },
+      "liveStartState": {
+        "sha256": "b4de7cf1312dfc75d040061859e6ca605a513ce29b0b9fc6552f65599fa30ae6",
+        "bytes": 8452142,
+        "rng": 1319168631
+      },
+      "live": {
+        "wallMs": 5022.29999999702,
+        "advancedSeconds": 1.999999999999993,
+        "advancedTicks": 120,
+        "requestedSpeed": 1,
+        "actualSpeed": 0.39822392131118806,
+        "intervalCount": 112,
+        "intervalsMs": [
+          133.29999999999927,
+          33.400000000000546,
+          33.30000000000018,
+          49.899999999999636,
+          33.399999999999636,
+          50,
+          50,
+          33.30000000000018,
+          33.400000000000546,
+          49.899999999999636,
+          66.69999999999982,
+          33.30000000000018,
+          50.100000000000364,
+          33.29999999999927,
+          66.60000000000036,
+          33.399999999999636,
+          33.30000000000018,
+          50,
+          33.30000000000018,
+          33.399999999999636,
+          33.30000000000018,
+          66.60000000000036,
+          50.099999999999454,
+          33.30000000000018,
+          50,
+          33.30000000000018,
+          33.30000000000018,
+          33.399999999999636,
+          50,
+          66.69999999999982,
+          33.30000000000018,
+          33.30000000000018,
+          33.399999999999636,
+          33.30000000000018,
+          49.900000000000546,
+          33.399999999999636,
+          33.30000000000018,
+          33.399999999999636,
+          33.30000000000018,
+          50,
+          16.699999999999818,
+          83.30000000000018,
+          66.60000000000036,
+          50,
+          50,
+          33.399999999999636,
+          50,
+          33.30000000000018,
+          50,
+          33.30000000000018,
+          33.399999999999636,
+          50,
+          33.30000000000018,
+          100.09999999999945,
+          49.900000000000546,
+          50,
+          50,
+          33.30000000000018,
+          50.099999999999454,
+          83.30000000000018,
+          33.30000000000018,
+          33.399999999999636,
+          49.900000000000546,
+          50.100000000000364,
+          49.899999999999636,
+          83.29999999999927,
+          66.70000000000073,
+          33.29999999999927,
+          50,
+          33.30000000000109,
+          33.399999999999636,
+          50,
+          33.29999999999927,
+          33.399999999999636,
+          33.30000000000109,
+          50,
+          33.399999999999636,
+          83.20000000000073,
+          50.099999999998545,
+          33.30000000000109,
+          50,
+          33.29999999999927,
+          33.30000000000109,
+          50,
+          33.399999999999636,
+          33.29999999999927,
+          33.30000000000109,
+          50.099999999998545,
+          33.20000000000073,
+          83.39999999999964,
+          33.30000000000109,
+          50,
+          50,
+          33.399999999999636,
+          49.899999999999636,
+          33.399999999999636,
+          33.30000000000109,
+          33.29999999999927,
+          33.399999999999636,
+          50,
+          33.399999999999636,
+          83.30000000000109,
+          33.19999999999891,
+          50.100000000000364,
+          33.399999999999636,
+          33.20000000000073,
+          33.29999999999927,
+          50.100000000000364,
+          33.30000000000109,
+          50,
+          33.399999999999636,
+          33.29999999999927
+        ],
+        "p50FrameMs": 33.399999999999636,
+        "p95FrameMs": 83.30000000000018,
+        "p99FrameMs": 100.09999999999945,
+        "maxFrameMs": 133.29999999999927,
+        "averageFrameHz": 22.400896035841434,
+        "framesAbove16_7ms": 111,
+        "actors": {
+          "ships": 1000,
+          "wrecks": 16,
+          "rounds": 302
+        },
+        "stages": {
+          "enabled": true,
+          "cap": 512,
+          "requested": 1,
+          "actual": 0.3999999999999986,
+          "stages": {
+            "movement": {
+              "count": 120,
+              "n": 120,
+              "totalMs": 949,
+              "p50": 7.6,
+              "p95": 12.4,
+              "p99": 14.2,
+              "max": 15.7
+            },
+            "shipContacts": {
+              "count": 120,
+              "n": 120,
+              "totalMs": 226.8,
+              "p50": 1.8,
+              "p95": 2.6,
+              "p99": 3.3,
+              "max": 3.9
+            },
+            "arsenals": {
+              "count": 120,
+              "n": 120,
+              "totalMs": 825.6,
+              "p50": 2.7,
+              "p95": 46.3,
+              "p99": 67.4,
+              "max": 83.9
+            },
+            "updateRounds": {
+              "count": 120,
+              "n": 120,
+              "totalMs": 190.2,
+              "p50": 1.5,
+              "p95": 3,
+              "p99": 3.9,
+              "max": 4.4
+            },
+            "updateWrecks": {
+              "count": 120,
+              "n": 120,
+              "totalMs": 9.3,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.3,
+              "max": 0.3
+            },
+            "step": {
+              "count": 120,
+              "n": 120,
+              "totalMs": 2624.2,
+              "p50": 18,
+              "p95": 61.8,
+              "p99": 83.2,
+              "max": 96.4
+            },
+            "frameSteps": {
+              "count": 113,
+              "n": 113,
+              "totalMs": 2625.8,
+              "p50": 18.8,
+              "p95": 61.8,
+              "p99": 83.2,
+              "max": 96.4
+            },
+            "renderScene": {
+              "count": 113,
+              "n": 113,
+              "totalMs": 664.8,
+              "p50": 5.2,
+              "p95": 9.4,
+              "p99": 14.5,
+              "max": 16.6
+            },
+            "updateHUD": {
+              "count": 22,
+              "n": 22,
+              "totalMs": 38.1,
+              "p50": 1.7,
+              "p95": 2.3,
+              "p99": 2.5,
+              "max": 2.5
+            }
+          }
+        }
+      },
+      "liveEndState": {
+        "sha256": "9ed2c43bca86a61ac937a2730a14f983105b8156264b835854d588e08530bb03",
+        "bytes": 9189735,
+        "rng": 284357148
+      },
+      "invariants": {
+        "finite": true,
+        "minRock": 6.605018853631208,
+        "projectileDrift": 0,
+        "validVelocityEvents": true,
+        "visualOverlapPairs": 0,
+        "ships": 1000,
+        "rounds": 302,
+        "sim": 3.9999999999999907
+      },
+      "roster": {
+        "fighters": [
+          470,
+          470
+        ],
+        "bastions": [
+          0,
+          0
+        ],
+        "mismatches": []
+      }
+    }
+  },
+  "errors": [],
+  "result": {
+    "fails": 0,
+    "skips": 0
+  }
+}

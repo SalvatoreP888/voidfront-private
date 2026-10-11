@@ -1,7 +1,7 @@
 # V3 faction fleets
 
 V3 starts immediately. Every new stock ship, reinforcement and carrier-built
-fighter is a connected component blueprint you can open in Shipyard. All 146
+fighter is a connected component blueprint you can open in Shipyard. All 170
 legal faction/class designs have distinct physical outlines. Their empty
 channels, struts, engine pods, weapons and systems are actual grid geometry.
 
@@ -23,12 +23,15 @@ channels, struts, engine pods, weapons and systems are actual grid geometry.
 | Pirate Freebooters | Asymmetric stolen gun decks, broadside sponsons, patched sterns and red markings. |
 | The Ancients | Ivory-and-gold monumental diamond arches, octagonal wards, twin-vault carriers and nested command rings. Existing capital roster only. |
 | Veyra Visitors | Silver flying saucers, mint lens rings and violet command domes; scalloped bombers, heavy discs and connected carrier/mothership apertures. Eight fighter-to-flagship designs. |
+| Stormglass Assembly | Black ceramic capacitor hulls, copper ribs, forked conductors and electric-blue accents. Lightning chains, planted relays and conducting circuits. |
+| Meridian Loom | Vermilion winch hulls, bone trestles, exposed crossbars and asymmetric spools. Physical hooks, swept filaments and connection-breaking tension. |
+| Inertial Court | Slate counterweight hulls, plum gimbals and amber mass-handling fixtures. Contact braking, opposed tags and real wreck launches. |
 
 Each class scales and adapts its faction construction language. Fighters have
 separately authored compact layouts. Carriers have actual hangars; spear hulls
 have forward rail components. Stock ships keep their distinctive native weapon
 families, now bound to real weapon supports and supply systems. Custom designs
-use the eight modular weapon families in the part catalog. Every stock assembly
+can mix the full weapon catalogue, including the nine exotic weapons. Every stock assembly
 has enough real reactor generation for its fitted systems; larger rail/energy
 ships carry a second reactor. Strike-craft cores sit inside protected sections.
 
@@ -42,6 +45,8 @@ Choose any faction for either side in **V3 Battle**. Saved battle setups retain
 their factions, seed and combat choices and now launch V3. Older battle saves
 retain their stored hulls and damage when resumed; reset and new battles use V3.
 See [Shipyard controls and physical systems](COMPONENT-SHIPYARD.md).
+The [destruction guide](DRAMATIC_DESTRUCTION.md) covers safety components,
+the new factions' counterplay and five repeatable showcase scenes.
 
 The original fifteen-faction gallery uses actual blueprints and the shared faction painter: fighters
 and cruisers, or cruisers and flagships for capital-only factions.

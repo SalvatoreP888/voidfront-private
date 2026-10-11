@@ -21,10 +21,10 @@ assert.equal(T.targetWeight(context,{...pursuer,target:{...injured,structure:.9}
 assert.deepEqual(support,T.plan([other,watch,healthy,pursuer,injured],0,1,anchor,sensor));
 console.log('PASS Damaged capitals request intervention against an observed actual pursuer; soft target preference expires for healthy, dead or different allies and never changes hull state');
 
-const keys=['aegis','martian','helios','nomad','imperium','aurora','militia','federation','xenohive','machine','reavers','choir','crystal','pirates','ancients','veyra',null],originalRandom=Math.random;
+const keys=['aegis','martian','helios','nomad','imperium','aurora','militia','federation','xenohive','machine','reavers','choir','crystal','pirates','ancients','veyra',null],expandedKeys=['stormglass','loom','inertial'],allKeys=keys.concat(expandedKeys),originalRandom=Math.random;
 Math.random=()=>{throw Error('Teamwork must not consume RNG');};
 try{
- for(const key of keys)for(const team of [0,1]){
+ for(const key of allKeys)for(const team of [0,1]){
   const sign=team?-1:1,own=ship(101,team,8000,42000,{r:60,type:'cruiser',structure:.45,d:{mass:240,sensor:1000}}),foe=ship(102,1-team,8000+sign*500,42000,{r:60,type:'cruiser',d:{mass:240,sensor:1000}});
   own.target=foe;foe.target=own;const plan=T.plan([own,foe],team,1,anchor,sensor),seen=new Set(),supportCount=[0,0],before=JSON.stringify(plan);
   for(let w=0;w<300;w++){
@@ -40,8 +40,8 @@ try{
   assert.ok(seen.size>1);assert.ok(supportCount[0]>0&&supportCount[1]>supportCount[0]);assert.equal(JSON.stringify(plan),before);assert.equal(T.decision(own,empty,key,anchor),null);
  }
 }finally{Math.random=originalRandom;}
-assert.equal(T.profile('__proto__'),T.profile(null));assert.ok(keys.every(key=>Object.isFrozen(T.profile(key))));
-console.log('PASS All sixteen factions and generic fleets dispatch rear wings, exploit multiple lanes and intervene physically on both sides without parking fighters, mutation, RNG or close-range detours');
+assert.equal(T.profile('__proto__'),T.profile(null));assert.ok(allKeys.every(key=>Object.isFrozen(T.profile(key))));
+console.log('PASS All nineteen factions and generic fleets dispatch rear wings, exploit multiple lanes and intervene physically on both sides without parking fighters, mutation, RNG or close-range detours');
 
 // A crowded center leaves neighboring approach gaps. Breach decisions exploit
 // them; reserve decisions preferentially reinforce the pressured center.
@@ -58,13 +58,27 @@ for(let w=0;w<100;w++){
 }
 console.log('PASS Pressured fronts receive reserves while committed wings exploit adjacent gaps; Machine cells and Veyra pairs retain coordinated decisions');
 
+// The expansion has its own actual fleet decisions, rather than a renamed
+// generic profile: isolated relays, cutter flank crossings and stable trios.
+const newCounts={};for(const key of expandedKeys){assert.notEqual(T.profile(key),T.profile(null));const count={left:0,right:0,center:0,support:0,different:0};
+ for(let w=0;w<1200;w++){const front=ship(31000+w*12,0,8000,42000,{group:{id:w}}),d=T.decision(front,gapPlan,key,anchor),generic=T.decision(front,gapPlan,null,anchor);count.left+=d.lane<4;count.right+=d.lane>4;count.center+=d.lane===4;count.different+=JSON.stringify(d)!==JSON.stringify(generic);count.support+=T.decision({...front,r:60,type:'cruiser'},support,key,anchor).kind==='support';
+  assert.ok(gapPlan.contacts.includes(d.targetId));const base=F.approach(front,crowd.find(s=>s.id===d.targetId),anchor,key),approach=T.approach(front,crowd.find(s=>s.id===d.targetId),base,d);assert.ok([approach.x,approach.y].every(Number.isFinite));assert.equal(approach.stop,false);
+ }
+ assert.ok(count.left>350&&count.right>350,key+' must exploit both observable flanks');assert.ok(count.different>0,key+' must not fall back to generic decisions');newCounts[key]=count;
+}
+assert.ok(newCounts.loom.center<newCounts.stormglass.center);assert.ok(newCounts.inertial.center>newCounts.stormglass.center);
+assert.ok(newCounts.inertial.support>newCounts.stormglass.support&&newCounts.stormglass.support>newCounts.loom.support);
+for(let w=0;w<100;w++){const a=ship(w*36+1,0,8000,42000,{group:{id:w*3}}),b={...a,group:{id:w*3+1}},c={...a,group:{id:w*3+2}};assert.deepEqual(T.decision(a,gapPlan,'inertial',anchor),T.decision(b,gapPlan,'inertial',anchor));assert.deepEqual(T.decision(a,gapPlan,'inertial',anchor),T.decision(c,gapPlan,'inertial',anchor));}
+assert.notDeepEqual(T.profile('stormglass'),T.profile('loom'));assert.notDeepEqual(T.profile('loom'),T.profile('inertial'));
+console.log('PASS New factions use distinct observed-contact decisions: capacitor gaps, cutter crossing flanks and stable counterweight relief trios');
+
 const many=[];for(let i=0;i<10017;i++){const a=ship(40000+i,0,8000,42000),e=ship(80000+i,1,8500,42000);a.target=e;many.push(a,e);}
 const full=T.plan(many,0,1,anchor,sensor),saved={frame:17,plans:[['0:7',full],['1:8',{...empty,team:1,site:8}]]};
 assert.equal(full.contacts.length,10017);assert.ok(T.validOrders(saved,209,sites));assert.ok(T.validOrders(null,209,sites));assert.ok(T.validOrders({frame:0,plans:[]},0,sites));
 const clone=()=>JSON.parse(JSON.stringify(saved));
 for(const mutate of [s=>s.frame=18,s=>s.frame=-1,s=>s.plans.push(s.plans[0]),s=>s.plans[0][0]='2:7',s=>s.plans[0][1].team=1,s=>s.plans[0][1].system=2,s=>s.plans[0][1].site=8,s=>s.plans[0][1].contacts.push(s.plans[0][1].contacts[0]),s=>s.plans[0][1].contacts[0]=-1,s=>s.plans[0][1].lanes[4].pop(),s=>s.plans[0][1].lanes[4].push(s.plans[0][1].lanes[4][0]),s=>s.plans[0][1].pressure[4]=Infinity,s=>s.plans[0][1].pressure[4]=1e308,s=>s.plans[0][1].friendly[0]=-1,s=>s.plans[0][1].supports[4]=[1,9999999],s=>s.plans[0][1].supports[4]=[s.plans[0][1].contacts[0],s.plans[0][1].contacts[1]]]){const bad=clone();mutate(bad);assert.equal(T.validOrders(bad,209,sites),false);}
 const supportSave={frame:17,plans:[['0:7',support]]};assert.ok(T.validOrders(supportSave,209,sites));const restored=JSON.parse(JSON.stringify(supportSave));
-for(const key of keys)for(let w=0;w<100;w++){const s=ship(w*12+1,0,4000,42000,{group:{id:w}});assert.deepEqual(T.decision(s,support,key,anchor),T.decision(s,restored.plans[0][1],key,anchor));}
+for(const key of allKeys)for(let w=0;w<100;w++){const s=ship(w*12+1,0,4000,42000,{group:{id:w}});assert.deepEqual(T.decision(s,support,key,anchor),T.decision(s,restored.plans[0][1],key,anchor));}
 console.log('PASS Portable teamwork memory retains 10017 contacts, all pressure and empty plans, validates team/site/system context and reproduces decisions after roundtrip');
 
 // Freeze decisions from the pre-cache implementation. Derived caches must

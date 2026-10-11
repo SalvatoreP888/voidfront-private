@@ -102,7 +102,7 @@ const bridgeModule=await this.shader(BRIDGE,'Motion view WGSL');this.bridgePipel
   let dirty=false;
   if(needed>this.motionCapacity){for(const b of [this.a,this.b,this.readback,this.next])this.destroyBuffer(b);this.a=this.buffer(needed,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC,'Fleet A');this.b=this.buffer(needed,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC,'Fleet B');this.readback=this.buffer(needed,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST,'Fleet readback');this.next=this.buffer(nextNeeded,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST,'Linked-cell next');this.motionCapacity=needed;dirty=true;}
   if(rockNeeded>this.rockCapacity){this.destroyBuffer(this.rockBuffer);this.rockBuffer=this.buffer(rockNeeded,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST,'Static obstacles');this.rockCapacity=rockNeeded;dirty=true;}
-  if(headNeeded>this.cellCapacity){this.destroyBuffer(this.heads);this.heads=this.buffer(headNeeded,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST,'Linked-cell heads');this.cellCapacity=headNeeded;dirty=true;}
+  if(headNeeded>this.cellCapacity){this.destroyBuffer(this.heads);this.heads=this.buffer(headNeeded,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST,'Linked-cell heads');this.cellCapacity=headNeeded;this._needsGridClear=true;dirty=true;}
   if(!this.gen){this.gen=this.buffer(16,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST,'Grid generation');dirty=true;}
 if(needed>(this.stageCapacity|0)){this.destroyBuffer(this.stage);this.stage=this.buffer(needed,GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST,'Fleet upload staging');this.stageCapacity=needed;}
   if(!this.params){this.params=this.buffer(64,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST,'Motion parameters');dirty=true;}
@@ -128,10 +128,12 @@ this.bump('motionUploadBytes',up.bytes+64+rockBytes);this.bump('motionUploadSave
    const submitBegin=performance.now();const enc=d.createCommandEncoder({label:'Voidfront fixed-step compute'});let index=0;enc.copyBufferToBuffer(this.stage,0,this.a,0,bytes);
    // Heads are generation-stamped: rebuild = one tick kernel + one insertion per
    // actor. The full clear only runs once per 4096-rebuild generation cycle, when
-   // the stamp space wraps and stale entries could alias. One pass per dispatch is
+   // the stamp space wraps and stale entries could alias. Fresh head buffers also
+   // need a clear: their initial zeros are valid actor-0 heads at stamp zero.
+   // One pass per dispatch is
    // required — dispatches inside a pass may run concurrently, and this pipeline is
    // a strict dependency chain (tick_gen -> build_grid -> integrate -> collide).
-   const rebuild=()=>{const bg=this.bindings[index],g=this._gridRebuilds=(this._gridRebuilds|0)+1;if(g%4096===1)this.dispatch(enc,this.motionPipelines.clear_grid,bg,Math.ceil(cells/128));this.dispatch(enc,this.motionPipelines.tick_gen,bg,1);this.dispatch(enc,this.motionPipelines.build_grid,bg,Math.ceil(n/128));};
+   const rebuild=()=>{const bg=this.bindings[index],g=this._gridRebuilds=(this._gridRebuilds|0)+1;if(this._needsGridClear||g%4096===1){this.dispatch(enc,this.motionPipelines.clear_grid,bg,Math.ceil(cells/128));this._needsGridClear=false;}this.dispatch(enc,this.motionPipelines.tick_gen,bg,1);this.dispatch(enc,this.motionPipelines.build_grid,bg,Math.ceil(n/128));};
    rebuild();this.dispatch(enc,this.motionPipelines.integrate,this.bindings[index],Math.ceil(n/64));index=1-index;
    for(let k=0;k<collisionPasses;k++){rebuild();this.dispatch(enc,this.motionPipelines.collide,this.bindings[index],Math.ceil(n/64));index=1-index;}
    enc.copyBufferToBuffer(index===0?this.a:this.b,0,this.readback,0,bytes);d.queue.submit([enc.finish()]);this.metrics.motionSubmitMs=performance.now()-submitBegin; // motionSubmitMs: first encode -> queue.submit return; CPU encode+enqueue only, not GPU execution
@@ -195,8 +197,8 @@ async motionCompact(data,obstacles,{time=0,width=72000,height=42000,maxRadius=24
   // Same strict dependency chain as motion(): tick_gen -> build_grid ->
   // integrate -> collide, one pass per dispatch (dispatches inside a pass may
   // run concurrently). Heads stay generation-stamped; the full clear runs once
-  // per 4096-rebuild generation cycle.
-  const rebuild=()=>{const bg=this.bindings[index],g=this._gridRebuilds=(this._gridRebuilds|0)+1;if(g%4096===1)this.dispatch(enc,this.motionPipelines.clear_grid,bg,Math.ceil(cells/128));this.dispatch(enc,this.motionPipelines.tick_gen,bg,1);this.dispatch(enc,this.motionPipelines.build_grid,bg,Math.ceil(n/128));};
+  // per 4096-rebuild generation cycle, and whenever the head buffer is allocated.
+  const rebuild=()=>{const bg=this.bindings[index],g=this._gridRebuilds=(this._gridRebuilds|0)+1;if(this._needsGridClear||g%4096===1){this.dispatch(enc,this.motionPipelines.clear_grid,bg,Math.ceil(cells/128));this._needsGridClear=false;}this.dispatch(enc,this.motionPipelines.tick_gen,bg,1);this.dispatch(enc,this.motionPipelines.build_grid,bg,Math.ceil(n/128));};
   rebuild();this.dispatch(enc,this.motionPipelines.integrate,this.bindings[index],Math.ceil(n/64));index=1-index;
   for(let k=0;k<collisionPasses;k++){rebuild();this.dispatch(enc,this.motionPipelines.collide,this.bindings[index],Math.ceil(n/64));index=1-index;}
   const finalIsA=index===0;this._finalBuf=finalIsA?this.a:this.b;this._finalIsA=finalIsA;this._finalN=n;

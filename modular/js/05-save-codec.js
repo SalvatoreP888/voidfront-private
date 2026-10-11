@@ -632,6 +632,164 @@
   function encode(doc) {
     return JSON.stringify(canonicalize(doc));
   }
+  // These authoritative states must be checked in both the main thread and
+  // the import worker. Keep this contract inside the codec factory so importing
+  // a malformed hazard or tether cannot partially replace a running world.
+  function validateDramaticState(doc) {
+    var extras = doc.globals.extras || {}, rules = extras.player && extras.player.rules || {};
+    function error(what) { fail('VF_SAVE_DRAMATIC', what); }
+    function object(v, what, allowed, required) {
+      if (!v || typeof v !== 'object' || Array.isArray(v)) error('invalid ' + what);
+      if (Object.keys(v).some(function(k){return allowed.indexOf(k)<0;}) || (required || allowed).some(function(k){return !Object.hasOwn(v,k);})) error('invalid fields in ' + what);
+    }
+    function number(v, what, min, max, integral) {
+      if (!Number.isFinite(v) || v < min || v > max || integral && !Number.isSafeInteger(v)) error('invalid ' + what);
+    }
+    function list(v, what, max) { if (!Array.isArray(v) || v.length > max) error('invalid ' + what); }
+    function choice(v, values, what) { if (values.indexOf(v)<0) error('invalid ' + what); }
+    function identity(v, what, zero) { number(v,what,zero ? 0 : 1,Number.MAX_SAFE_INTEGER,true); }
+    // Station guns and manual drones use negative causal emitter IDs. Their
+    // attribution is independent of the positive IDs in physical body refs.
+    function sourceIdentity(v, what) { number(v,what,Number.MIN_SAFE_INTEGER,Number.MAX_SAFE_INTEGER,true); }
+    function string(v,what,max,empty) { if(typeof v!=='string' || v.length>max || !empty && !v.length)error('invalid '+what); }
+    function bodyRef(v,what) { string(v,what,64);if(!/^[sw]:[1-9][0-9]*$/.test(v) || !Number.isSafeInteger(Number(v.slice(2))))error('invalid '+what); }
+    function marker(name, version, stateName) {
+      var value=extras[name], rule=rules[name];
+      if (value!==undefined && value!==version || rule!==undefined && rule!==version || value!==rule) error('incompatible ' + name + ' rules');
+      if (extras[stateName]!==undefined && value!==version) error(stateName+' has no rule marker');
+      if (value===version && extras[stateName]===undefined) error('missing '+stateName);
+      return value===version;
+    }
+    var catastrophe=marker('catastrophe','catastrophe-v1','catastropheState');
+    var exotics=marker('exotics','exotic-v1','exoticState');
+    if(extras.collateralCounts!==undefined){
+      if(!catastrophe&&!exotics)error('collateral counts have no expansion marker');
+      list(extras.collateralCounts,'collateral counts',2);if(extras.collateralCounts.length!==2)error('invalid collateral team counts');
+      for(var count of extras.collateralCounts)identity(count,'collateral count',true);
+    }
+    if(extras.catastrophePreferences!==undefined){
+      object(extras.catastrophePreferences,'catastrophe preferences',['enabled','reducedFlash','cinematicSlowdown']);
+      for(var key of ['enabled','reducedFlash','cinematicSlowdown'])if(typeof extras.catastrophePreferences[key]!=='boolean')error('invalid catastrophe preference '+key);
+    }
+    if(extras.cinematicState!==undefined){
+      if(!catastrophe)error('cinematic timing has no catastrophe marker');
+      object(extras.cinematicState,'cinematic timing',['speed','due']);number(extras.cinematicState.speed,'cinematic return speed',Number.MIN_VALUE,1e9);number(extras.cinematicState.due,'cinematic expiry',doc.savedAt.sim,1e9);
+    }
+    var bodies=doc.ships.concat(doc.wrecks,doc.retainedShips || []);
+    if(catastrophe || exotics){
+      var wreckIds=new Set();for(var wreck of doc.wrecks){identity(wreck.id,'dramatic wreck id');if(wreckIds.has(wreck.id))error('duplicate dramatic wreck id');wreckIds.add(wreck.id);}
+      for(var body of bodies)if(body._gen!==undefined)identity(body._gen,'body generation',true);
+      for(var round of doc.rounds.concat(doc.retainedRounds || []))if(round._gen!==undefined)identity(round._gen,'projectile generation',true);
+    }
+    if (!catastrophe && bodies.some(function(body){return body.catastrophe!==undefined;})) error('component hazards have no rule marker');
+    if (!exotics && doc.rounds.concat(doc.retainedRounds || []).some(function(round){return round.exotic!==undefined;})) error('exotic projectile has no rule marker');
+    if(catastrophe) {
+      var hazardBodies=new Map();for(var ship of doc.ships.concat(doc.retainedShips || []))hazardBodies.set('s:'+ship.id,ship);for(var wreck of doc.wrecks)hazardBodies.set('w:'+wreck.id,wreck);
+      var hazardSerial=0;
+      function noteHazardSerial(id){var match=/^catastrophe-v1:(?:hazard:)?([0-9]+)(?::|$)/.exec(id);if(match){var value=Number(match[1]);identity(value,'failure event serial',true);hazardSerial=Math.max(hazardSerial,value);}}
+      for(var body of bodies)if(body.catastrophe!==undefined) {
+        var hazard=body.catastrophe,model=body.vox&&body.vox.__hullDelta!==1?body.vox:doc.templates[body.modelKey || body.team+':'+body.type];
+        var cellCount=model && model.nx*model.ny*model.nz;
+        object(hazard,'component hazards',['version','origin','safety','deathCommitted','reactors','magazines','engines','supports','timeline']);
+        choice(hazard.version,['catastrophe-v1'],'component hazard version');bodyRef(hazard.origin,'hazard origin');choice(hazard.safety,['auto','manual'],'reactor safety');
+        if(typeof hazard.deathCommitted!=='boolean')error('invalid committed death');
+        var componentIds=new Set(),occupied=new Set();
+        for(var key of ['reactors','magazines','engines','supports']) {
+          list(hazard[key],'hazard '+key,4096);
+          for(var row of hazard[key]) {
+            object(row,'component failure',['uid','part','kind','x','y','rotation','indices','initialCells','initialHP','capacity','reserve','charge','status','fuse','due','bursts','health','by','sourceId','cause']);
+            string(row.uid,'component uid',2048);if(componentIds.has(row.uid))error('duplicate component uid');componentIds.add(row.uid);
+            identity(row.part,'hazard part',true);choice(row.kind,key==='reactors'?['reactor']:key==='magazines'?['ammo']:key==='engines'?['thruster','maneuver']:['isolationBus','blastBulkhead','ventPanel'],'hazard kind');
+            for(var axis of ['x','y'])number(row[axis],'component '+axis,-1e7,1e7);
+            number(row.rotation,'component rotation',0,3,true);list(row.indices,'component cells',1048576);
+            for(var index of row.indices){identity(index,'component cell',true);if(cellCount && index>=cellCount || occupied.has(index))error('invalid or overlapping component cells');occupied.add(index);}
+            number(row.initialCells,'initial component cells',1,1048576);number(row.initialHP,'initial component hp',Number.MIN_VALUE,1e9);
+            for(var field of ['capacity','reserve','charge','fuse','due'])number(row[field],'component '+field,0,1e9);
+            if(key==='supports'&&(row.capacity!==0||row.reserve!==0||row.charge!==0))error('support component stores energy');
+            if(row.reserve>row.capacity+1e-8)error('component reserve exceeds capacity');
+            number(row.bursts,'magazine bursts',0,Number.MAX_SAFE_INTEGER,true);number(row.health,'component health',0,1);
+            number(row.by,'component attacker',-1,Number.MAX_SAFE_INTEGER,true);sourceIdentity(row.sourceId,'component source');
+            choice(row.status,['stable','compromised','failing','safe','spent'],'component failure state');string(row.cause,'component cause',512,true);
+          }
+        }
+        list(hazard.timeline,'failure timeline',512);var timelineIds=new Set();
+        for(var event of hazard.timeline){
+          object(event,'failure event',['id','kind','at','component','by','cause','part','x','y']);string(event.id,'failure event id',2048);if(timelineIds.has(event.id))error('duplicate failure event');timelineIds.add(event.id);noteHazardSerial(event.id);
+          string(event.kind,'failure event kind',128);number(event.at,'failure event time',0,doc.savedAt.sim);string(event.component,'failure event component',2048,true);string(event.cause,'failure event cause',512,true);
+          number(event.by,'failure event attacker',-1,Number.MAX_SAFE_INTEGER,true);number(event.part,'failure event part',-1,Number.MAX_SAFE_INTEGER,true);
+          for(var axis of ['x','y'])number(event[axis],'failure event '+axis,-1e7,1e7);
+        }
+      }
+      if(extras.catastropheState!==undefined) {
+        var state=extras.catastropheState;
+        object(state,'catastrophe state',['version','serial','queue','contacts','completed']);choice(state.version,['catastrophe-v1'],'catastrophe state version');identity(state.serial,'catastrophe serial',true);
+        for(var key of ['queue','contacts','completed'])list(state[key],'catastrophe '+key,1000000);
+        var eventIds=new Set(),contactIds=new Set(),completedIds=new Set();
+        for(var event of state.queue){
+          object(event,'pending catastrophe',['id','body','component','kind','at','energy','radius','by','sourceId','cause']);
+          string(event.id,'pending catastrophe id',2048);if(eventIds.has(event.id))error('duplicate pending catastrophe');eventIds.add(event.id);noteHazardSerial(event.id);
+          bodyRef(event.body,'pending catastrophe body');string(event.component,'pending catastrophe component',2048);choice(event.kind,['reactor','magazine'],'pending catastrophe kind');
+          number(event.at,'pending catastrophe time',0,doc.savedAt.sim);number(event.energy,'pending catastrophe energy',0,1e9);number(event.radius,'pending catastrophe radius',Number.MIN_VALUE,1e7);
+          number(event.by,'pending catastrophe attacker',-1,Number.MAX_SAFE_INTEGER,true);sourceIdentity(event.sourceId,'pending catastrophe source');string(event.cause,'pending catastrophe cause',512,true);
+          var owner=hazardBodies.get(event.body),row=owner && owner.catastrophe && owner.catastrophe.reactors.concat(owner.catastrophe.magazines).find(function(r){return r.uid===event.component;});
+          if(!owner || !row || row.kind!==(event.kind==='reactor'?'reactor':'ammo') || event.kind==='reactor' && (row.status!=='spent' || row.charge!==0))error('pending catastrophe contradicts its component');
+        }
+        for(var contact of state.contacts){
+          if(!Array.isArray(contact)||contact.length!==2)error('invalid debris contact');string(contact[0],'debris contact identity',140);
+          var endpoints=contact[0].split('|');if(endpoints.length!==2 || endpoints[0]===endpoints[1])error('invalid debris contact identity');for(var endpoint of endpoints)bodyRef(endpoint,'debris contact endpoint');
+          if(contactIds.has(contact[0]))error('duplicate debris contact');contactIds.add(contact[0]);number(contact[1],'debris contact time',0,doc.savedAt.sim);
+        }
+        for(var completed of state.completed){string(completed,'completed catastrophe id',2048);if(completedIds.has(completed) || eventIds.has(completed))error('duplicate or pending completed catastrophe');completedIds.add(completed);noteHazardSerial(completed);}
+        if(state.serial<hazardSerial)error('catastrophe serial precedes assigned events');
+      }
+    }
+    if (exotics && extras.exoticState!==undefined) {
+      var state=extras.exoticState;
+      object(state,'exotic state',['version','serial','anchors','links','claims','mounts']);
+      choice(state.version,['exotic-v1'],'exotic state version'); identity(state.serial,'exotic serial',true);
+      var anchorIds=new Set(), allIds=new Set(), mountIds=new Set(), claimed=new Set(), maxId=0;
+      function recordId(v,what) { identity(v,what); if(allIds.has(v))error('duplicate exotic id');allIds.add(v);maxId=Math.max(maxId,v); }
+      function owner(v) { identity(v.ownerId,'exotic owner');identity(v.ownerGen,'exotic owner generation',true);identity(v.mountPart,'exotic mount part',true); }
+      for (var section of ['anchors','links','claims','mounts']) list(state[section],'exotic '+section,100000);
+      for(var a of state.anchors) {
+        object(a,'exotic anchor',['id','kind','ownerId','ownerGen','mountPart','bodyId','bodyGen','bodyKind','cell','partIndex','pair','expires','health']);
+        recordId(a.id,'anchor id');anchorIds.add(a.id);owner(a);
+        choice(a.kind,['seed','hook','stitch','tag'],'anchor kind');choice(a.bodyKind,['ship','wreck'],'anchor body kind');
+        identity(a.bodyId,'anchor body');identity(a.bodyGen,'anchor generation',true);identity(a.cell,'anchor cell',true);identity(a.pair,'anchor pair',true);
+        if(a.pair>state.serial)error('anchor pair exceeds exotic serial');
+        number(a.partIndex,'anchor part',-1,Number.MAX_SAFE_INTEGER,true);number(a.expires,'anchor expiry',0,1e9);number(a.health,'anchor health',0,1);
+      }
+      for(var link of state.links) {
+        object(link,'exotic link',['id','kind','ownerId','ownerGen','mountPart','a','b','expires','length','charge','energy','previous'],['id','kind','ownerId','ownerGen','mountPart','a','b','expires','length','charge','energy']);
+        recordId(link.id,'link id');owner(link);choice(link.kind,['corona','tether','stitch','ripcord','tidal'],'link kind');
+        identity(link.a,'link anchor');identity(link.b,'link other anchor',true);
+        if(!anchorIds.has(link.a) || link.b===0 && !['tether','ripcord'].includes(link.kind) || link.b!==0 && (!anchorIds.has(link.b) || link.a===link.b)) error('invalid link endpoints');
+        for(var field of ['expires','length','charge','energy'])number(link[field],'link '+field,0,1e9);
+        if(link.previous!==undefined) { object(link.previous,'previous filament',['ax','ay','bx','by']);for(var axis of ['ax','ay','bx','by'])number(link.previous[axis],'previous '+axis,-1e7,1e7); }
+      }
+      for(var claim of state.claims) {
+        object(claim,'wreck claim',['id','kind','ownerId','ownerGen','mountPart','bodyId','bodyGen','bodyKind','expires','charge','angle','aimAngle','phase','energy']);
+        recordId(claim.id,'claim id');owner(claim);choice(claim.kind,['periapsis'],'claim kind');choice(claim.bodyKind,['wreck'],'claimed body kind');identity(claim.bodyId,'claimed wreck');identity(claim.bodyGen,'claimed wreck generation',true);
+        var key=claim.bodyId+':'+claim.bodyGen;if(claimed.has(key))error('duplicate wreck claim');claimed.add(key);
+        for(var field of ['expires','energy'])number(claim[field],'claim '+field,0,1e9);
+        number(claim.charge,'claim charge',0,3);number(claim.angle,'claim angle',0,Math.PI*2);number(claim.aimAngle,'claim aim angle',0,Math.PI*2);choice(claim.phase,[0],'claim phase');
+      }
+      for(var mount of state.mounts) {
+        object(mount,'exotic mount',['ownerId','ownerGen','mountPart','kind','cooldown','charge']);owner(mount);
+        choice(mount.kind,['arcFork','stormseed','coronaCage','keelhook','crossStitch','ripcord','vectorBrake','tidalYoke','periapsis'],'exotic mount kind');
+        var key=mount.ownerId+':'+mount.ownerGen+':'+mount.mountPart;if(mountIds.has(key))error('duplicate exotic mount');mountIds.add(key);
+        number(mount.cooldown,'mount cooldown',0,1e9);number(mount.charge,'mount charge',0,1e9);
+      }
+      if(state.serial<maxId)error('exotic serial precedes assigned identities');
+    }
+    if(exotics)for(var round of doc.rounds.concat(doc.retainedRounds || []))if(round.exotic!==undefined) {
+      var payload=round.exotic;
+      object(payload,'exotic projectile',['kind','ownerId','ownerGen','mountPart','serial','pair'],['kind','ownerId','ownerGen','mountPart','serial']);
+      choice(payload.kind,['seed','hook','stitch','tag'],'exotic projectile kind');
+      identity(payload.ownerId,'projectile owner');identity(payload.ownerGen,'projectile owner generation',true);identity(payload.mountPart,'projectile mount',true);identity(payload.serial,'projectile serial');if(payload.pair!==undefined)identity(payload.pair,'projectile pair',true);
+      if(payload.serial>extras.exoticState.serial || payload.pair!==undefined && payload.pair>extras.exoticState.serial)error('projectile identity exceeds exotic serial');
+    }
+  }
   function validate(doc, options) {
     var limits = importLimits(options), nodes = 0, decodedBytes = 0;
     function addDecoded(bytes) { decodedBytes += bytes; if (!Number.isSafeInteger(decodedBytes) || decodedBytes > limits.maxDecodedBytes) budgetError("Decoded hull arrays", limits.maxDecodedBytes); }
@@ -697,6 +855,7 @@
       if (!Number.isSafeInteger(sh.id) || sh.id < 1 || ids.has(sh.id) || typeof sh.type !== 'string' || (sh.team !== 0 && sh.team !== 1)) {
         fail('VF_SAVE_ENTITY', 'ship[' + s + '] has bad id/team/type');
       }
+      if(sh.id>=doc.idNext)fail('VF_SAVE_ENTITY','ship allocator precedes an assigned identity');
       ids.add(sh.id);
       for (var arsenal of [sh.arsenal,sh.extraArsenal]) if (arsenal && arsenal.integrityRef && arsenal.integrityRef.__hullRef !== undefined) {
         var hullRef=arsenal.integrityRef.__hullRef;
@@ -764,6 +923,7 @@
         }
       }
     }
+    validateDramaticState(doc);
     return doc;
   }
   function decode(input, options) {
@@ -817,7 +977,7 @@
   // ---- apply ------------------------------------------------------------------------
   // Rebuild a live world from a decoded doc. api:
   //   { def(team,type), updateMass(ship), refreshSpatial(),
-  //     access?: { setScalars, syncShips, syncRoster, setSelected, clearClaims } }
+  //     access?: { setScalars, syncShips, linkOrigins, syncRoster, setSelected, clearClaims } }
   // Array/object fields are replaced in place so existing live refs stay valid.
   // Returns { ships, rounds, wrecks, resolved, missing, scalars } for the gate.
   function replaceArray(dst, src) {
@@ -833,9 +993,14 @@
   function apply(doc, st, api) {
     api = api || {};
     validate(doc, api.importLimits);
+    var previousFactions=null, committed=false;
+    try {
     // Hosts can resolve definitions from the saved faction without changing
     // the running battle before the new world has been rebuilt successfully.
-    if (!api.savedFactionDefinitions && st.factionChoice && doc.globals.factionChoice) assignInto(st.factionChoice, doc.globals.factionChoice);
+    if (!api.savedFactionDefinitions && st.factionChoice && doc.globals.factionChoice) {
+      previousFactions=Object.assign({},st.factionChoice);
+      assignInto(st.factionChoice, doc.globals.factionChoice);
+    }
     var report = { ships: 0, rounds: 0, wrecks: 0, resolved: 0, missing: 0, scalars: !!api.access };
     function resolve(kind, id) {
       var o = null;
@@ -1035,6 +1200,7 @@
     });
 
     // Commit into the live world in place (keeps existing refs valid).
+    committed=true;
     replaceArray(st.ships, ships.filter(function(s){return activeIds.has(s.id);}));
     replaceArray(st.rounds, rounds);
     replaceArray(st.wrecks, wrecks);
@@ -1088,6 +1254,8 @@
       if (doc.runtime && api.access.setRuntime) api.access.setRuntime(thawPlain(doc.runtime, null), retainedRounds, rounds);
       api.access.setExtra(G.extras);
       api.access.syncShips(st.ships);
+      // A removed ship can still own a surviving fragment's failure timeline.
+      if (typeof api.access.linkOrigins === 'function') api.access.linkOrigins(ships);
       api.access.syncRoster(st.ships);
       api.access.setSelected(Array.isArray(G.selected) ? G.selected : []);
       api.access.clearClaims();
@@ -1100,6 +1268,15 @@
     if (api.refreshSpatial) { try { api.refreshSpatial(); } catch (e) { /* non-fatal */ } }
     report.ships = st.ships.length; report.rounds = rounds.length; report.wrecks = wrecks.length;
     return report;
+    } catch(error) {
+      // Legacy definition callbacks inspect the saved faction through the live
+      // binding. Restore that temporary binding if decoding/rebuilding fails.
+      if(!committed && previousFactions){
+        for(var key of Object.keys(st.factionChoice))delete st.factionChoice[key];
+        assignInto(st.factionChoice,previousFactions);
+      }
+      throw error;
+    }
   }
 
   return {

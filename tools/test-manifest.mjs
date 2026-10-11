@@ -19,7 +19,8 @@ function node(id, file = `tools/regress_${id}.mjs`, options = {}) {
 }
 const pureNames = ['steering_kernel','v2_core','v2_save','specialist_registry','components','thrusters','armaments',
   'discarded_goals','damage_presentation','teamwork','target_buckets','threat_queries','empty_motion',
-  'frontline','veyra','combat_refinement','import_limits','hud_metrics','electron_policy','fleet_studio'];
+  'frontline','veyra','combat_refinement','import_limits','hud_metrics','electron_policy','fleet_studio',
+  'catastrophe','faction_expansion','exotic_arsenal','catastrophe_save','catastrophe_presentation','compute_grid','workspace_storage','recoil_physics','native_balance','mount_target','movement_perf'];
 const pureMjs = new Set(['steering_kernel']);
 const core = [
   'standalone-build','steering-build',
@@ -30,7 +31,7 @@ steps.push({id:'standalone-build', executable:'python', args:['tools/build_monol
 steps.push({id:'steering-build', executable:'node', args:['tools/build_steering_wasm.mjs','--check'], browser:false, env:{}, reports:[]});
 const browser = (id, file = `tools/regress_${id}.mjs`, options = {}) => node(id, file, {browser:true, ...options});
 const smoke = [...core,
-  ...['input_ui','blueprint_storage','import_ui','stock_model_cache','alpha','v2','shipyard','save','fleet_studio'].map(name => browser(name, `tools/regress_${name}.mjs`,
+  ...['input_ui','blueprint_storage','import_ui','stock_model_cache','alpha','v2','shipyard','save','fleet_studio','dramatic_destruction','new_factions','expansion_hardening','render_parity'].map(name => browser(name, `tools/regress_${name}.mjs`,
     {reports:name === 'input_ui' ? ['VF_INPUT_UI_REPORT'] : name === 'shipyard' ? ['VF_SHIPYARD_REPORT'] : []})),
 ];
 const archiveCases = [
@@ -44,7 +45,7 @@ const archiveCases = [
 ];
 const archive = archiveCases.map(([name, variable, reference, report]) => browser(`archive-${name}`, `tools/regress_${name}.mjs`,
   {env:{[variable]:`$${reference}`}, reports:report ? [report] : []}));
-const standalone = ['fleet_studio','input_ui','blueprint_storage','import_ui','stock_model_cache','v2','shipyard','armaments','specialist_registry','damage_presentation',
+const standalone = ['fleet_studio','dramatic_destruction','new_factions','expansion_hardening','render_parity','input_ui','blueprint_storage','import_ui','stock_model_cache','v2','shipyard','armaments','specialist_registry','damage_presentation',
   'contact_kernel','contact_motion', ...archiveCases.map(row => row[0])].map(name => {
   const archiveCase = archiveCases.find(row => row[0] === name);
   const env = archiveCase ? {[archiveCase[1]]:`$${archiveCase[2]}`} : {};
@@ -68,9 +69,9 @@ const releaseComparisons = [
   browser('armament-scale','tools/regress_armament_scale.mjs', {env:{VF_ARMAMENT_REFERENCE_URL:'$vf057', VF_BATTLE_SIZES:'1000,2000'}, reports:['VF_ARMAMENT_SCALE_REPORT']}),
   browser('scale-native-js','tools/regress_v2_battle_scale.mjs', {env:{...comparisonDefaults, ...sameJs}}),
   browser('scale-vf056','tools/regress_v2_battle_scale.mjs', {env:{...comparisonDefaults,
-    VF_BASELINE_URL:'$vf056', VF_BASELINE_COMMIT:references.vf056, VF_ARMAMENTS_OFF:'1', VF_TEAMWORK_OFF:'1', VF_DAMAGE_OFF:'1', VF_EFFECTS_OFF:'1'}}),
+    VF_BASELINE_URL:'$vf056', VF_BASELINE_COMMIT:references.vf056, VF_EXPANSION_OFF:'1', VF_ARMAMENTS_OFF:'1', VF_TEAMWORK_OFF:'1', VF_DAMAGE_OFF:'1', VF_EFFECTS_OFF:'1'}}),
   browser('scale-vf055','tools/regress_v2_battle_scale.mjs', {env:{...comparisonDefaults,
-    VF_BASELINE_URL:'$vf055', VF_BASELINE_COMMIT:references.vf055, VF_ARMAMENTS_OFF:'1', VF_DOCTRINE_OFF:'1', VF_TEAMWORK_OFF:'1', VF_DAMAGE_OFF:'1', VF_EFFECTS_OFF:'1'}}),
+    VF_BASELINE_URL:'$vf055', VF_BASELINE_COMMIT:references.vf055, VF_EXPANSION_OFF:'1', VF_ARMAMENTS_OFF:'1', VF_DOCTRINE_OFF:'1', VF_TEAMWORK_OFF:'1', VF_DAMAGE_OFF:'1', VF_EFFECTS_OFF:'1'}}),
   browser('sustained','tools/regress_v2_sustained.mjs', {env:{VF_SUSTAINED_TICKS:'3600', VF_SUSTAINED_KINDS:'mixed,militia,capital,machine,veyra'}}),
   browser('host-bridge','tools/regress_steering_bridge.mjs', {env:sameJs}),
   browser('battle-soak','tools/regress_battle_soak.mjs', {env:{VF_SOAK_SECONDS:'900', VF_SOAK_SHIPS:'2000'}, reports:['VF_SOAK_OUTPUT']}),

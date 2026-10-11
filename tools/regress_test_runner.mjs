@@ -38,5 +38,19 @@ try {
   const bad = await runChild(process.execPath, ['-e', 'process.exit(7)'], process.env, path.join(directory,'bad.log'));
   assert.equal(bad.code, 7); assert.equal(bad.spawnError, null);
   assert.ok(fs.existsSync(path.join(directory,'good.log')) && fs.existsSync(path.join(directory,'bad.log')));
+  fs.writeFileSync(path.join(directory,'prior.log'), 'prior evidence\n');
+  let launched = false;
+  const existing = await runChild(process.execPath, ['-e', 'process.exit(0)'], process.env,
+    path.join(directory,'prior.log'), () => {launched = true;});
+  assert.equal(launched, false);
+  assert.equal(existing.code, null); assert.match(existing.logError, /EEXIST/);
+  assert.equal(fs.readFileSync(path.join(directory,'prior.log'), 'utf8'), 'prior evidence\n');
+  const absent = await runChild(process.execPath, ['-e', 'process.exit(0)'], process.env,
+    path.join(directory,'missing','suite.log'), () => {launched = true;});
+  assert.equal(launched, false);
+  assert.equal(absent.code, null); assert.match(absent.logError, /ENOENT/);
+  const missingExecutable = await runChild(path.join(directory,'missing-executable'), [], process.env,
+    path.join(directory,'spawn-error.log'));
+  assert.notEqual(missingExecutable.code, 0); assert.match(missingExecutable.spawnError, /ENOENT/);
 } finally {fs.rmSync(directory, {recursive:true, force:true});}
-console.log('PASS profile inventory, pinned refs, strict GPU scope, prerequisite exits, child exit statuses and isolated settings');
+console.log('PASS profile inventory, pinned refs, strict GPU scope, prerequisites, child exits, log failures and isolated settings');

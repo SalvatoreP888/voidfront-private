@@ -11,11 +11,13 @@ const hostDir = path.resolve(__dirname, '../electron');
 const testResources = path.resolve(hostDir, '../_scratch/electron-policy-resources');
 const mainSource = fs.readFileSync(path.join(hostDir, 'main.js'), 'utf8');
 
-async function boot({ packaged = false, rejectExternal = false, throwExternal = false, rejectLoad = false, rejectReady = false } = {}) {
+async function boot({ packaged = false, rejectExternal = false, throwExternal = false, rejectLoad = false, rejectReady = false,
+  platform = 'linux', constructorFailureAt = 0, loadFailureAt = 0 } = {}) {
   const windows = [], external = [], warnings = [], appHandlers = new Map();
-  let quitCount = 0;
+  let quitCount = 0, windowAttempts = 0, loadAttempts = 0;
   class BrowserWindow {
     constructor(options) {
+      if (++windowAttempts === constructorFailureAt) throw new Error('window failed synchronously');
       this.options = options;
       this.handlers = new Map();
       this.webContents = {
@@ -26,6 +28,7 @@ async function boot({ packaged = false, rejectExternal = false, throwExternal = 
     }
     loadFile(file) {
       this.loadedFile = file;
+      if (++loadAttempts === loadFailureAt) throw new Error('load failed synchronously');
       return rejectLoad ? Promise.reject(new Error('load failed')) : Promise.resolve();
     }
     static getAllWindows() { return windows; }
@@ -47,7 +50,7 @@ async function boot({ packaged = false, rejectExternal = false, throwExternal = 
   vm.runInNewContext(mainSource, {
     require: name => name === 'electron' ? electron : name.startsWith('.') ? require(path.join(hostDir, name)) : require(name),
     __dirname: hostDir,
-    process: { platform: 'linux', resourcesPath: testResources },
+    process: { platform, resourcesPath: testResources },
     console: { warn: (...args) => warnings.push(args), error: (...args) => warnings.push(args) },
   }, { filename: path.join(hostDir, 'main.js') });
   await new Promise(resolve => setImmediate(resolve));
@@ -141,4 +144,36 @@ test('window load failure and application startup failure are handled', async ()
   assert.equal(ready.warnings.length, 1);
   assert.equal(ready.windows.length, 0);
   assert.equal(ready.quitCount(), 1);
+});
+
+test('initial synchronous window and load failures are handled exactly once', async () => {
+  for (const options of [{constructorFailureAt:1}, {loadFailureAt:1}]) {
+    const host = await boot(options);
+    assert.equal(host.warnings.length, 1);
+    assert.equal(host.quitCount(), 1);
+  }
+});
+
+test('macOS window recreation handles synchronous failures after the last window closes', async () => {
+  for (const options of [{constructorFailureAt:2}, {loadFailureAt:2}]) {
+    const host = await boot({platform:'darwin', ...options});
+    host.windows.length = 0;
+    host.appHandlers.get('window-all-closed')();
+    assert.equal(host.quitCount(), 0);
+    assert.doesNotThrow(() => host.appHandlers.get('activate')());
+    assert.equal(host.warnings.length, 1);
+    assert.equal(host.quitCount(), 1);
+  }
+});
+
+test('macOS can recreate a healthy window while other platforms quit after closing', async () => {
+  const mac = await boot({platform:'darwin'});
+  mac.windows.length = 0;
+  mac.appHandlers.get('window-all-closed')();
+  mac.appHandlers.get('activate')();
+  assert.equal(mac.windows.length, 1);
+  assert.equal(mac.quitCount(), 0);
+  const linux = await boot();
+  linux.appHandlers.get('window-all-closed')();
+  assert.equal(linux.quitCount(), 1);
 });

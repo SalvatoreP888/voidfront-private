@@ -1,0 +1,3463 @@
+{
+  "capturedAt": "2026-10-11T01:42:27.471Z",
+  "label": "Uninstrumented paired software CPU/Canvas; same mechanics and no simulation omissions",
+  "base": "http://127.0.0.1:8742/",
+  "browser": "Chrome/154.0.8037.57",
+  "args": [
+    "--no-sandbox",
+    "--disable-gpu-sandbox",
+    "--enable-unsafe-swiftshader"
+  ],
+  "viewport": {
+    "width": 1280,
+    "height": 800,
+    "dpr": 1
+  },
+  "repeats": 3,
+  "ticks": 120,
+  "frames": 30,
+  "referenceMode": "Strict in-memory reversal of only the optimization blocks",
+  "reproductionCommand": "CHROME_BIN=/usr/bin/chromium VF_EVIDENCE_DIR=tools/perf_evidence VF_EVIDENCE_NAME=vf061-expansion-performance.json node tools/regress_expansion_perf.mjs",
+  "warmupTicks": 120,
+  "excluded": [
+    "derived _staticMark"
+  ],
+  "changedModules": [
+    "js/03-main.js",
+    "js/23-destruction-core.js",
+    "js/25-exotic-arsenal.js",
+    "js/26-catastrophe-presentation.js"
+  ],
+  "sourceHashes": {
+    "js/01-compute.js": {
+      "reference": "c4a101b9b749a7a3ce8dd5e7fe3449cccf0116b55d0b4b80db55ac430d89fb26",
+      "candidate": "c4a101b9b749a7a3ce8dd5e7fe3449cccf0116b55d0b4b80db55ac430d89fb26"
+    },
+    "js/02-renderer.js": {
+      "reference": "99eafdc4bc9885cfcf73c00dee0a180a27785e864b8ba95653234366dcdda759",
+      "candidate": "99eafdc4bc9885cfcf73c00dee0a180a27785e864b8ba95653234366dcdda759"
+    },
+    "js/03-main.js": {
+      "reference": "ca431d767c31e2300c9d6ded9894503449ba6a3b639b86fda86857498ae134e7",
+      "candidate": "041744eb8c797f4a7481b1a96d83de6b3e527dcd0f7b0639d68aff67266c2f86"
+    },
+    "js/04-engine-core.js": {
+      "reference": "cdaecf2e14a18c72e49423a652a89f14d2b33dc069b3962eefeac17bef452d9e",
+      "candidate": "cdaecf2e14a18c72e49423a652a89f14d2b33dc069b3962eefeac17bef452d9e"
+    },
+    "js/05-save-codec.js": {
+      "reference": "943be2c3e81fbd5545e6c412f958ea01625087c426909a6e2c00c6731543d275",
+      "candidate": "943be2c3e81fbd5545e6c412f958ea01625087c426909a6e2c00c6731543d275"
+    },
+    "js/06-v2-core.js": {
+      "reference": "741520ef8e8c8dbee679713011ca9a497bf06c9c73dc124af515e88745fef7a7",
+      "candidate": "741520ef8e8c8dbee679713011ca9a497bf06c9c73dc124af515e88745fef7a7"
+    },
+    "js/07-v2-assets.js": {
+      "reference": "35b1471b6a0c07e976318db157500f97394f38ad51182dcd996a6c77ad4c3a04",
+      "candidate": "35b1471b6a0c07e976318db157500f97394f38ad51182dcd996a6c77ad4c3a04"
+    },
+    "js/08-v2-ui.js": {
+      "reference": "833f1e4575095750abb0c5ba5dc637af57f49e2f9844417acff19bd868b75f2f",
+      "candidate": "833f1e4575095750abb0c5ba5dc637af57f49e2f9844417acff19bd868b75f2f"
+    },
+    "js/09-performance-core.js": {
+      "reference": "526cc29afafaf0d94fe40ab21de79cd59a8805167d1de5c77ab407d28d119122",
+      "candidate": "526cc29afafaf0d94fe40ab21de79cd59a8805167d1de5c77ab407d28d119122"
+    },
+    "js/10-component-core.js": {
+      "reference": "79d827f7aaadfb34f09c7034895f439ab746b64e852c1eb59c2802dda689e669",
+      "candidate": "79d827f7aaadfb34f09c7034895f439ab746b64e852c1eb59c2802dda689e669"
+    },
+    "js/11-shipyard-ui.js": {
+      "reference": "d895002971081bd043c64ad9f0e264d43ff9538aa38c37a70e4f0113a0374687",
+      "candidate": "d895002971081bd043c64ad9f0e264d43ff9538aa38c37a70e4f0113a0374687"
+    },
+    "js/12-battle-pacing.js": {
+      "reference": "28bfe34292185254904f60a1e7d991153b091db8ae4dac1846bfbde104f08ff7",
+      "candidate": "28bfe34292185254904f60a1e7d991153b091db8ae4dac1846bfbde104f08ff7"
+    },
+    "js/13-combat-refinement.js": {
+      "reference": "3fd8b09c8d3e80c40bf7e7f5d70dfd65746cf8e9a5b9e05cf9a424415268d80b",
+      "candidate": "3fd8b09c8d3e80c40bf7e7f5d70dfd65746cf8e9a5b9e05cf9a424415268d80b"
+    },
+    "js/14-veyra.js": {
+      "reference": "3eb6fbef958b42377eb4a75775c0baa89370d29f4279ebca7ab69f25569e1bbc",
+      "candidate": "3eb6fbef958b42377eb4a75775c0baa89370d29f4279ebca7ab69f25569e1bbc"
+    },
+    "js/15-frontline.js": {
+      "reference": "1c8f41fa618e74912e01ba929bcc53c136dab7fe62ab91d8589c4dd87a8e6287",
+      "candidate": "1c8f41fa618e74912e01ba929bcc53c136dab7fe62ab91d8589c4dd87a8e6287"
+    },
+    "js/16-damage-presentation.js": {
+      "reference": "543a0eb73bb8d971de6138409970dab0e5cbcfbb61691e4afb4f8362b52a7bba",
+      "candidate": "543a0eb73bb8d971de6138409970dab0e5cbcfbb61691e4afb4f8362b52a7bba"
+    },
+    "js/17-fleet-teamwork.js": {
+      "reference": "146e41c6641558a843a08e50528350baa395dcf992aa7e75976f5b63fb578d77",
+      "candidate": "146e41c6641558a843a08e50528350baa395dcf992aa7e75976f5b63fb578d77"
+    },
+    "js/18-input-controller.js": {
+      "reference": "3b83a912e95be68dd1b20d963a305e73c70962e259daae3b700d9510741a686e",
+      "candidate": "3b83a912e95be68dd1b20d963a305e73c70962e259daae3b700d9510741a686e"
+    },
+    "js/19-hud-metrics.js": {
+      "reference": "92bbc28504de60023a887b7cd02101a60d36a467e1a6d4fa47969933a2adb9cf",
+      "candidate": "92bbc28504de60023a887b7cd02101a60d36a467e1a6d4fa47969933a2adb9cf"
+    },
+    "js/20-custom-factions.js": {
+      "reference": "d66eb1822efc46377f596063e6c896f1123c07303d61e199a2c101f7d3642a7f",
+      "candidate": "d66eb1822efc46377f596063e6c896f1123c07303d61e199a2c101f7d3642a7f"
+    },
+    "js/21-combat-presentation.js": {
+      "reference": "2b01fc09a351da5ec63a210e9e845e9680daee91d30724e624221b6970c75ace",
+      "candidate": "2b01fc09a351da5ec63a210e9e845e9680daee91d30724e624221b6970c75ace"
+    },
+    "js/22-fleet-studio-ui.js": {
+      "reference": "f23a493ca6f3bcd993ea9be186a9bf87a658fd89289d3acb2c98c9f36d853f2b",
+      "candidate": "f23a493ca6f3bcd993ea9be186a9bf87a658fd89289d3acb2c98c9f36d853f2b"
+    },
+    "js/23-destruction-core.js": {
+      "reference": "395aa93f8e6517df8989bffc7148e8f3f0de1df76450786bc97ea081a667afba",
+      "candidate": "216d95862d54aadc311a86424d9abd79c428e474af0236e67af65cc9fa499fc0"
+    },
+    "js/24-faction-expansion.js": {
+      "reference": "a93df7a6446e38393532f77e9b7e1223c7fc1e2b01356d46afe2809753d2165a",
+      "candidate": "a93df7a6446e38393532f77e9b7e1223c7fc1e2b01356d46afe2809753d2165a"
+    },
+    "js/25-exotic-arsenal.js": {
+      "reference": "e1b73692634cb988f0b0297353d5cd2b1e6daec4eded7b4df46d2f4e7f27439b",
+      "candidate": "0cd0fd2d63b87efab01e7919a39d7ecbc713d5e82724f866cf2a38dda20ddacf"
+    },
+    "js/26-catastrophe-presentation.js": {
+      "reference": "2e8c80276ed9e121f59bdf09de28f6951ef7a622b9184f03f1c84e32570f16cc",
+      "candidate": "b8bf70682cd13cafb9a28b424b85fd8cb295df56029428ea49a67d0b8533d485"
+    }
+  },
+  "fixtures": {
+    "blackout-1000": {
+      "spec": {
+        "kind": "blackout",
+        "ships": 1000,
+        "defender": "aegis",
+        "attacker": "aegis"
+      },
+      "reference": [
+        {
+          "setup": {
+            "ships": 1000,
+            "scrammed": 1000,
+            "damaged": 500,
+            "damagedVolumes": 500
+          },
+          "measurement": {
+            "simMsPerTick": 9.234166666679084,
+            "renderMsPerFrame": 4.803333333383004,
+            "hudMsPerCall": 0.9300000000745058,
+            "ships": 1000,
+            "wrecks": 0,
+            "rounds": 0,
+            "world": [
+              144000,
+              84000
+            ]
+          },
+          "state": {
+            "sha256": "caa7d9b2e2e7aee601c01aad35229ee6b1a2f9e7476def03c3401ca33e83be77",
+            "bytes": 11709720,
+            "rng": 1593248258,
+            "rules": {
+              "armaments": "arsenal-v1",
+              "art": "components",
+              "biters": {
+                "enabled": true
+              },
+              "catastrophe": "catastrophe-v1",
+              "combat": "warship-v1",
+              "components": true,
+              "damage": "damage-v1",
+              "doctrine": "doctrine-v1",
+              "effects": "effects-v2",
+              "escalation": {
+                "enabled": true
+              },
+              "exotics": "exotic-v1",
+              "factionTactics": true,
+              "format": 1,
+              "frontline": "frontline-v1",
+              "pacing": "heavy-v1",
+              "pilots": "tactical",
+              "teamwork": "teamwork-v1",
+              "terran": {
+                "beams": true,
+                "enabled": true,
+                "pointDefense": true
+              },
+              "thrusters": true,
+              "travel": "deliberate",
+              "wing": {
+                "drones": true,
+                "enabled": true
+              }
+            },
+            "catastrophe": {
+              "completed": [],
+              "contacts": [],
+              "queue": [],
+              "serial": 1000,
+              "version": "catastrophe-v1"
+            },
+            "exoticRows": {
+              "anchors": 0,
+              "links": 0,
+              "claims": 0,
+              "mounts": 0
+            }
+          },
+          "invariants": {
+            "finite": true,
+            "minRock": 8.836505586985794,
+            "projectileDrift": 0,
+            "validVelocityEvents": true,
+            "visualOverlapPairs": 0,
+            "ships": 1000,
+            "rounds": 0,
+            "sim": 3.9999999999999907
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "cpu",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0,
+                "cpuTickMs": 24.183650001101196
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [
+                "No compatible WebGPU adapter."
+              ],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null
+            },
+            "graphics": {
+              "preference": "canvas",
+              "active": "canvas",
+              "checking": false,
+              "reason": "Canvas renderer selected. All gameplay features stay active.",
+              "errors": [
+                "No WebGPU adapter was available. Canvas 2D remains active."
+              ],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "COMPATIBILITY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+              "simulationBadge": "CPU SIM",
+              "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          }
+        },
+        {
+          "setup": {
+            "ships": 1000,
+            "scrammed": 1000,
+            "damaged": 500,
+            "damagedVolumes": 500
+          },
+          "measurement": {
+            "simMsPerTick": 8.667500000012417,
+            "renderMsPerFrame": 4.186666666716337,
+            "hudMsPerCall": 0.95,
+            "ships": 1000,
+            "wrecks": 0,
+            "rounds": 0,
+            "world": [
+              144000,
+              84000
+            ]
+          },
+          "state": {
+            "sha256": "caa7d9b2e2e7aee601c01aad35229ee6b1a2f9e7476def03c3401ca33e83be77",
+            "bytes": 11709720,
+            "rng": 1593248258,
+            "rules": {
+              "armaments": "arsenal-v1",
+              "art": "components",
+              "biters": {
+                "enabled": true
+              },
+              "catastrophe": "catastrophe-v1",
+              "combat": "warship-v1",
+              "components": true,
+              "damage": "damage-v1",
+              "doctrine": "doctrine-v1",
+              "effects": "effects-v2",
+              "escalation": {
+                "enabled": true
+              },
+              "exotics": "exotic-v1",
+              "factionTactics": true,
+              "format": 1,
+              "frontline": "frontline-v1",
+              "pacing": "heavy-v1",
+              "pilots": "tactical",
+              "teamwork": "teamwork-v1",
+              "terran": {
+                "beams": true,
+                "enabled": true,
+                "pointDefense": true
+              },
+              "thrusters": true,
+              "travel": "deliberate",
+              "wing": {
+                "drones": true,
+                "enabled": true
+              }
+            },
+            "catastrophe": {
+              "completed": [],
+              "contacts": [],
+              "queue": [],
+              "serial": 1000,
+              "version": "catastrophe-v1"
+            },
+            "exoticRows": {
+              "anchors": 0,
+              "links": 0,
+              "claims": 0,
+              "mounts": 0
+            }
+          },
+          "invariants": {
+            "finite": true,
+            "minRock": 8.836505586985794,
+            "projectileDrift": 0,
+            "validVelocityEvents": true,
+            "visualOverlapPairs": 0,
+            "ships": 1000,
+            "rounds": 0,
+            "sim": 3.9999999999999907
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "cpu",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0,
+                "cpuTickMs": 14.130750003587455
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null
+            },
+            "graphics": {
+              "preference": "canvas",
+              "active": "canvas",
+              "checking": false,
+              "reason": "Canvas renderer selected. All gameplay features stay active.",
+              "errors": [],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "COMPATIBILITY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+              "simulationBadge": "CPU SIM",
+              "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          }
+        },
+        {
+          "setup": {
+            "ships": 1000,
+            "scrammed": 1000,
+            "damaged": 500,
+            "damagedVolumes": 500
+          },
+          "measurement": {
+            "simMsPerTick": 8.327500000037253,
+            "renderMsPerFrame": 4.093333333233992,
+            "hudMsPerCall": 0.875,
+            "ships": 1000,
+            "wrecks": 0,
+            "rounds": 0,
+            "world": [
+              144000,
+              84000
+            ]
+          },
+          "state": {
+            "sha256": "caa7d9b2e2e7aee601c01aad35229ee6b1a2f9e7476def03c3401ca33e83be77",
+            "bytes": 11709720,
+            "rng": 1593248258,
+            "rules": {
+              "armaments": "arsenal-v1",
+              "art": "components",
+              "biters": {
+                "enabled": true
+              },
+              "catastrophe": "catastrophe-v1",
+              "combat": "warship-v1",
+              "components": true,
+              "damage": "damage-v1",
+              "doctrine": "doctrine-v1",
+              "effects": "effects-v2",
+              "escalation": {
+                "enabled": true
+              },
+              "exotics": "exotic-v1",
+              "factionTactics": true,
+              "format": 1,
+              "frontline": "frontline-v1",
+              "pacing": "heavy-v1",
+              "pilots": "tactical",
+              "teamwork": "teamwork-v1",
+              "terran": {
+                "beams": true,
+                "enabled": true,
+                "pointDefense": true
+              },
+              "thrusters": true,
+              "travel": "deliberate",
+              "wing": {
+                "drones": true,
+                "enabled": true
+              }
+            },
+            "catastrophe": {
+              "completed": [],
+              "contacts": [],
+              "queue": [],
+              "serial": 1000,
+              "version": "catastrophe-v1"
+            },
+            "exoticRows": {
+              "anchors": 0,
+              "links": 0,
+              "claims": 0,
+              "mounts": 0
+            }
+          },
+          "invariants": {
+            "finite": true,
+            "minRock": 8.836505586985794,
+            "projectileDrift": 0,
+            "validVelocityEvents": true,
+            "visualOverlapPairs": 0,
+            "ships": 1000,
+            "rounds": 0,
+            "sim": 3.9999999999999907
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "cpu",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0,
+                "cpuTickMs": 12.445033337948223
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null
+            },
+            "graphics": {
+              "preference": "canvas",
+              "active": "canvas",
+              "checking": false,
+              "reason": "Canvas renderer selected. All gameplay features stay active.",
+              "errors": [],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "COMPATIBILITY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+              "simulationBadge": "CPU SIM",
+              "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          }
+        }
+      ],
+      "candidate": [
+        {
+          "setup": {
+            "ships": 1000,
+            "scrammed": 1000,
+            "damaged": 500,
+            "damagedVolumes": 500
+          },
+          "measurement": {
+            "simMsPerTick": 2.0083333333333333,
+            "renderMsPerFrame": 4.106666666517655,
+            "hudMsPerCall": 0.9150000002235175,
+            "ships": 1000,
+            "wrecks": 0,
+            "rounds": 0,
+            "world": [
+              144000,
+              84000
+            ]
+          },
+          "state": {
+            "sha256": "caa7d9b2e2e7aee601c01aad35229ee6b1a2f9e7476def03c3401ca33e83be77",
+            "bytes": 11709720,
+            "rng": 1593248258,
+            "rules": {
+              "armaments": "arsenal-v1",
+              "art": "components",
+              "biters": {
+                "enabled": true
+              },
+              "catastrophe": "catastrophe-v1",
+              "combat": "warship-v1",
+              "components": true,
+              "damage": "damage-v1",
+              "doctrine": "doctrine-v1",
+              "effects": "effects-v2",
+              "escalation": {
+                "enabled": true
+              },
+              "exotics": "exotic-v1",
+              "factionTactics": true,
+              "format": 1,
+              "frontline": "frontline-v1",
+              "pacing": "heavy-v1",
+              "pilots": "tactical",
+              "teamwork": "teamwork-v1",
+              "terran": {
+                "beams": true,
+                "enabled": true,
+                "pointDefense": true
+              },
+              "thrusters": true,
+              "travel": "deliberate",
+              "wing": {
+                "drones": true,
+                "enabled": true
+              }
+            },
+            "catastrophe": {
+              "completed": [],
+              "contacts": [],
+              "queue": [],
+              "serial": 1000,
+              "version": "catastrophe-v1"
+            },
+            "exoticRows": {
+              "anchors": 0,
+              "links": 0,
+              "claims": 0,
+              "mounts": 0
+            }
+          },
+          "invariants": {
+            "finite": true,
+            "minRock": 8.836505586985794,
+            "projectileDrift": 0,
+            "validVelocityEvents": true,
+            "visualOverlapPairs": 0,
+            "ships": 1000,
+            "rounds": 0,
+            "sim": 3.9999999999999907
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "cpu",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0,
+                "cpuTickMs": 16.775645001349076
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null
+            },
+            "graphics": {
+              "preference": "canvas",
+              "active": "canvas",
+              "checking": false,
+              "reason": "Canvas renderer selected. All gameplay features stay active.",
+              "errors": [],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "COMPATIBILITY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+              "simulationBadge": "CPU SIM",
+              "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          }
+        },
+        {
+          "setup": {
+            "ships": 1000,
+            "scrammed": 1000,
+            "damaged": 500,
+            "damagedVolumes": 500
+          },
+          "measurement": {
+            "simMsPerTick": 2.010833333308498,
+            "renderMsPerFrame": 4.280000000198682,
+            "hudMsPerCall": 0.9149999998509883,
+            "ships": 1000,
+            "wrecks": 0,
+            "rounds": 0,
+            "world": [
+              144000,
+              84000
+            ]
+          },
+          "state": {
+            "sha256": "caa7d9b2e2e7aee601c01aad35229ee6b1a2f9e7476def03c3401ca33e83be77",
+            "bytes": 11709720,
+            "rng": 1593248258,
+            "rules": {
+              "armaments": "arsenal-v1",
+              "art": "components",
+              "biters": {
+                "enabled": true
+              },
+              "catastrophe": "catastrophe-v1",
+              "combat": "warship-v1",
+              "components": true,
+              "damage": "damage-v1",
+              "doctrine": "doctrine-v1",
+              "effects": "effects-v2",
+              "escalation": {
+                "enabled": true
+              },
+              "exotics": "exotic-v1",
+              "factionTactics": true,
+              "format": 1,
+              "frontline": "frontline-v1",
+              "pacing": "heavy-v1",
+              "pilots": "tactical",
+              "teamwork": "teamwork-v1",
+              "terran": {
+                "beams": true,
+                "enabled": true,
+                "pointDefense": true
+              },
+              "thrusters": true,
+              "travel": "deliberate",
+              "wing": {
+                "drones": true,
+                "enabled": true
+              }
+            },
+            "catastrophe": {
+              "completed": [],
+              "contacts": [],
+              "queue": [],
+              "serial": 1000,
+              "version": "catastrophe-v1"
+            },
+            "exoticRows": {
+              "anchors": 0,
+              "links": 0,
+              "claims": 0,
+              "mounts": 0
+            }
+          },
+          "invariants": {
+            "finite": true,
+            "minRock": 8.836505586985794,
+            "projectileDrift": 0,
+            "validVelocityEvents": true,
+            "visualOverlapPairs": 0,
+            "ships": 1000,
+            "rounds": 0,
+            "sim": 3.9999999999999907
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "cpu",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0,
+                "cpuTickMs": 10.903844000679403
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null
+            },
+            "graphics": {
+              "preference": "canvas",
+              "active": "canvas",
+              "checking": false,
+              "reason": "Canvas renderer selected. All gameplay features stay active.",
+              "errors": [],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "COMPATIBILITY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+              "simulationBadge": "CPU SIM",
+              "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          }
+        },
+        {
+          "setup": {
+            "ships": 1000,
+            "scrammed": 1000,
+            "damaged": 500,
+            "damagedVolumes": 500
+          },
+          "measurement": {
+            "simMsPerTick": 2.050833333345751,
+            "renderMsPerFrame": 4.303333333383004,
+            "hudMsPerCall": 0.9149999998509883,
+            "ships": 1000,
+            "wrecks": 0,
+            "rounds": 0,
+            "world": [
+              144000,
+              84000
+            ]
+          },
+          "state": {
+            "sha256": "caa7d9b2e2e7aee601c01aad35229ee6b1a2f9e7476def03c3401ca33e83be77",
+            "bytes": 11709720,
+            "rng": 1593248258,
+            "rules": {
+              "armaments": "arsenal-v1",
+              "art": "components",
+              "biters": {
+                "enabled": true
+              },
+              "catastrophe": "catastrophe-v1",
+              "combat": "warship-v1",
+              "components": true,
+              "damage": "damage-v1",
+              "doctrine": "doctrine-v1",
+              "effects": "effects-v2",
+              "escalation": {
+                "enabled": true
+              },
+              "exotics": "exotic-v1",
+              "factionTactics": true,
+              "format": 1,
+              "frontline": "frontline-v1",
+              "pacing": "heavy-v1",
+              "pilots": "tactical",
+              "teamwork": "teamwork-v1",
+              "terran": {
+                "beams": true,
+                "enabled": true,
+                "pointDefense": true
+              },
+              "thrusters": true,
+              "travel": "deliberate",
+              "wing": {
+                "drones": true,
+                "enabled": true
+              }
+            },
+            "catastrophe": {
+              "completed": [],
+              "contacts": [],
+              "queue": [],
+              "serial": 1000,
+              "version": "catastrophe-v1"
+            },
+            "exoticRows": {
+              "anchors": 0,
+              "links": 0,
+              "claims": 0,
+              "mounts": 0
+            }
+          },
+          "invariants": {
+            "finite": true,
+            "minRock": 8.836505586985794,
+            "projectileDrift": 0,
+            "validVelocityEvents": true,
+            "visualOverlapPairs": 0,
+            "ships": 1000,
+            "rounds": 0,
+            "sim": 3.9999999999999907
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "cpu",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0,
+                "cpuTickMs": 16.5672499977611
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null
+            },
+            "graphics": {
+              "preference": "canvas",
+              "active": "canvas",
+              "checking": false,
+              "reason": "Canvas renderer selected. All gameplay features stay active.",
+              "errors": [],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "COMPATIBILITY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+              "simulationBadge": "CPU SIM",
+              "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          }
+        }
+      ],
+      "summary": {
+        "referenceSimMs": 8.667500000012417,
+        "candidateSimMs": 2.010833333308498,
+        "changePercent": -76.8003076630445
+      }
+    },
+    "combat-2000": {
+      "spec": {
+        "kind": "combat",
+        "ships": 2000,
+        "defender": "aegis",
+        "attacker": "xenohive"
+      },
+      "reference": [
+        {
+          "setup": {
+            "ships": 2000,
+            "fighters": 1940,
+            "escorts": 36,
+            "bombers": 24
+          },
+          "measurement": {
+            "simMsPerTick": 26.495833333333334,
+            "renderMsPerFrame": 11.126666666815678,
+            "hudMsPerCall": 1.1549999997019769,
+            "ships": 2000,
+            "wrecks": 0,
+            "rounds": 102,
+            "world": [
+              144000,
+              84000
+            ]
+          },
+          "state": {
+            "sha256": "28f82d7e146f7be8f95a4c555336c893581daad8f3636749b45ef73647d12c58",
+            "bytes": 12644859,
+            "rng": 755033089,
+            "rules": {
+              "armaments": "arsenal-v1",
+              "art": "components",
+              "biters": {
+                "enabled": true
+              },
+              "catastrophe": "catastrophe-v1",
+              "combat": "warship-v1",
+              "components": true,
+              "damage": "damage-v1",
+              "doctrine": "doctrine-v1",
+              "effects": "effects-v2",
+              "escalation": {
+                "enabled": true
+              },
+              "exotics": "exotic-v1",
+              "factionTactics": true,
+              "format": 1,
+              "frontline": "frontline-v1",
+              "pacing": "heavy-v1",
+              "pilots": "tactical",
+              "teamwork": "teamwork-v1",
+              "terran": {
+                "beams": true,
+                "enabled": true,
+                "pointDefense": true
+              },
+              "thrusters": true,
+              "travel": "deliberate",
+              "wing": {
+                "drones": true,
+                "enabled": true
+              }
+            },
+            "catastrophe": {
+              "completed": [],
+              "contacts": [],
+              "queue": [],
+              "serial": 1,
+              "version": "catastrophe-v1"
+            },
+            "exoticRows": {
+              "anchors": 0,
+              "links": 0,
+              "claims": 0,
+              "mounts": 0
+            }
+          },
+          "invariants": {
+            "finite": true,
+            "minRock": 0.7185444753385468,
+            "projectileDrift": 0,
+            "validVelocityEvents": true,
+            "visualOverlapPairs": 0,
+            "ships": 2000,
+            "rounds": 102,
+            "sim": 3.9999999999999907
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "cpu",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0,
+                "cpuTickMs": 14.065809999427943
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null
+            },
+            "graphics": {
+              "preference": "canvas",
+              "active": "canvas",
+              "checking": false,
+              "reason": "Canvas renderer selected. All gameplay features stay active.",
+              "errors": [],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "COMPATIBILITY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+              "simulationBadge": "CPU SIM",
+              "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          }
+        },
+        {
+          "setup": {
+            "ships": 2000,
+            "fighters": 1940,
+            "escorts": 36,
+            "bombers": 24
+          },
+          "measurement": {
+            "simMsPerTick": 30.209166666679085,
+            "renderMsPerFrame": 11.003333333383004,
+            "hudMsPerCall": 1.180000000074506,
+            "ships": 2000,
+            "wrecks": 0,
+            "rounds": 102,
+            "world": [
+              144000,
+              84000
+            ]
+          },
+          "state": {
+            "sha256": "28f82d7e146f7be8f95a4c555336c893581daad8f3636749b45ef73647d12c58",
+            "bytes": 12644859,
+            "rng": 755033089,
+            "rules": {
+              "armaments": "arsenal-v1",
+              "art": "components",
+              "biters": {
+                "enabled": true
+              },
+              "catastrophe": "catastrophe-v1",
+              "combat": "warship-v1",
+              "components": true,
+              "damage": "damage-v1",
+              "doctrine": "doctrine-v1",
+              "effects": "effects-v2",
+              "escalation": {
+                "enabled": true
+              },
+              "exotics": "exotic-v1",
+              "factionTactics": true,
+              "format": 1,
+              "frontline": "frontline-v1",
+              "pacing": "heavy-v1",
+              "pilots": "tactical",
+              "teamwork": "teamwork-v1",
+              "terran": {
+                "beams": true,
+                "enabled": true,
+                "pointDefense": true
+              },
+              "thrusters": true,
+              "travel": "deliberate",
+              "wing": {
+                "drones": true,
+                "enabled": true
+              }
+            },
+            "catastrophe": {
+              "completed": [],
+              "contacts": [],
+              "queue": [],
+              "serial": 1,
+              "version": "catastrophe-v1"
+            },
+            "exoticRows": {
+              "anchors": 0,
+              "links": 0,
+              "claims": 0,
+              "mounts": 0
+            }
+          },
+          "invariants": {
+            "finite": true,
+            "minRock": 0.7185444753385468,
+            "projectileDrift": 0,
+            "validVelocityEvents": true,
+            "visualOverlapPairs": 0,
+            "ships": 2000,
+            "rounds": 102,
+            "sim": 3.9999999999999907
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "cpu",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0,
+                "cpuTickMs": 19.452334996702277
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null
+            },
+            "graphics": {
+              "preference": "canvas",
+              "active": "canvas",
+              "checking": false,
+              "reason": "Canvas renderer selected. All gameplay features stay active.",
+              "errors": [],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "COMPATIBILITY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+              "simulationBadge": "CPU SIM",
+              "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          }
+        },
+        {
+          "setup": {
+            "ships": 2000,
+            "fighters": 1940,
+            "escorts": 36,
+            "bombers": 24
+          },
+          "measurement": {
+            "simMsPerTick": 27.3625,
+            "renderMsPerFrame": 12.529999999950329,
+            "hudMsPerCall": 1.175,
+            "ships": 2000,
+            "wrecks": 0,
+            "rounds": 102,
+            "world": [
+              144000,
+              84000
+            ]
+          },
+          "state": {
+            "sha256": "28f82d7e146f7be8f95a4c555336c893581daad8f3636749b45ef73647d12c58",
+            "bytes": 12644859,
+            "rng": 755033089,
+            "rules": {
+              "armaments": "arsenal-v1",
+              "art": "components",
+              "biters": {
+                "enabled": true
+              },
+              "catastrophe": "catastrophe-v1",
+              "combat": "warship-v1",
+              "components": true,
+              "damage": "damage-v1",
+              "doctrine": "doctrine-v1",
+              "effects": "effects-v2",
+              "escalation": {
+                "enabled": true
+              },
+              "exotics": "exotic-v1",
+              "factionTactics": true,
+              "format": 1,
+              "frontline": "frontline-v1",
+              "pacing": "heavy-v1",
+              "pilots": "tactical",
+              "teamwork": "teamwork-v1",
+              "terran": {
+                "beams": true,
+                "enabled": true,
+                "pointDefense": true
+              },
+              "thrusters": true,
+              "travel": "deliberate",
+              "wing": {
+                "drones": true,
+                "enabled": true
+              }
+            },
+            "catastrophe": {
+              "completed": [],
+              "contacts": [],
+              "queue": [],
+              "serial": 1,
+              "version": "catastrophe-v1"
+            },
+            "exoticRows": {
+              "anchors": 0,
+              "links": 0,
+              "claims": 0,
+              "mounts": 0
+            }
+          },
+          "invariants": {
+            "finite": true,
+            "minRock": 0.7185444753385468,
+            "projectileDrift": 0,
+            "validVelocityEvents": true,
+            "visualOverlapPairs": 0,
+            "ships": 2000,
+            "rounds": 102,
+            "sim": 3.9999999999999907
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "cpu",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0,
+                "cpuTickMs": 19.129166671360533
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null
+            },
+            "graphics": {
+              "preference": "canvas",
+              "active": "canvas",
+              "checking": false,
+              "reason": "Canvas renderer selected. All gameplay features stay active.",
+              "errors": [],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "COMPATIBILITY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+              "simulationBadge": "CPU SIM",
+              "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          }
+        }
+      ],
+      "candidate": [
+        {
+          "setup": {
+            "ships": 2000,
+            "fighters": 1940,
+            "escorts": 36,
+            "bombers": 24
+          },
+          "measurement": {
+            "simMsPerTick": 24.829166666666666,
+            "renderMsPerFrame": 8.493333333482346,
+            "hudMsPerCall": 1.2049999997019767,
+            "ships": 2000,
+            "wrecks": 0,
+            "rounds": 102,
+            "world": [
+              144000,
+              84000
+            ]
+          },
+          "state": {
+            "sha256": "28f82d7e146f7be8f95a4c555336c893581daad8f3636749b45ef73647d12c58",
+            "bytes": 12644859,
+            "rng": 755033089,
+            "rules": {
+              "armaments": "arsenal-v1",
+              "art": "components",
+              "biters": {
+                "enabled": true
+              },
+              "catastrophe": "catastrophe-v1",
+              "combat": "warship-v1",
+              "components": true,
+              "damage": "damage-v1",
+              "doctrine": "doctrine-v1",
+              "effects": "effects-v2",
+              "escalation": {
+                "enabled": true
+              },
+              "exotics": "exotic-v1",
+              "factionTactics": true,
+              "format": 1,
+              "frontline": "frontline-v1",
+              "pacing": "heavy-v1",
+              "pilots": "tactical",
+              "teamwork": "teamwork-v1",
+              "terran": {
+                "beams": true,
+                "enabled": true,
+                "pointDefense": true
+              },
+              "thrusters": true,
+              "travel": "deliberate",
+              "wing": {
+                "drones": true,
+                "enabled": true
+              }
+            },
+            "catastrophe": {
+              "completed": [],
+              "contacts": [],
+              "queue": [],
+              "serial": 1,
+              "version": "catastrophe-v1"
+            },
+            "exoticRows": {
+              "anchors": 0,
+              "links": 0,
+              "claims": 0,
+              "mounts": 0
+            }
+          },
+          "invariants": {
+            "finite": true,
+            "minRock": 0.7185444753385468,
+            "projectileDrift": 0,
+            "validVelocityEvents": true,
+            "visualOverlapPairs": 0,
+            "ships": 2000,
+            "rounds": 102,
+            "sim": 3.9999999999999907
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "cpu",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0,
+                "cpuTickMs": 12.98752642502937
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null
+            },
+            "graphics": {
+              "preference": "canvas",
+              "active": "canvas",
+              "checking": false,
+              "reason": "Canvas renderer selected. All gameplay features stay active.",
+              "errors": [],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "COMPATIBILITY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+              "simulationBadge": "CPU SIM",
+              "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          }
+        },
+        {
+          "setup": {
+            "ships": 2000,
+            "fighters": 1940,
+            "escorts": 36,
+            "bombers": 24
+          },
+          "measurement": {
+            "simMsPerTick": 25.09916666665425,
+            "renderMsPerFrame": 10.133333333333333,
+            "hudMsPerCall": 1.2550000000745059,
+            "ships": 2000,
+            "wrecks": 0,
+            "rounds": 102,
+            "world": [
+              144000,
+              84000
+            ]
+          },
+          "state": {
+            "sha256": "28f82d7e146f7be8f95a4c555336c893581daad8f3636749b45ef73647d12c58",
+            "bytes": 12644859,
+            "rng": 755033089,
+            "rules": {
+              "armaments": "arsenal-v1",
+              "art": "components",
+              "biters": {
+                "enabled": true
+              },
+              "catastrophe": "catastrophe-v1",
+              "combat": "warship-v1",
+              "components": true,
+              "damage": "damage-v1",
+              "doctrine": "doctrine-v1",
+              "effects": "effects-v2",
+              "escalation": {
+                "enabled": true
+              },
+              "exotics": "exotic-v1",
+              "factionTactics": true,
+              "format": 1,
+              "frontline": "frontline-v1",
+              "pacing": "heavy-v1",
+              "pilots": "tactical",
+              "teamwork": "teamwork-v1",
+              "terran": {
+                "beams": true,
+                "enabled": true,
+                "pointDefense": true
+              },
+              "thrusters": true,
+              "travel": "deliberate",
+              "wing": {
+                "drones": true,
+                "enabled": true
+              }
+            },
+            "catastrophe": {
+              "completed": [],
+              "contacts": [],
+              "queue": [],
+              "serial": 1,
+              "version": "catastrophe-v1"
+            },
+            "exoticRows": {
+              "anchors": 0,
+              "links": 0,
+              "claims": 0,
+              "mounts": 0
+            }
+          },
+          "invariants": {
+            "finite": true,
+            "minRock": 0.7185444753385468,
+            "projectileDrift": 0,
+            "validVelocityEvents": true,
+            "visualOverlapPairs": 0,
+            "ships": 2000,
+            "rounds": 102,
+            "sim": 3.9999999999999907
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "cpu",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0,
+                "cpuTickMs": 18.54870699805662
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null
+            },
+            "graphics": {
+              "preference": "canvas",
+              "active": "canvas",
+              "checking": false,
+              "reason": "Canvas renderer selected. All gameplay features stay active.",
+              "errors": [],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "COMPATIBILITY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+              "simulationBadge": "CPU SIM",
+              "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          }
+        },
+        {
+          "setup": {
+            "ships": 2000,
+            "fighters": 1940,
+            "escorts": 36,
+            "bombers": 24
+          },
+          "measurement": {
+            "simMsPerTick": 26.33833333334575,
+            "renderMsPerFrame": 8.92999999995033,
+            "hudMsPerCall": 1.5449999999254942,
+            "ships": 2000,
+            "wrecks": 0,
+            "rounds": 102,
+            "world": [
+              144000,
+              84000
+            ]
+          },
+          "state": {
+            "sha256": "28f82d7e146f7be8f95a4c555336c893581daad8f3636749b45ef73647d12c58",
+            "bytes": 12644859,
+            "rng": 755033089,
+            "rules": {
+              "armaments": "arsenal-v1",
+              "art": "components",
+              "biters": {
+                "enabled": true
+              },
+              "catastrophe": "catastrophe-v1",
+              "combat": "warship-v1",
+              "components": true,
+              "damage": "damage-v1",
+              "doctrine": "doctrine-v1",
+              "effects": "effects-v2",
+              "escalation": {
+                "enabled": true
+              },
+              "exotics": "exotic-v1",
+              "factionTactics": true,
+              "format": 1,
+              "frontline": "frontline-v1",
+              "pacing": "heavy-v1",
+              "pilots": "tactical",
+              "teamwork": "teamwork-v1",
+              "terran": {
+                "beams": true,
+                "enabled": true,
+                "pointDefense": true
+              },
+              "thrusters": true,
+              "travel": "deliberate",
+              "wing": {
+                "drones": true,
+                "enabled": true
+              }
+            },
+            "catastrophe": {
+              "completed": [],
+              "contacts": [],
+              "queue": [],
+              "serial": 1,
+              "version": "catastrophe-v1"
+            },
+            "exoticRows": {
+              "anchors": 0,
+              "links": 0,
+              "claims": 0,
+              "mounts": 0
+            }
+          },
+          "invariants": {
+            "finite": true,
+            "minRock": 0.7185444753385468,
+            "projectileDrift": 0,
+            "validVelocityEvents": true,
+            "visualOverlapPairs": 0,
+            "ships": 2000,
+            "rounds": 102,
+            "sim": 3.9999999999999907
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "cpu",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0,
+                "cpuTickMs": 17.66986500015147
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null
+            },
+            "graphics": {
+              "preference": "canvas",
+              "active": "canvas",
+              "checking": false,
+              "reason": "Canvas renderer selected. All gameplay features stay active.",
+              "errors": [],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "COMPATIBILITY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+              "simulationBadge": "CPU SIM",
+              "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          }
+        }
+      ],
+      "summary": {
+        "referenceSimMs": 27.3625,
+        "candidateSimMs": 25.09916666665425,
+        "changePercent": -8.271661337033354
+      }
+    },
+    "exotic-1000": {
+      "spec": {
+        "kind": "combat",
+        "ships": 1000,
+        "defender": "stormglass",
+        "attacker": "loom"
+      },
+      "reference": [
+        {
+          "setup": {
+            "ships": 1000,
+            "fighters": 940,
+            "escorts": 36,
+            "bombers": 24
+          },
+          "measurement": {
+            "simMsPerTick": 23.68083333335817,
+            "renderMsPerFrame": 17.733333333333334,
+            "hudMsPerCall": 1.4899999998509883,
+            "ships": 1000,
+            "wrecks": 16,
+            "rounds": 302,
+            "world": [
+              144000,
+              84000
+            ]
+          },
+          "state": {
+            "sha256": "9ed2c43bca86a61ac937a2730a14f983105b8156264b835854d588e08530bb03",
+            "bytes": 9189735,
+            "rng": 284357148,
+            "rules": {
+              "armaments": "arsenal-v1",
+              "art": "components",
+              "biters": {
+                "enabled": true
+              },
+              "catastrophe": "catastrophe-v1",
+              "combat": "warship-v1",
+              "components": true,
+              "damage": "damage-v1",
+              "doctrine": "doctrine-v1",
+              "effects": "effects-v2",
+              "escalation": {
+                "enabled": true
+              },
+              "exotics": "exotic-v1",
+              "factionTactics": true,
+              "format": 1,
+              "frontline": "frontline-v1",
+              "pacing": "heavy-v1",
+              "pilots": "tactical",
+              "teamwork": "teamwork-v1",
+              "terran": {
+                "beams": true,
+                "enabled": true,
+                "pointDefense": true
+              },
+              "thrusters": true,
+              "travel": "deliberate",
+              "wing": {
+                "drones": true,
+                "enabled": true
+              }
+            },
+            "catastrophe": {
+              "completed": [],
+              "contacts": [
+                [
+                  "s:213|w:23",
+                  3.9166666666666576
+                ],
+                [
+                  "s:709|w:7",
+                  3.816666666666658
+                ],
+                [
+                  "s:745|w:27",
+                  3.9999999999999907
+                ],
+                [
+                  "s:767|w:19",
+                  3.816666666666658
+                ],
+                [
+                  "s:767|w:20",
+                  3.816666666666658
+                ]
+              ],
+              "queue": [],
+              "serial": 419,
+              "version": "catastrophe-v1"
+            },
+            "exoticRows": {
+              "anchors": 132,
+              "links": 32,
+              "claims": 0,
+              "mounts": 1053
+            }
+          },
+          "invariants": {
+            "finite": true,
+            "minRock": 6.605018853631208,
+            "projectileDrift": 0,
+            "validVelocityEvents": true,
+            "visualOverlapPairs": 0,
+            "ships": 1000,
+            "rounds": 302,
+            "sim": 3.9999999999999907
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "cpu",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0,
+                "cpuTickMs": 18.80149999778718
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null
+            },
+            "graphics": {
+              "preference": "canvas",
+              "active": "canvas",
+              "checking": false,
+              "reason": "Canvas renderer selected. All gameplay features stay active.",
+              "errors": [],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "COMPATIBILITY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+              "simulationBadge": "CPU SIM",
+              "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          }
+        },
+        {
+          "setup": {
+            "ships": 1000,
+            "fighters": 940,
+            "escorts": 36,
+            "bombers": 24
+          },
+          "measurement": {
+            "simMsPerTick": 23.5,
+            "renderMsPerFrame": 16.59000000009934,
+            "hudMsPerCall": 1.0149999998509884,
+            "ships": 1000,
+            "wrecks": 16,
+            "rounds": 302,
+            "world": [
+              144000,
+              84000
+            ]
+          },
+          "state": {
+            "sha256": "9ed2c43bca86a61ac937a2730a14f983105b8156264b835854d588e08530bb03",
+            "bytes": 9189735,
+            "rng": 284357148,
+            "rules": {
+              "armaments": "arsenal-v1",
+              "art": "components",
+              "biters": {
+                "enabled": true
+              },
+              "catastrophe": "catastrophe-v1",
+              "combat": "warship-v1",
+              "components": true,
+              "damage": "damage-v1",
+              "doctrine": "doctrine-v1",
+              "effects": "effects-v2",
+              "escalation": {
+                "enabled": true
+              },
+              "exotics": "exotic-v1",
+              "factionTactics": true,
+              "format": 1,
+              "frontline": "frontline-v1",
+              "pacing": "heavy-v1",
+              "pilots": "tactical",
+              "teamwork": "teamwork-v1",
+              "terran": {
+                "beams": true,
+                "enabled": true,
+                "pointDefense": true
+              },
+              "thrusters": true,
+              "travel": "deliberate",
+              "wing": {
+                "drones": true,
+                "enabled": true
+              }
+            },
+            "catastrophe": {
+              "completed": [],
+              "contacts": [
+                [
+                  "s:213|w:23",
+                  3.9166666666666576
+                ],
+                [
+                  "s:709|w:7",
+                  3.816666666666658
+                ],
+                [
+                  "s:745|w:27",
+                  3.9999999999999907
+                ],
+                [
+                  "s:767|w:19",
+                  3.816666666666658
+                ],
+                [
+                  "s:767|w:20",
+                  3.816666666666658
+                ]
+              ],
+              "queue": [],
+              "serial": 419,
+              "version": "catastrophe-v1"
+            },
+            "exoticRows": {
+              "anchors": 132,
+              "links": 32,
+              "claims": 0,
+              "mounts": 1053
+            }
+          },
+          "invariants": {
+            "finite": true,
+            "minRock": 6.605018853631208,
+            "projectileDrift": 0,
+            "validVelocityEvents": true,
+            "visualOverlapPairs": 0,
+            "ships": 1000,
+            "rounds": 302,
+            "sim": 3.9999999999999907
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "cpu",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0,
+                "cpuTickMs": 11.247045001068242
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null
+            },
+            "graphics": {
+              "preference": "canvas",
+              "active": "canvas",
+              "checking": false,
+              "reason": "Canvas renderer selected. All gameplay features stay active.",
+              "errors": [],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "COMPATIBILITY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+              "simulationBadge": "CPU SIM",
+              "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          }
+        },
+        {
+          "setup": {
+            "ships": 1000,
+            "fighters": 940,
+            "escorts": 36,
+            "bombers": 24
+          },
+          "measurement": {
+            "simMsPerTick": 25.453333333320916,
+            "renderMsPerFrame": 16.52666666681568,
+            "hudMsPerCall": 1.0399999998509883,
+            "ships": 1000,
+            "wrecks": 16,
+            "rounds": 302,
+            "world": [
+              144000,
+              84000
+            ]
+          },
+          "state": {
+            "sha256": "9ed2c43bca86a61ac937a2730a14f983105b8156264b835854d588e08530bb03",
+            "bytes": 9189735,
+            "rng": 284357148,
+            "rules": {
+              "armaments": "arsenal-v1",
+              "art": "components",
+              "biters": {
+                "enabled": true
+              },
+              "catastrophe": "catastrophe-v1",
+              "combat": "warship-v1",
+              "components": true,
+              "damage": "damage-v1",
+              "doctrine": "doctrine-v1",
+              "effects": "effects-v2",
+              "escalation": {
+                "enabled": true
+              },
+              "exotics": "exotic-v1",
+              "factionTactics": true,
+              "format": 1,
+              "frontline": "frontline-v1",
+              "pacing": "heavy-v1",
+              "pilots": "tactical",
+              "teamwork": "teamwork-v1",
+              "terran": {
+                "beams": true,
+                "enabled": true,
+                "pointDefense": true
+              },
+              "thrusters": true,
+              "travel": "deliberate",
+              "wing": {
+                "drones": true,
+                "enabled": true
+              }
+            },
+            "catastrophe": {
+              "completed": [],
+              "contacts": [
+                [
+                  "s:213|w:23",
+                  3.9166666666666576
+                ],
+                [
+                  "s:709|w:7",
+                  3.816666666666658
+                ],
+                [
+                  "s:745|w:27",
+                  3.9999999999999907
+                ],
+                [
+                  "s:767|w:19",
+                  3.816666666666658
+                ],
+                [
+                  "s:767|w:20",
+                  3.816666666666658
+                ]
+              ],
+              "queue": [],
+              "serial": 419,
+              "version": "catastrophe-v1"
+            },
+            "exoticRows": {
+              "anchors": 132,
+              "links": 32,
+              "claims": 0,
+              "mounts": 1053
+            }
+          },
+          "invariants": {
+            "finite": true,
+            "minRock": 6.605018853631208,
+            "projectileDrift": 0,
+            "validVelocityEvents": true,
+            "visualOverlapPairs": 0,
+            "ships": 1000,
+            "rounds": 302,
+            "sim": 3.9999999999999907
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "cpu",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0,
+                "cpuTickMs": 8.467437986313977
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null
+            },
+            "graphics": {
+              "preference": "canvas",
+              "active": "canvas",
+              "checking": false,
+              "reason": "Canvas renderer selected. All gameplay features stay active.",
+              "errors": [],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "COMPATIBILITY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+              "simulationBadge": "CPU SIM",
+              "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          }
+        }
+      ],
+      "candidate": [
+        {
+          "setup": {
+            "ships": 1000,
+            "fighters": 940,
+            "escorts": 36,
+            "bombers": 24
+          },
+          "measurement": {
+            "simMsPerTick": 22.664166666691504,
+            "renderMsPerFrame": 17.20999999990066,
+            "hudMsPerCall": 2.1150000002235174,
+            "ships": 1000,
+            "wrecks": 16,
+            "rounds": 302,
+            "world": [
+              144000,
+              84000
+            ]
+          },
+          "state": {
+            "sha256": "9ed2c43bca86a61ac937a2730a14f983105b8156264b835854d588e08530bb03",
+            "bytes": 9189735,
+            "rng": 284357148,
+            "rules": {
+              "armaments": "arsenal-v1",
+              "art": "components",
+              "biters": {
+                "enabled": true
+              },
+              "catastrophe": "catastrophe-v1",
+              "combat": "warship-v1",
+              "components": true,
+              "damage": "damage-v1",
+              "doctrine": "doctrine-v1",
+              "effects": "effects-v2",
+              "escalation": {
+                "enabled": true
+              },
+              "exotics": "exotic-v1",
+              "factionTactics": true,
+              "format": 1,
+              "frontline": "frontline-v1",
+              "pacing": "heavy-v1",
+              "pilots": "tactical",
+              "teamwork": "teamwork-v1",
+              "terran": {
+                "beams": true,
+                "enabled": true,
+                "pointDefense": true
+              },
+              "thrusters": true,
+              "travel": "deliberate",
+              "wing": {
+                "drones": true,
+                "enabled": true
+              }
+            },
+            "catastrophe": {
+              "completed": [],
+              "contacts": [
+                [
+                  "s:213|w:23",
+                  3.9166666666666576
+                ],
+                [
+                  "s:709|w:7",
+                  3.816666666666658
+                ],
+                [
+                  "s:745|w:27",
+                  3.9999999999999907
+                ],
+                [
+                  "s:767|w:19",
+                  3.816666666666658
+                ],
+                [
+                  "s:767|w:20",
+                  3.816666666666658
+                ]
+              ],
+              "queue": [],
+              "serial": 419,
+              "version": "catastrophe-v1"
+            },
+            "exoticRows": {
+              "anchors": 132,
+              "links": 32,
+              "claims": 0,
+              "mounts": 1053
+            }
+          },
+          "invariants": {
+            "finite": true,
+            "minRock": 6.605018853631208,
+            "projectileDrift": 0,
+            "validVelocityEvents": true,
+            "visualOverlapPairs": 0,
+            "ships": 1000,
+            "rounds": 302,
+            "sim": 3.9999999999999907
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "cpu",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0,
+                "cpuTickMs": 21.19203333773216
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null
+            },
+            "graphics": {
+              "preference": "canvas",
+              "active": "canvas",
+              "checking": false,
+              "reason": "Canvas renderer selected. All gameplay features stay active.",
+              "errors": [],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "COMPATIBILITY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+              "simulationBadge": "CPU SIM",
+              "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          }
+        },
+        {
+          "setup": {
+            "ships": 1000,
+            "fighters": 940,
+            "escorts": 36,
+            "bombers": 24
+          },
+          "measurement": {
+            "simMsPerTick": 20.615833333320914,
+            "renderMsPerFrame": 16.506666666517656,
+            "hudMsPerCall": 1.0350000001490116,
+            "ships": 1000,
+            "wrecks": 16,
+            "rounds": 302,
+            "world": [
+              144000,
+              84000
+            ]
+          },
+          "state": {
+            "sha256": "9ed2c43bca86a61ac937a2730a14f983105b8156264b835854d588e08530bb03",
+            "bytes": 9189735,
+            "rng": 284357148,
+            "rules": {
+              "armaments": "arsenal-v1",
+              "art": "components",
+              "biters": {
+                "enabled": true
+              },
+              "catastrophe": "catastrophe-v1",
+              "combat": "warship-v1",
+              "components": true,
+              "damage": "damage-v1",
+              "doctrine": "doctrine-v1",
+              "effects": "effects-v2",
+              "escalation": {
+                "enabled": true
+              },
+              "exotics": "exotic-v1",
+              "factionTactics": true,
+              "format": 1,
+              "frontline": "frontline-v1",
+              "pacing": "heavy-v1",
+              "pilots": "tactical",
+              "teamwork": "teamwork-v1",
+              "terran": {
+                "beams": true,
+                "enabled": true,
+                "pointDefense": true
+              },
+              "thrusters": true,
+              "travel": "deliberate",
+              "wing": {
+                "drones": true,
+                "enabled": true
+              }
+            },
+            "catastrophe": {
+              "completed": [],
+              "contacts": [
+                [
+                  "s:213|w:23",
+                  3.9166666666666576
+                ],
+                [
+                  "s:709|w:7",
+                  3.816666666666658
+                ],
+                [
+                  "s:745|w:27",
+                  3.9999999999999907
+                ],
+                [
+                  "s:767|w:19",
+                  3.816666666666658
+                ],
+                [
+                  "s:767|w:20",
+                  3.816666666666658
+                ]
+              ],
+              "queue": [],
+              "serial": 419,
+              "version": "catastrophe-v1"
+            },
+            "exoticRows": {
+              "anchors": 132,
+              "links": 32,
+              "claims": 0,
+              "mounts": 1053
+            }
+          },
+          "invariants": {
+            "finite": true,
+            "minRock": 6.605018853631208,
+            "projectileDrift": 0,
+            "validVelocityEvents": true,
+            "visualOverlapPairs": 0,
+            "ships": 1000,
+            "rounds": 302,
+            "sim": 3.9999999999999907
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "cpu",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0,
+                "cpuTickMs": 15.10224320361935
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null
+            },
+            "graphics": {
+              "preference": "canvas",
+              "active": "canvas",
+              "checking": false,
+              "reason": "Canvas renderer selected. All gameplay features stay active.",
+              "errors": [],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "COMPATIBILITY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+              "simulationBadge": "CPU SIM",
+              "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          }
+        },
+        {
+          "setup": {
+            "ships": 1000,
+            "fighters": 940,
+            "escorts": 36,
+            "bombers": 24
+          },
+          "measurement": {
+            "simMsPerTick": 20.028333333383003,
+            "renderMsPerFrame": 17.266666666666666,
+            "hudMsPerCall": 1.0399999998509883,
+            "ships": 1000,
+            "wrecks": 16,
+            "rounds": 302,
+            "world": [
+              144000,
+              84000
+            ]
+          },
+          "state": {
+            "sha256": "9ed2c43bca86a61ac937a2730a14f983105b8156264b835854d588e08530bb03",
+            "bytes": 9189735,
+            "rng": 284357148,
+            "rules": {
+              "armaments": "arsenal-v1",
+              "art": "components",
+              "biters": {
+                "enabled": true
+              },
+              "catastrophe": "catastrophe-v1",
+              "combat": "warship-v1",
+              "components": true,
+              "damage": "damage-v1",
+              "doctrine": "doctrine-v1",
+              "effects": "effects-v2",
+              "escalation": {
+                "enabled": true
+              },
+              "exotics": "exotic-v1",
+              "factionTactics": true,
+              "format": 1,
+              "frontline": "frontline-v1",
+              "pacing": "heavy-v1",
+              "pilots": "tactical",
+              "teamwork": "teamwork-v1",
+              "terran": {
+                "beams": true,
+                "enabled": true,
+                "pointDefense": true
+              },
+              "thrusters": true,
+              "travel": "deliberate",
+              "wing": {
+                "drones": true,
+                "enabled": true
+              }
+            },
+            "catastrophe": {
+              "completed": [],
+              "contacts": [
+                [
+                  "s:213|w:23",
+                  3.9166666666666576
+                ],
+                [
+                  "s:709|w:7",
+                  3.816666666666658
+                ],
+                [
+                  "s:745|w:27",
+                  3.9999999999999907
+                ],
+                [
+                  "s:767|w:19",
+                  3.816666666666658
+                ],
+                [
+                  "s:767|w:20",
+                  3.816666666666658
+                ]
+              ],
+              "queue": [],
+              "serial": 419,
+              "version": "catastrophe-v1"
+            },
+            "exoticRows": {
+              "anchors": 132,
+              "links": 32,
+              "claims": 0,
+              "mounts": 1053
+            }
+          },
+          "invariants": {
+            "finite": true,
+            "minRock": 6.605018853631208,
+            "projectileDrift": 0,
+            "validVelocityEvents": true,
+            "visualOverlapPairs": 0,
+            "ships": 1000,
+            "rounds": 302,
+            "sim": 3.9999999999999907
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "cpu",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0,
+                "cpuTickMs": 13.460083338227124
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null
+            },
+            "graphics": {
+              "preference": "canvas",
+              "active": "canvas",
+              "checking": false,
+              "reason": "Canvas renderer selected. All gameplay features stay active.",
+              "errors": [],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "Canvas renderer selected. All gameplay features stay active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "COMPATIBILITY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.",
+              "simulationBadge": "CPU SIM",
+              "simulationDetail": "Compatibility simulation selected. All factions, shields, damage and construction are preserved.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          }
+        }
+      ],
+      "summary": {
+        "referenceSimMs": 23.68083333335817,
+        "candidateSimMs": 20.615833333320914,
+        "changePercent": -12.942956681003793
+      }
+    }
+  },
+  "profiles": [
+    {
+      "fixture": "blackout-1000",
+      "label": "Sampled reference diagnosis, excluded from throughput statistics",
+      "top": [
+        {
+          "name": "health",
+          "url": "http://127.0.0.1:8742/js/10-component-core.js",
+          "line": 339,
+          "selfMs": 467.2349999999999,
+          "inclusiveMs": 467.2349999999999
+        },
+        {
+          "name": "(program)",
+          "url": "",
+          "line": 0,
+          "selfMs": 209.482,
+          "inclusiveMs": 209.482
+        },
+        {
+          "name": "refreshComponentShip",
+          "url": "http://127.0.0.1:8742/js/03-main.js",
+          "line": 482,
+          "selfMs": 112.23299999999996,
+          "inclusiveMs": 696.7520000000011
+        },
+        {
+          "name": "outputs",
+          "url": "http://127.0.0.1:8742/js/10-component-core.js",
+          "line": 344,
+          "selfMs": 80.28200000000002,
+          "inclusiveMs": 80.28200000000002
+        },
+        {
+          "name": "integrateThrusters",
+          "url": "http://127.0.0.1:8742/js/03-main.js",
+          "line": 3000,
+          "selfMs": 38.371,
+          "inclusiveMs": 66.44999999999997
+        },
+        {
+          "name": "finishExpansionTick",
+          "url": "http://127.0.0.1:8742/js/03-main.js",
+          "line": 618,
+          "selfMs": 29.218999999999998,
+          "inclusiveMs": 813.5080000000013
+        },
+        {
+          "name": "solvePropulsion",
+          "url": "http://127.0.0.1:8742/js/10-component-core.js",
+          "line": 383,
+          "selfMs": 28.078999999999997,
+          "inclusiveMs": 28.078999999999997
+        },
+        {
+          "name": "health",
+          "url": "http://127.0.0.1:8742/js/23-destruction-core.js",
+          "line": 34,
+          "selfMs": 27.329000000000004,
+          "inclusiveMs": 27.329000000000004
+        },
+        {
+          "name": "health",
+          "url": "http://127.0.0.1:8742/js/23-destruction-core.js",
+          "line": 34,
+          "selfMs": 27.189999999999998,
+          "inclusiveMs": 27.189999999999998
+        },
+        {
+          "name": "step",
+          "url": "http://127.0.0.1:8742/js/23-destruction-core.js",
+          "line": 157,
+          "selfMs": 25.168,
+          "inclusiveMs": 87.537
+        },
+        {
+          "name": "processQueue",
+          "url": "http://127.0.0.1:8742/js/23-destruction-core.js",
+          "line": 103,
+          "selfMs": 24.022,
+          "inclusiveMs": 24.022
+        },
+        {
+          "name": "moveShip",
+          "url": "http://127.0.0.1:8742/js/03-main.js",
+          "line": 1725,
+          "selfMs": 21,
+          "inclusiveMs": 99.47899999999996
+        },
+        {
+          "name": "prepareAll",
+          "url": "http://127.0.0.1:8742/js/09-performance-core.js",
+          "line": 119,
+          "selfMs": 19.388,
+          "inclusiveMs": 33.596000000000004
+        },
+        {
+          "name": "publishGrids",
+          "url": "http://127.0.0.1:8742/js/09-performance-core.js",
+          "line": 128,
+          "selfMs": 15.246,
+          "inclusiveMs": 20.656999999999996
+        },
+        {
+          "name": "build",
+          "url": "http://127.0.0.1:8742/js/03-main.js",
+          "line": 261,
+          "selfMs": 13.093,
+          "inclusiveMs": 13.093
+        },
+        {
+          "name": "(garbage collector)",
+          "url": "",
+          "line": 0,
+          "selfMs": 11.337000000000002,
+          "inclusiveMs": 11.337000000000002
+        },
+        {
+          "name": "onDamage",
+          "url": "http://127.0.0.1:8742/js/23-destruction-core.js",
+          "line": 58,
+          "selfMs": 11.018,
+          "inclusiveMs": 38.346999999999994
+        },
+        {
+          "name": "wasm-function[5]",
+          "url": "wasm://wasm/933535c2",
+          "line": 1,
+          "selfMs": 10.826999999999998,
+          "inclusiveMs": 13.001
+        },
+        {
+          "name": "step",
+          "url": "http://127.0.0.1:8742/js/03-main.js",
+          "line": 1898,
+          "selfMs": 9.881,
+          "inclusiveMs": 1043.269000000002
+        },
+        {
+          "name": "powerScale",
+          "url": "http://127.0.0.1:8742/js/23-destruction-core.js",
+          "line": 134,
+          "selfMs": 9.812,
+          "inclusiveMs": 37.002
+        },
+        {
+          "name": "wasm-function[5]",
+          "url": "wasm://wasm/933535c2",
+          "line": 1,
+          "selfMs": 7.659000000000001,
+          "inclusiveMs": 11.999999999999998
+        },
+        {
+          "name": "separateShips",
+          "url": "http://127.0.0.1:8742/js/03-main.js",
+          "line": 1884,
+          "selfMs": 6.596,
+          "inclusiveMs": 86.925
+        },
+        {
+          "name": "reserve",
+          "url": "http://127.0.0.1:8742/js/09-performance-core.js",
+          "line": 100,
+          "selfMs": 6.568,
+          "inclusiveMs": 6.568
+        },
+        {
+          "name": "updateInterceptorArsenals",
+          "url": "http://127.0.0.1:8742/js/03-main.js",
+          "line": 5264,
+          "selfMs": 5.4799999999999995,
+          "inclusiveMs": 5.4799999999999995
+        },
+        {
+          "name": "build",
+          "url": "http://127.0.0.1:8742/js/03-main.js",
+          "line": 261,
+          "selfMs": 5.411,
+          "inclusiveMs": 5.411
+        }
+      ],
+      "hotspots": [
+        {
+          "name": "health",
+          "url": "http://127.0.0.1:8742/js/10-component-core.js",
+          "line": 339,
+          "selfMs": 467.2349999999999,
+          "inclusiveMs": 467.2349999999999
+        },
+        {
+          "name": "refreshComponentShip",
+          "url": "http://127.0.0.1:8742/js/03-main.js",
+          "line": 482,
+          "selfMs": 112.23299999999996,
+          "inclusiveMs": 696.7520000000011
+        },
+        {
+          "name": "outputs",
+          "url": "http://127.0.0.1:8742/js/10-component-core.js",
+          "line": 344,
+          "selfMs": 80.28200000000002,
+          "inclusiveMs": 80.28200000000002
+        },
+        {
+          "name": "finishExpansionTick",
+          "url": "http://127.0.0.1:8742/js/03-main.js",
+          "line": 618,
+          "selfMs": 29.218999999999998,
+          "inclusiveMs": 813.5080000000013
+        },
+        {
+          "name": "health",
+          "url": "http://127.0.0.1:8742/js/23-destruction-core.js",
+          "line": 34,
+          "selfMs": 27.329000000000004,
+          "inclusiveMs": 27.329000000000004
+        },
+        {
+          "name": "health",
+          "url": "http://127.0.0.1:8742/js/23-destruction-core.js",
+          "line": 34,
+          "selfMs": 27.189999999999998,
+          "inclusiveMs": 27.189999999999998
+        },
+        {
+          "name": "refreshComponentShip",
+          "url": "http://127.0.0.1:8742/js/03-main.js",
+          "line": 482,
+          "selfMs": 2.205,
+          "inclusiveMs": 2.205
+        },
+        {
+          "name": "refresh",
+          "url": "http://127.0.0.1:8742/js/25-exotic-arsenal.js",
+          "line": 33,
+          "selfMs": 1.096,
+          "inclusiveMs": 1.096
+        },
+        {
+          "name": "refreshComponentShip",
+          "url": "http://127.0.0.1:8742/js/03-main.js",
+          "line": 482,
+          "selfMs": 1.077,
+          "inclusiveMs": 1.077
+        }
+      ]
+    },
+    {
+      "fixture": "exotic-1000",
+      "label": "Sampled reference diagnosis, excluded from throughput statistics",
+      "top": [
+        {
+          "name": "(program)",
+          "url": "",
+          "line": 0,
+          "selfMs": 160.23300000000003,
+          "inclusiveMs": 160.23300000000003
+        },
+        {
+          "name": "dist",
+          "url": "http://127.0.0.1:8742/js/03-main.js",
+          "line": 223,
+          "selfMs": 155.979,
+          "inclusiveMs": 155.979
+        },
+        {
+          "name": "moveShip",
+          "url": "http://127.0.0.1:8742/js/03-main.js",
+          "line": 1725,
+          "selfMs": 110.83999999999995,
+          "inclusiveMs": 818.2550000000005
+        },
+        {
+          "name": "valid",
+          "url": "http://127.0.0.1:8742/js/03-main.js",
+          "line": 642,
+          "selfMs": 100.02099999999994,
+          "inclusiveMs": 264.6600000000001
+        },
+        {
+          "name": "near",
+          "url": "http://127.0.0.1:8742/js/03-main.js",
+          "line": 264,
+          "selfMs": 92.79799999999999,
+          "inclusiveMs": 92.79799999999999
+        },
+        {
+          "name": "health",
+          "url": "http://127.0.0.1:8742/js/23-destruction-core.js",
+          "line": 34,
+          "selfMs": 86.72399999999993,
+          "inclusiveMs": 91.03299999999994
+        },
+        {
+          "name": "step",
+          "url": "http://127.0.0.1:8742/js/03-main.js",
+          "line": 1898,
+          "selfMs": 85.83799999999992,
+          "inclusiveMs": 2747.228999999984
+        },
+        {
+          "name": "updateExoticMount",
+          "url": "http://127.0.0.1:8742/js/03-main.js",
+          "line": 600,
+          "selfMs": 83.95399999999997,
+          "inclusiveMs": 760.6579999999993
+        },
+        {
+          "name": "integrateThrusters",
+          "url": "http://127.0.0.1:8742/js/03-main.js",
+          "line": 3000,
+          "selfMs": 82.17499999999994,
+          "inclusiveMs": 175.49200000000002
+        },
+        {
+          "name": "wasm-function[3]",
+          "url": "wasm://wasm/933535c2",
+          "line": 1,
+          "selfMs": 73.78699999999999,
+          "inclusiveMs": 74.86299999999999
+        },
+        {
+          "name": "(garbage collector)",
+          "url": "",
+          "line": 0,
+          "selfMs": 70.70999999999998,
+          "inclusiveMs": 70.70999999999998
+        },
+        {
+          "name": "refresh",
+          "url": "http://127.0.0.1:8742/js/25-exotic-arsenal.js",
+          "line": 33,
+          "selfMs": 65.93500000000002,
+          "inclusiveMs": 65.93500000000002
+        },
+        {
+          "name": "nearHull",
+          "url": "http://127.0.0.1:8742/js/03-main.js",
+          "line": 264,
+          "selfMs": 64.30500000000002,
+          "inclusiveMs": 64.30500000000002
+        },
+        {
+          "name": "saucerMountTarget",
+          "url": "http://127.0.0.1:8742/js/03-main.js",
+          "line": 641,
+          "selfMs": 61.993,
+          "inclusiveMs": 446.22600000000006
+        },
+        {
+          "name": "threatTime",
+          "url": "http://127.0.0.1:8742/js/13-combat-refinement.js",
+          "line": 33,
+          "selfMs": 61.80000000000002,
+          "inclusiveMs": 61.80000000000002
+        },
+        {
+          "name": "updateComponentWeapons",
+          "url": "http://127.0.0.1:8742/js/03-main.js",
+          "line": 672,
+          "selfMs": 60.88200000000016,
+          "inclusiveMs": 900.5450000000026
+        },
+        {
+          "name": "refresh",
+          "url": "http://127.0.0.1:8742/js/25-exotic-arsenal.js",
+          "line": 33,
+          "selfMs": 57.30000000000001,
+          "inclusiveMs": 57.30000000000001
+        },
+        {
+          "name": "wasm-function[5]",
+          "url": "wasm://wasm/933535c2",
+          "line": 1,
+          "selfMs": 54.245,
+          "inclusiveMs": 85.60199999999998
+        },
+        {
+          "name": "collide",
+          "url": "http://127.0.0.1:8742/js/23-destruction-core.js",
+          "line": 147,
+          "selfMs": 53.672999999999995,
+          "inclusiveMs": 68.33700000000003
+        },
+        {
+          "name": "nearest",
+          "url": "http://127.0.0.1:8742/js/13-combat-refinement.js",
+          "line": 64,
+          "selfMs": 42.03199999999999,
+          "inclusiveMs": 103.83199999999992
+        },
+        {
+          "name": "fire",
+          "url": "http://127.0.0.1:8742/js/25-exotic-arsenal.js",
+          "line": 63,
+          "selfMs": 41.07,
+          "inclusiveMs": 219.9599999999999
+        },
+        {
+          "name": "step",
+          "url": "http://127.0.0.1:8742/js/23-destruction-core.js",
+          "line": 157,
+          "selfMs": 36.48000000000002,
+          "inclusiveMs": 254.80399999999986
+        },
+        {
+          "name": "steeringVelocity",
+          "url": "http://127.0.0.1:8742/js/03-main.js",
+          "line": 1669,
+          "selfMs": 33.849999999999994,
+          "inclusiveMs": 364.6539999999999
+        },
+        {
+          "name": "updateRounds",
+          "url": "http://127.0.0.1:8742/js/03-main.js",
+          "line": 2605,
+          "selfMs": 32.287,
+          "inclusiveMs": 150.79299999999998
+        },
+        {
+          "name": "ordinal",
+          "url": "http://127.0.0.1:8742/js/09-performance-core.js",
+          "line": 57,
+          "selfMs": 32.27,
+          "inclusiveMs": 44.19099999999999
+        }
+      ],
+      "hotspots": [
+        {
+          "name": "health",
+          "url": "http://127.0.0.1:8742/js/23-destruction-core.js",
+          "line": 34,
+          "selfMs": 86.72399999999993,
+          "inclusiveMs": 91.03299999999994
+        },
+        {
+          "name": "refresh",
+          "url": "http://127.0.0.1:8742/js/25-exotic-arsenal.js",
+          "line": 33,
+          "selfMs": 65.93500000000002,
+          "inclusiveMs": 65.93500000000002
+        },
+        {
+          "name": "refresh",
+          "url": "http://127.0.0.1:8742/js/25-exotic-arsenal.js",
+          "line": 33,
+          "selfMs": 57.30000000000001,
+          "inclusiveMs": 57.30000000000001
+        },
+        {
+          "name": "health",
+          "url": "http://127.0.0.1:8742/js/10-component-core.js",
+          "line": 339,
+          "selfMs": 11.987,
+          "inclusiveMs": 11.987
+        },
+        {
+          "name": "finishExpansionTick",
+          "url": "http://127.0.0.1:8742/js/03-main.js",
+          "line": 618,
+          "selfMs": 11.194,
+          "inclusiveMs": 496.71299999999985
+        },
+        {
+          "name": "health",
+          "url": "http://127.0.0.1:8742/js/23-destruction-core.js",
+          "line": 34,
+          "selfMs": 10.196,
+          "inclusiveMs": 11.280999999999999
+        },
+        {
+          "name": "refresh",
+          "url": "http://127.0.0.1:8742/js/25-exotic-arsenal.js",
+          "line": 33,
+          "selfMs": 9.145999999999999,
+          "inclusiveMs": 9.145999999999999
+        },
+        {
+          "name": "refreshComponentShip",
+          "url": "http://127.0.0.1:8742/js/03-main.js",
+          "line": 482,
+          "selfMs": 6.621,
+          "inclusiveMs": 6.621
+        },
+        {
+          "name": "health",
+          "url": "http://127.0.0.1:8742/js/10-component-core.js",
+          "line": 339,
+          "selfMs": 6.481,
+          "inclusiveMs": 6.481
+        },
+        {
+          "name": "refreshComponentShip",
+          "url": "http://127.0.0.1:8742/js/03-main.js",
+          "line": 482,
+          "selfMs": 6.4510000000000005,
+          "inclusiveMs": 6.4510000000000005
+        },
+        {
+          "name": "outputs",
+          "url": "http://127.0.0.1:8742/js/10-component-core.js",
+          "line": 344,
+          "selfMs": 1.109,
+          "inclusiveMs": 1.109
+        },
+        {
+          "name": "outputs",
+          "url": "http://127.0.0.1:8742/js/10-component-core.js",
+          "line": 344,
+          "selfMs": 1.095,
+          "inclusiveMs": 1.095
+        },
+        {
+          "name": "health",
+          "url": "http://127.0.0.1:8742/js/23-destruction-core.js",
+          "line": 34,
+          "selfMs": 1.092,
+          "inclusiveMs": 1.092
+        },
+        {
+          "name": "refreshComponentShip",
+          "url": "http://127.0.0.1:8742/js/03-main.js",
+          "line": 482,
+          "selfMs": 1.091,
+          "inclusiveMs": 17.372
+        },
+        {
+          "name": "outputs",
+          "url": "http://127.0.0.1:8742/js/10-component-core.js",
+          "line": 344,
+          "selfMs": 1.079,
+          "inclusiveMs": 1.079
+        },
+        {
+          "name": "health",
+          "url": "http://127.0.0.1:8742/js/10-component-core.js",
+          "line": 339,
+          "selfMs": 1.075,
+          "inclusiveMs": 3.1839999999999997
+        },
+        {
+          "name": "health",
+          "url": "http://127.0.0.1:8742/js/23-destruction-core.js",
+          "line": 34,
+          "selfMs": 1.042,
+          "inclusiveMs": 1.042
+        },
+        {
+          "name": "refreshComponentShip",
+          "url": "http://127.0.0.1:8742/js/03-main.js",
+          "line": 482,
+          "selfMs": 0.56,
+          "inclusiveMs": 8.177000000000001
+        },
+        {
+          "name": "refreshComponentShip",
+          "url": "http://127.0.0.1:8742/js/03-main.js",
+          "line": 482,
+          "selfMs": 0.244,
+          "inclusiveMs": 4.519999999999999
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "result": {
+    "fails": 0,
+    "skips": 0
+  }
+}

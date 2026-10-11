@@ -1,6 +1,6 @@
 // DOM-free V2 kernel/asset tests against the shipped reference implementation.
 const assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto');
-const core=require('../modular/js/06-v2-core.js'),assets=require('../modular/js/07-v2-assets.js');
+const core=require('../modular/js/06-v2-core.js'),assets=require('../modular/js/07-v2-assets.js'),expansion=require('../modular/js/24-faction-expansion.js');
 const source=fs.readFileSync(require.resolve('../modular/js/03-main.js'),'utf8');
 const start=source.indexOf('function gridComponents('),end=source.indexOf('function topHeights(',start);
 const reference=Function('simulation','v2Engine','V2Core',source.slice(start,end)+';return gridComponents;')({topology:new WeakMap()},{topology:false},core);
@@ -45,11 +45,11 @@ test('Intercept solutions and fighter curvature remain finite and bounded',()=>{
  assert.deepEqual(core.fighterVelocity(ship,pilot,5,7,1,.05,5,true),{vx:5,vy:7});
 });
 test('Faction identities and historical save IDs remain legal and deterministic',()=>{
- let hulls=0,historical=0;const signatures=new Set();
+ let hulls=0,historical=0,legacy=0,added=0;const signatures=new Set();
  for(const [key,design]of Object.entries(assets.designs))for(const type of design.allowed){
   const a=assets.describe(key,type);assert.deepEqual(a,assets.describe(key,type));assert.equal(a.id,assets.assetId(key,type));assert.ok(a.nx>0&&a.ny>0&&a.nz>0);assert.ok(!signatures.has(a.id));signatures.add(a.id);
-  const basis=assets.componentReference[key+':'+type];if(key==='veyra')assert.equal(basis,undefined,'Veyra has no pre-V3 custom-stat archive');else{assert.ok(basis&&['mass','hull','thrust','turn'].every(k=>basis[k]>0));historical++;}hulls++;
+  const basis=assets.componentReference[key+':'+type];if(key==='veyra'||expansion.factions[key])assert.equal(basis,undefined,key+' has no pre-V3 custom-stat archive');else{assert.ok(basis&&['mass','hull','thrust','turn'].every(k=>basis[k]>0));historical++;}hulls++;if(expansion.factions[key])added++;else legacy++;
  }
- assert.equal(hulls,146);assert.equal(historical,138);assert.equal(assets.cell,undefined,'Removed hull generators cannot create new legacy ships');
+ assert.equal(legacy,146);assert.equal(added,24);assert.equal(hulls,170);assert.equal(historical,138);assert.equal(assets.cell,undefined,'Removed hull generators cannot create new legacy ships');
 });
 console.log('V2 core: '+tests+' tests passed');

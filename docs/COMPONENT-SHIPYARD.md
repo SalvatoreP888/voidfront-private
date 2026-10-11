@@ -48,12 +48,20 @@ sections become physical wrecks through the existing voxel topology solver.
 | Systems | Bridge, shields, sensors, warp drive | Command, bank regeneration, acquisition range, legal system travel |
 | Support | Hangar, crew quarters, ammo store, cargo, repair workshop | Carrier production, complement, projectile supply, civilian structure, faster supplied refits |
 
+The full catalogue also includes the arsenal refits and nine exotic weapons;
+custom factions can combine them freely. Isolation buses, blast bulkheads and
+vent panels protect actual surviving geometry. Part inspection shows mount and
+vent directions, and layout checks identify nearby reactor/ammunition risks.
+See [dramatic destruction](DRAMATIC_DESTRUCTION.md) for finite stores, reactor
+safety, physical counterplay and showcase battles.
+
 Destroying or damaging a part changes its output according to surviving
 physical material and HP. Below 25% health a component is offline. Power is
 shared by the attached assembly; demand beyond generation reduces output.
 Losing one engine reduces acceleration; losing the sensor reduces acquisition
-range; losing shields disables the banks. An assembly with its reactor
-destroyed follows the game's existing core-failure destruction rule.
+range; losing shields disables the banks. New battles allow reactor warnings,
+scram, safe blackouts and stored-energy failures; structural hull loss still
+ends the ship. Older saves retain their recorded core-failure destruction rule.
 
 Every block contributes its component's mass. Surviving blocks determine the
 center of mass and rotational inertia used for contact and recoil. Detached

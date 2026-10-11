@@ -1,0 +1,37 @@
+/* Failure controls and readable component layout diagnostics. */
+#vf .yard-hazard-check{margin-top:18px;padding-top:16px;border-top:1px solid #293d53}
+#vf .yard-hazard-help{color:#a9b8ce;font-size:11px;line-height:1.6}
+#vf #yardHazards{display:grid;gap:7px;color:#a9c9bb;font-size:11px;line-height:1.55}
+#vf .yard-dialog .yard-risk{display:block;min-height:38px;text-align:left;white-space:normal;font-size:11px;line-height:1.6;padding:8px;color:#dce9f3;background:#132338;border-color:#3a506a}
+#vf .yard-dialog .yard-risk.warning{color:#ffd1a4;border-color:#986d48;background:#2b251f}
+#vf .yard-dialog .yard-risk.good{color:#a9e9bf;border-color:#376753;background:#142a25}
+#vf #yardPartOrientation{color:#b6e7ef;font-size:11px;line-height:1.55}
+#vf #yardFailureNote{color:#ffd0a6;font-size:11px;line-height:1.6}
+#vf .studio-showcases{margin:18px 0;padding:12px 16px;border:1px solid #53697f;border-radius:9px;background:linear-gradient(120deg,#192736,#1a2130)}
+#vf .studio-showcases .studio-row{margin-top:0}
+#vf #studioShowcase{min-width:220px}
+#vf .studio-hazard-controls{padding:14px 16px;border:1px solid #725b48;border-radius:9px;background:#211f24;margin:18px 0}
+#vf .studio-hazard-controls h4{margin-top:0}
+#vf #studioHazardShip{max-width:310px}
+#vf #studioScram{border-color:#ae7855;color:#ffd0a4}
+#vf .studio-causal-timeline{border-top:1px solid #3d4e65;padding-top:10px;margin-top:14px}
+#vf .studio-causal-timeline summary{color:#f2cba2;cursor:pointer;font-weight:600}
+#vf .studio-causal-timeline ol{padding-left:21px;max-height:230px;overflow:auto;margin-bottom:0}
+#vf .studio-causal-timeline li{padding:5px 0;color:#c9d5e6;line-height:1.5}
+#vf .studio-dialog footer .studio-presentation{align-items:center;margin:7px 0 10px;gap:14px}
+#vf .studio-dialog footer .studio-presentation label{display:flex;flex-direction:row;align-items:center;gap:7px}
+@media(max-width:650px){#vf #studioShowcase{min-width:0;width:100%}#vf .studio-showcases .studio-row>label{width:100%}#vf .studio-showcases{padding:12px}#vf .studio-hazard-controls .studio-row>label{width:100%}#vf #studioHazardShip{max-width:none;width:100%}#vf .studio-dialog footer .studio-presentation{gap:6px 12px}#vf .studio-dialog footer .studio-presentation label{font-size:10px}#vf .studio-causal-timeline ol{max-height:170px}}
+@media(prefers-reduced-motion:reduce){#vf .studio-causal-timeline{scroll-behavior:auto}}
+
+/* Keep the forward cue visible when mobile Details covers the canvas. */
+#vf .yard-front-mobile{display:none}
+@media(max-width:650px){#vf .yard-heading h2{display:flex;align-items:center;gap:12px}#vf .yard-front-mobile{display:inline-flex;align-items:center;gap:4px;border:1px solid #67d5ea88;border-radius:4px;padding:4px 6px;color:#bcefff;font:700 10px/1.2 ui-monospace,monospace;letter-spacing:.06em;white-space:nowrap}#vf .yard-front-mobile span{font-size:15px}}
+
+#vf .yard-inspector>h3{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#vf .yard-dialog #yardHideDetails{display:none}
+@media(max-width:1000px){#vf .yard-dialog #yardHideDetails{display:inline-flex;min-height:28px;font-size:11px;padding:4px 8px}}
+
+/* Physical shield phases need more room than the legacy percentage column. */
+#vf .shield-bank[data-phase]{grid-template-columns:67px minmax(18px,1fr) minmax(0,85px)}
+#vf .shield-bank[data-phase] b{min-width:0;line-height:1.35;overflow-wrap:anywhere}
+@media(max-width:660px){#vf .shield-bank[data-phase]{grid-template-columns:62px minmax(18px,1fr) minmax(0,85px)}}

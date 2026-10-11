@@ -51,39 +51,45 @@ function failStartup(error) {
 }
 
 function createWindow() {
-  const win = new BrowserWindow({
-    width: 1600,
-    height: 900,
-    backgroundColor: '#05070d',
-    autoHideMenuBar: true,
-    webPreferences: {
-      preload: path.join(__dirname, 'preload.js'),
-      contextIsolation: true,
-      sandbox: true,
-      nodeIntegration: false,
-    },
-  });
+  // `activate` is an EventEmitter callback on macOS, outside whenReady's
+  // promise chain. Constructor/loadFile failures must be handled here too.
+  try {
+    const win = new BrowserWindow({
+      width: 1600,
+      height: 900,
+      backgroundColor: '#05070d',
+      autoHideMenuBar: true,
+      webPreferences: {
+        preload: path.join(__dirname, 'preload.js'),
+        contextIsolation: true,
+        sandbox: true,
+        nodeIntegration: false,
+      },
+    });
 
-  // Only this game's exact file URL (with an optional fragment) stays in-app.
-  // HTTPS links use the OS browser; other files/protocols are denied outright.
-  const restrictNavigation = (event, legacyURL) => {
-    const url = event.url ?? legacyURL;
-    if (!isGameURL(url)) {
-      event.preventDefault();
-      if (event.isMainFrame !== false) openExternalHTTPS(url);
-    }
-  };
-  win.webContents.on('will-navigate', restrictNavigation);
-  win.webContents.on('will-redirect', restrictNavigation);
-  win.webContents.on('will-frame-navigate', event => {
-    if (!event.isMainFrame && !isGameURL(event.url)) event.preventDefault();
-  });
-  win.webContents.setWindowOpenHandler(({ url }) => {
-    openExternalHTTPS(url);
-    return { action: 'deny' };
-  });
+    // Only this game's exact file URL (with an optional fragment) stays in-app.
+    // HTTPS links use the OS browser; other files/protocols are denied outright.
+    const restrictNavigation = (event, legacyURL) => {
+      const url = event.url ?? legacyURL;
+      if (!isGameURL(url)) {
+        event.preventDefault();
+        if (event.isMainFrame !== false) openExternalHTTPS(url);
+      }
+    };
+    win.webContents.on('will-navigate', restrictNavigation);
+    win.webContents.on('will-redirect', restrictNavigation);
+    win.webContents.on('will-frame-navigate', event => {
+      if (!event.isMainFrame && !isGameURL(event.url)) event.preventDefault();
+    });
+    win.webContents.setWindowOpenHandler(({ url }) => {
+      openExternalHTTPS(url);
+      return { action: 'deny' };
+    });
 
-  win.loadFile(GAME_FILE).catch(failStartup);
+    win.loadFile(GAME_FILE).catch(failStartup);
+  } catch (error) {
+    failStartup(error);
+  }
 }
 
 app.whenReady().then(() => {

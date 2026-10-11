@@ -18,7 +18,8 @@ try {
   if(process.env.VF_V2_CONTENT==='1')await page.evaluate(components=>vf().__v2.start({...vf().__v2.configuration(),edition:'v2',...(components?{rules:{...vf().__v2.defaultRules(),components:true}}:{})}),process.env.VF_COMPONENTS==='1');
   await page.evaluate(()=>vf().__test.pause(true));
   const options=await page.evaluate(()=>['humanFaction','enemyFaction'].map(id=>[...document.getElementById(id).options].map(o=>o.value)));
-  check('All 16 faction choices are present',options.every((list,i)=>JSON.stringify(list.slice().sort())===JSON.stringify(factions.slice().sort())),JSON.stringify(options));
+  const expansionFactions=['stormglass','loom','inertial'];
+  check('All 16 legacy and three expansion faction choices are present',options.every(list=>JSON.stringify(list.slice().sort())===JSON.stringify([...factions,...expansionFactions].sort())),JSON.stringify(options));
   for(const [team,keys] of [[0,factions],[1,factions]])for(const key of keys){
     const report=await page.evaluate(({team,key,classes})=>{
       const t=vf().__test,sel=document.getElementById(team?'enemyFaction':'humanFaction');

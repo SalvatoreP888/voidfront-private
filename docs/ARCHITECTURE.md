@@ -4,8 +4,8 @@ The source of truth is `modular/`. `tools/build_monolith.py` generates
 `Voidfront_Ancients_Ascendant.html` in the ordered `INPUTS` list and records
 input/output SHA-256 values in `tools/build_manifest.json`. Never edit the
 standalone artifact by hand. [Current status](VF_STATUS.md) separates source
-capabilities from qualification; [VF-059 verification](VF059_VERIFICATION.md)
-records the latest fix-specific checks.
+capabilities from qualification; [VF-061 verification](VF061_VERIFICATION.md)
+records destruction and faction expansion checks.
 
 ## Runtime modules
 
@@ -34,10 +34,14 @@ world and compatibility facade.
 | `modular/js/20-custom-factions.js` | Portable faction schema, stable roster identities/history, validation and local storage |
 | `modular/js/21-combat-presentation.js` | Read-only procedural effects, actual-thruster presentation, pose interpolation and the versioned flight-controller calculation |
 | `modular/js/22-fleet-studio-ui.js` | Faction/roster editing, scene composition/packages and ship-trial controls |
+| `modular/js/23-destruction-core.js` | Versioned reactor failures, finite magazine/engine reserves, fragment hazard transfer and physical wreck contacts |
+| `modular/js/24-faction-expansion.js` | Three faction identities, 24 authored blueprints and exotic weapon/safety component definitions |
+| `modular/js/25-exotic-arsenal.js` | Material anchors, conductive paths, tethers, stress and claims on existing wrecks; persisted physical weapon state |
+| `modular/js/26-catastrophe-presentation.js` | Bounded read-only hazard/effect rendering, editor risk inspection and causal timeline presentation |
 | `modular/js/03-main.js` | Authoritative state, fixed tick orchestration, combat/damage, production/campaign, scene/HUD/audio and test/restore hooks |
 | `modular/js/08-v2-ui.js` | V3 Battle workspace, persistence/import/export and responsive setup controls |
 | `modular/js/11-shipyard-ui.js` | Component editor, blueprint storage/import/export and deployment |
-| `modular/index.html` + `modular/css/` | Shell, accessible controls and five stylesheets |
+| `modular/index.html` + `modular/css/` | Shell, accessible controls and six stylesheets |
 | `modular/launcher.py` + `Voidfront.cmd` | Loopback launcher, Chromium discovery, ports 8099–8110 and no-store serving |
 
 `modular/js/shaders/{motion,topology,bridge}.wgsl` contain the extracted shader
@@ -81,6 +85,13 @@ derived indices/caches through the host facade. Current V3 fleets use connected
 component assemblies; old battles retain stored geometry/loadouts and recorded
 rules. Rejected imports must leave the live battle intact. Import byte/entity
 budgets are separate from physical-shape and prototype-key validation.
+
+`catastrophe-v1` and `exotic-v1` rules opt battles into the expansion. Their
+snapshots preserve finite stores, active fuses, surviving protection, material
+anchors and wreck identities. Markerless archives retain their recorded combat.
+The controllers operate on host-owned bodies and route damage and point impulses
+through the existing combat paths. Presentation consumes those observations
+without advancing simulation or consuming its RNG.
 
 The steering/contact WebAssembly is compiled from first-party
 `tools/steering-kernel.ts` with pinned AssemblyScript; `--check` in

@@ -1,5 +1,41 @@
 # Voidfront — Changelog
 
+## 2026-10-11 — VF-061: dramatic destruction and exotic factions
+
+- Add reactor warning windows, scram and safe blackouts, finite directional
+  magazine cookoffs, physical safety parts and supplied refit recovery.
+- Preserve stores, protection and fuses across fracture; give powered wrecks
+  finite residual thrust and material-checked swept impacts with point impulses.
+- Add Stormglass Assembly, Meridian Loom and Inertial Court, with 24 original
+  ships and nine distinct lightning, tether/cutting and inertia weapons.
+- Calibrate new native class batteries and their actual engagement ranges;
+  preserve custom catalogue ratings and existing faction assemblies. Measure
+  mirrored equal-tonnage engagements and varied counterplay.
+- Add five seeded showcases, causal trial timelines, layout risk reports,
+  selected-ship safety controls and bounded optional cinematic slowdown.
+- Keep every part available to custom factions; improve the mobile FRONT cue
+  and inspector dismissal. Preserve versioned legacy save behavior.
+- Improve directional shield impacts and recovery feedback; conserve projectile
+  momentum through penetration and shield interception, and inherit actual
+  fragment spin and center-of-mass motion under expansion rules. Pair native,
+  custom and exotic launch recoil with initialized round mass and live muzzle
+  motion.
+- Avoid redundant reactor refreshes, weapon-slot scans, target-bucket work,
+  steering calculations and Canvas transforms. Bound disposable caches and
+  release fleet references immediately on reset/load. Compare full saved state,
+  RNG and uncropped rendered pixels against strict optimization reversals;
+  measure 2,000-ship throughput and live frame times separately.
+- Fix malformed blueprint and save identities, failed-load rollback, IndexedDB
+  retries, steering packet growth, compute-grid reallocation, roster metadata,
+  trial history/polling, desktop reopening, and stalled tooling requests.
+- Preserve active-hazard damage attribution, signed fort/drone sources and
+  retained ancestor failure histories across long-battle save/load.
+- Document source-backed Steam comparisons and a prioritized gameplay roadmap.
+- Validate new resources, anchors, links, controlled wrecks and cinematic state
+  before replacing a battle. Rebuild standalone and extend required checks.
+  See [the guide](docs/DRAMATIC_DESTRUCTION.md) and
+  [verification](docs/VF061_VERIFICATION.md).
+
 ## 2026-10-10 — VF-060: Fleet Studio and combat presentation
 
 - Create empty custom factions with the full component catalogue, original

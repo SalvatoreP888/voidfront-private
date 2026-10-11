@@ -19,7 +19,8 @@ const capture=async()=>normalize(await page.evaluate(()=>vf().__v2.capture()));
 try{
  await page.setViewport({width:1440,height:1000});await gotoApp(page,appUrl);await waitAppReady(page);await selectComputeBackend(page,'cpu');await selectRenderBackend(page,'canvas');await page.evaluate(()=>vf().__test.pause(true));
  const choices=await page.evaluate(()=>['v2Defender','v2Attacker'].map(id=>[...document.getElementById(id).options].map(o=>o.value)));
- check('Every faction is selectable on either side',choices.every(a=>a.length===16&&new Set(a).size===16&&a.includes('veyra'))&&JSON.stringify(choices[0])===JSON.stringify(choices[1]));
+ const expectedFactions=['aegis','martian','helios','nomad','imperium','aurora','militia','federation','xenohive','machine','reavers','choir','crystal','pirates','ancients','veyra','stormglass','loom','inertial'];
+ check('Every legacy and expansion faction is selectable on either side',choices.every(a=>a.length===19&&new Set(a).size===19&&expectedFactions.every(key=>a.includes(key)))&&JSON.stringify(choices[0])===JSON.stringify(choices[1]));
  await page.click('#v2Workspace');await page.waitForFunction(()=>document.getElementById('v2Dialog').open);await page.click('.v2-preset-details summary');await page.select('#v2Preset','militia');await page.click('#v2UsePreset');await page.screenshot({path:'/tmp/vf043-workspace-desktop.png'});
  const untouched=await page.evaluate(()=>({edition:vf().__v2.configuration().edition,dialog:document.getElementById('v2Dialog').open,live:vf().__test.state().factionChoice,form:[document.getElementById('v2Defender').value,document.getElementById('v2Attacker').value]}));
  check('Previewing a setup leaves the running fight intact',untouched.edition==='v3'&&untouched.dialog&&untouched.form[0]==='militia'&&untouched.live[0]==='aegis');

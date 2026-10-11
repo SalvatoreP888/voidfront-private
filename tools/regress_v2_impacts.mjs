@@ -10,15 +10,30 @@ let completed=false,fatalError=null;
 try{
  await gotoApp(page,new URL(process.env.VF_APP_PATH||'',resolveBaseUrl()).href);await waitAppReady(page);await selectComputeBackend(page,'cpu');await selectRenderBackend(page,'canvas');
  const result=await page.evaluate(async components=>{
-  const t=vf().__test,v=vf().__v2;
+  const t=vf().__test,v=vf().__v2,expansionKeys=new Set(['stormglass','loom','inertial']),ruleChecks=[];
+  const inventory=v.factions().map(f=>({key:f.key,designs:f.classes.map(type=>{const bp=vf().__shipyard.preset(f.key,type);return{type,id:bp.id,faction:bp.faction};})}));
   const clear=()=>{const st=t.state();for(const s of st.ships)s.alive=false;st.rounds.length=0;st.wrecks.length=0;t.__save.syncRoster(st.ships);t.refreshSpatialIndex();return st;};
-  const start=async(defender='aegis',attacker='machine')=>{await v.start({...v.configuration(),edition:'v2',seed:79321,defender,attacker,production:false,reinforceDefender:false,reinforceAttacker:false,...(components?{rules:{...v.defaultRules(),components:true}}:{})});t.pause(true);};
+  // Preserve VF-045/047 instantaneous core-loss physics. Expansion defaults
+  // deliberately stage failures over committed ticks and are tested separately
+  // by regress_dramatic_destruction.mjs. New-faction start requests force the
+  // exotic marker, so select their real native allegiance without resetting
+  // this explicitly markerless historical battle before stock hull spawning.
+  const start=async(defender='aegis',attacker='machine')=>{const rules=v.defaultRules();delete rules.catastrophe;delete rules.exotics;if(components)rules.components=true;
+   const expansion=expansionKeys.has(defender)||expansionKeys.has(attacker);
+   await v.start({...v.configuration(),edition:'v2',seed:79321,defender:expansion?'aegis':defender,attacker:expansion?'machine':attacker,production:false,reinforceDefender:false,reinforceAttacker:false,rules});t.pause(true);
+   if(expansion){t.setFaction(0,defender,false);t.setFaction(1,attacker,false);}
+   const effective=v.rules(),extras=t.__save.getExtra(),choice=t.state().factionChoice;ruleChecks.push({defender,attacker,actual:[choice[0],choice[1]],catastrophe:Object.hasOwn(effective,'catastrophe'),exotics:Object.hasOwn(effective,'exotics'),savedCatastrophe:Object.hasOwn(extras,'catastrophe'),savedExotics:Object.hasOwn(extras,'exotics')});
+  };
   const spawn=(team,type,x=70000,y=39000)=>{const s=t.spawn(team,type,x,y,false);if(!s)throw Error('Cannot spawn '+team+'/'+type);s.angle=s.turret=0;return s;};
   const round=(s,{kind='shell',damage=540,r=4,dy=0,team=1-s.team,penetration=0,speed=1000,fuse=Infinity}={})=>t.initRound({x:s.x-400,y:s.y+dy,px:s.x-400,py:s.y+dy,vx:speed,vy:0,ivx:speed,ivy:0,team,source:-999,factionKey:'aegis',damage,r,kind,fuse,age:0,maxAge:5,weapon:{shield:1,penetration,ricochet:false,shards:0}});
   const run=p=>{const st=t.state();st.rounds.push(p);t.refreshSpatialIndex();for(let i=0;i<100&&st.rounds.length;i++)t.updateRounds();t.flushDamage();};
   const info=s=>({id:s.id,alive:s.alive,hp:s.hp,ratedHP:s.d.hp,structure:s.structure,shield:s.shield,shieldCap:s.shieldCap,core:s.systems.core});
   const heavy=[],light=[],rotated=[],graduated=[],localized=[],splash=[],repeated=[];
-  for(const f of v.factions().filter(f=>f.classes.includes('fighter'))){
+  // Preserve the exact original destructive matrix. New stock hulls use the
+  // staged failure contract; their real combat and hazards are required in the
+  // expansion suites rather than assigned old instantaneous-core-loss ratings.
+  const physicalFactions=v.factions().filter(f=>!expansionKeys.has(f.key)&&f.classes.includes('fighter'));
+  for(const f of physicalFactions){
    await start(f.key,f.key);
    for(const team of [0,1])for(const type of ['fighter','bomber']){
     for(const shot of [{kind:'fort',damage:350,r:5},{kind:'fort',damage:730,r:5},{kind:'shell',damage:540,r:4},{kind:'rail',damage:850,r:2.1,penetration:4}]){
@@ -41,6 +56,7 @@ try{
    repeated.push({faction:f.key,sequence});
    for(const angle of [Math.PI/2,Math.PI,Math.PI*1.5]){clear();const s=spawn(1,'fighter');s.angle=angle;run(round(s,{kind:'fort',damage:350,r:5}));rotated.push({faction:f.key,angle,...info(s)});}
   }
+  const expansionProbes=[];for(const key of expansionKeys){await start(key,key);clear();const actors=[spawn(0,'fighter'),spawn(1,'bomber',71000,39000)];expansionProbes.push({key,actors:actors.map(s=>({team:s.team,faction:s.factionKey,blueprintFaction:s.model.blueprint.faction,physical:!!s.model.componentVersion,catastrophe:!!s.catastrophe})),rules:v.rules()});}
   await start();const constraints={};
   clear();let s=spawn(1,'fighter');run(round(s,{kind:'fort',damage:730,r:5,dy:40}));constraints.miss=info(s);
   clear();s=spawn(1,'fighter');const blocker=spawn(0,'fighter',s.x-45,s.y);run(round(s,{kind:'fort',damage:730,r:5}));constraints.friendly={target:info(s),blocker:info(blocker)};
@@ -88,8 +104,23 @@ try{
    t.step(1);const packets=t.state().rounds.filter(p=>p.siteSource===n.id).map(p=>({kind:p.kind,damage:p.damage,r:p.r}));
    for(let i=0;i<120&&target.alive;i++)t.step(1);sites.push({siteType,packets,target:info(target),finite:t.invariants().finite});
   }
-  return{heavy,light,rotated,graduated,localized,splash,repeated,constraints,fired,sites};
+  // The new hull is allowed to lose its exposed reactor without inheriting the
+  // historical immediate-death rule. Exercise the same real 32-damage contact
+  // on both teams with the explicitly versioned, committed-time failure rules.
+  const staged=[];for(const team of [0,1]){await v.start({...v.configuration(),edition:'v3',seed:79321,defender:team?'aegis':'stormglass',attacker:team?'stormglass':'aegis',production:false,reinforceDefender:false,reinforceAttacker:false,
+    rules:{...v.defaultRules(),catastrophe:'catastrophe-v1',exotics:'exotic-v1'}});t.pause(true);clear();const s=spawn(team,'bomber'),before={hp:s.hp,cells:(s.vox||s.model).count,tick:t.state().tick,sim:t.state().sim};
+   run(round(s,{kind:'round',damage:32,r:1}));const h=s.vox||s.model;
+   staged.push({team,before,...info(s),faction:s.factionKey,cells:h.count,power:s.componentState.output.power,tick:t.state().tick,sim:t.state().sim,rules:v.rules(),status:vf().__catastrophe.status(s),timeline:vf().__catastrophe.timeline(s),
+    reactors:s.catastrophe.reactors.map(r=>({part:r.part,health:r.health,status:r.status,charge:r.charge,fuse:r.fuse,removedCells:r.indices.filter(i=>!h.mat[i]).length})),finite:t.invariants().finite});
+  }
+  return{inventory,ruleChecks,physicalFactions:physicalFactions.map(f=>f.key),expansionProbes,heavy,light,rotated,graduated,localized,splash,repeated,constraints,fired,sites,staged};
  },process.env.VF_COMPONENTS==='1');evidence.rows=result;
+ const expectedFactionKeys=['aegis','martian','helios','nomad','imperium','aurora','militia','federation','xenohive','machine','reavers','choir','crystal','pirates','ancients','veyra','stormglass','loom','inertial'],expansionKeys=new Set(['stormglass','loom','inertial']);
+ check('Historical impact fixtures preserve all sixteen legacy and three expansion native hull inventories',result.inventory.length===19&&new Set(result.inventory.map(f=>f.key)).size===19&&expectedFactionKeys.every(key=>result.inventory.some(f=>f.key===key))&&result.inventory.filter(f=>!expansionKeys.has(f.key)).reduce((n,f)=>n+f.designs.length,0)===146&&result.inventory.filter(f=>expansionKeys.has(f.key)).reduce((n,f)=>n+f.designs.length,0)===24&&result.inventory.every(f=>f.designs.every(d=>d.faction===f.key)),JSON.stringify(result.inventory.map(f=>({key:f.key,designs:f.designs.length}))));
+ check('Every historical impact fixture explicitly preserves markerless catastrophe and exotic rules',result.ruleChecks.length>0&&result.ruleChecks.every(r=>!r.catastrophe&&!r.exotics&&!r.savedCatastrophe&&!r.savedExotics&&r.actual[0]===r.defender&&r.actual[1]===r.attacker),JSON.stringify(result.ruleChecks));
+ const expectedStrikeKeys=expectedFactionKeys.filter(key=>!expansionKeys.has(key)&&!['federation','ancients'].includes(key));
+ check('Every original legacy strike-craft damage and collision case remains in the physical matrix',result.physicalFactions.length===14&&new Set(result.physicalFactions).size===14&&expectedStrikeKeys.every(key=>result.physicalFactions.includes(key))&&result.heavy.length===224&&result.light.length===168&&result.graduated.length===56&&result.localized.length===112&&result.splash.length===42&&result.repeated.length===14&&result.rotated.length===42,JSON.stringify({factions:result.physicalFactions,heavy:result.heavy.length,light:result.light.length,graduated:result.graduated.length,localized:result.localized.length,splash:result.splash.length,repeated:result.repeated.length,rotated:result.rotated.length}));
+ check('New native hulls can be inspected under verified historical rules without forcing a battle reset',result.expansionProbes.length===3&&result.expansionProbes.every(p=>p.actors.length===2&&p.actors.every(s=>s.physical&&s.faction===p.key&&s.blueprintFaction===p.key&&!s.catastrophe)&&!Object.hasOwn(p.rules,'catastrophe')&&!Object.hasOwn(p.rules,'exotics')),JSON.stringify(result.expansionProbes));
  for(const row of result.heavy)check(`${row.faction}/${row.team}/${row.type}: ${row.kind} ${row.damage} direct hit is lethal`,!row.alive&&row.hp<row.ratedHP,JSON.stringify(row));
  for(const row of result.light)check(`${row.faction}/${row.team}/${row.type}: ${row.damage} light fire chips without one-shot destruction`,row.alive&&row.hp>0&&row.hp<row.ratedHP,JSON.stringify(row));
  for(const row of result.graduated){
@@ -113,6 +144,7 @@ try{
  check('Offscreen impact is lethal with a correct live roster',!c.offscreen.target.alive&&c.offscreen.cameraDistance>1000&&c.offscreen.roster.length===0,JSON.stringify(c.offscreen));
  for(const row of result.fired)check(`${row.shooterType}: actual main battery kills a fighter`,row.launched&&row.packets.length>0&&!row.target.alive,JSON.stringify(row));
  for(const row of result.sites)check(`${row.siteType}: actual site shot kills a fighter`,row.packets.some(p=>p.kind==='fort')&&!row.target.alive&&row.finite,JSON.stringify(row));
+ for(const row of result.staged)check(`Stormglass bomber team ${row.team}: a real light hit removes its reactor and opens a live failure window`,row.rules.catastrophe==='catastrophe-v1'&&row.rules.exotics==='exotic-v1'&&row.faction==='stormglass'&&row.alive&&row.hp>row.ratedHP*.75&&row.hp<row.before.hp&&row.core===0&&row.power===0&&row.cells<row.before.cells&&row.tick===row.before.tick&&row.sim===row.before.sim&&row.reactors.some(r=>r.health<.06&&r.removedCells>0&&r.status==='failing'&&r.charge>0&&r.fuse>0)&&row.status.active.some(r=>r.kind==='reactor'&&r.fuse>0)&&row.timeline.some(e=>e.kind==='reactor-warning')&&!row.timeline.some(e=>/reactor-(breach|meltdown)/.test(e.kind))&&row.finite,JSON.stringify(row));
  check('No page or console errors',errors.length===0,errors.join(' | '));
  evidence.backends=await readBackendStatus(page);summary('V2 physical impacts');completed=true;
 }catch(error){fatalError=String(error);throw error;

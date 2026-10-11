@@ -110,7 +110,8 @@ try{
   }return rows;
  });
  for(const row of evidence.factions)check(row.faction+': both sides retain unique component hulls and committed fighter attacks',row.sides.every(s=>s.ownDesign&&s.forward&&s.activePass),row);
- check('All sixteen factions expose distinct broad-front tactical identities',new Set(evidence.factions.map(r=>r.sides[0].name)).size===16);
+ const expectedFactionKeys=['aegis','martian','helios','nomad','imperium','aurora','militia','federation','xenohive','machine','reavers','choir','crystal','pirates','ancients','veyra','stormglass','loom','inertial'];
+ check('All sixteen legacy and three expansion factions expose distinct broad-front tactical identities',evidence.factions.length===19&&expectedFactionKeys.every(key=>evidence.factions.some(r=>r.faction===key))&&new Set(evidence.factions.map(r=>r.sides[0].name)).size===19);
  const by=Object.fromEntries(evidence.factions.map(r=>[r.faction,r.sides]));
  check('Firing-line and flank positions retain exact requested range on their own side',evidence.factions.every(r=>r.sides.every(s=>s.positions.every(p=>Math.abs(p.r-800)<1e-8&&p.rear))),evidence.factions.map(r=>({faction:r.faction,count:r.sides.map(s=>s.positions.length)})));
  check('Militia uses wider bilateral capital flanks than Aegis firing lines',by.militia.every((s,i)=>Math.max(...s.positions.map(p=>Math.abs(p.y)))>Math.max(...by.aegis[i].positions.map(p=>Math.abs(p.y)))+150&&s.positions.some(p=>p.y>0)&&s.positions.some(p=>p.y<0)),{militia:by.militia,aegis:by.aegis});

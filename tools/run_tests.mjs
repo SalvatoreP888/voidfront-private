@@ -81,16 +81,34 @@ async function serve(root, servers) {
 export function runChild(executable, args, env, logFile, onChild = () => {}) {
   return new Promise(resolve => {
     const log = fs.createWriteStream(logFile, {flags:'wx'});
-    const child = spawn(executable, args, {cwd:ROOT, env, stdio:['ignore','pipe','pipe'], windowsHide:true});
-    onChild(child);
-    child.stdout.on('data', data => {process.stdout.write(data); log.write(data);});
-    child.stderr.on('data', data => {process.stderr.write(data); log.write(data);});
-    let spawnError = null;
-    child.on('error', error => {spawnError = error.message;});
-    child.on('close', (code, signal) => {
-      const finish = () => resolve({code, signal, spawnError});
-      if (log.closed) finish();
-      else {log.once('close', finish); log.end();}
+    let child = null, spawnError = null, logError = null, settled = false;
+    const finish = (code, signal) => {
+      if (settled) return;
+      settled = true;
+      const complete = () => resolve({code:logError && code === 0 ? null : code, signal, spawnError, logError});
+      if (log.closed) complete();
+      else {log.once('close', complete); if (!log.destroyed) log.end();}
+    };
+    log.on('error', error => {
+      logError = error.message;
+      if (child) child.kill('SIGTERM');
+      else finish(null, null);
+    });
+    // Preserve an existing log and avoid starting a suite whose evidence
+    // cannot be written. Stream open failures are asynchronous.
+    log.once('open', () => {
+      try {
+        child = spawn(executable, args, {cwd:ROOT, env, stdio:['ignore','pipe','pipe'], windowsHide:true});
+        onChild(child);
+        child.stdout.on('data', data => {process.stdout.write(data); if (!log.destroyed) log.write(data);});
+        child.stderr.on('data', data => {process.stderr.write(data); if (!log.destroyed) log.write(data);});
+        child.on('error', error => {spawnError = error.message;});
+        child.on('close', finish);
+      } catch (error) {
+        spawnError = error.message;
+        child?.kill('SIGTERM');
+        finish(null, null);
+      }
     });
   });
 }

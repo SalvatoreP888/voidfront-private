@@ -105,6 +105,31 @@ jobs:
           $env:VF_BASE_URL = 'http://127.0.0.1:8742/'
           $env:VF_APP_PATH = ''
           Remove-Item Env:VF_EVIDENCE_DIR, Env:VF_EVIDENCE_NAME, Env:VF_INPUT_UI_REPORT
+      - name: Dramatic destruction, all 24 faction designs and distinct weapon contracts
+        run: |
+          foreach ($case in @('catastrophe','faction_expansion','exotic_arsenal','catastrophe_save','catastrophe_presentation','compute_grid','workspace_storage','recoil_physics','native_balance','mount_target','movement_perf')) {
+            node "tools/regress_$case.cjs"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          foreach ($mode in @('modular','standalone')) {
+            New-Item -ItemType Directory -Force "_scratch/vf061-ci/$mode" | Out-Null
+            $env:VF_EVIDENCE_DIR = "_scratch/vf061-ci/$mode"
+            if ($mode -eq 'standalone') {
+              $env:VF_BASE_URL = 'http://127.0.0.1:8745/'
+              $env:VF_APP_PATH = 'Voidfront_Ancients_Ascendant.html'
+            } else {
+              $env:VF_BASE_URL = 'http://127.0.0.1:8742/'
+              $env:VF_APP_PATH = ''
+            }
+            foreach ($case in @('dramatic_destruction','new_factions','expansion_hardening','render_parity')) {
+              $env:VF_EVIDENCE_NAME = "$case.json"
+              node "tools/regress_$case.mjs"
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            }
+          }
+          $env:VF_BASE_URL = 'http://127.0.0.1:8742/'
+          $env:VF_APP_PATH = ''
+          Remove-Item Env:VF_EVIDENCE_DIR, Env:VF_EVIDENCE_NAME
       - name: Physical arsenal refits, all 146 ships and archived battle compatibility
         env:
           VF_ARMAMENT_REFERENCE_URL: http://127.0.0.1:8752/
@@ -412,6 +437,7 @@ jobs:
             _scratch/vf057-*.json
             _scratch/vf058-*.json
             _scratch/vf059-ci/
+            _scratch/vf061-ci/
 # V3 intentionally replaces stock geometry and makes grid ships mandatory.
 # Old edition-selection/pixel goldens cannot describe these new ships. Blocking
 # gates cover new V3 behavior, unchanged physical impact rules, complete native

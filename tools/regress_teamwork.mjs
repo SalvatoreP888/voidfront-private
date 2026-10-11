@@ -91,7 +91,8 @@ try{
   return rows;
  });
  for(const row of evidence.factions)check(row.faction+': physical faction hulls commit and fighters retain their own passes',row.sides.every(s=>s.ownDesign&&s.forward&&s.active),row);
- check('Sixteen factions retain distinct teamwork profiles',new Set(evidence.factions.map(row=>row.sides[0].name)).size===16);
+ const expectedFactionKeys=['aegis','martian','helios','nomad','imperium','aurora','militia','federation','xenohive','machine','reavers','choir','crystal','pirates','ancients','veyra','stormglass','loom','inertial'];
+ check('Sixteen legacy and three expansion factions retain distinct teamwork profiles',evidence.factions.length===19&&expectedFactionKeys.every(key=>evidence.factions.some(row=>row.faction===key))&&new Set(evidence.factions.map(row=>row.sides[0].name)).size===19);
 
  evidence.physical=await page.evaluate(async()=>{
   const t=vf().__test,v=vf().__v3;await v.start({...v.configuration(),defender:'militia',attacker:'veyra',seed:57057,rules:v.defaultRules(),production:false,reinforceDefender:false,reinforceAttacker:false});t.pause(true);

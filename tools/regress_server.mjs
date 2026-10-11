@@ -7,6 +7,7 @@ import http from 'node:http';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {createStaticServer} from './serve.mjs';
+import {waitForServer} from './wait_server.mjs';
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vf-server-'));
 fs.writeFileSync(path.join(root, 'index.html'), 'test index');
@@ -45,7 +46,29 @@ try {
   const collision = await cli(server.address().port); assert.equal(collision.code, 1); assert.match(collision.output, /127\.0\.0\.1:\d+: EADDRINUSE/);
   const invalid = await cli('not-a-port'); assert.equal(invalid.code, 1); assert.match(invalid.output, /Invalid port/);
   const missing = await cli(0, {VF_SERVE_ROOT:path.join(root, 'absent')}); assert.equal(missing.code, 1); assert.match(missing.output, /Cannot start development server/);
-  console.log('PASS server malformed paths, recovery, containment, loopback and startup diagnostics');
+  let attempts = 0;
+  const readiness = http.createServer((req, res) => {
+    if (req.url === '/headers-stall') return;
+    if (req.url === '/body-stall') {res.writeHead(200); res.write('<html>'); return;}
+    if (req.url === '/retry' && ++attempts === 1) {res.writeHead(503); res.end('starting'); return;}
+    res.end('<main id="vf"></main>');
+  });
+  await new Promise(resolve => readiness.listen(0, '127.0.0.1', resolve));
+  const readinessURL = 'http://127.0.0.1:' + readiness.address().port;
+  try {
+    for (const route of ['/headers-stall', '/body-stall']) {
+      const started = Date.now();
+      await assert.rejects(waitForServer(readinessURL + route, {timeoutMs:150, intervalMs:10}), /did not become ready/);
+      assert.ok(Date.now() - started < 2000, 'readiness deadline must abort stalled headers and bodies');
+    }
+    await waitForServer(readinessURL + '/retry', {timeoutMs:2000, intervalMs:10});
+    assert.equal(attempts, 2);
+    await waitForServer(readinessURL + '/', {timeoutMs:2000});
+  } finally {
+    readiness.closeAllConnections();
+    await new Promise(resolve => readiness.close(resolve));
+  }
+  console.log('PASS server malformed paths, recovery, containment, loopback, startup diagnostics and bounded readiness');
 } finally {
   await new Promise(resolve => server.close(resolve));
   fs.rmSync(root, {recursive:true, force:true});

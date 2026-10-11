@@ -46,6 +46,9 @@
  const DOCTRINE_VERSION='doctrine-v1';
  const profiles={
   generic:{name:'Distributed front',width:1100,angle:.35,kind:'line'},
+  stormglass:{name:'Spaced capacitor screen',width:1650,angle:.36,kind:'pair'},
+  loom:{name:'Crossing anchor flanks',width:2150,angle:.82,kind:'flank'},
+  inertial:{name:'Stable counterweight line',width:1300,angle:.28,kind:'focus'},
   aegis:{name:'Layered firing line',width:1100,angle:.32,kind:'line'},
   martian:{name:'Assault line',width:700,angle:.20,kind:'line'},
   helios:{name:'Thermal siege line',width:1000,angle:.28,kind:'line'},

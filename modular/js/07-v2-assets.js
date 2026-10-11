@@ -2,10 +2,10 @@
  * Logical asset identity is faction/class/version, independent of allegiance.
  */
 (function (root, factory) {
-  const api = factory();
+  const api = factory(typeof module !== 'undefined' && module.exports ? require('./24-faction-expansion.js') : root.VFFactionExpansion);
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.VF2Assets = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (Expansion) {
   'use strict';
   const VERSION = 1, classes = ['fighter', 'bomber', 'frigate', 'destroyer', 'cruiser', 'battleship', 'carrier', 'flagship', 'bastion', 'spear'];
   const designs = {
@@ -25,6 +25,10 @@
     pirates: { name: 'Pirate Freebooters', theme: 'Stolen warships and mismatched gun decks', weapon: 'Ember broadsides / salvage ordnance', width: .30, decks: 5, engines: [[-.73, -.24], [-.63, .20]], mounts: [[.49, 0], [-.04, -.27], [-.22, .25]] },
     ancients: { name: 'The Ancients', theme: 'Relic arches, nested wards and emitter vaults', weapon: 'Canticle / Judgement / Corona', width: .36, decks: 7, engines: [[-.68, -.19], [-.68, .19]], mounts: [[.61, 0], [-.07, -.32], [-.07, .32]], allowed: ['cruiser', 'battleship', 'carrier', 'flagship', 'bastion'] },
     veyra: { name: 'Veyra Visitors', theme: 'Silver saucers, luminous lens rings and violet command domes', weapon: 'Paired lens discs / convergence salvos / pulse projectors', width: .86, decks: 6, engines: [[-.56, -.35], [-.56, .35]], mounts: [[.56, -.24], [.56, .24], [-.08, 0]], allowed: classes.slice(0, 8) }
+  };
+  for (const [key, faction] of Object.entries(Expansion?.factions || {})) designs[key] = {
+    name: faction.name, theme: faction.theme, weapon: faction.weapon, width: .5, decks: 5,
+    engines: faction.engines, mounts: faction.mounts, allowed: faction.allowed.slice()
   };
   for (const [key, design] of Object.entries(designs)) {
     design.key = key; design.allowed = Object.freeze(design.allowed || classes.slice());

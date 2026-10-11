@@ -6,7 +6,7 @@ matchups, test your ships and watch their battles. Fixed-step simulation (`1/60`
 CPU reference path plus WebGPU-accelerated motion/contact paths, Canvas 2D
 fallback renderer, deterministic regression fixtures.
 
-> **Status (2026-10-10):** private pre-release. Performance evidence uses
+> **Status (2026-10-11):** private pre-release. Performance evidence uses
 > **CPU/Canvas or software rendering (SwiftShader)** — no hardware-GPU
 > numbers exist yet. Do not quote FPS or battle-size support claims beyond
 > `docs/ALPHA_ENVELOPE.md`. No open-source license has been chosen yet; see
@@ -14,7 +14,11 @@ fallback renderer, deterministic regression fixtures.
 
 Current implementation and qualification limits: [current status](docs/VF_STATUS.md).
 Fleet creation, battle composition and trials: [Fleet Studio guide](docs/FLEET_STUDIO.md).
-Upgrade qualification: [VF-060 verification](docs/VF060_VERIFICATION.md).
+Destruction and new factions: [expansion guide](docs/DRAMATIC_DESTRUCTION.md).
+Upgrade qualification: [VF-061 verification](docs/VF061_VERIFICATION.md).
+Confirmed bug fixes: [code review](docs/VF061_CODE_REVIEW.md).
+Faction calibration and battle observations: [balance pass](docs/VF061_FACTION_BALANCE.md).
+Next gameplay ideas: [Steam inspiration and fun roadmap](docs/STEAM_INSPIRATION_AND_FUN_ROADMAP.md).
 Earlier review fixes: [VF-059 verification](docs/VF059_VERIFICATION.md).
 
 ## Run
@@ -27,7 +31,7 @@ Loopback is required: WebGPU only initializes in a secure context, so opening
 **V3 starts by default.** All ships in new fleets, waves and carrier production
 are connected component assemblies. Old hull generators and version selectors
 have been removed. Every faction has its own ships, layout and original paint;
-all 146 legal faction/class designs have distinct physical outlines. The
+all 170 legal faction/class designs have distinct physical outlines. The
 **Modern UI** header switch changes the interface without replacing the battle.
 
 Open **V3 Battle** to choose both factions, seeds, reinforcement switches and
@@ -35,7 +39,7 @@ pilots. Save slots, portable exports/imports, camera bookmarks and contributor
 follow buttons remain available. Existing V1/V2 battle saves retain their stored
 physical hulls and damage; starting or resetting a battle creates V3 ships.
 
-**New fleets include the arsenal refit.** All 146 stock designs receive faction-specific weapon components while retaining their shapes, paint, armor, propulsion and room layouts. Twelve new Shipyard weapons add ion shield disruption, local plasma fires and corrosion, penetrators, physical scatter, breaching torpedoes and phase emitters. Human fighters retain beams and Kestrel missiles alongside their charged primary refit. Existing battle saves keep their recorded weapons; **Reset sector** starts the latest fleet. See [arsenal verification](docs/VF058_VERIFICATION.md) for weapon behavior, compatibility and test results.
+**New fleets include the arsenal refit.** All 146 legacy stock designs receive faction-specific weapon components while retaining their shapes, paint, armor, propulsion and room layouts. Twelve Shipyard weapons add ion shield disruption, local plasma fires and corrosion, penetrators, physical scatter, breaching torpedoes and phase emitters. Human fighters retain beams and Kestrel missiles alongside their charged primary refit. The 24 expansion designs retain their authored exotic arsenals. Existing battle saves keep their recorded weapons; **Reset sector** starts the latest fleet. See [arsenal verification](docs/VF058_VERIFICATION.md) for weapon behavior, compatibility and test results.
 
 Open **Shipyard** to customize any stock design or build a new connected ship.
 **Hull** shows faction-painted armor; **Systems** reveals the parts underneath.
@@ -53,9 +57,23 @@ Older saved battles retain their original movement and presentation.
 See the [V3 faction guide](docs/V3_FACTIONS.md) and
 [component shipyard guide](docs/COMPONENT-SHIPYARD.md).
 
-All **16 factions can fight on either side**, including mirror battles. Choose
+All **19 factions can fight on either side**, including mirror battles. Choose
 them in **Command → Defender faction / Attacker faction**. Changing either
 faction starts a new battle.
+
+The **Stormglass Assembly** uses lightning chains, planted relay darts and
+charged circuits. **Meridian Loom** fights with physical hooks, crossing cutting
+lines and tension that can tear real hull connections. The **Inertial Court**
+brakes moving contacts, stresses tagged hull sections and throws actual wrecks.
+Each adds eight authored ships. All nine weapons and the isolation bus, blast
+bulkhead and vent panel are available to custom factions in the full catalogue.
+
+New battles also include staged reactor failures, scram controls, finite magazine
+cookoffs and dangerous powered wreck sections. Use **Fleet Studio → Battle
+builder → Destruction showcase → Prepare showcase → Watch this battle** to try
+five repeatable scenes. Shipyard shows FRONT, mount/vent direction and component
+layout risks; ship trials record what failed and let you return to that layout.
+Older saves retain their recorded destruction and weapon rules.
 
 Choose **Aurora Covenant** for an ivory-and-violet
 escort fleet with split-wing hulls, deeper shields, and shield-focused Lumen
@@ -219,7 +237,9 @@ an unsigned desktop archive, signing, distribution or packaged performance.
 ## Docs
 
 - [Current status](docs/VF_STATUS.md) — implemented capabilities and qualification limits
-- [VF-059 verification](docs/VF059_VERIFICATION.md) — latest review fixes and regression evidence
+- [VF-061 verification](docs/VF061_VERIFICATION.md) — destruction, factions, physics, shields and measured performance
+- [VF-061 code review](docs/VF061_CODE_REVIEW.md) — confirmed bugs and coverage
+- [VF-059 verification](docs/VF059_VERIFICATION.md) — earlier review fixes and regression evidence
 - [Architecture](docs/ARCHITECTURE.md) — current modules, shared GPU ownership and compact bridge
 - [Dependency inventory](docs/DEPENDENCY_AUDIT.md) — build inputs, embedded WASM and both lockfiles
 - [Historical remaining-work handoff](docs/VOIDFRONT_REMAINING_WORK_HANDOFF.md) — archived 2026-10-03 planning snapshot

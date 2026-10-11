@@ -69,7 +69,7 @@ class GPUCanvas2D{
  constructor(canvas,device,format,context,ctx=null){
   this.canvas=canvas;this.device=device;this.format=format;this.context=context;this._ctx=ctx||null;this._ownsDevice=!ctx;this.ready=false;this.disposed=false;
   this.m=[1,0,0,1,0,0];this.stack=[];this.paths=[];this.path=null;
-  this.fillStyle='#000';this.strokeStyle='#000';this.globalAlpha=1;this.globalCompositeOperation='source-over';this.lineWidth=1;this.lineCap='butt';this.font='10px sans-serif';this.textAlign='start';this.imageSmoothingEnabled=true;this.dashes=[];
+  this.fillStyle='#000';this.strokeStyle='#000';this.globalAlpha=1;this.globalCompositeOperation='source-over';this.lineWidth=1;this.lineCap='butt';this.font='10px sans-serif';this.textAlign='start';this.textBaseline='alphabetic';this.imageSmoothingEnabled=true;this.dashes=[];
   this.vertices=new Float32Array(9*16384);this.used=0;this.batches=[];this.frame=0;this.totalFrames=0;this.submitted=false;this.framePages=[];this.flushedDraws=0;
   this.pages=[];this.atlasSize=device.limits.maxTextureDimension2D>=8192?4096:Math.min(2048,device.limits.maxTextureDimension2D);this.maxPages=this.atlasSize>2048?4:6;this.entries=new WeakMap();this.currentPage=null;
   this.textCache=new Map();this.gradientCache=new Map();this.measureCanvas=document.createElement('canvas');this.measure=this.measureCanvas.getContext('2d');
@@ -264,17 +264,18 @@ class GPUCanvas2D{
   this.ensure(54);this.batch(t.page,6);for(const i of [0,1,2,0,2,3])this.vertex(p[i],uv[i][0],uv[i][1],c,mode);this.stats.sprites++;
  }
  fallbackQuad(p,c){const pg=this.currentPage||this.pages[0];if(!pg)return false;this.ensure(54);this.batch(pg,6);for(const i of [0,1,2,0,2,3])this.vertex(p[i],0,0,c,0);return true;}
+ measureText(text){const g=this.measure;g.font=this.font;g.textAlign=this.textAlign;g.textBaseline=this.textBaseline;return g.measureText(String(text));}
  fillText(text,x,y){
   text=String(text);if(!text)return;const scale=Math.max(.00001,Math.hypot(this.m[0],this.m[1])),match=this.font.match(/([\d.]+)px/);if(!match)return;
-  const requested=Number(match[1])*scale,px=clamp(Math.round(requested*4)/4,1,256),font=this.font.replace(/[\d.]+px/,px+'px'),key=text+'|'+font;
-  let glyph=this.textCache.get(key);if(!glyph){const g=this.measure;g.font=font;const metric=g.measureText(text),left=Math.ceil(metric.actualBoundingBoxLeft||0),right=Math.ceil(metric.actualBoundingBoxRight||metric.width),up=Math.ceil(metric.actualBoundingBoxAscent||px),down=Math.ceil(metric.actualBoundingBoxDescent||px*.2),pad=2;
-   const c=document.createElement('canvas');c.width=Math.max(1,left+right+pad*2);c.height=Math.max(1,up+down+pad*2);const cg=c.getContext('2d');cg.font=font;cg.fillStyle='#fff';cg.textBaseline='alphabetic';cg.fillText(text,pad+left,pad+up);glyph={canvas:c,left,up,width:metric.width,pad};if(this.textCache.size>1000)this.textCache.delete(this.textCache.keys().next().value);this.textCache.set(key,glyph);
+  const requested=Number(match[1])*scale,px=clamp(Math.round(requested*4)/4,1,256),font=this.font.replace(/[\d.]+px/,px+'px'),baseline=this.textBaseline||'alphabetic',key=text+'|'+font+'|'+baseline;
+  let glyph=this.textCache.get(key);if(!glyph){const g=this.measure;g.font=font;g.textAlign='left';g.textBaseline=baseline;const metric=g.measureText(text),left=Math.ceil(metric.actualBoundingBoxLeft||0),right=Math.ceil(metric.actualBoundingBoxRight||metric.width),up=Math.ceil(metric.actualBoundingBoxAscent||px),down=Math.ceil(metric.actualBoundingBoxDescent||px*.2),pad=2;
+   const c=document.createElement('canvas');c.width=Math.max(1,left+right+pad*2);c.height=Math.max(1,up+down+pad*2);const cg=c.getContext('2d');cg.font=font;cg.fillStyle='#fff';cg.textBaseline=baseline;cg.fillText(text,pad+left,pad+up);glyph={canvas:c,left,up,width:metric.width,pad};if(this.textCache.size>1000)this.textCache.delete(this.textCache.keys().next().value);this.textCache.set(key,glyph);
   }
   const align=this.textAlign==='center'?.5:(this.textAlign==='right'||this.textAlign==='end')?1:0,dx=x-(glyph.left+glyph.pad+glyph.width*align)/scale,dy=y-(glyph.up+glyph.pad)/scale,w=glyph.canvas.width/scale,h=glyph.canvas.height/scale;
   const p=[transform(this.m,dx,dy),transform(this.m,dx+w,dy),transform(this.m,dx+w,dy+h),transform(this.m,dx,dy+h)];if(!this.boundsVisible(p))return;
   const t=this.texture(glyph.canvas);if(!t)return;const color=rgba(this.fillStyle),c=[color[0],color[1],color[2],color[3]*clamp(this.globalAlpha,0,1)],uv=[[t.u0,t.v0],[t.u1,t.v0],[t.u1,t.v1],[t.u0,t.v1]];this.ensure(54);this.batch(t.page,6);for(const i of [0,1,2,0,2,3])this.vertex(p[i],uv[i][0],uv[i][1],c,1);
  }
- save(){this.stack.push({m:this.m.slice(),fillStyle:this.fillStyle,strokeStyle:this.strokeStyle,globalAlpha:this.globalAlpha,globalCompositeOperation:this.globalCompositeOperation,lineWidth:this.lineWidth,lineCap:this.lineCap,font:this.font,textAlign:this.textAlign,imageSmoothingEnabled:this.imageSmoothingEnabled,dashes:this.dashes.slice()});}
+ save(){this.stack.push({m:this.m.slice(),fillStyle:this.fillStyle,strokeStyle:this.strokeStyle,globalAlpha:this.globalAlpha,globalCompositeOperation:this.globalCompositeOperation,lineWidth:this.lineWidth,lineCap:this.lineCap,font:this.font,textAlign:this.textAlign,textBaseline:this.textBaseline,imageSmoothingEnabled:this.imageSmoothingEnabled,dashes:this.dashes.slice()});}
  restore(){const s=this.stack.pop();if(s)Object.assign(this,s);}
  setTransform(a,b,c,d,e,f){this.m=[a,b,c,d,e,f];}
  translate(x,y){const m=this.m;m[4]+=m[0]*x+m[2]*y;m[5]+=m[1]*x+m[3]*y;}

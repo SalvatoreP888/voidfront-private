@@ -69,7 +69,10 @@
    // not a cap. A large neighborhood always includes every ordered candidate.
    if(count<48){this.counters.jsCalls++;return -1;}
    try{
-    this.reserve(Math.max(count,this.count+1));
+    // An unseen owner and every candidate can acquire a new ordinal. Reserve
+    // the complete query first: growing later moves the index packet and
+    // would discard buckets that this query has already copied.
+    this.reserve(this.count+count+1);
     const owner=this.ordinal(s);this.write(s,owner);let at=0;
     for(const bucket of buckets){
      let row=this.buckets.get(bucket);

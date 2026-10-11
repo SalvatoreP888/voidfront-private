@@ -2,8 +2,9 @@
  * Pure blueprint/volume operations are also exercised from Node. Runtime
  * actors remain owned by Voidfront's ordered fixed-tick simulation. */
 (function(root,factory){
- const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.VFComponents=api;
-})(typeof globalThis==='object'?globalThis:this,function(){
+ const expansion=typeof module==='object'&&module.exports?require('./24-faction-expansion.js'):root.VFFactionExpansion;
+ const api=factory(expansion);if(typeof module==='object'&&module.exports)module.exports=api;else root.VFComponents=api;
+})(typeof globalThis==='object'?globalThis:this,function(expansion){
  'use strict';
  const VERSION=1,MAX_GRID=64,classes=['fighter','bomber','frigate','destroyer','cruiser','battleship','carrier','flagship','bastion','spear'];
  const groups=['Structure','Power','Propulsion','Weapons','Systems'];
@@ -53,8 +54,10 @@
   ['screenPulse','pulse','Split-pulse projector','Paired unguided energy pulses spread narrowly across an incoming craft lane. Needs power.','#b9f9ef']
  ];
  for(const [id,base,name,detail,color]of refitSpecs){const row=specs.find(p=>p[0]===base).slice();row[0]=id;row[1]=name;row[9]=detail;row[10]=color;specs.push(row);}
+ if(expansion)specs.push(...expansion.specs);
  const catalog=Object.freeze(Object.fromEntries(specs.map(([id,name,group,w,h,hp,mass,power,generation,detail,color])=>[id,Object.freeze({id,name,group,w,h,hp,mass,power,generation,detail,color})])));
  const weapons=Object.freeze({
+  ...(expansion?expansion.weapons:{}),
   burstCannon:{damage:24,range:1100,speed:660,cd:.85,kind:'autocannon',penetration:.2,arc:Math.PI*2,energy:2,pellets:2,spread:.012,refit:true},
   flechette:{damage:24,range:1000,speed:680,cd:.85,kind:'canister',penetration:.6,arc:Math.PI*2,energy:2,pellets:3,spread:.035,refit:true},
   ion:{damage:14,range:1100,speed:580,cd:.8,kind:'disruptor',penetration:0,arc:Math.PI*2,energy:10,energyOnly:true,shield:2,jam:3,refit:true},
@@ -96,7 +99,10 @@
     federation:Math.hypot((u-.38)/.48,v/.39)>.82&&u>-.08,xenohive:(p.x+p.y*2)%11===0,
     machine:p.x%7===0||av>.33&&av<.39,reavers:u>.50,choir:Math.hypot((u+.13)/.69,v/.48)>.84,
     crystal:Math.abs(u+.10)*.78+av*1.45>.50,pirates:v>.15&&v<.28,ancients:av>.34||u>.63,
-    veyra:faction==='veyra'&&(Math.hypot(u,v)>.69&&Math.hypot(u,v)<.87||Math.abs(Math.hypot(u,v)-.43)<.045)};
+    veyra:faction==='veyra'&&(Math.hypot(u,v)>.69&&Math.hypot(u,v)<.87||Math.abs(Math.hypot(u,v)-.43)<.045),
+    stormglass:Math.abs(v)>.22&&u>.20||p.x%7===0&&u<.20,
+    loom:p.y%5===0&&u<.30||u>.45&&Math.abs(v)<.16,
+    inertial:Math.abs(u+.27)<.09||v>.26&&p.y%4===0};
    if(stripes[faction])cover=faction==='pirates'?palette.accent:palette.trim;
    else if(faction==='militia'&&(p.x*3+p.y*7)%13===0||faction==='crystal'&&v<0&&u>-.2)cover=palette.shadow;
    else if(faction==='veyra'&&Math.hypot(u,v)<.27)cover=palette.accent;
@@ -115,7 +121,7 @@
   if(!Array.isArray(input.parts)||input.parts.length>input.width*input.height)throw Error('Invalid part list.');
   const bp={magic:'VF-SHIP',version:VERSION,name:typeof input.name==='string'?input.name.trim().slice(0,60)||'Untitled ship':'Untitled ship',faction:input.faction,shipClass:input.shipClass,width:input.width,height:input.height,parts:[]};
   for(const p of input.parts){
-   if(!p||!catalog[p.kind]||![p.x,p.y,p.rotation].every(Number.isInteger)||p.rotation<0||p.rotation>3)throw Error('A part has an invalid type, position, or rotation.');
+   if(!p||typeof p.kind!=='string'||!Object.hasOwn(catalog,p.kind)||![p.x,p.y,p.rotation].every(Number.isInteger)||p.rotation<0||p.rotation>3)throw Error('A part has an invalid type, position, or rotation.');
    const part={kind:p.kind,x:p.x,y:p.y,rotation:p.rotation},s=size(part);
    if(part.x<0||part.y<0||part.x+s.w>bp.width||part.y+s.h>bp.height)throw Error('A part is outside the grid.');bp.parts.push(part);
   }
@@ -258,6 +264,7 @@
   }
  }
  function preset(faction,type,assets){
+  if(expansion?.factions[faction])return expansion.preset(faction,type,{VERSION,widths,catalog,size,normalize,analyze});
   const design=assets.designs[faction];if(!design?.allowed.includes(type))throw Error('This faction does not build '+type+' hulls.');
   const width=widths[type],aspect={ancients:.98,federation:.94,machine:.86,aurora:.88,nomad:.88,choir:.88,reavers:.82,xenohive:.82,helios:.84,imperium:.84,militia:.80,pirates:.80,veyra:1}[faction]||.76;
   const height=Math.max(12,Math.round(width*aspect)),tiny=type==='fighter'||type==='bomber',mask=new Uint8Array(width*height),reserved=new Uint8Array(mask.length),parts=[],layout=layouts[faction];
@@ -306,7 +313,7 @@
   crystal:{laser:'shard',railgun:'siegeRail'},pirates:{cannon:'flechette',missile:'torpedo'},
   ancients:{laser:'cutter',railgun:'siegeRail'},veyra:{lens:'phaseLens',convergence:'phaseConvergence',pulse:'screenPulse'}
  });
- function refit(input){const bp=normalize(input),map=factionRefits[bp.faction]||{};return normalize({...bp,parts:bp.parts.map(p=>({...p,kind:map[p.kind]|| (p.kind==='railgun'?'siegeRail':p.kind==='missile'?'torpedo':p.kind)}))});}
+ function refit(input){const bp=normalize(input);if(expansion?.factions[bp.faction])return bp;const map=factionRefits[bp.faction]||{};return normalize({...bp,parts:bp.parts.map(p=>({...p,kind:map[p.kind]|| (p.kind==='railgun'?'siegeRail':p.kind==='missile'?'torpedo':p.kind)}))});}
  const primaryWeapons=new WeakMap();
  function primaryWeapon(bp){if(!bp)return null;if(primaryWeapons.has(bp))return primaryWeapons.get(bp);const part=bp.parts.find(p=>weapons[p.kind]),value=part?{part,kit:weapons[part.kind],catalog:catalog[part.kind]}:null;primaryWeapons.set(bp,value);return value;}
  const nativeWeapons=new WeakMap();
@@ -407,6 +414,18 @@
    else if(glyph==='missile'){for(const dx of [.3,.7])for(const dy of [.3,.7])g.rect(a*dx-b*.08,b*dy-b*.13,b*.16,b*.26);}
    else if(glyph==='laser'){g.moveTo(a*.18,b*.5);g.lineTo(a*.4,b*.22);g.lineTo(a*.64,b*.5);g.lineTo(a*.4,b*.78);g.closePath();g.moveTo(a*.65,b*.5);g.lineTo(a*.94,b*.5);}
    else if(glyph==='lens'||glyph==='convergence'||glyph==='pulse'){g.ellipse(a*.48,b*.5,a*.25,b*.30,0,0,Math.PI*2);g.moveTo(a*.62,b*.5);g.lineTo(a*.94,b*.5);if(glyph==='convergence'){g.moveTo(a*.68,b*.5);g.ellipse(a*.48,b*.5,a*.18,b*.21,0,0,Math.PI*2);}}
+   else if(glyph==='arcFork'){g.moveTo(a*.16,b*.5);g.lineTo(a*.39,b*.5);g.lineTo(a*.52,b*.24);g.lineTo(a*.85,b*.24);g.moveTo(a*.39,b*.5);g.lineTo(a*.52,b*.76);g.lineTo(a*.85,b*.76);g.moveTo(a*.54,b*.33);g.lineTo(a*.67,b*.47);g.lineTo(a*.59,b*.53);g.lineTo(a*.76,b*.68);}
+   else if(glyph==='stormseed'){for(const y of [.3,.7]){g.moveTo(a*.23,b*y);g.lineTo(a*.65,b*y);g.lineTo(a*.79,b*(y+.12));g.lineTo(a*.9,b*y);g.lineTo(a*.79,b*(y-.12));g.lineTo(a*.65,b*y);}}
+   else if(glyph==='coronaCage'){g.rect(a*.17,b*.2,a*.13,b*.6);g.rect(a*.7,b*.2,a*.13,b*.6);for(const y of [.32,.5,.68]){g.moveTo(a*.3,b*y);g.lineTo(a*.43,b*(y-.1));g.lineTo(a*.56,b*(y+.1));g.lineTo(a*.7,b*y);}g.moveTo(a*.5,b*.18);g.lineTo(a*.5,b*.82);}
+   else if(glyph==='keelhook'){g.arc(a*.31,b*.5,b*.24,0,Math.PI*2);g.moveTo(a*.31,b*.5);g.lineTo(a*.77,b*.5);g.lineTo(a*.87,b*.3);g.lineTo(a*.87,b*.7);g.lineTo(a*.76,b*.65);}
+   else if(glyph==='crossStitch'){for(const x of [.22,.78])g.rect(a*(x-.055),b*.17,a*.11,b*.66);g.moveTo(a*.275,b*.28);g.lineTo(a*.725,b*.72);g.moveTo(a*.275,b*.72);g.lineTo(a*.725,b*.28);}
+   else if(glyph==='ripcord'){g.arc(a*.3,b*.5,Math.min(a,b)*.19,0,Math.PI*2);g.moveTo(a*.3,b*.5);g.lineTo(a*.65,b*.5);g.lineTo(a*.82,b*.27);g.moveTo(a*.65,b*.5);g.lineTo(a*.82,b*.73);g.moveTo(a*.72,b*.28);g.lineTo(a*.72,b*.72);}
+   else if(glyph==='vectorBrake'){g.rect(a*.18,b*.28,a*.13,b*.44);for(const x of [.51,.75]){g.moveTo(a*x,b*.22);g.lineTo(a*(x-.15),b*.5);g.lineTo(a*x,b*.78);}g.moveTo(a*.87,b*.2);g.lineTo(a*.87,b*.8);}
+   else if(glyph==='tidalYoke'){g.rect(a*.14,b*.29,a*.2,b*.42);g.rect(a*.66,b*.29,a*.2,b*.42);g.moveTo(a*.34,b*.5);g.lineTo(a*.66,b*.5);g.moveTo(a*.45,b*.31);g.lineTo(a*.36,b*.5);g.lineTo(a*.45,b*.69);g.moveTo(a*.55,b*.31);g.lineTo(a*.64,b*.5);g.lineTo(a*.55,b*.69);}
+   else if(glyph==='periapsis'){g.ellipse(a*.48,b*.5,a*.28,b*.32,0,.35,Math.PI*2-.35);g.moveTo(a*.32,b*.7);g.lineTo(a*.76,b*.34);g.lineTo(a*.9,b*.35);g.moveTo(a*.76,b*.34);g.lineTo(a*.78,b*.49);g.rect(a*.25,b*.55,a*.12,b*.19);}
+   else if(glyph==='isolationBus'){g.moveTo(a*.5,b*.17);g.lineTo(a*.5,b*.39);g.moveTo(a*.5,b*.61);g.lineTo(a*.5,b*.83);g.moveTo(a*.2,b*.45);g.lineTo(a*.8,b*.45);g.moveTo(a*.2,b*.55);g.lineTo(a*.8,b*.55);}
+   else if(glyph==='blastBulkhead'){g.rect(a*.26,b*.15,a*.16,b*.7);g.rect(a*.58,b*.15,a*.16,b*.7);for(const y of [.25,.5,.75]){g.moveTo(a*.42,b*y);g.lineTo(a*.58,b*y);}}
+   else if(glyph==='ventPanel'){for(const y of [.28,.5,.72]){g.moveTo(a*.17,b*y);g.lineTo(a*.49,b*y);}g.moveTo(a*.53,b*.5);g.lineTo(a*.87,b*.5);g.moveTo(a*.7,b*.3);g.lineTo(a*.87,b*.5);g.lineTo(a*.7,b*.7);}
    else if(glyph==='reactor'){g.rect(a*.25,b*.25,a*.5,b*.5);g.moveTo(a*.5,b*.25);g.lineTo(a*.5,b*.75);g.moveTo(a*.25,b*.5);g.lineTo(a*.75,b*.5);}
    else if(glyph==='thruster'||glyph==='cooler'){g.rect(a*.22,b*.17,a*.56,b*.66);for(const j of [.3,.5,.7]){g.moveTo(a*.2,b*j);g.lineTo(a*.8,b*j);}if(glyph==='thruster'){g.moveTo(a*.2,b*.5);g.lineTo(a*.08,b*.5);}}
    else if(glyph==='armor'||glyph==='heavyArmor'){for(const dx of [.2,.8])for(const dy of [.2,.8]){g.moveTo(a*dx+1,b*dy);g.arc(a*dx,b*dy,Math.max(.7,cell*.04),0,Math.PI*2);}if(glyph==='heavyArmor')g.rect(a*.34,b*.34,a*.32,b*.32);}

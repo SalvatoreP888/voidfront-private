@@ -104,10 +104,11 @@
 
  function openDatabase(){if(database)return database;database=new Promise((resolve,reject)=>{
   if(!globalThis.indexedDB){reject(new Error('Saved slots are unavailable here. Export a battle instead.'));return;}
+  let failed=false;const fail=message=>{failed=true;reject(new Error(message));};
   const request=indexedDB.open('voidfront.battles.v2',1);
   request.onupgradeneeded=()=>{const db=request.result;db.createObjectStore('meta',{keyPath:'id'});db.createObjectStore('data',{keyPath:'id'});};
-  request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(new Error('Could not open saved battles. Export a battle instead.'));request.onblocked=()=>reject(new Error('Another tab is holding saved battle storage. Close it and retry.'));
- });return database;}
+  request.onsuccess=()=>{if(failed)request.result.close();else resolve(request.result);};request.onerror=()=>fail('Could not open saved battles. Export a battle instead.');request.onblocked=()=>fail('Another tab is holding saved battle storage. Close it and retry.');
+ });const current=database;current.catch(()=>{if(database===current)database=null;});return current;}
  async function databaseRead(store,key){const db=await openDatabase();return new Promise((resolve,reject)=>{const request=key===undefined?db.transaction(store).objectStore(store).getAll():db.transaction(store).objectStore(store).get(key);request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(new Error('Could not read saved battles.'));});}
  async function databaseWrite(meta,bytes,remove=false){const db=await openDatabase();return new Promise((resolve,reject)=>{const tx=db.transaction(['meta','data'],'readwrite');if(remove){tx.objectStore('meta').delete(meta.id);tx.objectStore('data').delete(meta.id);}else{tx.objectStore('meta').put(meta);tx.objectStore('data').put({id:meta.id,bytes});}tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(new Error('Battle storage is full or unavailable. Export a copy instead.'));});}
  function stopWorker(error=new Error('Battle closed.')){
