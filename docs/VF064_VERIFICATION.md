@@ -169,3 +169,11 @@ browser tools now use `path.join(os.tmpdir(), ...)` for screenshots and default
 reports. All eight parse; arsenal, workspace and thruster gates passed in
 both builds (six serial suites). Application and generated-build bytes remain
 unchanged. See [portable CI raw evidence](../tools/perf_evidence/vf064-portable-ci.json).
+
+The third Windows run exposed a detached-element race while Puppeteer scrolled
+and clicked the trial timeline. Results intentionally replace their DOM every
+500 ms. That interaction now uses a bounded locator which reacquires refreshed
+elements; the original open, scroll and periodic-refresh assertions remain.
+All **37/37** destruction checks passed in both builds, with no skips.
+Application/build sources still match the release qualification. See
+[timeline CI raw evidence](../tools/perf_evidence/vf064-timeline-ci.json).
