@@ -16,8 +16,8 @@
   ['burstGaussBattery','Burst Gauss Battery','Weapons',2,1,230,1.8,8,0,'Three individually powered kinetic shots, spaced 0.12 seconds apart. Each shot consumes ammunition and recoils at its surviving mount; losing support cancels the burst.','#dae9ed']
  ];
  const weapons={
-  spinalMassDriver:{frontier:true,kind:'rail',damage:180,range:3400,speed:1200,cd:7.2,charge:1.6,energy:32,ammoCost:1,penetration:7,arc:.12,tracking:.5,mass:.055},
-  siegeKineticTorpedo:{frontier:true,kind:'rocket',damage:90,range:2200,speed:275,cd:5.4,energy:8,ammoCost:4,penetration:2.4,arc:.50,tracking:1.1,mass:.10,splash:28},
+  spinalMassDriver:{frontier:true,capital:true,kind:'rail',damage:180,range:3400,speed:1200,cd:7.2,charge:1.6,energy:32,ammoCost:1,penetration:7,arc:.12,tracking:.5,mass:.055},
+  siegeKineticTorpedo:{frontier:true,capital:true,kind:'rocket',damage:90,range:2200,speed:275,cd:5.4,energy:8,ammoCost:4,penetration:2.4,arc:.50,tracking:1.1,mass:.10,splash:28},
   interceptorFlakRing:{frontier:true,kind:'pd',damage:54,range:650,speed:1900,cd:.7,energy:3,ammoCost:3,penetration:0,arc:Math.PI*2,tracking:5.2,pellets:3,spread:.024,mass:.003},
   burstGaussBattery:{frontier:true,kind:'gauss',damage:18,range:1650,speed:900,cd:2.3,energy:4,ammoCost:1,penetration:1.1,arc:Math.PI*2,tracking:2.6,burst:3,gap:.12,mass:.009}
  };
@@ -66,10 +66,13 @@
   const dt=host.dt;m.cooldown=Math.max(0,m.cooldown-dt);m.heat=Math.max(0,m.heat-dt*host.cooling);m.burstTimer=Math.max(0,m.burstTimer-dt);
   function cancel(){if(m.burstLeft)m.cooldown=Math.max(m.cooldown,kit.cd*host.cycle);m.charging=false;m.charge=0;m.burstLeft=0;m.burstTimer=0;}
   if(!host.online){cancel();return false;}
+  // Idle recovery advances authoritative timers without doing contact work.
+  // Pending bursts/charges still validate their live target and support.
+  if(m.cooldown>0&&!m.burstLeft||m.heat>1.4)return false;
+  if(!host.ready()){cancel();return false;}
   const solution=host.solution();if(!solution){cancel();return false;}
   if(m.targetId!==solution.id){cancel();m.targetId=solution.id;}
   if(m.cooldown>0&&!m.burstLeft||m.heat>1.4)return false;
-  if(!host.ready()){cancel();return false;}
   if(kit.charge){if(!m.charging){m.charging=true;m.charge=kit.charge;}m.charge=Math.max(0,m.charge-dt);if(m.charge>0)return false;}
   if(m.burstLeft&&m.burstTimer>0)return false;
   if(!host.fire(solution)){cancel();return false;}

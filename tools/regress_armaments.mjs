@@ -1,3 +1,5 @@
+// Historical fleet invariants cover the 19 prior factions; added Frontier
+// mechanics and doctrine are verified separately by regress_frontier.
 // Physical refit combat, stock coverage, UI, atomic saves, source guards.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
@@ -36,7 +38,7 @@ try{
   // These 146 legacy grids own the versioned conventional refit banks. Keep
   // every original firing assertion; new native exotic grids must stay intact
   // and their nine physical firing contracts run in regress_new_factions.mjs.
-  for(const f of v.factions().filter(f=>!expansionKeys.has(f.key))){await start(f.key,f.key);for(const type of f.classes)for(const team of [0,1]){clear();const sign=team?-1:1,s=t.spawn(team,type,70000,39000,false),e=t.spawn(1-team,'cruiser',70000+sign*(type==='fighter'?300:450),39000,false,null,C.preset('aegis','cruiser',VF2Assets));hold(s);hold(e);mute(e);e.shieldCap=e.shield=e.shieldRegen=0;e.shieldBanks=null;s.target=e;s.reload=0;s.lastShot=-99;t.refreshSpatialIndex();
+  for(const f of v.factions().filter(f=>f.key!=='frontier'&&!expansionKeys.has(f.key))){await start(f.key,f.key);for(const type of f.classes)for(const team of [0,1]){clear();const sign=team?-1:1,s=t.spawn(team,type,70000,39000,false),e=t.spawn(1-team,'cruiser',70000+sign*(type==='fighter'?300:450),39000,false,null,C.preset('aegis','cruiser',VF2Assets));hold(s);hold(e);mute(e);e.shieldCap=e.shield=e.shieldRegen=0;e.shieldBanks=null;s.target=e;s.reload=0;s.lastShot=-99;t.refreshSpatialIndex();
     const direct=!['ancients','veyra'].includes(f.key)&&t.fire(s,e),native=t.armamentFor(s),salvo=t.state().rounds.filter(p=>p.source===s.id);const expected=direct&&salvo.every(p=>p.weapon.refit&&p.kind===native.kind);t.step(360);t.render();stock.push({faction:f.key,type,team,refitted:s.model.blueprint.parts.some(p=>C.weapons[p.kind]?.refit),newPrimary:native.refit||f.key==='ancients'||f.key==='veyra',emitted:!!direct||s.lastShot>=0,naturalFire:s.lastShot>0,physical:!!direct?expected:s.componentState.shots>0||s.lastShot>=0,finite:t.invariants().finite,roster:t.rosterAudit().mismatches.length});}}
   for(const f of v.factions().filter(f=>expansionKeys.has(f.key)))for(const type of f.classes){const bp=C.preset(f.key,type,VF2Assets),before=JSON.stringify(bp),refitted=C.refit(bp,VF2Assets);expansion.push({faction:f.key,type,valid:C.analyze(bp).valid,unchanged:JSON.stringify(refitted)===before,weapons:bp.parts.filter(p=>C.weapons[p.kind]).map(p=>({kind:p.kind,exotic:C.weapons[p.kind].exotic===true,refit:!!C.weapons[p.kind].refit}))});}
   const interceptors=[];

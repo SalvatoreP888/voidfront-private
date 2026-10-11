@@ -725,11 +725,13 @@ function updateSaucerMount(s,m,part,index,kit){
  if(!applyProjectileRecoil(s,launch))impactImpulse(s,pose.x,pose.y,-nx*energy*.06,-ny*energy*.06);flash(x,y,5+s.r*.015);audioGun(s);
 }
 function updateFrontierMount(s,m,part,index,kit){
- if(!frontierEnabled)return;const state=s.componentState,out=state.output,pose=componentMountPose(s,part),heading=s.angle+part.rotation*Math.PI/2;
- const speed=pacedShotSpeed(kit.speed,kit.kind);let target=null,aim=null;
+ if(!frontierEnabled)return;const state=s.componentState,out=state.output,heading=s.angle+part.rotation*Math.PI/2;
+ const speed=pacedShotSpeed(kit.speed,kit.kind);let target=null,aim=null,pose=null;
+ if(kit.arc<Math.PI)m.angle=heading;
  Frontier.updateMount(m,kit,{dt:DT,cooling:.4+out.cooling*.3,cycle:pacedCycle(s,kit.kind),
   online:state.health[index]>=.25&&out.core>0&&out.bridge>0&&out.power>0&&!s.retreating,
   solution(){
+   pose=componentMountPose(s,part);
    // Ready flak mounts query the one shared incoming-ordnance grid. Charging
    // capital mounts use the existing 5 Hz local target buckets and saved lock.
    if(kit.kind==='pd'){
@@ -740,7 +742,7 @@ function updateFrontierMount(s,m,part,index,kit){
      const value=range+approach*80;if(value<score){target=q;score=value;}
     }
     if(!target){target=s.target;if(!target?.alive||target.team===s.team||target.transit||target.warp>0||!['fighter','bomber'].includes(target.type)||dist(pose,target)>kit.range+target.r)target=null;}
-   }else{const previous=m.targetId;target=s.order?.kind==='attack'?s.target:saucerMountTarget(s,m,{...kit,capital:part.kind==='spinalMassDriver'||part.kind==='siegeKineticTorpedo'});m.targetId=previous;}
+   }else{const previous=m.targetId;target=s.order?.kind==='attack'?s.target:saucerMountTarget(s,m,kit);m.targetId=previous;}
    if(target&&(target.team===s.team||target.transit||target.warp>0||target.alive===false))target=null;
    if(!target)return null;aim=aimVector(s,target,speed,pose.x,pose.y);
    if(kit.arc<Math.PI){m.angle=heading;if(Math.abs(angdiff(aim.angle,heading))>kit.arc)return null;}

@@ -69,6 +69,21 @@ The standalone application is generated from modular source using
 `python3 tools/build_monolith.py --manifest tools/build_manifest.json`.
 See [verification](VF064_VERIFICATION.md) for measured results and limitations.
 
+![Eight Frontier component assemblies with distant silhouettes](images/vf064-frontier-roster.png)
+
+Each preview fits its own blueprint; the 48-pixel thumbnails show the distinct
+outlines. In combat, fighters retain their tiny size relative to capitals.
+
+## Performance scope
+
+Frontier targeting uses the existing local contact buckets and shared incoming
+ordnance grid. Only escorts query nearby capital support; fighters do not scan
+the fleet for leaders. Recovering mounts advance their real timers without
+contact queries or muzzle geometry work. Rotating batteries reacquire and aim
+when ready; active charges and bursts continue validating their live firing
+solution. No actor, projectile, production, collision or damage caps are added.
+Measured CPU/Canvas results and their limits are in the verification report.
+
 ## Phase 0 integration map and rollback
 
 - `27-frontier-fleet.js` owns original identity, eight assembly plans, four part

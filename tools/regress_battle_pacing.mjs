@@ -1,3 +1,5 @@
+// Historical fleet invariants cover the 19 prior factions; added Frontier
+// mechanics and doctrine are verified separately by regress_frontier.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import {setupSwarmBattle} from './swarm_fixture.mjs';
@@ -14,7 +16,7 @@ try{
  record('New component battles use versioned heavy pacing',await page.evaluate(()=>vf().__v3.rules().pacing===VFBattlePacing.VERSION&&vf().__test.battlePacing()));
  const definitions=await page.evaluate(()=>{
   const rows=[],P=VFBattlePacing,triad=vf().__triad;
-  for(const f of vf().__v3.factions())for(const type of f.classes){
+  for(const f of vf().__v3.factions().filter(f=>f.key!=='frontier'))for(const type of f.classes){
    const base=triad.definition(0,type,f.key,false),d=triad.definition(0,type,f.key),mirror=triad.definition(1,type,f.key),p=P.profiles[type];
    rows.push({faction:f.key,type,speed:d.v,oldSpeed:base.v,acceleration:d.a,oldAcceleration:base.a,turn:d.turn,oldTurn:base.turn,hull:d.hp,oldHull:base.hp,
     valid:d.v===base.v*p.speed&&d.a===base.a*p.acceleration&&d.turn===base.turn*p.turn&&d.hp===Math.round(Math.round(base.hp*p.hull)*(vf().__test.combatRefinement?.()?VFCombatRefinement.hullFactors[type]||1:1)),mirror:JSON.stringify(d)===JSON.stringify(mirror)});

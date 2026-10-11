@@ -17,7 +17,8 @@ Current implementation and qualification limits: [current status](docs/VF_STATUS
 Fleet creation, battle composition and trials: [Fleet Studio guide](docs/FLEET_STUDIO.md).
 Destruction and new factions: [expansion guide](docs/DRAMATIC_DESTRUCTION.md).
 Small fighters and cinematic jumps: [sandbox spectacle guide](docs/SANDBOX_SPECTACLE.md).
-Latest upgrade qualification: [VF-063 verification](docs/VF063_VERIFICATION.md).
+Frontier slice qualification: [VF-064 verification](docs/VF064_VERIFICATION.md).
+Compact-fighter upgrade: [VF-063 verification](docs/VF063_VERIFICATION.md).
 Destruction/faction qualification: [VF-061 verification](docs/VF061_VERIFICATION.md).
 Confirmed bug fixes: [code review](docs/VF061_CODE_REVIEW.md).
 Faction calibration and battle observations: [balance pass](docs/VF061_FACTION_BALANCE.md).

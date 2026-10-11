@@ -52,7 +52,10 @@ try{
   // Keep every original damage assertion. The nine exotic mounts require real
   // anchors, cables, wrecks or momentum; regress_new_factions.mjs exercises
   // those physical prerequisites and each weapon's counterplay independently.
-  for(const kind of Object.keys(C.weapons).filter(kind=>!C.weapons[kind].exotic)){
+  // Frontier's interceptor targets strike craft/ordnance; regress_frontier.mjs
+  // checks its physical contacts under the independently versioned ammo rules.
+  // This fixture retains the original arsenal and markerless reactor contract.
+  for(const kind of Object.keys(C.weapons).filter(kind=>!C.weapons[kind].exotic&&!C.weapons[kind].frontier)){
    clear();const s=await create(weaponDesign(kind)),target=t.spawn(1,'frigate',s.x+350,s.y,false);target.angle=target.turret=0;target.order={kind:'hold',x:target.x,y:target.y};target.scan=target.reload=target.aiNext=999;target.arsenal=target.extraArsenal=target.interceptor=null;target.shieldCap=target.shield=target.shieldRegen=0;target.shieldBanks=null;const originalHP=target.hp;s.target=target;target.target=null;t.refreshSpatialIndex();t.step(360);weapons.push({kind,shots:s.componentState.shots,targetHP:target.hp,originalHP,alive:target.alive,finite:t.invariants().finite});
   }
   const functions={};

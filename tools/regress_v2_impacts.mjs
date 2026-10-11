@@ -1,3 +1,5 @@
+// Historical fleet invariants cover the 19 prior factions; added Frontier
+// mechanics and doctrine are verified separately by regress_frontier.
 // VF-045/047: direct heavy hits, graduated strike-craft damage and obstruction.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
@@ -11,7 +13,7 @@ try{
  await gotoApp(page,new URL(process.env.VF_APP_PATH||'',resolveBaseUrl()).href);await waitAppReady(page);await selectComputeBackend(page,'cpu');await selectRenderBackend(page,'canvas');
  const result=await page.evaluate(async components=>{
   const t=vf().__test,v=vf().__v2,expansionKeys=new Set(['stormglass','loom','inertial']),ruleChecks=[];
-  const inventory=v.factions().map(f=>({key:f.key,designs:f.classes.map(type=>{const bp=vf().__shipyard.preset(f.key,type);return{type,id:bp.id,faction:bp.faction};})}));
+  const inventory=v.factions().filter(f=>f.key!=='frontier').map(f=>({key:f.key,designs:f.classes.map(type=>{const bp=vf().__shipyard.preset(f.key,type);return{type,id:bp.id,faction:bp.faction};})}));
   const clear=()=>{const st=t.state();for(const s of st.ships)s.alive=false;st.rounds.length=0;st.wrecks.length=0;t.__save.syncRoster(st.ships);t.refreshSpatialIndex();return st;};
   // Preserve VF-045/047 instantaneous core-loss physics. Expansion defaults
   // deliberately stage failures over committed ticks and are tested separately
@@ -32,7 +34,7 @@ try{
   // Preserve the exact original destructive matrix. New stock hulls use the
   // staged failure contract; their real combat and hazards are required in the
   // expansion suites rather than assigned old instantaneous-core-loss ratings.
-  const physicalFactions=v.factions().filter(f=>!expansionKeys.has(f.key)&&f.classes.includes('fighter'));
+  const physicalFactions=v.factions().filter(f=>f.key!=='frontier'&&!expansionKeys.has(f.key)&&f.classes.includes('fighter'));
   for(const f of physicalFactions){
    await start(f.key,f.key);
    for(const team of [0,1])for(const type of ['fighter','bomber']){

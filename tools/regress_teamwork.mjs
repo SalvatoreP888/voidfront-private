@@ -1,3 +1,5 @@
+// Historical fleet invariants cover the 19 prior factions; added Frontier
+// mechanics and doctrine are verified separately by regress_frontier.
 // VF-057: observed fleet decisions, intervention, reserves and portable memory.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
@@ -74,7 +76,7 @@ try{
 
  evidence.factions=await page.evaluate(async()=>{
   const t=vf().__test,v=vf().__v3,rows=[];
-  for(const faction of v.factions()){
+  for(const faction of v.factions().filter(f=>f.key!=='frontier')){
    await v.start({...v.configuration(),defender:faction.key,attacker:faction.key,seed:57057,rules:v.defaultRules(),production:false,reinforceDefender:false,reinforceAttacker:false});t.pause(true);
    const st=t.state();for(const s of st.ships)s.alive=false;st.rounds.length=st.wrecks.length=st.pending.length=0;t.__save.syncRoster(st.ships);t.refreshSpatialIndex();
    const sides=[];for(let team=0;team<2;team++){
