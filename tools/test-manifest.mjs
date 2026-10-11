@@ -10,6 +10,7 @@ export const references = {
   vf056:'78b4e22a60647742bf21bf845a3626e0b2d60202',
   vf057:'0a89311e9e668993c1f09c8869b42c3568de55e2',
   vf063:'169e760e208667c52d5ed3dc73c4dce761238bb3',
+  vf064:'d1dde3d3cfb0baed398844268aa12c0560b295a0',
   vf061:'486f70c436717fd2b3e0b88ae93a1f6dcc5f4b11',
 };
 export const defaults = {VF_REPEAT:'1', VF_COMPONENTS:'1', VF_EDITION:'v3'};
@@ -23,7 +24,7 @@ const pureNames = ['steering_kernel','v2_core','v2_save','specialist_registry','
   'discarded_goals','damage_presentation','teamwork','target_buckets','threat_queries','empty_motion',
   'frontline','veyra','combat_refinement','import_limits','hud_metrics','electron_policy','fleet_studio',
   'catastrophe','faction_expansion','exotic_arsenal','catastrophe_save','catastrophe_presentation','compute_grid','workspace_storage','recoil_physics','native_balance','mount_target','movement_perf',
-  'compact_fighter_scale','compact_fighter_tactics','compact_fighter_art','warp_cinematics','contact_effect_routing','fighter_reactors','fighter_fragment_conservation','frontier','frontier_save'];
+  'compact_fighter_scale','compact_fighter_tactics','compact_fighter_art','warp_cinematics','contact_effect_routing','fighter_reactors','fighter_fragment_conservation','fighter_combat_safety','frontier','frontier_save'];
 const pureMjs = new Set(['steering_kernel']);
 const core = [
   'standalone-build','steering-build',
@@ -34,9 +35,9 @@ steps.push({id:'standalone-build', executable:'python', args:['tools/build_monol
 steps.push({id:'steering-build', executable:'node', args:['tools/build_steering_wasm.mjs','--check'], browser:false, env:{}, reports:[]});
 const browser = (id, file = `tools/regress_${id}.mjs`, options = {}) => node(id, file, {browser:true, ...options});
 const smoke = [...core,
-  ...['input_ui','blueprint_storage','import_ui','stock_model_cache','alpha','v2','shipyard','save','fleet_studio','dramatic_destruction','new_factions','expansion_hardening','fighter_cinematics','render_parity','frontier'].map(name => browser(name, `tools/regress_${name}.mjs`,
-    {env:name === 'frontier' ? {VF_FRONTIER_REFERENCE_URL:'$vf063'} : name === 'fighter_cinematics' ? {VF_FIGHTER_REFERENCE_URL:'$vf061'} : {},
-     reports:name === 'input_ui' ? ['VF_INPUT_UI_REPORT'] : name === 'shipyard' ? ['VF_SHIPYARD_REPORT'] : name === 'fighter_cinematics' ? ['VF_FIGHTER_REPORT'] : []})),
+  ...['input_ui','blueprint_storage','import_ui','stock_model_cache','alpha','v2','shipyard','save','fleet_studio','dramatic_destruction','new_factions','expansion_hardening','fighter_cinematics','fighter_combat_safety','render_parity','frontier'].map(name => browser(name, `tools/regress_${name}.mjs`,
+    {env:name === 'fighter_combat_safety' ? {VF_FIGHTER_SAFETY_REFERENCE_URL:'$vf064',VF_FIGHTER_SAFETY_LEGACY_REFERENCE_URL:'$vf048'} : name === 'frontier' ? {VF_FRONTIER_REFERENCE_URL:'$vf063'} : name === 'fighter_cinematics' ? {VF_FIGHTER_REFERENCE_URL:'$vf061'} : {},
+     reports:name === 'fighter_combat_safety' ? ['VF_FIGHTER_SAFETY_REPORT'] : name === 'input_ui' ? ['VF_INPUT_UI_REPORT'] : name === 'shipyard' ? ['VF_SHIPYARD_REPORT'] : name === 'fighter_cinematics' ? ['VF_FIGHTER_REPORT'] : []})),
 ];
 const archiveCases = [
   ['v3','VF_REFERENCE_URL','vf048'],
@@ -49,12 +50,12 @@ const archiveCases = [
 ];
 const archive = archiveCases.map(([name, variable, reference, report]) => browser(`archive-${name}`, `tools/regress_${name}.mjs`,
   {env:{[variable]:`$${reference}`}, reports:report ? [report] : []}));
-const standalone = ['frontier','fleet_studio','dramatic_destruction','new_factions','expansion_hardening','fighter_cinematics','render_parity','input_ui','blueprint_storage','import_ui','stock_model_cache','v2','shipyard','armaments','specialist_registry','damage_presentation',
+const standalone = ['frontier','fighter_combat_safety','fleet_studio','dramatic_destruction','new_factions','expansion_hardening','fighter_cinematics','render_parity','input_ui','blueprint_storage','import_ui','stock_model_cache','v2','shipyard','armaments','specialist_registry','damage_presentation',
   'contact_kernel','contact_motion', ...archiveCases.map(row => row[0])].map(name => {
   const archiveCase = archiveCases.find(row => row[0] === name);
-  const env = archiveCase ? {[archiveCase[1]]:`$${archiveCase[2]}`} : name === 'frontier' ? {VF_FRONTIER_REFERENCE_URL:'$vf063'} : name === 'fighter_cinematics' ? {VF_FIGHTER_REFERENCE_URL:'$vf061'} : {};
+  const env = archiveCase ? {[archiveCase[1]]:`$${archiveCase[2]}`} : name === 'fighter_combat_safety' ? {VF_FIGHTER_SAFETY_REFERENCE_URL:'$vf064',VF_FIGHTER_SAFETY_LEGACY_REFERENCE_URL:'$vf048'} : name === 'frontier' ? {VF_FRONTIER_REFERENCE_URL:'$vf063'} : name === 'fighter_cinematics' ? {VF_FIGHTER_REFERENCE_URL:'$vf061'} : {};
   return browser(`standalone-${name}`, `tools/regress_${name}.mjs`, {app:'standalone', env:{...env, VF_APP_PATH:'Voidfront_Ancients_Ascendant.html'},
-    reports:archiveCase?.[3] ? [archiveCase[3]] : name === 'shipyard' ? ['VF_SHIPYARD_REPORT'] : name === 'damage_presentation' ? ['VF_DAMAGE_REPORT'] : name === 'armaments' ? ['VF_ARMAMENT_REPORT'] : name === 'input_ui' ? ['VF_INPUT_UI_REPORT'] : name === 'fighter_cinematics' ? ['VF_FIGHTER_REPORT'] : []});
+    reports:archiveCase?.[3] ? [archiveCase[3]] : name === 'fighter_combat_safety' ? ['VF_FIGHTER_SAFETY_REPORT'] : name === 'shipyard' ? ['VF_SHIPYARD_REPORT'] : name === 'damage_presentation' ? ['VF_DAMAGE_REPORT'] : name === 'armaments' ? ['VF_ARMAMENT_REPORT'] : name === 'input_ui' ? ['VF_INPUT_UI_REPORT'] : name === 'fighter_cinematics' ? ['VF_FIGHTER_REPORT'] : []});
 });
 const compatibility = [...archive, browser('armaments', 'tools/regress_armaments.mjs', {reports:['VF_ARMAMENT_REPORT']}), ...standalone,
   node('historical-golden','tools/golden_rounds.mjs', {browser:true, app:'vf048',

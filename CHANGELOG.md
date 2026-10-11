@@ -4,6 +4,7 @@
 
 - Contain failing compact V3 fighter magazines, including detached stores, to their own surviving ammunition cells. Consume only the remaining inventory once; emit no cookoff gun salvos, collateral blast or cookoff recoil.
 - Preserve healthy 480-unit magazines, normal weapon logistics, material fragments, bomber/capital failures and unmarked historical saves. Fresh battles explicitly save `fighter-safety-v1`; both host and worker imports reject conflicting or incompatible markers.
+- Enable fresh safety after resetting genuine V1/V2 archives; preserve their old rules until reset. Register the pure and both-build browser gates with actual VF064/VF048 references in the manifest and Windows functional CI.
 - Use a short hull-sized local ammunition cue. Generate the standalone from the unchanged twenty-faction modular registry, using builder `vf065-fighter-safety-1`.
 - Add before/after browser reproduction and complete marked/unmarked checkpoint continuation contracts. Exact evidence and environment limits are recorded in `docs/VF065_FIGHTER_SAFETY_VERIFICATION.md`.
 
