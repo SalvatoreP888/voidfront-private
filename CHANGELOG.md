@@ -1,5 +1,14 @@
 # Voidfront — Changelog
 
+## 2026-10-11 — VF-064: Frontier Defense Command phase 1
+
+- Add one original playable faction with eight individually authored physical ships, from tiny Kestrel fighters to the Resolute command ship. Preserve all 19 previous factions and 170 previous models.
+- Add charged spinal mass drivers, finite breaching torpedoes, real flak interception and separately powered three-shot gauss bursts, using swept contacts, directional shields and actual muzzle recoil.
+- Give Frontier local escort screens, forward capital firing lanes and bomber edge strikes, with player-command priority and unchanged carrier production governors.
+- Expose its fleet and full-catalogue weapons in V3 Battle, Fleet Studio, Shipyard and repeatable trials. Show live arsenal readiness and physical charge cues.
+- Version Frontier state independently, validate host/worker imports atomically, preserve published save continuation and generate the standalone from modular source. Add dedicated regression and qualification evidence.
+- Deliver only master-plan Phase 1; the five remaining factions await owner review of the draft PR.
+
 ## 2026-10-11 — VF-063: compact fighters and cinematic jumps
 
 - Scale new V3 fighter hulls, cells, mounts, mass and inertia coherently to 55%

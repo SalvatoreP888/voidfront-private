@@ -34,7 +34,7 @@ Loopback is required: WebGPU only initializes in a secure context, so opening
 **V3 starts by default.** All ships in new fleets, waves and carrier production
 are connected component assemblies. Old hull generators and version selectors
 have been removed. Every faction has its own ships, layout and original paint;
-all 170 legal faction/class designs have distinct physical outlines. The
+all 178 legal faction/class designs have distinct physical outlines. The
 **Modern UI** header switch changes the interface without replacing the battle.
 
 Open **V3 Battle** to choose both factions, seeds, reinforcement switches and
@@ -69,7 +69,7 @@ Older saved battles retain their original movement and presentation.
 See the [V3 faction guide](docs/V3_FACTIONS.md) and
 [component shipyard guide](docs/COMPONENT-SHIPYARD.md).
 
-All **19 factions can fight on either side**, including mirror battles. Choose
+All **20 factions can fight on either side**, including mirror battles. Choose
 them in **Command → Defender faction / Attacker faction**. Changing either
 faction starts a new battle.
 

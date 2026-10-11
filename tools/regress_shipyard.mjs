@@ -83,12 +83,12 @@ try{
   const expansionKeys=new Set(['stormglass','loom','inertial']);
   await start(true);let stockCount=0,legacyStockCount=0,expansionStockCount=0,stockErrors=[];
   // Exercise every faction/class through the real spawn path, not just the compiler.
-  for(const f of v.factions()){t.setFaction(0,f.key);for(const type of f.classes){clear();const ship=t.spawn(0,type,70000,39000,false);if(!ship?.model?.componentVersion||ship.componentState.health.some(h=>h!==1)||!ship.model.compartments)stockErrors.push(f.key+'/'+type);else{stockCount++;if(expansionKeys.has(f.key))expansionStockCount++;else legacyStockCount++;}}}
+  for(const f of v.factions().filter(f=>f.key!=='frontier')){t.setFaction(0,f.key);for(const type of f.classes){clear();const ship=t.spawn(0,type,70000,39000,false);if(!ship?.model?.componentVersion||ship.componentState.health.some(h=>h!==1)||!ship.model.compartments)stockErrors.push(f.key+'/'+type);else{stockCount++;if(expansionKeys.has(f.key))expansionStockCount++;else legacyStockCount++;}}}
   const stockSave=await v.capture();v.validateBattle(stockSave);
   await start(true);let customCount=0,legacyCustomCount=0,expansionCustomCount=0;const customErrors=[];
   // Test each side independently. In a mirror duel, the first real beam can
   // destroy the opposing gun before that ship has an opportunity to fire.
-  for(const f of v.factions())for(const type of f.classes){const bp=y.preset(f.key,type);let passed=true;
+  for(const f of v.factions().filter(f=>f.key!=='frontier'))for(const type of f.classes){const bp=y.preset(f.key,type);let passed=true;
    for(const team of [0,1]){clear();const s=t.spawn(team,type,70000,39000,false,null,bp),target=s&&t.spawn(1-team,'cruiser',70000+(team?-1:1)*(s.r+240),39000,false);if(!s||!target){customErrors.push({faction:f.key,type,team,reason:'spawn'});passed=false;continue;}
     for(const actor of [s,target]){actor.warp=0;actor.scan=actor.reload=actor.aiNext=999;actor.order={kind:'hold',x:actor.x,y:actor.y};}target.arsenal=target.extraArsenal=target.interceptor=null;target.target=null;s.target=target;t.refreshSpatialIndex();t.step(120);t.render();
     if(!t.invariants().finite||!s.componentCustom||s.factionKey!==f.key||s.componentState.shots<=0||!Number.isFinite(s.bodyMass)){customErrors.push({faction:f.key,type,team,reason:'combat',shots:s.componentState.shots});passed=false;}

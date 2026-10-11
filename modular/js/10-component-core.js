@@ -3,8 +3,9 @@
  * actors remain owned by Voidfront's ordered fixed-tick simulation. */
 (function(root,factory){
  const expansion=typeof module==='object'&&module.exports?require('./24-faction-expansion.js'):root.VFFactionExpansion;
- const api=factory(expansion);if(typeof module==='object'&&module.exports)module.exports=api;else root.VFComponents=api;
-})(typeof globalThis==='object'?globalThis:this,function(expansion){
+ const frontier=typeof module==='object'&&module.exports?require('./27-frontier-fleet.js'):root.VFFrontier;
+ const api=factory(expansion,frontier);if(typeof module==='object'&&module.exports)module.exports=api;else root.VFComponents=api;
+})(typeof globalThis==='object'?globalThis:this,function(expansion,frontier){
  'use strict';
  const VERSION=1,MAX_GRID=64,classes=['fighter','bomber','frigate','destroyer','cruiser','battleship','carrier','flagship','bastion','spear'];
  const groups=['Structure','Power','Propulsion','Weapons','Systems'];
@@ -54,10 +55,10 @@
   ['screenPulse','pulse','Split-pulse projector','Paired unguided energy pulses spread narrowly across an incoming craft lane. Needs power.','#b9f9ef']
  ];
  for(const [id,base,name,detail,color]of refitSpecs){const row=specs.find(p=>p[0]===base).slice();row[0]=id;row[1]=name;row[9]=detail;row[10]=color;specs.push(row);}
- if(expansion)specs.push(...expansion.specs);
+ if(expansion)specs.push(...expansion.specs);if(frontier)specs.push(...frontier.specs);
  const catalog=Object.freeze(Object.fromEntries(specs.map(([id,name,group,w,h,hp,mass,power,generation,detail,color])=>[id,Object.freeze({id,name,group,w,h,hp,mass,power,generation,detail,color})])));
  const weapons=Object.freeze({
-  ...(expansion?expansion.weapons:{}),
+  ...(expansion?expansion.weapons:{}),...(frontier?frontier.weapons:{}),
   burstCannon:{damage:24,range:1100,speed:660,cd:.85,kind:'autocannon',penetration:.2,arc:Math.PI*2,energy:2,pellets:2,spread:.012,refit:true},
   flechette:{damage:24,range:1000,speed:680,cd:.85,kind:'canister',penetration:.6,arc:Math.PI*2,energy:2,pellets:3,spread:.035,refit:true},
   ion:{damage:14,range:1100,speed:580,cd:.8,kind:'disruptor',penetration:0,arc:Math.PI*2,energy:10,energyOnly:true,shield:2,jam:3,refit:true},
@@ -102,7 +103,8 @@
     veyra:faction==='veyra'&&(Math.hypot(u,v)>.69&&Math.hypot(u,v)<.87||Math.abs(Math.hypot(u,v)-.43)<.045),
     stormglass:Math.abs(v)>.22&&u>.20||p.x%7===0&&u<.20,
     loom:p.y%5===0&&u<.30||u>.45&&Math.abs(v)<.16,
-    inertial:Math.abs(u+.27)<.09||v>.26&&p.y%4===0};
+    inertial:Math.abs(u+.27)<.09||v>.26&&p.y%4===0,
+    frontier:Math.abs(v)<.06&&u>.1||u<-.25&&p.y%4===0};
    if(stripes[faction])cover=faction==='pirates'?palette.accent:palette.trim;
    else if(faction==='militia'&&(p.x*3+p.y*7)%13===0||faction==='crystal'&&v<0&&u>-.2)cover=palette.shadow;
    else if(faction==='veyra'&&Math.hypot(u,v)<.27)cover=palette.accent;
@@ -264,6 +266,7 @@
   }
  }
  function preset(faction,type,assets){
+  if(faction==='frontier')return frontier.preset(type,{VERSION,widths,catalog,size,normalize,analyze});
   if(expansion?.factions[faction])return expansion.preset(faction,type,{VERSION,widths,catalog,size,normalize,analyze});
   const design=assets.designs[faction];if(!design?.allowed.includes(type))throw Error('This faction does not build '+type+' hulls.');
   const width=widths[type],aspect={ancients:.98,federation:.94,machine:.86,aurora:.88,nomad:.88,choir:.88,reavers:.82,xenohive:.82,helios:.84,imperium:.84,militia:.80,pirates:.80,veyra:1}[faction]||.76;
@@ -410,7 +413,10 @@
    g.save();g.translate(w/2,h/2);g.rotate(p.rotation*Math.PI/2);const a=c.w*cell,b=c.h*cell,glyph=refitSpecs.find(p=>p[0]===c.id)?.[1]||c.id;g.translate(-a/2,-b/2);g.strokeStyle=palette.dark;g.lineWidth=Math.max(1,cell*.05);g.beginPath();
    if(glyph==='frame'&&cutaway){g.moveTo(3,3);g.lineTo(a-3,b-3);g.moveTo(a-3,3);g.lineTo(3,b-3);}
    else if(glyph==='cannon'||glyph==='flak'){g.arc(a*.43,b*.5,b*.25,0,Math.PI*2);g.moveTo(a*.42,b*.5);g.lineTo(a*.93,b*.5);if(glyph==='flak'){g.moveTo(a*.5,b*.35);g.lineTo(a*.93,b*.35);}}
-   else if(glyph==='railgun'){for(const j of [.22,.4,.58,.76]){g.moveTo(a*j,b*.24);g.lineTo(a*j,b*.76);}g.moveTo(a*.18,b*.5);g.lineTo(a*.94,b*.5);}
+   else if(glyph==='burstGaussBattery'){for(const y of [.26,.5,.74]){g.rect(a*.2,b*(y-.07),a*.55,b*.14);g.moveTo(a*.75,b*y);g.lineTo(a*.95,b*y);}}
+   else if(glyph==='interceptorFlakRing'){g.arc(a*.5,b*.5,b*.32,0,Math.PI*2);for(const y of [.3,.5,.7]){g.moveTo(a*.48,b*y);g.lineTo(a*.95,b*y);}}
+   else if(glyph==='siegeKineticTorpedo'){for(const y of [.32,.68]){g.rect(a*.18,b*(y-.12),a*.50,b*.24);g.moveTo(a*.68,b*(y-.12));g.lineTo(a*.9,b*y);g.lineTo(a*.68,b*(y+.12));}}
+   else if(glyph==='railgun'||glyph==='spinalMassDriver'){for(const j of [.22,.4,.58,.76]){g.moveTo(a*j,b*.24);g.lineTo(a*j,b*.76);}g.moveTo(a*.18,b*.5);g.lineTo(a*.94,b*.5);}
    else if(glyph==='missile'){for(const dx of [.3,.7])for(const dy of [.3,.7])g.rect(a*dx-b*.08,b*dy-b*.13,b*.16,b*.26);}
    else if(glyph==='laser'){g.moveTo(a*.18,b*.5);g.lineTo(a*.4,b*.22);g.lineTo(a*.64,b*.5);g.lineTo(a*.4,b*.78);g.closePath();g.moveTo(a*.65,b*.5);g.lineTo(a*.94,b*.5);}
    else if(glyph==='lens'||glyph==='convergence'||glyph==='pulse'){g.ellipse(a*.48,b*.5,a*.25,b*.30,0,0,Math.PI*2);g.moveTo(a*.62,b*.5);g.lineTo(a*.94,b*.5);if(glyph==='convergence'){g.moveTo(a*.68,b*.5);g.ellipse(a*.48,b*.5,a*.18,b*.21,0,0,Math.PI*2);}}

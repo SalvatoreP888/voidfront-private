@@ -662,6 +662,26 @@
     }
     var catastrophe=marker('catastrophe','catastrophe-v1','catastropheState');
     var exotics=marker('exotics','exotic-v1','exoticState');
+    var frontier=extras.frontier;
+    if(frontier!==rules.frontier || frontier!==undefined && frontier!=='frontier-v1')error('incompatible Frontier rules');
+    if(frontier && (rules.components!==true || !catastrophe))error('Frontier requires physical component magazines');
+    var frontierParts={spinalMassDriver:[1.6,0,0],siegeKineticTorpedo:[0,0,0],interceptorFlakRing:[0,0,0],burstGaussBattery:[0,2,.12]};
+    for(var vessel of doc.ships.concat(doc.retainedShips || [])){
+      var template=doc.templates[vessel.modelKey || vessel.team+':'+vessel.type], blueprint=template && template.blueprint;
+      if(!blueprint)continue;
+      if(blueprint.faction==='frontier' && !frontier)error('Frontier hull has no rule marker');
+      for(var partIndex=0;partIndex<blueprint.parts.length;partIndex++){
+        var partKind=blueprint.parts[partIndex].kind, limits=Object.hasOwn(frontierParts,partKind) && frontierParts[partKind];
+        if(!limits)continue;if(!frontier)error('Frontier mount has no rule marker');
+        var mounted=vessel.componentState && vessel.componentState.mounts && vessel.componentState.mounts[partIndex];
+        if(!mounted || typeof mounted.charging!=='boolean')error('invalid Frontier mount');
+        object(mounted,'Frontier mount',['angle','cooldown','heat','beam','charging','charge','burstLeft','burstTimer','targetId','scanTick'],['angle','cooldown','heat','charging','charge','burstLeft','burstTimer','targetId']);
+        if(mounted.scanTick!==undefined)identity(mounted.scanTick,'Frontier scan tick',true);
+        number(mounted.angle,'Frontier angle',-1e9,1e9);number(mounted.cooldown,'Frontier cooldown',0,1e9);number(mounted.heat,'Frontier heat',0,1e9);
+        number(mounted.charge,'Frontier charge',0,limits[0]);number(mounted.burstLeft,'Frontier burst',0,limits[1],true);number(mounted.burstTimer,'Frontier burst timer',0,limits[2]);identity(mounted.targetId,'Frontier target',true);
+        if(mounted.charging && (!limits[0] || mounted.charge<=0 || mounted.burstLeft || !mounted.targetId) || mounted.burstLeft && !mounted.targetId)error('invalid Frontier mount phase');
+      }
+    }
     if(extras.collateralCounts!==undefined){
       if(!catastrophe&&!exotics)error('collateral counts have no expansion marker');
       list(extras.collateralCounts,'collateral counts',2);if(extras.collateralCounts.length!==2)error('invalid collateral team counts');

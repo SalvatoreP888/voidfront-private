@@ -1,0 +1,35 @@
+// VF064 phase 1. Immutable 19-faction baseline, authored physical assemblies,
+// finite mount timing, and doctrine decisions independent of the renderer.
+const assert=require('node:assert/strict'),vm=require('node:vm'),{execFileSync}=require('node:child_process');
+const F=require('../modular/js/27-frontier-fleet.js'),C=require('../modular/js/10-component-core.js'),A=require('../modular/js/07-v2-assets.js');
+const reference='169e760e208667c52d5ed3dc73c4dce761238bb3',cache=new Map();let checks=0;
+const check=(name,fn)=>{fn();checks++;console.log('PASS '+name);},plain=v=>JSON.parse(JSON.stringify(v,(_,x)=>ArrayBuffer.isView(x)?Array.from(x):x));
+function archived(name){if(cache.has(name))return cache.get(name);const box={module:{exports:{}},require:path=>archived(path.replace('./',''))};vm.runInNewContext(execFileSync('git',['show',reference+':modular/js/'+name],{encoding:'utf8'}),box);cache.set(name,box.module.exports);return box.module.exports;}
+check('All 19 prior factions and 170 authored blueprints, voxels, mass and outputs remain byte-exact',()=>{
+ const oldC=archived('10-component-core.js'),oldA=archived('07-v2-assets.js');assert.equal(Object.keys(oldA.designs).length,19);let count=0;
+ for(const [key,identity]of Object.entries(oldA.designs)){assert.deepEqual(plain(A.designs[key]),plain(identity));for(const type of identity.allowed){const old=oldC.preset(key,type,oldA),next=C.preset(key,type,A);assert.deepEqual(plain(next),plain(old),key+'/'+type);for(const refit of [false,true]){const a=refit?oldC.refit(old):old,b=refit?C.refit(next):next;assert.deepEqual(plain(C.compile(b)),plain(oldC.compile(a)),key+'/'+type+' physical model');assert.deepEqual(plain(C.outputs(b)),plain(oldC.outputs(a)));}count++;}}
+ assert.equal(count,170);assert.equal(Object.keys(A.designs).length,20);
+});
+const designs=F.classes.map(type=>C.preset('frontier',type,A));
+check('Eight independently authored silhouettes are distinct from every previous physical hull',()=>{
+ const seen=new Set();for(const[key,identity]of Object.entries(A.designs))for(const type of identity.allowed){const bp=C.preset(key,type,A),a=C.analyze(bp),shape=JSON.stringify([bp.width,bp.height,Array.from(a.cells,i=>+(i>=0))]);assert.ok(!seen.has(shape),key+'/'+type);seen.add(shape);}assert.equal(seen.size,178);assert.equal(new Set(designs.map(b=>b.id)).size,8);assert.equal(new Set(designs.map(b=>b.name)).size,8);
+});
+check('Every Frontier hull has connected material, full power, finite magazines and mounted propulsion',()=>{
+ for(const bp of designs){const a=C.analyze(bp),m=C.compile(bp),o=C.outputs(bp),drive=C.propulsion(m,bp.parts.map(()=>1),{mass:a.mass,acceleration:10,turn:.5});assert.ok(a.valid&&a.components===1,bp.shipClass);assert.equal(o.power,1);for(const k of ['core','bridge','warp','ammo','thrust','turn','battery'])assert.ok(o[k]>0,bp.shipClass+'/'+k);assert.ok(drive.axes.length>=6);assert.ok(C.solvePropulsion(drive,drive.forceScale,0,0,1).x>0);assert.ok(m.componentDensity.every((v,i)=>m.mat[i]?v>0:v===0));assert.equal(m.count,a.occupied*3);}
+ assert.equal(C.outputs(designs[6]).hangar,2);assert.equal(C.outputs(designs[7]).hangar,1);assert.ok(C.preset('frontier','fighter',A).parts.some(p=>p.kind==='burstGaussBattery'));assert.throws(()=>C.preset('frontier','bastion',A));
+});
+check('Four unique catalogue IDs use finite kinetic mechanics and survive editing and custom refits',()=>{
+ assert.equal(Object.keys(F.weapons).length,4);for(const [id,kit]of Object.entries(F.weapons)){assert.equal(C.weapons[id],kit);assert.equal(C.catalog[id].group,'Weapons');assert.ok(kit.ammoCost>0&&kit.mass>0&&kit.energy>0);assert.ok(designs.some(b=>b.parts.some(p=>p.kind===id)));}
+ for(const bp of designs){assert.deepEqual(C.refit(bp),bp);assert.deepEqual(C.normalize(plain(bp)),bp);for(const p of bp.parts.filter(p=>F.weapons[p.kind])){const health=bp.parts.map(()=>1),i=bp.parts.indexOf(p);health[i]=0;const out=C.outputs(bp,health);assert.equal(out.weaponsAlive,C.outputs(bp).weaponsAlive-1);assert.equal(out.core,C.outputs(bp).core);}}
+});
+function runner(kind){const kit=F.weapons[kind],m={angle:0,cooldown:0,heat:0,...F.initMount()},fired=[];let ticks=0,online=true,powered=true,target=10;
+ const host={dt:1/60,cycle:1,cooling:1,get online(){return online;},solution:()=>target?{id:target}:null,ready:()=>powered,fire(){fired.push(ticks);return true;}};
+ return{m,fired,step(n){for(let i=0;i<n;i++){ticks++;F.updateMount(m,kit,host);F.validateMount(m,kit);}},offline(){online=false;},denyPower(){powered=false;},target(v){target=v;}};
+}
+check('Spinal charge holds alignment and power for 1.6 seconds and cancels on support loss',()=>{const r=runner('spinalMassDriver');r.step(95);assert.equal(r.fired.length,0);r.step(2);assert.equal(r.fired.length,1);r.step(100);assert.equal(r.fired.length,1);const broken=runner('spinalMassDriver');broken.step(60);broken.offline();broken.step(60);assert.equal(broken.fired.length,0);assert.equal(broken.m.charging,false);const power=runner('spinalMassDriver');power.step(60);power.denyPower();power.step(60);assert.equal(power.fired.length,0);assert.equal(power.m.charge,0);});
+check('Gauss burst delivers exactly three spaced shots then a full cooldown; target swaps and failures cancel',()=>{const r=runner('burstGaussBattery');r.step(20);assert.equal(r.fired.length,3);assert.ok(r.fired[1]-r.fired[0]>=7&&r.fired[2]-r.fired[1]>=7);r.step(100);assert.equal(r.fired.length,3);const b=runner('burstGaussBattery');b.step(1);b.offline();b.step(60);assert.equal(b.fired.length,1);assert.equal(b.m.burstLeft,0);const noTarget=runner('burstGaussBattery');noTarget.step(1);noTarget.target(0);noTarget.step(60);assert.equal(noTarget.fired.length,1);});
+check('Future, nonfinite, excessive and fractional mount states reject',()=>{for(const kind of Object.keys(F.weapons)){const base={angle:0,cooldown:0,heat:0,...F.initMount()};for(const patch of [{charge:Infinity},{charge:9},{burstLeft:3},{burstLeft:.5},{burstTimer:9},{targetId:-1},{charging:'yes'}])assert.throws(()=>F.validateMount({...base,...patch},F.weapons[kind]));}});
+check('Doctrine screens observed allied capitals, holds forward lines, makes bomber edge strikes and respects orders',()=>{
+ const target={id:90,x:2000,y:0,r:100,team:1},leader={id:3,x:0,y:0,r:100,team:0,type:'battleship',alive:true,warp:0},escort={id:5,x:100,y:20,team:0,type:'frigate',alive:true,warp:0,r:35},d={range:1650},p={side:1};const goal=F.goal(escort,target,d,p,[leader],0);assert.equal(p.phase,'Forward screen');assert.ok(goal.x>leader.x&&Math.abs(goal.y)>leader.r);assert.equal(F.goal({...escort,order:{kind:'move'}},target,d,p,[leader],0),null);assert.equal(F.goal({...escort,retreating:true},target,d,p,[leader],0),null);F.goal({...leader,type:'bomber',x:1000},target,d,p,[],0);assert.equal(p.phase,'Screen-edge strike');F.goal(leader,target,{range:3400},p,[],0);assert.match(p.phase,/accelerator|Accelerator/);
+});
+console.log(`Frontier phase 1: ${checks} contracts passed; 8 new ships, 4 mounted systems, 170 preserved hulls.`);

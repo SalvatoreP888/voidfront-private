@@ -6,7 +6,7 @@ results belong to the pinned verification reports, not this overview.
 
 ## Implemented source capabilities
 
-- V3 component fleets: 19 factions and 170 legal stock designs, original physical
+- V3 component fleets: 20 factions and 178 legal stock designs, original physical
   weapons, mounted thrusters and component/voxel damage. Existing archives retain
   their stored geometry/loadouts and versioned behavior.
 - Fleet Studio: empty custom factions with the full parts catalogue, roster
@@ -44,6 +44,8 @@ inventory. Electron is an optional local desktop workflow; signing, distribution
 auto-update and hardware qualification remain separate work.
 
 ## Verification and promotion limits
+
+- [VF-064 Frontier slice](FRONTIER_DEFENSE_COMMAND.md): one additional playable faction, eight hulls and four physical weapons; qualification is recorded in [VF064 verification](VF064_VERIFICATION.md). Remaining master phases require owner review.
 
 - [VF-063 verification](VF063_VERIFICATION.md): compact fighter geometry,
   local reactor failures, conserved debris, committed passes and cinematic
