@@ -34,7 +34,7 @@ jobs:
       - name: Install harness from committed lockfile
         working-directory: tools
         run: npm ci
-      - name: Serve apps and frozen VF-048 through VF-057 references
+      - name: Serve apps and frozen VF-048 through VF-061 references
         run: |
           New-Item -ItemType Directory -Force _scratch/vf048 | Out-Null
           git archive --format=tar --output=_scratch/vf048.tar 8269b4a2f350563a93edcd6f3088c028624fc13d modular
@@ -76,8 +76,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           tar -xf _scratch/vf056.tar -C _scratch/vf056
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node -e "const {spawn}=require('node:child_process'); const path=require('node:path'); for(const [port,root] of [[8742,'modular'],[8743,'_scratch/vf048/modular'],[8745,'.'],[8746,'_scratch/vf051/modular'],[8747,'_scratch/vf052/modular'],[8748,'_scratch/vf053/modular'],[8749,'_scratch/vf054/modular'],[8750,'_scratch/vf055/modular'],[8751,'_scratch/vf056/modular'],[8752,'_scratch/vf057/modular']]) { const p=spawn(process.execPath,['tools/serve.mjs',String(port)],{detached:true,stdio:'ignore',env:{...process.env,VF_SERVE_ROOT:path.resolve(root)}}); p.unref(); }"
-          node tools/wait_server.mjs $env:VF_BASE_URL $env:VF_REFERENCE_URL http://127.0.0.1:8745/Voidfront_Ancients_Ascendant.html http://127.0.0.1:8746/ http://127.0.0.1:8747/ http://127.0.0.1:8748/ http://127.0.0.1:8749/ http://127.0.0.1:8750/ http://127.0.0.1:8751/ http://127.0.0.1:8752/
+          New-Item -ItemType Directory -Force _scratch/vf061 | Out-Null
+          git archive --format=tar --output=_scratch/vf061.tar 486f70c436717fd2b3e0b88ae93a1f6dcc5f4b11 modular
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          tar -xf _scratch/vf061.tar -C _scratch/vf061
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node -e "const {spawn}=require('node:child_process'); const path=require('node:path'); for(const [port,root] of [[8742,'modular'],[8743,'_scratch/vf048/modular'],[8745,'.'],[8746,'_scratch/vf051/modular'],[8747,'_scratch/vf052/modular'],[8748,'_scratch/vf053/modular'],[8749,'_scratch/vf054/modular'],[8750,'_scratch/vf055/modular'],[8751,'_scratch/vf056/modular'],[8752,'_scratch/vf057/modular'],[8753,'_scratch/vf061/modular']]) { const p=spawn(process.execPath,['tools/serve.mjs',String(port)],{detached:true,stdio:'ignore',env:{...process.env,VF_SERVE_ROOT:path.resolve(root)}}); p.unref(); }"
+          node tools/wait_server.mjs $env:VF_BASE_URL $env:VF_REFERENCE_URL http://127.0.0.1:8745/Voidfront_Ancients_Ascendant.html http://127.0.0.1:8746/ http://127.0.0.1:8747/ http://127.0.0.1:8748/ http://127.0.0.1:8749/ http://127.0.0.1:8750/ http://127.0.0.1:8751/ http://127.0.0.1:8752/ http://127.0.0.1:8753/
       - name: Fleet Studio, input isolation, recoverable storage and stock rule transitions
         run: |
           $pure = @('server.mjs','harness.cjs','test_runner.mjs','import_limits.cjs','hud_metrics.cjs','electron_policy.cjs','fleet_studio.cjs')
@@ -130,6 +135,30 @@ jobs:
           $env:VF_BASE_URL = 'http://127.0.0.1:8742/'
           $env:VF_APP_PATH = ''
           Remove-Item Env:VF_EVIDENCE_DIR, Env:VF_EVIDENCE_NAME
+      - name: Compact fighters, local reactor failures and cinematic system transfers
+        env:
+          VF_FIGHTER_REFERENCE_URL: http://127.0.0.1:8753/
+        run: |
+          foreach ($case in @('compact_fighter_scale','compact_fighter_tactics','compact_fighter_art','warp_cinematics','contact_effect_routing','fighter_reactors','fighter_fragment_conservation')) {
+            node "tools/regress_$case.cjs"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          foreach ($mode in @('modular','standalone')) {
+            New-Item -ItemType Directory -Force "_scratch/vf063-ci/$mode" | Out-Null
+            $env:VF_FIGHTER_REPORT = "_scratch/vf063-ci/$mode/fighter-cinematics.json"
+            if ($mode -eq 'standalone') {
+              $env:VF_BASE_URL = 'http://127.0.0.1:8745/'
+              $env:VF_APP_PATH = 'Voidfront_Ancients_Ascendant.html'
+            } else {
+              $env:VF_BASE_URL = 'http://127.0.0.1:8742/'
+              $env:VF_APP_PATH = ''
+            }
+            node tools/regress_fighter_cinematics.mjs
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          $env:VF_BASE_URL = 'http://127.0.0.1:8742/'
+          $env:VF_APP_PATH = ''
+          Remove-Item Env:VF_FIGHTER_REPORT
       - name: Physical arsenal refits, all 146 ships and archived battle compatibility
         env:
           VF_ARMAMENT_REFERENCE_URL: http://127.0.0.1:8752/
@@ -291,6 +320,8 @@ jobs:
         env:
           VF_BASELINE_URL: http://127.0.0.1:8751/
           VF_BASELINE_COMMIT: 78b4e22a60647742bf21bf845a3626e0b2d60202
+          VF_COMPACT_OFF: '1'
+          VF_EXPANSION_OFF: '1'
           VF_ARMAMENTS_OFF: '1'
           VF_TEAMWORK_OFF: '1'
           VF_DAMAGE_OFF: '1'
@@ -303,6 +334,8 @@ jobs:
         env:
           VF_BASELINE_URL: http://127.0.0.1:8750/
           VF_BASELINE_COMMIT: baadbb6a5ea090e89256c17927b0ee0482d42e18
+          VF_COMPACT_OFF: '1'
+          VF_EXPANSION_OFF: '1'
           VF_ARMAMENTS_OFF: '1'
           VF_DOCTRINE_OFF: '1'
           VF_TEAMWORK_OFF: '1'
@@ -438,6 +471,7 @@ jobs:
             _scratch/vf058-*.json
             _scratch/vf059-ci/
             _scratch/vf061-ci/
+            _scratch/vf063-ci/
 # V3 intentionally replaces stock geometry and makes grid ships mandatory.
 # Old edition-selection/pixel goldens cannot describe these new ships. Blocking
 # gates cover new V3 behavior, unchanged physical impact rules, complete native

@@ -28,6 +28,10 @@ async function fighterScenario({mode,kind,historical=false}){
  // rounds deliberately fly more slowly and can miss without forcing a dodge.
  // Full-fleet, movement, point-defense and capital tests retain new defaults.
  const rules={...v.defaultRules(),...(mode==='classic'?{combat:'classic'}:{})};if(kind==='cannon')delete rules.armaments;
+ // The VF-053 volley/evasion A/B comparisons keep their original fighter
+ // geometry and pilot on both sides. Compact attack passes have their own
+ // actual new-mode coverage below and in fighter_cinematics.
+ if(historical||['cannon','flak','fleet'].includes(kind))delete rules.compactFighters;
  // The original minimum-speed/path-ratio oracle predates projectile recoil.
  // Match that rule version on both sides; the armed new-mode flight is also
  // exercised below with sustained movement and physical attack-pass checks.
@@ -50,7 +54,8 @@ async function fighterScenario({mode,kind,historical=false}){
  // The fleet case retains every real weapon and all default hit rules.
  if(kind!=='fleet'){c.arsenal=null;c.extraArsenal=null;c.reload=c.scan=9999;c.target=null;}
  const f=fighters[0],trace=[],shots=[],passes=[],lowSpeedWindows=[],seenRounds=new Set(),initialRng=t.rngState(),effectiveRules={...v.rules()},effectiveExtras={...t.__save.getExtra()};
- const nearRange=c.r+220,farRange=nearRange+120;let approaching=true,finite=true,slowStart=null;
+ const nearRange=c.r+220,farRange=nearRange+120,compactPasses=effectiveRules.compactFighters==='compact-fighters-v1',passClearance=Math.max(30,f.r*4);
+ let approaching=true,finite=true,slowStart=null,closest=null,breakWitness=null,recoveryPeak=0,approachStartDistance=Math.hypot(f.x-c.x,f.y-c.y);
  let path=0,x=f.x,y=f.y,minSpeed=Infinity,death=null,snapshot=null,slowTicks=0,maxSlowTicks=0,speedSum=0,speedTicks=0;
  for(let i=0;i<(kind==='fleet'?120:kind.startsWith('movement')?60:6)*60;i++){
   t.step(1);
@@ -58,8 +63,20 @@ async function fighterScenario({mode,kind,historical=false}){
    finite&&=[f.x,f.y,f.vx,f.vy,f.angle,f.hp].every(Number.isFinite);
    for(const p of st.rounds)if(p.source===f.id&&p.age<=1/60+1e-9&&!seenRounds.has(p._impactId)){seenRounds.add(p._impactId);shots.push({tick:i+1,id:p._impactId,kind:p.kind,mass:p.mass,vx:p.vx,vy:p.vy,damage:p.damage});}
    const distance=Math.hypot(f.x-c.x,f.y-c.y);
-   if(distance>farRange)approaching=true;
-   if(approaching&&distance<nearRange&&f.pilot?.phase==='Break'){passes.push({tick:i+1,distance,x:f.x,y:f.y,targetX:c.x,targetY:c.y,phase:f.pilot.phase});approaching=false;}
+   if(compactPasses){
+    // Compact craft can reform inside the old 470-unit envelope. Count an
+    // observed close approach plus a real outward leg, then require another
+    // inward leg before rearming. Phase labels alone cannot create a pass.
+    if(!approaching){recoveryPeak=Math.max(recoveryPeak,distance);if(distance<=recoveryPeak-passClearance){approaching=true;closest=null;breakWitness=null;approachStartDistance=recoveryPeak;}}
+    if(approaching){
+     if(!closest||distance<closest.distance)closest={tick:i+1,distance,x:f.x,y:f.y,targetX:c.x,targetY:c.y};
+     if(distance<nearRange&&f.pilot?.phase==='Break'&&!breakWitness)breakWitness={tick:i+1,distance,x:f.x,y:f.y};
+     if(breakWitness&&closest.distance<nearRange&&closest.distance<=approachStartDistance-passClearance&&distance>=closest.distance+passClearance){passes.push({...closest,phase:'Break',breakWitness,approachStartDistance,outward:{tick:i+1,distance,x:f.x,y:f.y},clearance:passClearance});approaching=false;recoveryPeak=distance;}
+    }
+   }else{
+    if(distance>farRange)approaching=true;
+    if(approaching&&distance<nearRange&&f.pilot?.phase==='Break'){passes.push({tick:i+1,distance,x:f.x,y:f.y,targetX:c.x,targetY:c.y,phase:f.pilot.phase});approaching=false;}
+   }
   }
   if(!snapshot&&mode==='new'&&kind==='cannon'&&f.pilot?.evadeUntil>t.state().sim)snapshot=await v.capture();path+=Math.hypot(f.x-x,f.y-y);x=f.x;y=f.y;if(i>=600&&f.alive){const speed=Math.hypot(f.vx,f.vy);minSpeed=Math.min(minSpeed,speed);speedSum+=speed;speedTicks++;slowTicks=speed<10?slowTicks+1:0;maxSlowTicks=Math.max(maxSlowTicks,slowTicks);if(speed<10&&slowStart===null)slowStart=i+1;if(speed>=10&&slowStart!==null){lowSpeedWindows.push({startTick:slowStart,endTick:i,duration:(i+1-slowStart)/60});slowStart=null;}}if(!f.alive&&death===null)death=(i+1)/60;
   if(i%60===0)trace.push({second:(i+1)/60,alive:f.alive,hull:f.hp/f.d.hp,speed:Math.hypot(f.vx,f.vy),x,y,mode:f.aiMode});
@@ -85,11 +102,12 @@ try{
  evidence.fighters=[];let evasiveSave=null;
  for(const mode of ['classic','new'])for(const kind of ['movement','movementAuto','cannon','flak','fleet']){const row=await page.evaluate(fighterScenario,{mode,kind});if(row.snapshot)evasiveSave=row.snapshot;delete row.snapshot;evidence.fighters.push(row);}
  evidence.historicalFighters=[];for(const mode of ['classic','new']){const row=await page.evaluate(fighterScenario,{mode,kind:'movement',historical:true});delete row.snapshot;evidence.historicalFighters.push(row);}
- record('Original ordered-flight comparison uses matching markerless physics rules',evidence.historicalFighters.every(r=>r.rules.catastrophe===undefined&&r.rules.exotics===undefined&&r.extras.catastrophe===undefined&&r.extras.exotics===undefined),evidence.historicalFighters.map(r=>({mode:r.mode,rules:r.rules,extras:r.extras,rng:r.rng})));
+ record('Original ordered-flight comparison uses matching markerless physics rules',evidence.historicalFighters.every(r=>r.rules.catastrophe===undefined&&r.rules.exotics===undefined&&r.rules.compactFighters===undefined&&r.extras.catastrophe===undefined&&r.extras.exotics===undefined&&r.extras.v2?.compactFighters===undefined),evidence.historicalFighters.map(r=>({mode:r.mode,rules:r.rules,extras:r.extras,rng:r.rng})));
+ record('Original cannon, flak and fleet comparisons retain their saved fighter geometry on both sides',evidence.fighters.filter(r=>['cannon','flak','fleet'].includes(r.kind)).every(r=>r.rules.compactFighters===undefined&&r.extras.v2?.compactFighters===undefined),evidence.fighters.filter(r=>['cannon','flak','fleet'].includes(r.kind)).map(r=>({mode:r.mode,kind:r.kind,rules:r.rules,compact:r.extras.v2?.compactFighters??null})));
  const result=(mode,kind)=>kind==='movement'?evidence.historicalFighters.find(r=>r.mode===mode):evidence.fighters.find(r=>r.mode===mode&&r.kind===kind),flight=result('new','movement'),cannon=result('new','cannon'),flak=result('new','flak'),fleet=result('new','fleet');
  record('Ordered fighters keep making attack passes instead of hovering at the avoidance boundary',flight.death===null&&flight.minSpeed>25&&flight.path>result('classic','movement').path*4,{newPath:flight.path,oldPath:result('classic','movement').path,minSpeed:flight.minSpeed});
  const armedFlight=evidence.fighters.find(r=>r.mode==='new'&&r.kind==='movement');
- record('New physics ordered fighters fire real mounted weapons and sustain repeated attack passes',armedFlight.rules.catastrophe==='catastrophe-v1'&&armedFlight.rules.exotics==='exotic-v1'&&armedFlight.extras.catastrophe==='catastrophe-v1'&&armedFlight.extras.exotics==='exotic-v1'&&armedFlight.order?.kind==='attack'&&armedFlight.death===null&&armedFlight.alive===1&&armedFlight.rosterCount===1&&armedFlight.finite&&armedFlight.poweredWeapon&&armedFlight.lastShot!==null&&armedFlight.shots.length>0&&armedFlight.shots.every(p=>p.mass>0&&[p.mass,p.vx,p.vy,p.damage].every(Number.isFinite))&&armedFlight.passes.length>=3&&armedFlight.meanSpeed>55&&armedFlight.longestSlowSeconds<1&&armedFlight.path>2000,{path:armedFlight.path,meanSpeed:armedFlight.meanSpeed,longestSlowSeconds:armedFlight.longestSlowSeconds,shots:armedFlight.shots.length,passes:armedFlight.passes,rules:armedFlight.rules,extras:armedFlight.extras,order:armedFlight.order,rosterCount:armedFlight.rosterCount,poweredWeapon:armedFlight.poweredWeapon,rng:armedFlight.rng,lowSpeedWindows:armedFlight.lowSpeedWindows});
+ record('New physics ordered fighters fire real mounted weapons and sustain repeated attack passes',armedFlight.rules.compactFighters==='compact-fighters-v1'&&armedFlight.extras.v2?.compactFighters==='compact-fighters-v1'&&armedFlight.rules.catastrophe==='catastrophe-v1'&&armedFlight.rules.exotics==='exotic-v1'&&armedFlight.extras.catastrophe==='catastrophe-v1'&&armedFlight.extras.exotics==='exotic-v1'&&armedFlight.order?.kind==='attack'&&armedFlight.death===null&&armedFlight.alive===1&&armedFlight.rosterCount===1&&armedFlight.finite&&armedFlight.poweredWeapon&&armedFlight.lastShot!==null&&armedFlight.shots.length>0&&armedFlight.shots.every(p=>p.mass>0&&[p.mass,p.vx,p.vy,p.damage].every(Number.isFinite))&&armedFlight.passes.length>=3&&armedFlight.meanSpeed>55&&armedFlight.longestSlowSeconds<1&&armedFlight.path>2000,{path:armedFlight.path,meanSpeed:armedFlight.meanSpeed,longestSlowSeconds:armedFlight.longestSlowSeconds,shots:armedFlight.shots.length,passes:armedFlight.passes,rules:armedFlight.rules,extras:armedFlight.extras,order:armedFlight.order,rosterCount:armedFlight.rosterCount,poweredWeapon:armedFlight.poweredWeapon,rng:armedFlight.rng,lowSpeedWindows:armedFlight.lowSpeedWindows});
  const auto=result('new','movementAuto');record('Autonomous fighters keep maneuvering through repeated attack passes',auto.death===null&&auto.meanSpeed>55&&auto.longestSlowSeconds<1&&auto.path>2000,{path:auto.path,meanSpeed:auto.meanSpeed,longestSlowSeconds:auto.longestSlowSeconds});
  record('Fighter physically evades a real capital volley that killed the previous pilot',cannon.alive===1&&cannon.hits===0&&cannon.evasions>0&&result('classic','cannon').alive===0,{newHits:cannon.hits,previousHits:result('classic','cannon').hits,evasions:cannon.evasions,survived:!!cannon.alive});
  record('Rapid point defense still hits but evasive steering reduces exposure',flak.hits>0&&flak.hits<result('classic','flak').hits&&flak.evasions>0,{newHits:flak.hits,previousHits:result('classic','flak').hits,evasions:flak.evasions,survived:!!flak.alive});

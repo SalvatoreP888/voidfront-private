@@ -1,8 +1,9 @@
 # VOIDFRONT V3 — Component Fleets
 
 A browser-based fleet battle sandbox across three systems and 21 connected
-strongholds. Build original faction rosters in Fleet Studio, compose repeatable
-matchups, test your ships and watch their battles. Fixed-step simulation (`1/60` s tick),
+strongholds. Stage faction clashes, follow fighter wings and capital ships, and
+watch physical weapons, shields and destruction change the battle. Fleet Studio
+also supports custom rosters and repeatable matchups. Fixed-step simulation (`1/60` s tick),
 CPU reference path plus WebGPU-accelerated motion/contact paths, Canvas 2D
 fallback renderer, deterministic regression fixtures.
 
@@ -15,7 +16,9 @@ fallback renderer, deterministic regression fixtures.
 Current implementation and qualification limits: [current status](docs/VF_STATUS.md).
 Fleet creation, battle composition and trials: [Fleet Studio guide](docs/FLEET_STUDIO.md).
 Destruction and new factions: [expansion guide](docs/DRAMATIC_DESTRUCTION.md).
-Upgrade qualification: [VF-061 verification](docs/VF061_VERIFICATION.md).
+Small fighters and cinematic jumps: [sandbox spectacle guide](docs/SANDBOX_SPECTACLE.md).
+Latest upgrade qualification: [VF-063 verification](docs/VF063_VERIFICATION.md).
+Destruction/faction qualification: [VF-061 verification](docs/VF061_VERIFICATION.md).
 Confirmed bug fixes: [code review](docs/VF061_CODE_REVIEW.md).
 Faction calibration and battle observations: [balance pass](docs/VF061_FACTION_BALANCE.md).
 Next gameplay ideas: [Steam inspiration and fun roadmap](docs/STEAM_INSPIRATION_AND_FUN_ROADMAP.md).
@@ -40,6 +43,15 @@ follow buttons remain available. Existing V1/V2 battle saves retain their stored
 physical hulls and damage; starting or resetting a battle creates V3 ships.
 
 **New fleets include the arsenal refit.** All 146 legacy stock designs receive faction-specific weapon components while retaining their shapes, paint, armor, propulsion and room layouts. Twelve Shipyard weapons add ion shield disruption, local plasma fires and corrosion, penetrators, physical scatter, breaching torpedoes and phase emitters. Human fighters retain beams and Kestrel missiles alongside their charged primary refit. The 24 expansion designs retain their authored exotic arsenals. Existing battle saves keep their recorded weapons; **Reset sector** starts the latest fleet. See [arsenal verification](docs/VF058_VERIFICATION.md) for weapon behavior, compatibility and test results.
+
+**New V3 fighters are physically smaller.** Their hulls, collision geometry and
+mounts use 55% of the previous dimensions. Agile pilots commit to firing passes
+and carry speed into breakaway turns. Fighter reactor failures stay inside their
+own reactor cells, with small death bursts that cannot start reactor blast chains
+in nearby wings. Capital reactors retain their destructive failures. System jumps
+have staged departure/arrival effects and fleet framing; **Follow a warp** keeps
+your chosen simulation speed. Start a new battle or reset the sector to apply the
+new fighter rules; existing live saves retain their recorded rules.
 
 Open **Shipyard** to customize any stock design or build a new connected ship.
 **Hull** shows faction-painted armor; **Systems** reveals the parts underneath.

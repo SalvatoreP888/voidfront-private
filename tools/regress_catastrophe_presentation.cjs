@@ -10,6 +10,45 @@ check('Reduced flash preserves visible paths with lower peak alpha',()=>{const r
 check('Camera culling and disabled effects retain gameplay independence',()=>{const p=P.create();p.note({kind:'reactor-meltdown',x:500,y:500,time:0});const c=canvas();assert.equal(p.draw(c.g,{time:.1,visible:()=>false}),0);p.configure({enabled:false});assert.equal(p.draw(c.g,{time:.1}),0);assert.equal(p.eventCount(),1);p.clear();assert.equal(p.eventCount(),0);c.balanced();});
 check('Layout warnings distinguish a clear vent from blocked or inward lanes',()=>{const C=require('../modular/js/10-component-core.js'),bp=C.normalize({...C.blank('aegis','cruiser'),width:10,height:10,parts:[{kind:'ammo',x:2,y:3,rotation:0},{kind:'reactor',x:3,y:3,rotation:0},{kind:'ventPanel',x:2,y:2,rotation:3}]});let risk=P.blueprintRisks(bp,C).hazards.find(h=>h.kind==='ammo');assert.equal(risk.nearby.length,1);assert.equal(risk.openVents.length,1);const blocked=C.copy(bp);blocked.parts.push({kind:'armor',x:2,y:1,rotation:0});risk=P.blueprintRisks(blocked,C).hazards.find(h=>h.kind==='ammo');assert.equal(risk.vents.length,1);assert.equal(risk.openVents.length,0);const inward=C.copy(bp);inward.parts.find(p=>p.kind==='ventPanel').rotation=1;assert.equal(P.blueprintRisks(inward,C).hazards.find(h=>h.kind==='ammo').openVents.length,0);assert.equal(P.orientation({kind:'ventPanel',x:0,y:0,rotation:0},C).label,'Right →');});
 check('A clear outside outlet cannot hide material blocking the store-to-panel path',()=>{const C=require('../modular/js/10-component-core.js'),bp=C.normalize({...C.blank('aegis','cruiser'),width:10,height:10,parts:[{kind:'ammo',x:2,y:3,rotation:0},{kind:'reactor',x:3,y:3,rotation:0},{kind:'ventPanel',x:4,y:2,rotation:3}]});const risk=P.blueprintRisks(bp,C).hazards.find(h=>h.kind==='ammo');assert.equal(risk.vents.length,1);assert.equal(risk.openVents.length,0);});
+check('Compact core warnings, damage and scrams are bounded local marks rather than explosion rings',()=>{
+ for(const kind of ['reactor-warning','reactor-compromised','reactor-scram']){const p=P.create(),event={kind,x:0,y:0,time:0,compact:true,radius:1.5,duration:kind==='reactor-warning'?2:.3};p.note(event);event.radius=10000;const c=canvas();assert.equal(p.draw(c.g,{time:.1,scale:1}),1);assert.ok(c.calls.some(row=>row[0]==='strokeRect'));assert.equal(c.calls.filter(row=>row[0]==='arc').length,0);for(const row of c.calls.filter(row=>['strokeRect','moveTo','lineTo'].includes(row[0])))for(const value of row.slice(1))assert.ok(Math.abs(value)<=1.5);assert.equal(p.draw(c.g,{time:.31,scale:1}),kind==='reactor-warning'?1:0);c.balanced();}
+});
+check('Compact reactor loss is a brief small flare and decoration stays independent of physical state and RNG',()=>{
+ const p=P.create(),body=Object.freeze({x:0,y:0,hp:95,charge:0}),before=JSON.stringify(body),random=Math.random;Math.random=()=>{throw Error('No visual RNG.');};try{p.note({kind:'reactor-meltdown',x:0,y:0,time:0,compact:true,radius:3,duration:.3});const c=canvas();assert.equal(p.draw(c.g,{time:.1,scale:.5}),1);assert.equal(c.calls.filter(row=>row[0]==='lineTo').length,3);assert.ok(c.calls.filter(row=>row[0]==='arc').every(row=>row[3]<=.75));assert.equal(p.draw(c.g,{time:.31}),0);assert.equal(JSON.stringify(body),before);c.balanced();}finally{Math.random=random;}
+});
+check('Missing compact tags preserve capital core rings; compact tags never reclassify magazine effects',()=>{
+ const record=event=>{const p=P.create();p.note(event);const c=canvas();p.draw(c.g,{time:.1});c.balanced();return c.calls;},base={kind:'reactor-meltdown',x:0,y:0,time:0,radius:60};assert.deepEqual(record(base),record({...base,compact:false}));assert.ok(record(base).some(row=>row[0]==='arc'&&row[3]>10));const magazine={...base,kind:'magazine-burst'};assert.deepEqual(record(magazine),record({...magazine,compact:true}));
+});
+check('Compact fighter lifecycle art stays inside its actual supplied footprint and expires within .3 seconds',()=>{
+ for(const kind of ['hull-loss','section-detached','debris-impact','engine-exhausted'])for(const radius of [.5,1.2,3,32])for(const scale of [.01,1,8]){
+  const p=P.create(),event=Object.freeze({kind,x:0,y:0,time:0,compact:true,radius,duration:8}),before=JSON.stringify(event);p.note(event);const c=canvas();assert.equal(p.draw(c.g,{time:.29,scale}),1);assert.equal(c.calls.filter(row=>row[0]==='arc').length,0);assert.equal(c.calls.filter(row=>row[0]==='strokeRect').length,4);
+  for(const row of c.calls.filter(row=>['translate','strokeRect'].includes(row[0])))for(const value of row.slice(1))assert.ok(Math.abs(value)<=radius*.3,kind+' must remain local');
+  assert.equal(p.draw(c.g,{time:.31,scale}),0);assert.equal(JSON.stringify(event),before);c.balanced();
+ }
+});
+check('Actual host wreck guidance and detached observations shrink only marked V3 fighter decoration',()=>{
+ const main=fs.readFileSync(require.resolve('../modular/js/03-main.js'),'utf8'),source=main.match(/^function expansionHazards\(\)\{.*\}$/m)?.[0],observation=main.match(/expansionEffect\((\{kind:'section-detached'.*?\})\);destruction\.detached\+\+;/)?.[1];assert.ok(source&&observation,'Exercise actual host presentation helpers');
+ const previousRadius='radius:gameEdition===\'v3\'&&compactFighters&&b.type===\'fighter\'?Math.max(.5,b.r*1.25):b.r+22',reference=source.replace(previousRadius,'radius:b.r+22');assert.notEqual(reference,source);
+ const wrecks=[{id:1,type:'fighter',x:1,y:2,r:.8},{id:2,type:'cruiser',x:3,y:4,r:40},{id:3,type:'bomber',x:5,y:6,r:16},{id:4,type:'fighter',x:7,y:8,r:2}],before=JSON.stringify(wrecks),calls=[];
+ const cat={activeHazard:b=>{calls.push(b.id);return b.id!==4;}},run=(code,enabled,edition,compact)=>Function('catastropheEnabled','gameEdition','compactFighters','wrecks','catastrophe',code+';return expansionHazards();')(enabled,edition,compact,wrecks,cat);
+ for(const edition of ['v1','v2','v3'])for(const compact of [false,true]){calls.length=0;const actual=run(source,true,edition,compact);assert.deepEqual(calls,[1,2,3,4]);if(edition==='v3'&&compact)assert.deepEqual(actual.map(h=>h.radius),[1,62,38]);else assert.deepEqual(actual,run(reference,true,edition,compact));}
+ calls.length=0;assert.deepEqual(run(source,false,'v3',true),[]);assert.deepEqual(calls,[]);assert.equal(JSON.stringify(wrecks),before);
+ const f={id:7,type:'fighter',x:8,y:9,r:1.2},s={id:11},note=(edition,compact,body)=>Function('gameEdition','compactFighters','f','s','sim','return '+observation)(edition,compact,body,s,10),legacy={kind:'section-detached',x:8,y:9,radius:1.2,time:10,body:'w:7',sourceId:11};
+ assert.deepEqual(note('v3',false,f),legacy);assert.deepEqual(note('v2',true,f),legacy);assert.deepEqual(note('v3',true,{...f,type:'bomber'}),legacy);assert.deepEqual(note('v3',true,f),{...legacy,compact:true,radius:.96,duration:.3});
+});
+check('Lifecycle metadata followup preserves every capital, markerless, magazine and exotic drawing command',()=>{
+ let previous=fs.readFileSync(require.resolve('../modular/js/26-catastrophe-presentation.js'),'utf8');for(const [after,before]of [
+  ["compact=input.compact===true&&(family(kind)==='reactor'||['hull-loss','section-detached','debris-impact','engine-exhausted'].includes(kind))","compact=input.compact===true&&family(kind)==='reactor'"],
+  ["if(compact){event.compact=true;if(event.family==='fracture')event.life=Math.min(.3,event.life);}","if(compact)event.compact=true;"],
+  ["r=e.radius*(e.compact?.15+age*.35:.3+age*.4)","r=e.radius*(.3+age*.4)"]
+ ]){assert.equal(previous.split(after).length,2,'Reference derives one exact current block');previous=previous.replace(after,before);}
+ const box={module:{exports:{}}};vm.runInNewContext(previous,box);const record=()=>{const rows=[],g=new Proxy({},{get:(_,key)=>(...args)=>rows.push([key,...args]),set:(_,key,value)=>{rows.push([key,value]);return true;}});return{g,rows};};
+ for(const kind of ['hull-loss','section-detached','debris-impact','engine-exhausted','reactor-warning','reactor-meltdown','reactor-scram','magazine-burst','vent-blocked','arcFork','crossStitch','periapsis'])for(const compact of [undefined,false,true]){
+  if(compact===true&&['hull-loss','section-detached','debris-impact','engine-exhausted'].includes(kind))continue;
+  const candidate=P.create(),reference=box.module.exports.create(),event={id:'event:'+kind,kind,x:4,y:5,time:0,radius:60,compact};candidate.note(event);reference.note(event);
+  for(const time of [.1,.31,1.2])for(const scale of [.02,1,4]){const a=record(),b=record(),args={time,scale,hazards:[{x:3,y:4,radius:60}]};assert.equal(candidate.draw(a.g,args),reference.draw(b.g,args));assert.equal(JSON.stringify(a.rows),JSON.stringify(b.rows));}
+ }
+});
 function shieldFixture(){return Object.freeze({id:1,alive:true,x:100,y:200,angle:Math.PI/3,shieldRx:70,shieldRy:40,shieldDelay:4,shieldRegen:20,systems:Object.freeze({core:1}),componentState:Object.freeze({output:Object.freeze({shield:1})}),shieldBanks:Object.freeze([
  Object.freeze({energy:80,cap:100,lastHit:10,pulse:10,rebootUntil:0,online:true}),
  Object.freeze({energy:0,cap:100,lastHit:8,pulse:8,rebootUntil:16,online:false}),

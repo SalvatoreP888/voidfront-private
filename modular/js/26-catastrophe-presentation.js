@@ -25,9 +25,10 @@
   function configure(value={}){for(const key of ['enabled','reducedFlash'])if(typeof value[key]==='boolean')prefs[key]=value[key];return{...prefs};}
   function note(input){
    if(!input||typeof input!=='object')return false;const x=Number(input.x??input.position?.x),y=Number(input.y??input.position?.y),time=Number(input.time??input.at??(finite(input.tick)?input.tick/60:0));if(!finite(x)||!finite(y)||!finite(time))return false;
-   const kind=String(input.kind||input.type||input.outcome||'fracture').slice(0,80),radius=clamp(Number(input.radius??input.size??20)||20,2,1200),points=[];
+   const kind=String(input.kind||input.type||input.outcome||'fracture').slice(0,80),compact=input.compact===true&&(family(kind)==='reactor'||['hull-loss','section-detached','debris-impact','engine-exhausted'].includes(kind)),radius=clamp(Number(input.radius??input.size??20)||20,compact?.5:2,compact?32:1200),points=[];
    for(const point of (Array.isArray(input.points)?input.points:[]).slice(0,MAX_POINTS)){const p=copyPoint(point);if(p)points.push(p);}if(!points.length){const end=copyPoint(input.to||input.target);if(end)points.push({x,y},end);}
    const event={id:input.id??serial,serial:serial++,kind,family:family(kind),x,y,time,radius,direction:finite(input.direction)?input.direction:finite(input.angle)?input.angle:finite(input.dx+input.dy)?Math.atan2(input.dy,input.dx):finite(input.rotation)?input.rotation*Math.PI/2:0,points,life:clamp(Number(input.duration??input.life??(/charge|warning|fuse|tension/.test(kind)?3.5:1.8))||1.8,.08,8),label:String(input.label||'').slice(0,60)};
+   if(compact){event.compact=true;if(event.family==='fracture')event.life=Math.min(.3,event.life);}
    let extent=radius*1.5;for(const p of points)extent=Math.max(extent,Math.hypot(p.x-x,p.y-y));event.extent=extent;
    if(count===CAPACITY){head=(head+1)%CAPACITY;count--;}ring[(head+count)%CAPACITY]=event;count++;return true;
   }
@@ -82,11 +83,15 @@
     }else if(e.family==='magazine'){
      const distance=e.radius*(.15+age*.9);g.beginPath();g.moveTo(0,0);g.lineTo(distance,-distance*.3);g.moveTo(0,0);g.lineTo(distance,distance*.3);g.stroke();for(let k=0;k<(prefs.reducedFlash?3:7);k++){const angle=(k/6-.5)*.8,d=distance*(.65+(k%3)*.15);g.beginPath();g.moveTo(Math.cos(angle)*d*.65,Math.sin(angle)*d*.65);g.lineTo(Math.cos(angle)*d,Math.sin(angle)*d);g.stroke();}
     }else if(e.family==='reactor'){
-     g.setLineDash(warning?[6/scale,4/scale]:[]);g.beginPath();g.arc(0,0,e.radius*(warning?.8:.2+age*.7),0,TAU);g.stroke();g.setLineDash([]);if(!warning){g.globalAlpha=q*q*.1*gain;g.beginPath();g.arc(0,0,e.radius*(.12+age*.45),0,TAU);g.fill();}else{g.beginPath();g.moveTo(-e.radius*.3,-e.radius*.3);g.lineTo(e.radius*.3,e.radius*.3);g.moveTo(e.radius*.3,-e.radius*.3);g.lineTo(-e.radius*.3,e.radius*.3);g.stroke();}
+     if(e.compact){
+      // Small cores show a local status mark, not a expanding blast radius.
+      const r=e.radius;if(/warning|compromised|scram/.test(e.kind)){g.globalAlpha=(warning?.45+.15*Math.sin(age*18):q*.7)*gain;g.strokeRect(-r*.45,-r*.45,r*.9,r*.9);g.beginPath();g.moveTo(0,-r*.28);g.lineTo(0,r*.12);g.moveTo(0,r*.25);g.lineTo(0,r*.30);g.stroke();}
+      else{g.strokeStyle='#ffd7a1';for(let k=0;k<3;k++){const a=k*TAU/3,d=r*(.3+.5*q);g.beginPath();g.moveTo(Math.cos(a)*d*.25,Math.sin(a)*d*.25);g.lineTo(Math.cos(a)*d,Math.sin(a)*d);g.stroke();}g.globalAlpha=q*q*.25*gain;g.beginPath();g.arc(0,0,r*.25*q,0,TAU);g.fill();}
+     }else{g.setLineDash(warning?[6/scale,4/scale]:[]);g.beginPath();g.arc(0,0,e.radius*(warning?.8:.2+age*.7),0,TAU);g.stroke();g.setLineDash([]);if(!warning){g.globalAlpha=q*q*.1*gain;g.beginPath();g.arc(0,0,e.radius*(.12+age*.45),0,TAU);g.fill();}else{g.beginPath();g.moveTo(-e.radius*.3,-e.radius*.3);g.lineTo(e.radius*.3,e.radius*.3);g.moveTo(e.radius*.3,-e.radius*.3);g.lineTo(-e.radius*.3,e.radius*.3);g.stroke();}}
     }else if(e.family==='electric'){
      if(!e.points.length){const r=e.radius*(.2+age*.5);for(let k=0;k<3;k++){const a=k*TAU/3+hash(e.id)%20;g.beginPath();g.moveTo(Math.cos(a)*r*.15,Math.sin(a)*r*.15);g.lineTo(Math.cos(a+.25)*r*.6,Math.sin(a+.25)*r*.6);g.lineTo(Math.cos(a)*r,Math.sin(a)*r);g.stroke();}}g.beginPath();g.arc(0,0,Math.max(2/scale,e.radius*.08),0,TAU);g.stroke();
     }else if(e.family==='fracture'){
-     for(let k=0;k<4;k++){const a=k*2.399+hash(e.id)%31,r=e.radius*(.3+age*.4);g.save();g.translate(Math.cos(a)*r,Math.sin(a)*r);g.rotate(a+age);g.strokeRect(-e.radius*.05,-e.radius*.04,e.radius*.1,e.radius*.08);g.restore();}
+     for(let k=0;k<4;k++){const a=k*2.399+hash(e.id)%31,r=e.radius*(e.compact?.15+age*.35:.3+age*.4);g.save();g.translate(Math.cos(a)*r,Math.sin(a)*r);g.rotate(a+age);g.strokeRect(-e.radius*.05,-e.radius*.04,e.radius*.1,e.radius*.08);g.restore();}
     }
     g.restore();
    }

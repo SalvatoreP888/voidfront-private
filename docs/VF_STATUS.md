@@ -15,6 +15,11 @@ results belong to the pinned verification reports, not this overview.
 - Versioned procedural combat effects, mounted exhaust/maneuver jets, optional
   inertial maneuvering and a persistent editor FRONT arrow. See the
   [Fleet Studio guide](FLEET_STUDIO.md).
+- New V3 fighters use 55% of their former physical dimensions, coherent
+  mass/inertia, committed firing passes and local-only reactor failures.
+  Small fighter death bursts replace oversized reactor blast chains. System
+  warps have staged effects, fleet framing and preserved simulation speed.
+  See [the sandbox spectacle guide](SANDBOX_SPECTACLE.md).
 - Dramatic reactor/magazine failures, scram controls, physical safety parts,
   powered wreck hazards and nine original exotic weapons across three new
   factions. Five seeded showcases and causal trial timelines support testing
@@ -40,6 +45,9 @@ auto-update and hardware qualification remain separate work.
 
 ## Verification and promotion limits
 
+- [VF-063 verification](VF063_VERIFICATION.md): compact fighter geometry,
+  local reactor failures, conserved debris, committed passes and cinematic
+  transfers, with both-build and published-save compatibility checks.
 - [VF-062 performance plan](VF062_PERFORMANCE_PLAN.md): planned movement,
   targeting, contact and presentation work, with explicit hardware 60 FPS gates.
   These are future targets, not implemented or qualified gains.

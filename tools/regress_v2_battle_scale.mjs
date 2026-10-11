@@ -18,7 +18,7 @@ const effectsOff=process.env.VF_EFFECTS_OFF==='1';
 const armamentsOff=process.env.VF_ARMAMENTS_OFF==='1';
 const expansionOff=process.env.VF_EXPANSION_OFF==='1';
 const teamworkOff=process.env.VF_TEAMWORK_OFF==='1'||doctrineOff,damageOff=process.env.VF_DAMAGE_OFF==='1';
-const components=process.env.VF_COMPONENTS==='1',baselineWasmOff=process.env.VF_BASELINE_WASM_OFF==='1',thrustersOff=process.env.VF_THRUSTERS_OFF==='1';
+const components=process.env.VF_COMPONENTS==='1',baselineWasmOff=process.env.VF_BASELINE_WASM_OFF==='1',thrustersOff=process.env.VF_THRUSTERS_OFF==='1',compactOff=process.env.VF_COMPACT_OFF==='1';
 const filename=process.env.VF_EVIDENCE_NAME;
 if(!filename||!/^[\w-]+\.json$/.test(filename))throw Error('A new VF_EVIDENCE_NAME is required');
 if(!sizes.every(n=>Number.isInteger(n)&&n>=62&&n%2===0)||![repeats,ticks,frames].every(n=>Number.isInteger(n)&&n>0)||!Number.isInteger(warm)||warm<0)throw Error('Invalid benchmark dimensions');
@@ -30,7 +30,7 @@ if(baselineWasmOff)await page.evaluateOnNewDocument(url=>{if(location.href===url
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 const median=a=>a.slice().sort((a,b)=>a-b)[Math.floor(a.length/2)];
 async function servedSource(url){const response=await fetch(url);if(!response.ok)throw Error('Cannot hash served entrypoint');const entry=await response.text(),names=[...new Set([...entry.matchAll(/<script\b[^>]*\bsrc=["']js\/([^"']+\.js)["']/g)].map(m=>m[1]))].sort(),modules={};for(const name of names){const module=await fetch(new URL('js/'+name,url));if(!module.ok)throw Error('Cannot hash served module '+name);modules[name]=hash(await module.text());}return{entrySHA256:hash(entry),modules};}
-const evidence={capturedAt:new Date().toISOString(),label:'software CPU/Canvas; hardware FPS unqualified',baselineCommit:process.env.VF_BASELINE_COMMIT||'unspecified',candidateParent:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),browser:await browser.version(),args,viewport:{width:1280,height:800,dpr:1},seed:79321,kind,edition,wasmOff,baselineWasmOff,thrustersOff,components,autonomous,doctrineOff,teamworkOff,damageOff,effectsOff,armamentsOff,expansionOff,repeats,measuredTicks:ticks,warmupTicks:warm,renderFrames:frames,stageProfiling:profile,excluded:['derived _staticMark'],battles:[],errors};
+const evidence={capturedAt:new Date().toISOString(),label:'software CPU/Canvas; hardware FPS unqualified',baselineCommit:process.env.VF_BASELINE_COMMIT||'unspecified',candidateParent:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),browser:await browser.version(),args,viewport:{width:1280,height:800,dpr:1},seed:79321,kind,edition,wasmOff,baselineWasmOff,thrustersOff,compactOff,components,autonomous,doctrineOff,teamworkOff,damageOff,effectsOff,armamentsOff,expansionOff,repeats,measuredTicks:ticks,warmupTicks:warm,renderFrames:frames,stageProfiling:profile,excluded:['derived _staticMark'],battles:[],errors};
 let completed=false,fatalError=null;
 async function prepare(url,ships){
  await gotoApp(page,url);await waitAppReady(page);await selectComputeBackend(page,'cpu');await selectRenderBackend(page,'canvas');
@@ -42,18 +42,20 @@ async function prepare(url,ships){
  return placed;
 }
 async function fixture(ships){
- const placed=await page.evaluate(kind==='swarm'?setupSwarmBattle:setupSustainedBattle,kind==='swarm'?{ships,expansionOff,...(armamentsOff?{armaments:false}:{})}:{kind,ships,expansionOff,...(armamentsOff?{armaments:false}:{})});
+ const placed=await page.evaluate(kind==='swarm'?setupSwarmBattle:setupSustainedBattle,kind==='swarm'?{ships,expansionOff,compactOff,...(armamentsOff?{armaments:false}:{})}:{kind,ships,expansionOff,compactOff,...(armamentsOff?{armaments:false}:{})});
  await page.evaluate(flags=>{if(flags.thrustersOff)vf().__test.setThrusterPhysics?.(false);if(flags.doctrineOff)vf().__test.setDoctrineCommitment?.(false);if(flags.teamworkOff)vf().__test.setTeamworkCommitment?.(false);if(flags.damageOff)vf().__test.setDamagePresentation?.(false);if(flags.effectsOff)vf().__test.setEffectsPresentation?.(false);},{thrustersOff,doctrineOff,teamworkOff,damageOff,effectsOff});
  await page.evaluate(autonomous=>{const t=vf().__test;t.state().options.shakes=false;if(autonomous)for(const s of t.state().ships)if(s.alive){s.order=null;s.scan=0;}t.refreshSpatialIndex();},autonomous);
  if(placed.ships!==ships)throw Error('Fixture truncated ships');
  placed.expansion=await page.evaluate(()=>{
   const root=vf(),t=root.__test,rules=root.__v2.configuration().rules,extras=t.__save.getExtra(),actors=t.state().ships.filter(s=>s.alive),componentActors=actors.filter(s=>s.componentState),tagged=actors.filter(s=>s.catastrophe);
-  return{modernRuntime:!!root.__catastrophe&&!!root.__exotic,rules:{catastrophe:rules.catastrophe??null,exotics:rules.exotics??null},markers:{catastrophe:extras.catastrophe??null,exotics:extras.exotics??null},actors:actors.length,componentActors:componentActors.length,taggedActors:tagged.length,versions:[...new Set(tagged.map(s=>s.catastrophe.version))]};
+  return{modernRuntime:!!root.__catastrophe&&!!root.__exotic,compactRuntime:typeof t.compactFighters==='function',edition:extras.v2?.edition??null,rules:{catastrophe:rules.catastrophe??null,exotics:rules.exotics??null,compactFighters:rules.compactFighters??null},markers:{catastrophe:extras.catastrophe??null,exotics:extras.exotics??null,compactFighters:extras.v2?.compactFighters??null},actors:actors.length,componentActors:componentActors.length,taggedActors:tagged.length,versions:[...new Set(tagged.map(s=>s.catastrophe.version))]};
  });
  const proof=placed.expansion,newMode=proof.modernRuntime&&!expansionOff;
  check(`${ships}: fixture expansion rules and actor metadata match requested mode`,newMode?
   proof.rules.catastrophe==='catastrophe-v1'&&proof.rules.exotics==='exotic-v1'&&proof.markers.catastrophe==='catastrophe-v1'&&proof.markers.exotics==='exotic-v1'&&proof.componentActors>0&&proof.taggedActors===proof.componentActors&&proof.versions.length===1&&proof.versions[0]==='catastrophe-v1':
   proof.rules.catastrophe===null&&proof.rules.exotics===null&&proof.markers.catastrophe===null&&proof.markers.exotics===null&&proof.taggedActors===0,JSON.stringify(proof));
+ const compactMode=proof.compactRuntime&&proof.edition==='v3'&&!compactOff,compactMarker=compactMode?'compact-fighters-v1':null;
+ check(`${ships}: fixture fighter rules match the requested historical or current mode`,proof.rules.compactFighters===compactMarker&&proof.markers.compactFighters===compactMarker,JSON.stringify({compactOff,...proof}));
  return placed;
 }
 async function capture(){return page.evaluate(async()=>{

@@ -1,5 +1,22 @@
 # Voidfront — Changelog
 
+## 2026-10-11 — VF-063: compact fighters and cinematic jumps
+
+- Scale new V3 fighter hulls, cells, mounts, mass and inertia coherently to 55%
+  of their former dimensions; preserve faction silhouettes, parts and weapons.
+- Give agile fighters committed firing passes and moving breakaways, with saved
+  maneuver state and existing manual/squadron priorities.
+- Keep fighter reactor failures inside their own core cells. Use small death
+  bursts, brief fragment cues and proportional wreck outlines; preserve capital
+  and bomber reactor blasts. Prevent old debris floors from creating extra mass
+  and momentum when compact fighters break apart.
+- Add bounded close-view exhaust traces, scale fighter muzzle flashes and draw
+  combat impacts once with directional shield feedback.
+- Stage cinematic system departures and arrivals, frame transferring fleets,
+  respect reduced effects and retain the player's chosen simulation speed.
+- Preserve archived fighter rules and exact save continuation. Add crowded-wing,
+  physical conservation and both-build browser gates against actual VF-061.
+
 ## 2026-10-11 — VF-061: dramatic destruction and exotic factions
 
 - Add reactor warning windows, scram and safe blackouts, finite directional

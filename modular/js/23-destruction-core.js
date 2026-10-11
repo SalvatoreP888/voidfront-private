@@ -5,8 +5,7 @@
  const VERSION='catastrophe-v1',STATES=new Set(['stable','compromised','failing','safe','spent']);
  const finite=(v,f=0)=>Number.isFinite(v)?v:f,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),clone=v=>JSON.parse(JSON.stringify(v));
  const ref=b=>(b.isWreck?'w:':'s:')+String(b.id),rows=s=>[...s.reactors,...s.magazines,...s.engines,...s.supports];
- const mass=b=>Math.max(.08,finite(b.bodyMass,finite(b.massReference,finite(b.d?.mass,10))));
- const spin=b=>finite(b.isWreck?b.w:b.omega),inertia=b=>Math.max(.01,finite(b.inertia,finite(b.bodyInertia,mass(b)*Math.max(1,finite(b.r,1))**2*.5)));
+ const spin=b=>finite(b.isWreck?b.w:b.omega);
  const center=b=>{const c=Math.cos(finite(b.angle)),s=Math.sin(finite(b.angle)),x=finite(b.comX),y=finite(b.comY);return{x:finite(b.x)+x*c-y*s,y:finite(b.y)+x*s+y*c};};
  function validateBody(s){
   if(!s||s.version!==VERSION||typeof s.origin!=='string'||!['auto','manual'].includes(s.safety)||typeof s.deathCommitted!=='boolean')throw Error('Invalid catastrophe body.');
@@ -28,9 +27,11 @@
   return data;
  }
  function create(host={}){
+  const mass=b=>Math.max(host.physicalFloor?.(b,.08)??.08,finite(b.bodyMass,finite(b.massReference,finite(b.d?.mass,10)))),inertia=b=>Math.max(host.physicalFloor?.(b,.01)??.01,finite(b.inertia,finite(b.bodyInertia,mass(b)*Math.max(1,finite(b.r,1))**2*.5)));
   let serial=0,queue=[],contacts=new Map(),completed=new Set(),healthCache=new WeakMap(),observedRevision=new WeakMap(),originBodies=new WeakMap(),relinkOrigins=false;const components=host.components||{},catalog=components.catalog||{};
   const world=()=>host.world?.()||{ships:[],wrecks:[],rounds:[],sim:0,tick:0},now=()=>finite(world().sim),all=()=>[...(world().ships||[]),...(world().wrecks||[])];
   const hull=b=>host.hull?.(b)||b.vox||b.model;
+  const smallReactor=b=>host.smallReactor?.(b)===true,reactorRadius=b=>Math.max(.5,Math.min(32,finite(b.r)*.8));
   // A host can identify its immutable shared templates with a finite sentinel.
   // Mutable or unversioned material retains volume/revision invalidation.
   const materialRevision=(b,v)=>typeof host.revision==='function'?host.revision(b,v):v?.version;
@@ -44,7 +45,7 @@
   }
   function originalBody(b){if(relinkOrigins)linkOrigins();const original=originBodies.get(b),origin=b.catastrophe?.origin;return original&&ref(original)===origin&&original.catastrophe?.origin===origin?original:ref(b)===origin?b:null;}
   function appendTimeline(b,e){if(!b?.catastrophe||b.catastrophe.timeline.some(row=>row.id===e.id))return;b.catastrophe.timeline.push({...e});if(b.catastrophe.timeline.length>512)b.catastrophe.timeline.splice(0,b.catastrophe.timeline.length-512);}
-  function event(b,r,kind,extra={}){const e={id:VERSION+':'+(++serial),kind,at:now(),body:ref(b),component:r?.uid||'',part:r?.part??-1,by:r?.by??-1,sourceId:r?.sourceId??-1,cause:r?.cause||'collision',...point(b,r||{x:0,y:0}),...extra};const record={id:e.id,kind:e.kind,at:e.at,component:e.component,by:e.by,cause:e.cause,part:e.part,x:e.x,y:e.y};appendTimeline(b,record);const original=originalBody(b);if(original&&original!==b&&original.catastrophe?.origin===b.catastrophe?.origin)appendTimeline(original,record);host.effect?.(e);return e;}
+  function event(b,r,kind,extra={}){const e={id:VERSION+':'+(++serial),kind,at:now(),body:ref(b),component:r?.uid||'',part:r?.part??-1,by:r?.by??-1,sourceId:r?.sourceId??-1,cause:r?.cause||'collision',...point(b,r||{x:0,y:0}),...extra};if((r?.kind==='reactor'||['hull-loss','section-detached','debris-impact','engine-exhausted'].includes(kind))&&smallReactor(b)){e.compact=true;e.radius=reactorRadius(b);if(!/warning/.test(kind))e.duration=.3;}const record={id:e.id,kind:e.kind,at:e.at,component:e.component,by:e.by,cause:e.cause,part:e.part,x:e.x,y:e.y};appendTimeline(b,record);const original=originalBody(b);if(original&&original!==b&&original.catastrophe?.origin===b.catastrophe?.origin)appendTimeline(original,record);host.effect?.(e);return e;}
   function initShip(b){
    if(b.catastrophe?.version===VERSION)return b.catastrophe;const bp=b.model?.blueprint;if(!bp)return null;const v=hull(b),origin=ref(b),state={version:VERSION,origin,safety:'auto',deathCommitted:false,reactors:[],magazines:[],engines:[],supports:[],timeline:[]};
    for(let part=0;part<bp.parts.length;part++){const p=bp.parts[part];let key=p.kind==='reactor'?'reactors':p.kind==='ammo'?'magazines':['thruster','maneuver'].includes(p.kind)?'engines':['isolationBus','blastBulkhead','ventPanel'].includes(p.kind)?'supports':null;if(!key)continue;
@@ -92,6 +93,10 @@
   function nearby(x,y,r){if(host.query)return host.query(x,y,r)||[];return all().filter(b=>b.alive!==false&&Math.hypot(finite(b.x)-x,finite(b.y)-y)<=r+finite(b.r));}
   function blast(b,r,e){
    const p=point(b,r);event(b,r,'reactor-'+(r.health>.1?'breach':'meltdown'),{energy:e.energy,radius:e.radius,eventId:e.id});
+   // Compact fighter cores vent into their own cells. The host keeps ordinary
+   // damage accounting/topology while excluding adjacent magazines and ships.
+   // Fragment type survives refracture and saves, so this needs no ancestor.
+   if(smallReactor(b)){host.localReactorFailure?.(b,r,{...e,x:p.x,y:p.y});return;}
    const targets=nearby(p.x,p.y,e.radius).slice().sort((a,c)=>ref(a).localeCompare(ref(c)));
    for(const t of targets){if(t.alive===false)continue;let dx=t.x-p.x,dy=t.y-p.y,d=Math.hypot(dx,dy);if(d>e.radius+finite(t.r))continue;const n=d||1;dx/=n;dy/=n;const hit=host.surface?.(t,p.x,p.y,t.x,t.y)||{x:t.x-dx*Math.min(finite(t.r),d),y:t.y-dy*Math.min(finite(t.r),d)};
     if(t!==b&&host.obstruction?.(p.x,p.y,hit.x,hit.y,{source:b,target:t,catastrophe:true}))continue;const attenuation=clamp(1-Math.max(0,d-finite(t.r))/e.radius,.03,1);const protector=t===b&&protectedBy(t,r).bulkhead?.3:1,energy=e.energy*attenuation*protector;
@@ -163,7 +168,7 @@
   function step(dt=1/60){
    if(!Number.isFinite(dt)||dt<=0||dt>1)throw Error('Use a finite catastrophe step.');const at=now(),bodies=all().filter(b=>b.catastrophe).sort((a,b)=>ref(a).localeCompare(ref(b)));
    for(const b of bodies){const s=b.catastrophe,v=hull(b),revision=materialRevision(b,v),seen=observedRevision.get(b);if(b.alive!==false&&(!Number.isFinite(revision)||!seen||seen.volume!==v||seen.revision!==revision))onDamage(b,{by:b.damageBy,cause:'component hit'});
-    for(const r of s.reactors){if(r.status==='failing'){r.fuse=Math.max(0,r.due-at);if(at+1e-9>=r.due){const energy=r.charge*(r.health>.1?.85:1.35);r.charge=0;r.status='spent';r.fuse=0;enqueue(b,r,'reactor',energy,Math.max(14,Math.sqrt(energy)*4));}}}
+    for(const r of s.reactors){if(r.status==='failing'){r.fuse=Math.max(0,r.due-at);if(at+1e-9>=r.due){const energy=r.charge*(r.health>.1?.85:1.35);r.charge=0;r.status='spent';r.fuse=0;enqueue(b,r,'reactor',energy,smallReactor(b)?reactorRadius(b):Math.max(14,Math.sqrt(energy)*4));}}}
     for(const r of s.magazines){if(r.status!=='failing')continue;r.fuse=Math.max(0,r.due-at);if(at+1e-9<r.due)continue;if(r.reserve<=0){r.status='spent';continue;}const use=Math.min(r.reserve,Math.max(12,r.capacity/4));r.reserve-=use;r.bursts++;enqueue(b,r,'magazine',use*.6,Math.max(6,Math.sqrt(use)));if(r.reserve<=1e-9){r.reserve=0;r.status='spent';r.fuse=0;}else{r.fuse=.55;r.due=at+r.fuse;}}
     for(const r of s.engines)driveDetached(b,r,dt);
    }

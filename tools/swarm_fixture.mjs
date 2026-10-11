@@ -1,13 +1,13 @@
 // Browser-serializable, fixed-seed battle. No caps, balance overrides or camera
 // shortcuts: both builds run the same real weapons, collisions and wreck rules.
-export function setupSwarmBattle({ships = 460,armaments,expansionOff=false} = {}) {
+export function setupSwarmBattle({ships = 460,armaments,expansionOff=false,compactOff=false} = {}) {
   if (!Number.isInteger(ships) || ships < 62 || ships % 2) throw new Error("Swarm size must be an even integer >= 62");
   const fightersPerTeam = ships / 2 - 30;
   const t = document.getElementById('vf').__test;
   t.pause(true);
   // Historical comparisons disable expansion rules before any fixture actor
   // is spawned. The reset-button path otherwise retains its original defaults.
-  if(t.resetWithArmaments&&(armaments!==undefined||expansionOff))t.resetWithArmaments(armaments===undefined?true:armaments,expansionOff?{catastrophe:false,exotics:false}:undefined);else document.getElementById('reset').click();
+  if(t.resetWithArmaments&&(armaments!==undefined||expansionOff||compactOff))t.resetWithArmaments(armaments===undefined?true:armaments,{...(expansionOff?{catastrophe:false,exotics:false}:{}),...(compactOff?{compactFighters:false}:{})});else document.getElementById('reset').click();
   t.pause(true);
   const st = t.state();
   st.options.production = false;

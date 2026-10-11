@@ -3,6 +3,16 @@
  * projectiles, contact tests, damage, RNG, or the fixed simulation cadence. */
 (function(root){'use strict';
  const VERSION='warship-v1',HORIZON=1.4;
+ // Independent from warship-v1: archived fleets keep their original geometry
+ // unless they explicitly opt into the compact strike-craft rule.
+ const COMPACT_FIGHTERS_VERSION='compact-fighters-v1',COMPACT_FIGHTER_SCALE=.55;
+ const compactDefinitions=new WeakMap();
+ function compactDefinition(base,type,enabled){
+  if(!enabled||type!=='fighter')return base;
+  let d=compactDefinitions.get(base);
+  if(!d){d={...base,r:base.r*COMPACT_FIGHTER_SCALE,mass:base.mass*COMPACT_FIGHTER_SCALE*COMPACT_FIGHTER_SCALE};compactDefinitions.set(base,d);}
+  return d;
+ }
  const hullFactors=Object.freeze({frigate:1.2,destroyer:2,cruiser:3,battleship:6,carrier:6,flagship:6,bastion:6,spear:4});
  const cache=new WeakMap();
  function definition(base,type){
@@ -119,6 +129,6 @@
   // Bypass command smoothing, not physical acceleration or mounted jets.
   return{vx:vx*.45+pilot.evadeX*cruise,vy:vy*.45+pilot.evadeY*cruise,active:true};
  }
- const api=Object.freeze({VERSION,HORIZON,hullFactors,definition,casing,reinforceBlueprint,threatTime,ThreatField,evade});
+ const api=Object.freeze({VERSION,HORIZON,COMPACT_FIGHTERS_VERSION,COMPACT_FIGHTER_SCALE,compactDefinition,hullFactors,definition,casing,reinforceBlueprint,threatTime,ThreatField,evade});
  if(typeof module==='object'&&module.exports)module.exports=api;else root.VFCombatRefinement=api;
 })(typeof globalThis==='object'?globalThis:this);
