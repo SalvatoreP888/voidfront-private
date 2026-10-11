@@ -724,6 +724,9 @@ function updateSaucerMount(s,m,part,index,kit){
  Visual.shot(x,y,m.angle,s.model.cs*3,kit.kind,sim);state.energy-=kit.energy;state.shots+=kit.pellets;m.cooldown=kit.cd*pacedCycle(s,kit.kind);m.heat+=.25;m.charging=false;m.charge=0;s.lastShot=sim;
  if(!applyProjectileRecoil(s,launch))impactImpulse(s,pose.x,pose.y,-nx*energy*.06,-ny*energy*.06);flash(x,y,5+s.r*.015);audioGun(s);
 }
+function frontierMagazineReserve(s){
+ let reserve=0;for(const row of s.catastrophe?.magazines||[])if(row.status!=='spent'&&row.status!=='failing'&&s.componentState.health[row.part]>=.25)reserve+=row.reserve;return reserve;
+}
 function updateFrontierMount(s,m,part,index,kit){
  if(!frontierEnabled)return;const state=s.componentState,out=state.output,heading=s.angle+part.rotation*Math.PI/2;
  const speed=pacedShotSpeed(kit.speed,kit.kind);let target=null,aim=null,pose=null;
@@ -750,7 +753,7 @@ function updateFrontierMount(s,m,part,index,kit){
    if(Math.abs(angdiff(aim.angle,m.angle))>.10||dist(pose,target)>kit.range+(target.r||0)||!terranClearLane(s,pose.x,pose.y,target.x+(target.vx||0)*aim.time,target.y+(target.vy||0)*aim.time,.6))return null;
    return{id:target.id||target._impactId||1};
   },
-  ready(){return state.energy>=kit.energy&&(s.catastrophe?.magazines||[]).reduce((n,r)=>n+(!['spent','failing'].includes(r.status)&&state.health[r.part]>=.25?r.reserve:0),0)>=kit.ammoCost;},
+  ready(){return state.energy>=kit.energy&&frontierMagazineReserve(s)>=kit.ammoCost;},
   fire(){
    if(!catastrophe.consumeAmmo(s,part.kind,kit.ammoCost))return false;
    const nx=Math.cos(m.angle),ny=Math.sin(m.angle),x=pose.x+nx*s.model.cs*1.2,y=pose.y+ny*s.model.cs*1.2,launch=projectileLaunchFrame(s,x,y),pellets=kit.pellets||1;
@@ -4284,11 +4287,12 @@ function updateEscalationHUD(){
  const saucer=sel.length===1&&s?.componentState&&s.model.blueprint.parts.some(p=>Components.weapons[p.kind]?.saucer||Components.weapons[p.kind]?.frontier);
  panel.hidden=sel.length!==1||!s?.extraArsenal&&!saucer;
  if(saucer){
-  $('escalationHeading').textContent=s.factionKey==='frontier'||blueprintUsesFrontier(s.model.blueprint)?'FRONTIER KINETIC ARSENAL':'LENSING ARSENAL';const groups=new Map(),state=s.componentState;
-  for(let i=0;i<s.model.blueprint.parts.length;i++){const part=s.model.blueprint.parts[i],kit=Components.weapons[part.kind],m=state.mounts[i];if((!kit?.saucer&&!kit?.frontier)||!m)continue;let row=groups.get(part.kind);if(!row){row={name:Components.catalog[part.kind].name,total:0,online:0,charge:0,cooling:Infinity};groups.set(part.kind,row);}row.total++;if(state.health[i]>=.25&&state.output.power>0&&state.output.core>0&&state.output.bridge>0){row.online++;if(m.charging)row.charge++;if(m.cooldown>0)row.cooling=Math.min(row.cooling,m.cooldown);}}
+  const frontier=blueprintUsesFrontier(s.model.blueprint),reserve=frontier?frontierMagazineReserve(s):0;
+  $('escalationHeading').textContent=frontier?'FRONTIER KINETIC ARSENAL':'LENSING ARSENAL';const groups=new Map(),state=s.componentState;
+  for(let i=0;i<s.model.blueprint.parts.length;i++){const part=s.model.blueprint.parts[i],kit=Components.weapons[part.kind],m=state.mounts[i];if((!kit?.saucer&&!kit?.frontier)||!m)continue;let row=groups.get(part.kind);if(!row){row={name:Components.catalog[part.kind].name,total:0,online:0,charge:0,firing:0,cooling:Infinity,frontier:kit.frontier===true,ammo:reserve>=(kit.ammoCost||0),energy:state.energy>=kit.energy};groups.set(part.kind,row);}row.total++;if(state.health[i]>=.25&&state.output.power>0&&state.output.core>0&&state.output.bridge>0){row.online++;if(m.charging)row.charge++;if(m.burstLeft>0)row.firing++;if(m.cooldown>0)row.cooling=Math.min(row.cooling,m.cooldown);}}
   const host=$('escalationRows'),keys='veyra:'+[...groups.keys()].join('|');
   if(host.dataset.keys!==keys){host.replaceChildren();host.dataset.keys=keys;for(const row of groups.values()){const el=document.createElement('div');el.className='escalation-row';el.innerHTML='<span></span><b></b><small></small>';host.append(el);}}
-  [...groups.values()].forEach((row,i)=>{const el=host.children[i];el.querySelector('span').textContent=row.name;el.querySelector('b').textContent=row.online+'/'+row.total;el.querySelector('small').textContent=!row.online?'OFFLINE':row.charge?'CHARGING':Number.isFinite(row.cooling)?'COOL '+row.cooling.toFixed(1)+'s':'READY';el.dataset.active=String(!!row.charge);});
+  [...groups.values()].forEach((row,i)=>{const el=host.children[i];el.querySelector('span').textContent=row.name;el.querySelector('b').textContent=row.online+'/'+row.total;el.querySelector('small').textContent=!row.online?'OFFLINE':row.frontier&&!row.ammo?'NO AMMO':row.frontier&&!row.energy?'LOW ENERGY':row.frontier&&row.firing?'FIRING':row.charge?'CHARGING':Number.isFinite(row.cooling)?'COOL '+row.cooling.toFixed(1)+'s':'READY';el.dataset.active=String(!!row.charge||row.frontier&&!!row.firing);});
  }else if(!panel.hidden){
   $('escalationHeading').textContent='SPECIALIST ARSENAL';const groups=new Map();
   for(const m of s.extraArsenal.mounts){const cfg=ESC_GUNS[m.weapon];let row=groups.get(m.weapon);if(!row){row={name:cfg.label,total:0,online:0,charge:0,firing:0,cooling:Infinity,heat:0};groups.set(m.weapon,row);}row.total++;if(mountIntegrity(s,m)>=.22&&s.systems.core>=.12){row.online++;if(m.state==='charging')row.charge++;if(m.state==='burst'||m.state==='firing')row.firing++;if(m.state==='cooling')row.cooling=Math.min(row.cooling,m.timer);row.heat=Math.max(row.heat,m.heat||0);}}
@@ -4297,6 +4301,7 @@ function updateEscalationHUD(){
   [...groups.values()].forEach((row,i)=>{const el=host.children[i];el.querySelector('span').textContent=row.name;el.querySelector('b').textContent=row.online+'/'+row.total;el.querySelector('small').textContent=!escalationOptions.enabled?'DISABLED':!row.online?'SEVERED':row.firing?'FIRING':row.charge?'CHARGING':Number.isFinite(row.cooling)?'COOL '+row.cooling.toFixed(1)+'s':'READY';el.dataset.active=String(!!row.firing||!!row.charge);});
  }
  const key=factionChoice[1];$('arsenalDoctrine').textContent=(ESC_PROFILES[key]||{title:faction(1).name.toUpperCase()+' BATTERIES'}).title;$('arsenalNotes').textContent=(ESC_PROFILES[key]||{note:faction(1).descriptor}).note;
+ if(saucer&&blueprintUsesFrontier(s.model.blueprint)){$('arsenalDoctrine').textContent=s.factionKey==='frontier'?Frontier.doctrine.name:'PHYSICAL KINETIC BATTERIES';$('arsenalNotes').textContent=s.factionKey==='frontier'?Frontier.doctrine.detail:'Frontier mounts use live power and finite physical magazines. Intercept torpedoes, flank fixed accelerators, or sever their support.';}
  $('arsenalStats').textContent=escalationStats.railShots.toLocaleString()+' RAIL SLUGS · '+escalationStats.bioShots.toLocaleString()+' BIO ROUNDS\n'+escalationStats.clusters.toLocaleString()+' CLUSTER RELEASES · '+escalationStats.combos.toLocaleString()+' ACID / RUPTURE COMBOS';
 }
 function loadArsenalTrial(){if(isAncientSide(1))return loadAncientEncounter();

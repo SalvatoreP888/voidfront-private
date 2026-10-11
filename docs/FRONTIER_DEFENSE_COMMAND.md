@@ -63,7 +63,8 @@ Choose **Frontier Defense Command** on either side of **V3 Battle**, including
 mirror battles. Load any of its eight ships in **Shipyard**, use **Hull / Systems**
 and the **FRONT →** cue, edit it, deploy it or use **Test ship**. Fleet Studio
 supports Frontier stock ships in scenes, trials, custom rosters and rematches.
-The selected-ship arsenal panel displays real mount readiness and charge.
+The selected-ship arsenal panel displays real mount readiness, charge, pending
+burst fire, depleted ammunition and insufficient firing energy.
 
 The standalone application is generated from modular source using
 `python3 tools/build_monolith.py --manifest tools/build_manifest.json`.
