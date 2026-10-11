@@ -32,7 +32,7 @@ import json
 import pathlib
 import sys
 
-BUILDER_VERSION = "vf061-1"
+BUILDER_VERSION = "vf064-1"
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 INDEX = ROOT / "modular" / "index.html"
@@ -52,6 +52,7 @@ INPUTS = [
     ("js", "js/06-v2-core.js", '<script src="{rel}"></script>'),
     ("js", "js/05-save-codec.js", '<script src="{rel}"></script>'),
     ("js", "js/24-faction-expansion.js", '<script src="{rel}"></script>'),
+    ("js", "js/27-frontier-fleet.js", '<script src="{rel}"></script>'),
     ("js", "js/07-v2-assets.js", '<script src="{rel}"></script>'),
     ("js", "js/09-performance-core.js", '<script src="{rel}"></script>'),
     ("js", "js/10-component-core.js", '<script src="{rel}"></script>'),

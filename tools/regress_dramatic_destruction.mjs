@@ -133,7 +133,9 @@ try{
  record('Trial report uses observed scram and supplied-refit events',reportEvents.scrams===20&&reportEvents.refits===20&&reportEvents.events>=40,reportEvents);
  await page.click('#studioOpen');await page.click('[data-studio-tab="trials"]');
  record('Actor-wide refit events do not invent a component-zero reference',await page.$eval('#studioResults .studio-causal-timeline',n=>!n.textContent.includes('component 0')));
- await page.click('#studioResults .studio-causal-timeline summary');
+ // Results replace their DOM during live polling. Reacquire the disclosure
+ // if it refreshes during Puppeteer's scroll/visibility checks.
+ await page.locator('#studioResults .studio-causal-timeline summary').setTimeout(5000).click();
  const reading=await page.evaluate(()=>{const timeline=document.querySelector('#studioResults .studio-causal-timeline'),list=timeline.querySelector('ol'),content=document.querySelector('#studioDialog .studio-content');list.scrollTop=Math.min(120,list.scrollHeight-list.clientHeight);window.__vf061TimelineProbe={node:timeline,at:performance.now(),scroll:list.scrollTop,content:content.scrollTop};return{open:timeline.open,scroll:list.scrollTop};});
  record('The real timeline disclosure opens and exposes scrollable events',reading.open&&reading.scroll>0,reading);
  await page.waitForFunction(()=>{const old=window.__vf061TimelineProbe,node=document.querySelector('#studioResults .studio-causal-timeline');return node!==old.node&&performance.now()-old.at>=650;},{timeout:5000,polling:50});

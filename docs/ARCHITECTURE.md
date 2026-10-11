@@ -1,4 +1,4 @@
-# Architecture (current source, 2026-10-10)
+# Architecture (current source, 2026-10-11)
 
 The source of truth is `modular/`. `tools/build_monolith.py` generates
 `Voidfront_Ancients_Ascendant.html` in the ordered `INPUTS` list and records
@@ -38,6 +38,7 @@ world and compatibility facade.
 | `modular/js/24-faction-expansion.js` | Three faction identities, 24 authored blueprints and exotic weapon/safety component definitions |
 | `modular/js/25-exotic-arsenal.js` | Material anchors, conductive paths, tethers, stress and claims on existing wrecks; persisted physical weapon state |
 | `modular/js/26-catastrophe-presentation.js` | Bounded read-only hazard/effect rendering, editor risk inspection and causal timeline presentation |
+| `modular/js/27-frontier-fleet.js` | Frontier identity, eight authored assemblies, four finite mounted kinetic systems and local combined-arms doctrine; `frontier-v1` |
 | `modular/js/03-main.js` | Authoritative state, fixed tick orchestration, combat/damage, production/campaign, scene/HUD/audio and test/restore hooks |
 | `modular/js/08-v2-ui.js` | V3 Battle workspace, persistence/import/export and responsive setup controls |
 | `modular/js/11-shipyard-ui.js` | Component editor, blueprint storage/import/export and deployment |

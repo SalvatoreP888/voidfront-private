@@ -9,6 +9,7 @@ export const references = {
   vf055:'baadbb6a5ea090e89256c17927b0ee0482d42e18',
   vf056:'78b4e22a60647742bf21bf845a3626e0b2d60202',
   vf057:'0a89311e9e668993c1f09c8869b42c3568de55e2',
+  vf063:'169e760e208667c52d5ed3dc73c4dce761238bb3',
   vf061:'486f70c436717fd2b3e0b88ae93a1f6dcc5f4b11',
 };
 export const defaults = {VF_REPEAT:'1', VF_COMPONENTS:'1', VF_EDITION:'v3'};
@@ -22,7 +23,7 @@ const pureNames = ['steering_kernel','v2_core','v2_save','specialist_registry','
   'discarded_goals','damage_presentation','teamwork','target_buckets','threat_queries','empty_motion',
   'frontline','veyra','combat_refinement','import_limits','hud_metrics','electron_policy','fleet_studio',
   'catastrophe','faction_expansion','exotic_arsenal','catastrophe_save','catastrophe_presentation','compute_grid','workspace_storage','recoil_physics','native_balance','mount_target','movement_perf',
-  'compact_fighter_scale','compact_fighter_tactics','compact_fighter_art','warp_cinematics','contact_effect_routing','fighter_reactors','fighter_fragment_conservation'];
+  'compact_fighter_scale','compact_fighter_tactics','compact_fighter_art','warp_cinematics','contact_effect_routing','fighter_reactors','fighter_fragment_conservation','frontier','frontier_save'];
 const pureMjs = new Set(['steering_kernel']);
 const core = [
   'standalone-build','steering-build',
@@ -33,8 +34,8 @@ steps.push({id:'standalone-build', executable:'python', args:['tools/build_monol
 steps.push({id:'steering-build', executable:'node', args:['tools/build_steering_wasm.mjs','--check'], browser:false, env:{}, reports:[]});
 const browser = (id, file = `tools/regress_${id}.mjs`, options = {}) => node(id, file, {browser:true, ...options});
 const smoke = [...core,
-  ...['input_ui','blueprint_storage','import_ui','stock_model_cache','alpha','v2','shipyard','save','fleet_studio','dramatic_destruction','new_factions','expansion_hardening','fighter_cinematics','render_parity'].map(name => browser(name, `tools/regress_${name}.mjs`,
-    {env:name === 'fighter_cinematics' ? {VF_FIGHTER_REFERENCE_URL:'$vf061'} : {},
+  ...['input_ui','blueprint_storage','import_ui','stock_model_cache','alpha','v2','shipyard','save','fleet_studio','dramatic_destruction','new_factions','expansion_hardening','fighter_cinematics','render_parity','frontier'].map(name => browser(name, `tools/regress_${name}.mjs`,
+    {env:name === 'frontier' ? {VF_FRONTIER_REFERENCE_URL:'$vf063'} : name === 'fighter_cinematics' ? {VF_FIGHTER_REFERENCE_URL:'$vf061'} : {},
      reports:name === 'input_ui' ? ['VF_INPUT_UI_REPORT'] : name === 'shipyard' ? ['VF_SHIPYARD_REPORT'] : name === 'fighter_cinematics' ? ['VF_FIGHTER_REPORT'] : []})),
 ];
 const archiveCases = [
@@ -48,10 +49,10 @@ const archiveCases = [
 ];
 const archive = archiveCases.map(([name, variable, reference, report]) => browser(`archive-${name}`, `tools/regress_${name}.mjs`,
   {env:{[variable]:`$${reference}`}, reports:report ? [report] : []}));
-const standalone = ['fleet_studio','dramatic_destruction','new_factions','expansion_hardening','fighter_cinematics','render_parity','input_ui','blueprint_storage','import_ui','stock_model_cache','v2','shipyard','armaments','specialist_registry','damage_presentation',
+const standalone = ['frontier','fleet_studio','dramatic_destruction','new_factions','expansion_hardening','fighter_cinematics','render_parity','input_ui','blueprint_storage','import_ui','stock_model_cache','v2','shipyard','armaments','specialist_registry','damage_presentation',
   'contact_kernel','contact_motion', ...archiveCases.map(row => row[0])].map(name => {
   const archiveCase = archiveCases.find(row => row[0] === name);
-  const env = archiveCase ? {[archiveCase[1]]:`$${archiveCase[2]}`} : name === 'fighter_cinematics' ? {VF_FIGHTER_REFERENCE_URL:'$vf061'} : {};
+  const env = archiveCase ? {[archiveCase[1]]:`$${archiveCase[2]}`} : name === 'frontier' ? {VF_FRONTIER_REFERENCE_URL:'$vf063'} : name === 'fighter_cinematics' ? {VF_FIGHTER_REFERENCE_URL:'$vf061'} : {};
   return browser(`standalone-${name}`, `tools/regress_${name}.mjs`, {app:'standalone', env:{...env, VF_APP_PATH:'Voidfront_Ancients_Ascendant.html'},
     reports:archiveCase?.[3] ? [archiveCase[3]] : name === 'shipyard' ? ['VF_SHIPYARD_REPORT'] : name === 'damage_presentation' ? ['VF_DAMAGE_REPORT'] : name === 'armaments' ? ['VF_ARMAMENT_REPORT'] : name === 'input_ui' ? ['VF_INPUT_UI_REPORT'] : name === 'fighter_cinematics' ? ['VF_FIGHTER_REPORT'] : []});
 });
@@ -69,6 +70,7 @@ const releaseOther = ['contact_packets','reinforcement_ui','damage_presentation'
 const comparisonDefaults = {VF_BATTLE_SIZES:'1000,2000', VF_AUTONOMOUS:'1'};
 const sameJs = {VF_BASELINE_URL:'$candidate?v3-reference=js', VF_BASELINE_COMMIT:'same content, ordered JS arithmetic', VF_BASELINE_WASM_OFF:'1'};
 const releaseComparisons = [
+  browser('frontier-performance','tools/perf_frontier.mjs'),
   browser('armament-scale','tools/regress_armament_scale.mjs', {env:{VF_ARMAMENT_REFERENCE_URL:'$vf057', VF_BATTLE_SIZES:'1000,2000'}, reports:['VF_ARMAMENT_SCALE_REPORT']}),
   browser('scale-native-js','tools/regress_v2_battle_scale.mjs', {env:{...comparisonDefaults, ...sameJs}}),
   browser('scale-vf056','tools/regress_v2_battle_scale.mjs', {env:{...comparisonDefaults,
@@ -81,7 +83,7 @@ const releaseComparisons = [
 ];
 // VF-057 stock geometry and old arsenal state are checked by the paired scale
 // fixture; the ordinary armaments UI suite does not consume a reference URL.
-compatibility.push(releaseComparisons[0]);
+compatibility.push(releaseComparisons.find(id=>id==='armament-scale'));
 export const gpuCapability = {id:'gpu-capability', executable:'node', args:['tools/regress_gpu_capability.mjs'], browser:true, app:'candidate', env:{}, reports:[]};
 export const tests = Object.fromEntries(steps.map(step => [step.id, step]));
 export const profiles = {core, smoke, compatibility, release:[...new Set([...smoke, ...compatibility, ...releaseOther, ...releaseComparisons])]};

@@ -12,7 +12,7 @@ const hash=v=>crypto.createHash('sha256').update(JSON.stringify(v)).digest('hex'
 const blueprints=[];
 for(const faction of Object.keys(E.factions))for(const type of E.classes)blueprints.push(C.preset(faction,type,A));
 check('All 146 previous stock blueprints, role counts, mass geometry and supplied outputs remain exact',()=>{
- const references={};for(const [f,d]of Object.entries(A.designs))if(!E.factions[f])for(const t of d.allowed){const b=C.preset(f,t,A),m=C.compile(b);references[f+':'+t]={id:b.id,bp:b,counts:Array.from(m.roles),mass:C.massGeometry(m),outputs:C.outputs(b)};}
+ const references={};for(const [f,d]of Object.entries(A.designs))if(f!=='frontier'&&!E.factions[f])for(const t of d.allowed){const b=C.preset(f,t,A),m=C.compile(b);references[f+':'+t]={id:b.id,bp:b,counts:Array.from(m.roles),mass:C.massGeometry(m),outputs:C.outputs(b)};}
  assert.equal(Object.keys(references).length,146);
  // Captured from 4bbac6c before the catalogue/faction expansion was applied.
  assert.equal(hash(references),'d84aff90674ee398d658ca9fc4bb4c4fa0dfd7ceb356c2a01bc325ba5b29f68c');
@@ -61,7 +61,7 @@ check('Building all new presets does not consume randomness, mutate metadata or 
  assert.equal(hash([E.factions,E.specs,E.weapons,E.assemblies]),before);
 });
 check('UMD browser construction matches Node geometry and catalogue exactly',()=>{
- const context=vm.createContext({});for(const file of ['24-faction-expansion.js','10-component-core.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../modular/js',file),'utf8'),context);
+ const context=vm.createContext({});for(const file of ['24-faction-expansion.js','27-frontier-fleet.js','10-component-core.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../modular/js',file),'utf8'),context);
  const B=context.VFComponents;assert.deepEqual(JSON.parse(JSON.stringify(B.catalog)),C.catalog);for(const b of blueprints)assert.deepEqual(JSON.parse(JSON.stringify(B.preset(b.faction,b.shipClass))),b);
 });
 console.log(`Faction expansion: ${checks} contracts passed; 24 authored designs and 146 preserved baselines.`);

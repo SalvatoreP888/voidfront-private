@@ -230,3 +230,5 @@ New Veyra saves include charge, cooldown, mount health and in-flight disc
 guidance. Earlier executables cannot load this new faction. VF-054 continues
 existing faction saves without regenerating their designs or changing their
 combat rules.
+
+Frontier Defense Command adds eight editable stock hulls and four physical kinetic mounts to the full catalogue. The [Frontier guide](FRONTIER_DEFENSE_COMMAND.md) explains their charge, finite ammunition, recoil and counterplay.

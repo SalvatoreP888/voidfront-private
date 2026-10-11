@@ -17,7 +17,7 @@ const check=(name,pass,detail)=>{reporter.check(name,pass,JSON.stringify(detail)
 try{
  await page.setViewport({width:1280,height:800});await gotoApp(page,new URL(process.env.VF_APP_PATH||'',resolveBaseUrl()).href);await waitAppReady(page);await selectComputeBackend(page,'cpu');await selectRenderBackend(page,'canvas');await page.evaluate(()=>vf().__test.pause(true));
  const factions=await page.evaluate(()=>vf().__v3.factions().map(f=>({key:f.key,name:f.name,classes:f.classes})));
- check('All nineteen authored factions are present',factions.length===19,factions.map(f=>f.key));
+ check('All twenty authored factions are present',factions.length===20,factions.map(f=>f.key));
  for(const faction of factions){
   const row=await page.evaluate(async faction=>{
    const g=vf(),t=g.__test,v=g.__v3,C=VFComponents;

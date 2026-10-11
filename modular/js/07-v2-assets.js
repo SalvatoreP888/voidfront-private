@@ -2,10 +2,10 @@
  * Logical asset identity is faction/class/version, independent of allegiance.
  */
 (function (root, factory) {
-  const api = factory(typeof module !== 'undefined' && module.exports ? require('./24-faction-expansion.js') : root.VFFactionExpansion);
+  const api = factory(typeof module !== 'undefined' && module.exports ? require('./24-faction-expansion.js') : root.VFFactionExpansion, typeof module !== 'undefined' && module.exports ? require('./27-frontier-fleet.js') : root.VFFrontier);
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.VF2Assets = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (Expansion) {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (Expansion, Frontier) {
   'use strict';
   const VERSION = 1, classes = ['fighter', 'bomber', 'frigate', 'destroyer', 'cruiser', 'battleship', 'carrier', 'flagship', 'bastion', 'spear'];
   const designs = {
@@ -30,6 +30,7 @@
     name: faction.name, theme: faction.theme, weapon: faction.weapon, width: .5, decks: 5,
     engines: faction.engines, mounts: faction.mounts, allowed: faction.allowed.slice()
   };
+  designs.frontier = {...Frontier.faction, allowed: Frontier.classes.slice()};
   for (const [key, design] of Object.entries(designs)) {
     design.key = key; design.allowed = Object.freeze(design.allowed || classes.slice());
     design.engines = Object.freeze(design.engines.map(Object.freeze));

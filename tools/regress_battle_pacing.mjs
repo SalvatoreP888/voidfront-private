@@ -1,4 +1,8 @@
+// Historical fleet invariants cover the 19 prior factions; added Frontier
+// mechanics and doctrine are verified separately by regress_frontier.
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import crypto from 'node:crypto';
 import {setupSwarmBattle} from './swarm_fixture.mjs';
 import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter} from './harness.mjs';
@@ -14,7 +18,7 @@ try{
  record('New component battles use versioned heavy pacing',await page.evaluate(()=>vf().__v3.rules().pacing===VFBattlePacing.VERSION&&vf().__test.battlePacing()));
  const definitions=await page.evaluate(()=>{
   const rows=[],P=VFBattlePacing,triad=vf().__triad;
-  for(const f of vf().__v3.factions())for(const type of f.classes){
+  for(const f of vf().__v3.factions().filter(f=>f.key!=='frontier'))for(const type of f.classes){
    const base=triad.definition(0,type,f.key,false),d=triad.definition(0,type,f.key),mirror=triad.definition(1,type,f.key),p=P.profiles[type];
    rows.push({faction:f.key,type,speed:d.v,oldSpeed:base.v,acceleration:d.a,oldAcceleration:base.a,turn:d.turn,oldTurn:base.turn,hull:d.hp,oldHull:base.hp,
     valid:d.v===base.v*p.speed&&d.a===base.a*p.acceleration&&d.turn===base.turn*p.turn&&d.hp===Math.round(Math.round(base.hp*p.hull)*(vf().__test.combatRefinement?.()?VFCombatRefinement.hullFactors[type]||1:1)),mirror:JSON.stringify(d)===JSON.stringify(mirror)});
@@ -83,9 +87,9 @@ try{
  record('New pacing, gate roles and complete battle state survive save continuation',save.mode&&digest(save.control)===digest(save.resumed),{control:digest(save.control),resumed:digest(save.resumed),version:save.saved.globals.extras.v2.pacing});
  const invalid=structuredClone(save.saved);invalid.globals.extras.v2.pacing='unknown';const before=await page.evaluate(()=>vf().__v3.capture());let rejected=false;try{await page.evaluate(d=>vf().__v3.load(d),invalid);}catch{rejected=true;}const after=await page.evaluate(()=>vf().__v3.capture());record('Invalid pacing version is rejected without changing the battle',rejected&&digest(before)===digest(after));
  await page.evaluate(()=>{const t=vf().__test,n=t.state().sites[6];n.owner=0;n.supply[0]=true;n.contested=false;t.focusStronghold(6);t.render();});
- await page.screenshot({path:'/tmp/vf052-anchors-desktop.png'});
+ await page.screenshot({path:path.join(os.tmpdir(),'vf052-anchors-desktop.png')});
  record('Rendered gate explains its unarmed owner-controlled role',await page.$eval('#siteBenefit',el=>el.textContent.includes('Unarmed warp anchor')&&document.getElementById('controlDetail').textContent.includes('UNARMED WARP ANCHOR')));
- await page.setViewport({width:390,height:844});await page.screenshot({path:'/tmp/vf052-anchors-mobile.png'});
+ await page.setViewport({width:390,height:844});await page.screenshot({path:path.join(os.tmpdir(),'vf052-anchors-mobile.png')});
  record('Battle controls remain within the mobile viewport',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  if(process.env.VF_PACING_ARCHIVE_URL){
   await gotoApp(page,process.env.VF_PACING_ARCHIVE_URL);await waitAppReady(page);await selectComputeBackend(page,'cpu');await selectRenderBackend(page,'canvas');
@@ -99,5 +103,5 @@ try{
  record('No browser errors',errors.length===0,errors);summary('heavy battle pacing');completed=true;
 }catch(error){fatalError=String(error);throw error;}finally{
  evidence.modules=Object.fromEntries(['03-main.js','12-battle-pacing.js'].map(name=>[name,crypto.createHash('sha256').update(fs.readFileSync(new URL('../modular/js/'+name,import.meta.url))).digest('hex')]));
- evidence.result={fails:reporter.fails,skips:reporter.skips,completed,fatalError};fs.writeFileSync(process.env.VF_PACING_REPORT||'/tmp/vf052-pacing.json',JSON.stringify(evidence,null,2)+'\n');await browser.close();
+ evidence.result={fails:reporter.fails,skips:reporter.skips,completed,fatalError};fs.writeFileSync(process.env.VF_PACING_REPORT||path.join(os.tmpdir(),'vf052-pacing.json'),JSON.stringify(evidence,null,2)+'\n');await browser.close();
 }applyExit();

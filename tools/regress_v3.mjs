@@ -1,3 +1,5 @@
+// Historical fleet invariants cover the 19 prior factions; added Frontier
+// mechanics and doctrine are verified separately by regress_frontier.
 // V3 default migration, faction identity, real component fleets and historical
 // physical-save continuation. Legacy generators are intentionally removed.
 import fs from 'node:fs';
@@ -28,7 +30,7 @@ try{
  check('Previewing and canceling a new matchup leaves the full battle intact',digest(initial)===digest(await page.evaluate(()=>vf().__v3.capture())));
  const fleet=await page.evaluate(async()=>{
   const g=vf().__v3,t=vf().__test,C=VFComponents,y=vf().__shipyard,issues=[],outlines=new Set(),expansionKeys=new Set(['stormglass','loom','inertial']);let spawned=0,legacySpawned=0,expansionSpawned=0,legacyUnique=0,expansionUnique=0;
-  for(const f of g.factions()){
+  for(const f of g.factions().filter(f=>f.key!=='frontier')){
    await g.start({...g.configuration(),defender:f.key,attacker:f.key,seed:79321,production:false,reinforceDefender:false,reinforceAttacker:false});t.pause(true);
    for(const type of f.classes){const bp=y.preset(f.key,type),a=C.analyze(bp),outline=JSON.stringify([bp.width,bp.height,Array.from(a.cells,k=>+(k>=0))]);if(outlines.has(outline))issues.push(f.key+'/'+type+': duplicate outline');outlines.add(outline);if(expansionKeys.has(f.key))expansionUnique++;else legacyUnique++;
     for(const team of [0,1]){const st=t.state();for(const s of st.ships)s.alive=false;st.rounds.length=st.wrecks.length=st.pending.length=0;t.__save.syncRoster(st.ships);t.refreshSpatialIndex();const s=t.spawn(team,type,70000,39000,false);spawned++;if(expansionKeys.has(f.key))expansionSpawned++;else legacySpawned++;if(!s||!s.componentState||s.model.blueprint.id!==bp.id||!s.model.compartments||s.componentState.output.core<=0||s.componentState.output.thrust<=0)issues.push(f.key+'/'+type+'/'+team+': incomplete assembly');if(s){const banks=[...(s.arsenal?.mounts||[]),...(s.extraArsenal?.mounts||[]),...(s.ancient?.mounts||[])];if(banks.some(m=>!m.cells?.length||!C.weapons[bp.parts[m.componentPart]?.kind]))issues.push(f.key+'/'+type+'/'+team+': unsupported weapon');}}

@@ -17,7 +17,8 @@ Current implementation and qualification limits: [current status](docs/VF_STATUS
 Fleet creation, battle composition and trials: [Fleet Studio guide](docs/FLEET_STUDIO.md).
 Destruction and new factions: [expansion guide](docs/DRAMATIC_DESTRUCTION.md).
 Small fighters and cinematic jumps: [sandbox spectacle guide](docs/SANDBOX_SPECTACLE.md).
-Latest upgrade qualification: [VF-063 verification](docs/VF063_VERIFICATION.md).
+Frontier slice qualification: [VF-064 verification](docs/VF064_VERIFICATION.md).
+Compact-fighter upgrade: [VF-063 verification](docs/VF063_VERIFICATION.md).
 Destruction/faction qualification: [VF-061 verification](docs/VF061_VERIFICATION.md).
 Confirmed bug fixes: [code review](docs/VF061_CODE_REVIEW.md).
 Faction calibration and battle observations: [balance pass](docs/VF061_FACTION_BALANCE.md).
@@ -34,7 +35,7 @@ Loopback is required: WebGPU only initializes in a secure context, so opening
 **V3 starts by default.** All ships in new fleets, waves and carrier production
 are connected component assemblies. Old hull generators and version selectors
 have been removed. Every faction has its own ships, layout and original paint;
-all 170 legal faction/class designs have distinct physical outlines. The
+all 178 legal faction/class designs have distinct physical outlines. The
 **Modern UI** header switch changes the interface without replacing the battle.
 
 Open **V3 Battle** to choose both factions, seeds, reinforcement switches and
@@ -69,7 +70,7 @@ Older saved battles retain their original movement and presentation.
 See the [V3 faction guide](docs/V3_FACTIONS.md) and
 [component shipyard guide](docs/COMPONENT-SHIPYARD.md).
 
-All **19 factions can fight on either side**, including mirror battles. Choose
+All **20 factions can fight on either side**, including mirror battles. Choose
 them in **Command → Defender faction / Attacker faction**. Changing either
 faction starts a new battle.
 

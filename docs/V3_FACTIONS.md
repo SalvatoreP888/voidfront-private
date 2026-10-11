@@ -1,7 +1,7 @@
 # V3 faction fleets
 
 V3 starts immediately. Every new stock ship, reinforcement and carrier-built
-fighter is a connected component blueprint you can open in Shipyard. All 170
+fighter is a connected component blueprint you can open in Shipyard. All 178
 legal faction/class designs have distinct physical outlines. Their empty
 channels, struts, engine pods, weapons and systems are actual grid geometry.
 
@@ -25,6 +25,7 @@ channels, struts, engine pods, weapons and systems are actual grid geometry.
 | Veyra Visitors | Silver flying saucers, mint lens rings and violet command domes; scalloped bombers, heavy discs and connected carrier/mothership apertures. Eight fighter-to-flagship designs. |
 | Stormglass Assembly | Black ceramic capacitor hulls, copper ribs, forked conductors and electric-blue accents. Lightning chains, planted relays and conducting circuits. |
 | Meridian Loom | Vermilion winch hulls, bone trestles, exposed crossbars and asymmetric spools. Physical hooks, swept filaments and connection-breaking tension. |
+| Frontier Defense Command | Steel and slate industrial keels, staggered service decks and forward accelerator cradles. Physical charged mass drivers, breaching torpedoes, flak screens and timed gauss bursts; eight authored ships. |
 | Inertial Court | Slate counterweight hulls, plum gimbals and amber mass-handling fixtures. Contact braking, opposed tags and real wreck launches. |
 
 Each class scales and adapts its faction construction language. Fighters have
@@ -58,3 +59,5 @@ lens, convergence and pulse mounts are visible in the selected-ship readout.
 The First Contact preset and all eight editable designs are available in V3.
 
 ![Eight Veyra component saucers and their mounted lensing arsenal](images/vf054-veyra-saucers.png)
+
+Frontier is the first reviewed expansion slice: see [fleet and counterplay](FRONTIER_DEFENSE_COMMAND.md) and [verification](VF064_VERIFICATION.md). The five remaining master-plan factions are pending later phases.

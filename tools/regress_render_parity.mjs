@@ -25,7 +25,7 @@ if(standalone){
  candidate.set(appKey,html);reference.set(appKey,Buffer.from(old));sourceHashes[appKey]={candidate:hash(html),reference:hash(Buffer.from(old))};
  const manifest=JSON.parse(fs.readFileSync(path.join(root,'tools/build_manifest.json'),'utf8'));if(manifest.output.sha256!==hash(html))throw Error('Actual standalone digest does not match its build manifest');
 }else{const html=fs.readFileSync(path.join(modular,'index.html'));candidate.set('',html);reference.set('',html);}
-const specs={ordinary:{ships:2000,defender:'aegis',attacker:'xenohive'},storm:{ships:200,defender:'stormglass',attacker:'loom'},inertial:{ships:200,defender:'inertial',attacker:'stormglass'},physical:{ships:0,defender:'aegis',attacker:'aegis'}};
+const specs={ordinary:{ships:2000,defender:'aegis',attacker:'xenohive'},storm:{ships:200,defender:'stormglass',attacker:'loom'},inertial:{ships:200,defender:'inertial',attacker:'stormglass'},frontier:{ships:200,defender:'frontier',attacker:'aegis'},physical:{ships:0,defender:'aegis',attacker:'aegis'}};
 const names=(process.env.VF_VISUAL_CASES||Object.keys(specs).join(',')).split(',');if(names.some(n=>!Object.hasOwn(specs,n)))throw Error('Unknown visual fixture');
 const reporter=createReporter(),{browser,args}=await launchBrowser(),{page,errors}=await openAppPage(browser);let active=candidate;
 await page.setViewport({width:1280,height:800});

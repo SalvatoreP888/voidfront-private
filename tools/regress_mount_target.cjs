@@ -54,7 +54,9 @@ function actor(model,id=1){
   componentState:{revision:-2,initial:output,output,health,energy:output.battery+40,shieldRegen:3,mounts:bp.parts.map((p,i)=>C.weapons[p.kind]?{angle:.02+p.rotation*Math.PI/2,cooldown:0,heat:0,beam:i%2?{x0:2,y0:3,x1:8,y1:10,left:.16}:null}:null),shots:0}};
 }
 const snapshot=f=>JSON.stringify({actors:Array.from(f.ctx.componentActors, s=>({id:s.id,alive:s.alive,vx:s.vx,vy:s.vy,impactSpin:s.impactSpin,componentState:s.componentState,systems:s.systems,shieldRegen:s.shieldRegen,shield:s.shield,shieldBanks:s.shieldBanks,lastShot:s.lastShot})),rounds:f.ctx.rounds,events:f.events,tactical:{lastCandidates:f.ctx.tactical.lastCandidates,totalCandidates:f.ctx.tactical.totalCandidates},usedAmmo:f.ctx.usedAmmo,combatStats:f.ctx.combatStats});
-const inventory=[];for(const[f,d]of Object.entries(A.designs))for(const type of d.allowed){const model=C.compile(C.preset(f,type,A));inventory.push({f,type,model});}
+// The preserved optimization oracle covers the pre-Frontier 19-faction fleet.
+// regress_frontier verifies the eight added ships and their new mount controller.
+const inventory=[];for(const[f,d]of Object.entries(A.designs))if(f!=='frontier')for(const type of d.allowed){const model=C.compile(C.preset(f,type,A));inventory.push({f,type,model});}
 assert.equal(inventory.length,170,'Real19-faction/170-design inventory remains represented');
 const cached=makeContext();assert.equal(typeof cached.ctx.componentWeaponIndices,'function','Optimized source exports actual helper to extracted scope');
 // Every role2..4 slot in real compiled hulls is exactly a catalogue weapon;

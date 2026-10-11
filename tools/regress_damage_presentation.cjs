@@ -36,7 +36,8 @@ check('Version marker and public API stable',()=>{assert.equal(Damage.VERSION,'d
 for(const [faction,design]of Object.entries(Assets.designs))for(const type of design.allowed){
  const s=ship(faction,type),healthy=Damage.inspect(s,Components);
  check(faction+'/'+type+' healthy actual hull has no fake breaches or damage',()=>{assert.equal(healthy.active,false);assert.equal(healthy.status.damagedParts,0);assert.equal(healthy.status.breaches,0);assert.equal(healthy.status.label,'');assert.equal(Damage.draw(mock(),s,5,3,Components),false);});
- const drive=s.model.blueprint.parts.findIndex(p=>p.kind==='thruster'),armor=s.model.blueprint.parts.findIndex(p=>p.kind==='armor'),bridge=s.model.blueprint.parts.findIndex(p=>p.kind==='bridge');
+ const drive=s.model.blueprint.parts.findIndex(p=>p.kind==='thruster'),armor=s.model.blueprint.parts.findIndex(p=>p.kind==='armor'||p.kind==='heavyArmor'),bridge=s.model.blueprint.parts.findIndex(p=>p.kind==='bridge');
+ assert.ok(armor>=0,faction+'/'+type+' has physical armor for the breach fixture');
  damagePart(s,drive,.55);damagePart(s,armor,0);damagePart(s,bridge,.6);
  check(faction+'/'+type+' real damage yields surviving mapped cues',()=>{const info=Damage.inspect(s,Components);assert.ok(info.active);assert.ok(info.vents.some(r=>r.part===drive));assert.ok(info.systems.some(r=>r.part===bridge));assert.ok(info.status.thrust<1);assert.ok(info.edges.length>0);assertAnchors(s,info);});
  check(faction+'/'+type+' render is deterministic and does not mutate gameplay',()=>{
@@ -77,4 +78,4 @@ check('Lower detail keeps scars/breaches while only suppressing new tiny animate
 check('Faction engine and light palette is retained',()=>{
  Components.setPalette('aegis',Array(10).fill('#102030'),{hull:'#102030',shadow:'#203040',trim:'#abcdef',engine:'#c0ffee',window:'#123abc'});const s=ship('aegis','cruiser');damagePart(s,s.model.blueprint.parts.findIndex(p=>p.kind==='thruster'),.5);damagePart(s,s.model.blueprint.parts.findIndex(p=>p.kind==='bridge'),.6);const ctx=mock();Damage.draw(ctx,s,3,0,Components);assert.ok(ctx.calls.some(row=>row.includes('#c0ffee')));assert.ok(ctx.calls.some(row=>row.includes('#123abc')));
 });
-console.log(`Component damage presentation: ${checks} passed, 0 failed; all 146 stock designs; revision cache, physical anchors and read-only rendering.`);
+console.log(`Component damage presentation: ${checks} passed, 0 failed; all 178 stock designs; revision cache, physical anchors and read-only rendering.`);

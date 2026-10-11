@@ -3,6 +3,8 @@
 // are required to match physical state/pixels. New-loadout timings are reported
 // without claiming identical work or hardware FPS.
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import crypto from 'node:crypto';
 import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter} from './harness.mjs';
 import {setupSwarmBattle} from './swarm_fixture.mjs';
@@ -45,4 +47,4 @@ try{
  check('Original custom laser retains actual shield and hull impact families',ordered(originalFamilies)===ordered(continuedFamilies),JSON.stringify(evidence.customLaser));
  check('Both actual served versions stayed frozen',JSON.stringify(evidence.source.baseline)===JSON.stringify(await source(baseline))&&JSON.stringify(evidence.source.candidate)===JSON.stringify(await source(base)));
  check('Zero page/console errors',errors.length===0,errors.join(' | '));summary('Arsenal large battles and archives');
-}finally{fs.writeFileSync(process.env.VF_ARMAMENT_SCALE_REPORT||'/tmp/vf058-armament-scale.json',JSON.stringify(evidence,null,2)+'\n');await browser.close();}applyExit();
+}finally{fs.writeFileSync(process.env.VF_ARMAMENT_SCALE_REPORT||path.join(os.tmpdir(),'vf058-armament-scale.json'),JSON.stringify(evidence,null,2)+'\n');await browser.close();}applyExit();

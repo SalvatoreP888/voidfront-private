@@ -89,3 +89,5 @@ The design direction draws inspiration from Cosmoteer's shipbuilding and
 sandbox battles; all implementation and procedural art here are original.
 
 Validation and qualification limits: [VF-060 verification](VF060_VERIFICATION.md).
+
+Frontier Defense Command ships and all four kinetic parts are available in scenes, rosters and trials. See the [Frontier fleet guide](FRONTIER_DEFENSE_COMMAND.md).

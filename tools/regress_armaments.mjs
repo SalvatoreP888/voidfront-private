@@ -1,10 +1,14 @@
+// Historical fleet invariants cover the 19 prior factions; added Frontier
+// mechanics and doctrine are verified separately by regress_frontier.
 // Physical refit combat, stock coverage, UI, atomic saves, source guards.
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import crypto from 'node:crypto';
 import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter} from './harness.mjs';
 const {browser,args}=await launchBrowser(),{page,errors}=await openAppPage(browser),reporter=createReporter(),{check,summary,applyExit}=reporter;
 const url=new URL(process.env.VF_APP_PATH||'',resolveBaseUrl()).href;
-const output=process.env.VF_ARMAMENT_REPORT||'/tmp/vf058-armaments.json';
+const output=process.env.VF_ARMAMENT_REPORT||path.join(os.tmpdir(),'vf058-armaments.json');
 const source=async()=>{const r=await fetch(url);if(!r.ok)throw Error('Application source unavailable');const entry=await r.text(),files={entry:crypto.createHash('sha256').update(entry).digest('hex')};for(const m of entry.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/g)){const r=await fetch(new URL(m[1],url));if(!r.ok)throw Error('Module unavailable');files[m[1]]=crypto.createHash('sha256').update(await r.text()).digest('hex');}return files;};
 const evidence={label:'software CPU/Canvas; no hardware GPU qualification',url,args,checks:[],errors,source:await source()};
 const record=(name,pass,detail)=>{check(name,pass,detail?JSON.stringify(detail):'');evidence.checks.push({name,pass,detail});};
@@ -36,7 +40,7 @@ try{
   // These 146 legacy grids own the versioned conventional refit banks. Keep
   // every original firing assertion; new native exotic grids must stay intact
   // and their nine physical firing contracts run in regress_new_factions.mjs.
-  for(const f of v.factions().filter(f=>!expansionKeys.has(f.key))){await start(f.key,f.key);for(const type of f.classes)for(const team of [0,1]){clear();const sign=team?-1:1,s=t.spawn(team,type,70000,39000,false),e=t.spawn(1-team,'cruiser',70000+sign*(type==='fighter'?300:450),39000,false,null,C.preset('aegis','cruiser',VF2Assets));hold(s);hold(e);mute(e);e.shieldCap=e.shield=e.shieldRegen=0;e.shieldBanks=null;s.target=e;s.reload=0;s.lastShot=-99;t.refreshSpatialIndex();
+  for(const f of v.factions().filter(f=>f.key!=='frontier'&&!expansionKeys.has(f.key))){await start(f.key,f.key);for(const type of f.classes)for(const team of [0,1]){clear();const sign=team?-1:1,s=t.spawn(team,type,70000,39000,false),e=t.spawn(1-team,'cruiser',70000+sign*(type==='fighter'?300:450),39000,false,null,C.preset('aegis','cruiser',VF2Assets));hold(s);hold(e);mute(e);e.shieldCap=e.shield=e.shieldRegen=0;e.shieldBanks=null;s.target=e;s.reload=0;s.lastShot=-99;t.refreshSpatialIndex();
     const direct=!['ancients','veyra'].includes(f.key)&&t.fire(s,e),native=t.armamentFor(s),salvo=t.state().rounds.filter(p=>p.source===s.id);const expected=direct&&salvo.every(p=>p.weapon.refit&&p.kind===native.kind);t.step(360);t.render();stock.push({faction:f.key,type,team,refitted:s.model.blueprint.parts.some(p=>C.weapons[p.kind]?.refit),newPrimary:native.refit||f.key==='ancients'||f.key==='veyra',emitted:!!direct||s.lastShot>=0,naturalFire:s.lastShot>0,physical:!!direct?expected:s.componentState.shots>0||s.lastShot>=0,finite:t.invariants().finite,roster:t.rosterAudit().mismatches.length});}}
   for(const f of v.factions().filter(f=>expansionKeys.has(f.key)))for(const type of f.classes){const bp=C.preset(f.key,type,VF2Assets),before=JSON.stringify(bp),refitted=C.refit(bp,VF2Assets);expansion.push({faction:f.key,type,valid:C.analyze(bp).valid,unchanged:JSON.stringify(refitted)===before,weapons:bp.parts.filter(p=>C.weapons[p.kind]).map(p=>({kind:p.kind,exotic:C.weapons[p.kind].exotic===true,refit:!!C.weapons[p.kind].refit}))});}
   const interceptors=[];
@@ -70,8 +74,8 @@ try{
  await page.click('#shipyardOpen');await page.click('#yardCategories button:nth-child(4)');
  record('All twelve new components appear as usable Shipyard choices',await page.evaluate(()=>VFComponents.refitSpecs.every(([id])=>!!document.getElementById('yardPart-'+id))));
  await page.click('#yardPart-ion');record('Selecting an ion part shows its actual behavior',await page.evaluate(()=>document.getElementById('yardPartName').textContent==='Ion disruptor'&&document.getElementById('yardPartDetail').textContent.includes('shield')));
- await page.screenshot({path:'/tmp/vf058-shipyard-desktop.png'});await page.setViewport({width:390,height:844});
- record('Mobile editor keeps deploy and canvas visible without horizontal overflow',await page.evaluate(()=>{const d=document.getElementById('shipyardDialog'),b=document.getElementById('yardDeploy').getBoundingClientRect();return d.scrollWidth<=innerWidth&&b.right<=innerWidth&&b.bottom<=innerHeight;}));await page.screenshot({path:'/tmp/vf058-shipyard-mobile.png'});await page.click('#yardClose');
+ await page.screenshot({path:path.join(os.tmpdir(),'vf058-shipyard-desktop.png')});await page.setViewport({width:390,height:844});
+ record('Mobile editor keeps deploy and canvas visible without horizontal overflow',await page.evaluate(()=>{const d=document.getElementById('shipyardDialog'),b=document.getElementById('yardDeploy').getBoundingClientRect();return d.scrollWidth<=innerWidth&&b.right<=innerWidth&&b.bottom<=innerHeight;}));await page.screenshot({path:path.join(os.tmpdir(),'vf058-shipyard-mobile.png')});await page.click('#yardClose');
  record('Page is the populated V3 game',await page.evaluate(()=>document.title.includes('VOIDFRONT V3')&&document.getElementById('v2Workspace').textContent==='V3 Battle'&&document.body.innerText.includes('VOIDFRONT')));
  record('Zero browser/console errors',errors.length===0,errors);
  record('Actual served code stayed frozen throughout testing',JSON.stringify(evidence.source)===JSON.stringify(await source()));
