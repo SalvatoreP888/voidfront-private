@@ -237,6 +237,7 @@ an unsigned desktop archive, signing, distribution or packaged performance.
 ## Docs
 
 - [Current status](docs/VF_STATUS.md) — implemented capabilities and qualification limits
+- [VF-062 performance plan](docs/VF062_PERFORMANCE_PLAN.md) — next movement, targeting and 60 FPS qualification work
 - [VF-061 verification](docs/VF061_VERIFICATION.md) — destruction, factions, physics, shields and measured performance
 - [VF-061 code review](docs/VF061_CODE_REVIEW.md) — confirmed bugs and coverage
 - [VF-059 verification](docs/VF059_VERIFICATION.md) — earlier review fixes and regression evidence

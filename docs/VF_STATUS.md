@@ -40,6 +40,9 @@ auto-update and hardware qualification remain separate work.
 
 ## Verification and promotion limits
 
+- [VF-062 performance plan](VF062_PERFORMANCE_PLAN.md): planned movement,
+  targeting, contact and presentation work, with explicit hardware 60 FPS gates.
+  These are future targets, not implemented or qualified gains.
 - [VF-061 verification](VF061_VERIFICATION.md): staged destruction, exotic
   factions, physical weapon state and preserved legacy behavior. All 110
   required release gates passed; the known historical audit is separate.
