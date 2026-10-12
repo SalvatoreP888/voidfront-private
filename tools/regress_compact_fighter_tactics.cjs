@@ -10,7 +10,7 @@ function extract(source,name){
  throw Error('Unterminated function '+name);
 }
 function context(source,compactFighters=false){
- const ctx={compactFighters,gameEdition:'v3',experience:{agileFighters:true},sim:0,warshipCombat:true,warCounters:{formationRegroups:0},V2Core,
+ const ctx={sciFiEnabled:false,compactFighters,gameEdition:'v3',experience:{agileFighters:true},sim:0,warshipCombat:true,warCounters:{formationRegroups:0},V2Core,
   dist:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp:(x,a,b)=>Math.max(a,Math.min(b,x)),angdiff:(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b)),
   shipPilot:s=>s.pilot,pilotDoctrine:s=>s.doctrine,squadronGoal:()=>null,machineCombatGoal:()=>null,doctrineCombatGoal:()=>null};
  vm.createContext(ctx);vm.runInContext(['compactFighterGoal','humanCombatGoal','pilotCombatGoal','fighterAttackGoal'].filter(n=>source.includes('function '+n+'(')).map(n=>extract(source,n)).join('\n'),ctx);return ctx;

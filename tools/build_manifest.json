@@ -20,7 +20,7 @@
     "modular/js/31-sporehost-communion.js": "302bf5795c37ac79d08e32b9d6ea5801622a83550ba884efe02d8ac25d683b5a",
     "modular/js/32-assimilation-conclave.js": "73e496d3493a86d9b5ceb7ae03a94830b77ad02ab86731fec8f2aa4d626cde6a",
     "modular/js/33-sci-fi-fleets.js": "f7822081af44ded1c9d3f065e99e2ed37c9017397ae6642187d8d1cc60aa0c1c",
-    "modular/js/05-save-codec.js": "68d549ef40f5dc97c9b51dcc00d6a6feac3a233c865592b8114c387da35beea4",
+    "modular/js/05-save-codec.js": "65ce38e9aaee45eabc392b9ea9b58637c076ad3b06b86a70aa465a11c832a0f0",
     "modular/js/07-v2-assets.js": "6edf5e9194ac1ded61b0e54dfd49d96a3cf705a38e772cfe2a637a7040208903",
     "modular/js/09-performance-core.js": "526cc29afafaf0d94fe40ab21de79cd59a8805167d1de5c77ab407d28d119122",
     "modular/js/10-component-core.js": "d4516674891bdfbab0d2e35e315c6694f1614e6ac7dbefc031cc12c41527227e",
@@ -48,7 +48,7 @@
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "860ec7f3289aab2d611862fce9b1cbe562fc6eebf55d4f9f5f6c7a429f1b690b",
+    "sha256": "108bf572e747485846e85f04c3719c69a03801dfb45cdefe31c02dae48429875",
     "chars": 1678400
   }
 }
