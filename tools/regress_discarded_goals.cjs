@@ -6,10 +6,13 @@ function extract(name){const start=source.indexOf('function '+name+'(');assert.o
 const names=['legacyGoalFor','goalFor','interstellarGoal','ancientObjectiveGoal','desiredSystem','systemOf','nearestSystem','pilotTransitGoal'];
 const code=names.map(extract).join('\n');
 const predicate="experience.pilots==='tactical'&&s.target&&!s.order&&!s.retreating&&!(s.homeStart&&sim<s.departAt)";
-const assignments=source.match(/let goal=(.*?)\?null:goalFor\(s\),cruise=d\.v\*cripple;/g)||[];
+// The physical repair-drone goal has priority; the retained navigation-skip
+// predicate beneath it must remain identical in both authoritative paths.
+const assignmentPrefix='let goal=serviceGoal||(';
+const assignments=source.match(/let goal=serviceGoal\|\|\((.*?)\?null:goalFor\(s\)\),cruise=d\.v\*cripple;/g)||[];
 assert.equal(assignments.length,2,'CPU and staged compute paths must both include the candidate');
-for(const assignment of assignments)assert.equal(assignment,`let goal=${predicate}?null:goalFor(s),cruise=d.v*cripple;`);
-const actualPredicate=assignments[0].slice('let goal='.length,assignments[0].indexOf('?null:'));
+for(const assignment of assignments)assert.equal(assignment,`${assignmentPrefix}${predicate}?null:goalFor(s)),cruise=d.v*cripple;`);
+const actualPredicate=assignments[0].slice(assignmentPrefix.length,assignments[0].indexOf('?null:'));
 let checks=0;
 const sites=[{id:0,x:2000,y:3000,r:300,zone:1000,system:0,owner:0,force:[10,8]},...Array.from({length:6},(_,i)=>({id:i+1,x:10000+i*15000,y:3000,r:300,zone:1000,system:i%3,owner:i%2,force:[0,0]}))];
 const types=['fighter','bomber','frigate','destroyer','cruiser','battleship','carrier','flagship','bastion','spear'];
