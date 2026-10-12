@@ -1,0 +1,39 @@
+{
+  "schema": "vf065-post-qualification-cache-readback-v1",
+  "capturedAt": "2026-10-12T09:36:58.387024+00:00",
+  "qualifiedSource": "25c97573e6da7ca6e54652ac0e9903ce1d0c41c1",
+  "documentationHead": "040dc45dd09c2ca9c1da90779d1f42ec33b0684e",
+  "all217QualifiedSourceFilesUnchanged": true,
+  "failedWindowsRunURL": "https://github.com/SalvatoreP888/voidfront-private/actions/runs/38201864176",
+  "actualWindowsResult": "failure",
+  "failureScope": "Existing cache suite: 4817 comparisons, live references, insertion/rebuild, bounds/reset/disposal all passed. No-console-errors check failed due to browser resource allocation error; no assertion is ignored or disabled.",
+  "failedRaw": {
+    "sha256": "dc800f5510e94c3996a118dc3a05fc13c58cf823d05f12de35b604a863c5d854",
+    "bytes": 561,
+    "rawText": "{\n  \"label\": \"CPU cached ordered broadphase lifecycle\",\n  \"sourceSHA256\": \"a8f26edcce1de737b624698731c1f17789f2a485e07d997c5b75f8ee7438c3b4\",\n  \"browser\": \"Chrome/154.0.8037.58\",\n  \"report\": {\n    \"ok\": true,\n    \"comparisons\": 4817,\n    \"liveReferences\": true,\n    \"inserted\": true,\n    \"rebuilt\": true,\n    \"stats\": {\n      \"entries\": 704,\n      \"hits\": 2065,\n      \"misses\": 2754\n    },\n    \"reset\": true,\n    \"disposed\": true\n  },\n  \"errors\": [\n    \"Failed to load resource: net::ERR_NO_BUFFER_SPACE\"\n  ],\n  \"result\": {\n    \"fails\": 1,\n    \"skips\": 0\n  }\n}\n"
+  },
+  "isolatedLinuxReruns": [
+    {
+      "report": "steering-cache-1.json",
+      "sha256": "feade01dfc151f3e9112a361d4a85475d49dd9c6bfff73606b7b81cb1fc9a2c1",
+      "bytes": 502,
+      "rawText": "{\n  \"label\": \"CPU cached ordered broadphase lifecycle\",\n  \"sourceSHA256\": \"a8f26edcce1de737b624698731c1f17789f2a485e07d997c5b75f8ee7438c3b4\",\n  \"browser\": \"Chrome/154.0.8037.57\",\n  \"report\": {\n    \"ok\": true,\n    \"comparisons\": 4817,\n    \"liveReferences\": true,\n    \"inserted\": true,\n    \"rebuilt\": true,\n    \"stats\": {\n      \"entries\": 704,\n      \"hits\": 2065,\n      \"misses\": 2754\n    },\n    \"reset\": true,\n    \"disposed\": true\n  },\n  \"errors\": [],\n  \"result\": {\n    \"fails\": 0,\n    \"skips\": 0\n  }\n}\n",
+      "originalLog": "PASS Cached candidates preserve exact ordered broadphase through all lifecycle changes \u2014 {\"ok\":true,\"comparisons\":4817,\"liveReferences\":true,\"inserted\":true,\"rebuilt\":true,\"stats\":{\"entries\":704,\"hits\":2065,\"misses\":2754},\"reset\":true,\"disposed\":true}\nPASS Cache retains live positions and invalidates inserted/rebuilt membership\nPASS Eviction bounds cache storage, reset/disposal release retained ships\nPASS No console/page errors\nsteering query cache: 0 fail, 0 skip\n"
+    },
+    {
+      "report": "steering-cache-2.json",
+      "sha256": "feade01dfc151f3e9112a361d4a85475d49dd9c6bfff73606b7b81cb1fc9a2c1",
+      "bytes": 502,
+      "rawText": "{\n  \"label\": \"CPU cached ordered broadphase lifecycle\",\n  \"sourceSHA256\": \"a8f26edcce1de737b624698731c1f17789f2a485e07d997c5b75f8ee7438c3b4\",\n  \"browser\": \"Chrome/154.0.8037.57\",\n  \"report\": {\n    \"ok\": true,\n    \"comparisons\": 4817,\n    \"liveReferences\": true,\n    \"inserted\": true,\n    \"rebuilt\": true,\n    \"stats\": {\n      \"entries\": 704,\n      \"hits\": 2065,\n      \"misses\": 2754\n    },\n    \"reset\": true,\n    \"disposed\": true\n  },\n  \"errors\": [],\n  \"result\": {\n    \"fails\": 0,\n    \"skips\": 0\n  }\n}\n",
+      "originalLog": "PASS Cached candidates preserve exact ordered broadphase through all lifecycle changes \u2014 {\"ok\":true,\"comparisons\":4817,\"liveReferences\":true,\"inserted\":true,\"rebuilt\":true,\"stats\":{\"entries\":704,\"hits\":2065,\"misses\":2754},\"reset\":true,\"disposed\":true}\nPASS Cache retains live positions and invalidates inserted/rebuilt membership\nPASS Eviction bounds cache storage, reset/disposal release retained ships\nPASS No console/page errors\nsteering query cache: 0 fail, 0 skip\n"
+    },
+    {
+      "report": "steering-cache-3.json",
+      "sha256": "feade01dfc151f3e9112a361d4a85475d49dd9c6bfff73606b7b81cb1fc9a2c1",
+      "bytes": 502,
+      "rawText": "{\n  \"label\": \"CPU cached ordered broadphase lifecycle\",\n  \"sourceSHA256\": \"a8f26edcce1de737b624698731c1f17789f2a485e07d997c5b75f8ee7438c3b4\",\n  \"browser\": \"Chrome/154.0.8037.57\",\n  \"report\": {\n    \"ok\": true,\n    \"comparisons\": 4817,\n    \"liveReferences\": true,\n    \"inserted\": true,\n    \"rebuilt\": true,\n    \"stats\": {\n      \"entries\": 704,\n      \"hits\": 2065,\n      \"misses\": 2754\n    },\n    \"reset\": true,\n    \"disposed\": true\n  },\n  \"errors\": [],\n  \"result\": {\n    \"fails\": 0,\n    \"skips\": 0\n  }\n}\n",
+      "originalLog": "PASS Cached candidates preserve exact ordered broadphase through all lifecycle changes \u2014 {\"ok\":true,\"comparisons\":4817,\"liveReferences\":true,\"inserted\":true,\"rebuilt\":true,\"stats\":{\"entries\":704,\"hits\":2065,\"misses\":2754},\"reset\":true,\"disposed\":true}\nPASS Cache retains live positions and invalidates inserted/rebuilt membership\nPASS Eviction bounds cache storage, reset/disposal release retained ships\nPASS No console/page errors\nsteering query cache: 0 fail, 0 skip\n"
+    }
+  ],
+  "scopeLimit": "Three four-check CPU/Canvas cache reruns pass; they are not a Windows full-job rerun. Full source-pinned Linux profiles and Windows run38195363014 remain the prior qualification; the later documentation-only Windows run remains recorded as failed."
+}
