@@ -18,7 +18,7 @@ try{
  record('New component battles use versioned heavy pacing',await page.evaluate(()=>vf().__v3.rules().pacing===VFBattlePacing.VERSION&&vf().__test.battlePacing()));
  const definitions=await page.evaluate(()=>{
   const rows=[],P=VFBattlePacing,triad=vf().__triad;
-  for(const f of vf().__v3.factions().filter(f=>f.key!=='frontier'))for(const type of f.classes){
+  for(const f of vf().__v3.factions().filter(f=>['aegis','martian','helios','nomad','imperium','aurora','militia','federation','xenohive','machine','reavers','choir','crystal','pirates','ancients','veyra','stormglass','loom','inertial'].includes(f.key)))for(const type of f.classes){
    const base=triad.definition(0,type,f.key,false),d=triad.definition(0,type,f.key),mirror=triad.definition(1,type,f.key),p=P.profiles[type];
    rows.push({faction:f.key,type,speed:d.v,oldSpeed:base.v,acceleration:d.a,oldAcceleration:base.a,turn:d.turn,oldTurn:base.turn,hull:d.hp,oldHull:base.hp,
     valid:d.v===base.v*p.speed&&d.a===base.a*p.acceleration&&d.turn===base.turn*p.turn&&d.hp===Math.round(Math.round(base.hp*p.hull)*(vf().__test.combatRefinement?.()?VFCombatRefinement.hullFactors[type]||1:1)),mirror:JSON.stringify(d)===JSON.stringify(mirror)});

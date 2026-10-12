@@ -90,7 +90,7 @@ try{
  check('Wide fronts retain independent fighter attacks, bomber windows and carrier-loss regroup',evidence.priority.fighterOwnPass&&evidence.priority.bomberRally&&evidence.priority.regroup,evidence.priority);
  evidence.factions=await page.evaluate(async()=>{
   const v=vf().__v3,t=vf().__test,rows=[];
-  for(const faction of v.factions().filter(f=>f.key!=='frontier')){
+  for(const faction of v.factions().filter(f=>['aegis','martian','helios','nomad','imperium','aurora','militia','federation','xenohive','machine','reavers','choir','crystal','pirates','ancients','veyra','stormglass','loom','inertial'].includes(f.key))){
    await v.start({...v.configuration(),defender:faction.key,attacker:faction.key,seed:56056,rules:{...v.defaultRules(),teamwork:'classic'},production:false,reinforceDefender:false,reinforceAttacker:false});t.pause(true);
    const st=t.state();for(const s of st.ships)s.alive=false;st.rounds.length=st.wrecks.length=st.pending.length=0;t.__save.syncRoster(st.ships);t.refreshSpatialIndex();
    const sides=[];

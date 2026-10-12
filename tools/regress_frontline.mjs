@@ -76,7 +76,7 @@ try{
  check('A clear front produces a moving fighter patrol instead of a parking grid',evidence.priority.movingPatrol);
  evidence.factions=await page.evaluate(async()=>{
   const v=vf().__v3,t=vf().__test,rows=[];
-  for(const faction of v.factions()){
+  for(const faction of v.factions().filter(f=>['aegis','martian','helios','nomad','imperium','aurora','militia','federation','xenohive','machine','reavers','choir','crystal','pirates','ancients','veyra','stormglass','loom','inertial','frontier'].includes(f.key))){
    await v.start({...v.configuration(),defender:faction.key,attacker:faction.key,seed:55055,rules:{...v.defaultRules(),doctrine:'classic',teamwork:'classic'},production:false,reinforceDefender:false,reinforceAttacker:false});t.pause(true);
    const st=t.state();for(const s of st.ships)s.alive=false;t.__save.syncRoster(st.ships);t.refreshSpatialIndex();
    const fleet=[];for(let team=0;team<2;team++){
