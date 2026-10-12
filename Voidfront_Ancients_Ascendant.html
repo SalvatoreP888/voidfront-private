@@ -2261,8 +2261,8 @@ window.VoidfrontGPU={GPUCanvas2D,shader:SHADER,version:'1.0.0'};
   function supported(b,part){return !!b&&b.alive&&!b.transit&&!(b.warp>0)&&(host.supported?host.supported(b,part):b.componentState?.health?.[part]>=.25&&b.componentState.output?.power>0);}
   function activate(kind,source,mountPart,solution,options={paid:true}){
    if(kind!=='decoyScatterEmitter'&&kind!=='decoy'||options.paid!==true||!supported(source,mountPart)||typeof host.spawnDecoy!=='function')return false;
-   const q=host.pose?host.pose(source,mountPart):source,side=source.id%2?1:-1,a=source.angle||0;
-   const body=host.spawnDecoy(source,mountPart,{duration:6,health:12,mass:.08,radius:4,signature:.85,x:q.x-Math.sin(a)*side*7,y:q.y+Math.cos(a)*side*7,vx:(source.vx||0)-Math.cos(a)*12-Math.sin(a)*side*24,vy:(source.vy||0)-Math.sin(a)*12+Math.cos(a)*side*24,team:source.team});
+   const q=host.pose?host.pose(source,mountPart):source,side=source.id%2?1:-1,a=source.angle||0,motion=host.pointVelocity?host.pointVelocity(source,q):{x:source.vx||0,y:source.vy||0};
+   const body=host.spawnDecoy(source,mountPart,{duration:6,health:12,mass:.08,radius:4,signature:.85,x:q.x-Math.sin(a)*side*7,y:q.y+Math.cos(a)*side*7,vx:motion.x-Math.cos(a)*12-Math.sin(a)*side*24,vy:motion.y-Math.sin(a)*12+Math.cos(a)*side*24,team:source.team});
    if(!body||!integer(body.id,1)||body===source)return false;
    mechanicIndex();state.decoys.push({id:++state.serial,ownerId:source.id,ownerGen:gen(source),mountPart,bodyId:body.id,bodyGen:gen(body),expires:now()+6});decoyOwners.set(key(source),(decoyOwners.get(key(source))||0)+1);if(indexTick===world().tick)bodies.set(key(body),body);
    if(host.effect)host.effect({kind:'freeworlds-decoy',sourceId:source.id,x:body.x,y:body.y,radius:4});return true;
@@ -2509,7 +2509,7 @@ window.VoidfrontGPU={GPUCanvas2D,shader:SHADER,version:'1.0.0'};
  function nativeScale(s){return s.componentCustom||classes.indexOf(s.type)<2?1:Math.max(1,Math.min(4,s.d.damage/170));}
  function definition(base,type){const i=classes.indexOf(type);if(i<0)return base;const range=Math.max(...assemblies[i].guns.map(([k])=>weapons[k].range));return{...base,range,sensor:Math.max(base.sensor,range+220),...(i>=2?{v:base.v*.82,a:base.a*.84,turn:base.turn*.83}:{})};}
  function goal(s,t,d,p,nearby,time){if(s.order||s.retreating||s.transit||s.warp>0)return null;const a=Math.atan2(t.y-s.y,t.x-s.x),side=p.side||1;if(s.type==='fighter'||s.type==='bomber'){if(p.phase==='Clear conduit'&&time<p.phaseUntil)return{x:p.anchorX,y:p.anchorY};if(Math.hypot(t.x-s.x,t.y-s.y)<t.r+150){p.phase='Clear conduit';p.phaseUntil=time+3;p.anchorX=s.x-Math.cos(a)*430-Math.sin(a)*side*280;p.anchorY=s.y-Math.sin(a)*430+Math.cos(a)*side*280;return{x:p.anchorX,y:p.anchorY};}p.phase='Breach escort';p.reason='Screening a locally observed boarding lane with a physical attack pass.';return{x:t.x-Math.cos(a)*390-Math.sin(a)*side*220,y:t.y-Math.sin(a)*390+Math.cos(a)*side*220};}
-  const range=Math.max(t.r+s.r+110,d.range*(s.type==='carrier'?.79:.55));p.holding=Math.abs(Math.hypot(t.x-s.x,t.y-s.y)-range)<range*.12;p.phase=p.holding?'Powered grapple line':'Converge on contact';p.reason='Maintaining short local contact and exposing a breakable tractor arm; no remote target discovery.';let offset=side*(s.id%3)*90;if(s.type==='frigate'){const leader=nearby.find(b=>b.alive&&b.team===s.team&&['carrier','battleship','flagship'].includes(b.type)&&!b.transit&&b.warp<=0);if(leader)offset+=side*(leader.r+120);}return{x:t.x-Math.cos(a)*range-Math.sin(a)*offset,y:t.y-Math.sin(a)*range+Math.cos(a)*offset,stop:true};
+  const range=Math.max(t.r+s.r+110,d.range*(s.type==='carrier'?.79:.55));p.holding=Math.abs(Math.hypot(t.x-s.x,t.y-s.y)-range)<range*.12;p.phase=p.holding?'Powered grapple line':'Converge on contact';p.reason='Maintaining short local contact and exposing a breakable tractor arm; no remote target discovery.';let offset=side*(s.id%3)*90;if(s.type==='frigate'){let leader=null;for(const ally of nearby||[])if(ally.alive&&ally.team===s.team&&['carrier','battleship','flagship'].includes(ally.type)&&!ally.transit&&ally.warp<=0){leader=ally;break;}if(leader)offset+=side*(leader.r+120);}return{x:t.x-Math.cos(a)*range-Math.sin(a)*offset,y:t.y-Math.sin(a)*range+Math.cos(a)*offset,stop:true};
  }
  const LIMITS={memory:4,mitigation:.45,memorySeconds:22,boardingSeconds:30,boardingIntegrity:.60,tractorSeconds:8,droneSeconds:30,repairRange:60,materialStore:180,rows:100000};
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),clone=v=>JSON.parse(JSON.stringify(v)),gen=b=>b?b._gen||0:0,bkind=b=>b?.isWreck?'wreck':'ship',bodyKey=b=>bkind(b)+':'+b.id+':'+gen(b),int=(v,min=0)=>Number.isSafeInteger(v)&&v>=min,num=(v,min=0,max=1e9)=>Number.isFinite(v)&&v>=min&&v<=max;
@@ -6250,6 +6250,12 @@ window.VoidfrontGPU={GPUCanvas2D,shader:SHADER,version:'1.0.0'};
    if(b.componentState)b.componentState.energy=Math.min(b.componentState.energy||0,energyBudget);
    if(disablePower){if(b.componentState){b.componentState.energy=0;b.componentState.shieldRegen=0;}b.shieldBanks=null;b.shieldCap=0;b.shield=0;b.shieldRegen=0;}
   }
+  function launchRecoil(source,body){
+   const mass=body.bodyMass||body.d?.mass,angle=body.angle||0,ca=Math.cos(angle),sa=Math.sin(angle),x=body.x+ca*(body.comX||0)-sa*(body.comY||0),y=body.y+sa*(body.comX||0)+ca*(body.comY||0);
+   // React once to the finalized physical body's full world momentum at its
+   // actual world center of mass. Failed/unpaid production never reaches here.
+   if(typeof h.impulse==='function'&&finite(mass)&&mass>0&&[x,y,body.vx,body.vy].every(Number.isFinite))h.impulse(source,{x,y,jx:-mass*body.vx,jy:-mass*body.vy});
+  }
   function spawnDecoy(s,part,options={}){
    if(!supported(s,part)||typeof h.spawn!=='function')return null;
    const paid=options.paid!==false,cost=2,energy=12;
@@ -6259,7 +6265,7 @@ window.VoidfrontGPU={GPUCanvas2D,shader:SHADER,version:'1.0.0'};
    const b=h.spawn(s.team,'fighter',position.x,position.y,false,null,bp);if(!b?.alive)return null;
    if(!paid&&(!ammo(s,cost)||!power(s,part,energy))){retire(b,'decoy-unpaid');return null;}
    b.sciFiDecoy=true;b.sciFiSourceId=s.id;b.sciFiExpires=now()+6;b.d=decoyDefinition(b.d);b.r=4;b.hp=12;b.target=null;b.order=null;b.group=null;
-   b.vx=finite(options.vx,-1e7)?options.vx:s.vx||0;b.vy=finite(options.vy,-1e7)?options.vy:s.vy||0;b.pvx=b.vx;b.pvy=b.vy;capPayload(b,0,0,true);h.mass?.(b);h.refresh?.(b,true);return b;
+   b.vx=finite(options.vx,-1e7)?options.vx:s.vx||0;b.vy=finite(options.vy,-1e7)?options.vy:s.vy||0;b.pvx=b.vx;b.pvy=b.vy;capPayload(b,0,0,true);h.mass?.(b);h.refresh?.(b,true);launchRecoil(s,b);return b;
   }
   function spawnDrone(s,part,options={}){
    if(!supported(s,part)||typeof h.spawn!=='function'||h.productionEnabled?.()!==true||options.production===false||options.role!==undefined&&!['intercept','repair'].includes(options.role))return null;
@@ -6272,8 +6278,9 @@ window.VoidfrontGPU={GPUCanvas2D,shader:SHADER,version:'1.0.0'};
    const bp=C.preset('conclave','fighter'),radius=launchRadius(bp,s.team,4);if(radius===null)return null;const position=launchPoint(s,part,options,radius);if(!position||!h.clearAt?.(position.x,position.y,radius))return null;
    const b=h.spawn(s.team,'fighter',position.x,position.y,false,null,bp);if(!b?.alive)return null;
    if(!paid&&(!ammo(s,ammoCost)||!power(s,part,energyCost))){retire(b,'drone-unpaid');return null;}
-   b.sciFiDrone=true;b.sciFiSourceId=s.id;b.sciFiExpires=now()+30;b.factionKey='conclave';b.vx=s.vx||0;b.vy=s.vy||0;b.pvx=b.vx;b.pvy=b.vy;
-   capPayload(b,ammoCost,energyCost);h.mass?.(b);h.refresh?.(b,true);return b;
+   const mountedPose=h.pose?.(s,part)||{x:s.x,y:s.y},motion=typeof h.pointVelocity==='function'?h.pointVelocity(s,mountedPose):null;
+   b.sciFiDrone=true;b.sciFiSourceId=s.id;b.sciFiExpires=now()+30;b.factionKey='conclave';b.vx=Number.isFinite(motion?.x)?motion.x:s.vx||0;b.vy=Number.isFinite(motion?.y)?motion.y:s.vy||0;b.pvx=b.vx;b.pvy=b.vy;
+   capPayload(b,ammoCost,energyCost);h.mass?.(b);h.refresh?.(b,true);launchRecoil(s,b);return b;
   }
   function editable(b){if(h.editable)return h.editable(b);if(b.vox)return b.vox;const original=h.hull(b);if(!original)return null;return b.vox={...original,mat:original.mat.slice(),hp:original.hp.slice(),top:original.top?.slice(),sprite:null,dirty:true,version:original.version||0};}
   function density(b,v,i){const n=v.componentDensity?.[i]??b.model?.componentDensity?.[i];return finite(n)&&n>0?n:0;}
@@ -7224,6 +7231,8 @@ function ensureSciFiRuntime(){
  if(sciFi)return;ensureExpansionRuntime();
  sciFiArt=SciFiPresentation.create({enabled:()=>combatPresentation,reducedMotion:()=>warpCalm(),reducedFlash:()=>catastrophePrefs.reducedFlash,time:()=>sim});
  const resources=SciFiResources.create({world:expansionWorld,components:Components,hull:hullData,pose:(b,i)=>componentMountPose(b,b.model.blueprint.parts[i]),point:sciFiPoint,supported:sciFiSupported,spawn,clearAt,insideSystem:(b,x,y,r)=>{const g=SYSTEMS[systemOf(b)];return labMode||!!g&&Math.hypot(x-g.x,y-g.y)<=g.r-r-80;},radius:(bp,team)=>componentDefinition(bp,team).r,mass:updateMassProperties,refresh:refreshComponentShip,editable:sciFiEditable,retire:sciFiRetire,syncRoster:sciFiSyncRoster,pristineHP:b=>b.model.hp,ammoReserve:frontierMagazineReserve,consumeAmmo:(b,family,n)=>catastrophe.consumeAmmo(b,family,n),productionEnabled:()=>options.production===true,fighterCount:team=>unitRoster.fighters[team],shieldSector:(b,q)=>shieldSector(b,q.x,q.y),
+  pointVelocity:expansionPointVelocity,
+  impulse(b,h){impactImpulse(b,h.x,h.y,h.jx,h.jy);},
   damageCell(b,i,loss){const v=sciFiEditable(b),before=v.hp[i];v.hp[i]=Math.max(0,before-loss);if(v.hp[i]===0)v.mat[i]=0;return before-v.hp[i];},
   repairCell(b,i,gain){const v=sciFiEditable(b),before=v.hp[i];if(v.mat[i])v.hp[i]=Math.min(b.model.hp[i],before+gain);return v.hp[i]-before;},
   changed(b){refreshSystems(b);updateMassProperties(b);if(b.componentState)refreshComponentShip(b,true);},
@@ -9009,7 +9018,7 @@ function updateHullEffects(s){if(probeIsolation)return;if(!s.dotHits?.length)ret
 const roundPool=[];let roundPoolCreated=0,roundPoolReused=0,roundPoolCap=4096,roundsRetired=[];
 // VF-008: fields any round kind can write lazily, or that only some creation
 // sites write (computed as union-minus-intersection of the 13 factory literals).
-const ROUND_POOL_SCRUB=["px","py","ivx","ivy","color","weapon","blastRadius","pd","hardpoint","extraWeapon","bioPrimer","bioRupture","cluster","children","bomblet","fragment","trail","guided","improvedSeeker","seekerTarget","targetId","seekerAngle","systemId","path","pathTick","thrustSpeed","relocks","relockAt","ramDrone","biter","ancientSpear","siteSource","noWarp","warp","transit","complement","originSystemId","directHit","factionKey","fuzed","released","ruptureTriggered","lastVelocityReason","shardCount","hitIds","penLeft","velocityEvents","initialVx","initialVy","baseDamage","_gone","_intercepted","_goneTick","_pdHP","_pdX","_pdY","_pdVx","_pdVy","_pdTick","_ramTick","_ramX","_ramY","_ramVx","_ramVy","_biterTick","_biterX","_biterY","_biterVx","_biterVy","_biterCos","_biterSin","_biterOrder","_biterCellX","_biterCellY","veyraDisc","orbitSide","discTurn","discFanLife","discGuideLife","exotic","friendlyFire","by","sourceId","sourceKind","cause","eventId","energy","life"];
+const ROUND_POOL_SCRUB=["px","py","ivx","ivy","color","weapon","blastRadius","pd","hardpoint","extraWeapon","bioPrimer","bioRupture","cluster","children","bomblet","fragment","trail","guided","improvedSeeker","seekerTarget","targetId","seekerAngle","systemId","path","pathTick","thrustSpeed","relocks","relockAt","ramDrone","biter","ancientSpear","siteSource","noWarp","warp","transit","complement","originSystemId","directHit","factionKey","fuzed","released","ruptureTriggered","lastVelocityReason","shardCount","hitIds","penLeft","velocityEvents","initialVx","initialVy","baseDamage","_gone","_intercepted","_goneTick","_pdHP","_pdX","_pdY","_pdVx","_pdVy","_pdTick","_ramTick","_ramX","_ramY","_ramVx","_ramVy","_biterTick","_biterX","_biterY","_biterVx","_biterVy","_biterCos","_biterSin","_biterOrder","_biterCellX","_biterCellY","veyraDisc","orbitSide","discTurn","discFanLife","discGuideLife","exotic","friendlyFire","by","sourceId","sourceKind","cause","eventId","energy","life","sciFi","sciFiPayload","sciFiGuide","sporehost","conclave"];
 function scrubPooledRound(q){for(let i=0;i<ROUND_POOL_SCRUB.length;i++)q[ROUND_POOL_SCRUB[i]]=undefined;q.physical=false;q.mass=0;q.bounces=0;return q;}
 function pooledRound(fields){if(!roundPool.length){roundPoolCreated++;return fields;}roundPoolReused++;const q=scrubPooledRound(roundPool.pop());q._gen=(q._gen||0)+1;for(const k in fields)q[k]=fields[k];return q;}
 function initRound(p){

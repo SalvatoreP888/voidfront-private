@@ -38,6 +38,11 @@ check('A decoy references a real finite body and expires without destroying its 
  assert.equal(x.owner.activate('decoyScatterEmitter',x.source,0,{id:2},{paid:true}),true);assert.equal(x.spawned.length,1);const row=x.owner.snapshot().decoys[0];assert.equal(row.bodyId,x.spawned[0].body.id);assert.equal(row.ownerGen,2);assert.equal(x.spawned[0].spec.duration,6);assert.ok(x.spawned[0].body.mass>0&&x.spawned[0].body.health>0);assert.notEqual(x.spawned[0].body.vx,x.source.vx);
  x.time(5.99);x.owner.update();assert.equal(x.owner.snapshot().decoys.length,1);x.time(6.01);x.owner.update();assert.equal(x.owner.snapshot().decoys.length,0);assert.equal(x.spawned[0].body.alive,false);assert.equal(x.source.alive,true);
 });
+check('A decoy inherits its rotating physical mount velocity and delegates launch recoil to the resource host',()=>{
+ const x=fixture(),q={x:6,y:4},omega=.5;let requested=0,impulses=0;x.host.pose=()=>q;x.host.pointVelocity=(b,p)=>{assert.equal(b,x.source);assert.equal(p,q);requested++;return{x:b.vx-omega*(p.y-b.y),y:b.vy+omega*(p.x-b.x)};};x.host.impulse=()=>impulses++;
+ assert.equal(x.owner.activate('decoyScatterEmitter',x.source,0,{id:2},{paid:true}),true);assert.equal(requested,1);assert.equal(impulses,0);const spec=x.spawned[0].spec;assert.ok(Math.abs(spec.vx-(28-Math.cos(.2)*12-Math.sin(.2)*24))<1e-12);assert.ok(Math.abs(spec.vy-(7-Math.sin(.2)*12+Math.cos(.2)*24))<1e-12);
+ const fallback=fixture();fallback.owner.activate('decoyScatterEmitter',fallback.source,0,{id:2},{paid:true});assert.ok(Math.abs(fallback.spawned[0].spec.vx-(30-Math.cos(.2)*12-Math.sin(.2)*24))<1e-12);
+});
 check('Decoys disappear on severed emitter, owner death/warp or destroyed decoy and do not respawn on restore',()=>{
  for(const stop of [x=>x.source.componentState.health[0]=0,x=>x.source.alive=false,x=>x.source.warp=1,x=>x.spawned[0].body.alive=false]){const x=fixture();x.owner.activate('decoyScatterEmitter',x.source,0,{id:2},{paid:true});const saved=x.owner.snapshot(),other=F.create(x.host);other.restore(saved);assert.equal(x.spawned.length,1);assert.deepEqual(other.snapshot(),saved);stop(x);x.time(.1);other.update();assert.equal(other.snapshot().decoys.length,0);assert.equal(x.source.id,1);}
 });

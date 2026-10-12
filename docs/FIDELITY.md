@@ -153,6 +153,35 @@ doctrine on both sides and require complete state and battle/minimap pixels.
 Default new-AI comparisons use identical doctrine content and native/JS paths.
 Historical goldens and prior evidence remain unchanged.
 
+VF-065 implements the user's six-faction military expansion after the merged
+Frontier slice: five additive fleets, forty physical hulls and twenty mounted
+systems bring the registry to 25 factions and 218 ships. New `sci-fi-v1`
+battles use the authored doctrines and finite physical payloads, charge,
+shield-fed attacks, disruption, infection, tethers, adaptation, boarding,
+decoys and salvage/repair drones. Their outcomes intentionally differ from
+VF-064. Actual surviving geometry, power, ammunition, occlusion, thrust,
+material damage, fractures and player commands remain authoritative.
+Conversion changes control without replacing a surviving hull. Repair spends
+nearby real wreck material on existing cells, bounded by pristine density.
+
+VF-065 also contains the user's fighter-magazine correction under the separate
+`fighter-safety-v1` marker. Fresh compact fighters consume a failing store once,
+damage only its own surviving ammunition cells and emit no cookoff projectile,
+collateral blast or cookoff recoil. Small local rendering cues remain cosmetic.
+Historical unmarked saves, bomber/capital hazards, ordinary fragments and
+normal ammunition logistics retain their recorded behavior.
+
+The exact twenty VF-064 identities and 178 designs, their native/refit compiled
+volumes and metadata, and historical save continuation are preservation gates.
+Native/ordered-JS comparisons use identical new content and full state/pixels.
+Retained performance comparisons load the same actual archived checkpoint on
+both sides after preparing the same seeded procedural backdrop; no canvas area
+is cropped or masked. Projectile pooling clears payload/guidance ownership
+between generations. No timestep, cadence, contact, production governor,
+actor/projectile budget or debris lifetime is reduced for this expansion.
+Qualification evidence and platform limitations belong to
+[the VF065 verification record](VF065_EXPANSION_VERIFICATION.md).
+
 1. Fixed `1/60` timestep and current subsystem cadences. Render
    interpolation may change presentation, never authoritative combat state.
 2. Preserve factions, weapon behavior, directional shields, shield surges,

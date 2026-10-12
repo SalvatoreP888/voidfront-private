@@ -68,6 +68,12 @@
    if(b.componentState)b.componentState.energy=Math.min(b.componentState.energy||0,energyBudget);
    if(disablePower){if(b.componentState){b.componentState.energy=0;b.componentState.shieldRegen=0;}b.shieldBanks=null;b.shieldCap=0;b.shield=0;b.shieldRegen=0;}
   }
+  function launchRecoil(source,body){
+   const mass=body.bodyMass||body.d?.mass,angle=body.angle||0,ca=Math.cos(angle),sa=Math.sin(angle),x=body.x+ca*(body.comX||0)-sa*(body.comY||0),y=body.y+sa*(body.comX||0)+ca*(body.comY||0);
+   // React once to the finalized physical body's full world momentum at its
+   // actual world center of mass. Failed/unpaid production never reaches here.
+   if(typeof h.impulse==='function'&&finite(mass)&&mass>0&&[x,y,body.vx,body.vy].every(Number.isFinite))h.impulse(source,{x,y,jx:-mass*body.vx,jy:-mass*body.vy});
+  }
   function spawnDecoy(s,part,options={}){
    if(!supported(s,part)||typeof h.spawn!=='function')return null;
    const paid=options.paid!==false,cost=2,energy=12;
@@ -77,7 +83,7 @@
    const b=h.spawn(s.team,'fighter',position.x,position.y,false,null,bp);if(!b?.alive)return null;
    if(!paid&&(!ammo(s,cost)||!power(s,part,energy))){retire(b,'decoy-unpaid');return null;}
    b.sciFiDecoy=true;b.sciFiSourceId=s.id;b.sciFiExpires=now()+6;b.d=decoyDefinition(b.d);b.r=4;b.hp=12;b.target=null;b.order=null;b.group=null;
-   b.vx=finite(options.vx,-1e7)?options.vx:s.vx||0;b.vy=finite(options.vy,-1e7)?options.vy:s.vy||0;b.pvx=b.vx;b.pvy=b.vy;capPayload(b,0,0,true);h.mass?.(b);h.refresh?.(b,true);return b;
+   b.vx=finite(options.vx,-1e7)?options.vx:s.vx||0;b.vy=finite(options.vy,-1e7)?options.vy:s.vy||0;b.pvx=b.vx;b.pvy=b.vy;capPayload(b,0,0,true);h.mass?.(b);h.refresh?.(b,true);launchRecoil(s,b);return b;
   }
   function spawnDrone(s,part,options={}){
    if(!supported(s,part)||typeof h.spawn!=='function'||h.productionEnabled?.()!==true||options.production===false||options.role!==undefined&&!['intercept','repair'].includes(options.role))return null;
@@ -90,8 +96,9 @@
    const bp=C.preset('conclave','fighter'),radius=launchRadius(bp,s.team,4);if(radius===null)return null;const position=launchPoint(s,part,options,radius);if(!position||!h.clearAt?.(position.x,position.y,radius))return null;
    const b=h.spawn(s.team,'fighter',position.x,position.y,false,null,bp);if(!b?.alive)return null;
    if(!paid&&(!ammo(s,ammoCost)||!power(s,part,energyCost))){retire(b,'drone-unpaid');return null;}
-   b.sciFiDrone=true;b.sciFiSourceId=s.id;b.sciFiExpires=now()+30;b.factionKey='conclave';b.vx=s.vx||0;b.vy=s.vy||0;b.pvx=b.vx;b.pvy=b.vy;
-   capPayload(b,ammoCost,energyCost);h.mass?.(b);h.refresh?.(b,true);return b;
+   const mountedPose=h.pose?.(s,part)||{x:s.x,y:s.y},motion=typeof h.pointVelocity==='function'?h.pointVelocity(s,mountedPose):null;
+   b.sciFiDrone=true;b.sciFiSourceId=s.id;b.sciFiExpires=now()+30;b.factionKey='conclave';b.vx=Number.isFinite(motion?.x)?motion.x:s.vx||0;b.vy=Number.isFinite(motion?.y)?motion.y:s.vy||0;b.pvx=b.vx;b.pvy=b.vy;
+   capPayload(b,ammoCost,energyCost);h.mass?.(b);h.refresh?.(b,true);launchRecoil(s,b);return b;
   }
   function editable(b){if(h.editable)return h.editable(b);if(b.vox)return b.vox;const original=h.hull(b);if(!original)return null;return b.vox={...original,mat:original.mat.slice(),hp:original.hp.slice(),top:original.top?.slice(),sprite:null,dirty:true,version:original.version||0};}
   function density(b,v,i){const n=v.componentDensity?.[i]??b.model?.componentDensity?.[i];return finite(n)&&n>0?n:0;}

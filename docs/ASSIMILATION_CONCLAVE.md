@@ -88,11 +88,18 @@ tool range or changing ownership stops work. Drones expire after 30 simulation
 seconds or owner-launcher loss. Expiration physically retires the actual
 auxiliary craft; it does not perform a return flight or add an explosion.
 Fighter geometry, finite production costs and ordinary combat remain physical.
+Successful launches inherit the actual mount's world velocity, including its
+owner's rotation. After the child body's mass is finalized, its full world
+momentum produces one equal opposite impulse on the owner at the child body's
+actual world center of mass. This changes both recoil and torque; blocked or unpaid
+production applies no impulse.
 
 The Convergent Grapple doctrine uses only the locally supplied observed
 contact and allies. Capitals hold a short firing line; escorts stay clear of
 the tractor lane; strike craft make breach passes and clear the firing lane.
 Manual orders, withdrawal and legal transit always take priority.
+Frigates consume the ordered local-contact iterator and stop at the first
+eligible allied capital, without requiring array-only iterator helpers.
 
 The separate `conclave-v1` rule saves ordered tractor anchors, exact cell/body
 generations, boarding progress and resource budgets, adaptation categories and

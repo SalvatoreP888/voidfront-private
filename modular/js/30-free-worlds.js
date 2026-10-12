@@ -135,8 +135,8 @@
   function supported(b,part){return !!b&&b.alive&&!b.transit&&!(b.warp>0)&&(host.supported?host.supported(b,part):b.componentState?.health?.[part]>=.25&&b.componentState.output?.power>0);}
   function activate(kind,source,mountPart,solution,options={paid:true}){
    if(kind!=='decoyScatterEmitter'&&kind!=='decoy'||options.paid!==true||!supported(source,mountPart)||typeof host.spawnDecoy!=='function')return false;
-   const q=host.pose?host.pose(source,mountPart):source,side=source.id%2?1:-1,a=source.angle||0;
-   const body=host.spawnDecoy(source,mountPart,{duration:6,health:12,mass:.08,radius:4,signature:.85,x:q.x-Math.sin(a)*side*7,y:q.y+Math.cos(a)*side*7,vx:(source.vx||0)-Math.cos(a)*12-Math.sin(a)*side*24,vy:(source.vy||0)-Math.sin(a)*12+Math.cos(a)*side*24,team:source.team});
+   const q=host.pose?host.pose(source,mountPart):source,side=source.id%2?1:-1,a=source.angle||0,motion=host.pointVelocity?host.pointVelocity(source,q):{x:source.vx||0,y:source.vy||0};
+   const body=host.spawnDecoy(source,mountPart,{duration:6,health:12,mass:.08,radius:4,signature:.85,x:q.x-Math.sin(a)*side*7,y:q.y+Math.cos(a)*side*7,vx:motion.x-Math.cos(a)*12-Math.sin(a)*side*24,vy:motion.y-Math.sin(a)*12+Math.cos(a)*side*24,team:source.team});
    if(!body||!integer(body.id,1)||body===source)return false;
    mechanicIndex();state.decoys.push({id:++state.serial,ownerId:source.id,ownerGen:gen(source),mountPart,bodyId:body.id,bodyGen:gen(body),expires:now()+6});decoyOwners.set(key(source),(decoyOwners.get(key(source))||0)+1);if(indexTick===world().tick)bodies.set(key(body),body);
    if(host.effect)host.effect({kind:'freeworlds-decoy',sourceId:source.id,x:body.x,y:body.y,radius:4});return true;
