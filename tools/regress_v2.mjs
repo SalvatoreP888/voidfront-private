@@ -37,7 +37,7 @@ try{
   const a=t.spawn(0,'cruiser',69000,39000,false),b=t.spawn(0,'cruiser',71000,39000,false),material=a.model.mat.slice(),top=a.model.top.slice();
   const frame=a.model.blueprint.parts.find(p=>p.kind==='frame'),cs=a.model.cs,dx=(frame.x+.5-a.model.nx/2)*cs,dy=(frame.y+.5-a.model.ny/2)*cs,x=a.x+dx*Math.cos(a.angle)-dy*Math.sin(a.angle),y=a.y+dx*Math.sin(a.angle)+dy*Math.cos(a.angle);
   t.damageHull(a,x,y,1,1,0,'internal',1,{bypassShield:true});const shared=a.vox.mat===a.model.mat&&a.vox.top!==a.model.top;
-  t.damageHull(a,x,y,600,1,0,'shell',1,{bypassShield:true});
+  t.damageHull(a,x,y,1,1,0,'cut',1,{bypassShield:true});
   return{shared,changed:!!a.vox&&a.vox.mat!==a.model.mat,baseIntact:material.every((n,i)=>n===a.model.mat[i])&&top.every((n,i)=>n===a.model.top[i]),siblings:a.model===b.model&&!b.vox};
  });
  check('HP-only damage keeps owned heights and shared material',ownership.shared,JSON.stringify(ownership));check('Destruction copies material without damaging siblings',ownership.changed&&ownership.baseIntact&&ownership.siblings,JSON.stringify(ownership));
