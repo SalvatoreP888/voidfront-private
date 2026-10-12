@@ -5,8 +5,9 @@
  const expansion=typeof module==='object'&&module.exports?require('./24-faction-expansion.js'):root.VFFactionExpansion;
  const frontier=typeof module==='object'&&module.exports?require('./27-frontier-fleet.js'):root.VFFrontier;
  const sciFi=typeof module==='object'&&module.exports?require('./33-sci-fi-fleets.js'):root.VFSciFiFleets;
- const api=factory(expansion,frontier,sciFi);if(typeof module==='object'&&module.exports)module.exports=api;else root.VFComponents=api;
-})(typeof globalThis==='object'?globalThis:this,function(expansion,frontier,sciFi){
+ const hulls=typeof module==='object'&&module.exports?require('./38-fleet-hulls.js'):root.VFFleetHulls;
+ const api=factory(expansion,frontier,sciFi,hulls);if(typeof module==='object'&&module.exports)module.exports=api;else root.VFComponents=api;
+})(typeof globalThis==='object'?globalThis:this,function(expansion,frontier,sciFi,hulls){
  'use strict';
  const VERSION=1,MAX_GRID=128,classes=['fighter','bomber','frigate','destroyer','cruiser','battleship','carrier','flagship','bastion','spear'];
  const groups=['Structure','Power','Propulsion','Weapons','Systems'];
@@ -479,5 +480,6 @@
   if(health<.8){g.fillStyle='#181d2670';g.fillRect(w*.25,h*.25,w*.5,h*.5);}g.restore();
  }
 
- return{VERSION,REFIT_VERSION,FIGHTER_BLASTERS_VERSION,fighterRefit,refitSpecs,factionRefits,refit,primaryWeapon,nativeWeapon,MAX_GRID,classes,groups,catalog,weapons,widths,copy,size,signature,normalize,analyze,blank,preset,compile,health,outputs,massGeometry,propulsion,solvePropulsion,propulsionCheck,setPalette,paletteFor,appearance,paintPart};
+ function redesign(input){return hulls.rebuild(input,{normalize,size,weapons,analyze});}
+ return{HULL_DESIGNS_VERSION:hulls.VERSION,redesign,VERSION,REFIT_VERSION,FIGHTER_BLASTERS_VERSION,fighterRefit,refitSpecs,factionRefits,refit,primaryWeapon,nativeWeapon,MAX_GRID,classes,groups,catalog,weapons,widths,copy,size,signature,normalize,analyze,blank,preset,compile,health,outputs,massGeometry,propulsion,solvePropulsion,propulsionCheck,setPalette,paletteFor,appearance,paintPart};
 });

@@ -24,7 +24,7 @@ try{
    const rules=v.rules(),models=new Map(),issues=[];
    for(const s of t.state().ships)if(s.alive){
     const key=s.team+':'+s.type;if(models.has(key))continue;models.set(key,s.model);
-    let expected=C.preset(s.factionKey,s.type,VF2Assets);if(armaments)expected=C.refit(expected);if(combat)expected=Combat.reinforceBlueprint(expected,C);if(v.rules().fighterBlasters===C.FIGHTER_BLASTERS_VERSION)expected=C.fighterRefit(expected);
+    let expected=C.preset(s.factionKey,s.type,VF2Assets);if(v.rules().hullDesigns===C.HULL_DESIGNS_VERSION)expected=C.redesign(expected);if(armaments)expected=C.refit(expected);if(combat)expected=Combat.reinforceBlueprint(expected,C);if(v.rules().fighterBlasters===C.FIGHTER_BLASTERS_VERSION)expected=C.fighterRefit(expected);
     const actual=s.model.blueprint,weaponKinds=actual.parts.filter(p=>C.weapons[p.kind]).map(p=>p.kind),expectedWeapons=expected.parts.filter(p=>C.weapons[p.kind]).map(p=>p.kind);
     if(actual.id!==expected.id||s.modelKey!==s.team+':'+expected.id||JSON.stringify(actual.parts)!==JSON.stringify(expected.parts)||JSON.stringify(weaponKinds)!==JSON.stringify(expectedWeapons))issues.push({team:s.team,faction:s.factionKey,type:s.type,model:s.modelKey,expectedModel:s.team+':'+expected.id,weaponKinds,expectedWeapons});
    }

@@ -105,3 +105,7 @@ new weapons, infection, decoys, adaptation or fighter containment rule. A new
 battle or reset uses the current registry and explicitly versioned rules. The
 [fighter ammunition containment correction](VF065_FIGHTER_COMBAT_FIX.md) is a
 separate saved change, with its own compatibility and targeted evidence.
+
+## VF066 physical fleet rebuild
+
+Fresh V3 battles use the rebuilt architecture for all 25 factions and 218 stock designs. Fitted systems retain their existing mechanics while hull shapes, room positions and support paths change. Historical saves retain their original designs and future production presets. See [the complete fleet gallery and compatibility record](VF066_FLEET_REBUILD.md).

@@ -639,6 +639,9 @@
   // a malformed hazard or tether cannot partially replace a running world.
   function validateDramaticState(doc) {
     var extras = doc.globals.extras || {}, rules = extras.player && extras.player.rules || {};
+    var hullDesigns=extras.v2 && extras.v2.hullDesigns;
+    if(hullDesigns!==rules.hullDesigns || hullDesigns!==undefined && hullDesigns!=='fleet-hulls-v1')fail('VF_SAVE_HULL_DESIGNS','incompatible fleet hull design rules');
+    if(hullDesigns!==undefined && (extras.v2.edition!=='v3' || rules.components!==true))fail('VF_SAVE_HULL_DESIGNS','fleet hull designs require V3 physical component ships');
     var fighterBlasters=extras.v2 && extras.v2.fighterBlasters;
     if(fighterBlasters!==rules.fighterBlasters || fighterBlasters!==undefined && fighterBlasters!=='fighter-blasters-v1')fail('VF_SAVE_FIGHTER_BLASTERS','incompatible fighter blaster rules');
     if(fighterBlasters!==undefined && (extras.v2.edition!=='v3' || rules.components!==true))fail('VF_SAVE_FIGHTER_BLASTERS','fighter blasters require V3 physical component ships');

@@ -440,6 +440,18 @@ jobs:
           VF_SUSTAINED_KINDS: mixed,militia,capital,machine,veyra
           VF_EVIDENCE_NAME: vf056-sustained-ci.json
         run: node tools/regress_v2_sustained.mjs
+      - name: Rebuilt physical fleets and 128-cell Shipyard in both builds
+        run: |
+          node tools/regress_fleet_hulls.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:VF_APP_PATH = ''
+          $env:VF_EVIDENCE_DIR = '_scratch/vf066-ci/modular'
+          node tools/regress_fleet_hulls.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:VF_APP_PATH = 'Voidfront_Ancients_Ascendant.html'
+          $env:VF_EVIDENCE_DIR = '_scratch/vf066-ci/standalone'
+          node tools/regress_fleet_hulls.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Complete V3 CPU/GPU host packet equivalence
         env:
           VF_BASELINE_URL: http://127.0.0.1:8742/?v3-reference=js
@@ -562,6 +574,7 @@ jobs:
             _scratch/vf061-ci/
             _scratch/vf063-ci/
             _scratch/vf064-ci/
+            _scratch/vf066-ci/
             _scratch/vf065-ci/
 # V3 intentionally replaces stock geometry and makes grid ships mandatory.
 # Old edition-selection/pixel goldens cannot describe these new ships. Blocking

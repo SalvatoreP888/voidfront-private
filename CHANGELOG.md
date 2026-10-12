@@ -1,5 +1,12 @@
 # Voidfront — Changelog
 
+## 2026-10-12 — VF-066 Shipyard and physical fleet rebuild
+
+- Expand construction grids to 128 × 128, start new drafts at 48 × 32, add Fit and 800% zoom, and fit grid labels to the available scale. Preserve resize undo, cropping rejection and front indicators.
+- Rebuild all 25 faction architectures and 218 physical stock hulls while preserving fitted system counts, update order, compact blaster fighters and stock voxel allocations.
+- Save the separate `fleet-hulls-v1` rule; keep historical hulls and their future production presets, reject incompatible host/worker imports, and preserve custom factions.
+- Add pure and both-build hull/editor/save regression coverage and a complete rendered roster. See `docs/VF066_FLEET_REBUILD.md` for qualification and rollback.
+
 ## 2026-10-12 — Fighter blaster balance
 
 - Give fresh V3 fighters one physical blaster based on the Coalition's Sting Dart: 4 damage every 0.60 seconds, 650 range and reduced armor penetration. Retain the orange bolt and original projectile speed/mass; nominal mount damage per second falls about 79%.

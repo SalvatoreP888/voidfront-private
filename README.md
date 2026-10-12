@@ -311,3 +311,5 @@ an unsigned desktop archive, signing, distribution or packaged performance.
 - `docs/LARGE_BATTLE_GATES.md` — large-battle promotion gates (VF-034)
 - `LICENSE_DEFERRED.md` — license decision the owner still has to make
 - `CONTRIBUTING.md`, `SECURITY.md` — workflow and reporting policy
+
+The [VF066 fleet rebuild](docs/VF066_FLEET_REBUILD.md) expands Shipyard to 128 × 128 and rebuilds all 25 fleets under a separate saved design version. Existing saves retain their physical ships.
