@@ -5,10 +5,10 @@ fighter is a connected component blueprint you can open in Shipyard. The source
 registry contains **25 factions and 218 legal stock designs**. Their empty
 channels, struts, engine pods, weapons and systems are actual grid geometry.
 
-**VF065 remains work in progress until final browser, compatibility and release
-qualification is recorded.** The five new fleets are implemented in source;
-their presence in the registry is separate from a completed release claim. See
-[the expansion verification record](VF065_EXPANSION_VERIFICATION.md).
+**VF065 has completed required software qualification and remains in draft review.**
+Both builds, exact historical fleet preservation and two real 900-second soaks
+pass their required gates. Hardware GPU/60 FPS and longer faction balancing
+remain unqualified. See [the expansion verification record](VF065_EXPANSION_VERIFICATION.md).
 
 | Faction | Construction and paint |
 | --- | --- |

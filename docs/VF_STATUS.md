@@ -1,13 +1,15 @@
 # Voidfront current status
 
-Updated 2026-10-11. This is the current navigation/index document. Source
+Updated 2026-10-12. This is the current navigation/index document. Source
 capabilities below are verified against the present modules; completed test
 results belong to the pinned verification reports, not this overview.
 
-**VF065 expansion status: work in progress.** Source now registers 25 factions
-and 218 stock designs. Final browser, compatibility, release and performance
-qualification must be recorded in [VF065 expansion verification](VF065_EXPANSION_VERIFICATION.md)
-before this expansion is described as complete or promoted.
+**VF065 expansion status: required software qualification complete; draft review open.**
+Source registers 25 factions and 218 stock designs. Core 55, smoke 73, compatibility
+37 and release 143 required suites pass, with two actual 900-second soaks.
+The [verification record](VF065_EXPANSION_VERIFICATION.md) separates the known
+archived Linux golden failure, unavailable GPU checks, performance costs and
+short balance diagnostics. Hardware 60 FPS and broader balancing remain pending.
 
 ## Implemented source capabilities
 
@@ -67,12 +69,12 @@ auto-update and hardware qualification remain separate work.
 ## Verification and promotion limits
 
 - [VF-065 expansion verification](VF065_EXPANSION_VERIFICATION.md): implementation
-  inventory, preservation baseline, completed targeted development observations
-  and explicitly pending final qualification. Five source fleets are present;
-  that alone establishes neither regression-free completion nor 60 FPS.
+  inventory, exact preservation baseline, completed required software profiles,
+  both-build counterplay and two 900-second soaks, with complete decodable raw
+  evidence. Historical/GPU and measured performance/balance limits remain explicit.
 - [VF-065 fighter correction](VF065_FIGHTER_COMBAT_FIX.md): independently
   reproduced ammunition failure containment with both-build targeted evidence.
-  Final-source release inclusion remains part of VF065 qualification.
+  The final-source release includes the independent fighter correction.
 - [VF-064 Frontier slice](FRONTIER_DEFENSE_COMMAND.md): the merged first phase,
   eight hulls and four physical weapons; its pinned qualification remains in
   [VF064 verification](VF064_VERIFICATION.md).
@@ -80,6 +82,9 @@ auto-update and hardware qualification remain separate work.
 - [VF-063 verification](VF063_VERIFICATION.md): compact fighter geometry,
   local reactor failures, conserved debris, committed passes and cinematic
   transfers, with both-build and published-save compatibility checks.
+- [VF-065 next performance plan](VF065_NEXT_PERFORMANCE_PLAN.md): actual new-fleet
+  stage costs, retained-scene overhead and physical-preserving profiling order,
+  with explicit real-time simulation and hardware full-frame 60 FPS gates.
 - [VF-062 performance plan](VF062_PERFORMANCE_PLAN.md): planned movement,
   targeting, contact and presentation work, with explicit hardware 60 FPS gates.
   These are future targets, not implemented or qualified gains.

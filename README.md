@@ -7,7 +7,7 @@ also supports custom rosters and repeatable matchups. Fixed-step simulation (`1/
 CPU reference path plus WebGPU-accelerated motion/contact paths, Canvas 2D
 fallback renderer, deterministic regression fixtures.
 
-> **Status (2026-10-11):** private pre-release. Performance evidence uses
+> **Status (2026-10-12):** private pre-release. Performance evidence uses
 > **CPU/Canvas or software rendering (SwiftShader)** — no hardware-GPU
 > numbers exist yet. Do not quote FPS or battle-size support claims beyond
 > `docs/ALPHA_ENVELOPE.md`. No open-source license has been chosen yet; see
@@ -18,7 +18,7 @@ Fleet creation, battle composition and trials: [Fleet Studio guide](docs/FLEET_S
 Destruction and new factions: [expansion guide](docs/DRAMATIC_DESTRUCTION.md).
 Small fighters and cinematic jumps: [sandbox spectacle guide](docs/SANDBOX_SPECTACLE.md).
 Frontier slice qualification: [VF-064 verification](docs/VF064_VERIFICATION.md).
-Five-fleet expansion work in progress: [VF065 verification](docs/VF065_EXPANSION_VERIFICATION.md)
+Five-fleet expansion software qualification: [VF065 verification](docs/VF065_EXPANSION_VERIFICATION.md)
 and [faction guides](docs/V3_FACTIONS.md).
 Separate fighter ammunition correction: [reproduction and containment](docs/VF065_FIGHTER_COMBAT_FIX.md).
 Compact-fighter upgrade: [VF-063 verification](docs/VF063_VERIFICATION.md).
@@ -41,10 +41,12 @@ have been removed. Every faction has its own ships, layout and original paint;
 the current source registry contains **25 factions and 218 stock designs**. The
 **Modern UI** header switch changes the interface without replacing the battle.
 
-**VF065 is work in progress until final qualification is recorded.** Its five
-additional fleets, 40 authored ships and 20 mounted systems are implemented in
-source. The [verification record](docs/VF065_EXPANSION_VERIFICATION.md) separates
-targeted development results from pending whole-build release checks.
+**VF065 has completed required software qualification and remains in draft review.**
+Its five additional fleets, 40 authored ships and 20 mounted systems pass the
+core, smoke, compatibility and release checks, including two actual 15-minute
+2,000-ship soaks. The [verification record](docs/VF065_EXPANSION_VERIFICATION.md)
+records historical audit/GPU skips, performance and balance limits. Hardware
+60 FPS remains unqualified; see the [next performance plan](docs/VF065_NEXT_PERFORMANCE_PLAN.md).
 
 Open **V3 Battle** to choose both factions, seeds, reinforcement switches and
 pilots. Save slots, portable exports/imports, camera bookmarks and contributor
@@ -57,7 +59,8 @@ physical hulls and damage; starting or resetting a battle creates V3 ships.
 mounts use 55% of the previous dimensions. Agile pilots commit to firing passes
 and carry speed into breakaway turns. Fighter reactor failures stay inside their
 own reactor cells, with small death bursts that cannot start reactor blast chains
-in nearby wings. Capital reactors retain their destructive failures. System jumps
+in nearby wings. Failing fighter magazines also remain local and emit no wreck-fired cookoff
+salvos. Capital reactors retain their destructive failures. System jumps
 have staged departure/arrival effects and fleet framing; **Follow a warp** keeps
 your chosen simulation speed. Start a new battle or reset the sector to apply the
 new fighter rules; existing live saves retain their recorded rules.
