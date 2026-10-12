@@ -20,7 +20,9 @@ four directional shield banks and already-computed local controller status:
 - Local reactor ion disruption, real active decoys, physical tethers, finite
   corrosion residue, contested infection and boarding progress.
 - Conclave memory by weapon class, the 45% cap, adaptation overheating,
-  resource-fed craft and material recovered from actual wrecks.
+  separate live interceptor and repair-drone counts, and material recovered
+  from actual wrecks. Repair drones spend that finite material on repairs;
+  older status records without a repair count retain their interceptor count.
 
 **Ready / aiming** and **Ready / acquiring** describe hardware and timer
 readiness. They do not claim the game has found an unobstructed firing

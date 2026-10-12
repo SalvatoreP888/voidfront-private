@@ -11,6 +11,8 @@ import {setupSustainedBattle} from './sustained_fixture.mjs';
 
 const seconds=Number(process.env.VF_SOAK_SECONDS||900),windowSeconds=Number(process.env.VF_SOAK_WINDOW_SECONDS||30);
 const ships=Number(process.env.VF_SOAK_SHIPS||2000),kind=process.env.VF_SOAK_KIND||'mixed';
+const defender=process.env.VF_SOAK_DEFENDER,attacker=process.env.VF_SOAK_ATTACKER,explicitFactions=defender!==undefined||attacker!==undefined;
+if([defender,attacker].some(k=>k!==undefined&&!/^[a-z][a-z0-9-]*$/.test(k)))throw Error('Invalid soak faction key');
 const output=path.resolve(process.env.VF_SOAK_OUTPUT||path.join(process.env.VF_EVIDENCE_DIR||os.tmpdir(),'vf057-battle-soak.json'));
 const source=process.env.VF_SOURCE_COMMIT||null,base=resolveBaseUrl();
 if(!Number.isInteger(seconds)||seconds<30||seconds>1800||!Number.isInteger(windowSeconds)||windowSeconds<5||windowSeconds>30||seconds%windowSeconds||!Number.isInteger(ships)||ships<62||ships%2||!['mixed','militia','capital','machine','veyra'].includes(kind)||source&&!/^[a-f0-9]{40}$/.test(source))throw Error('Invalid soak configuration');
@@ -24,19 +26,20 @@ if(!names.includes('03-main.js'))throw Error('Expected a served modular applicat
 const moduleHashes=async()=>Object.fromEntries(await Promise.all(names.map(async name=>{const response=await fetch(new URL('js/'+name,base));if(!response.ok)throw Error('Cannot hash served module '+name);return[name,crypto.createHash('sha256').update(await response.text()).digest('hex')];})));
 const {browser,args}=await launchBrowser(),{page,errors}=await openAppPage(browser);
 const reporter=createReporter(),{check,summary,applyExit}=reporter;
-const evidence={capturedAt:new Date().toISOString(),label:'Software CPU/Canvas, real wall-clock RAF soak; instrumented windows are diagnostic, not paired throughput or hardware FPS evidence',sourceCommit:source,base,entrySHA256:entryHash,browser:await browser.version(),args,viewport:{width:1280,height:800,dpr:1},kind,initialShips:ships,requestedWallSeconds:seconds,windowSeconds,qualifyingWallDuration:seconds>=900,samples:[],errors,result:{completed:false}};
+const evidence={capturedAt:new Date().toISOString(),label:'Software CPU/Canvas, real wall-clock RAF soak; instrumented windows are diagnostic, not paired throughput or hardware FPS evidence',sourceCommit:source,base,entrySHA256:entryHash,browser:await browser.version(),args,viewport:{width:1280,height:800,dpr:1},kind,requestedFactions:{defender:defender??null,attacker:attacker??null},initialShips:ships,requestedWallSeconds:seconds,windowSeconds,qualifyingWallDuration:seconds>=900,samples:[],errors,result:{completed:false}};
 const persist=()=>{fs.mkdirSync(path.dirname(output),{recursive:true});fs.writeFileSync(output,JSON.stringify(evidence,null,2)+'\n');};
 let soakStart=0,fatal=null;
 try{
  evidence.modules=await moduleHashes();
  await page.setViewport({width:1280,height:800});await gotoApp(page,base);await waitAppReady(page);await selectComputeBackend(page,'cpu');await selectRenderBackend(page,'canvas');
  await page.evaluate(async()=>{const v=vf().__v3;await v.start({...v.configuration(),seed:79321,production:true,reinforceDefender:true,reinforceAttacker:true});vf().__test.pause(true);});
- evidence.setup=await page.evaluate(setupSustainedBattle,{kind,ships});
+ evidence.setup=await page.evaluate(setupSustainedBattle,{kind,ships,...(defender===undefined?{}:{defender}),...(attacker===undefined?{}:{attacker})});
  evidence.configuration=await page.evaluate(()=>vf().__v3.configuration());
  await page.evaluate(()=>{const t=vf().__test;for(const s of t.state().ships)if(s.alive){s.order=null;s.scan=0;}t.refreshSpatialIndex();t.perf(true);});
  evidence.backends=await readBackendStatus(page);
  check('Requested legal ships fight in all three systems with unchanged production and relief',evidence.setup.ships===ships&&evidence.setup.perSystem.every(n=>n>0)&&evidence.setup.production&&evidence.setup.reinforce);
  check('Requested software CPU and Canvas backends are active',evidence.backends.compute?.active==='cpu'&&evidence.backends.graphics?.active==='canvas',JSON.stringify(evidence.backends));
+ if(explicitFactions)check('Explicit soak factions use actual native fleets, saved new rules and unchanged independent reinforcement switches',(!defender||evidence.setup.factions[0]===defender)&&(!attacker||evidence.setup.factions[1]===attacker)&&evidence.setup.native&&evidence.setup.reinforcements.every(Boolean)&&(['synod','dominion','freeworlds','sporehost','conclave'].some(k=>evidence.setup.factions.includes(k))?evidence.setup.rules.sciFi==='sci-fi-v1':true),JSON.stringify({factions:evidence.setup.factions,rules:evidence.setup.rules,reinforcements:evidence.setup.reinforcements,native:evidence.setup.native}));
  // Each sample retains only bounded numeric summaries. The recorder itself
  // has a 512-value ring per stage; reset it at the start of every window.
  const sample=()=>page.evaluate(maxInitialId=>{
@@ -47,8 +50,9 @@ try{
   for(const p of st.rounds)finite=finite&&['x','y','vx','vy'].every(k=>Number.isFinite(p[k]));
   for(const w of st.wrecks)finite=finite&&['x','y','vx','vy'].every(k=>Number.isFinite(w[k]));
   const roster=t.rosterAudit(),stages=t.perf(),kernel=t.steeringKernelStats(),contactKernel=vf().__spatial.contactKernel.stats();
+  let sciFi=null;if(vf().__sciFi?.enabled()){const state=vf().__sciFi.state(),groups={freeworlds:['decoys','disruptions'],sporehost:['colonies','residues','tendons'],conclave:['links','boarding','adaptations','drones','launchers']},active=Object.fromEntries(Object.entries(groups).map(([key,names])=>[key,Object.fromEntries(names.map(name=>[name,state[key][name].length]))]));sciFi={version:state.version,active,counters:{sporehost:{...state.sporehost.counters},conclave:{...state.conclave.counters}},droneRoles:state.conclave.drones.reduce((n,d)=>{n[d.role]=(n[d.role]||0)+1;return n;},{}),physicalAuxiliaryCount:st.ships.filter(s=>s.alive&&(s.sciFiDrone||s.sciFiDecoy)).length,physicalAuxiliary:st.ships.filter(s=>s.alive&&(s.sciFiDrone||s.sciFiDecoy)).slice(0,8).map(s=>({id:s.id,type:s.type,faction:s.factionKey,drone:s.sciFiDrone===true,decoy:s.sciFiDecoy===true})),signatureRounds:st.rounds.filter(p=>p.sciFi).reduce((n,p)=>{n[p.sciFi.kind]=(n[p.sciFi.kind]||0)+1;return n;},{})};}
   t.perf(true);
-  return{browserWallMs:performance.now(),simSeconds:st.sim,tick:st.tick,paused:st.paused,ships:active,teams,perSystem,rounds:status.rounds,wrecks:status.wrecks,chips:st.chips.length,damaged:status.damaged,engaged:status.engaged,newShips,maxId,launched:st.launched.slice(),warWave:st.warWave,kills:st.kills.slice(),finite,rosterMismatches:roster.mismatches,heapBytes:performance.memory?.usedJSHeapSize??null,stages,kernel,contactKernel,pool:t.poolStats(),threatField:t.threatField(),samplingMs:performance.now()-started};
+  return{...(sciFi?{sciFi}:{}),browserWallMs:performance.now(),simSeconds:st.sim,tick:st.tick,paused:st.paused,ships:active,teams,perSystem,rounds:status.rounds,wrecks:status.wrecks,chips:st.chips.length,damaged:status.damaged,engaged:status.engaged,newShips,maxId,launched:st.launched.slice(),warWave:st.warWave,kills:st.kills.slice(),finite,rosterMismatches:roster.mismatches,heapBytes:performance.memory?.usedJSHeapSize??null,stages,kernel,contactKernel,pool:t.poolStats(),threatField:t.threatField(),samplingMs:performance.now()-started};
  },evidence.setup.maxInitialId);
  evidence.initial=await sample();
  await page.evaluate(()=>vf().__test.pause(false));
@@ -81,6 +85,12 @@ try{
  evidence.reliefWaveObserved=evidence.samples.at(-1).warWave>1;
  check(seconds>=900?'Qualifying soak exercised capital relief waves':'Short smoke is explicitly nonqualifying for capital relief',seconds<900||evidence.reliefWaveObserved);
  check('Combat progressed in each system',evidence.samples.some(s=>s.perSystem.every(p=>p.engaged>0)));
+ if(explicitFactions&&evidence.setup.rules.sciFi==='sci-fi-v1'){
+  const rows=evidence.samples.flatMap(s=>s.sciFi?[s.sciFi]:[]),mechanics={infection:rows.some(s=>s.active.sporehost.colonies>0),corrosion:rows.some(s=>s.active.sporehost.residues>0||s.counters.sporehost.corrosion>0),tendons:rows.some(s=>s.active.sporehost.tendons>0||s.counters.sporehost.tensions>0),tractors:rows.some(s=>s.active.conclave.links>0||s.counters.conclave.impulses>0),boarding:rows.some(s=>s.active.conclave.boarding>0||s.counters.conclave.boarded>0),adaptation:rows.some(s=>s.active.conclave.adaptations>0||s.counters.conclave.learned>0),interceptorDrones:rows.some(s=>s.droneRoles.intercept>0),repairDrones:rows.some(s=>s.droneRoles.repair>0),salvage:rows.some(s=>s.counters.conclave.salvaged>0),repair:rows.some(s=>s.counters.conclave.repaired>0),conversion:rows.some(s=>s.counters.conclave.converted>0||s.counters.sporehost.converted>0)};
+  evidence.observedSciFiMechanics={...mechanics,note:'Observed natural contacts only; absent infection, conversion or repair is not fabricated through intact shields or production governors.'};
+  check('Long-running new-faction battles retain explicit versions and populate actual finite physical controller effects',rows.length===evidence.samples.length&&rows.every(s=>s.version==='sci-fi-v1')&&rows.some(s=>s.active.sporehost.colonies+s.active.sporehost.residues+s.active.sporehost.tendons+s.active.conclave.links+s.active.conclave.boarding+s.active.conclave.adaptations+s.active.conclave.drones>0),JSON.stringify(evidence.observedSciFiMechanics));
+ }
+
  // Keep only the final boundary's portable checkpoint and comparison states,
  // never per-window archives. A failure exports one checkpoint and bounded
  // differing paths so the complete-state oracle remains diagnosable.

@@ -47,7 +47,7 @@
   if(memory.length)add('adaptation','ADAPTIVE MEMORY',heat>=1.2?'OVERHEATED':memory.map(r=>String(r.category)+' '+percent(Math.min(.45,num(r.strength)))).join(' · '),'Heat '+format(heat)+' · mitigation needs live power and caps at 45%. Vary weapon classes or cut the emitter.');
   if(boarding.length)add('boarding',boarding.some(r=>r.targetId===ship.id)?'CONTESTED BOARDING':'BOARDING CONTACTS',boarding.length+' · '+percent(Math.max(...boarding.map(r=>num(r.progress)))),format(boarding.reduce((n,r)=>n+num(r.payload),0))+' finite payload remaining. Shields, repair and scram counter boarding.');
   if(num(conclave?.tractorLinks)>0)add('tractors','PHYSICAL TRACTORS',format(conclave.tractorLinks)+' active','Both supports, power, range and clear line of sight must survive.');
-  if(num(conclave?.drones)>0)add('drones','RESOURCE-FED DRONES',format(conclave.drones)+' active','Real faction craft; ammunition, power and launch capacity are finite.');
+  if(num(conclave?.drones)>0){const total=num(conclave.drones),repair=Math.min(total,num(conclave.repairDrones));add('drones','RESOURCE-FED DRONES',format(total-repair)+' intercept · '+format(repair)+' repair','Real faction craft; ammunition, power and launch capacity are finite. Repairs spend recovered material.');}
   if(num(conclave?.material)>0)add('material','RECOVERED MATERIAL',format(conclave.material),'Only actual wreck material funds surviving-cell repairs.');
   return rows;
  }

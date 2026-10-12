@@ -89,6 +89,7 @@ const releaseComparisons = [
   browser('sustained','tools/regress_v2_sustained.mjs', {env:{VF_SUSTAINED_TICKS:'3600', VF_SUSTAINED_KINDS:'mixed,militia,capital,machine,veyra'}}),
   browser('host-bridge','tools/regress_steering_bridge.mjs', {env:sameJs}),
   browser('battle-soak','tools/regress_battle_soak.mjs', {env:{VF_SOAK_SECONDS:'900', VF_SOAK_SHIPS:'2000'}, reports:['VF_SOAK_OUTPUT']}),
+  browser('sci-fi-soak','tools/regress_battle_soak.mjs',{env:{VF_SOAK_DEFENDER:'conclave',VF_SOAK_ATTACKER:'sporehost',VF_SOAK_SECONDS:'900',VF_SOAK_SHIPS:'2000'},reports:['VF_SOAK_OUTPUT']}),
 ];
 // VF-057 stock geometry and old arsenal state are checked by the paired scale
 // fixture; the ordinary armaments UI suite does not consume a reference URL.

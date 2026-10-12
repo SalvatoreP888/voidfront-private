@@ -80,7 +80,7 @@
    b.vx=finite(options.vx,-1e7)?options.vx:s.vx||0;b.vy=finite(options.vy,-1e7)?options.vy:s.vy||0;b.pvx=b.vx;b.pvy=b.vy;capPayload(b,0,0,true);h.mass?.(b);h.refresh?.(b,true);return b;
   }
   function spawnDrone(s,part,options={}){
-   if(!supported(s,part)||typeof h.spawn!=='function'||h.productionEnabled?.()!==true||options.production===false)return null;
+   if(!supported(s,part)||typeof h.spawn!=='function'||h.productionEnabled?.()!==true||options.production===false||options.role!==undefined&&!['intercept','repair'].includes(options.role))return null;
    const kind=s.model?.blueprint?.parts?.[part]?.kind;if(kind!=='latticeDroneLauncher'&&kind!=='hangar')return null;
    const count=h.fighterCount?.(s.team);if(!Number.isSafeInteger(count)||count<0||count>=(s.team===0?500:1000))return null;
    // The launcher is itself the real 2x2 fabrication component. It need not
@@ -96,6 +96,18 @@
   function editable(b){if(h.editable)return h.editable(b);if(b.vox)return b.vox;const original=h.hull(b);if(!original)return null;return b.vox={...original,mat:original.mat.slice(),hp:original.hp.slice(),top:original.top?.slice(),sprite:null,dirty:true,version:original.version||0};}
   function density(b,v,i){const n=v.componentDensity?.[i]??b.model?.componentDensity?.[i];return finite(n)&&n>0?n:0;}
   function writableDensity(b,v){if(!v.componentDensity||v.componentDensity===b.model?.componentDensity)v.componentDensity=Float64Array.from(v.componentDensity||b.model.componentDensity);}
+  function localScope(options){
+   if(!options||options.point===undefined&&options.radius===undefined)return null;
+   const point=options.point,radius=options.radius;
+   if(!point||!Number.isFinite(point.x)||!Number.isFinite(point.y)||!finite(radius)||radius>10000)return false;
+   return{point,radiusSquared:radius*radius};
+  }
+  function localCell(b,v,i,scope){
+   if(!scope)return scope!==false;
+   let q;if(typeof h.point==='function'){q=h.point(b,i);if(!q)return false;}
+   else{const plane=v.plane||v.nx*v.ny,xy=i%plane,x=xy%v.nx,y=Math.floor(xy/v.nx),lx=(x+.5-v.nx/2)*(v.cs||1),ly=(y+.5-v.ny/2)*(v.cs||1),angle=b.angle||0;q={x:b.x+lx*Math.cos(angle)-ly*Math.sin(angle),y:b.y+lx*Math.sin(angle)+ly*Math.cos(angle)};}
+   return Number.isFinite(q.x)&&Number.isFinite(q.y)&&(q.x-scope.point.x)**2+(q.y-scope.point.y)**2<=scope.radiusSquared;
+  }
   function changed(b,v,removed,lostHP){
    v.version=(v.version||0)+1;v.dirty=true;delete v.massProps;
    if(v.top&&v.plane)for(let p=0;p<v.plane;p++){let z=(v.nz||1)-1;while(z>=0&&!v.mat[p+z*v.plane])z--;v.top[p]=z;}
@@ -103,11 +115,12 @@
    if(b.d?.hp&&b.model?.totalHP){b.hp=Math.max(0,Math.min(b.d.hp,totalHP/b.model.totalHP*b.d.hp));b.structure=count/Math.max(1,b.model.count);}
    h.mass?.(b);h.refresh?.(b,true);h.changed?.(b,{removed,lostHP});
   }
-  function salvage(w,amount){
+  function salvage(w,amount,options){
    if(!w?.alive||!w.isWreck||!finite(amount)||amount===0)return 0;const source=h.hull(w);if(!source?.mat||!source.hp)return 0;
+   const scope=localScope(options);if(scope===false)return 0;
    let v=null,used=0,lostHP=0,removed=0;
    for(let i=0;i<source.mat.length&&used<amount;i++){
-    const current=v||source;if(!current.mat[i]||!(current.hp[i]>0))continue;const max=maximum(w,i),mass=density(w,current,i);if(!(max>0)||!(mass>0))continue;
+    const current=v||source;if(!current.mat[i]||!(current.hp[i]>0)||!localCell(w,current,i,scope))continue;const max=maximum(w,i),mass=density(w,current,i);if(!(max>0)||!(mass>0))continue;
     // Return only material physically removed by the byte-valued HP delta.
     // Smaller requests leave material untouched, with no unsaved credit cache.
     const units=mass/current.hp[i],loss=Math.min(current.hp[i],Math.floor((amount-used)/units));if(loss<=0)continue;
@@ -117,11 +130,12 @@
    }
    if(v&&lostHP)changed(w,v,removed,lostHP);return Math.min(amount,used);
   }
-  function repairSurviving(b,budget){
+  function repairSurviving(b,budget,options){
    if(!live(b)||b.isWreck||!finite(budget)||budget===0)return 0;const source=h.hull(b);if(!source?.mat||!source.hp)return 0;
+   const scope=localScope(options);if(scope===false)return 0;
    let v=null,used=0,gain=0;
    for(let i=0;i<source.mat.length&&used<budget;i++){
-    const current=v||source;if(!current.mat[i]||!(current.hp[i]>0))continue;const max=maximum(b,i),mass=b.model?.componentDensity?.[i];if(!(max>current.hp[i])||!(mass>0))continue;
+    const current=v||source;if(!current.mat[i]||!(current.hp[i]>0)||!localCell(b,current,i,scope))continue;const max=maximum(b,i),mass=b.model?.componentDensity?.[i];if(!(max>current.hp[i])||!(mass>0))continue;
     const units=mass/max,restore=Math.min(max-current.hp[i],Math.floor((budget-used)/units));if(restore<=0)continue;if(!v)v=editable(b);
     const old=v.hp[i];if(h.repairCell)h.repairCell(b,i,restore);else v.hp[i]=Math.min(max,old+restore);v=h.hull(b);
     if(!v.mat[i])throw Error('A repair callback removed supported material.');const actual=Math.max(0,v.hp[i]-old);if(v.hp[i]>max||actual>restore+1e-8)throw Error('Repair exceeded its finite surviving-cell budget.');writableDensity(b,v);v.componentDensity[i]=Math.min(mass,Math.max(0,v.componentDensity[i])+actual*units);used+=actual*units;gain+=actual;

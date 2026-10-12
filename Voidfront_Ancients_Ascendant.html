@@ -2511,7 +2511,7 @@ window.VoidfrontGPU={GPUCanvas2D,shader:SHADER,version:'1.0.0'};
  function goal(s,t,d,p,nearby,time){if(s.order||s.retreating||s.transit||s.warp>0)return null;const a=Math.atan2(t.y-s.y,t.x-s.x),side=p.side||1;if(s.type==='fighter'||s.type==='bomber'){if(p.phase==='Clear conduit'&&time<p.phaseUntil)return{x:p.anchorX,y:p.anchorY};if(Math.hypot(t.x-s.x,t.y-s.y)<t.r+150){p.phase='Clear conduit';p.phaseUntil=time+3;p.anchorX=s.x-Math.cos(a)*430-Math.sin(a)*side*280;p.anchorY=s.y-Math.sin(a)*430+Math.cos(a)*side*280;return{x:p.anchorX,y:p.anchorY};}p.phase='Breach escort';p.reason='Screening a locally observed boarding lane with a physical attack pass.';return{x:t.x-Math.cos(a)*390-Math.sin(a)*side*220,y:t.y-Math.sin(a)*390+Math.cos(a)*side*220};}
   const range=Math.max(t.r+s.r+110,d.range*(s.type==='carrier'?.79:.55));p.holding=Math.abs(Math.hypot(t.x-s.x,t.y-s.y)-range)<range*.12;p.phase=p.holding?'Powered grapple line':'Converge on contact';p.reason='Maintaining short local contact and exposing a breakable tractor arm; no remote target discovery.';let offset=side*(s.id%3)*90;if(s.type==='frigate'){const leader=nearby.find(b=>b.alive&&b.team===s.team&&['carrier','battleship','flagship'].includes(b.type)&&!b.transit&&b.warp<=0);if(leader)offset+=side*(leader.r+120);}return{x:t.x-Math.cos(a)*range-Math.sin(a)*offset,y:t.y-Math.sin(a)*range+Math.cos(a)*offset,stop:true};
  }
- const LIMITS={memory:4,mitigation:.45,memorySeconds:22,boardingSeconds:30,boardingIntegrity:.60,tractorSeconds:8,droneSeconds:30,materialStore:180,rows:100000};
+ const LIMITS={memory:4,mitigation:.45,memorySeconds:22,boardingSeconds:30,boardingIntegrity:.60,tractorSeconds:8,droneSeconds:30,repairRange:60,materialStore:180,rows:100000};
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),clone=v=>JSON.parse(JSON.stringify(v)),gen=b=>b?b._gen||0:0,bkind=b=>b?.isWreck?'wreck':'ship',bodyKey=b=>bkind(b)+':'+b.id+':'+gen(b),int=(v,min=0)=>Number.isSafeInteger(v)&&v>=min,num=(v,min=0,max=1e9)=>Number.isFinite(v)&&v>=min&&v<=max;
  function empty(){return{version:VERSION,serial:0,links:[],boarding:[],adaptations:[],drones:[],launchers:[],counters:{anchors:0,blocked:0,impulses:0,learned:0,mitigated:0,boarded:0,converted:0,drones:0,salvaged:0,repaired:0}};}
  function exact(r,keys,label){if(!r||typeof r!=='object'||Array.isArray(r)||Object.keys(r).some(k=>!keys.includes(k)))throw Error('Invalid Conclave '+label+'.');}
@@ -2526,7 +2526,7 @@ window.VoidfrontGPU={GPUCanvas2D,shader:SHADER,version:'1.0.0'};
   exact(input.counters,Object.keys(empty().counters),'counters');for(const k of Object.keys(empty().counters))if(!num(input.counters[k]))throw Error('Invalid Conclave counter.');return clone(input);
  }
  function create(host){
-  if(!host||typeof host.world!=='function')throw Error('Conclave needs an authoritative world.');let state=empty(),indexTick=null,bodies=new Map(),ships=new Map(),adaptiveParts=new WeakMap(),adaptationIndex=new Map(),launcherIndex=new Map();
+  if(!host||typeof host.world!=='function')throw Error('Conclave needs an authoritative world.');let state=empty(),indexTick=null,bodies=new Map(),ships=new Map(),adaptiveParts=new WeakMap(),adaptationIndex=new Map(),launcherIndex=new Map(),droneIndex=new Map();
   const world=()=>host.world(),now=()=>world().sim||0,dt=()=>typeof host.dt==='function'?host.dt():host.dt||1/60,hull=b=>host.hull?host.hull(b):b?.vox||b?.model,supported=(b,p)=>!!b&&b.alive!==false&&!b.isWreck&&!b.transit&&!(b.warp>0)&&(host.supported?host.supported(b,p):b.componentState?.health?.[p]>=.25&&b.componentState?.output?.power>0&&b.componentState?.output?.bridge>0&&b.componentState?.output?.core>0),pose=(b,p)=>host.pose?host.pose(b,p):{x:b.x,y:b.y},power=(b,p,n)=>supported(b,p)&&!!host.power?.(b,p,n);
   function refresh(force=false){const w=world(),tick=w.tick??w.sim;if(!force&&indexTick===tick)return;indexTick=tick;bodies=new Map();ships=new Map();for(const b of [...w.ships||[],...w.wrecks||[]])if(b&&b.alive!==false){bodies.set(bodyKey(b),b);if(!b.isWreck)ships.set(b.id+':'+gen(b),b);}}
   const owner=r=>ships.get(r.ownerId+':'+r.ownerGen),body=r=>bodies.get(r.bodyKind+':'+r.bodyId+':'+r.bodyGen);
@@ -2560,23 +2560,33 @@ window.VoidfrontGPU={GPUCanvas2D,shader:SHADER,version:'1.0.0'};
    if(target.isWreck||integrity(target)>=LIMITS.boardingIntegrity){state.counters.blocked++;return true;}const cells=hull(target).mat.reduce((n,v)=>n+Number(!!v),0),required=Math.max(LIMITS.boardingSeconds,Math.sqrt(cells)*3);let r=state.boarding.find(a=>a.ownerId===source.id&&a.ownerGen===gen(source)&&a.mountPart===p&&a.bodyId===target.id&&a.bodyGen===gen(target));const payload=paidBudget*4;if(r){r.payload=Math.min(80,r.payload+payload);r.expires=now()+Math.max(60,required*2);}else state.boarding.push({id:++state.serial,...refs(source,p,target),cell,expires:now()+Math.max(60,required*2),progress:0,payload,required,spent:0});state.counters.boarded++;effect(kind,source,p,[q]);return true;
   }
   function launcher(s,p){const key=s.id+':'+gen(s)+':'+p;let r=launcherIndex.get(key);if(!r){r={ownerId:s.id,ownerGen:gen(s),mountPart:p,material:0,repairTimer:0};state.launchers.push(r);launcherIndex.set(key,r);}return r;}
-  function activate(e){const s=e?.ship||e?.source,p=e?.partIndex??e?.mountPart;if(!s||!int(p)||s.model?.blueprint?.parts?.[p]?.kind!=='latticeDroneLauncher'||!supported(s,p)||!host.spawnDrone)return false;const spawned=host.spawnDrone(s,p,{targetId:e.target?.id||0,type:'fighter',faction:'conclave',ammoCost:weapons.latticeDroneLauncher.ammoCost,energyCost:weapons.latticeDroneLauncher.energy,paid:!!e.paid,ttl:LIMITS.droneSeconds});if(!spawned||spawned.alive===false||spawned.factionKey&&spawned.factionKey!=='conclave')return false;refresh(true);if(ships.get(spawned.id+':'+gen(spawned))!==spawned)throw Error('Conclave drone host returned an unregistered physical ship.');state.drones.push({id:++state.serial,...refs(s,p,spawned),expires:now()+LIMITS.droneSeconds,role:'intercept'});launcher(s,p);state.counters.drones++;return true;}
+  function activate(e){const s=e?.ship||e?.source,p=e?.partIndex??e?.mountPart;if(!s||!int(p)||s.model?.blueprint?.parts?.[p]?.kind!=='latticeDroneLauncher'||!supported(s,p)||!host.spawnDrone||e.role!==undefined&&!['intercept','repair'].includes(e.role))return false;const role=e.role||(integrity(s)<.98?'repair':'intercept'),spawned=host.spawnDrone(s,p,{targetId:e.target?.id||0,type:'fighter',faction:'conclave',role,ammoCost:weapons.latticeDroneLauncher.ammoCost,energyCost:weapons.latticeDroneLauncher.energy,paid:!!e.paid,ttl:LIMITS.droneSeconds});if(!spawned||spawned.alive===false||spawned.factionKey&&spawned.factionKey!=='conclave')return false;refresh(true);if(ships.get(spawned.id+':'+gen(spawned))!==spawned)throw Error('Conclave drone host returned an unregistered physical ship.');const row={id:++state.serial,...refs(s,p,spawned),expires:now()+LIMITS.droneSeconds,role};state.drones.push(row);droneIndex.set(spawned.id+':'+gen(spawned),row);launcher(s,p);state.counters.drones++;return true;}
+  function droneRecord(b){const row=droneIndex.get(b.id+':'+gen(b));return row?.role==='repair'?row:null;}
+  function repairDrone(r){const s=owner(r),b=body(r);if(!s||!b||b.team!==s.team||b.order||b.retreating||!supported(s,r.mountPart)||r.expires<=now())return null;const p=emitter(b);return p===undefined?null:{s,b,p};}
+  function repairPoint(s,b){const v=hull(s),original=s.model?.hp;if(!v?.mat||!v.hp||!original)return null;let best=null,score=Infinity;for(let i=0;i<v.mat.length;i++)if(v.mat[i]&&v.hp[i]>0&&original[i]>v.hp[i]){const q=point(s,i);if(!q)continue;const distance=(q.x-b.x)**2+(q.y-b.y)**2;if(distance<score){score=distance;best=q;}}return best;}
+  function droneGoal(b){if(!b||b.order||b.retreating||b.transit||b.warp>0)return null;const r=droneRecord(b);if(!r)return null;refresh();const active=repairDrone(r);if(!active||!host.dronePilot)return null;const p=host.dronePilot(b),s=active.s;if(!p)return null;
+   if(p.phase!=='Repair drone approach'||p.targetId!==s.id||p.phaseUntil<=now()||!Number.isFinite(p.anchorX)||!Number.isFinite(p.anchorY)){const q=repairPoint(s,b)||pose(s,r.mountPart),dx=q.x-s.x,dy=q.y-s.y,a=Math.hypot(dx,dy)>1e-8?Math.atan2(dy,dx):Math.atan2(b.y-s.y,b.x-s.x),radius=Math.max(s.r||0,s.model?.boundingRadius||0)+(b.r||0)+12;p.anchorX=s.x+Math.cos(a)*radius;p.anchorY=s.y+Math.sin(a)*radius;p.phase='Repair drone approach';p.phaseUntil=now()+1;p.targetId=s.id;p.reason='Approaching surviving damaged material under physical thrust; repair needs local wreck supply.';}
+   return{x:p.anchorX,y:p.anchorY,stop:true};
+  }
   function update(){
    if(!state.links.length&&!state.boarding.length&&!state.adaptations.length&&!state.drones.length&&!state.launchers.length)return;refresh(true);const step=dt(),time=now();
    state.adaptations=state.adaptations.filter(r=>{const b=owner(r);if(b){r.heat=Math.max(0,r.heat-step*.22);r.memory=r.memory.filter(e=>e.expires>time);if(r.memory.length>0||r.heat>0)return true;}adaptationIndex.delete(r.ownerId+':'+r.ownerGen);return false;});
    state.links=state.links.filter(r=>{const s=owner(r),b=body(r),q=point(b,r.cell),start=s&&pose(s,r.mountPart);if(!s||!b||!q||b.transit||b.warp>0||b.team===s.team&&!b.isWreck||!supported(s,r.mountPart)||r.expires<=time||r.health<=0||shielded(b,q)||!line(start,q,[s,b]))return false;const distance=Math.hypot(start.x-q.x,start.y-q.y);if(distance>weapons.tractorConduit.range+50||!power(s,r.mountPart,step*6))return false;const j=Math.min(70,Math.max(0,distance-r.length)*9)*step,dx=(start.x-q.x)/(distance||1),dy=(start.y-q.y)/(distance||1);if(j>0){host.impulse?.(b,{x:q.x,y:q.y,jx:dx*j,jy:dy*j});host.impulse?.(s,{x:start.x,y:start.y,jx:-dx*j,jy:-dy*j});state.counters.impulses++;}return true;});
    state.boarding=state.boarding.filter(r=>{const s=owner(r),b=body(r),q=point(b,r.cell);if(!s||!b||b.isWreck||b.transit||b.warp>0||b.team===s.team||!q||!supported(s,r.mountPart)||r.expires<=time||r.payload<=0)return false;const start=pose(s,r.mountPart);if(Math.hypot(start.x-q.x,start.y-q.y)>weapons.naniteBreachPod.range+50||!line(start,q,[s,b]))return false;const output=b.componentState?.output;if(shielded(b,q)||integrity(b)>=LIMITS.boardingIntegrity||!(output?.core>0)){r.progress=Math.max(0,r.progress-step*.7);return true;}if(output.repair>0&&output.power>0){r.progress=Math.max(0,r.progress-step*Math.min(2,output.repair)*.8);return true;}const cost=step*.15;if(r.payload<cost||!power(s,r.mountPart,step*5)||!host.ammo?.(s,step*.02))return true;r.payload-=cost;r.spent+=cost;r.progress=Math.min(r.required,r.progress+step);if(r.progress>=r.required&&host.convert?.(b,s.team,s)){state.counters.converted++;effect('naniteConversion',s,r.mountPart,[q],16);return false;}return true;});
-   state.drones=state.drones.filter(r=>{const s=owner(r),b=body(r);if(!b)return false;if(!s||!supported(s,r.mountPart)||r.expires<=time){host.removeDrone?.(b,{reason:'conclave-drone-return',owner:s||null});return false;}return true;});
-   state.launchers=state.launchers.filter(r=>{const s=owner(r);if(!s||!supported(s,r.mountPart)){launcherIndex.delete(r.ownerId+':'+r.ownerGen+':'+r.mountPart);return false;}r.repairTimer=Math.max(0,r.repairTimer-step);if(r.repairTimer>0)return true;r.repairTimer=1;if(!host.nearby||!host.salvage||!host.repairSurviving)return true;const start=pose(s,r.mountPart);if(r.material<LIMITS.materialStore){const wrecks=Array.from(host.nearby(start.x,start.y,220)||[]).filter(b=>b.isWreck&&b.alive!==false&&Math.hypot(b.x-start.x,b.y-start.y)<=220).sort((a,b)=>a.id-b.id||gen(a)-gen(b));const wreck=wrecks.find(b=>line(start,b,[s,b]));if(wreck&&power(s,r.mountPart,2)){const amount=host.salvage(wreck,Math.min(3,LIMITS.materialStore-r.material));if(!num(amount,0,Math.min(3,LIMITS.materialStore-r.material)))throw Error('Conclave salvage host violated its finite material budget.');r.material+=amount;state.counters.salvaged+=amount;}}
-    if(r.material>0&&power(s,r.mountPart,2)){const budget=Math.min(2,r.material),spent=host.repairSurviving(s,budget);if(!num(spent,0,budget))throw Error('Conclave repair host violated its finite material budget.');r.material-=spent;state.counters.repaired+=spent;}return true;});
+   const repairers=new Map();state.drones=state.drones.filter(r=>{const s=owner(r),b=body(r);if(!b){droneIndex.delete(r.bodyId+':'+r.bodyGen);return false;}if(!s||!supported(s,r.mountPart)||r.expires<=time){host.removeDrone?.(b,{reason:'conclave-drone-expired',owner:s||null});droneIndex.delete(r.bodyId+':'+r.bodyGen);return false;}if(r.role==='repair'){const key=r.ownerId+':'+r.ownerGen+':'+r.mountPart;let list=repairers.get(key);if(!list)repairers.set(key,list=[]);list.push(r);}return true;});
+   state.launchers=state.launchers.filter(r=>{const s=owner(r),key=r.ownerId+':'+r.ownerGen+':'+r.mountPart;if(!s||!supported(s,r.mountPart)){launcherIndex.delete(key);return false;}r.repairTimer=Math.max(0,r.repairTimer-step);if(r.repairTimer>0)return true;r.repairTimer=1;if(!host.nearby||!host.salvage||!host.repairSurviving)return true;
+    for(const row of repairers.get(key)||[]){const active=repairDrone(row);if(!active)continue;const b=active.b,start={x:b.x,y:b.y},q=repairPoint(s,b);if(!q||Math.hypot(b.x-q.x,b.y-q.y)>LIMITS.repairRange||Math.hypot(b.x-s.x,b.y-s.y)>Math.max(s.r||0,s.model?.boundingRadius||0)+(b.r||0)+LIMITS.repairRange||!line(start,q,[b,s]))continue;const scope={point:start,radius:LIMITS.repairRange};
+     if(r.material<LIMITS.materialStore){const wrecks=Array.from(host.nearby(b.x,b.y,LIMITS.repairRange)||[]).filter(w=>w.isWreck&&w.alive!==false&&Math.hypot(w.x-b.x,w.y-b.y)<=LIMITS.repairRange+(w.r||0)).sort((a,z)=>a.id-z.id||gen(a)-gen(z)),wreck=wrecks.find(w=>line(start,w,[b,w]));if(wreck&&power(s,r.mountPart,2)&&power(b,active.p,2)){const request=Math.min(3,LIMITS.materialStore-r.material),amount=host.salvage(wreck,request,scope);if(!num(amount,0,request))throw Error('Conclave salvage host violated its finite material budget.');r.material+=amount;state.counters.salvaged+=amount;}}
+     if(r.material>0&&power(s,r.mountPart,2)&&power(b,active.p,2)){const budget=Math.min(2,r.material),spent=host.repairSurviving(s,budget,scope);if(!num(spent,0,budget))throw Error('Conclave repair host violated its finite material budget.');r.material-=spent;state.counters.repaired+=spent;if(spent>0)effect('conclave-drone-repair',s,r.mountPart,[start,q],Math.min(8,spent*3));}break;
+    }return true;});
   }
   function remapBody(parent,fragment,cellMap){if(!parent||!fragment||!cellMap)return;const map=cellMap instanceof Map?cellMap:new Map(Object.entries(cellMap).map(([a,b])=>[Number(a),b]));for(const r of [...state.links,...state.boarding])if(r.bodyId===parent.id&&r.bodyGen===gen(parent)&&r.bodyKind===bkind(parent)&&map.has(r.cell)){r.bodyId=fragment.id;r.bodyGen=gen(fragment);r.bodyKind=bkind(fragment);r.cell=map.get(r.cell);}state.boarding=state.boarding.filter(r=>r.bodyKind==='ship');indexTick=null;}
   function transferFragment(parent,fragment,indices,origin){const v=hull(parent),f=hull(fragment);if(!v||!f)return;const map=new Map(),plane=v.plane||v.nx*v.ny,fplane=f.plane||f.nx*f.ny;for(const i of indices){const z=Math.floor(i/plane),xy=i%plane,y=Math.floor(xy/v.nx),x=xy%v.nx;map.set(i,x-origin.xmin+(y-origin.ymin)*f.nx+(z-origin.zmin)*fplane);}remapBody(parent,fragment,map);}
   function damageAnchors(b,cell,amount){for(const r of state.links)if(r.bodyId===b.id&&r.bodyGen===gen(b)&&r.bodyKind===bkind(b)&&r.cell===cell)r.health=Math.max(0,r.health-Math.max(0,amount)*.02);}
-  function renderData(){if(!state.links.length&&!state.boarding.length&&!state.adaptations.length&&!state.drones.length)return{links:[],boarding:[],adaptations:[],drones:[]};refresh();return{links:state.links.map(r=>{const s=owner(r),b=body(r),q=point(b,r.cell),p=s&&pose(s,r.mountPart);return q&&p?{id:r.id,kind:'tractorConduit',points:[p,q],health:r.health}:null;}).filter(Boolean),boarding:state.boarding.map(r=>{const q=point(body(r),r.cell);return q?{id:r.id,...q,progress:r.progress/r.required,payload:r.payload}:null;}).filter(Boolean),adaptations:state.adaptations.map(r=>({shipId:r.ownerId,heat:r.heat,memory:clone(r.memory)})),drones:state.drones.map(r=>({shipId:r.bodyId,ownerId:r.ownerId,expires:r.expires}))};}
-  function status(b){const a=adaptationIndex.get(b.id+':'+gen(b));return{version:VERSION,adaptationHeat:a?.heat||0,memory:a?clone(a.memory):[],tractorLinks:state.links.filter(r=>r.ownerId===b.id&&r.ownerGen===gen(b)).length,boarding:state.boarding.filter(r=>r.bodyId===b.id&&r.bodyGen===gen(b)||r.ownerId===b.id&&r.ownerGen===gen(b)).map(r=>({targetId:r.bodyId,sourceId:r.ownerId,progress:r.progress/r.required,payload:r.payload})),drones:state.drones.filter(r=>r.ownerId===b.id&&r.ownerGen===gen(b)).length,material:state.launchers.filter(r=>r.ownerId===b.id&&r.ownerGen===gen(b)).reduce((n,r)=>n+r.material,0)};}
-  function clear(){state=empty();indexTick=null;bodies.clear();ships.clear();adaptiveParts=new WeakMap();adaptationIndex.clear();launcherIndex.clear();}function restore(input){const next=validate(input);state=next;indexTick=null;bodies.clear();ships.clear();adaptiveParts=new WeakMap();adaptationIndex=new Map(state.adaptations.map(r=>[r.ownerId+':'+r.ownerGen,r]));launcherIndex=new Map(state.launchers.map(r=>[r.ownerId+':'+r.ownerGen+':'+r.mountPart,r]));}
-  return Object.freeze({update,onHit,mitigate,activate,launchDrone:activate,learn,remapBody,transferFragment,damageAnchors,validate,snapshot:()=>clone(state),capture:()=>clone(state),restore,clear,renderData,status,diagnostic:()=>({...clone(state.counters),links:state.links.length,boarding:state.boarding.length,adaptations:state.adaptations.length,drones:state.drones.length,version:VERSION})});
+  function renderData(){if(!state.links.length&&!state.boarding.length&&!state.adaptations.length&&!state.drones.length)return{links:[],boarding:[],adaptations:[],drones:[]};refresh();return{links:state.links.map(r=>{const s=owner(r),b=body(r),q=point(b,r.cell),p=s&&pose(s,r.mountPart);return q&&p?{id:r.id,kind:'tractorConduit',points:[p,q],health:r.health}:null;}).filter(Boolean),boarding:state.boarding.map(r=>{const q=point(body(r),r.cell);return q?{id:r.id,...q,progress:r.progress/r.required,payload:r.payload}:null;}).filter(Boolean),adaptations:state.adaptations.map(r=>({shipId:r.ownerId,heat:r.heat,memory:clone(r.memory)})),drones:state.drones.map(r=>({shipId:r.bodyId,ownerId:r.ownerId,expires:r.expires,role:r.role}))};}
+  function status(b){const a=adaptationIndex.get(b.id+':'+gen(b)),drones=state.drones.filter(r=>r.ownerId===b.id&&r.ownerGen===gen(b));return{version:VERSION,adaptationHeat:a?.heat||0,memory:a?clone(a.memory):[],tractorLinks:state.links.filter(r=>r.ownerId===b.id&&r.ownerGen===gen(b)).length,boarding:state.boarding.filter(r=>r.bodyId===b.id&&r.bodyGen===gen(b)||r.ownerId===b.id&&r.ownerGen===gen(b)).map(r=>({targetId:r.bodyId,sourceId:r.ownerId,progress:r.progress/r.required,payload:r.payload})),drones:drones.length,repairDrones:drones.filter(r=>r.role==='repair').length,material:state.launchers.filter(r=>r.ownerId===b.id&&r.ownerGen===gen(b)).reduce((n,r)=>n+r.material,0)};}
+  function clear(){state=empty();indexTick=null;bodies.clear();ships.clear();adaptiveParts=new WeakMap();adaptationIndex.clear();launcherIndex.clear();droneIndex.clear();}function restore(input){const next=validate(input);state=next;indexTick=null;bodies.clear();ships.clear();adaptiveParts=new WeakMap();adaptationIndex=new Map(state.adaptations.map(r=>[r.ownerId+':'+r.ownerGen,r]));launcherIndex=new Map(state.launchers.map(r=>[r.ownerId+':'+r.ownerGen+':'+r.mountPart,r]));droneIndex=new Map(state.drones.map(r=>[r.bodyId+':'+r.bodyGen,r]));}
+  return Object.freeze({update,onHit,mitigate,activate,launchDrone:activate,droneGoal,learn,remapBody,transferFragment,damageAnchors,validate,snapshot:()=>clone(state),capture:()=>clone(state),restore,clear,renderData,status,diagnostic:()=>({...clone(state.counters),links:state.links.length,boarding:state.boarding.length,adaptations:state.adaptations.length,drones:state.drones.length,version:VERSION})});
  }
  function freeze(v){if(v&&typeof v==='object'){for(const child of Object.values(v))freeze(child);Object.freeze(v);}return v;}
  return freeze({VERSION,classes,faction,profile,doctrine,specs,weapons,assemblies,preset,initMount,validateMount,updateMount,nativeScale,definition,goal,LIMITS,validate,create});
@@ -6252,7 +6262,7 @@ window.VoidfrontGPU={GPUCanvas2D,shader:SHADER,version:'1.0.0'};
    b.vx=finite(options.vx,-1e7)?options.vx:s.vx||0;b.vy=finite(options.vy,-1e7)?options.vy:s.vy||0;b.pvx=b.vx;b.pvy=b.vy;capPayload(b,0,0,true);h.mass?.(b);h.refresh?.(b,true);return b;
   }
   function spawnDrone(s,part,options={}){
-   if(!supported(s,part)||typeof h.spawn!=='function'||h.productionEnabled?.()!==true||options.production===false)return null;
+   if(!supported(s,part)||typeof h.spawn!=='function'||h.productionEnabled?.()!==true||options.production===false||options.role!==undefined&&!['intercept','repair'].includes(options.role))return null;
    const kind=s.model?.blueprint?.parts?.[part]?.kind;if(kind!=='latticeDroneLauncher'&&kind!=='hangar')return null;
    const count=h.fighterCount?.(s.team);if(!Number.isSafeInteger(count)||count<0||count>=(s.team===0?500:1000))return null;
    // The launcher is itself the real 2x2 fabrication component. It need not
@@ -6268,6 +6278,18 @@ window.VoidfrontGPU={GPUCanvas2D,shader:SHADER,version:'1.0.0'};
   function editable(b){if(h.editable)return h.editable(b);if(b.vox)return b.vox;const original=h.hull(b);if(!original)return null;return b.vox={...original,mat:original.mat.slice(),hp:original.hp.slice(),top:original.top?.slice(),sprite:null,dirty:true,version:original.version||0};}
   function density(b,v,i){const n=v.componentDensity?.[i]??b.model?.componentDensity?.[i];return finite(n)&&n>0?n:0;}
   function writableDensity(b,v){if(!v.componentDensity||v.componentDensity===b.model?.componentDensity)v.componentDensity=Float64Array.from(v.componentDensity||b.model.componentDensity);}
+  function localScope(options){
+   if(!options||options.point===undefined&&options.radius===undefined)return null;
+   const point=options.point,radius=options.radius;
+   if(!point||!Number.isFinite(point.x)||!Number.isFinite(point.y)||!finite(radius)||radius>10000)return false;
+   return{point,radiusSquared:radius*radius};
+  }
+  function localCell(b,v,i,scope){
+   if(!scope)return scope!==false;
+   let q;if(typeof h.point==='function'){q=h.point(b,i);if(!q)return false;}
+   else{const plane=v.plane||v.nx*v.ny,xy=i%plane,x=xy%v.nx,y=Math.floor(xy/v.nx),lx=(x+.5-v.nx/2)*(v.cs||1),ly=(y+.5-v.ny/2)*(v.cs||1),angle=b.angle||0;q={x:b.x+lx*Math.cos(angle)-ly*Math.sin(angle),y:b.y+lx*Math.sin(angle)+ly*Math.cos(angle)};}
+   return Number.isFinite(q.x)&&Number.isFinite(q.y)&&(q.x-scope.point.x)**2+(q.y-scope.point.y)**2<=scope.radiusSquared;
+  }
   function changed(b,v,removed,lostHP){
    v.version=(v.version||0)+1;v.dirty=true;delete v.massProps;
    if(v.top&&v.plane)for(let p=0;p<v.plane;p++){let z=(v.nz||1)-1;while(z>=0&&!v.mat[p+z*v.plane])z--;v.top[p]=z;}
@@ -6275,11 +6297,12 @@ window.VoidfrontGPU={GPUCanvas2D,shader:SHADER,version:'1.0.0'};
    if(b.d?.hp&&b.model?.totalHP){b.hp=Math.max(0,Math.min(b.d.hp,totalHP/b.model.totalHP*b.d.hp));b.structure=count/Math.max(1,b.model.count);}
    h.mass?.(b);h.refresh?.(b,true);h.changed?.(b,{removed,lostHP});
   }
-  function salvage(w,amount){
+  function salvage(w,amount,options){
    if(!w?.alive||!w.isWreck||!finite(amount)||amount===0)return 0;const source=h.hull(w);if(!source?.mat||!source.hp)return 0;
+   const scope=localScope(options);if(scope===false)return 0;
    let v=null,used=0,lostHP=0,removed=0;
    for(let i=0;i<source.mat.length&&used<amount;i++){
-    const current=v||source;if(!current.mat[i]||!(current.hp[i]>0))continue;const max=maximum(w,i),mass=density(w,current,i);if(!(max>0)||!(mass>0))continue;
+    const current=v||source;if(!current.mat[i]||!(current.hp[i]>0)||!localCell(w,current,i,scope))continue;const max=maximum(w,i),mass=density(w,current,i);if(!(max>0)||!(mass>0))continue;
     // Return only material physically removed by the byte-valued HP delta.
     // Smaller requests leave material untouched, with no unsaved credit cache.
     const units=mass/current.hp[i],loss=Math.min(current.hp[i],Math.floor((amount-used)/units));if(loss<=0)continue;
@@ -6289,11 +6312,12 @@ window.VoidfrontGPU={GPUCanvas2D,shader:SHADER,version:'1.0.0'};
    }
    if(v&&lostHP)changed(w,v,removed,lostHP);return Math.min(amount,used);
   }
-  function repairSurviving(b,budget){
+  function repairSurviving(b,budget,options){
    if(!live(b)||b.isWreck||!finite(budget)||budget===0)return 0;const source=h.hull(b);if(!source?.mat||!source.hp)return 0;
+   const scope=localScope(options);if(scope===false)return 0;
    let v=null,used=0,gain=0;
    for(let i=0;i<source.mat.length&&used<budget;i++){
-    const current=v||source;if(!current.mat[i]||!(current.hp[i]>0))continue;const max=maximum(b,i),mass=b.model?.componentDensity?.[i];if(!(max>current.hp[i])||!(mass>0))continue;
+    const current=v||source;if(!current.mat[i]||!(current.hp[i]>0)||!localCell(b,current,i,scope))continue;const max=maximum(b,i),mass=b.model?.componentDensity?.[i];if(!(max>current.hp[i])||!(mass>0))continue;
     const units=mass/max,restore=Math.min(max-current.hp[i],Math.floor((budget-used)/units));if(restore<=0)continue;if(!v)v=editable(b);
     const old=v.hp[i];if(h.repairCell)h.repairCell(b,i,restore);else v.hp[i]=Math.min(max,old+restore);v=h.hull(b);
     if(!v.mat[i])throw Error('A repair callback removed supported material.');const actual=Math.max(0,v.hp[i]-old);if(v.hp[i]>max||actual>restore+1e-8)throw Error('Repair exceeded its finite surviving-cell budget.');writableDensity(b,v);v.componentDensity[i]=Math.min(mass,Math.max(0,v.componentDensity[i])+actual*units);used+=actual*units;gain+=actual;
@@ -6356,7 +6380,7 @@ window.VoidfrontGPU={GPUCanvas2D,shader:SHADER,version:'1.0.0'};
   if(memory.length)add('adaptation','ADAPTIVE MEMORY',heat>=1.2?'OVERHEATED':memory.map(r=>String(r.category)+' '+percent(Math.min(.45,num(r.strength)))).join(' · '),'Heat '+format(heat)+' · mitigation needs live power and caps at 45%. Vary weapon classes or cut the emitter.');
   if(boarding.length)add('boarding',boarding.some(r=>r.targetId===ship.id)?'CONTESTED BOARDING':'BOARDING CONTACTS',boarding.length+' · '+percent(Math.max(...boarding.map(r=>num(r.progress)))),format(boarding.reduce((n,r)=>n+num(r.payload),0))+' finite payload remaining. Shields, repair and scram counter boarding.');
   if(num(conclave?.tractorLinks)>0)add('tractors','PHYSICAL TRACTORS',format(conclave.tractorLinks)+' active','Both supports, power, range and clear line of sight must survive.');
-  if(num(conclave?.drones)>0)add('drones','RESOURCE-FED DRONES',format(conclave.drones)+' active','Real faction craft; ammunition, power and launch capacity are finite.');
+  if(num(conclave?.drones)>0){const total=num(conclave.drones),repair=Math.min(total,num(conclave.repairDrones));add('drones','RESOURCE-FED DRONES',format(total-repair)+' intercept · '+format(repair)+' repair','Real faction craft; ammunition, power and launch capacity are finite. Repairs spend recovered material.');}
   if(num(conclave?.material)>0)add('material','RECOVERED MATERIAL',format(conclave.material),'Only actual wreck material funds surviving-cell repairs.');
   return rows;
  }
@@ -7179,7 +7203,7 @@ function updateFrontierMount(s,m,part,index,kit){
     const p=pooledRound({x,y,px:x,py:y,vx,vy,ivx:vx,ivy:vy,team:s.team,source:s.id,factionKey:s.factionKey,damage:damage/pellets,mass:kit.mass,r:kit.kind==='pd'?1.4:kit.kind==='rocket'?2.2:1,kind:kit.kind,color,weapon,pd:kit.kind==='pd',blastRadius:kit.splash||0,age:0,fuse:Infinity,maxAge:kit.range/speed*1.25});
     initRound(p);rounds.push(p);recordProjectileRecoil(launch,p);
    }
-   applyProjectileRecoil(s,launch);state.energy-=kit.energy;state.shots+=pellets;s.lastShot=sim;Visual.shot(x,y,m.angle,s.model.cs*(kit.charge?4:2),kit.kind,sim);flash(x,y,kit.charge?12:4);audioGun(s,kit.kind);return true;
+   applyProjectileRecoil(s,launch);state.energy-=kit.energy;state.shots+=pellets;s.lastShot=sim;Visual.shot(x,y,m.angle,s.model.cs*(kit.charge?4:2),kit.kind,sim);flash(x,y,kit.charge?12:4);audioGun(s,part.kind);return true;
   }
  });
 }
@@ -7206,8 +7230,8 @@ function ensureSciFiRuntime(){
   notifyOwnership(b,previous,source){if(b.team===1)selected.delete(b.id);b.escortId=source.id;b.retreating=false;b.aiVel=null;claims.delete(b.id);clearSteeringQueries();squadronIndex=null;pilotFormationCache=null;steeringKernel.observe(b);log(hullName(b)+' assimilated by '+hullName(source),b.team);},
   effect(e){sciFiArt.note({...e,time:sim});if(e.kind==='sci-fi-shield-drain'&&e.bodyId){const b=shipsById.get(e.bodyId);if(b&&e.amount>0)catastropheArt?.noteShieldImpact(b,shieldSector(b,e.x,e.y),e.x,e.y,sim);}}
  });
- sciFiHost={world:expansionWorld,dt:()=>DT,components:Components,hull:hullData,pose:(b,i)=>componentMountPose(b,b.model.blueprint.parts[i]),point:sciFiPoint,supported:sciFiSupported,firstContact:expansionContact,nearby:expansionBodies,pointVelocity:expansionPointVelocity,...resources,
-  salvage(b,n){return catastrophe.activeHazard(b)?0:resources.salvage(b,n);},
+ sciFiHost={world:expansionWorld,dt:()=>DT,components:Components,hull:hullData,pose:(b,i)=>componentMountPose(b,b.model.blueprint.parts[i]),point:sciFiPoint,supported:sciFiSupported,firstContact:expansionContact,nearby:expansionBodies,pointVelocity:expansionPointVelocity,dronePilot:shipPilot,...resources,
+  salvage(b,n,options){return catastrophe.activeHazard(b)?0:resources.salvage(b,n,options);},
   shieldAt(b,q){if(!b.shieldBanks||b.systems.core<.09)return null;const index=shieldSector(b,q.x,q.y),bank=b.shieldBanks[index];return bank?.online&&bank.energy>0?index:null;},
   impulse(b,h){impactImpulse(b,h.x,h.y,h.jx,h.jy);},
   damage(b,h){if(h.amount>0&&h.contactKind!=='terrain')damageHull(b,h.x,h.y,h.amount,1,0,'internal',h.by,{defer:true,bypassShield:true,sourceId:h.sourceId,cause:h.kind});},
@@ -7262,7 +7286,7 @@ function updateSciFiMount(s,m,part,index,kit){
      if(kit.guidance)p.sciFiGuide={targetId:target.id,turn:kit.guideTurn||1,speed,remainingRange:kit.range};initRound(p);rounds.push(p);recordProjectileRecoil(launch,p);
     }applyProjectileRecoil(s,launch);
    }
-   state.shots+=kit.noRound||kit.kind==='drone'?1:kit.pellets||1;s.lastShot=sim;sciFiArt.note({kind:part.kind,fleet:kit.fleet,time:sim,x,y,angle:m.angle,radius:Math.max(.5,s.model.cs*1.8),phase:'shot'});Visual.shot(x,y,m.angle,s.model.cs*1.5,kit.kind,sim);flash(x,y,s.type==='fighter'?2:4);audioGun(s,kit.kind);return true;
+   state.shots+=kit.noRound||kit.kind==='drone'?1:kit.pellets||1;s.lastShot=sim;sciFiArt.note({kind:part.kind,fleet:kit.fleet,time:sim,x,y,angle:m.angle,radius:Math.max(.5,s.model.cs*1.8),phase:'shot'});Visual.shot(x,y,m.angle,s.model.cs*1.5,kit.kind,sim);flash(x,y,s.type==='fighter'?2:4);audioGun(s,part.kind);return true;
   }
  });
 }
@@ -7717,7 +7741,7 @@ let audio=null,audioLast=0,audioVoices=0,audioPeakVoices=0;function initAudio(){
 function tone(freq,decay,gain,pan=0,wave='triangle'){if(!audio||!options.sound||paused)return;const now=audio.currentTime;if(now-audioLast<.055||audioVoices>=24)return;audioLast=now;const o=audio.createOscillator(),g=audio.createGain();o.type=wave;o.frequency.setValueAtTime(freq,now);o.frequency.exponentialRampToValueAtTime(Math.max(18,freq*.28),now+decay);g.gain.setValueAtTime(gain,now);g.gain.exponentialRampToValueAtTime(.0001,now+decay);o.connect(g);if(audio.createStereoPanner){const p=audio.createStereoPanner();p.pan.value=clamp(pan,-1,1);g.connect(p);p.connect(audio.destination);}else g.connect(audio.destination);audioVoices++;audioPeakVoices=Math.max(audioPeakVoices,audioVoices);o.onended=()=>{audioVoices--;o.disconnect();g.disconnect();};o.start();o.stop(now+decay);
  if(freq<130&&audioVoices<24){const body=audio.createOscillator(),envelope=audio.createGain();body.type='sine';body.frequency.setValueAtTime(Math.max(25,freq*.52),now);body.frequency.exponentialRampToValueAtTime(22,now+decay);envelope.gain.setValueAtTime(gain*.32,now);envelope.gain.exponentialRampToValueAtTime(.0001,now+decay);body.connect(envelope);envelope.connect(audio.destination);audioVoices++;audioPeakVoices=Math.max(audioPeakVoices,audioVoices);body.onended=()=>{audioVoices--;body.disconnect();envelope.disconnect();};body.start();body.stop(now+decay);}
 }
-function audioGun(s,kind=null){if(visible(s.x,s.y,s.r)){const cue=experience.factionCues?FACTION_SOUND[s.factionKey]:null,family={rail:94,gauss:94,rocket:62,torpedo:52,beam:260,laser:260,disruptor:190,bioplasma:80}[kind];tone(family||(cue?cue[0]*(s.r<20?1.4:1):s.r<20?145:56),cue?cue[1]:s.r<20?.075:.24,s.r<20?.007:.022,(s.x-camera.x)*base*camera.z/cw,cue?cue[2]:'triangle');}}
+function audioGun(s,kind=null){if(visible(s.x,s.y,s.r)){const cue=experience.factionCues?FACTION_SOUND[s.factionKey]:null,signature=experience.factionCues?SIGNATURE_SOUND[kind]:null,family={rail:94,gauss:94,rocket:62,torpedo:52,beam:260,laser:260,disruptor:190,bioplasma:80}[Components.weapons[kind]?.kind||kind];tone(signature?signature[0]*(s.r<20?1.25:1):family||(cue?cue[0]*(s.r<20?1.4:1):s.r<20?145:56),signature?signature[1]:cue?cue[1]:s.r<20?.075:.24,s.r<20?.007:.022,(s.x-camera.x)*base*camera.z/cw,signature?signature[2]:cue?cue[2]:'triangle');}}
 function audioHit(size,x,y,key=null){if(visible(x,y,size)){const cue=experience.factionCues?FACTION_SOUND[key]:null;tone(cue?cue[0]*.4+size*.12:35+size*.18,cue?Math.max(.4,cue[1]*1.5):.4,.035,(x-camera.x)*base*camera.z/cw,cue?cue[2]:'triangle');}}
 function resize(){const r=canvas.parentElement.getBoundingClientRect();cw=Math.max(300,r.width);ch=Math.max(300,r.height);dpr=Math.min(window.devicePixelRatio||1,quality?2:1);canvas.width=Math.round(cw*dpr);canvas.height=Math.round(ch*dpr);base=Math.min(cw/W,ch/H);ctx.imageSmoothingEnabled=true;}
 function screenToWorld(x,y){const sc=base*camera.z;return{x:camera.x+(x-cw/2)/sc,y:camera.y+(y-ch/2)/sc};}
@@ -8380,10 +8404,12 @@ function moveShip(s){
  s.battle=!!s.target;const hull=s.structure,engine=s.systems.engine,cripple=clamp((.14+.86*engine)*(.65+.35*hull),.07,1);
  // Engaged tactical pilots replace the navigation goal below. Preserve
  // pending home-assembly side effects and every pilot/formation update.
- let goal=experience.pilots==='tactical'&&s.target&&!s.order&&!s.retreating&&!(s.homeStart&&sim<s.departAt)?null:goalFor(s),cruise=d.v*cripple;
- if(experience.pilots==='tactical')goal=pilotTransitGoal(s,goal);
- if(!(experience.pilots==='tactical'&&s.target&&!s.order&&!s.retreating)&&beginTransfer(s,goal))return;
- if(s.target){s.lastDanger=sim;if(!s.order&&!s.retreating){
+ const serviceGoal=sciFiEnabled&&s.sciFiDrone?sciFi.controllers.conclave.droneGoal(s):null;
+ let goal=serviceGoal||(experience.pilots==='tactical'&&s.target&&!s.order&&!s.retreating&&!(s.homeStart&&sim<s.departAt)?null:goalFor(s)),cruise=d.v*cripple;
+ if(serviceGoal)s.aiMode='CONCLAVE / SALVAGE REPAIR';
+ if(!serviceGoal&&experience.pilots==='tactical')goal=pilotTransitGoal(s,goal);
+ if(!serviceGoal&&!(experience.pilots==='tactical'&&s.target&&!s.order&&!s.retreating)&&beginTransfer(s,goal))return;
+ if(s.target&&!serviceGoal){s.lastDanger=sim;if(!s.order&&!s.retreating){
   const t=s.target,dd=experience.pilots==='tactical'?0:dist(s,t);
   if(experience.pilots==='tactical'){goal=pilotCombatGoal(s,t,d);if(s.factionKey==='imperium'&&!small)cruise*=1.25;}
   else if(small){
@@ -8398,7 +8424,7 @@ function moveShip(s){
    const lane=imp?(s.id%4-1.5)*220:0;
    goal={x:t.x+nx*range-ny*lane,y:t.y+ny*range+nx*lane,stop:!imp};s.aiMode=(imp?'BRAWL / ':'STANDOFF / ')+hullName(t).toUpperCase();
   }
- }}else if(small&&!s.order&&experience.pilots==='classic'){const gr=s.group;if(gr&&nearestSystem(gr.x,gr.y)===systemOf(s)&&Math.hypot(s.x-gr.x,s.y-gr.y)>(s.type==='fighter'?130:180)){goal={x:gr.x*.60+goal.x*.40,y:gr.y*.60+goal.y*.40};s.aiMode=s.type==='fighter'?'COMBAT AIR PATROL':'REGROUP / TRANSIT';}if(s.type==='fighter')cruise*=.96;else cruise*=.85;}
+ }}else if(!serviceGoal&&small&&!s.order&&experience.pilots==='classic'){const gr=s.group;if(gr&&nearestSystem(gr.x,gr.y)===systemOf(s)&&Math.hypot(s.x-gr.x,s.y-gr.y)>(s.type==='fighter'?130:180)){goal={x:gr.x*.60+goal.x*.40,y:gr.y*.60+goal.y*.40};s.aiMode=s.type==='fighter'?'COMBAT AIR PATROL':'REGROUP / TRANSIT';}if(s.type==='fighter')cruise*=.96;else cruise*=.85;}
  if(s.retreating){s.target=null;s.aiMode='WITHDRAW / '+(sites[s.objective]?.name||'SAFE HARBOR');}
  if(warshipCombat&&s.type==='fighter'&&s.target&&s.order?.kind==='attack'&&!s.retreating)goal=experience.pilots==='tactical'?pilotCombatGoal(s,s.target,d):fighterAttackGoal(s,s.target,d);
  // Steering is evaluated at 20 Hz for fighters / 10 Hz for capitals; inertial
@@ -9597,10 +9623,12 @@ function prepareComputeRecord(s){
  s.battle=!!s.target;const hull=s.structure,engine=s.systems.engine,cripple=clamp((.14+.86*engine)*(.65+.35*hull),.07,1);
  // Engaged tactical pilots replace the navigation goal below. Preserve
  // pending home-assembly side effects and every pilot/formation update.
- let goal=experience.pilots==='tactical'&&s.target&&!s.order&&!s.retreating&&!(s.homeStart&&sim<s.departAt)?null:goalFor(s),cruise=d.v*cripple;
- if(experience.pilots==='tactical')goal=pilotTransitGoal(s,goal);
- if(!(experience.pilots==='tactical'&&s.target&&!s.order&&!s.retreating)&&beginTransfer(s,goal))return job;
- if(s.target){s.lastDanger=sim;if(!s.order&&!s.retreating){
+ const serviceGoal=sciFiEnabled&&s.sciFiDrone?sciFi.controllers.conclave.droneGoal(s):null;
+ let goal=serviceGoal||(experience.pilots==='tactical'&&s.target&&!s.order&&!s.retreating&&!(s.homeStart&&sim<s.departAt)?null:goalFor(s)),cruise=d.v*cripple;
+ if(serviceGoal)s.aiMode='CONCLAVE / SALVAGE REPAIR';
+ if(!serviceGoal&&experience.pilots==='tactical')goal=pilotTransitGoal(s,goal);
+ if(!serviceGoal&&!(experience.pilots==='tactical'&&s.target&&!s.order&&!s.retreating)&&beginTransfer(s,goal))return job;
+ if(s.target&&!serviceGoal){s.lastDanger=sim;if(!s.order&&!s.retreating){
   const t=s.target,dd=experience.pilots==='tactical'?0:dist(s,t);
   if(experience.pilots==='tactical'){goal=pilotCombatGoal(s,t,d);if(s.factionKey==='imperium'&&!small)cruise*=1.25;}
   else if(small){
@@ -9615,7 +9643,7 @@ function prepareComputeRecord(s){
    const lane=imp?(s.id%4-1.5)*220:0;
    goal=jobGoal(job,t.x+nx*range-ny*lane,t.y+ny*range+nx*lane,!imp);s.aiMode=(imp?'BRAWL / ':'STANDOFF / ')+hullName(t).toUpperCase();
   }
- }}else if(small&&!s.order&&experience.pilots==='classic'){const gr=s.group;if(gr&&nearestSystem(gr.x,gr.y)===systemOf(s)&&Math.hypot(s.x-gr.x,s.y-gr.y)>(s.type==='fighter'?130:180)){goal=jobGoal(job,gr.x*.60+goal.x*.40,gr.y*.60+goal.y*.40,false);s.aiMode=s.type==='fighter'?'COMBAT AIR PATROL':'REGROUP / TRANSIT';}if(s.type==='fighter')cruise*=.96;else cruise*=.85;}
+ }}else if(!serviceGoal&&small&&!s.order&&experience.pilots==='classic'){const gr=s.group;if(gr&&nearestSystem(gr.x,gr.y)===systemOf(s)&&Math.hypot(s.x-gr.x,s.y-gr.y)>(s.type==='fighter'?130:180)){goal=jobGoal(job,gr.x*.60+goal.x*.40,gr.y*.60+goal.y*.40,false);s.aiMode=s.type==='fighter'?'COMBAT AIR PATROL':'REGROUP / TRANSIT';}if(s.type==='fighter')cruise*=.96;else cruise*=.85;}
  if(s.retreating){s.target=null;s.aiMode='WITHDRAW / '+(sites[s.objective]?.name||'SAFE HARBOR');}
  if(warshipCombat&&s.type==='fighter'&&s.target&&s.order?.kind==='attack'&&!s.retreating)goal=experience.pilots==='tactical'?pilotCombatGoal(s,s.target,d):fighterAttackGoal(s,s.target,d);
 
@@ -13045,7 +13073,11 @@ function drawCombatGuides(sc){
  }ctx.restore();
 }
 const sandboxThreatScratch=[];
-const FACTION_SOUND={aegis:[150,.18,'triangle'],martian:[98,.15,'sawtooth'],helios:[74,.34,'sine'],nomad:[205,.12,'triangle'],imperium:[45,.38,'sawtooth'],aurora:[290,.24,'sine'],militia:[115,.09,'square'],federation:[380,.22,'sine'],xenohive:[61,.28,'sawtooth'],machine:[245,.11,'square'],reavers:[82,.12,'square'],choir:[220,.45,'sine'],crystal:[430,.26,'triangle'],pirates:[54,.22,'square'],ancients:[520,.48,'sine'],veyra:[325,.28,'sine']};
+const FACTION_SOUND={aegis:[150,.18,'triangle'],martian:[98,.15,'sawtooth'],helios:[74,.34,'sine'],nomad:[205,.12,'triangle'],imperium:[45,.38,'sawtooth'],aurora:[290,.24,'sine'],militia:[115,.09,'square'],federation:[380,.22,'sine'],xenohive:[61,.28,'sawtooth'],machine:[245,.11,'square'],reavers:[82,.12,'square'],choir:[220,.45,'sine'],crystal:[430,.26,'triangle'],pirates:[54,.22,'square'],ancients:[520,.48,'sine'],veyra:[325,.28,'sine'],frontier:[138,.20,'triangle'],synod:[345,.25,'sine'],sporehost:[67,.30,'sawtooth'],dominion:[42,.40,'square'],freeworlds:[184,.11,'triangle'],conclave:[174,.17,'square']};
+// Original oscillator cues are emitted only after a real mounted activation.
+// The existing spatial gate, sound setting and 24-voice budget still apply;
+// tones do not consume the simulation RNG or affect physical firing cadence.
+const SIGNATURE_SOUND={spinalMassDriver:[88,.38,'triangle'],siegeKineticTorpedo:[54,.26,'sawtooth'],interceptorFlakRing:[156,.07,'square'],burstGaussBattery:[118,.12,'triangle'],plasmaCascade:[342,.20,'sine'],haloLance:[482,.28,'sine'],needleBloom:[610,.08,'triangle'],sacrificialOvercharger:[236,.36,'sine'],solarTurbolance:[72,.28,'square'],siegeColumnEmitter:[39,.44,'sawtooth'],needleInterceptorLaser:[314,.06,'square'],orderBarrageRack:[58,.20,'triangle'],ionBreachTorpedo:[216,.24,'sine'],stingDartCannon:[172,.07,'triangle'],ambushRocketPod:[96,.13,'square'],decoyScatterEmitter:[268,.09,'sine'],breachSporePod:[63,.26,'sawtooth'],causticBloom:[82,.23,'sawtooth'],tendonHarpoon:[132,.17,'triangle'],broodShrapnel:[112,.09,'square'],tractorConduit:[124,.22,'sine'],frequencyShearBeam:[386,.18,'square'],naniteBreachPod:[192,.15,'triangle'],latticeDroneLauncher:[246,.11,'square']};
 // Machine Intelligence: connected chassis, physical weapon kits and a shared
 // tactical circuit. Every hull keeps its own drive, sensors and weapon cycles.
 function machineShape(type,x,y){
