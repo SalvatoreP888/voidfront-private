@@ -11,6 +11,7 @@ export const references = {
   vf057:'0a89311e9e668993c1f09c8869b42c3568de55e2',
   vf063:'169e760e208667c52d5ed3dc73c4dce761238bb3',
   vf061:'486f70c436717fd2b3e0b88ae93a1f6dcc5f4b11',
+  vf064:'d1dde3d3cfb0baed398844268aa12c0560b295a0',
 };
 export const defaults = {VF_REPEAT:'1', VF_COMPONENTS:'1', VF_EDITION:'v3'};
 export const evidenceRoot = '_scratch/vf059/test-runs';
@@ -23,7 +24,7 @@ const pureNames = ['steering_kernel','v2_core','v2_save','specialist_registry','
   'discarded_goals','damage_presentation','teamwork','target_buckets','threat_queries','empty_motion',
   'frontline','veyra','combat_refinement','import_limits','hud_metrics','electron_policy','fleet_studio',
   'catastrophe','faction_expansion','exotic_arsenal','catastrophe_save','catastrophe_presentation','compute_grid','workspace_storage','recoil_physics','native_balance','mount_target','movement_perf',
-  'compact_fighter_scale','compact_fighter_tactics','compact_fighter_art','warp_cinematics','contact_effect_routing','fighter_reactors','fighter_fragment_conservation','frontier','frontier_save'];
+  'compact_fighter_scale','compact_fighter_tactics','compact_fighter_art','warp_cinematics','contact_effect_routing','fighter_reactors','fighter_fragment_conservation','fighter_combat_safety','frontier','frontier_save','sci_fi_fleets','sci_fi_save','synod','dominion','freeworlds','sporehost','conclave','sci_fi_resources','sci_fi_inspector'];
 const pureMjs = new Set(['steering_kernel']);
 const core = [
   'standalone-build','steering-build',
@@ -37,6 +38,9 @@ const smoke = [...core,
   ...['input_ui','blueprint_storage','import_ui','stock_model_cache','alpha','v2','shipyard','save','fleet_studio','dramatic_destruction','new_factions','expansion_hardening','fighter_cinematics','render_parity','frontier'].map(name => browser(name, `tools/regress_${name}.mjs`,
     {env:name === 'frontier' ? {VF_FRONTIER_REFERENCE_URL:'$vf063'} : name === 'fighter_cinematics' ? {VF_FIGHTER_REFERENCE_URL:'$vf061'} : {},
      reports:name === 'input_ui' ? ['VF_INPUT_UI_REPORT'] : name === 'shipyard' ? ['VF_SHIPYARD_REPORT'] : name === 'fighter_cinematics' ? ['VF_FIGHTER_REPORT'] : []})),
+  browser('sci-fi-fleets','tools/regress_sci_fi_fleets.mjs',{env:{VF_SCI_FI_REFERENCE_URL:'$vf064'}}),
+  browser('sci-fi-counterplay','tools/regress_sci_fi_counterplay.mjs'),
+  browser('fighter-combat-safety','tools/regress_fighter_combat_safety.mjs',{env:{VF_FIGHTER_SAFETY_REFERENCE_URL:'$vf064',VF_FIGHTER_SAFETY_LEGACY_REFERENCE_URL:'$vf048'}}),
 ];
 const archiveCases = [
   ['v3','VF_REFERENCE_URL','vf048'],
@@ -57,6 +61,9 @@ const standalone = ['frontier','fleet_studio','dramatic_destruction','new_factio
     reports:archiveCase?.[3] ? [archiveCase[3]] : name === 'shipyard' ? ['VF_SHIPYARD_REPORT'] : name === 'damage_presentation' ? ['VF_DAMAGE_REPORT'] : name === 'armaments' ? ['VF_ARMAMENT_REPORT'] : name === 'input_ui' ? ['VF_INPUT_UI_REPORT'] : name === 'fighter_cinematics' ? ['VF_FIGHTER_REPORT'] : []});
 });
 const compatibility = [...archive, browser('armaments', 'tools/regress_armaments.mjs', {reports:['VF_ARMAMENT_REPORT']}), ...standalone,
+  browser('standalone-sci-fi-fleets','tools/regress_sci_fi_fleets.mjs',{app:'standalone',env:{VF_APP_PATH:'Voidfront_Ancients_Ascendant.html',VF_SCI_FI_REFERENCE_URL:'$vf064'}}),
+  browser('standalone-sci-fi-counterplay','tools/regress_sci_fi_counterplay.mjs',{app:'standalone',env:{VF_APP_PATH:'Voidfront_Ancients_Ascendant.html'}}),
+  browser('standalone-fighter-combat-safety','tools/regress_fighter_combat_safety.mjs',{app:'standalone',env:{VF_APP_PATH:'Voidfront_Ancients_Ascendant.html',VF_FIGHTER_SAFETY_REFERENCE_URL:'$vf064',VF_FIGHTER_SAFETY_LEGACY_REFERENCE_URL:'$vf048'}}),
   node('historical-golden','tools/golden_rounds.mjs', {browser:true, app:'vf048',
     args:['tools/golden_rounds.mjs','--expect','tools/golden/rounds_cpu.json'], historicalAudit:true}),
 ];
@@ -70,6 +77,8 @@ const releaseOther = ['contact_packets','reinforcement_ui','damage_presentation'
 const comparisonDefaults = {VF_BATTLE_SIZES:'1000,2000', VF_AUTONOMOUS:'1'};
 const sameJs = {VF_BASELINE_URL:'$candidate?v3-reference=js', VF_BASELINE_COMMIT:'same content, ordered JS arithmetic', VF_BASELINE_WASM_OFF:'1'};
 const releaseComparisons = [
+  browser('sci-fi-balance','tools/regress_faction_balance.mjs',{env:{VF_BALANCE_FACTIONS:'synod,dominion,freeworlds,sporehost,conclave',VF_BALANCE_CASES:'cruiser,autonomous-close,carrier,fighter-spread',VF_BALANCE_SEEDS:'65021,65039',VF_BALANCE_SECONDS:'30',VF_EVIDENCE_DIR:'_scratch/vf065/balance',VF_EVIDENCE_NAME:'sci-fi-balance.json'}}),
+  browser('sci-fi-performance','tools/regress_sci_fi_performance.mjs',{env:{VF_SCI_FI_REFERENCE_URL:'$vf064',VF_BATTLE_SIZES:'1000,2000'}}),
   browser('frontier-performance','tools/perf_frontier.mjs'),
   browser('armament-scale','tools/regress_armament_scale.mjs', {env:{VF_ARMAMENT_REFERENCE_URL:'$vf057', VF_BATTLE_SIZES:'1000,2000'}, reports:['VF_ARMAMENT_SCALE_REPORT']}),
   browser('scale-native-js','tools/regress_v2_battle_scale.mjs', {env:{...comparisonDefaults, ...sameJs}}),

@@ -4,20 +4,24 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter} from './harness.mjs';
-const phase=process.env.VF_BALANCE_PHASE||'new',seconds=Number(process.env.VF_BALANCE_SECONDS||30);
+const phase=process.env.VF_BALANCE_PHASE||'new',seconds=Number(process.env.VF_BALANCE_SECONDS||30),overrideFactions=process.env.VF_BALANCE_FACTIONS?.split(',').map(k=>k.trim());
+if(overrideFactions&&(!overrideFactions.length||overrideFactions.some(k=>!/^[-a-z0-9]+$/.test(k))||new Set(overrideFactions).size!==overrideFactions.length))throw Error('Invalid balance faction list');
 const seeds=(process.env.VF_BALANCE_SEEDS||'61103,61117').split(',').map(Number);
 if(!seeds.length||seeds.some(s=>!Number.isSafeInteger(s)||s<0))throw Error('Invalid balance seed');
 if(!['inventory','new','all'].includes(phase)||!Number.isFinite(seconds)||seconds<5||seconds>120)throw Error('Invalid balance phase or duration');
 const directory=process.env.VF_EVIDENCE_DIR||'_scratch/vf061/balance',name=process.env.VF_EVIDENCE_NAME||'balance-'+phase+'.json';
 if(!/^[\w-]+\.json$/.test(name))throw Error('Invalid evidence name');fs.mkdirSync(directory,{recursive:true});
-const sourceHashes=Object.fromEntries(['03-main.js','10-component-core.js','12-battle-pacing.js','13-combat-refinement.js','23-destruction-core.js','24-faction-expansion.js','25-exotic-arsenal.js'].map(file=>[file,crypto.createHash('sha256').update(fs.readFileSync(path.join('modular/js',file))).digest('hex')]));
+function freezeSources(){const manifest=JSON.parse(fs.readFileSync('tools/build_manifest.json','utf8')),files=[...Object.keys(manifest.inputs),manifest.output.path,'tools/build_manifest.json','tools/build_monolith.py','tools/regress_faction_balance.mjs'];return{manifest,hashes:Object.fromEntries(files.map(file=>[file,crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')]))};}
+const initialSources=freezeSources(),sourceHashes=initialSources.hashes;
 const {browser,args}=await launchBrowser(),{page,errors}=await openAppPage(browser),reporter=createReporter();
-const evidence={label:'Software Chromium CPU/Canvas actual native fleets; equal physical-tonnage caps, no purchase prices',sourceHashes,phase,seconds,seeds,args,inventory:[],matches:[],screens:[],checks:[],errors};
+const evidence={label:'Software Chromium CPU/Canvas actual native fleets; equal physical-tonnage caps, no purchase prices',sourceHashes,initialSources,phase,selectedFactions:overrideFactions||null,seconds,seeds,args,inventory:[],matches:[],screens:[],checks:[],errors};
 const check=(name,pass,detail)=>{reporter.check(name,pass,JSON.stringify(detail));evidence.checks.push({name,pass,detail});};
 try{
  await page.setViewport({width:1280,height:800});await gotoApp(page,new URL(process.env.VF_APP_PATH||'',resolveBaseUrl()).href);await waitAppReady(page);await selectComputeBackend(page,'cpu');await selectRenderBackend(page,'canvas');await page.evaluate(()=>vf().__test.pause(true));
  const factions=await page.evaluate(()=>vf().__v3.factions().map(f=>({key:f.key,name:f.name,classes:f.classes})));
- check('All twenty authored factions are present',factions.length===20,factions.map(f=>f.key));
+ if(overrideFactions?.some(key=>!factions.some(f=>f.key===key)))throw Error('Unknown balance faction: '+overrideFactions.filter(key=>!factions.some(f=>f.key===key)).join(','));
+ check('All rendered and controller sources match the generated build manifest',Object.entries(initialSources.manifest.inputs).every(([file,sha])=>initialSources.hashes[file]===sha)&&initialSources.hashes[initialSources.manifest.output.path]===initialSources.manifest.output.sha256,{files:Object.keys(initialSources.hashes).length});
+ check('All twenty-five authored factions are present',factions.length===25,factions.map(f=>f.key));
  for(const faction of factions){
   const row=await page.evaluate(async faction=>{
    const g=vf(),t=g.__test,v=g.__v3,C=VFComponents;
@@ -31,7 +35,7 @@ try{
   },faction);evidence.inventory.push(row);
   check(faction.key+': native roster has finite real costs, powered mounts and class calibration',row.designs.length===faction.classes.length&&row.designs.every(d=>Number.isFinite(d.tonnage)&&d.tonnage>0&&d.materialMass>0&&d.materialHealth>0&&d.hp>0&&d.power>0&&d.weapons.length>0),row.designs.map(d=>({type:d.type,tonnage:d.tonnage,materialMass:d.materialMass,hp:d.hp,shield:d.shield,classDamage:d.classDamage,weapons:d.weapons.map(w=>w.kind)})));
  }
- const keys=phase==='all'?factions.map(f=>f.key).filter(k=>k!=='aegis'):phase==='new'?['stormglass','loom','inertial']:[];
+ const keys=overrideFactions||(phase==='all'?factions.map(f=>f.key).filter(k=>k!=='aegis'):phase==='new'?['stormglass','loom','inertial']:[]);
  const cases=(process.env.VF_BALANCE_CASES||(phase==='new'?'cruiser,autonomous,fighter-swarm,fighter-spread,carrier,carrier-debris':'cruiser')).split(',');
  if(cases.some(c=>!['cruiser','autonomous','autonomous-close','fighter-swarm','fighter-spread','carrier','carrier-debris'].includes(c)))throw Error('Invalid balance case');
  for(const key of keys)for(const scenario of cases)for(const seed of seeds)for(const mirrored of [false,true]){
@@ -59,7 +63,7 @@ try{
     environment={label:'Common environment salvage, excluded from starting fleet cap',donorTonnage:donor.bodyMass,physicalWrecks:debris.map(w=>({id:w.id,mass:w.bodyMass,cells:w.model.count}))};t.__save.syncRoster(t.state().ships);
    }
    t.refreshSpatialIndex();const start=t.state().sim,minShield=initial.map(i=>i.shield),minHP=initial.map(i=>i.hp),maxShots=[0,0],distances=[];
-   for(let i=0;i<seconds;i++){t.step(60);for(let team=0;team<2;team++){minShield[team]=Math.min(minShield[team],groups[team].reduce((n,s)=>n+(s.alive?s.shield:0),0));minHP[team]=Math.min(minHP[team],groups[team].reduce((n,s)=>n+(s.alive?s.hp:0),0));maxShots[team]=Math.max(maxShots[team],groups[team].reduce((n,s)=>n+s.componentState.shots,0));}if(autonomous)distances.push(groups.map(rows=>rows.filter(s=>s.alive&&s.target?.alive).map(s=>({range:s.d.range,distance:Math.hypot(s.x-s.target.x,s.y-s.target.y),shots:s.componentState.shots}))));}
+   for(let i=0;i<seconds;i++){t.step(60);for(let team=0;team<2;team++){minShield[team]=Math.min(minShield[team],groups[team].reduce((n,s)=>n+(s.alive?s.shield:0),0));minHP[team]=Math.min(minHP[team],groups[team].reduce((n,s)=>n+(s.alive?s.hp:0),0));maxShots[team]=Math.max(maxShots[team],groups[team].reduce((n,s)=>n+s.componentState.shots,0));}if(autonomous)distances.push(groups.map(rows=>rows.filter(s=>s.alive&&s.target?.alive).map(s=>({range:s.d.range,installedRange:Math.max(0,...s.model.blueprint.parts.map(p=>VFComponents.weapons[p.kind]?.range||0)),clearance:s.r+s.target.r,distance:Math.hypot(s.x-s.target.x,s.y-s.target.y),shots:s.componentState.shots}))));}
    const end=t.state(),final=groups.map((rows,team)=>{const survivors=rows.filter(s=>s.alive),children=end.ships.filter(s=>s.alive&&s.team===team&&!rows.includes(s));return{alive:survivors.length,tonnage:survivors.reduce((n,s)=>n+s.bodyMass,0),hp:survivors.reduce((n,s)=>n+s.hp,0),shield:survivors.reduce((n,s)=>n+s.shield,0),materialHealth:survivors.reduce((n,s)=>n+(s.vox||s.model).hp.reduce((a,h)=>a+h,0),0),cells:survivors.reduce((n,s)=>n+(s.vox||s.model).count,0),shots:rows.reduce((n,s)=>n+s.componentState.shots,0),children:children.map(s=>({faction:s.factionKey,type:s.type,tonnage:s.bodyMass})),minimumPower:Math.min(...rows.map(s=>s.componentState.output.power))};});
    return{key,scenario,mirrored,seed,seconds:end.sim-start,budget,costs,counts,unused:initial.map(a=>budget-a.tonnage),initial,final,minShield,minHP,maxShots,distances,environment,diagnostic:g.__exotic.diagnostic(),finite:t.invariants().finite,roster:t.rosterAudit().mismatches};
   },{key,scenario,mirrored,seconds,seed});
@@ -67,12 +71,13 @@ try{
   if(prior)check(`${key}/${scenario}: repeated fixed seed has identical raw outcome`,JSON.stringify(prior)===JSON.stringify(row),{seed,mirrored});
   evidence.matches.push(row);
   check(`${key}/${scenario}/${mirrored?'mirrored':'normal'}: finite actual combat fits equal tonnage caps`,row.finite&&row.roster.length===0&&row.initial.every(a=>a.tonnage<=row.budget+1e-7)&&row.seconds>=seconds-.01,row);
-  if(scenario==='autonomous-close')check(`${key}: autonomous powered mounts actually engage within installed range`,row.diagnostic.shots>0&&row.distances.some(groups=>groups[mirrored?1:0].some(s=>s.shots>0&&s.distance<=s.range+150)),{shots:row.diagnostic.shots,distances:row.distances});
+  if(scenario==='autonomous-close'){const expansion=['synod','dominion','freeworlds','sporehost','conclave'].includes(key),ownTeam=mirrored?1:0;check(`${key}: autonomous powered mounts actually engage within installed range`,expansion?row.maxShots[ownTeam]>0&&row.distances.some(groups=>groups[ownTeam].some(s=>s.shots>0&&s.installedRange>0&&s.distance<=s.installedRange+s.clearance)):row.diagnostic.shots>0&&row.distances.some(groups=>groups[ownTeam].some(s=>s.shots>0&&s.distance<=s.range+150)),{shots:expansion?row.maxShots[ownTeam]:row.diagnostic.shots,distances:row.distances});}
   console.log('MEASURE '+key+' '+scenario+' '+(mirrored?'mirror':'normal')+' HP fractions '+row.final.map((f,i)=>(f.hp/row.initial[i].hp).toFixed(3)).join('/'));
  }
  await page.evaluate(()=>{vf().__test.pause(true);vf().__v3.visitCamera({x:70500,y:42000,z:40});vf().__test.render();});const shot=path.join(directory,name.replace(/\.json$/,'')+'.png');await page.screenshot({path:shot});evidence.screens.push(shot);
  check('Balance browser has no uncaught runtime errors',errors.length===0,errors);
 }finally{
+ evidence.finalSources=freezeSources();check('Every rendered/controller input and generated output remained frozen throughout balance measurements',JSON.stringify(initialSources)===JSON.stringify(evidence.finalSources),{files:Object.keys(initialSources.hashes).length});evidence.summary={fails:reporter.fails,skips:reporter.skips};
  fs.writeFileSync(path.join(directory,name),JSON.stringify(evidence,null,2));await browser.close();
 }
 reporter.summary('Faction balance evidence');reporter.applyExit();

@@ -1,5 +1,22 @@
 # Voidfront — Changelog
 
+## 2026-10-12 — VF-065: five-faction expansion release candidate
+
+- Add Prismatic Synod, Obsidian Dominion, Free Worlds Coalition, Sporehost Communion and Assimilation Conclave: forty separately authored connected ships and twenty physically mounted signature systems. Retain the twenty previous factions and 178 exact physical designs; the complete source registry reaches 25 factions and 218 ships.
+- Add shield-fed plasma/overcharge, charged naval rays, strike-pass rockets and real decoys, paid hull infection/corrosion/tendons, and bounded adaptive boarding/tractors/drones. Actual power, ammunition, surviving cells, line of sight and production governors remain authoritative.
+- Give each fleet its own local military doctrine, carrier fighters, original procedural silhouette and timed effects. Expose every hull and part in V3 Battle, Shipyard and Fleet Studio, with live selected-ship resource, shield and counterplay readouts.
+- Preserve original compiled hull identity and geometry when ownership changes; restore real inert decoy mass and motion exactly. Validate controller versions, source generations, finite payloads and auxiliary body provenance atomically in the host and import worker.
+- Add both-build physical battle/editing/production/save coverage, actual shield/boarding/conversion/adaptation counterplay and paired performance/balance tooling. Broader release qualification remains in progress; exact evidence and limitations are recorded in `docs/VF065_EXPANSION_VERIFICATION.md`.
+
+## 2026-10-11 — VF-065 fighter ammunition containment hotfix
+
+- Contain failing compact V3 fighter magazines, including detached stores, to their own surviving ammunition cells. Consume only the remaining inventory once; emit no cookoff gun salvos, collateral blast or cookoff recoil.
+- Preserve healthy 480-unit magazines, normal weapon logistics, material fragments, bomber/capital failures and unmarked historical saves. Fresh battles explicitly save `fighter-safety-v1`; both host and worker imports reject conflicting or incompatible markers.
+- Enable fresh safety after resetting genuine V1/V2 archives; preserve their old rules until reset. Register the pure and both-build browser gates with actual VF064/VF048 references in the manifest and Windows functional CI.
+- Use a short hull-sized local ammunition cue. Generate the standalone from the unchanged twenty-faction modular registry, using builder `vf065-fighter-safety-1`.
+- Add before/after browser reproduction and complete marked/unmarked checkpoint continuation contracts. Exact evidence and environment limits are recorded in `docs/VF065_FIGHTER_SAFETY_VERIFICATION.md`.
+
+
 ## 2026-10-11 — VF-064: Frontier Defense Command phase 1
 
 - Reacquire refreshed trial-timeline controls during browser tests while preserving disclosure and scroll-position assertions.

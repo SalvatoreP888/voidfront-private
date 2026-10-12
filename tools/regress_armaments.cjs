@@ -5,7 +5,7 @@ const frozen='0a89311e9e668993c1f09c8869b42c3568de55e2',box={module:{exports:{}}
 vm.runInNewContext(execFileSync('git',['show',frozen+':modular/js/10-component-core.js'],{encoding:'utf8'}),box);
 const old=box.module.exports,plain=v=>JSON.parse(JSON.stringify(v,(_,x)=>ArrayBuffer.isView(x)?Array.from(x):x));
 let checks=0,ships=0;const check=(name,fn)=>{fn();checks++;};
-for(const[f,d]of Object.entries(A.designs))if(f!=='frontier'&&!E.factions[f])for(const type of d.allowed){
+for(const[f,d]of Object.entries(A.designs))if(['aegis','martian','helios','nomad','imperium','aurora','militia','federation','xenohive','machine','reavers','choir','crystal','pirates','ancients','veyra'].includes(f))for(const type of d.allowed){
  const archived=old.preset(f,type,A),base=C.preset(f,type,A),bp=C.refit(base),a=C.analyze(base),b=C.analyze(bp),m=C.compile(base),n=C.compile(bp);ships++;
  check(f+'/'+type+' old generator remains exact',()=>assert.deepEqual(plain(base),plain(archived)));
  check(f+'/'+type+' real new loadout is valid/idempotent',()=>{assert.ok(b.valid);assert.ok(bp.parts.some(p=>C.weapons[p.kind]?.refit));assert.notEqual(bp.id,base.id);assert.deepEqual(C.refit(bp),bp);});

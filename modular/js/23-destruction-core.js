@@ -2,7 +2,7 @@
  * No renderer state or random source enters this versioned fixed-tick module. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.VFDestruction=api;})(typeof globalThis==='object'?globalThis:this,function(){
  'use strict';
- const VERSION='catastrophe-v1',STATES=new Set(['stable','compromised','failing','safe','spent']);
+ const VERSION='catastrophe-v1',FIGHTER_SAFETY_VERSION='fighter-safety-v1',STATES=new Set(['stable','compromised','failing','safe','spent']);
  const finite=(v,f=0)=>Number.isFinite(v)?v:f,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),clone=v=>JSON.parse(JSON.stringify(v));
  const ref=b=>(b.isWreck?'w:':'s:')+String(b.id),rows=s=>[...s.reactors,...s.magazines,...s.engines,...s.supports];
  const spin=b=>finite(b.isWreck?b.w:b.omega);
@@ -31,7 +31,7 @@
   let serial=0,queue=[],contacts=new Map(),completed=new Set(),healthCache=new WeakMap(),observedRevision=new WeakMap(),originBodies=new WeakMap(),relinkOrigins=false;const components=host.components||{},catalog=components.catalog||{};
   const world=()=>host.world?.()||{ships:[],wrecks:[],rounds:[],sim:0,tick:0},now=()=>finite(world().sim),all=()=>[...(world().ships||[]),...(world().wrecks||[])];
   const hull=b=>host.hull?.(b)||b.vox||b.model;
-  const smallReactor=b=>host.smallReactor?.(b)===true,reactorRadius=b=>Math.max(.5,Math.min(32,finite(b.r)*.8));
+  const smallReactor=b=>host.smallReactor?.(b)===true,smallMagazine=b=>host.smallMagazine?.(b)===true,reactorRadius=b=>Math.max(.5,Math.min(32,finite(b.r)*.8));
   // A host can identify its immutable shared templates with a finite sentinel.
   // Mutable or unversioned material retains volume/revision invalidation.
   const materialRevision=(b,v)=>typeof host.revision==='function'?host.revision(b,v):v?.version;
@@ -45,7 +45,7 @@
   }
   function originalBody(b){if(relinkOrigins)linkOrigins();const original=originBodies.get(b),origin=b.catastrophe?.origin;return original&&ref(original)===origin&&original.catastrophe?.origin===origin?original:ref(b)===origin?b:null;}
   function appendTimeline(b,e){if(!b?.catastrophe||b.catastrophe.timeline.some(row=>row.id===e.id))return;b.catastrophe.timeline.push({...e});if(b.catastrophe.timeline.length>512)b.catastrophe.timeline.splice(0,b.catastrophe.timeline.length-512);}
-  function event(b,r,kind,extra={}){const e={id:VERSION+':'+(++serial),kind,at:now(),body:ref(b),component:r?.uid||'',part:r?.part??-1,by:r?.by??-1,sourceId:r?.sourceId??-1,cause:r?.cause||'collision',...point(b,r||{x:0,y:0}),...extra};if((r?.kind==='reactor'||['hull-loss','section-detached','debris-impact','engine-exhausted'].includes(kind))&&smallReactor(b)){e.compact=true;e.radius=reactorRadius(b);if(!/warning/.test(kind))e.duration=.3;}const record={id:e.id,kind:e.kind,at:e.at,component:e.component,by:e.by,cause:e.cause,part:e.part,x:e.x,y:e.y};appendTimeline(b,record);const original=originalBody(b);if(original&&original!==b&&original.catastrophe?.origin===b.catastrophe?.origin)appendTimeline(original,record);host.effect?.(e);return e;}
+  function event(b,r,kind,extra={}){const e={id:VERSION+':'+(++serial),kind,at:now(),body:ref(b),component:r?.uid||'',part:r?.part??-1,by:r?.by??-1,sourceId:r?.sourceId??-1,cause:r?.cause||'collision',...point(b,r||{x:0,y:0}),...extra};if((r?.kind==='reactor'||['hull-loss','section-detached','debris-impact','engine-exhausted'].includes(kind))&&smallReactor(b)||r?.kind==='ammo'&&smallMagazine(b)){e.compact=true;e.radius=reactorRadius(b);if(r?.kind==='ammo')e.fighterSafety=FIGHTER_SAFETY_VERSION;if(!/warning/.test(kind))e.duration=.3;}const record={id:e.id,kind:e.kind,at:e.at,component:e.component,by:e.by,cause:e.cause,part:e.part,x:e.x,y:e.y};appendTimeline(b,record);const original=originalBody(b);if(original&&original!==b&&original.catastrophe?.origin===b.catastrophe?.origin)appendTimeline(original,record);host.effect?.(e);return e;}
   function initShip(b){
    if(b.catastrophe?.version===VERSION)return b.catastrophe;const bp=b.model?.blueprint;if(!bp)return null;const v=hull(b),origin=ref(b),state={version:VERSION,origin,safety:'auto',deathCommitted:false,reactors:[],magazines:[],engines:[],supports:[],timeline:[]};
    for(let part=0;part<bp.parts.length;part++){const p=bp.parts[part];let key=p.kind==='reactor'?'reactors':p.kind==='ammo'?'magazines':['thruster','maneuver'].includes(p.kind)?'engines':['isolationBus','blastBulkhead','ventPanel'].includes(p.kind)?'supports':null;if(!key)continue;
@@ -104,6 +104,10 @@
    }
   }
   function cookoff(b,r,e){
+   // Fresh marked fighter battles burn only the remaining physical store.
+   // Detached stores retain the fighter type and finite reserve; neither a
+   // clear vent nor a destroyed core turns them into additional weapon salvos.
+   if(smallMagazine(b)){const p=point(b,r);event(b,r,'magazine-burst',{energy:e.energy,eventId:e.id});host.localMagazineFailure?.(b,r,{...e,x:p.x,y:p.y});return;}
    const p=vent(b,r),protection=protectedBy(b,r);event(b,r,'magazine-burst',{...p,energy:e.energy,eventId:e.id});
    if(p.blocked){host.damage?.(b,p.x,p.y,e.energy*(protection.bulkhead?.35:1),p.dx,p.dy,'internal',e.by,{bypassShield:true,sourceId:e.sourceId,catastrophe:e.id,cause:'blocked magazine vent',defer:true});event(b,r,'vent-blocked');}
    else{const count=Math.max(1,Math.min(6,Math.ceil(e.energy/30)));for(let i=0;i<count;i++){const a=Math.atan2(p.dy,p.dx)+(i-(count-1)/2)*.075,speed=300+i*17;host.projectile?.({x:p.x+p.dx*Math.max(1,hull(b)?.cs||1),y:p.y+p.dy*Math.max(1,hull(b)?.cs||1),vx:finite(b.vx)+Math.cos(a)*speed,vy:finite(b.vy)+Math.sin(a)*speed,damage:e.energy/count,energy:e.energy/count,team:b.team,by:e.by,sourceId:e.sourceId,source:b.id,sourceKind:b.isWreck?'wreck':'ship',kind:'catastrophe-shrapnel',friendlyFire:true,life:1.8,r:.5,cause:e.cause,eventId:e.id});}host.impulse?.(b,p.x,p.y,-p.dx*e.energy*.06,-p.dy*e.energy*.06);}
@@ -169,7 +173,7 @@
    if(!Number.isFinite(dt)||dt<=0||dt>1)throw Error('Use a finite catastrophe step.');const at=now(),bodies=all().filter(b=>b.catastrophe).sort((a,b)=>ref(a).localeCompare(ref(b)));
    for(const b of bodies){const s=b.catastrophe,v=hull(b),revision=materialRevision(b,v),seen=observedRevision.get(b);if(b.alive!==false&&(!Number.isFinite(revision)||!seen||seen.volume!==v||seen.revision!==revision))onDamage(b,{by:b.damageBy,cause:'component hit'});
     for(const r of s.reactors){if(r.status==='failing'){r.fuse=Math.max(0,r.due-at);if(at+1e-9>=r.due){const energy=r.charge*(r.health>.1?.85:1.35);r.charge=0;r.status='spent';r.fuse=0;enqueue(b,r,'reactor',energy,smallReactor(b)?reactorRadius(b):Math.max(14,Math.sqrt(energy)*4));}}}
-    for(const r of s.magazines){if(r.status!=='failing')continue;r.fuse=Math.max(0,r.due-at);if(at+1e-9<r.due)continue;if(r.reserve<=0){r.status='spent';continue;}const use=Math.min(r.reserve,Math.max(12,r.capacity/4));r.reserve-=use;r.bursts++;enqueue(b,r,'magazine',use*.6,Math.max(6,Math.sqrt(use)));if(r.reserve<=1e-9){r.reserve=0;r.status='spent';r.fuse=0;}else{r.fuse=.55;r.due=at+r.fuse;}}
+    for(const r of s.magazines){if(r.status!=='failing')continue;r.fuse=Math.max(0,r.due-at);if(at+1e-9<r.due)continue;if(r.reserve<=0){r.status='spent';continue;}const use=smallMagazine(b)?r.reserve:Math.min(r.reserve,Math.max(12,r.capacity/4));r.reserve-=use;r.bursts++;enqueue(b,r,'magazine',use*.6,Math.max(6,Math.sqrt(use)));if(r.reserve<=1e-9){r.reserve=0;r.status='spent';r.fuse=0;}else{r.fuse=.55;r.due=at+r.fuse;}}
     for(const r of s.engines)driveDetached(b,r,dt);
    }
    const resolved=processQueue();collide();const possible=new Set(queue.map(e=>e.id));for(const id of completed)if(!possible.has(id))completed.delete(id);return{resolved,pending:queue.length,hazards:bodies.filter(activeHazard).length};
@@ -181,5 +185,5 @@
   function commitDeath(b,info={}){const s=b.catastrophe||initShip(b);if(!s||s.deathCommitted)return false;s.deathCommitted=true;event(b,null,'hull-loss',{by:info.by??b.damageBy??-1,cause:info.cause||'structural loss'});return true;}
   return Object.freeze({VERSION,initShip,linkOrigins,onDamage,step,transferFragment,consumeAmmo,scram,repair,capture,restore,validate,validateBody,status,timeline,activeHazard,hasHazardCells,retireBody,powerScale,avoidance,collision,commitDeath,point,vent,reset});
  }
- return Object.freeze({VERSION,create,validate,validateBody});
+ return Object.freeze({VERSION,FIGHTER_SAFETY_VERSION,create,validate,validateBody});
 });
