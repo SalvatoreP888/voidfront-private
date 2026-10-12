@@ -8,7 +8,7 @@
  const api=factory(expansion,frontier,sciFi);if(typeof module==='object'&&module.exports)module.exports=api;else root.VFComponents=api;
 })(typeof globalThis==='object'?globalThis:this,function(expansion,frontier,sciFi){
  'use strict';
- const VERSION=1,MAX_GRID=64,classes=['fighter','bomber','frigate','destroyer','cruiser','battleship','carrier','flagship','bastion','spear'];
+ const VERSION=1,MAX_GRID=128,classes=['fighter','bomber','frigate','destroyer','cruiser','battleship','carrier','flagship','bastion','spear'];
  const groups=['Structure','Power','Propulsion','Weapons','Systems'];
  const specs=[
   ['frame','Hull frame','Structure',1,1,190,.35,0,0,'Structural support.','#687e8d'],
@@ -127,7 +127,7 @@
  function normalize(input){
   if(!input||input.magic!=='VF-SHIP'||input.version!==VERSION)throw Error('Use a Voidfront component blueprint (version 1).');
   if(!classes.includes(input.shipClass)||typeof input.faction!=='string'||!/^[a-z]+$/.test(input.faction))throw Error('Unknown ship class or faction.');
-  if(![input.width,input.height].every(n=>Number.isInteger(n)&&n>=6&&n<=MAX_GRID))throw Error('The grid must be between 6 and 64 cells on each side.');
+  if(![input.width,input.height].every(n=>Number.isInteger(n)&&n>=6&&n<=MAX_GRID))throw Error('The grid must be between 6 and '+MAX_GRID+' cells on each side.');
   if(!Array.isArray(input.parts)||input.parts.length>input.width*input.height)throw Error('Invalid part list.');
   const bp={magic:'VF-SHIP',version:VERSION,name:typeof input.name==='string'?input.name.trim().slice(0,60)||'Untitled ship':'Untitled ship',faction:input.faction,shipClass:input.shipClass,width:input.width,height:input.height,parts:[]};
   for(const p of input.parts){
@@ -154,7 +154,7 @@
   if(!counts.maneuver)warnings.push('No maneuver jets: slower turns.');if(!counts.sensor)warnings.push('No sensor array: short acquisition range.');if(!counts.warp)warnings.push('No warp drive: this ship stays in its current system.');
   return{blueprint:bp,cells,errors,warnings,valid:errors.length===0,connected:components===1,components,occupied,parts:parts.length,mass,hull,power,generation,counts};
  }
- function blank(faction='aegis',shipClass='fighter'){return normalize({magic:'VF-SHIP',version:VERSION,name:'Untitled ship',faction,shipClass,width:24,height:18,parts:[]});}
+ function blank(faction='aegis',shipClass='fighter'){return normalize({magic:'VF-SHIP',version:VERSION,name:'Untitled ship',faction,shipClass,width:48,height:32,parts:[]});}
  // Each faction has its own assembly grammar. Open wings, collars, nacelles
  // and lattice gaps are empty grid cells, with real frame struts between them.
  const layouts={

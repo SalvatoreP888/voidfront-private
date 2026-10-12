@@ -23,7 +23,7 @@
     "modular/js/05-save-codec.js": "ed8315c6931f8fc3ad1334dd6f329efa9a6bc41270882e047f390b348db389bc",
     "modular/js/07-v2-assets.js": "6edf5e9194ac1ded61b0e54dfd49d96a3cf705a38e772cfe2a637a7040208903",
     "modular/js/09-performance-core.js": "526cc29afafaf0d94fe40ab21de79cd59a8805167d1de5c77ab407d28d119122",
-    "modular/js/10-component-core.js": "6059de2851348b272227691b6b2391d328d1252e08a8aa4d0ceaf65d16943f4b",
+    "modular/js/10-component-core.js": "578a569adb902099d51467fa76bb4a7476ad29b1e1008aaa355a20450675995c",
     "modular/js/12-battle-pacing.js": "28bfe34292185254904f60a1e7d991153b091db8ae4dac1846bfbde104f08ff7",
     "modular/js/13-combat-refinement.js": "99ec32553c79a1ddc8cd34fa28d1da3beba353cf6797a25d495757e89872b5f1",
     "modular/js/14-veyra.js": "3eb6fbef958b42377eb4a75775c0baa89370d29f4279ebca7ab69f25569e1bbc",
@@ -43,12 +43,12 @@
     "modular/js/37-sci-fi-inspector.js": "45c234bdb7bb5e003669e120eb7c6a353d3cfc21195fbe2b590702dc2948514e",
     "modular/js/03-main.js": "10319f573a1f7d87bb9f3e7d5cb43a2b26a81fb9b1f102b990994d97983103a1",
     "modular/js/08-v2-ui.js": "833f1e4575095750abb0c5ba5dc637af57f49e2f9844417acff19bd868b75f2f",
-    "modular/js/11-shipyard-ui.js": "a9b9e601ca9e9ef0eeabe17634bca3bce6cd0c4bc87eca0c569a03d960450a15",
+    "modular/js/11-shipyard-ui.js": "51ed2a88f876ce6239c5236d20e333a1e7836c008f42ddf183934a72223bffed",
     "modular/js/22-fleet-studio-ui.js": "f23a493ca6f3bcd993ea9be186a9bf87a658fd89289d3acb2c98c9f36d853f2b"
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "7497e68e9ad3eeaef87a985952aaab1bce2de086cab9bfbb6aa3470effa39dfb",
-    "chars": 1691198
+    "sha256": "9e63647c3b90eb6020e7a3c6432705d4017ce188f271a57848e68c36969537c0",
+    "chars": 1691541
   }
 }
