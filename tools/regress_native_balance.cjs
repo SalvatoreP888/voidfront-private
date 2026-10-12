@@ -18,6 +18,6 @@ for(const damage of [NaN,Infinity,-1,0])assert.equal(E.nativeDamageScale({factio
 assert.equal(E.nativeDamageScale({factionKey:'stormglass',type:'flagship',d:{damage:1e9}}),18);assert.equal(E.nativeDamageScale(null),1);checks++;
 for(const factionKey of ['constructor','toString','__proto__','hasOwnProperty','missing']){assert.equal(E.nativeDamageScale({factionKey,type:'cruiser',d:{damage:999}}),1);assert.equal(E.nativeEngagementRange(factionKey,'cruiser',2317),2317);checks++;}
 // Preserve the original catalogue and all 146 historical stock assemblies.
-const references={};for(const[f,d]of Object.entries(A.designs))if(!E.factions[f]&&f!=='frontier')for(const t of d.allowed){const b=C.preset(f,t,A),m=C.compile(b);references[f+':'+t]={id:b.id,bp:b,counts:Array.from(m.roles),mass:C.massGeometry(m),outputs:C.outputs(b)};}
+const references={};for(const[f,d]of Object.entries(A.designs))if(['aegis','martian','helios','nomad','imperium','aurora','militia','federation','xenohive','machine','reavers','choir','crystal','pirates','ancients','veyra'].includes(f))for(const t of d.allowed){const b=C.preset(f,t,A),m=C.compile(b);references[f+':'+t]={id:b.id,bp:b,counts:Array.from(m.roles),mass:C.massGeometry(m),outputs:C.outputs(b)};}
 assert.equal(hash(references),'d84aff90674ee398d658ca9fc4bb4c4fa0dfd7ceb356c2a01bc325ba5b29f68c');checks++;
 console.log('PASS '+checks+' native balance range/calibration, custom catalogue independence, immutable19-faction inventory and146 exact historical assemblies');

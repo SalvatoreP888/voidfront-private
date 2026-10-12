@@ -38,13 +38,15 @@
   'use strict';
   var v2 = root && root.VF2Core;
   if (!v2 && typeof module !== 'undefined' && module.exports) v2 = require('./06-v2-core.js');
-  var api = factory(root && root.VFEngineCore, v2);
+  var fleets = root && root.VFSciFiFleets;
+  if (!fleets && typeof module !== 'undefined' && module.exports) fleets = require('./33-sci-fi-fleets.js');
+  var api = factory(root && root.VFEngineCore, v2, fleets);
   // Reuse this exact validator inside a Blob worker, including standalone HTML.
-  api.workerSource = function () { return "(" + factory.toString() + ")(null,null)"; };
+  api.workerSource = function () { return "(" + factory.toString() + ")(null,null," + (fleets ? fleets.workerSource() : 'null') + ")"; };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else if (typeof define === 'function' && define.amd) define([], function () { return api; });
   else root.VFSaveCodec = api;
-}(typeof globalThis !== 'undefined' ? globalThis : this, function (core, v2) {
+}(typeof globalThis !== 'undefined' ? globalThis : this, function (core, v2, fleets) {
   'use strict';
 
   var MAGIC = 'VF-SAVE';
@@ -813,6 +815,130 @@
       if(payload.serial>extras.exoticState.serial || payload.pair!==undefined && payload.pair>extras.exoticState.serial)error('projectile identity exceeds exotic serial');
     }
   }
+  // VF065 uses the same pure faction validators in the host and import worker.
+  // Never infer new rules from the current registry when resuming an archive.
+  function validateSciFiState(doc) {
+    var extras=doc.globals.extras || {}, rules=extras.player && extras.player.rules || {};
+    var marker=extras.sciFi, enabled=marker==='sci-fi-v1', state=extras.sciFiState;
+    function error(what) { fail('VF_SAVE_SCI_FI',what); }
+    if(marker!==rules.sciFi || marker!==undefined && marker!=='sci-fi-v1')error('incompatible science-fiction fleet rules');
+    if(state!==undefined && !enabled || enabled && state===undefined)error('science-fiction state and marker disagree');
+    if(enabled && (rules.components!==true || extras.catastrophe!=='catastrophe-v1'))error('science-fiction fleets require physical component stores');
+    var factionKeys=['synod','dominion','freeworlds','sporehost','conclave'];
+    for(var template of Object.values(doc.templates).concat(doc.wrecks.map(function(w){return w.vox;}))) {
+      var bp=template && template.blueprint;
+      if(!bp)continue;
+      if(factionKeys.includes(bp.faction) && !enabled)error('new faction hull has no saved rule marker');
+      for(var part of bp.parts || [])if(fleets && Object.hasOwn(fleets.weapons,part.kind) && !enabled)error('new faction part has no saved rule marker');
+    }
+    if(!enabled) {
+      if(doc.ships.concat(doc.retainedShips || []).some(function(v){return v.sporehost!==undefined || v.conclave!==undefined || v.sciFiDecoy!==undefined || v.sciFiDrone!==undefined || v.sciFiSourceId!==undefined || v.sciFiExpires!==undefined || v.sciFiHullTeam!==undefined;}) || doc.rounds.concat(doc.retainedRounds || []).some(function(v){return v.sciFi!==undefined || v.sciFiGuide!==undefined || v.sporehost!==undefined || v.conclave!==undefined;}))error('new arsenal metadata has no saved rule marker');
+      return;
+    }
+    if(!fleets || fleets.VERSION!=='sci-fi-v1' || typeof fleets.validateSnapshot!=='function')error('science-fiction fleet validator unavailable');
+    try { fleets.validateSnapshot(state); } catch(e) { error(e.message); }
+    for(var vessel of doc.ships.concat(doc.retainedShips || [])) {
+      var template=doc.templates[vessel.modelKey || vessel.team+':'+vessel.type], blueprint=template && template.blueprint;
+      var hullTeam=vessel.sciFiHullTeam;
+      if(hullTeam!==undefined && (!Number.isSafeInteger(hullTeam) || hullTeam<0 || hullTeam>1))error('invalid original physical hull team');
+      if(!blueprint){if(hullTeam!==undefined)error('converted hull has no saved physical blueprint');continue;}
+      var originalTeam=hullTeam===undefined?vessel.team:hullTeam,originalKey=originalTeam+':'+blueprint.id;
+      if(vessel.modelKey!==originalKey || template.key!==originalKey || template.team!==originalTeam)error('saved physical model key disagrees with original hull team');
+      for(var index=0;index<blueprint.parts.length;index++) {
+        var kind=blueprint.parts[index].kind, kit=Object.hasOwn(fleets.weapons,kind) && fleets.weapons[kind];
+        if(!kit)continue;
+        var mount=vessel.componentState && vessel.componentState.mounts && vessel.componentState.mounts[index];
+        try { fleets.validateMount(mount,kit); } catch(e) { error(kind+': '+e.message); }
+        if(!mount || !['angle','cooldown','heat'].every(function(k){return Number.isFinite(mount[k]);}) || mount.cooldown<0 || mount.heat<0 || mount.scanTick!==undefined && (!Number.isSafeInteger(mount.scanTick) || mount.scanTick<0))error('invalid science-fiction mount timing');
+        if(mount.beam) {
+          for(var field of ['x0','y0','x1','y1','left'])if(!Number.isFinite(mount.beam[field]))error('invalid science-fiction beam '+field);
+          if(mount.beam.left<0 || mount.beam.at!==undefined && (!Number.isFinite(mount.beam.at) || mount.beam.at<0 || mount.beam.at>doc.savedAt.sim))error('invalid science-fiction beam timing');
+        }
+      }
+    }
+    var ships=new Map(), bodies=new Map();
+    for(var vessel of doc.ships.concat(doc.retainedShips || [])){var key=vessel.id+':'+(vessel._gen || 0);ships.set(key,vessel);bodies.set('ship:'+key,vessel);}
+    for(var wreck of doc.wrecks)bodies.set('wreck:'+wreck.id+':'+(wreck._gen || 0),wreck);
+    function savedBlueprint(body) { return doc.templates[body.modelKey || body.team+':'+body.type] && doc.templates[body.modelKey || body.team+':'+body.type].blueprint; }
+    function owner(row, kinds, optional) {
+      var source=ships.get(row.ownerId+':'+row.ownerGen);
+      if(!source){if(optional)return null;error('science-fiction owner reference is missing');}
+      var bp=savedBlueprint(source), part=bp && bp.parts[row.mountPart];
+      if(!part || !kinds.includes(part.kind))error('science-fiction effect has no matching physical mount');
+      return source;
+    }
+    function target(row,kind) {
+      var body=bodies.get((kind || row.bodyKind || 'ship')+':'+row.bodyId+':'+row.bodyGen);
+      if(!body)error('science-fiction body reference is missing');return body;
+    }
+    function geometry(body) {
+      var base=doc.templates[body.modelKey || body.team+':'+body.type];
+      if(body.vox && body.vox.__hullDelta!==1)return body.vox;
+      return base;
+    }
+    function cell(body,index) {
+      var model=geometry(body), total=model && model.nx*model.ny*model.nz;
+      if(!Number.isSafeInteger(index) || index<0 || !Number.isSafeInteger(total) || index>=total)error('science-fiction anchor lies outside saved physical geometry');
+    }
+    var decoyRows=new Map(),droneRows=new Map();
+    for(var row of state.freeworlds.decoys){owner(row,['decoyScatterEmitter']);var body=target(row,'ship');if(body.sciFiDecoy!==true || body.sciFiSourceId!==row.ownerId || body.sciFiExpires!==row.expires)error('physical decoy provenance disagrees with controller');decoyRows.set(row.bodyId+':'+row.bodyGen,row);}
+    for(var row of state.conclave.drones){owner(row,['latticeDroneLauncher']);var body=target(row,'ship');if(body.sciFiDrone!==true || body.sciFiSourceId!==row.ownerId || body.sciFiExpires!==row.expires)error('physical drone provenance disagrees with controller');droneRows.set(row.bodyId+':'+row.bodyGen,row);}
+    for(var body of doc.ships.concat(doc.retainedShips || [])){
+      var decoy=body.sciFiDecoy,drone=body.sciFiDrone,tagged=decoy!==undefined || drone!==undefined || body.sciFiSourceId!==undefined || body.sciFiExpires!==undefined;
+      if(!tagged)continue;
+      if(decoy!==undefined && decoy!==true || drone!==undefined && drone!==true || decoy===true && drone===true || decoy!==true && drone!==true || !Number.isSafeInteger(body.sciFiSourceId) || body.sciFiSourceId<1 || !Number.isFinite(body.sciFiExpires) || body.sciFiExpires<0 || body.sciFiExpires>1e9 || body.type!=='fighter' || body.componentCustom!==true)error('invalid physical auxiliary ship metadata');
+      var bp=savedBlueprint(body),key=body.id+':'+(body._gen || 0);
+      if(!bp || decoy===true && (bp.id!=='blocks-78a79de0e53c08f8' || bp.faction!=='freeworlds' || body.r!==4) || drone===true && (bp.faction!=='conclave' || bp.shipClass!=='fighter'))error('physical auxiliary ship has a fabricated hull');
+      if(body.alive!==false && !(decoy===true?decoyRows:droneRows).has(key))error('live physical auxiliary ship has no conserved controller owner');
+    }
+    for(var row of state.freeworlds.disruptions){owner(row,['ionBreachTorpedo'],true);var body=target(row,'ship'),bp=savedBlueprint(body);if(!bp || bp.parts[row.partIndex]?.kind!=='reactor')error('ion disruption has no physical reactor');}
+    for(var row of state.sporehost.colonies){owner(row,['breachSporePod']);var body=target(row);for(var anchor of row.anchors){cell(body,anchor.cell);var bp=savedBlueprint(body);if(anchor.partIndex>=0 && (!bp || anchor.partIndex>=bp.parts.length))error('infection anchor has no saved component');}}
+    for(var row of state.sporehost.residues){owner(row,['causticBloom']);cell(target(row),row.cell);}
+    for(var row of state.sporehost.tendons){owner(row,['tendonHarpoon']);cell(target(row),row.cell);}
+    for(var row of state.conclave.links){owner(row,['tractorConduit']);cell(target(row),row.cell);}
+    for(var row of state.conclave.boarding){owner(row,['naniteBreachPod']);cell(target(row),row.cell);}
+    for(var row of state.conclave.adaptations)owner(row,['frequencyShearBeam']);
+    for(var row of state.conclave.launchers)owner(row,['latticeDroneLauncher']);
+    // Conserved salvage and paid repair change owned density, never the shared
+    // pristine model. Read little-endian records directly in the worker, which
+    // intentionally has no V2 reconstruction engine or Node Buffer dependency.
+    var densities=new WeakMap();
+    function density(record,total) {
+      if(!record || record.__typed!=='f64' || (record.length ?? record.data?.length)!==total)error('invalid saved physical density array');
+      var cached=densities.get(record);if(cached)return cached;
+      var values=new Float64Array(total);
+      if(Array.isArray(record.data))values.set(record.data);
+      else if(typeof record.base64==='string') {
+        var alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/',buffer=new ArrayBuffer(8),view=new DataView(buffer),text=record.base64;
+        function byte(offset){var at=Math.floor(offset/3)*4,a=alphabet.indexOf(text[at]),b=alphabet.indexOf(text[at+1]),c=alphabet.indexOf(text[at+2]),d=alphabet.indexOf(text[at+3]);return offset%3===0?(a<<2)|(b>>4):offset%3===1?((b&15)<<4)|(c>>2):((c&3)<<6)|d;}
+        for(var i=0;i<total;i++){for(var j=0;j<8;j++)view.setUint8(j,byte(i*8+j));values[i]=view.getFloat64(0,true);}
+      } else error('missing saved physical density bytes');
+      for(var value of values)if(!Number.isFinite(value) || value<0)error('invalid finite physical density');
+      densities.set(record,values);return values;
+    }
+    for(var body of doc.ships.concat(doc.wrecks,doc.retainedShips || [])) {
+      var base=doc.templates[body.modelKey || body.team+':'+body.type];
+      if(!base?.componentDensity){if(body.vox?.componentDensity)density(body.vox.componentDensity,body.vox.nx*body.vox.ny*body.vox.nz);continue;}
+      var volume=base.nx*base.ny*base.nz,original=density(base.componentDensity,volume),live=body.vox?.__hullDelta===1?body.vox.fields?.componentDensity || base.componentDensity:body.vox?.componentDensity || base.componentDensity,current=density(live,volume);
+      for(var i=0;i<volume;i++)if(current[i]>original[i]+1e-12)error('saved owned material exceeds pristine component density');
+    }
+    for(var round of doc.rounds.concat(doc.retainedRounds || [])) {
+      if(round.sciFi!==undefined) {
+        var payload=round.sciFi, required=['version','fleet','kind','ownerId','ownerGen','mountPart','budget'],allowed=required.concat(['shieldBlocked']);
+        if(!payload || typeof payload!=='object' || Array.isArray(payload) || Object.keys(payload).some(function(k){return !allowed.includes(k);}) || required.some(function(k){return !Object.hasOwn(payload,k);}) || payload.version!=='sci-fi-v1')error('invalid science-fiction projectile fields');
+        var kit=Object.hasOwn(fleets.weapons,payload.kind) && fleets.weapons[payload.kind];
+        if(!kit || kit.fleet!==payload.fleet || !['ownerId','ownerGen','mountPart'].every(function(k){return Number.isSafeInteger(payload[k]) && payload[k]>=(k==='ownerId'?1:0);}) || !Number.isFinite(payload.budget) || payload.budget<0 || payload.budget>(kit.ammoCost || 0) || payload.shieldBlocked!==undefined && typeof payload.shieldBlocked!=='boolean')error('invalid science-fiction projectile resources or identity');
+        owner(payload,[payload.kind],true);
+      }
+      for(var family of ['sporehost','conclave'])if(round[family]!==undefined) {
+        var payload=round[family],allowed=['kind','ownerId','ownerGen','mountPart','budget'];
+        if(!payload || typeof payload!=='object' || Object.keys(payload).some(function(k){return !allowed.includes(k);}) || allowed.some(function(k){return !Object.hasOwn(payload,k);}) || !['ownerId','ownerGen','mountPart'].every(function(k){return Number.isSafeInteger(payload[k]) && payload[k]>=(k==='ownerId'?1:0);}) || !Number.isFinite(payload.budget) || payload.budget<0)error('invalid '+family+' delivered payload');
+        var generic=round.sciFi, kit=generic && Object.hasOwn(fleets.weapons,generic.kind) && fleets.weapons[generic.kind];
+        if(!generic || generic.fleet!==family || !kit || payload.kind!==(kit.payload || kit.mechanic || generic.kind) || ['ownerId','ownerGen','mountPart'].some(function(k){return payload[k]!==generic[k];}) || payload.budget>generic.budget)error('delivered payload disagrees with physical projectile');
+      }
+      if(round.sciFiGuide!==undefined){var guide=round.sciFiGuide;if(!round.sciFi || !guide || typeof guide!=='object' || Object.keys(guide).some(function(k){return !['targetId','turn','speed','remainingRange'].includes(k);}) || !Number.isSafeInteger(guide.targetId) || guide.targetId<1 || !['turn','speed','remainingRange'].every(function(k){return Number.isFinite(guide[k]) && guide[k]>=0;}) || guide.turn>10 || guide.remainingRange>10000 || guide.speed<=0 || guide.speed>100000)error('invalid science-fiction projectile guidance');}
+    }
+  }
   function validate(doc, options) {
     var limits = importLimits(options), nodes = 0, decodedBytes = 0;
     function addDecoded(bytes) { decodedBytes += bytes; if (!Number.isSafeInteger(decodedBytes) || decodedBytes > limits.maxDecodedBytes) budgetError("Decoded hull arrays", limits.maxDecodedBytes); }
@@ -947,6 +1073,7 @@
       }
     }
     validateDramaticState(doc);
+    validateSciFiState(doc);
     return doc;
   }
   function decode(input, options) {

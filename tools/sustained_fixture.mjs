@@ -1,10 +1,12 @@
 // VF-038: legal fleets, three simultaneous system fights, normal growth rules.
 // Only initial placement/orders are scenario-specific; stats and cadences stay.
-export function setupSustainedBattle({kind='mixed',ships:requestedShips,armaments,expansionOff=false,compactOff=false}={}) {
+export function setupSustainedBattle({kind='mixed',ships:requestedShips,armaments,expansionOff=false,compactOff=false,defender,attacker:requestedAttacker}={}) {
  if(requestedShips!==undefined&&(!Number.isInteger(requestedShips)||requestedShips<62||requestedShips%2))throw new Error('Expected an even fleet size of at least 62');
  const root=document.getElementById('vf'),t=root.__test;t.pause(true);
- const faction=document.getElementById('humanFaction');faction.value=kind==='veyra'?'veyra':kind==='machine'?'machine':kind==='militia'?'militia':'aegis';faction.dispatchEvent(new Event('change'));t.pause(true);
- const attacker=document.getElementById('enemyFaction');attacker.value=kind==='veyra'?'aegis':kind==='machine'?'machine':'xenohive';attacker.dispatchEvent(new Event('change'));t.pause(true);
+ const faction=document.getElementById('humanFaction'),attacker=document.getElementById('enemyFaction');
+ for(const [value,select]of [[defender,faction],[requestedAttacker,attacker]])if(value!==undefined&&(typeof value!=='string'||![...select.options].some(option=>option.value===value)))throw new Error('Unknown sustained battle faction '+value);
+ faction.value=defender??(kind==='veyra'?'veyra':kind==='machine'?'machine':kind==='militia'?'militia':'aegis');faction.dispatchEvent(new Event('change'));t.pause(true);
+ attacker.value=requestedAttacker??(kind==='veyra'?'aegis':kind==='machine'?'machine':'xenohive');attacker.dispatchEvent(new Event('change'));t.pause(true);
  if(t.resetWithArmaments&&(armaments!==undefined||expansionOff||compactOff))t.resetWithArmaments(armaments===undefined?true:armaments,{...(expansionOff?{catastrophe:false,exotics:false}:{}),...(compactOff?{compactFighters:false}:{})});else document.getElementById('reset').click();t.pause(true);const st=t.state();
  Object.assign(st.options,{production:true,reinforce:true,director:false,shakes:false,speed:1});
  // Exercise the existing player-selectable maximum debris lifetime without
@@ -27,5 +29,5 @@ export function setupSustainedBattle({kind='mixed',ships:requestedShips,armament
   const s=fleets[team][i],enemy=fleets[1-team][i];s.order={kind:'attack',id:enemy.id};s.target=enemy;
  }
  t.refreshSpatialIndex();Object.assign(st.camera,{x:72000,tx:72000,y:42000,ty:42000,z:6,tz:6});
- return{kind,ships:count*2,perSystem:systems.map(g=>st.ships.filter(s=>s.alive&&s.systemId===g.id).length),production:st.options.production,reinforce:st.options.reinforce,debrisSeconds:st.debrisCleanup.seconds,maxInitialId:Math.max(...st.ships.map(s=>s.id)),launched:st.launched.slice()};
+ return{kind,ships:count*2,perSystem:systems.map(g=>st.ships.filter(s=>s.alive&&s.systemId===g.id).length),production:st.options.production,reinforce:st.options.reinforce,debrisSeconds:st.debrisCleanup.seconds,maxInitialId:Math.max(...st.ships.map(s=>s.id)),launched:st.launched.slice(),...(defender===undefined&&requestedAttacker===undefined?{}:{factions:[faction.value,attacker.value],rules:root.__v3.rules(),native:st.ships.filter(s=>s.alive).every(s=>!s.componentCustom),reinforcements:[st.options.reinforceDefender,st.options.reinforceAttacker]})};
 }

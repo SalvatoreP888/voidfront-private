@@ -1,0 +1,134 @@
+{
+  "schema": "vf065-windows-source-verification-v1",
+  "verifiedAt": "2026-10-12T03:56:14.070283+00:00",
+  "runURL": "https://github.com/SalvatoreP888/voidfront-private/actions/runs/38195363014",
+  "runHead": "25c97573e6da7ca6e54652ac0e9903ce1d0c41c1",
+  "status": "completed",
+  "conclusion": "success",
+  "actualCheckoutSyntheticMerge": "ecc8ade0e038d2dfcf94453a92ed3d3c36ec2b28",
+  "checkoutProvenance": "Actual Actions checkout log and current PR merge_commit_sha agree; all 48 recorded runtime/build/tool hashes and 37 served soak modules match the frozen qualified head.",
+  "reports": [
+    {
+      "report": "_scratch/vf065-ci/modular/sci-fi-fleets.json",
+      "sha256": "d881157da604d3538a3647390c1875370d95487d7452a118bd3be4967ff71522",
+      "bytes": 503861,
+      "passedChecks": 253,
+      "failedChecks": 0
+    },
+    {
+      "report": "_scratch/vf065-ci/modular/sci-fi-counterplay.json",
+      "sha256": "7198a6bad3f3b2bd1117d45e0af1c65d8e93d45c9dc1d77fbcb8c15d5affac0c",
+      "bytes": 5853619,
+      "passedChecks": 20,
+      "failedChecks": 0
+    },
+    {
+      "report": "_scratch/vf065-ci/modular/fighter-combat-safety.json",
+      "sha256": "0bd2ddf332fb816d09bcd7a445f11d2b28239ceabbf5ed08be48478c121b3e90",
+      "bytes": 22535222,
+      "passedChecks": 12,
+      "failedChecks": 0
+    },
+    {
+      "report": "_scratch/vf065-ci/standalone/sci-fi-fleets.json",
+      "sha256": "e2c35b235906eccb00fd88cc4c6dea1479d4ea55da442ac865aff481da3b2d1e",
+      "bytes": 503908,
+      "passedChecks": 253,
+      "failedChecks": 0
+    },
+    {
+      "report": "_scratch/vf065-ci/standalone/sci-fi-counterplay.json",
+      "sha256": "4e33ad84300ae2a48a1f7384d0b54cd843ed5f5a0c0945ee95be7791251484a6",
+      "bytes": 5853651,
+      "passedChecks": 20,
+      "failedChecks": 0
+    },
+    {
+      "report": "_scratch/vf065-ci/standalone/fighter-combat-safety.json",
+      "sha256": "0b6a7a9d0d34650c1d605eb636e0887d9d4a2f56f213b3bfe44b6a4483bab56c",
+      "bytes": 22521985,
+      "passedChecks": 12,
+      "failedChecks": 0
+    },
+    {
+      "report": "_scratch/vf065-ci/performance/sci-fi-performance.json",
+      "sha256": "f6bae8787016260092fb3f901cb23bc19aa37aba5905661748266b703f01938a",
+      "bytes": 1522435,
+      "passedChecks": 288,
+      "failedChecks": 0,
+      "samples": 48,
+      "recordedSourceHashesMatchedFreeze": 48
+    },
+    {
+      "report": "_scratch/vf065-ci/balance/sci-fi-balance.json",
+      "sha256": "7c1d19258c589f7b91ccc911a3a95b2cb836a8258aea965feb8432c51bc5b26b",
+      "bytes": 2591356,
+      "passedChecks": 129,
+      "failedChecks": 0,
+      "samples": 80,
+      "recordedSourceHashesMatchedFreeze": 48
+    }
+  ],
+  "soak": {
+    "report": "_scratch/vf057-battle-soak-ci.json",
+    "bytes": 164827,
+    "sha256": "860d539e6fe04da9045a90729abd48fb568f865036ca755d8ee55e0325a8841b",
+    "wallSeconds": 900.1088755999999,
+    "simulationSeconds": 222.96666666673624,
+    "fails": 0,
+    "skips": 0,
+    "fullSaveAnd120TickFutureExact": true,
+    "minimapPixelsEqual": true,
+    "battlePixelsEqual": false,
+    "sourceModulesMatchedFrozenHead": 37,
+    "sourceModulesStayedFrozen": true,
+    "actualCompute": "cpu",
+    "actualGraphics": "canvas"
+  },
+  "historicalGoldenActualRaw": {
+    "ok": true,
+    "fingerprints": [
+      "a80212f3907adca4b8972b58666e7c5f7ec482a518ce158d2196152674dca4d0"
+    ],
+    "expected": "a80212f3907adca4b8972b58666e7c5f7ec482a518ce158d2196152674dca4d0",
+    "detail": {
+      "kills": [
+        97,
+        21
+      ],
+      "combat": {
+        "ricochets": 28,
+        "penetrations": 146,
+        "shieldHits": 267,
+        "shieldBreaks": 7,
+        "explosions": 322,
+        "spall": 923
+      },
+      "wing": {
+        "proximityBursts": 17,
+        "seekerShieldHits": 17,
+        "droneImpacts": 0,
+        "missilesIntercepted": 0,
+        "seekerHits": 258
+      },
+      "escalation": {
+        "shots": 635,
+        "railShots": 29,
+        "bioShots": 606,
+        "clusters": 22,
+        "children": 132,
+        "combos": 0,
+        "machineIntercepts": 0,
+        "cancelled": 14
+      },
+      "rounds": 118,
+      "wrecks": 44,
+      "chips": 278,
+      "ships": 530,
+      "shipsAlive": 530,
+      "sim": 40,
+      "rngState": 3475106271
+    }
+  },
+  "platformRawPolicy": "Complete actual platform payloads remain in the software-fidelity-evidence artifact and Actions logs, separate from local profile bundles. This file records source verification and original file hashes, not a replacement raw payload."
+}

@@ -1,5 +1,17 @@
 # Voidfront — Changelog
 
+## 2026-10-12 — VF-065: five-faction expansion release candidate
+
+- Add Prismatic Synod, Obsidian Dominion, Free Worlds Coalition, Sporehost Communion and Assimilation Conclave: forty separately authored connected ships and twenty physically mounted signature systems. Retain the twenty previous factions and 178 exact physical designs; the complete source registry reaches 25 factions and 218 ships.
+- Add shield-fed plasma/overcharge, charged naval rays, strike-pass rockets and real decoys, paid hull infection/corrosion/tendons, and bounded adaptive boarding/tractors/drones. Actual power, ammunition, surviving cells, line of sight and production governors remain authoritative.
+- Give each fleet its own local military doctrine, carrier fighters, original procedural silhouette, timed effects and original oscillator cues for all 24 signatures. Expose every hull and part in V3 Battle, Shipyard and Fleet Studio, with live selected-ship resource, shield and counterplay readouts.
+- Make Conclave repair drones physically approach surviving damage, recover nearby wreck material and spend owner/drone power on local repair. Preserve saved interceptor roles and existing pilot memory; show both role counts and finite material in the inspector. Keep launched infection/boarding payloads on their original allegiance after owner capture.
+- Preserve original compiled hull identity and geometry when ownership changes; restore real inert decoy mass and motion exactly. Validate controller versions, source generations, finite payloads and auxiliary body provenance atomically in the host and import worker.
+- Clear signature payload, infection/boarding provenance and powered guidance when a projectile is recycled. Cover all 392 signature/conventional reuse transitions and 56 marker-free host/worker save cases with the actual pool helpers.
+- Keep Conclave frigate screening compatible with the engine's ordered local-escort iterator. Give decoy and drone launches real rotating-mount motion and an equal/opposite impulse using the finalized physical child mass.
+- Prepare the same seeded starfield and load the same archived checkpoint on both sides of retained-fleet performance comparisons. Preserve complete saved state, minimap and uncropped battle-pixel assertions; report initial and final ship counts separately.
+- Add both-build physical battle/editing/production/save coverage, actual shield/boarding/conversion/adaptation/repair counterplay, kernel execution readbacks and paired performance/balance tooling. Add a separate 900-second Conclave/Sporehost live soak alongside the historical mixed-fleet soak. Complete required software qualification: core 55, smoke 73, compatibility 37 and release 143 suites passed, with two real 900-second 2,000-ship soaks. Preserve the known historical Linux audit and unavailable GPU checks separately. Commit complete decodable evidence, measured timing/balance limitations and the next physical-preserving performance plan; hardware 60 FPS remains unqualified. See `docs/VF065_EXPANSION_VERIFICATION.md`.
+
 ## 2026-10-11 — VF-065 fighter ammunition containment hotfix
 
 - Contain failing compact V3 fighter magazines, including detached stores, to their own surviving ammunition cells. Consume only the remaining inventory once; emit no cookoff gun salvos, collateral blast or cookoff recoil.
@@ -7,6 +19,7 @@
 - Enable fresh safety after resetting genuine V1/V2 archives; preserve their old rules until reset. Register the pure and both-build browser gates with actual VF064/VF048 references in the manifest and Windows functional CI.
 - Use a short hull-sized local ammunition cue. Generate the standalone from the unchanged twenty-faction modular registry, using builder `vf065-fighter-safety-1`.
 - Add before/after browser reproduction and complete marked/unmarked checkpoint continuation contracts. Exact evidence and environment limits are recorded in `docs/VF065_FIGHTER_SAFETY_VERIFICATION.md`.
+
 
 ## 2026-10-11 — VF-064: Frontier Defense Command phase 1
 

@@ -2,10 +2,10 @@
  * Logical asset identity is faction/class/version, independent of allegiance.
  */
 (function (root, factory) {
-  const api = factory(typeof module !== 'undefined' && module.exports ? require('./24-faction-expansion.js') : root.VFFactionExpansion, typeof module !== 'undefined' && module.exports ? require('./27-frontier-fleet.js') : root.VFFrontier);
+  const api = factory(typeof module !== 'undefined' && module.exports ? require('./24-faction-expansion.js') : root.VFFactionExpansion, typeof module !== 'undefined' && module.exports ? require('./27-frontier-fleet.js') : root.VFFrontier, typeof module !== 'undefined' && module.exports ? require('./33-sci-fi-fleets.js') : root.VFSciFiFleets);
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.VF2Assets = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (Expansion, Frontier) {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (Expansion, Frontier, SciFi) {
   'use strict';
   const VERSION = 1, classes = ['fighter', 'bomber', 'frigate', 'destroyer', 'cruiser', 'battleship', 'carrier', 'flagship', 'bastion', 'spear'];
   const designs = {
@@ -31,6 +31,7 @@
     engines: faction.engines, mounts: faction.mounts, allowed: faction.allowed.slice()
   };
   designs.frontier = {...Frontier.faction, allowed: Frontier.classes.slice()};
+  for (const key of SciFi.factionKeys) designs[key] = {...SciFi.factions[key], allowed: SciFi.classes.slice()};
   for (const [key, design] of Object.entries(designs)) {
     design.key = key; design.allowed = Object.freeze(design.allowed || classes.slice());
     design.engines = Object.freeze(design.engines.map(Object.freeze));

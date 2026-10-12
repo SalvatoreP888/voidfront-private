@@ -32,7 +32,7 @@ import json
 import pathlib
 import sys
 
-BUILDER_VERSION = "vf065-fighter-safety-1"
+BUILDER_VERSION = "vf065-1"
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 INDEX = ROOT / "modular" / "index.html"
@@ -50,9 +50,15 @@ INPUTS = [
     ("js", "js/02-renderer.js", '<script src="{rel}"></script>'),
     ("js", "js/04-engine-core.js", '<script src="{rel}"></script>'),
     ("js", "js/06-v2-core.js", '<script src="{rel}"></script>'),
-    ("js", "js/05-save-codec.js", '<script src="{rel}"></script>'),
     ("js", "js/24-faction-expansion.js", '<script src="{rel}"></script>'),
     ("js", "js/27-frontier-fleet.js", '<script src="{rel}"></script>'),
+    ("js", "js/28-prismatic-synod.js", '<script src="{rel}"></script>'),
+    ("js", "js/29-obsidian-dominion.js", '<script src="{rel}"></script>'),
+    ("js", "js/30-free-worlds.js", '<script src="{rel}"></script>'),
+    ("js", "js/31-sporehost-communion.js", '<script src="{rel}"></script>'),
+    ("js", "js/32-assimilation-conclave.js", '<script src="{rel}"></script>'),
+    ("js", "js/33-sci-fi-fleets.js", '<script src="{rel}"></script>'),
+    ("js", "js/05-save-codec.js", '<script src="{rel}"></script>'),
     ("js", "js/07-v2-assets.js", '<script src="{rel}"></script>'),
     ("js", "js/09-performance-core.js", '<script src="{rel}"></script>'),
     ("js", "js/10-component-core.js", '<script src="{rel}"></script>'),
@@ -69,6 +75,10 @@ INPUTS = [
     ("js", "js/23-destruction-core.js", '<script src="{rel}"></script>'),
     ("js", "js/25-exotic-arsenal.js", '<script src="{rel}"></script>'),
     ("js", "js/26-catastrophe-presentation.js", '<script src="{rel}"></script>'),
+    ("js", "js/34-sci-fi-arsenal.js", '<script src="{rel}"></script>'),
+    ("js", "js/35-sci-fi-presentation.js", '<script src="{rel}"></script>'),
+    ("js", "js/36-sci-fi-resource-host.js", '<script src="{rel}"></script>'),
+    ("js", "js/37-sci-fi-inspector.js", '<script src="{rel}"></script>'),
     ("js", "js/03-main.js", '<script src="{rel}"></script>'),
     ("js", "js/08-v2-ui.js", '<script src="{rel}"></script>'),
     ("js", "js/11-shipyard-ui.js", '<script src="{rel}"></script>'),

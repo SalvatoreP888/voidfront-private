@@ -4,8 +4,9 @@
 (function(root,factory){
  const expansion=typeof module==='object'&&module.exports?require('./24-faction-expansion.js'):root.VFFactionExpansion;
  const frontier=typeof module==='object'&&module.exports?require('./27-frontier-fleet.js'):root.VFFrontier;
- const api=factory(expansion,frontier);if(typeof module==='object'&&module.exports)module.exports=api;else root.VFComponents=api;
-})(typeof globalThis==='object'?globalThis:this,function(expansion,frontier){
+ const sciFi=typeof module==='object'&&module.exports?require('./33-sci-fi-fleets.js'):root.VFSciFiFleets;
+ const api=factory(expansion,frontier,sciFi);if(typeof module==='object'&&module.exports)module.exports=api;else root.VFComponents=api;
+})(typeof globalThis==='object'?globalThis:this,function(expansion,frontier,sciFi){
  'use strict';
  const VERSION=1,MAX_GRID=64,classes=['fighter','bomber','frigate','destroyer','cruiser','battleship','carrier','flagship','bastion','spear'];
  const groups=['Structure','Power','Propulsion','Weapons','Systems'];
@@ -55,10 +56,10 @@
   ['screenPulse','pulse','Split-pulse projector','Paired unguided energy pulses spread narrowly across an incoming craft lane. Needs power.','#b9f9ef']
  ];
  for(const [id,base,name,detail,color]of refitSpecs){const row=specs.find(p=>p[0]===base).slice();row[0]=id;row[1]=name;row[9]=detail;row[10]=color;specs.push(row);}
- if(expansion)specs.push(...expansion.specs);if(frontier)specs.push(...frontier.specs);
+ if(expansion)specs.push(...expansion.specs);if(frontier)specs.push(...frontier.specs);if(sciFi)specs.push(...sciFi.specs);
  const catalog=Object.freeze(Object.fromEntries(specs.map(([id,name,group,w,h,hp,mass,power,generation,detail,color])=>[id,Object.freeze({id,name,group,w,h,hp,mass,power,generation,detail,color})])));
  const weapons=Object.freeze({
-  ...(expansion?expansion.weapons:{}),...(frontier?frontier.weapons:{}),
+  ...(expansion?expansion.weapons:{}),...(frontier?frontier.weapons:{}),...(sciFi?sciFi.weapons:{}),
   burstCannon:{damage:24,range:1100,speed:660,cd:.85,kind:'autocannon',penetration:.2,arc:Math.PI*2,energy:2,pellets:2,spread:.012,refit:true},
   flechette:{damage:24,range:1000,speed:680,cd:.85,kind:'canister',penetration:.6,arc:Math.PI*2,energy:2,pellets:3,spread:.035,refit:true},
   ion:{damage:14,range:1100,speed:580,cd:.8,kind:'disruptor',penetration:0,arc:Math.PI*2,energy:10,energyOnly:true,shield:2,jam:3,refit:true},
@@ -104,7 +105,12 @@
     stormglass:Math.abs(v)>.22&&u>.20||p.x%7===0&&u<.20,
     loom:p.y%5===0&&u<.30||u>.45&&Math.abs(v)<.16,
     inertial:Math.abs(u+.27)<.09||v>.26&&p.y%4===0,
-    frontier:Math.abs(v)<.06&&u>.1||u<-.25&&p.y%4===0};
+    frontier:Math.abs(v)<.06&&u>.1||u<-.25&&p.y%4===0,
+    synod:Math.abs(v)>.22&&u>.1||Math.abs(u-.15)<.045,
+    dominion:Math.abs(u+.38)<.07||Math.abs(u-.22)<.055,
+    freeworlds:u<-.3&&p.y%3===0||v>.20&&u>.1,
+    sporehost:(p.x+p.y*3)%9===0&&u<.5||v>.25&&u>.25,
+    conclave:p.x%6===0||p.y%7===0&&u<.5};
    if(stripes[faction])cover=faction==='pirates'?palette.accent:palette.trim;
    else if(faction==='militia'&&(p.x*3+p.y*7)%13===0||faction==='crystal'&&v<0&&u>-.2)cover=palette.shadow;
    else if(faction==='veyra'&&Math.hypot(u,v)<.27)cover=palette.accent;
@@ -266,6 +272,7 @@
   }
  }
  function preset(faction,type,assets){
+  if(sciFi?.moduleForFaction(faction))return sciFi.moduleForFaction(faction).preset(type,{VERSION,widths,catalog,size,normalize,analyze});
   if(faction==='frontier')return frontier.preset(type,{VERSION,widths,catalog,size,normalize,analyze});
   if(expansion?.factions[faction])return expansion.preset(faction,type,{VERSION,widths,catalog,size,normalize,analyze});
   const design=assets.designs[faction];if(!design?.allowed.includes(type))throw Error('This faction does not build '+type+' hulls.');
