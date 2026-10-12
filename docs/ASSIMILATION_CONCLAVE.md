@@ -54,6 +54,11 @@ exactly once, including blocked shield or invalid-surface contacts. A later
 penetration or duplicate contact notification cannot add more nanites or
 renew a tractor from that same round. A partial paid budget deposits only its
 proportional payload; missing, nonfinite and excessive budgets cannot attach.
+In-flight ordnance retains its actual launch team if its firing ship changes
+allegiance. The paid budget is still consumed once, but continuing tractor or
+boarding effects cannot attach when the current owner and launch team differ.
+Ordinary impact damage, projectile velocity and physical contacts remain
+unchanged. A newly fired round uses the converted ship's current team.
 
 Each active launcher holds at most 180 units of material recovered from real
 nearby wrecks. Once a second it may recover up to three units and spend up to

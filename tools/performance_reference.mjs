@@ -50,8 +50,8 @@ export const referenceBlocks={
       "reference": "function shipArt(s,sc){if(s.transit||!visible(s.x,s.y,s.r+70))return;const pose=Visual.pose(s,renderFraction,DT);ctx.save();ctx.translate(pose.x,pose.y);ctx.rotate(pose.angle-s.angle);ctx.translate(-s.x,-s.y);shipArtCurrent(s,sc);ctx.restore();}\n"
     },
     {
-      "optimized": "for(const i of componentWeaponIndices(s)){const mount=s.componentState.mounts[i];if(!mount||s.componentState.health[i]<.25)continue;const kit=Components.weapons[bp.parts[i].kind],angle=s.componentCustom||s.factionKey==='veyra'||kit.exotic||kit.frontier?mount.angle:s.turret,pose=kit.saucer||s.model.cs*sc>1.8?componentMountPose(s,bp.parts[i]):null;",
-      "reference": "for(let i=0;i<bp.parts.length;i++){const mount=s.componentState.mounts[i];if(!mount||s.componentState.health[i]<.25)continue;const pose=componentMountPose(s,bp.parts[i]),kit=Components.weapons[bp.parts[i].kind],angle=s.componentCustom||s.factionKey==='veyra'||kit.exotic||kit.frontier?mount.angle:s.turret;",
+      "optimized": "for(const i of componentWeaponIndices(s)){const mount=s.componentState.mounts[i];if(!mount||s.componentState.health[i]<.25)continue;const kit=Components.weapons[bp.parts[i].kind],angle=s.componentCustom||s.factionKey==='veyra'||kit.exotic||kit.frontier||kit.expansion?mount.angle:s.turret,pose=kit.saucer||s.model.cs*sc>1.8?componentMountPose(s,bp.parts[i]):null;",
+      "reference": "for(let i=0;i<bp.parts.length;i++){const mount=s.componentState.mounts[i];if(!mount||s.componentState.health[i]<.25)continue;const pose=componentMountPose(s,bp.parts[i]),kit=Components.weapons[bp.parts[i].kind],angle=s.componentCustom||s.factionKey==='veyra'||kit.exotic||kit.frontier||kit.expansion?mount.angle:s.turret;",
       "count": 2
     },
     {

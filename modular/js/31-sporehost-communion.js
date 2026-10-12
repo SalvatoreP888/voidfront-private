@@ -99,7 +99,10 @@
    // its magazine-backed biomass/corrosion/tendon budget a second time.
    if(round)round.sporehost={...meta,budget:0};else event.sporehost={...meta,budget:0};
    refresh();const s=bodies.get(key(meta.ownerId,meta.ownerGen)),b=event.body||event.target,cell=event.cell,q=point(b,cell),pos=event.point||q;if(!s||!b||b.team===s.team&&!b.isWreck||!integer(cell)||!q||!supported(s,meta.mountPart))return true;
-   if(event.shieldBlocked||event.kind==='shield'||shielded(b,pos)||b.transit||b.warp>0){state.counters.blocked++;return true;}
+   // A captured owner cannot redirect an already launched physical payload
+   // to its former allies. Ordinary projectile damage retains round.team;
+   // continuing powered effects require that same launch allegiance.
+   if(!round||![0,1].includes(round.team)||round.team!==s.team||event.shieldBlocked||event.kind==='shield'||shielded(b,pos)||b.transit||b.warp>0){state.counters.blocked++;return true;}
    if(meta.kind==='breachSporePod'){
     if(b.isWreck||!(meta.budget>0))return true;const group=state.colonies.find(c=>c.ownerId===s.id&&c.ownerGen===gen(s)&&c.mountPart===meta.mountPart&&c.bodyId===b.id&&c.bodyGen===gen(b));const a={cell,partIndex:event.partIndex??event.mountPart??-1,breachHP:hull(b).hp?.[cell]||0};
     if(group){group.budget+=meta.budget;if(!group.anchors.some(a=>a.cell===cell))group.anchors.push(a);group.expires=now()+LIFETIME;}else{const mass=Math.max(1,b.bodyMass||b.d?.mass||1);state.colonies.push({...baseContact(meta,b),anchors:[a],budget:meta.budget,spent:0,elapsed:0,required:Math.max(4,mass*.035)});}

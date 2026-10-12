@@ -41,6 +41,7 @@ try{
  await page.click('#yardDetails');record('Mobile part inspector opens from the toolbar',await page.evaluate(()=>getComputedStyle(document.querySelector('.yard-inspector')).display!=='none'));await page.click('#yardClose');await page.setViewport({width:1280,height:800});
  const result=await page.evaluate(async()=>{
   const t=vf().__test,v=vf().__v2,y=vf().__shipyard,C=VFComponents;
+  const historicalFactions=new Set(['aegis','martian','helios','nomad','imperium','aurora','militia','federation','xenohive','machine','reavers','choir','crystal','pirates','veyra','stormglass','loom','inertial','ancients']);
   const clear=()=>{const st=t.state();for(const s of st.ships)s.alive=false;st.rounds.length=0;st.wrecks.length=0;st.pending.length=0;t.__save.syncRoster(st.ships);t.refreshSpatialIndex();return st;};
   // Markerless fixtures preserve the original reactor and arsenal behavior.
   // Expanded stock/custom rosters explicitly enable the new physical rules.
@@ -55,7 +56,10 @@ try{
   // Frontier's interceptor targets strike craft/ordnance; regress_frontier.mjs
   // checks its physical contacts under the independently versioned ammo rules.
   // This fixture retains the original arsenal and markerless reactor contract.
-  for(const kind of Object.keys(C.weapons).filter(kind=>!C.weapons[kind].exotic&&!C.weapons[kind].frontier)){
+  // The twenty VF065 systems include defenses, contact tethers and paid craft
+  // launchers. Their real prerequisites have dedicated sci-fi fleet/counterplay
+  // gates; every original generic damage assertion remains here.
+  for(const kind of Object.keys(C.weapons).filter(kind=>!C.weapons[kind].exotic&&!C.weapons[kind].frontier&&!C.weapons[kind].expansion)){
    clear();const s=await create(weaponDesign(kind)),target=t.spawn(1,'frigate',s.x+350,s.y,false);target.angle=target.turret=0;target.order={kind:'hold',x:target.x,y:target.y};target.scan=target.reload=target.aiNext=999;target.arsenal=target.extraArsenal=target.interceptor=null;target.shieldCap=target.shield=target.shieldRegen=0;target.shieldBanks=null;const originalHP=target.hp;s.target=target;target.target=null;t.refreshSpatialIndex();t.step(360);weapons.push({kind,shots:s.componentState.shots,targetHP:target.hp,originalHP,alive:target.alive,finite:t.invariants().finite});
   }
   const functions={};
@@ -69,7 +73,7 @@ try{
   clear();s=await create(y.preset('aegis','frigate'));removePart(s,'ammo');functions.ammo={alive:s.alive,ammo:s.componentState.output.ammo,weapons:s.systems.weapons};
   clear();s=await create(y.preset('aegis','frigate'));const node=t.state().sites.find(n=>n.type==='shipyard');node.owner=0;node.supply[0]=true;node.force[1]=0;s.x=node.x;s.y=node.y;s.order=null;s.retreating=true;s.objective=node.id;s.target=null;s.refit=0;t.dockRefit(s);const withWorkshop=s.refit;removePart(s,'repair');s.refit=0;s.retreating=true;t.dockRefit(s);functions.workshop={withWorkshop,withoutWorkshop:s.refit};
   clear();s=await create(y.preset('aegis','frigate'));removePart(s,'warp');functions.warp={alive:s.alive,output:s.componentState.output.warp,canJump:t.beginTransfer(s,{x:26000,y:25500,stop:false}),transit:s.transit};
-  clear();s=await create(y.preset('aegis','frigate'));removePart(s,'reactor');functions.reactor={alive:s.alive,power:s.componentState.output.power,core:s.systems.core,wrecks:t.state().wrecks.length};
+  const safetyBeforeLegacyDestruction=t.fighterSafety();t.setFighterSafety(false);try{clear();s=await create(y.preset('aegis','frigate'));removePart(s,'reactor');functions.reactor={alive:s.alive,power:s.componentState.output.power,core:s.systems.core,wrecks:t.state().wrecks.length};}finally{t.setFighterSafety(safetyBeforeLegacyDestruction);}
   clear();s=await create(y.preset('aegis','frigate'));const column=Math.floor(s.model.nx*.68),cs=s.model.cs;for(let row=0;row<s.model.ny;row++)t.damageHull(s,s.x+(column+.5-s.model.nx/2)*cs,s.y+(row+.5-s.model.ny/2)*cs,cs*.7,1,0,'cut',1,{bypassShield:true,defer:true});t.flushDamage();const pieces=t.state().wrecks.filter(w=>w.alive&&w.isWreck);functions.fracture={detached:t.state().destruction.detached,wrecks:pieces.length,finite:t.invariants().finite,massPreserved:pieces.every(w=>Math.abs(w.bodyMass-w.massReference)<1e-10)};
   // Native banks must be bound to component cells, including energy shields.
   await start(true);s=t.spawn(0,'frigate',70000,39000,false);s.angle=s.turret=0;s.scan=s.aiNext=s.reload=999;s.order={kind:'hold',x:s.x,y:s.y};const bound=[...(s.arsenal?.mounts||[]),...(s.extraArsenal?.mounts||[])],validBindings=bound.every(m=>m.cells.length&&m.cells.every(i=>s.model.partAt[i%s.model.plane]===m.componentPart));removePart(s,'ammo');const foe=t.spawn(1,'frigate',s.x+450,s.y,false);foe.arsenal=foe.extraArsenal=null;foe.reload=foe.scan=foe.aiNext=999;foe.order={kind:'hold',x:foe.x,y:foe.y};s.target=foe;t.refreshSpatialIndex();t.step(30);functions.stockBanks={validBindings,projectileBanks:bound.filter(m=>m.componentSupply==='projectile').length,offline:bound.filter(m=>m.componentSupply==='projectile').every(m=>m.disabled&&t.mountIntegrity(s,m)===0),rounds:t.state().rounds.filter(p=>p.source===s.id).length};
@@ -86,12 +90,12 @@ try{
   const expansionKeys=new Set(['stormglass','loom','inertial']);
   await start(true);let stockCount=0,legacyStockCount=0,expansionStockCount=0,stockErrors=[];
   // Exercise every faction/class through the real spawn path, not just the compiler.
-  for(const f of v.factions().filter(f=>f.key!=='frontier')){t.setFaction(0,f.key);for(const type of f.classes){clear();const ship=t.spawn(0,type,70000,39000,false);if(!ship?.model?.componentVersion||ship.componentState.health.some(h=>h!==1)||!ship.model.compartments)stockErrors.push(f.key+'/'+type);else{stockCount++;if(expansionKeys.has(f.key))expansionStockCount++;else legacyStockCount++;}}}
+  for(const f of v.factions().filter(f=>historicalFactions.has(f.key))){t.setFaction(0,f.key);for(const type of f.classes){clear();const ship=t.spawn(0,type,70000,39000,false);if(!ship?.model?.componentVersion||ship.componentState.health.some(h=>h!==1)||!ship.model.compartments)stockErrors.push(f.key+'/'+type);else{stockCount++;if(expansionKeys.has(f.key))expansionStockCount++;else legacyStockCount++;}}}
   const stockSave=await v.capture();v.validateBattle(stockSave);
   await start(true);let customCount=0,legacyCustomCount=0,expansionCustomCount=0;const customErrors=[];
   // Test each side independently. In a mirror duel, the first real beam can
   // destroy the opposing gun before that ship has an opportunity to fire.
-  for(const f of v.factions().filter(f=>f.key!=='frontier'))for(const type of f.classes){const bp=y.preset(f.key,type);let passed=true;
+  for(const f of v.factions().filter(f=>historicalFactions.has(f.key)))for(const type of f.classes){const bp=y.preset(f.key,type);let passed=true;
    for(const team of [0,1]){clear();const s=t.spawn(team,type,70000,39000,false,null,bp),target=s&&t.spawn(1-team,'cruiser',70000+(team?-1:1)*(s.r+240),39000,false);if(!s||!target){customErrors.push({faction:f.key,type,team,reason:'spawn'});passed=false;continue;}
     for(const actor of [s,target]){actor.warp=0;actor.scan=actor.reload=actor.aiNext=999;actor.order={kind:'hold',x:actor.x,y:actor.y};}target.arsenal=target.extraArsenal=target.interceptor=null;target.target=null;s.target=target;t.refreshSpatialIndex();t.step(120);t.render();
     if(!t.invariants().finite||!s.componentCustom||s.factionKey!==f.key||s.componentState.shots<=0||!Number.isFinite(s.bodyMass)){customErrors.push({faction:f.key,type,team,reason:'combat',shots:s.componentState.shots});passed=false;}

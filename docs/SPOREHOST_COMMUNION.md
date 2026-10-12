@@ -32,6 +32,14 @@ Conversion also needs at least **30 seconds of valid progress** and either a com
 
 At completion the host changes the surviving actor's ownership and roster accounting. The actor retains its actual hull geometry, missing material, damage, component health, mass, inertia, installed weapons and ammunition. Fractured wrecks receive no infection progress or free conversion. Their physical residue and tendon anchors may move through the ordinary cell remapping path.
 
+Launched pods, globules and harpoons retain their actual launch allegiance if
+their firing ship is converted while they are in flight. Delivery consumes
+the paid payload once, then rejects a continuing owned effect when the
+current source team differs from `round.team`. The same old round cannot
+infect a former ally for its newly captured owner, or deliver again if that
+owner changes back. Ordinary impact damage, velocity and physical contacts
+are unchanged; newly fired rounds use the owner's current team.
+
 The controller supports optional physical salvage through the host's existing wreck-material operation. Only the mass that the host actually removes from a nearby unobstructed wreck is added to a contest's resource budget. There is no starting biomass pool, automatic repair or free replication. The runtime must provide this callback to enable harvesting; pod-fed conversion works independently of it.
 
 ## Doctrine and controls
