@@ -1,5 +1,12 @@
 # Voidfront — Changelog
 
+## 2026-10-12 — Fighter blaster balance
+
+- Give fresh V3 fighters one physical blaster based on the Coalition's Sting Dart: 4 damage every 0.60 seconds, 650 range and reduced armor penetration. Retain the orange bolt and original projectile speed/mass; nominal mount damage per second falls about 79%.
+- Remove fighter beam/missile/exotic mounts and their implicit native arsenals. Refit stock, custom, produced and drone fighters consistently while keeping occupied hull silhouettes connected. Fit real ammunition supply into available armor when needed.
+- Limit the fighter editor to one blaster and preserve actual repair-drone service. Version the rule in saves, keep historical unmarked weapons, and reject invalid markers in both import paths.
+- Add physical firing, momentum, autonomous approach, carrier/import and save-continuation coverage for both builds. Generate standalone from modular source. See `docs/FIGHTER_BLASTER_BALANCE.md` for exact verification and scope.
+
 ## 2026-10-12 — VF-065: five-faction expansion release candidate
 
 - Add Prismatic Synod, Obsidian Dominion, Free Worlds Coalition, Sporehost Communion and Assimilation Conclave: forty separately authored connected ships and twenty physically mounted signature systems. Retain the twenty previous factions and 178 exact physical designs; the complete source registry reaches 25 factions and 218 ships.

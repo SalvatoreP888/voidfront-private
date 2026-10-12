@@ -10,6 +10,12 @@ Both builds, exact historical fleet preservation and two real 900-second soaks
 pass their required gates. Hardware GPU/60 FPS and longer faction balancing
 remain unqualified. See [the expansion verification record](VF065_EXPANSION_VERIFICATION.md).
 
+Fresh fighter deployments use one Coalition-style blaster: 4 damage per shot at
+a 0.60-second cadence. Their actual hull silhouettes remain distinct; beams,
+missiles and faction signature systems remain available on larger ship classes.
+[The fighter balance guide](FIGHTER_BLASTER_BALANCE.md) describes stock/custom
+production and historical-save behavior.
+
 | Faction | Construction and paint |
 | --- | --- |
 | Terran Aegis | Silver naval keels, stepped armored wings and cyan centerline trim; kinetic decks and aft drives. |

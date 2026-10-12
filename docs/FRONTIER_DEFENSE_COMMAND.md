@@ -1,5 +1,9 @@
 # Frontier Defense Command — V3 phase 1
 
+Current V3 fighter deployments use one slower, lower-damage blaster; the original
+faction weapon systems remain on larger classes and in historical saves. See
+[fighter balance](FIGHTER_BLASTER_BALANCE.md) for the physical refit and activation.
+
 Issue [#2](https://github.com/SalvatoreP888/voidfront-private/issues/2) is the
 first vertical slice of [#1](https://github.com/SalvatoreP888/voidfront-private/issues/1).
 This slice adds one faction: **20 factions / 178 designs**, including all

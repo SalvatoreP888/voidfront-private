@@ -125,7 +125,7 @@ jobs:
           VF_FIGHTER_SAFETY_REFERENCE_URL: http://127.0.0.1:8755/
           VF_FIGHTER_SAFETY_LEGACY_REFERENCE_URL: http://127.0.0.1:8743/
         run: |
-          foreach ($case in @('sci_fi_fleets','sci_fi_save','synod','dominion','freeworlds','sporehost','conclave','sci_fi_resources','sci_fi_inspector','fighter_combat_safety')) {
+          foreach ($case in @('sci_fi_fleets','sci_fi_save','synod','dominion','freeworlds','sporehost','conclave','sci_fi_resources','sci_fi_inspector','fighter_combat_safety','fighter_blasters')) {
             node "tools/regress_$case.cjs"
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
@@ -144,6 +144,9 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             $env:VF_EVIDENCE_NAME = 'sci-fi-counterplay.json'
             node tools/regress_sci_fi_counterplay.mjs
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $env:VF_EVIDENCE_NAME = 'fighter-blasters.json'
+            node tools/regress_fighter_blasters.mjs
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             $env:VF_EVIDENCE_NAME = 'fighter-combat-safety.json'
             node tools/regress_fighter_combat_safety.mjs

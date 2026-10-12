@@ -40,7 +40,8 @@
  ];
  // Refits share their predecessor's footprint, casing, mass and idle draw.
  // This keeps existing hull connections, propulsion and generation intact.
- const REFIT_VERSION='arsenal-v1';
+ const REFIT_VERSION='arsenal-v1',FIGHTER_BLASTERS_VERSION='fighter-blasters-v1';
+ specs.push(['fighterBlaster','Fighter blaster','Weapons',1,1,185,1,3,0,'A small physical bolt based on the Free Worlds Sting Dart. One mount per fighter, four damage, one shot every 0.60 seconds. Uses ammo and power.','#ffbb78']);
  const refitSpecs=[
   ['burstCannon','cannon','Twin-burst autocannon','Two tightly spaced physical slugs share one salvo; good against attack craft.','#f3c77d'],
   ['flechette','cannon','Flechette scattergun','Three low-energy needles fan across a narrow attack lane. Needs ammo.','#a5e2cc'],
@@ -59,6 +60,7 @@
  if(expansion)specs.push(...expansion.specs);if(frontier)specs.push(...frontier.specs);if(sciFi)specs.push(...sciFi.specs);
  const catalog=Object.freeze(Object.fromEntries(specs.map(([id,name,group,w,h,hp,mass,power,generation,detail,color])=>[id,Object.freeze({id,name,group,w,h,hp,mass,power,generation,detail,color})])));
  const weapons=Object.freeze({
+  fighterBlaster:{damage:4,range:650,speed:1150,cd:.60,kind:'autocannon',penetration:.15,arc:Math.PI*2,energy:1,ammoCost:1,mass:.005,boundedRange:true,refit:true},
   ...(expansion?expansion.weapons:{}),...(frontier?frontier.weapons:{}),...(sciFi?sciFi.weapons:{}),
   burstCannon:{damage:24,range:1100,speed:660,cd:.85,kind:'autocannon',penetration:.2,arc:Math.PI*2,energy:2,pellets:2,spread:.012,refit:true},
   flechette:{damage:24,range:1000,speed:680,cd:.85,kind:'canister',penetration:.6,arc:Math.PI*2,energy:2,pellets:3,spread:.035,refit:true},
@@ -323,6 +325,26 @@
   crystal:{laser:'shard',railgun:'siegeRail'},pirates:{cannon:'flechette',missile:'torpedo'},
   ancients:{laser:'cutter',railgun:'siegeRail'},veyra:{lens:'phaseLens',convergence:'phaseConvergence',pulse:'screenPulse'}
  });
+ // Refit only newly spawned fighter designs. Keep every occupied hull cell;
+ // spare/oversized weapon casing becomes armor, never a disconnected hole.
+ function fighterRefit(input){
+  const bp=normalize(input);if(bp.shipClass!=='fighter')return bp;
+  let armed=false;const parts=[];
+  for(const p of bp.parts){
+   const kit=weapons[p.kind];if(!kit){parts.push(p);continue;}
+   const footprint=size(p),active=!armed&&kit.damage>0;
+   const bx=p.rotation===0?p.x+footprint.w-1:p.rotation===2?p.x:p.x+Math.floor(footprint.w/2);
+   const by=p.rotation===1?p.y+footprint.h-1:p.rotation===3?p.y:p.y+Math.floor(footprint.h/2);
+   for(let y=p.y;y<p.y+footprint.h;y++)for(let x=p.x;x<p.x+footprint.w;x++)parts.push({kind:active&&x===bx&&y===by?'fighterBlaster':'armor',x,y,rotation:active&&x===bx&&y===by?p.rotation:0});
+   if(active)armed=true;
+  }
+  if(armed&&!parts.some(p=>p.kind==='ammo')){
+   const cells=new Map();for(let i=0;i<parts.length;i++){const p=parts[i];if(['armor','frame','corridor','heavyArmor'].includes(p.kind)&&size(p).w===1&&size(p).h===1)cells.set(p.x+','+p.y,i);}
+   let store=null;for(const p of parts){if(!cells.has(p.x+','+p.y))continue;for(const [dx,dy,rotation]of [[0,1,0],[1,0,1]]){const adjacent=cells.get((p.x+dx)+','+(p.y+dy));if(adjacent!==undefined){store={indices:new Set([cells.get(p.x+','+p.y),adjacent]),part:{kind:'ammo',x:p.x,y:p.y,rotation}};break;}}if(store)break;}
+   if(store){const remaining=parts.filter((_,i)=>!store.indices.has(i));parts.length=0;parts.push(...remaining,store.part);}
+  }
+  return normalize({...bp,parts});
+ }
  function refit(input){const bp=normalize(input);if(expansion?.factions[bp.faction])return bp;const map=factionRefits[bp.faction]||{};return normalize({...bp,parts:bp.parts.map(p=>({...p,kind:map[p.kind]|| (p.kind==='railgun'?'siegeRail':p.kind==='missile'?'torpedo':p.kind)}))});}
  const primaryWeapons=new WeakMap();
  function primaryWeapon(bp){if(!bp)return null;if(primaryWeapons.has(bp))return primaryWeapons.get(bp);const part=bp.parts.find(p=>weapons[p.kind]),value=part?{part,kit:weapons[part.kind],catalog:catalog[part.kind]}:null;primaryWeapons.set(bp,value);return value;}
@@ -457,5 +479,5 @@
   if(health<.8){g.fillStyle='#181d2670';g.fillRect(w*.25,h*.25,w*.5,h*.5);}g.restore();
  }
 
- return{VERSION,REFIT_VERSION,refitSpecs,factionRefits,refit,primaryWeapon,nativeWeapon,MAX_GRID,classes,groups,catalog,weapons,widths,copy,size,signature,normalize,analyze,blank,preset,compile,health,outputs,massGeometry,propulsion,solvePropulsion,propulsionCheck,setPalette,paletteFor,appearance,paintPart};
+ return{VERSION,REFIT_VERSION,FIGHTER_BLASTERS_VERSION,fighterRefit,refitSpecs,factionRefits,refit,primaryWeapon,nativeWeapon,MAX_GRID,classes,groups,catalog,weapons,widths,copy,size,signature,normalize,analyze,blank,preset,compile,health,outputs,massGeometry,propulsion,solvePropulsion,propulsionCheck,setPalette,paletteFor,appearance,paintPart};
 });

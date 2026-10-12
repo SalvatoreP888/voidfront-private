@@ -55,6 +55,12 @@ physical hulls and damage; starting or resetting a battle creates V3 ships.
 
 **New fleets include the arsenal refit.** All 146 legacy stock designs receive faction-specific weapon components while retaining their shapes, paint, armor, propulsion and room layouts. Twelve Shipyard weapons add ion shield disruption, local plasma fires and corrosion, penetrators, physical scatter, breaching torpedoes and phase emitters. Human fighters retain beams and Kestrel missiles alongside their charged primary refit. The 24 expansion designs retain their authored exotic arsenals. Existing battle saves keep their recorded weapons; **Reset sector** starts the latest fleet. See [arsenal verification](docs/VF058_VERIFICATION.md) for weapon behavior, compatibility and test results.
 
+**Fresh V3 fighters use one slower, weaker blaster.** Their Coalition-style orange
+bolts deal 4 damage every 0.60 seconds; fighters carry no beams or missiles.
+Carrier launches and custom designs follow the same rule. Start a new battle or
+reset the sector to apply it; historical saves keep their stored armaments.
+See [fighter balance](docs/FIGHTER_BLASTER_BALANCE.md).
+
 **New V3 fighters are physically smaller.** Their hulls, collision geometry and
 mounts use 55% of the previous dimensions. Agile pilots commit to firing passes
 and carry speed into breakaway turns. Fighter reactor failures stay inside their

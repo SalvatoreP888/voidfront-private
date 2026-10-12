@@ -1,5 +1,9 @@
 # Free Worlds Coalition
 
+Current V3 fighter deployments use one slower, lower-damage blaster; the original
+faction weapon systems remain on larger classes and in historical saves. See
+[fighter balance](FIGHTER_BLASTER_BALANCE.md) for the physical refit and activation.
+
 The Coalition adds eight separately authored component ships and four mounted
 systems to the V3 sandbox. Its identity is original: narrow utility keels,
 offset engine pods, open cargo bridges and mobile launch decks, with warm
