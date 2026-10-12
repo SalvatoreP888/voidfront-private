@@ -1,3 +1,4 @@
+// Preserve the original faction/refit weapon contracts under their saved armament rules; current fighter blasters have a separate both-build suite.
 // Historical fleet invariants cover the 19 prior factions; added Frontier
 // mechanics and doctrine are verified separately by regress_frontier.
 // Physical refit combat, stock coverage, UI, atomic saves, source guards.
@@ -17,7 +18,7 @@ try{
  record('V3 defaults enable the versioned stock arsenal',await page.evaluate(()=>vf().__v3.rules().armaments===VFComponents.REFIT_VERSION));
  const result=await page.evaluate(async()=>{
   const v=vf().__v3,t=vf().__test,C=VFComponents;
-  const start=async(defender='aegis',attacker='aegis')=>{await v.start({...v.configuration(),defender,attacker,seed:58058,rules:v.defaultRules(),production:false,reinforceDefender:false,reinforceAttacker:false});t.pause(true);};
+  const start=async(defender='aegis',attacker='aegis')=>{await v.start({...v.configuration(),defender,attacker,seed:58058,rules:{...v.defaultRules(),fighterBlasters:undefined},production:false,reinforceDefender:false,reinforceAttacker:false});t.pause(true);};
   const clear=()=>{const st=t.state();for(const s of st.ships)s.alive=false;st.rounds.length=st.wrecks.length=st.pending.length=0;Object.assign(st.options,{production:false,reinforce:false,director:false});t.__save.syncRoster(st.ships);t.refreshSpatialIndex();return st;};
   const hold=s=>{s.warp=0;s.homeStart=null;s.departAt=0;s.angle=s.turret=s.team?Math.PI:0;s.scan=s.aiNext=99999;s.order={kind:'hold',x:s.x,y:s.y};};
   const mute=s=>{s.arsenal=s.extraArsenal=s.interceptor=null;if(s.ancient){s.ancient.nextSpear=99999;for(const m of s.ancient.mounts){m.phase='cooling';m.timer=99999;m.target=null;}}s.scan=s.aiNext=s.reload=99999;s.target=null;for(const m of s.componentState.mounts)if(m)m.cooldown=99999;};

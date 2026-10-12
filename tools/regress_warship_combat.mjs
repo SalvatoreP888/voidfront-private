@@ -37,7 +37,7 @@ async function fighterScenario({mode,kind,historical=false}){
  // The original minimum-speed/path-ratio oracle predates projectile recoil.
  // Match that rule version on both sides; the armed new-mode flight is also
  // exercised below with sustained movement and physical attack-pass checks.
- if(historical){delete rules.catastrophe;delete rules.exotics;}
+ if(historical){delete rules.catastrophe;delete rules.exotics;delete rules.fighterBlasters;}
  await v.start({...v.configuration(),defender:'aegis',attacker:'imperium',seed:79321,rules,reinforceDefender:false,reinforceAttacker:false,production:false,squadrons:false});t.pause(true);
  const st=t.state();st.options.production=st.options.reinforce=st.options.director=false;for(const a of st.ships)a.alive=false;t.__save.syncRoster(st.ships);st.rounds.length=0;t.refreshSpatialIndex();
  const c=t.spawn(1,'battleship',70500,38000,false),fighters=[],count=kind==='fleet'?24:1;
