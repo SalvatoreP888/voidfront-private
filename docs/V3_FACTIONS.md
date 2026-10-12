@@ -1,9 +1,14 @@
 # V3 faction fleets
 
 V3 starts immediately. Every new stock ship, reinforcement and carrier-built
-fighter is a connected component blueprint you can open in Shipyard. All 178
-legal faction/class designs have distinct physical outlines. Their empty
+fighter is a connected component blueprint you can open in Shipyard. The source
+registry contains **25 factions and 218 legal stock designs**. Their empty
 channels, struts, engine pods, weapons and systems are actual grid geometry.
+
+**VF065 remains work in progress until final browser, compatibility and release
+qualification is recorded.** The five new fleets are implemented in source;
+their presence in the registry is separate from a completed release claim. See
+[the expansion verification record](VF065_EXPANSION_VERIFICATION.md).
 
 | Faction | Construction and paint |
 | --- | --- |
@@ -27,12 +32,19 @@ channels, struts, engine pods, weapons and systems are actual grid geometry.
 | Meridian Loom | Vermilion winch hulls, bone trestles, exposed crossbars and asymmetric spools. Physical hooks, swept filaments and connection-breaking tension. |
 | Frontier Defense Command | Steel and slate industrial keels, staggered service decks and forward accelerator cradles. Physical charged mass drivers, breaching torpedoes, flak screens and timed gauss bursts; eight authored ships. |
 | Inertial Court | Slate counterweight hulls, plum gimbals and amber mass-handling fixtures. Contact braking, opposed tags and real wreck launches. |
+| Prismatic Synod | Pale ceramic crescents and nested petals around real open bays; indigo power channels, directional shield commitment and shield-fed charged attacks. |
+| Obsidian Dominion | Broad charcoal casemates, transverse white armor bands, red command signals and open gantries; deliberate capital firing walls and tiny interceptor screens. |
+| Free Worlds Coalition | Lean warm-white utility keels, offset teal drives and orange service bridges; ion strikes, timed attack passes and destructible physical decoys. |
+| Sporehost Communion | Irregular hollow graft scaffolds, mismatched plating and uneven green/ochre roots; finite infection pods, local corrosion and breakable powered tendons. |
+| Assimilation Conclave | Asymmetric graphite polyhedral citadels, open lattice wells and subdued emerald conduits; physical grappling, finite boarding and counterable paid adaptation. |
 
 Each class scales and adapts its faction construction language. Fighters have
 separately authored compact layouts. Carriers have actual hangars; spear hulls
 have forward rail components. Stock ships keep their distinctive native weapon
 families, now bound to real weapon supports and supply systems. Custom designs
-can mix the full weapon catalogue, including the nine exotic weapons. Every stock assembly
+can mix the full weapon catalogue, including the nine exotic weapons and all
+24 signature systems across the six military-archetype expansion factions.
+Every stock assembly
 has enough real reactor generation for its fitted systems; larger rail/energy
 ships carry a second reactor. Strike-craft cores sit inside protected sections.
 
@@ -60,4 +72,30 @@ The First Contact preset and all eight editable designs are available in V3.
 
 ![Eight Veyra component saucers and their mounted lensing arsenal](images/vf054-veyra-saucers.png)
 
-Frontier is the first reviewed expansion slice: see [fleet and counterplay](FRONTIER_DEFENSE_COMMAND.md) and [verification](VF064_VERIFICATION.md). The five remaining master-plan factions are pending later phases.
+Frontier is the first reviewed expansion slice: see [fleet and counterplay](FRONTIER_DEFENSE_COMMAND.md)
+and [VF064 verification](VF064_VERIFICATION.md). VF065 adds five independently
+authored eight-ship rosters and 20 mounted systems. Together, those six factions
+provide the master specification's **48 ships and 24 signature systems**. The
+prior 20 factions and 178 designs remain the explicit preservation reference;
+new mechanics do not rewrite their physical blueprints or archived loadouts.
+
+| Fleet guide | Doctrine | Practical counterplay |
+| --- | --- | --- |
+| [Prismatic Synod](PRISMATIC_SYNOD.md) | Advance behind live shields, spend reserve on overcharge, withdraw for recovery. | Flank lance arcs, damage shield emitters and attack after the charged reserve is spent. |
+| [Obsidian Dominion](OBSIDIAN_DOMINION.md) | Slow casemate firing wall, observed escorts and tiny interceptor screens. | Force turns, attack the flanks and exploit the long siege wind-up/recovery. |
+| [Free Worlds Coalition](FREE_WORLDS_COALITION.md) | Flank, strike, evade and regroup using local contacts. | Break the committed pass, destroy its decoys and exhaust finite ordnance. |
+| [Sporehost Communion](SPOREHOST_COMMUNION.md) | Disable, breach and cultivate a surviving physical hull. | Keep shields intact; cut contact anchors, repair, scram or withdraw. |
+| [Assimilation Conclave](ASSIMILATION_CONCLAVE.md) | Grapple, disable and adapt through bounded paid category memory. | Alternate weapon categories, cut conduits, deny power/cooling and exhaust material supply. |
+
+Conversion changes the surviving ship's allegiance, preserving its actual
+geometry, missing material, damage, mass, components and ammunition. Pods must
+arrive physically; intact shields prevent planting. Conversion takes time and
+consumes finite supplies. Salvage removes actual wreck material before it can
+fund surviving-cell repair; it never creates a fresh ship or restores deleted
+geometry. Manual orders and legal travel retain priority.
+
+Existing live saves retain their stored rules. Loading an old battle adds no
+new weapons, infection, decoys, adaptation or fighter containment rule. A new
+battle or reset uses the current registry and explicitly versioned rules. The
+[fighter ammunition containment correction](VF065_FIGHTER_COMBAT_FIX.md) is a
+separate saved change, with its own compatibility and targeted evidence.

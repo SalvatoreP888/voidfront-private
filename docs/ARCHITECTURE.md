@@ -7,6 +7,12 @@ standalone artifact by hand. [Current status](VF_STATUS.md) separates source
 capabilities from qualification; [VF-061 verification](VF061_VERIFICATION.md)
 records destruction and faction expansion checks.
 
+VF065's source registry contains 25 factions and 218 stock assemblies. The five
+new eight-ship modules and 20 mounted systems complete the six-faction content
+inventory alongside Frontier; **final qualification is still work in progress**.
+See [VF065 verification](VF065_EXPANSION_VERIFICATION.md) for source freezes,
+completed observations and pending release gates.
+
 ## Runtime modules
 
 Scripts are classic scripts loaded in shell/builder order, not numeric filename
@@ -39,6 +45,17 @@ world and compatibility facade.
 | `modular/js/25-exotic-arsenal.js` | Material anchors, conductive paths, tethers, stress and claims on existing wrecks; persisted physical weapon state |
 | `modular/js/26-catastrophe-presentation.js` | Bounded read-only hazard/effect rendering, editor risk inspection and causal timeline presentation |
 | `modular/js/27-frontier-fleet.js` | Frontier identity, eight authored assemblies, four finite mounted kinetic systems and local combined-arms doctrine; `frontier-v1` |
+| `modular/js/28-prismatic-synod.js` | Eight open ceramic assemblies, four physical shield/energy systems and local shield-first advance/withdrawal; `synod-v1` |
+| `modular/js/29-obsidian-dominion.js` | Eight broad casemate assemblies, four slow naval systems and local capital wall/screen doctrine; `dominion-v1` |
+| `modular/js/30-free-worlds.js` | Eight utility assemblies, four raiding systems, real decoy references and contacted-reactor disruption; `freeworlds-v1` |
+| `modular/js/31-sporehost-communion.js` | Eight hollow graft assemblies, four physical systems and finite contact infection, local corrosion and powered tendons; `sporehost-v1` |
+| `modular/js/32-assimilation-conclave.js` | Eight asymmetric polyhedral assemblies, four systems and bounded adaptation, boarding, grappling and material-fed drones; `conclave-v1` |
+| `modular/js/33-sci-fi-fleets.js` | Additive five-fleet catalogue/identity/doctrine registration, exact canonical worker validators and `sci-fi-v1` snapshot boundary |
+| `modular/js/34-sci-fi-arsenal.js` | Stable fixed-tick dispatch to the three stateful controllers; transactional validation/restore and read-only local status |
+| `modular/js/35-sci-fi-presentation.js` | Read-only procedural weapon, charge, contact and persistent-state cues; reduced-motion/flash support |
+| `modular/js/36-sci-fi-resource-host.js` | Real power/ammo spending, ownership transactions, governed physical decoys/drones, finite wreck salvage and surviving-cell repair; `sci-fi-resources-v1` |
+| `modular/js/37-sci-fi-inspector.js` | Pure selected-body arsenal and counterplay rows derived from actual mount, shield and controller resources; no simulation writes |
+
 | `modular/js/03-main.js` | Authoritative state, fixed tick orchestration, combat/damage, production/campaign, scene/HUD/audio and test/restore hooks |
 | `modular/js/08-v2-ui.js` | V3 Battle workspace, persistence/import/export and responsive setup controls |
 | `modular/js/11-shipyard-ui.js` | Component editor, blueprint storage/import/export and deployment |
@@ -93,6 +110,54 @@ anchors and wreck identities. Markerless archives retain their recorded combat.
 The controllers operate on host-owned bodies and route damage and point impulses
 through the existing combat paths. Presentation consumes those observations
 without advancing simulation or consuming its RNG.
+
+### VF065 state and physical resource boundary
+
+Fresh V3 battles store matching `sciFi: 'sci-fi-v1'` markers in their rules and
+authoritative save extras. `sciFiState` contains the top-level version and the
+independently versioned Free Worlds, Sporehost and Conclave controller stores.
+Synod and Dominion retain their bounded charge/burst state on the ordinary
+physical mount records. Their module versions identify their definitions;
+they do not introduce a second world or timestep.
+
+| Controller store | Committed data and consequences |
+| --- | --- |
+| `freeworlds-v1` | Actual decoy body IDs/generations and expiry; contacted reactor part IDs, bounded disruption and attribution. |
+| `sporehost-v1` | Surviving contact cells, paid deposited budgets, consumed biomass, elapsed/required conversion work, finite corrosion and tendon rest lengths/support. |
+| `conclave-v1` | Actual tractor/boarding cells, finite pod payload, progress, bounded category memory/expiry/heat, real drone IDs and consumed salvage/repair stores. |
+
+The host observes real swept contacts and supplies the actual mutable paid
+projectile to the appropriate controller. Shield contacts prevent planting,
+including the hit that exhausts a bank. A delivered payload zeroes its remaining
+contact budget, so penetration or repeated notifications cannot spend it twice.
+Missing material, destroyed supports, occlusion, restored shields, power loss,
+scram, transit and range have mechanic-specific cleanup or regression effects.
+
+`36-sci-fi-resource-host.js` changes existing bodies through host callbacks.
+Salvage removes real wreck material priced by its component density; repair
+spends the same units to raise HP only on surviving material, never rebuilds
+deleted cells and has no initial free reserve. Ownership conversion updates
+team/roster/obsolete orders while keeping the same damaged hull, mass, inertia,
+components and magazine inventory. Decoys and drones are actual registered
+bodies with governed production, saved identities and physical lifetimes.
+
+Pure module factories serialize the same validators into the save worker.
+Validation checks exact versions, bounded numbers and cross-references to
+saved bodies, generations, installed mounts and live cells before applying a
+world. Historical VF064 battles lack these markers and retain their original
+continuation; loading them does not add a controller, new loadout or doctrine.
+The preservation oracle is the actual merged VF064 source, all 20 identities
+and 178 blueprints/refits/physical outputs, rather than a regenerated golden.
+
+The independent `fighterSafety: 'fighter-safety-v1'` marker enables local
+fighter-ammunition failure containment in fresh V3 battles. It is checked
+separately from `sciFi`; unmarked saves keep their historical magazine behavior.
+The [fighter correction report](VF065_FIGHTER_COMBAT_FIX.md) records its
+published-engine reproduction and targeted evidence.
+
+Presentation reads committed controller `renderData()` and body-local `status()`.
+Transient cues may be culled or reduced for drawing; physical actors, ordnance,
+contacts, lifetime, damage and resource work are never dropped for performance.
 
 The steering/contact WebAssembly is compiled from first-party
 `tools/steering-kernel.ts` with pinned AssemblyScript; `--check` in

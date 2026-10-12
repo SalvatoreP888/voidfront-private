@@ -4,11 +4,27 @@ Updated 2026-10-11. This is the current navigation/index document. Source
 capabilities below are verified against the present modules; completed test
 results belong to the pinned verification reports, not this overview.
 
+**VF065 expansion status: work in progress.** Source now registers 25 factions
+and 218 stock designs. Final browser, compatibility, release and performance
+qualification must be recorded in [VF065 expansion verification](VF065_EXPANSION_VERIFICATION.md)
+before this expansion is described as complete or promoted.
+
 ## Implemented source capabilities
 
-- V3 component fleets: 20 factions and 178 legal stock designs, original physical
+- V3 component fleets: 25 factions and 218 legal stock designs, original physical
   weapons, mounted thrusters and component/voxel damage. Existing archives retain
   their stored geometry/loadouts and versioned behavior.
+- Five additional source fleets join the reviewed Frontier slice: Prismatic
+  Synod, Obsidian Dominion, Free Worlds Coalition, Sporehost Communion and
+  Assimilation Conclave. Their 40 authored hulls and 20 mounted systems bring
+  the six-faction program to 48 ships and 24 signature systems. Each has its
+  own local doctrine, actual carrier fighter and physical counterplay. See
+  [V3 fleets](V3_FACTIONS.md) and [expansion design](VF065_EXPANSION_DESIGN.md).
+- `sci-fi-v1` saves real decoy/drone identities, reactor disruption, infection,
+  tethers, boarding, adaptive category memory and finite salvage/repair stores.
+  Conversion preserves surviving geometry, damage, mass and ammunition.
+  Older live saves gain none of these rules on load. The merged VF064 roster's
+  20 identities and 178 physical blueprints are the preservation reference.
 - Fleet Studio: empty custom factions with the full parts catalogue, roster
   variants/history, portable definitions, two-sided seeded scenes, rematches
   and repeatable ship trials with battle return checkpoints.
@@ -20,8 +36,13 @@ results belong to the pinned verification reports, not this overview.
   Small fighter death bursts replace oversized reactor blast chains. System
   warps have staged effects, fleet framing and preserved simulation speed.
   See [the sandbox spectacle guide](SANDBOX_SPECTACLE.md).
+- The separately versioned `fighter-safety-v1` correction contains failing
+  fighter magazines to their actual ammunition cells, including detached
+  fighter wreck stores. This addresses dead-fighter cookoff salvos independently
+  of the new factions; historical, bomber and capital behavior remain versioned.
+  See [fighter ammunition containment](VF065_FIGHTER_COMBAT_FIX.md).
 - Dramatic reactor/magazine failures, scram controls, physical safety parts,
-  powered wreck hazards and nine original exotic weapons across three new
+  powered wreck hazards and nine original exotic weapons across three earlier
   factions. Five seeded showcases and causal trial timelines support testing
   layouts. See [the expansion guide](DRAMATIC_DESTRUCTION.md) and
   [VF-061 qualification](VF061_VERIFICATION.md).
@@ -45,7 +66,16 @@ auto-update and hardware qualification remain separate work.
 
 ## Verification and promotion limits
 
-- [VF-064 Frontier slice](FRONTIER_DEFENSE_COMMAND.md): one additional playable faction, eight hulls and four physical weapons; qualification is recorded in [VF064 verification](VF064_VERIFICATION.md). Remaining master phases require owner review.
+- [VF-065 expansion verification](VF065_EXPANSION_VERIFICATION.md): implementation
+  inventory, preservation baseline, completed targeted development observations
+  and explicitly pending final qualification. Five source fleets are present;
+  that alone establishes neither regression-free completion nor 60 FPS.
+- [VF-065 fighter correction](VF065_FIGHTER_COMBAT_FIX.md): independently
+  reproduced ammunition failure containment with both-build targeted evidence.
+  Final-source release inclusion remains part of VF065 qualification.
+- [VF-064 Frontier slice](FRONTIER_DEFENSE_COMMAND.md): the merged first phase,
+  eight hulls and four physical weapons; its pinned qualification remains in
+  [VF064 verification](VF064_VERIFICATION.md).
 
 - [VF-063 verification](VF063_VERIFICATION.md): compact fighter geometry,
   local reactor failures, conserved debris, committed passes and cinematic

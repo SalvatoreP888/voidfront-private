@@ -18,6 +18,9 @@ Fleet creation, battle composition and trials: [Fleet Studio guide](docs/FLEET_S
 Destruction and new factions: [expansion guide](docs/DRAMATIC_DESTRUCTION.md).
 Small fighters and cinematic jumps: [sandbox spectacle guide](docs/SANDBOX_SPECTACLE.md).
 Frontier slice qualification: [VF-064 verification](docs/VF064_VERIFICATION.md).
+Five-fleet expansion work in progress: [VF065 verification](docs/VF065_EXPANSION_VERIFICATION.md)
+and [faction guides](docs/V3_FACTIONS.md).
+Separate fighter ammunition correction: [reproduction and containment](docs/VF065_FIGHTER_COMBAT_FIX.md).
 Compact-fighter upgrade: [VF-063 verification](docs/VF063_VERIFICATION.md).
 Destruction/faction qualification: [VF-061 verification](docs/VF061_VERIFICATION.md).
 Confirmed bug fixes: [code review](docs/VF061_CODE_REVIEW.md).
@@ -35,8 +38,13 @@ Loopback is required: WebGPU only initializes in a secure context, so opening
 **V3 starts by default.** All ships in new fleets, waves and carrier production
 are connected component assemblies. Old hull generators and version selectors
 have been removed. Every faction has its own ships, layout and original paint;
-all 178 legal faction/class designs have distinct physical outlines. The
+the current source registry contains **25 factions and 218 stock designs**. The
 **Modern UI** header switch changes the interface without replacing the battle.
+
+**VF065 is work in progress until final qualification is recorded.** Its five
+additional fleets, 40 authored ships and 20 mounted systems are implemented in
+source. The [verification record](docs/VF065_EXPANSION_VERIFICATION.md) separates
+targeted development results from pending whole-build release checks.
 
 Open **V3 Battle** to choose both factions, seeds, reinforcement switches and
 pilots. Save slots, portable exports/imports, camera bookmarks and contributor
@@ -70,9 +78,33 @@ Older saved battles retain their original movement and presentation.
 See the [V3 faction guide](docs/V3_FACTIONS.md) and
 [component shipyard guide](docs/COMPONENT-SHIPYARD.md).
 
-All **20 factions can fight on either side**, including mirror battles. Choose
+The source exposes **25 factions on either side**, including mirror battles. Choose
 them in **Command → Defender faction / Attacker faction**. Changing either
 faction starts a new battle.
+
+The six-faction expansion now includes **Frontier Defense Command**, **Prismatic
+Synod**, **Obsidian Dominion**, **Free Worlds Coalition**, **Sporehost Communion**
+and **Assimilation Conclave**: 48 separately authored ships and 24 signature
+systems across these fleets. Synod spends live directional shields on charged
+attacks; Dominion commits a slow capital firing wall; Coalition flanks, strikes,
+evades and regroups; Sporehost infects physically breached survivors; Conclave
+grapples and pays for bounded adaptation. Their carrier bays launch their own
+tiny fighter blueprints. All parts remain available in the full Shipyard
+catalogue. See [fleet identities and counterplay](docs/V3_FACTIONS.md).
+
+Infection and boarding need a real surviving contact, time and finite supplies.
+Conversion changes ownership while retaining the actual damaged hull, mass,
+components and ammunition. Real wreck material funds surviving-cell repair;
+deleted hull cells are never recreated. Adaptive defense consumes power, builds
+heat, expires and remains vulnerable to other weapon categories. Decoys are
+destructible physical bodies rather than protection or invisibility.
+
+The existing 20 factions and 178 blueprints remain the preservation reference.
+Older saves keep their own geometry, loadouts and recorded behavior and acquire
+none of these mechanics when loaded. Reset or start a new V3 battle to use the
+latest registry. The separate `fighter-safety-v1` change also prevents failing
+fighter magazines and detached fighter stores from firing cookoff rounds at
+nearby wings; older unmarked saves retain their historical behavior.
 
 The **Stormglass Assembly** uses lightning chains, planted relay darts and
 charged circuits. **Meridian Loom** fights with physical hooks, crossing cutting
@@ -250,6 +282,9 @@ an unsigned desktop archive, signing, distribution or packaged performance.
 ## Docs
 
 - [Current status](docs/VF_STATUS.md) — implemented capabilities and qualification limits
+- [VF065 expansion verification](docs/VF065_EXPANSION_VERIFICATION.md) — 25-faction source inventory and pending final qualification
+- [V3 faction fleets](docs/V3_FACTIONS.md) — six expansion rosters, doctrines and weapon counterplay
+- [Fighter ammunition containment](docs/VF065_FIGHTER_COMBAT_FIX.md) — separately versioned reproduced bug correction
 - [VF-062 performance plan](docs/VF062_PERFORMANCE_PLAN.md) — next movement, targeting and 60 FPS qualification work
 - [VF-061 verification](docs/VF061_VERIFICATION.md) — destruction, factions, physics, shields and measured performance
 - [VF-061 code review](docs/VF061_CODE_REVIEW.md) — confirmed bugs and coverage
