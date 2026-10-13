@@ -150,6 +150,7 @@ const CustomFactions=window.VFCustomFactions;
 let factionLibrary=[],factionStorageError='',activeFactions=new Map(),validatingFactions=null,battleScene=null,studioTrial=null,studioReturn=null,studioLastTrial=null;
 let arenaState=null;
 function arenaActive(){return arenaState?.map==='open-space';}
+function wreckSafetyEnabled(){return spentHulksEnabled||arenaActive()&&arenaState.version===2;}
 function arenaCompleted(){return arenaActive()&&arenaState.completedAt!==null;}
 function arenaPlacementBlocked(){if(!arenaActive())return false;notice('Open space uses only the starting fleets and their paid weapon reserves.');return true;}
 function arenaFleetGap(scene,radius,spacing){return Math.max(scene?.distance??2400,radius*2+220+(scene?.formation==='cloud'?spacing*.8:0));}
@@ -160,10 +161,22 @@ function arenaGoal(s){if(s.order){if(s.order.kind==='move'||s.order.kind==='hold
 // Resolve already-launched physical effects before committing elimination.
 // Rounds own their real maxAge/fuse; stable reserves and cosmetic anchors do
 // not delay victory. Detached charged engines run down through catastrophe.step.
+function arenaPhysicalAftermath(){
+ if(wrecks.some(b=>b.alive))return true;
+ // These finite physical effects are advanced before arenaFinish. Visual
+ // anchors, cooldown records and adaptive memories do not postpone victory.
+ if(exoticsEnabled&&exotic){const d=exotic.diagnostic();if(d.links||d.claims)return true;}
+ if(sciFiEnabled&&sciFi){
+  const c=sciFi.controllers.conclave.diagnostic(),s=sciFi.controllers.sporehost.diagnostic();
+  if(c.links||c.boarding||s.tendons||s.residues||s.colonies)return true;
+ }
+ return false;
+}
 function arenaResolving(){
  if(!arenaActive()||arenaState.completedAt!==null)return false;
  const n=arenaAlive();if(n[0]&&n[1])return false;
  if(rounds.some(p=>!p._gone&&!p._intercepted)||godFields.some(e=>e.age<e.charge+e.duration))return true;
+ if(arenaState.version===2&&arenaPhysicalAftermath())return true;
  for(const b of ships.concat(wrecks)){
   if(b.nukeInbound&&b.nukeInbound.t>0||b.alive&&!b.isWreck&&b.dotHits?.some(d=>d.left>0&&d.damage>0))return true;
   const c=b.catastrophe;if(!catastropheEnabled||!c)continue;
@@ -441,7 +454,7 @@ function retireSpentHulks(){
 }
 function debrisFadeSeconds(){return Math.min(debrisCleanup.fadeSeconds,debrisCleanup.seconds*.5);}
 function inheritedDebrisAge(s){return s.isWreck?Math.max(0,s.debrisAge??s.age??0):0;}
-function debrisTimeRemaining(f){return Math.max(0,debrisCleanup.seconds-(f.debrisAge??f.age??0),spentHulksEnabled?(f.debrisHoldUntil??0)-sim:0);}
+function debrisTimeRemaining(f){return Math.max(0,debrisCleanup.seconds-(f.debrisAge??f.age??0),wreckSafetyEnabled()?(f.debrisHoldUntil??0)-sim:0);}
 function debrisOpacity(f){if(catastropheEnabled&&catastrophe.activeHazard(f))return 1;return clamp(Math.min(f.life,debrisTimeRemaining(f))/debrisFadeSeconds(),0,1);}
 function discardWreckAt(index){
  const f=wrecks[index];if(!f)return;
@@ -465,8 +478,8 @@ function setDebrisLifetime(value){
  const n=Number(value);if(!Number.isFinite(n)){updateDebrisCleanupHUD();return;}
  if(shouldDeferGameAction()){deferGameAction(()=>setDebrisLifetime(n));return;}
  debrisCleanup.seconds=clamp(Math.round(n),3,30);
- const reservations=spentHulksEnabled?debrisReservations():null;
- for(let i=wrecks.length-1;i>=0;i--){const f=wrecks[i];if(catastropheEnabled&&catastrophe.activeHazard(f)||reservations?.has(debrisBodyKey(f))){if(spentHulksEnabled)f.debrisHoldUntil=sim+debrisFadeSeconds();f.life=Math.max(DT*2,debrisTimeRemaining(f));continue;}if(!f.alive||f.life<=1e-7){discardWreckAt(i);continue;}f.life=debrisTimeRemaining(f);if(f.life<=1e-7)discardWreckAt(i);}
+ const reservations=wreckSafetyEnabled()?debrisReservations():null;
+ for(let i=wrecks.length-1;i>=0;i--){const f=wrecks[i];if(catastropheEnabled&&catastrophe.activeHazard(f)||reservations?.has(debrisBodyKey(f))){if(wreckSafetyEnabled())f.debrisHoldUntil=sim+debrisFadeSeconds();f.life=Math.max(DT*2,debrisTimeRemaining(f));continue;}if(!f.alive||f.life<=1e-7){discardWreckAt(i);continue;}f.life=debrisTimeRemaining(f);if(f.life<=1e-7)discardWreckAt(i);}
  for(let i=chips.length-1;i>=0;i--){const f=chips[i];f.life=Math.min(f.life,debrisTimeRemaining(f));if(f.life<=1e-7){chips[i]=chips[chips.length-1];chips.pop();}}
  debrisGrid.build(wrecks);updateHUD();
 }
@@ -479,7 +492,7 @@ function clearBattleDebris(){
 function setSpentHulks(value){
  if(shouldDeferGameAction()){deferGameAction(()=>setSpentHulks(value));return;}
  spentHulksEnabled=value===true&&gameEdition==='v3'&&componentFleet;
- if(!spentHulksEnabled){for(const s of ships)delete s.spentHulkSince;for(const f of wrecks)delete f.debrisHoldUntil;}
+ if(!spentHulksEnabled){for(const s of ships)delete s.spentHulkSince;if(!wreckSafetyEnabled())for(const f of wrecks)delete f.debrisHoldUntil;}
  updateDebrisCleanupHUD();
 }
 function setupDebrisCleanup(){
@@ -685,7 +698,7 @@ function ensureExpansionRuntime(){
  if(catastrophe)return;
  catastropheArt=CatastropheArt.create(catastrophePrefs);
  catastrophe=Destruction.create({world:expansionWorld,components:Components,hull:hullData,revision(b,v){return b.vox?v.version:-1;},damage:damageHull,impulse:impactImpulse,destroy,projectile:expansionProjectile,effect:expansionEffect,query:expansionBodies,wreckQuery:expansionWrecks,contact:expansionSolidContact,pointVelocity:expansionPointVelocity,
-  physicalFloor,spentHulks:()=>spentHulksEnabled&&gameEdition==='v3',
+  physicalFloor,spentHulks:()=>wreckSafetyEnabled()&&gameEdition==='v3',
   smallReactor(b){return gameEdition==='v3'&&compactFighters&&b.type==='fighter';},
   smallMagazine(b){return fighterSafetyEnabled&&gameEdition==='v3'&&compactFighters&&b.type==='fighter';},
   localMagazineFailure(b,r,e){damageHull(b,e.x,e.y,e.energy,1,0,'internal',e.by,{bypassShield:true,sourceId:e.sourceId,catastrophe:e.id,cause:'fighter ammunition failure',defer:true,reactorCells:new Set(r.indices)});},
@@ -1051,7 +1064,7 @@ function makeFragment(s,indices,ix=s.x,iy=s.y,impulse=1,motion=null){
  if(physical&&!model.componentDensity){model.componentDensity=Float64Array.from(mat,m=>m?MAT_DENSITY[m]||1:0);model.componentRawMass=model.componentDensity.reduce((n,m)=>n+m,0);}
  const cx=thrusterPhysics&&s.componentState?s.x+c*(s.comX||0)-a*(s.comY||0):s.x,cy=thrusterPhysics&&s.componentState?s.y+a*(s.comX||0)+c*(s.comY||0):s.y;
  const f={id:++fractureSerial,x,y,px:x,py:y,vx:s.vx-(s.omega||0)*(y-cy)+Math.cos(dir)*vel,vy:s.vy+(s.omega||0)*(x-cx)+Math.sin(dir)*vel,angle:s.angle,w:clamp((lx*Math.sin(dir)-ly*Math.cos(dir))/(r+1)*.33,-.45,.45)+(prand(fractureSerial)-.5)*.12,r,team:s.team,model,vox:model,alive:true,life:Math.max(0,debrisCleanup.seconds-inheritedDebrisAge(s)),age:0,debrisAge:inheritedDebrisAge(s),source:s.id,type:s.type,isWreck:true,hot:1,d:{hp:(s.d?.hp||1000)*indices.length/Math.max(1,s.model.count)},damageSites:[]};
- if(spentHulksEnabled&&s.isWreck&&s.debrisHoldUntil!==undefined){f.debrisHoldUntil=s.debrisHoldUntil;f.life=Math.max(f.life,f.debrisHoldUntil-sim);}
+ if(wreckSafetyEnabled()&&s.isWreck&&s.debrisHoldUntil!==undefined){f.debrisHoldUntil=s.debrisHoldUntil;f.life=Math.max(f.life,f.debrisHoldUntil-sim);}
  // Expansion fractures partition the existing rigid-body motion without adding unpaired energy.
  // Markerless battles retain their original separation kicks.
  if(model.componentDensity){const parentReference=s.isWreck?(s.massReference||s.bodyMass||10):(s.d?.mass||s.bodyMass||10),parentRaw=s.model.componentRawMass||s.model.massProps?.raw||1;f.massReference=Math.max(physicalFloor(s,.08),parentReference*model.componentRawMass/Math.max(1e-12,parentRaw));}
@@ -3072,7 +3085,7 @@ function updateWrecks(){
  let reservations=null;
  for(let i=wrecks.length-1;i>=0;i--){const f=wrecks[i];
   f.debrisAge=(f.debrisAge??f.age??0)+DT;f.age+=DT;
-  if(spentHulksEnabled){
+  if(wreckSafetyEnabled()){
    const hazard=catastropheEnabled&&catastrophe.activeHazard(f);
    if(hazard||debrisTimeRemaining(f)<=debrisFadeSeconds()){
     if(!hazard)reservations??=debrisReservations();
@@ -7164,7 +7177,7 @@ root.__v2={
  configuration:v2Configuration,validateConfiguration:v2ValidateConfig,validateBattle:v2ValidateBattle,
  rules:v2RuleSettings,defaultRules(){return JSON.parse(JSON.stringify(v2DefaultRules));},
  start(config){config=v2ValidateConfig(config);return v2SceneCommit(()=>{
-   const docs=config.customFactions||[config.defender,config.attacker].map(key=>customFaction(key)).filter(Boolean);activateFactions(factionDocuments(docs));battleScene=config.scene?CustomFactions.clone(config.scene):null;arenaState=config.map==='open-space'?{version:1,map:'open-space',bounds:{x:65000,y:37500,w:12000,h:9000},winner:null,completedAt:null}:null;
+   const docs=config.customFactions||[config.defender,config.attacker].map(key=>customFaction(key)).filter(Boolean);activateFactions(factionDocuments(docs));battleScene=config.scene?CustomFactions.clone(config.scene):null;arenaState=config.map==='open-space'?{version:2,map:'open-space',bounds:{x:65000,y:37500,w:12000,h:9000},winner:null,completedAt:null}:null;
   gameEdition=config.edition;battleSeed=config.seed;Object.assign(v2Engine,V2_DEFAULT_KERNELS);
   roundPool.length=0;roundsRetired.length=0;roundPoolCreated=roundPoolReused=0;nextImpactProjId=1;
   if(labMode&&labOptions)Object.assign(options,labOptions);labOptions=null;
