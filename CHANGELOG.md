@@ -1,5 +1,13 @@
 # Voidfront — Changelog
 
+## 2026-10-13 — VF-068 opposite-edge armadas and warp reinforcements
+
+- Start stock open-space battles with full legal armadas at opposite edges and a 6,400-unit clear approach corridor. Warp in both starting fleets; preserve tiny fighters and slow physical capital movement.
+- Enable manual reinforcement placement in Command and Shipyard, using collision-safe local warp arrivals and saved stabilization clocks. Preserve exact authored Fleet Studio counts and separation.
+- Keep powered carrier launches active, with real faction fighters, original launch periods, hangar queues and production governors. Automatic home waves, site production and inter-system travel stay off.
+- Version the mode to preserve older arenas, validate arrival phases on host/worker, and retain physical aftermath and finite wreck cleanup before completion.
+- Add both-build armada, carrier, malformed-save, physical engagement and archive continuation checks. Verification results follow final qualification; no hardware frame-rate claim.
+
 ## 2026-10-13 — VF-067 open-space battles and spent-hull cleanup
 
 - Add a compact open-space elimination toggle to V3 Battle and Fleet Studio, with physical fleet clearance, arena framing, portable scenes and delayed final-ordnance resolution.

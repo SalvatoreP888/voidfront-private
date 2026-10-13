@@ -109,3 +109,7 @@ separate saved change, with its own compatibility and targeted evidence.
 ## VF066 physical fleet rebuild
 
 Fresh V3 battles use the rebuilt architecture for all 25 factions and 218 stock designs. Fitted systems retain their existing mechanics while hull shapes, room positions and support paths change. Historical saves retain their original designs and future production presets. See [the complete fleet gallery and compatibility record](VF066_FLEET_REBUILD.md).
+
+## Open-space armadas
+
+The [VF068 arena mode](VF068_OPEN_SPACE_ARMADAS.md) instantiates repeated legal roster classes, with both full fleets arriving at opposite edges. It adds no faction or blueprint. Fighter-capable carriers continue launching their own faction's craft; capital-only and Militia class restrictions remain.
