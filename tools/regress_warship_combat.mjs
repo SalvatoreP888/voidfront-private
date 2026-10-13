@@ -33,7 +33,7 @@ async function fighterScenario({mode,kind,historical=false}){
  // The VF-053 volley/evasion A/B comparisons keep their original fighter
  // geometry and pilot on both sides. Compact attack passes have their own
  // actual new-mode coverage below and in fighter_cinematics.
- if(historical||['cannon','flak','fleet'].includes(kind))delete rules.compactFighters;
+ if(historical||['cannon','flak','fleet'].includes(kind)){delete rules.compactFighters;delete rules.hullDesigns;}
  // The original minimum-speed/path-ratio oracle predates projectile recoil.
  // Match that rule version on both sides; the armed new-mode flight is also
  // exercised below with sustained movement and physical attack-pass checks.

@@ -42,7 +42,7 @@ try{
   evidence.cases.push({edition,count,variants});
  }
  check('Zero page and console errors',errors.length===0,errors.join(' | '));summary('exact CPU/GPU host bridge');completed=true;
-}catch(error){fatalError=String(error);throw error;
+}catch(error){fatalError=error.stack||String(error);throw error;
 }finally{
  evidence.modules=Object.fromEntries(['03-main.js','09-performance-core.js','10-component-core.js'].map(name=>[name,crypto.createHash('sha256').update(fs.readFileSync(new URL('../modular/js/'+name,import.meta.url))).digest('hex')]));
  evidence.result={fails:reporter.fails,skips:reporter.skips,completed,fatalError};fs.writeFileSync(evidencePath(filename),JSON.stringify(evidence,null,2)+'\n');await browser.close();

@@ -19,7 +19,9 @@ const huge=C.normalize({magic:'VF-SHIP',version:1,name:'Maximum grid index',fact
 const volume=C.compile(huge);assert.equal(volume.mat.length,49152);assert.equal(volume.partAt[16383],0);assert(volume.mat[49151]>0);
 assert.throws(()=>C.normalize({...huge,width:129}),/128/);assert.throws(()=>C.normalize({...huge,parts:[{kind:'reactor',x:127,y:127,rotation:0}]}),/outside/);
 const player=C.normalize({...C.preset('aegis','frigate',A),faction:'customnavy'});assert.deepEqual(C.redesign(player),player,'Player faction was rebuilt');
-checks+=10;
+const balanced=C.fighterRefit(C.refit(C.redesign(C.preset('aegis','fighter',A))));
+assert(Math.abs(C.propulsionCheck(balanced).offset)<.1,'Fighter drive packing causes a sustained yaw moment');
+checks+=11;
 const sections=['ships','rounds','wrecks','chips','groups','sites','bodies','rocks','statics','pending'];
 const document=()=>Object.assign({magic:'VF-SAVE',schema:2,encoding:'le-base64-chunks-1',game:'Voidfront',rng:7,idNext:2,savedAt:{tick:120,sim:2},templates:{},globals:{factionChoice:{0:'aegis',1:'aegis'},extras:{v2:{edition:'v3',hullDesigns:C.HULL_DESIGNS_VERSION},player:{rules:{components:true,hullDesigns:C.HULL_DESIGNS_VERSION}}}}},Object.fromEntries(sections.map(k=>[k,[]])));
 for(const codec of [Codec,vm.runInNewContext(Codec.workerSource())]){

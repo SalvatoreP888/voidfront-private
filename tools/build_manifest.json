@@ -42,14 +42,14 @@
     "modular/js/35-sci-fi-presentation.js": "5366d1f2b988293622818ee185652264efc5d7f6d4054d51bf1c490bd015276c",
     "modular/js/36-sci-fi-resource-host.js": "73bd7baab18a5ea4c8a20fc6171ce4a46bf7748b6b221e6bdbf557ebf2dab9cb",
     "modular/js/37-sci-fi-inspector.js": "45c234bdb7bb5e003669e120eb7c6a353d3cfc21195fbe2b590702dc2948514e",
-    "modular/js/03-main.js": "99fd8d2c4e3c9e420f07a813acc5eb9e0a671fa68312521580a7793ee525ce1e",
+    "modular/js/03-main.js": "9bf144438cb74c12a4f1bfbb2465985ea2498454ef3ad832d28b58b8b3b2da89",
     "modular/js/08-v2-ui.js": "833f1e4575095750abb0c5ba5dc637af57f49e2f9844417acff19bd868b75f2f",
     "modular/js/11-shipyard-ui.js": "51ed2a88f876ce6239c5236d20e333a1e7836c008f42ddf183934a72223bffed",
     "modular/js/22-fleet-studio-ui.js": "f23a493ca6f3bcd993ea9be186a9bf87a658fd89289d3acb2c98c9f36d853f2b"
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "062b4ce3ea68b587f438d3285ef38bdcd39890873e7307343891676d8254e779",
-    "chars": 1707560
+    "sha256": "e8eacbe2900669b7aa4aff61e5ecdea5ea64033ca6ea79fab5083ed51c85154a",
+    "chars": 1707620
   }
 }

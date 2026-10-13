@@ -7,7 +7,7 @@ export function setupSwarmBattle({ships = 460,armaments,expansionOff=false,compa
   t.pause(true);
   // Historical comparisons disable expansion rules before any fixture actor
   // is spawned. The reset-button path otherwise retains its original defaults.
-  if(t.resetWithArmaments&&(armaments!==undefined||expansionOff||compactOff))t.resetWithArmaments(armaments===undefined?true:armaments,{...(expansionOff?{catastrophe:false,exotics:false}:{}),...(compactOff?{compactFighters:false}:{})});else document.getElementById('reset').click();
+  if(t.resetWithArmaments&&(armaments!==undefined||expansionOff||compactOff))t.resetWithArmaments(armaments===undefined?true:armaments,{...((expansionOff||compactOff)?{hullDesigns:false}:{}),...(expansionOff?{catastrophe:false,exotics:false}:{}),...(compactOff?{compactFighters:false}:{})});else document.getElementById('reset').click();
   t.pause(true);
   const st = t.state();
   st.options.production = false;
