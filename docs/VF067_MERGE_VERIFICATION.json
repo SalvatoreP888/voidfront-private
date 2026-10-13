@@ -1,0 +1,256 @@
+{
+  "kind": "targeted-merge-readiness",
+  "originalQualifiedRuntime": "fa6f06e54531ab730cdbb79deeafacf58f955ab9",
+  "headAtExecution": "78e2013fe9d70e05dfce0f2fc6feb8be14d8d182",
+  "dirtyWorktree": true,
+  "explanation": "Uncommitted test-harness correction; all qualified runtime bytes unchanged. No new full-release or Windows pass is claimed.",
+  "startedAt": "2026-10-13T10:58:27.770Z",
+  "endedAt": "2026-10-13T10:59:05.589Z",
+  "exitCode": 0,
+  "steps": [
+    {
+      "id": "standalone-build",
+      "exitCode": 0,
+      "passLines": 0,
+      "log": "_scratch/vf059/test-runs/2026-10-13T10-58-27-769Z-483582/standalone-build.log",
+      "sha256": "cfe8d1428745a54b71d58f32e7aaff3a492b0d9a2f7eb84c3442c12c9eb3a04f"
+    },
+    {
+      "id": "shipyard",
+      "exitCode": 0,
+      "passLines": 64,
+      "log": "_scratch/vf059/test-runs/2026-10-13T10-58-27-769Z-483582/shipyard.log",
+      "sha256": "45fa3e193ec7f1023c0360cf438660e41122fd0a6835e5a3f092697c123ffba3"
+    },
+    {
+      "id": "standalone-shipyard",
+      "exitCode": 0,
+      "passLines": 64,
+      "log": "_scratch/vf059/test-runs/2026-10-13T10-58-27-769Z-483582/standalone-shipyard.log",
+      "sha256": "45fa3e193ec7f1023c0360cf438660e41122fd0a6835e5a3f092697c123ffba3"
+    },
+    {
+      "id": "host-bridge",
+      "exitCode": 0,
+      "passLines": 11,
+      "log": "_scratch/vf059/test-runs/2026-10-13T10-58-27-769Z-483582/host-bridge.log",
+      "sha256": "77af9ae4bedcc43cf12734811f75f0a557adbd754466f647783f37153936c911"
+    },
+    {
+      "id": "standalone-specialist_registry",
+      "exitCode": 0,
+      "passLines": 15,
+      "log": "_scratch/vf059/test-runs/2026-10-13T10-58-27-769Z-483582/standalone-specialist_registry.log",
+      "sha256": "02de747ccf2bdf9fbc1a5736effcded1023166eba291231a264aaac045bc6769"
+    }
+  ],
+  "shipyardHarnessSHA256": "2e205b5c6592b0cd7bda0ca6a943104733147e23eb4cdbbfcdc430cc53ea4faa",
+  "runtimeSourceHashes": {
+    "modular/index.html": "0d594ee85cb41c771dea5693869e05ad595e0633679f8046000d78bd25b593e6",
+    "modular/css/01-voidfront.css": "11885524a0b1deaf416e1c475b5eb6f43a286c48bc62168691c9d08897264d1c",
+    "modular/css/02-living-fleets.css": "d593a398dd986eabb888e3e3fc255da7e334c397d4ff1cf066ddd29e00fdd64f",
+    "modular/css/03-v2.css": "0c270f0ce70c3f471b9be587b621531c99e27485b725a3ea8c89ca09cd351a36",
+    "modular/css/04-shipyard.css": "5085cb39108bde00770799384ef8e1fba8004eca7848ca8ab7cd3bda74c77823",
+    "modular/css/05-fleet-studio.css": "4bc69cdc1401a2318f38652af53f1aca537208c41d4e2f4810a037b2844fabc7",
+    "modular/css/06-catastrophe.css": "fade9f6a7ebda1ec5ae4f0f4765bd5c434dd7ed19e066546a75c597ce11969f8",
+    "modular/js/01-compute.js": "c4a101b9b749a7a3ce8dd5e7fe3449cccf0116b55d0b4b80db55ac430d89fb26",
+    "modular/js/02-renderer.js": "99eafdc4bc9885cfcf73c00dee0a180a27785e864b8ba95653234366dcdda759",
+    "modular/js/04-engine-core.js": "cdaecf2e14a18c72e49423a652a89f14d2b33dc069b3962eefeac17bef452d9e",
+    "modular/js/06-v2-core.js": "741520ef8e8c8dbee679713011ca9a497bf06c9c73dc124af515e88745fef7a7",
+    "modular/js/24-faction-expansion.js": "a93df7a6446e38393532f77e9b7e1223c7fc1e2b01356d46afe2809753d2165a",
+    "modular/js/27-frontier-fleet.js": "f80849846d43a2c0772da7e0f9c3d3082dc99e2f671ba789459bd8b3d8a294be",
+    "modular/js/28-prismatic-synod.js": "3a3059d36e9d559ca25b0c1bb65c37ecf056de6bc0836a3651ed1b1606228ebd",
+    "modular/js/29-obsidian-dominion.js": "97c76e31d2ec760cf475bfcb156032d22d2ac154b90fec7b70e626340d0f0865",
+    "modular/js/30-free-worlds.js": "8fd9ef9cea4e96a5b62a81b62d05a0ec22603cf421def822b3fa3c05e9f148b3",
+    "modular/js/31-sporehost-communion.js": "1cfd16fd25a7e07b8a21cf453fe439e145253f30f572ab51552d22daecae05a2",
+    "modular/js/32-assimilation-conclave.js": "aa9998e715c50235767246496e8e4561eac4a945640f5a032f5e521d9ba9925a",
+    "modular/js/33-sci-fi-fleets.js": "f7822081af44ded1c9d3f065e99e2ed37c9017397ae6642187d8d1cc60aa0c1c",
+    "modular/js/05-save-codec.js": "d9f089a590967f286fc5d2983a3e0e259c11c0f01464d83e943867dfd906ea74",
+    "modular/js/07-v2-assets.js": "6edf5e9194ac1ded61b0e54dfd49d96a3cf705a38e772cfe2a637a7040208903",
+    "modular/js/09-performance-core.js": "526cc29afafaf0d94fe40ab21de79cd59a8805167d1de5c77ab407d28d119122",
+    "modular/js/38-fleet-hulls.js": "70ced3f50d36a1e545f85b00bc56975ff642bd12e73e4dc98a5074a198fe311e",
+    "modular/js/10-component-core.js": "920aedaa1a0e26f11a52df9842a247c53389798a69eaa0b7be8020d443f3c16f",
+    "modular/js/12-battle-pacing.js": "28bfe34292185254904f60a1e7d991153b091db8ae4dac1846bfbde104f08ff7",
+    "modular/js/13-combat-refinement.js": "99ec32553c79a1ddc8cd34fa28d1da3beba353cf6797a25d495757e89872b5f1",
+    "modular/js/14-veyra.js": "3eb6fbef958b42377eb4a75775c0baa89370d29f4279ebca7ab69f25569e1bbc",
+    "modular/js/15-frontline.js": "1c8f41fa618e74912e01ba929bcc53c136dab7fe62ab91d8589c4dd87a8e6287",
+    "modular/js/16-damage-presentation.js": "543a0eb73bb8d971de6138409970dab0e5cbcfbb61691e4afb4f8362b52a7bba",
+    "modular/js/17-fleet-teamwork.js": "146e41c6641558a843a08e50528350baa395dcf992aa7e75976f5b63fb578d77",
+    "modular/js/18-input-controller.js": "3b83a912e95be68dd1b20d963a305e73c70962e259daae3b700d9510741a686e",
+    "modular/js/19-hud-metrics.js": "92bbc28504de60023a887b7cd02101a60d36a467e1a6d4fa47969933a2adb9cf",
+    "modular/js/20-custom-factions.js": "d66eb1822efc46377f596063e6c896f1123c07303d61e199a2c101f7d3642a7f",
+    "modular/js/21-combat-presentation.js": "821c858ab6da7298087fcb8a8129fe654860365773122d182040b5b383336afb",
+    "modular/js/23-destruction-core.js": "bdb9300571afe4b0b4fb07fa536aaffb13ae92fea4fb09e22181e8bab12afa60",
+    "modular/js/25-exotic-arsenal.js": "08b2034e65cea9fb6e3ea915b7ee5892ee728902b4490cd0927f0d92badbed31",
+    "modular/js/26-catastrophe-presentation.js": "6b46bf45215643848e6bdd800b3aceeaa94910b27f676f3b7eeb09a95c587647",
+    "modular/js/34-sci-fi-arsenal.js": "3bb6b25d432f4734d9ab8da54a833e23fa18392287653693fe996c3432ec72e2",
+    "modular/js/35-sci-fi-presentation.js": "5366d1f2b988293622818ee185652264efc5d7f6d4054d51bf1c490bd015276c",
+    "modular/js/36-sci-fi-resource-host.js": "73bd7baab18a5ea4c8a20fc6171ce4a46bf7748b6b221e6bdbf557ebf2dab9cb",
+    "modular/js/37-sci-fi-inspector.js": "45c234bdb7bb5e003669e120eb7c6a353d3cfc21195fbe2b590702dc2948514e",
+    "modular/js/39-capital-tactics.js": "fdcd3daf9002e9766321cafd8cf04789fcb77286e8e59dee00409448f1a174ce",
+    "modular/js/03-main.js": "98b80bd853d564d44ee9390be014c6d3043fa1aeaa77f2e44bcbecd0bf0bc653",
+    "modular/js/08-v2-ui.js": "02507d18bbce07a990ae23dd2fefcced29fe7841807222818b619d52d6555f82",
+    "modular/js/11-shipyard-ui.js": "51ed2a88f876ce6239c5236d20e333a1e7836c008f42ddf183934a72223bffed",
+    "modular/js/22-fleet-studio-ui.js": "99ab2e4c57e07fff28f7ce8431876a02d6aab466c9577d36490fae46dd5a17a7",
+    "Voidfront_Ancients_Ascendant.html": "f7be37fbfcd53575dad78b1ea2c2272ef2aa34f575eb837727969db7bf6fe711",
+    "tools/golden/rounds_cpu.json": "73146c98fec67caae286493d35d9ab3838756c5e5b63c91d4c28fe152f6dc216",
+    "tools/package-lock.json": "c92ed71cd3f726862bc735b68cc6d8c5d088771aa95e50e9509d3a472e522cef",
+    "tools/test-manifest.mjs": "d61b6ae00ca5004f6e3b2dc35a5fe4f689d21faa541355cca66dc83cbca290ae"
+  },
+  "latestWindowsRun": {
+    "id": 38352278885,
+    "url": "https://github.com/SalvatoreP888/voidfront-private/actions/runs/38352278885",
+    "head": "78e2013fe9d70e05dfce0f2fc6feb8be14d8d182",
+    "conclusion": "failure",
+    "failure": "Standalone Shipyard UI setup transition timed out after 13 passing checks; later steps skipped.",
+    "correction": "Wait for the requested side deployment and enabled button, then use a visible locator click with stable layout; all assertions retained.",
+    "retainedFeatureReports": [
+      {
+        "path": "_scratch/vf067/merge-ci-38352278885/_scratch/vf067-ci/modular/capital.json",
+        "checks": 54,
+        "sha256": "0957c7484fcdd5d6268a924966f2cb03af9c44e4ceff13c2710c75012b13180a"
+      },
+      {
+        "path": "_scratch/vf067/merge-ci-38352278885/_scratch/vf067-ci/modular/open_space.json",
+        "checks": 184,
+        "sha256": "f14e0b004aeb6b33984e7c35d9520b2aee0531a2cf5ef8ca5042750b7ba24bfc"
+      },
+      {
+        "path": "_scratch/vf067/merge-ci-38352278885/_scratch/vf067-ci/modular/spent-hulks.json",
+        "checks": 77,
+        "sha256": "f1511897661c9fcab1737d2b361f5c4ccc085a2e91ce9407f1713c14021f9e68"
+      },
+      {
+        "path": "_scratch/vf067/merge-ci-38352278885/_scratch/vf067-ci/standalone/capital.json",
+        "checks": 54,
+        "sha256": "0957c7484fcdd5d6268a924966f2cb03af9c44e4ceff13c2710c75012b13180a"
+      },
+      {
+        "path": "_scratch/vf067/merge-ci-38352278885/_scratch/vf067-ci/standalone/open_space.json",
+        "checks": 184,
+        "sha256": "c92b51fa848f1c780b18771468c4cbe723aa760dce9e86ec6ab8bc8bf304cd10"
+      },
+      {
+        "path": "_scratch/vf067/merge-ci-38352278885/_scratch/vf067-ci/standalone/spent-hulks.json",
+        "checks": 77,
+        "sha256": "650136cd2bf72923d4e9bfde1e283b603bd3a8bb0c06da047eccf38267a9f35d"
+      }
+    ]
+  },
+  "supplementalEvidence": {
+    "archive": "docs/evidence/vf067/merge-readiness.tar.gz",
+    "bytes": 536130,
+    "sha256": "d660b7e08e0436ce6bb3f79685a0469af6df8abe769bb38701f71fc8961b6bd0",
+    "rawFiles": [
+      {
+        "path": "_scratch/vf059/test-runs/2026-10-13T10-58-27-769Z-483582/host-bridge.json",
+        "sha256": "9caef3e9fdb05a347d03da88be76fc40346d2c9e7a0819d0698531677e150bf9",
+        "bytes": 3854
+      },
+      {
+        "path": "_scratch/vf059/test-runs/2026-10-13T10-58-27-769Z-483582/host-bridge.log",
+        "sha256": "77af9ae4bedcc43cf12734811f75f0a557adbd754466f647783f37153936c911",
+        "bytes": 1878
+      },
+      {
+        "path": "_scratch/vf059/test-runs/2026-10-13T10-58-27-769Z-483582/run.json",
+        "sha256": "07db00c2b848eb47344dde480b4e980545ccc981220526adb3819ce83e17f4f9",
+        "bytes": 11093
+      },
+      {
+        "path": "_scratch/vf059/test-runs/2026-10-13T10-58-27-769Z-483582/shipyard-vf_shipyard_report.json",
+        "sha256": "4ce28671fee66f363ead26522f4d966e7a4d3fe9b4a9c89d98da8c330a936d8a",
+        "bytes": 20988
+      },
+      {
+        "path": "_scratch/vf059/test-runs/2026-10-13T10-58-27-769Z-483582/shipyard.log",
+        "sha256": "45fa3e193ec7f1023c0360cf438660e41122fd0a6835e5a3f092697c123ffba3",
+        "bytes": 7804
+      },
+      {
+        "path": "_scratch/vf059/test-runs/2026-10-13T10-58-27-769Z-483582/standalone-build.log",
+        "sha256": "cfe8d1428745a54b71d58f32e7aaff3a492b0d9a2f7eb84c3442c12c9eb3a04f",
+        "bytes": 176
+      },
+      {
+        "path": "_scratch/vf059/test-runs/2026-10-13T10-58-27-769Z-483582/standalone-shipyard-vf_shipyard_report.json",
+        "sha256": "4ce28671fee66f363ead26522f4d966e7a4d3fe9b4a9c89d98da8c330a936d8a",
+        "bytes": 20988
+      },
+      {
+        "path": "_scratch/vf059/test-runs/2026-10-13T10-58-27-769Z-483582/standalone-shipyard.log",
+        "sha256": "45fa3e193ec7f1023c0360cf438660e41122fd0a6835e5a3f092697c123ffba3",
+        "bytes": 7804
+      },
+      {
+        "path": "_scratch/vf059/test-runs/2026-10-13T10-58-27-769Z-483582/standalone-specialist_registry.json",
+        "sha256": "ff4968d33ec24c2e843b3afe124e26c7df2042f83feb70d54bd53b2bea3fad51",
+        "bytes": 2703
+      },
+      {
+        "path": "_scratch/vf059/test-runs/2026-10-13T10-58-27-769Z-483582/standalone-specialist_registry.log",
+        "sha256": "02de747ccf2bdf9fbc1a5736effcded1023166eba291231a264aaac045bc6769",
+        "bytes": 1127
+      },
+      {
+        "path": "tools/regress_shipyard.mjs",
+        "sha256": "2e205b5c6592b0cd7bda0ca6a943104733147e23eb4cdbbfcdc430cc53ea4faa",
+        "bytes": 25530
+      },
+      {
+        "path": "_scratch/vf067/merge/run-readiness.mjs",
+        "sha256": "f255957489de6a6a8aa5b6dd12084ebadbb74b0a49029f0f51e23ab88773bd77",
+        "bytes": 312
+      },
+      {
+        "path": "_scratch/vf067/merge/repro-shipyard-handoff.mjs",
+        "sha256": "de4f423eaeed690c989792752bdbfdbceb44b47204bc7fb0bc6ba85d9390e08e",
+        "bytes": 7995
+      },
+      {
+        "path": "_scratch/vf067/merge/vf067-merge-repro-2.log",
+        "sha256": "1edb4da38ef3d4fc961a2ef05529e5ca22ba7e0bed26da1530ac6664944755b0",
+        "bytes": 12072
+      },
+      {
+        "path": "_scratch/vf067/merge/vf067-merge-ci-job.log",
+        "sha256": "89910fe05d69c9f5458704ad4305c29577ddd2542e1a411cbd9bf460c2327155",
+        "bytes": 3827501
+      },
+      {
+        "path": "_scratch/vf067/merge-ci-38352278885/_scratch/vf067-ci/modular/capital.json",
+        "sha256": "0957c7484fcdd5d6268a924966f2cb03af9c44e4ceff13c2710c75012b13180a",
+        "bytes": 963653
+      },
+      {
+        "path": "_scratch/vf067/merge-ci-38352278885/_scratch/vf067-ci/modular/open_space.json",
+        "sha256": "f14e0b004aeb6b33984e7c35d9520b2aee0531a2cf5ef8ca5042750b7ba24bfc",
+        "bytes": 80170
+      },
+      {
+        "path": "_scratch/vf067/merge-ci-38352278885/_scratch/vf067-ci/modular/spent-hulks.json",
+        "sha256": "f1511897661c9fcab1737d2b361f5c4ccc085a2e91ce9407f1713c14021f9e68",
+        "bytes": 25943
+      },
+      {
+        "path": "_scratch/vf067/merge-ci-38352278885/_scratch/vf067-ci/standalone/capital.json",
+        "sha256": "0957c7484fcdd5d6268a924966f2cb03af9c44e4ceff13c2710c75012b13180a",
+        "bytes": 963653
+      },
+      {
+        "path": "_scratch/vf067/merge-ci-38352278885/_scratch/vf067-ci/standalone/open_space.json",
+        "sha256": "c92b51fa848f1c780b18771468c4cbe723aa760dce9e86ec6ab8bc8bf304cd10",
+        "bytes": 80169
+      },
+      {
+        "path": "_scratch/vf067/merge-ci-38352278885/_scratch/vf067-ci/standalone/spent-hulks.json",
+        "sha256": "650136cd2bf72923d4e9bfde1e283b603bd3a8bb0c06da047eccf38267a9f35d",
+        "bytes": 25976
+      }
+    ]
+  },
+  "limits": [
+    "Five targeted gates do not constitute another complete 157-gate release.",
+    "Subsequent pull-request and main CI results remain unverified until their actual completion."
+  ]
+}
