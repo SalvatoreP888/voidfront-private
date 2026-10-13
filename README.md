@@ -313,3 +313,5 @@ an unsigned desktop archive, signing, distribution or packaged performance.
 - `CONTRIBUTING.md`, `SECURITY.md` — workflow and reporting policy
 
 The [VF066 fleet rebuild](docs/VF066_FLEET_REBUILD.md) expands Shipyard to 128 × 128 and rebuilds all 25 fleets under a separate saved design version. Existing saves retain their physical ships.
+
+The [VF067 battle lifecycle changes](docs/VF067_BATTLE_LIFECYCLE.md) add **Open space · Last fleet standing** to V3 Battle and Fleet Studio, bring capital firing stations forward, and retire irrecoverable hull remnants into fading physical wrecks. New battles enable cleanup automatically. For an older saved battle, enable **Retire spent hulls** under Debris Cleanup; recoverable ships and pending hazards remain protected. Integrated qualification is pending.

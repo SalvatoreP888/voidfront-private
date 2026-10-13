@@ -195,6 +195,18 @@ Player blueprints are not reauthored. Shipyard construction space increases to
 128 cells per side, with the existing physical radius bound and no cropping.
 Standalone remains generated from modular source. See VF066_FLEET_REBUILD.md.
 
+VF-067 implements the requested open-space elimination mode and closer capital
+engagement under explicit arena state and `capital-line-v1`. Capital goal
+postprocessing retains faction phase/memory and physical motion; an absent
+marker preserves archived tactics. `spent-hulks-v1` conservatively retires
+irrecoverable hulls, preserves pending hazards and finite salvage claims, and
+fixes inert charged engines blocking wreck expiry. Historical continuation
+keeps its original lifecycle until an explicit player opt-in. These are
+authorized gameplay changes, distinct from the escort-query optimization,
+which must retain complete ordered state and pixels. Timestep, actor budgets,
+weapon values and propulsion rates are unchanged. See
+[VF067 lifecycle and qualification](VF067_BATTLE_LIFECYCLE.md).
+
 1. Fixed `1/60` timestep and current subsystem cadences. Render
    interpolation may change presentation, never authoritative combat state.
 2. Preserve factions, weapon behavior, directional shields, shield surges,

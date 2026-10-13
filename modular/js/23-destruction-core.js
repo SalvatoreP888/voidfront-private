@@ -130,7 +130,7 @@
    }
    fragment.catastrophe=next;originBodies.set(fragment,originalBody(parent));healthCache.delete(parent);healthCache.delete(fragment);observedRevision.delete(parent);observedRevision.delete(fragment);onDamage(fragment,{by:parent.damageBy,cause:'section damage'});event(fragment,null,'section-detached',{source:ref(parent),mass:mass(fragment)});return next;
   }
-  function activeHazard(b){const s=b.catastrophe;return!!s&&(s.reactors.some(r=>r.status==='failing'&&r.charge>0)||s.magazines.some(r=>r.status==='failing'&&r.reserve>0)||s.engines.some(r=>r.charge>0)||queue.some(e=>e.body===ref(b)));}
+  function activeHazard(b){const s=b.catastrophe;return!!s&&(s.reactors.some(r=>r.status==='failing'&&r.charge>0)||s.magazines.some(r=>r.status==='failing'&&r.reserve>0)||s.engines.some(r=>r.charge>0&&(host.spentHulks?.()!==true||b.isWreck&&r.status!=='spent'&&health(b,r)>=.25))||queue.some(e=>e.body===ref(b)));}
   function hasHazardCells(b,indices){
    const s=b.catastrophe,v=hull(b);if(!s||!v?.mat||!Array.isArray(indices)&&!ArrayBuffer.isView(indices))return false;const selected=new Set(indices),overlap=r=>r.indices.some(i=>selected.has(i)&&v.mat[i]);
    return s.reactors.some(r=>r.charge>0&&r.status!=='safe'&&r.status!=='spent'&&overlap(r))||s.magazines.some(r=>r.reserve>0&&r.status!=='spent'&&overlap(r))||s.engines.some(r=>r.status!=='spent'&&(r.charge>0||!b.isWreck&&finite(b.componentState?.energy)>0&&health(b,r)>=.25)&&overlap(r));

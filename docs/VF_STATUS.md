@@ -1,6 +1,6 @@
 # Voidfront current status
 
-Updated 2026-10-12. This is the current navigation/index document. Source
+Updated 2026-10-13. This is the current navigation/index document. Source
 capabilities below are verified against the present modules; completed test
 results belong to the pinned verification reports, not this overview.
 
@@ -13,6 +13,11 @@ short balance diagnostics. Hardware 60 FPS and broader balancing remain pending.
 
 ## Implemented source capabilities
 
+- VF067 adds a compact open-space elimination map, closer capital firing stations,
+  exact escort-query filtering and conservative spent-hull retirement/fading.
+  Current archives preserve their marked rules; old battles can explicitly enable
+  lifecycle cleanup. Integrated qualification is pending. See
+  [battle lifecycle](VF067_BATTLE_LIFECYCLE.md) for behavior and measured limits.
 - V3 component fleets: 25 factions and 218 legal stock designs, original physical
   weapons, mounted thrusters and component/voxel damage. Existing archives retain
   their stored geometry/loadouts and versioned behavior.

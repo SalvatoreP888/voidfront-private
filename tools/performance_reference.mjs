@@ -3,8 +3,9 @@
 export const referenceBlocks={
   "js/03-main.js": [
     {
-      "optimized": "for(const bucket of componentTargetBuckets(s,radius+MAX_R))for(const ally of bucket)",
-      "reference": "for(const ally of tactical.near(s.x,s.y,radius+MAX_R,[]))"
+      "optimized": "const radius=Math.min(1800,sensorRange(s)),buckets=componentTargetBuckets(s,radius+MAX_R);",
+      "reference": "const radius=Math.min(1800,sensorRange(s)),buckets=[tactical.near(s.x,s.y,radius+MAX_R,[])];",
+      "count": 1
     },
     {
       "optimized": "function clearSteeringQueries(){steeringQueries.clear();steeringKernel.clear();contactKernel.clear();contactRegions=new WeakMap();contactRegionScratch.length=0;fighterCollisionList.length=0;fighterCollisions.build([]);steeringQueryHits=steeringQueryMisses=0;componentTargetQueries.clear();componentTargetBuild=componentTargetInsert=-1;componentTargetCells=null;componentTargetCell=0;}",
