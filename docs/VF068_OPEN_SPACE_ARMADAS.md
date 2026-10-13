@@ -7,7 +7,7 @@ between their frontmost hulls. Fighters screen the main warship line; carriers
 start behind it. The existing physical thrust, slow capital pacing, faction
 maneuvers, sensors, guns and collision rules handle the approach and battle.
 
-Every starting ship enters through the procedural warp portal, wake and hull
+Every ship in the default opening enters through the procedural warp portal, wake and hull
 stretch effects. Arrival runs on simulation time: small craft stabilize in
 1.7 seconds, normal capitals in 2.5, and flagships/bastions in 3.2. They cannot
 fire or propel themselves during stabilization. Reduced-motion/flash settings
@@ -33,7 +33,8 @@ Each side receives the classes its selected faction actually supports.
 An eight-class faction fields 162 ships. Legal bastions and spears add their own smaller groups. Capital-only fleets retain that doctrine;
 Militia does not acquire capital ships. Custom factions retain their authored
 roster counts. Explicit Fleet Studio scenes retain the exact selected counts,
-formation and separation rather than replacing the player's composition.
+formation and separation, beginning directly in their authored poses rather
+than replacing the player's composition with the default opening.
 
 ## Carriers
 
@@ -78,13 +79,24 @@ before changing the live world. Existing version-1 and version-2 arenas keep the
 original outcomes, blocked manual reinforcement and production behavior. Loading
 an old save does not enlarge its fleet or change its subsequent battle.
 
+Fresh saves also use allocator version 2 to preserve the fighter count from its
+last scheduled production poll. Loading a current battle no longer recomputes
+that count early and changes a carrier launch at the governor. Older allocator
+version-1 exports retain their original loader behavior. Keep current exports
+for a current reader; older builds reject the new allocator version.
+
 The source is `modular/`, including the pure `40-arena-armadas.js` planner.
 `python3 tools/build_monolith.py --manifest tools/build_manifest.json` generates
 the standalone HTML. No generated HTML is edited manually. The registry remains
 25 factions and 218 physical stock designs; fighter size, blaster balance,
 component damage, ship fractures, ammunition, shields and 1/60 simulation stay.
 
-Qualification results are recorded separately after the final checks finish.
+Qualification results and environment limits are recorded in
+[VF068 verification](VF068_VERIFICATION.md); all 163 required gates are verified across the full run and its archive
+follow-up. The reviewed [opening](images/vf068-arena-opening.png),
+[reinforcement arrival](images/vf068-arena-arrival.png) and
+[physical engagement](images/vf068-arena-engagement.png) captures come from
+the final runtime's full release run.
 Software CPU/Canvas verification does not establish gaming-hardware 60 FPS.
 Rollback uses the complete source and standalone at `56f3435`, preserving new
 version-3 exports for a compatible loader.

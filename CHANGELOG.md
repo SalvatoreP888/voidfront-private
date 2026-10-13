@@ -7,7 +7,7 @@
 - Keep powered carrier launches active, with real faction fighters, original launch periods, hangar queues and production governors. Automatic home waves, site production and inter-system travel stay off.
 - Version the mode to preserve older arenas, validate arrival phases on host/worker, and retain physical aftermath and finite wreck cleanup before completion.
 - Preserve the scheduled fighter production count in version-2 allocator checkpoints. Loading no longer changes a carrier launch at the production governor between count polls; older checkpoints retain their original loader behavior.
-- Add both-build armada, carrier, malformed-save, physical engagement and archive continuation checks. Verification results follow final qualification; no hardware frame-rate claim.
+- Add both-build armada, carrier, malformed-save, physical engagement and archive continuation checks. Verify all 163 required gates through the full release and archive follow-up, including both real 900-second, 2,000-ship endurance/replay passes. Preserve original failed reports and the separate historical Linux audit; Windows CI is blocked by account billing. See `docs/VF068_VERIFICATION.md`; no hardware frame-rate claim.
 
 ## 2026-10-13 — VF-067 open-space battles and spent-hull cleanup
 
