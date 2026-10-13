@@ -1084,7 +1084,8 @@
     }
     if (doc.runtime) {
       var rt=doc.runtime;
-      if(rt.version!==1||!Array.isArray(rt.pool)||!Array.isArray(rt.retired)||!Number.isSafeInteger(rt.nextImpactProjId)||rt.nextImpactProjId<1||!Number.isSafeInteger(rt.cap)||rt.cap<1||rt.pool.length>rt.cap) fail('VF_SAVE_SECTION','invalid projectile allocator');
+      if(![1,2].includes(rt.version)||!Array.isArray(rt.pool)||!Array.isArray(rt.retired)||!Number.isSafeInteger(rt.nextImpactProjId)||rt.nextImpactProjId<1||!Number.isSafeInteger(rt.cap)||rt.cap<1||rt.pool.length>rt.cap) fail('VF_SAVE_SECTION','invalid projectile allocator');
+      if(rt.version===2?(!Array.isArray(rt.fighterCount)||rt.fighterCount.length!==2||rt.fighterCount.some(function(n){return !Number.isSafeInteger(n)||n<0;})):rt.fighterCount!==undefined)fail('VF_SAVE_SECTION','invalid cached fighter production count');
       for(var list of [rt.pool,rt.retired]) for(var entry of list) {
         if(!Array.isArray(entry)||entry.length!==(list===rt.pool?2:3)||entry.slice(0,2).some(function(v){return v!==null&&(!Number.isSafeInteger(v)||v<0);})||list===rt.retired&&(!Number.isFinite(entry[2])||entry[2]<0||entry[2]>doc.savedAt.sim)) fail('VF_SAVE_SECTION','invalid projectile reuse identity');
       }

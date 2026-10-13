@@ -38,6 +38,18 @@ export interface SaveGlobals {
   wing: unknown;
 }
 
+export interface SaveProjectileRuntime {
+  version: 1 | 2;
+  /** Version 2 preserves the production governor's last scheduled count. */
+  fighterCount?: [number, number];
+  pool: Array<[number | null, number | null]>;
+  retired: Array<[number | null, number | null, number]>;
+  created: number; reused: number; cap: number; nextImpactProjId: number;
+  poolReferences?: Array<[number, number]>;
+  retiredReferences?: Array<[number, number]>;
+  specialists?: unknown;
+}
+
 export interface SaveDocument {
   magic: 'VF-SAVE';
   schema: 1;
@@ -57,6 +69,7 @@ export interface SaveDocument {
   rocks: unknown[];
   statics: unknown[];
   pending: Record<string, unknown>[];
+  runtime?: SaveProjectileRuntime;
 }
 
 export interface MigrationResult { doc: SaveDocument; migrated: boolean; migrations: string[]; }
@@ -75,6 +88,7 @@ export interface SaveAccess {
   setScalars(v: { sim: number; tick: number; seed: number; id: number; mode?: string; labMode?: boolean }): void;
   syncShips(ships: unknown[]): void;
   syncRoster(ships: unknown[]): void;
+  setRuntime?(runtime: SaveProjectileRuntime, retainedRounds?: unknown[], decodedRounds?: unknown[]): void;
   setSelected(ids: number[]): void;
   clearClaims(): void;
 }

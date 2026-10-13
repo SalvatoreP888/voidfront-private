@@ -1,5 +1,12 @@
 # Fidelity contract (non-negotiable, applies to every item)
 
+VF068 allocator version 2 saves the fighter production count from its last
+scheduled poll. It restores that count independently of the real unit roster,
+preserving carrier launches and RNG across a mid-poll checkpoint. Production
+governors and the existing 10-tick poll cadence are unchanged. Allocator
+version-1 archives retain their original loader behavior and captures; an old
+reader rejects version 2 rather than silently discarding the stored count.
+
 From master plan §2, condensed as the working gate list:
 
 VF-045 applies the user's requested heavy-impact correction to V2 only:

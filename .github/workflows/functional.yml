@@ -148,6 +148,9 @@ jobs:
             }
             node tools/regress_arena_armadas.mjs
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $env:VF_EVIDENCE_NAME = 'fighter-count-save.json'
+            node tools/regress_fighter_count_save.mjs
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
           $env:VF_BASE_URL = 'http://127.0.0.1:8742/'
           Remove-Item Env:VF_APP_PATH -ErrorAction SilentlyContinue
