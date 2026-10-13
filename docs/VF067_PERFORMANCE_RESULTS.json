@@ -1,0 +1,703 @@
+{
+  "label": "Software Linux CPU/Canvas diagnosis and uninstrumented matched pairs; no hardware FPS qualification",
+  "createdAt": "2026-10-13T04:56:58.370Z",
+  "ticks": 120,
+  "frames": 40,
+  "repeats": 5,
+  "sampleCount": 60,
+  "checks": 368,
+  "passedChecks": 368,
+  "failedChecks": [],
+  "fatal": null,
+  "browserErrors": [],
+  "candidateImmutable": true,
+  "sourceStillMatches": true,
+  "exactChecks": 60,
+  "servedSourceChecks": 60,
+  "nativeChecks": 60,
+  "matrix": [
+    {
+      "case": "synod:dominion:2000:dense",
+      "medians": {
+        "reference": {
+          "tickMs": 57.42083333308498,
+          "renderMs": 12.017499999701977
+        },
+        "candidate": {
+          "tickMs": 41.32500000024835,
+          "renderMs": 12.457500000298023
+        }
+      },
+      "medianTickPercent": -28.031347506693994,
+      "medianRenderPercent": 3.6613272361718963,
+      "pairs": [
+        {
+          "run": 0,
+          "tick": {
+            "reference": 59.306666666766006,
+            "candidate": 41.32500000024835,
+            "percent": -30.319806654374215
+          },
+          "render": {
+            "reference": 13.227499999850988,
+            "candidate": 12.457500000298023,
+            "percent": -5.821205817891817
+          },
+          "initialExact": true,
+          "futureExact": true,
+          "alive": [
+            1997,
+            1997
+          ]
+        },
+        {
+          "run": 1,
+          "tick": {
+            "reference": 58.688333333283666,
+            "candidate": 41.55833333333333,
+            "percent": -29.188083946209918
+          },
+          "render": {
+            "reference": 11.595000000298024,
+            "candidate": 12.972500000149012,
+            "percent": 11.880120740108513
+          },
+          "initialExact": true,
+          "futureExact": true,
+          "alive": [
+            1997,
+            1997
+          ]
+        },
+        {
+          "run": 2,
+          "tick": {
+            "reference": 57.42083333308498,
+            "candidate": 39.07833333338301,
+            "percent": -31.94398084280904
+          },
+          "render": {
+            "reference": 12.190000000596047,
+            "candidate": 16.907500000298022,
+            "percent": 38.69975389229947
+          },
+          "initialExact": true,
+          "futureExact": true,
+          "alive": [
+            1997,
+            1997
+          ]
+        },
+        {
+          "run": 3,
+          "tick": {
+            "reference": 56.946666666617,
+            "candidate": 41.42583333303531,
+            "percent": -27.255033950354534
+          },
+          "render": {
+            "reference": 11.919999999552966,
+            "candidate": 11.3375,
+            "percent": -4.886744962875933
+          },
+          "initialExact": true,
+          "futureExact": true,
+          "alive": [
+            1997,
+            1997
+          ]
+        },
+        {
+          "run": 4,
+          "tick": {
+            "reference": 57.314166666318975,
+            "candidate": 38.634166666617,
+            "percent": -32.59229102720147
+          },
+          "render": {
+            "reference": 12.017499999701977,
+            "candidate": 12.049999999254942,
+            "percent": 0.2704389394946549
+          },
+          "initialExact": true,
+          "futureExact": true,
+          "alive": [
+            1997,
+            1997
+          ]
+        }
+      ]
+    },
+    {
+      "case": "synod:dominion:1000:dense",
+      "medians": {
+        "reference": {
+          "tickMs": 29.07333333293597,
+          "renderMs": 10.522500000149012
+        },
+        "candidate": {
+          "tickMs": 21.69500000004967,
+          "renderMs": 10.335000000149012
+        }
+      },
+      "medianTickPercent": -25.37835358743572,
+      "medianRenderPercent": -1.7818959372520315,
+      "pairs": [
+        {
+          "run": 0,
+          "tick": {
+            "reference": 29.07333333293597,
+            "candidate": 22.217500000198683,
+            "percent": -23.581174040922914
+          },
+          "render": {
+            "reference": 11.652500000596046,
+            "candidate": 10.939999999850988,
+            "percent": -6.114567695418249
+          },
+          "initialExact": true,
+          "futureExact": true,
+          "alive": [
+            993,
+            993
+          ]
+        },
+        {
+          "run": 1,
+          "tick": {
+            "reference": 28.351666666815678,
+            "candidate": 22.533333333333335,
+            "percent": -20.52201516707458
+          },
+          "render": {
+            "reference": 10.314999999850988,
+            "candidate": 11.892499999701977,
+            "percent": 15.293262238233417
+          },
+          "initialExact": true,
+          "futureExact": true,
+          "alive": [
+            993,
+            993
+          ]
+        },
+        {
+          "run": 2,
+          "tick": {
+            "reference": 31.499999999503295,
+            "candidate": 21.69500000004967,
+            "percent": -31.12698412574042
+          },
+          "render": {
+            "reference": 10.607500000298023,
+            "candidate": 10.335000000149012,
+            "percent": -2.568937074158417
+          },
+          "initialExact": true,
+          "futureExact": true,
+          "alive": [
+            993,
+            993
+          ]
+        },
+        {
+          "run": 3,
+          "tick": {
+            "reference": 28.864999999602635,
+            "candidate": 19.724166666716336,
+            "percent": -31.667532766368033
+          },
+          "render": {
+            "reference": 10.522500000149012,
+            "candidate": 9.807499999552965,
+            "percent": -6.794963179718905
+          },
+          "initialExact": true,
+          "futureExact": true,
+          "alive": [
+            993,
+            993
+          ]
+        },
+        {
+          "run": 4,
+          "tick": {
+            "reference": 29.37000000004967,
+            "candidate": 21.655833333233993,
+            "percent": -26.265463625477125
+          },
+          "render": {
+            "reference": 10.502499999850988,
+            "candidate": 9.742499999701977,
+            "percent": -7.236372293832838
+          },
+          "initialExact": true,
+          "futureExact": true,
+          "alive": [
+            993,
+            993
+          ]
+        }
+      ]
+    },
+    {
+      "case": "synod:dominion:2000:distributed",
+      "medians": {
+        "reference": {
+          "tickMs": 62.79833333343267,
+          "renderMs": 9.764999999850989
+        },
+        "candidate": {
+          "tickMs": 46.53333333333333,
+          "renderMs": 9.985000000149011
+        }
+      },
+      "medianTickPercent": -25.900368905873737,
+      "medianRenderPercent": 2.2529441915143833,
+      "pairs": [
+        {
+          "run": 0,
+          "tick": {
+            "reference": 60.557499999801315,
+            "candidate": 46.79416666676601,
+            "percent": -22.727710577683137
+          },
+          "render": {
+            "reference": 9.275,
+            "candidate": 9.5375,
+            "percent": 2.8301886792452713
+          },
+          "initialExact": true,
+          "futureExact": true,
+          "alive": [
+            1989,
+            1989
+          ]
+        },
+        {
+          "run": 1,
+          "tick": {
+            "reference": 61.416666666666664,
+            "candidate": 43.456666666766004,
+            "percent": -29.242876526296868
+          },
+          "render": {
+            "reference": 9.369999999552965,
+            "candidate": 9.857500000298023,
+            "percent": 5.202774821433476
+          },
+          "initialExact": true,
+          "futureExact": true,
+          "alive": [
+            1989,
+            1989
+          ]
+        },
+        {
+          "run": 2,
+          "tick": {
+            "reference": 64.2633333330353,
+            "candidate": 47.534166666617,
+            "percent": -26.03221121400886
+          },
+          "render": {
+            "reference": 10.277499999105931,
+            "candidate": 10.214999999850988,
+            "percent": -0.6081245367100974
+          },
+          "initialExact": true,
+          "futureExact": true,
+          "alive": [
+            1989,
+            1989
+          ]
+        },
+        {
+          "run": 3,
+          "tick": {
+            "reference": 65.23666666671633,
+            "candidate": 46.53333333333333,
+            "percent": -28.669970875328943
+          },
+          "render": {
+            "reference": 9.764999999850989,
+            "candidate": 9.985000000149011,
+            "percent": 2.2529441915143833
+          },
+          "initialExact": true,
+          "futureExact": true,
+          "alive": [
+            1989,
+            1989
+          ]
+        },
+        {
+          "run": 4,
+          "tick": {
+            "reference": 62.79833333343267,
+            "candidate": 43.88499999990066,
+            "percent": -30.11757212267114
+          },
+          "render": {
+            "reference": 10.310000000149012,
+            "candidate": 10.132500000298023,
+            "percent": -1.721629484465792
+          },
+          "initialExact": true,
+          "futureExact": true,
+          "alive": [
+            1989,
+            1989
+          ]
+        }
+      ]
+    },
+    {
+      "case": "freeworlds:sporehost:1000:dense",
+      "medians": {
+        "reference": {
+          "tickMs": 13.025833333283662,
+          "renderMs": 7.032500000298024
+        },
+        "candidate": {
+          "tickMs": 13.70499999995033,
+          "renderMs": 6.834999999403953
+        }
+      },
+      "medianTickPercent": 5.213997824855143,
+      "medianRenderPercent": -2.808389632217567,
+      "pairs": [
+        {
+          "run": 0,
+          "tick": {
+            "reference": 13.025833333283662,
+            "candidate": 13.70499999995033,
+            "percent": 5.213997824855143
+          },
+          "render": {
+            "reference": 7.542499999701977,
+            "candidate": 6.807500000298023,
+            "percent": -9.744779574849128
+          },
+          "initialExact": true,
+          "futureExact": true,
+          "alive": [
+            1000,
+            1000
+          ]
+        },
+        {
+          "run": 1,
+          "tick": {
+            "reference": 15.52833333313465,
+            "candidate": 13.573333333432675,
+            "percent": -12.58988944763544
+          },
+          "render": {
+            "reference": 7.032500000298024,
+            "candidate": 6.902499999850988,
+            "percent": -1.8485602622328678
+          },
+          "initialExact": true,
+          "futureExact": true,
+          "alive": [
+            1000,
+            1000
+          ]
+        },
+        {
+          "run": 2,
+          "tick": {
+            "reference": 12.672499999900658,
+            "candidate": 15.349166666716338,
+            "percent": 21.121851780127532
+          },
+          "render": {
+            "reference": 6.560000000149012,
+            "candidate": 8.039999999850988,
+            "percent": 22.560975604700563
+          },
+          "initialExact": true,
+          "futureExact": true,
+          "alive": [
+            1000,
+            1000
+          ]
+        },
+        {
+          "run": 3,
+          "tick": {
+            "reference": 14.683333333084981,
+            "candidate": 12.405833333482345,
+            "percent": -15.510783198464184
+          },
+          "render": {
+            "reference": 7.2,
+            "candidate": 6.834999999403953,
+            "percent": -5.0694444527228715
+          },
+          "initialExact": true,
+          "futureExact": true,
+          "alive": [
+            1000,
+            1000
+          ]
+        },
+        {
+          "run": 4,
+          "tick": {
+            "reference": 12.481666666517656,
+            "candidate": 14.108333333333333,
+            "percent": 13.03244759114779
+          },
+          "render": {
+            "reference": 6.71499999910593,
+            "candidate": 6.810000000149012,
+            "percent": 1.4147431281568146
+          },
+          "initialExact": true,
+          "futureExact": true,
+          "alive": [
+            1000,
+            1000
+          ]
+        }
+      ]
+    },
+    {
+      "case": "freeworlds:sporehost:2000:distributed",
+      "medians": {
+        "reference": {
+          "tickMs": 29.620000000298024,
+          "renderMs": 7.025
+        },
+        "candidate": {
+          "tickMs": 27.636666666467985,
+          "renderMs": 7.067500000447035
+        }
+      },
+      "medianTickPercent": -6.695926177616762,
+      "medianRenderPercent": 0.6049822127691895,
+      "pairs": [
+        {
+          "run": 0,
+          "tick": {
+            "reference": 29.850833333283664,
+            "candidate": 26.533333333581687,
+            "percent": -11.113592584375077
+          },
+          "render": {
+            "reference": 7.365000000596046,
+            "candidate": 6.739999999850989,
+            "percent": -8.486082833597774
+          },
+          "initialExact": true,
+          "futureExact": true,
+          "alive": [
+            2000,
+            2000
+          ]
+        },
+        {
+          "run": 1,
+          "tick": {
+            "reference": 31.335000000397365,
+            "candidate": 28.631666666517656,
+            "percent": -8.62720068244911
+          },
+          "render": {
+            "reference": 7.025,
+            "candidate": 7.375,
+            "percent": 4.982206405693934
+          },
+          "initialExact": true,
+          "futureExact": true,
+          "alive": [
+            2000,
+            2000
+          ]
+        },
+        {
+          "run": 2,
+          "tick": {
+            "reference": 28.114166666815677,
+            "candidate": 30.224166666716336,
+            "percent": 7.505113080200876
+          },
+          "render": {
+            "reference": 6.502500000596046,
+            "candidate": 8.522500000149012,
+            "percent": 31.064974999889337
+          },
+          "initialExact": true,
+          "futureExact": true,
+          "alive": [
+            2000,
+            2000
+          ]
+        },
+        {
+          "run": 3,
+          "tick": {
+            "reference": 26.910833333432674,
+            "candidate": 27.505833332985638,
+            "percent": 2.2110054793946787
+          },
+          "render": {
+            "reference": 6.700000000745058,
+            "candidate": 6.8300000004470345,
+            "percent": 1.9402985027987985
+          },
+          "initialExact": true,
+          "futureExact": true,
+          "alive": [
+            2000,
+            2000
+          ]
+        },
+        {
+          "run": 4,
+          "tick": {
+            "reference": 29.620000000298024,
+            "candidate": 27.636666666467985,
+            "percent": -6.695926177616762
+          },
+          "render": {
+            "reference": 7.707500000298023,
+            "candidate": 7.067500000447035,
+            "percent": -8.30360038697686
+          },
+          "initialExact": true,
+          "futureExact": true,
+          "alive": [
+            2000,
+            2000
+          ]
+        }
+      ]
+    },
+    {
+      "case": "conclave:synod:2000:distributed",
+      "medians": {
+        "reference": {
+          "tickMs": 35.43249999955297,
+          "renderMs": 9.040000000596047
+        },
+        "candidate": {
+          "tickMs": 36.103333333383006,
+          "renderMs": 9.520000000298023
+        }
+      },
+      "medianTickPercent": 1.8932712448698208,
+      "medianRenderPercent": 5.309734509627506,
+      "pairs": [
+        {
+          "run": 0,
+          "tick": {
+            "reference": 33.09750000014901,
+            "candidate": 38.57333333343267,
+            "percent": 16.5445527102017
+          },
+          "render": {
+            "reference": 8.332500000298023,
+            "candidate": 9.520000000298023,
+            "percent": 14.251425142004525
+          },
+          "initialExact": true,
+          "futureExact": true,
+          "alive": [
+            1993,
+            1993
+          ]
+        },
+        {
+          "run": 1,
+          "tick": {
+            "reference": 34.99833333318432,
+            "candidate": 39.09500000029802,
+            "percent": 11.705319302246231
+          },
+          "render": {
+            "reference": 9.022499999403953,
+            "candidate": 8.910000000149012,
+            "percent": -1.2468827848420405
+          },
+          "initialExact": true,
+          "futureExact": true,
+          "alive": [
+            1993,
+            1993
+          ]
+        },
+        {
+          "run": 2,
+          "tick": {
+            "reference": 36.06583333313465,
+            "candidate": 34.108333333333334,
+            "percent": -5.427574573752903
+          },
+          "render": {
+            "reference": 9.040000000596047,
+            "candidate": 8.655000000447036,
+            "percent": -4.258849558889677
+          },
+          "initialExact": true,
+          "futureExact": true,
+          "alive": [
+            1993,
+            1993
+          ]
+        },
+        {
+          "run": 3,
+          "tick": {
+            "reference": 35.43249999955297,
+            "candidate": 33.495833333581686,
+            "percent": -5.465791761788507
+          },
+          "render": {
+            "reference": 9.740000000596046,
+            "candidate": 10.047500000149011,
+            "percent": 3.157084184128811
+          },
+          "initialExact": true,
+          "futureExact": true,
+          "alive": [
+            1993,
+            1993
+          ]
+        },
+        {
+          "run": 4,
+          "tick": {
+            "reference": 37.590000000099344,
+            "candidate": 36.103333333383006,
+            "percent": -3.9549525584262057
+          },
+          "render": {
+            "reference": 9.8,
+            "candidate": 10.817499999701976,
+            "percent": 10.382653058183422
+          },
+          "initialExact": true,
+          "futureExact": true,
+          "alive": [
+            1993,
+            1993
+          ]
+        }
+      ]
+    }
+  ],
+  "runtimeCommit": "fa6f06e54531ab730cdbb79deeafacf58f955ab9",
+  "standaloneSHA256": "f7be37fbfcd53575dad78b1ea2c2272ef2aa34f575eb837727969db7bf6fe711",
+  "snapshotManifestSHA256": "dfbb3d887dd114933c640350c6b089492fb7299a4c06e6e33cae47450ffd6ac7",
+  "rawReportOriginalPath": "_scratch/vf067/agents/astra_perf_final_v2/results/report.json",
+  "rawReportSHA256": "16142d529bba01f4d27b3798c97d92d2f76de4d167f553ef82ee1264d7925a22",
+  "host": {
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "logicalCpus": 5
+  },
+  "browser": "Chrome/154.0.8037.57",
+  "scope": "Archived identical 8ba checkpoints, capitalAdvance/spentHulks absent, no arena. CPU/Canvas, native WASM; no hardware FPS qualification."
+}

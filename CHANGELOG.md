@@ -3,11 +3,12 @@
 ## 2026-10-13 — VF-067 open-space battles and spent-hull cleanup
 
 - Add a compact open-space elimination toggle to V3 Battle and Fleet Studio, with physical fleet clearance, arena framing, portable scenes and delayed final-ordnance resolution.
+- Version new arenas to wait for physical wreck motion and finite tractor, salvage, infection and boarding aftermath before declaring an outcome. Preserve version-1 saved arenas and safe wreck fading when live-hull retirement is off.
 - Bring capital firing stations forward while preserving faction phases, player orders, mounted weapon facing and slow physical propulsion. Historical saves retain their original tactics.
 - Retire physically irrecoverable hull remnants after a 15-second grace period into intact salvageable wrecks. Preserve recoverable ships, real hazards, finite salvage claims and launched rounds; fade and remove settled wrecks from collision work.
 - Fix charged, broken detached engines retaining wrecks indefinitely. Add an explicit archive opt-in under Debris Cleanup and version the lifecycle in saves.
 - Filter escort classes already ignored by faction goals before expensive distance checks. Preserve ordered state, physical systems and simulation cadence; record matched CPU measurements and limitations in `docs/VF067_BATTLE_LIFECYCLE.md`.
-- Fix Frontier roster eligibility and the Fleet Studio queued-close race; regenerate standalone from modular source. Integrated release qualification is pending.
+- Fix Frontier roster eligibility and the Fleet Studio queued-close race; regenerate standalone from modular source. All 157 required release gates and both actual 900-second 2,000-ship soaks pass at `fa6f06e`; the historical Linux audit remains a separate negative. Final CPU matrix passes 368 checks, with repeatable Synod/Dominion tick gains and mixed/adverse other timings. Record full evidence, hardware limits and the next optimization plan in `docs/VF067_VERIFICATION.md`.
 
 ## 2026-10-12 — VF-066 Shipyard and physical fleet rebuild
 

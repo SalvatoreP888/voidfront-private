@@ -20,7 +20,7 @@ The silhouettes follow each fleet’s visual language, with class proportions an
 
 ## Verification
 
-Qualification is recorded after the required suites finish. Initial targeted results: 2,205 pure checks across 218 ships; both-build current and historical exact 120-tick save continuations, all actual stock spawns, blaster fighters and editor resizing pass. The browser screenshots use the same physical part renderer as the game. Blueprint gallery thumbnails fit their panels; battle retains compact fighter/world proportions. CPU/Canvas evidence does not qualify native WebGPU throughput or 60 FPS on gaming hardware.
+The [final VF067 release](VF067_VERIFICATION.md) qualifies the integrated fleet/editor source at `fa6f06e`: all 157 required gates and both 900-second soaks pass. Targeted results include 2,205 pure checks across 218 ships; both-build current and historical exact 120-tick save continuations, all actual stock spawns, blaster fighters and editor resizing. The browser screenshots use the same physical part renderer as the game. Blueprint gallery thumbnails fit their panels; battle retains compact fighter/world proportions. CPU/Canvas evidence does not qualify native WebGPU throughput or 60 FPS on gaming hardware.
 
 ## Rollback
 

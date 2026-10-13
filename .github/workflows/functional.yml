@@ -609,6 +609,7 @@ jobs:
             _scratch/vf064-ci/
             _scratch/vf066-ci/
             _scratch/vf065-ci/
+            _scratch/vf067-ci/
 # V3 intentionally replaces stock geometry and makes grid ships mandatory.
 # Old edition-selection/pixel goldens cannot describe these new ships. Blocking
 # gates cover new V3 behavior, unchanged physical impact rules, complete native

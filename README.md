@@ -7,7 +7,7 @@ also supports custom rosters and repeatable matchups. Fixed-step simulation (`1/
 CPU reference path plus WebGPU-accelerated motion/contact paths, Canvas 2D
 fallback renderer, deterministic regression fixtures.
 
-> **Status (2026-10-12):** private pre-release. Performance evidence uses
+> **Status (2026-10-13):** private pre-release. Performance evidence uses
 > **CPU/Canvas or software rendering (SwiftShader)** — no hardware-GPU
 > numbers exist yet. Do not quote FPS or battle-size support claims beyond
 > `docs/ALPHA_ENVELOPE.md`. No open-source license has been chosen yet; see
@@ -291,9 +291,11 @@ an unsigned desktop archive, signing, distribution or packaged performance.
 ## Docs
 
 - [Current status](docs/VF_STATUS.md) — implemented capabilities and qualification limits
-- [VF065 expansion verification](docs/VF065_EXPANSION_VERIFICATION.md) — 25-faction source inventory and pending final qualification
+- [VF065 expansion verification](docs/VF065_EXPANSION_VERIFICATION.md) — 25-faction source inventory and completed software qualification
 - [V3 faction fleets](docs/V3_FACTIONS.md) — six expansion rosters, doctrines and weapon counterplay
 - [Fighter ammunition containment](docs/VF065_FIGHTER_COMBAT_FIX.md) — separately versioned reproduced bug correction
+- [VF067 verification](docs/VF067_VERIFICATION.md) — final release, long battles, measured CPU gains and adverse results
+- [Next performance slice](docs/VF067_NEXT_PERFORMANCE_PLAN.md) — remaining traversal, propulsion and full-frame qualification
 - [VF-062 performance plan](docs/VF062_PERFORMANCE_PLAN.md) — next movement, targeting and 60 FPS qualification work
 - [VF-061 verification](docs/VF061_VERIFICATION.md) — destruction, factions, physics, shields and measured performance
 - [VF-061 code review](docs/VF061_CODE_REVIEW.md) — confirmed bugs and coverage
@@ -314,4 +316,4 @@ an unsigned desktop archive, signing, distribution or packaged performance.
 
 The [VF066 fleet rebuild](docs/VF066_FLEET_REBUILD.md) expands Shipyard to 128 × 128 and rebuilds all 25 fleets under a separate saved design version. Existing saves retain their physical ships.
 
-The [VF067 battle lifecycle changes](docs/VF067_BATTLE_LIFECYCLE.md) add **Open space · Last fleet standing** to V3 Battle and Fleet Studio, bring capital firing stations forward, and retire irrecoverable hull remnants into fading physical wrecks. New battles enable cleanup automatically. For an older saved battle, enable **Retire spent hulls** under Debris Cleanup; recoverable ships and pending hazards remain protected. Integrated qualification is pending.
+The [VF067 battle lifecycle changes](docs/VF067_BATTLE_LIFECYCLE.md) add **Open space · Last fleet standing** to V3 Battle and Fleet Studio, bring capital firing stations forward, and retire irrecoverable hull remnants into fading physical wrecks. New battles enable cleanup automatically. For an older saved battle, enable **Retire spent hulls** under Debris Cleanup; recoverable ships and pending hazards remain protected. Required software qualification passes all 157 release gates and both 900-second soaks; see [exact results and limits](docs/VF067_VERIFICATION.md).

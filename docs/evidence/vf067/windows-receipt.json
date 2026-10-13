@@ -1,0 +1,39 @@
+{
+  "kind": "supplemental-windows-evidence",
+  "runId": 38343240292,
+  "archive": "windows-38343240292.tar.gz",
+  "bytes": 500404,
+  "sha256": "47ccca10cdd876842c383849415f3d15307a9da4ab00bcbcf58969138454c50c",
+  "rawFiles": [
+    {
+      "path": "_scratch/vf067/windows-fa6f06e-run.json",
+      "sha256": "d20a4bd144b90f78d720880869a30928eb2c5adf083c4dc7f55013c5cd68f5f3",
+      "bytes": 7307
+    },
+    {
+      "path": "_scratch/vf067/agents/astra_review/windows-38343240292.log",
+      "sha256": "69c917446083462ebce8a4989794f9180ed27118c7a49782c1a289654a831c6c",
+      "bytes": 4434918
+    },
+    {
+      "path": "_scratch/vf067/windows-fa6f06e/_scratch/vf057-battle-soak-ci.json",
+      "sha256": "10ecae2d576233ee79afb457ce2b5e6de7f2b29348af83286e825974d40b9fb8",
+      "bytes": 165886
+    },
+    {
+      "path": "_scratch/vf067/windows-fa6f06e/_scratch/vf065-ci/standalone/sci-fi-fleets.json",
+      "sha256": "e0a21bdf7bc39e4692bba59629439292439ae5f560a7b751a7c54f32919149b2",
+      "bytes": 508324
+    },
+    {
+      "path": "_scratch/vf067/agents/astra_review/WINDOWS_VERIFICATION.json",
+      "sha256": "97d0d381f45f9b4007985baf7179205cfca61defedd8f02d750e51264eeabd33",
+      "bytes": 16412
+    }
+  ],
+  "derivedVerification": {
+    "path": "docs/VF067_WINDOWS_VERIFICATION.json",
+    "sha256": "d903ea03d8b35f4f124e33b9ecd41608abbc94cb2b93cb56bad7f7a1769783b6"
+  },
+  "note": "Independent supplement; original Linux CAS receipt/chunks are unchanged. Missing feature JSON was never uploaded; exact counts are preserved in the Actions full log."
+}

@@ -4,6 +4,12 @@ Updated 2026-10-13. This is the current navigation/index document. Source
 capabilities below are verified against the present modules; completed test
 results belong to the pinned verification reports, not this overview.
 
+**VF067 source: required software qualification complete; draft review open.**
+The final `fa6f06e` runtime passes 157 required release suites, both actual
+900-second 2,000-ship soaks and a 368-check source-matched CPU matrix. The
+[VF067 verification](VF067_VERIFICATION.md) separates the historical Linux
+audit failure, adverse timings, nonportable transient pixels and hardware limits.
+
 **VF065 expansion status: required software qualification complete; draft review open.**
 Source registers 25 factions and 218 stock designs. Core 55, smoke 73, compatibility
 37 and release 143 required suites pass, with two actual 900-second soaks.
@@ -16,7 +22,7 @@ short balance diagnostics. Hardware 60 FPS and broader balancing remain pending.
 - VF067 adds a compact open-space elimination map, closer capital firing stations,
   exact escort-query filtering and conservative spent-hull retirement/fading.
   Current archives preserve their marked rules; old battles can explicitly enable
-  lifecycle cleanup. Integrated qualification is pending. See
+  lifecycle cleanup. Required software qualification is complete. See
   [battle lifecycle](VF067_BATTLE_LIFECYCLE.md) for behavior and measured limits.
 - V3 component fleets: 25 factions and 218 legal stock designs, original physical
   weapons, mounted thrusters and component/voxel damage. Existing archives retain
