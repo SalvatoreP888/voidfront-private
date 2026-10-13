@@ -12,14 +12,15 @@ The silhouettes follow each fleet’s visual language, with class proportions an
 
 - Stock grid dimensions and allocated voxel counts remain unchanged. The enlarged editor does not multiply stock fleet volume allocations.
 - Fitted reactors, shields, propulsion, ammunition, hangars, cooling and weapon components remain physical and destructible. Structural cells and support paths are rebuilt; this changes damage exposure and fractures.
-- Fighters retain their compact world scale and one four-damage blaster every 0.60 seconds. Energy-only historical layouts have real structural space for the required magazine refit. Fighter reactor/magazine containment remains active.
+- Fighter engine bays are reserved before room packing to keep their forward thrust balanced. Fighters retain their compact world scale and one four-damage blaster every 0.60 seconds. Energy-only historical layouts have real structural space for the required magazine refit. Fighter reactor/magazine containment remains active.
 - Fresh V3 battles save `fleet-hulls-v1` in player rules and V3 extras. Unknown, mismatched or incompatible markers are rejected before committing a load.
 - Archives without this marker keep their saved physical geometry **and the old presets for future production/reinforcements**. Reset starts the current design version. Player-authored custom blueprints are not rebuilt.
+- New-hull science-fiction mounts wait for alignment appropriate to the target’s angular size. This fixes off-axis misses without forcing contacts or bypassing material damage.
 - Fleet Studio, Shipyard and V3 Battle share the same stock preset path. The historical `VFComponents.preset` API remains the frozen geometry source; `redesign` is the explicit pure construction operation.
 
 ## Verification
 
-Qualification is recorded after the required suites finish. Initial targeted results: 2,190 pure assertions across 218 ships; both-build current and historical exact 120-tick save continuations, all actual stock spawns, blaster fighters and editor resizing pass. The browser screenshots use the same physical part renderer as the game. CPU/Canvas evidence does not qualify native WebGPU throughput or 60 FPS on gaming hardware.
+Qualification is recorded after the required suites finish. Initial targeted results: 2,204 pure checks across 218 ships; both-build current and historical exact 120-tick save continuations, all actual stock spawns, blaster fighters and editor resizing pass. The browser screenshots use the same physical part renderer as the game. Blueprint gallery thumbnails fit their panels; battle retains compact fighter/world proportions. CPU/Canvas evidence does not qualify native WebGPU throughput or 60 FPS on gaming hardware.
 
 ## Rollback
 

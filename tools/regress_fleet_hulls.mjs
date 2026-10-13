@@ -20,6 +20,21 @@ try{
   const fighter=result.rows.find(r=>r.type==='fighter'),capital=result.rows.find(r=>r.type==='cruiser');
   if(fighter)check(key+': tiny fighter carries one blaster',fighter.parts.length===1&&fighter.parts[0]==='fighterBlaster'&&(!capital||fighter.radius<capital.radius*.18),{fighter,capital});
  }
+ const delivery=await page.evaluate(async()=>{
+  const g=vf(),v=g.__v3,t=g.__test,C=VFComponents;
+  await v.start({...v.configuration(),defender:'sporehost',attacker:'machine',seed:66013,production:false,reinforceDefender:false,reinforceAttacker:false,customFactions:[],scene:undefined,rules:v.defaultRules()});t.pause(true);
+  const st=t.state();for(const b of st.ships)b.alive=false;for(const k of ['rounds','wrecks','chips','pending','rocks','statics'])st[k].length=0;t.__save.syncRoster(st.ships);
+  const source=t.spawn(0,'flagship',71000,42000,false),target=t.spawn(1,'cruiser',71700,42000,false);
+  for(const b of [source,target]){b.warp=0;b.homeStart=null;b.departAt=0;b.angle=b.turret=0;b.vx=b.vy=b.driveOmega=b.impactSpin=0;b.scan=b.reload=b.aiNext=b.launch=9999;b.order={kind:'hold',x:b.x,y:b.y};b.arsenal=b.extraArsenal=null;}
+  source.target=target;source.order={kind:'attack',id:target.id};target.target=null;t.refreshSpatialIndex();
+  const index=source.model.blueprint.parts.findIndex(p=>p.kind==='breachSporePod'),part=source.model.blueprint.parts[index],m=source.componentState.mounts[index],kit=C.weapons.breachSporePod;
+  m.cooldown=0;const reserve=()=>source.catastrophe.magazines.reduce((n,r)=>n+r.reserve,0),ammo=reserve(),energy=source.componentState.energy;let round=null;
+  for(let i=0;i<600&&!round;i++){t.updateSciFiMount(source,m,part,index,kit);round=st.rounds.find(p=>p.source===source.id&&p.sciFi?.kind==='breachSporePod');}
+  if(!round)return{fired:false};const launch={x:round.x,y:round.y,vx:round.vx,vy:round.vy};
+  for(let i=0;i<1200&&st.rounds.includes(round);i++){t.updateRounds();t.flushDamage();}
+  const colonies=g.__sciFi.controller().capture().sporehost.colonies;return{fired:true,launch,ammoSpent:ammo-reserve(),energySpent:energy-source.componentState.energy,colony:colonies.some(c=>c.bodyId===target.id),survived:target.alive,finite:t.invariants().finite};
+ });
+ check('A rebuilt off-axis capital mount physically delivers a paid pod onto surviving hull material',delivery.fired&&delivery.ammoSpent===6&&delivery.energySpent===8&&delivery.colony&&delivery.survived&&delivery.finite,delivery);
  const replay=await page.evaluate(async()=>{
   const v=vf().__v3,t=vf().__test,canon=x=>JSON.stringify((function sort(v){return Array.isArray(v)?v.map(sort):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().filter(k=>k!=='_staticMark').map(k=>[k,sort(v[k])])):v;})(x));
   const records=[];for(const modern of [true,false]){
@@ -45,7 +60,7 @@ try{
  const atlas=await page.evaluate(()=>{
   const C=VFComponents,c=document.createElement('canvas');c.width=1600;c.height=2600;const g=c.getContext('2d');g.fillStyle='#07101b';g.fillRect(0,0,c.width,c.height);
   const rows=vf().__v3.factions(),types=['fighter','bomber','frigate','destroyer','cruiser','battleship','carrier','flagship','bastion','spear'];
-  rows.forEach((f,row)=>{const y=30+row*102;g.fillStyle='#d5e4f4';g.font='bold 15px sans-serif';g.fillText(f.name,12,y);f.classes.forEach(type=>{const col=types.indexOf(type),bp=C.fighterRefit(C.refit(C.redesign(C.preset(f.key,type,VF2Assets)))),cell=Math.min(146/bp.width,68/bp.height),x=10+col*158+(146-bp.width*cell)/2;const sprite=document.createElement('canvas');sprite.width=bp.width*12;sprite.height=bp.height*12;const paint=sprite.getContext('2d');for(const p of bp.parts)C.paintPart(paint,p,p.x*12,p.y*12,12,1,false,f.key,false,bp);g.drawImage(sprite,x,y+8,bp.width*cell,bp.height*cell);g.fillStyle='#849bb1';g.font='11px sans-serif';g.fillText(type,12+col*158,y+88);});});
+  rows.forEach((f,row)=>{const y=30+row*102;g.fillStyle='#d5e4f4';g.font='bold 15px sans-serif';g.fillText(f.name,12,y);f.classes.forEach(type=>{const col=types.indexOf(type),bp=C.fighterRefit(VFCombatRefinement.reinforceBlueprint(C.refit(C.redesign(C.preset(f.key,type,VF2Assets))),C)),cell=Math.min(146/bp.width,68/bp.height),x=10+col*158+(146-bp.width*cell)/2;const sprite=document.createElement('canvas');sprite.width=bp.width*12;sprite.height=bp.height*12;const paint=sprite.getContext('2d');for(const p of bp.parts)C.paintPart(paint,p,p.x*12,p.y*12,12,1,false,f.key,false,bp);g.drawImage(sprite,x,y+8,bp.width*cell,bp.height*cell);g.fillStyle='#849bb1';g.font='11px sans-serif';g.fillText(type,12+col*158,y+88);});});
   return c.toDataURL('image/png').split(',')[1];
  });fs.writeFileSync(directory+'/all-faction-hulls.png',Buffer.from(atlas,'base64'));
  check('No browser errors',errors.length===0,errors);

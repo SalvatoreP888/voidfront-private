@@ -96,7 +96,9 @@
   const rooms=bp.parts.map((p,index)=>({p,index,size:C.size(p)})).filter(({p})=>!structural.has(p.kind));
   // Fit large physical rooms first. Keep their original record order so weapon
   // mount updates and magazine ownership are deterministic.
-  const fitted=new Map();rooms.sort((a,b)=>b.size.w*b.size.h-a.size.w*a.size.h||a.index-b.index);
+  const fitted=new Map();rooms.sort((a,b)=>
+   (bp.shipClass==='fighter'?(a.p.kind==='thruster'?-1:0)-(b.p.kind==='thruster'?-1:0):0)||
+   b.size.w*b.size.h-a.size.w*a.size.h||a.index-b.index);
   for(const {p,index,size}of rooms){
    let tx=(p.x+size.w/2)/bp.width*width,ty=(p.y+size.h/2)/bp.height*height;
    if(p.kind==='thruster'){tx=width*.14;ty=height*(ty<height/2?.32:.68);}

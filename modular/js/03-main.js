@@ -828,6 +828,11 @@ function guideSciFiProjectile(p){
  const angle=Math.atan2(p.vy,p.vx),aim=Math.atan2(target.y-p.y,target.x-p.x),next=angle+clamp(angdiff(aim,angle),-guide.turn*DT,guide.turn*DT),speed=Math.hypot(p.vx,p.vy);
  changeFlight(p,Math.cos(next)*speed,Math.sin(next)*speed,'powered plasma guidance');
 }
+function componentAimTolerance(target,pose){
+ // A fixed 0.10-radian cone can miss an entire small hull from a capital's
+ // off-axis mount. Wait for the actual angular target size; no hit is forced.
+ return hullDesignsEnabled?Math.min(.10,Math.max(.001,(target.r||.8)*.15/Math.max(1,dist(pose,target)))):.10;
+}
 function updateSciFiMount(s,m,part,index,kit){
  if(!sciFiEnabled||s.sciFiDecoy)return;ensureSciFiRuntime();const state=s.componentState,out=state.output,heading=s.angle+part.rotation*Math.PI/2,speed=kit.speed?pacedShotSpeed(kit.speed,kit.kind):100000;
  let target=null,aim=null,pose=null;if(kit.arc<Math.PI)m.angle=heading+clamp(angdiff(m.angle,heading),-kit.arc,kit.arc);
@@ -842,7 +847,7 @@ function updateSciFiMount(s,m,part,index,kit){
    }else{const previous=m.targetId;target=s.order?.kind==='attack'?s.target:saucerMountTarget(s,m,kit);m.targetId=previous;}
    if(!target||target.team===s.team||target.transit||target.warp>0||target.alive===false)return null;
    aim=aimVector(s,target,speed,pose.x,pose.y);if(kit.arc<Math.PI&&Math.abs(angdiff(aim.angle,heading))>kit.arc)return null;m.angle+=clamp(angdiff(aim.angle,m.angle),-(kit.tracking||2)*DT,(kit.tracking||2)*DT);if(kit.arc<Math.PI)m.angle=heading+clamp(angdiff(m.angle,heading),-kit.arc,kit.arc);
-   if(Math.abs(angdiff(aim.angle,m.angle))>.10||dist(pose,target)>kit.range+(target.r||0)||!terranClearLane(s,pose.x,pose.y,target.x+(target.vx||0)*aim.time,target.y+(target.vy||0)*aim.time,.6))return null;
+   if(Math.abs(angdiff(aim.angle,m.angle))>componentAimTolerance(target,pose)||dist(pose,target)>kit.range+(target.r||0)||!terranClearLane(s,pose.x,pose.y,target.x+(target.vx||0)*aim.time,target.y+(target.vy||0)*aim.time,.6))return null;
    return{id:target.id||target._impactId||1};
   },
   fire(solution,options={}){
