@@ -7,7 +7,7 @@ export function setupSustainedBattle({kind='mixed',ships:requestedShips,armament
  for(const [value,select]of [[defender,faction],[requestedAttacker,attacker]])if(value!==undefined&&(typeof value!=='string'||![...select.options].some(option=>option.value===value)))throw new Error('Unknown sustained battle faction '+value);
  faction.value=defender??(kind==='veyra'?'veyra':kind==='machine'?'machine':kind==='militia'?'militia':'aegis');faction.dispatchEvent(new Event('change'));t.pause(true);
  attacker.value=requestedAttacker??(kind==='veyra'?'aegis':kind==='machine'?'machine':'xenohive');attacker.dispatchEvent(new Event('change'));t.pause(true);
- if(t.resetWithArmaments&&(armaments!==undefined||expansionOff||compactOff))t.resetWithArmaments(armaments===undefined?true:armaments,{...(expansionOff?{catastrophe:false,exotics:false}:{}),...(compactOff?{compactFighters:false}:{})});else document.getElementById('reset').click();t.pause(true);const st=t.state();
+ if(t.resetWithArmaments&&(armaments!==undefined||expansionOff||compactOff))t.resetWithArmaments(armaments===undefined?true:armaments,{...((expansionOff||compactOff)?{hullDesigns:false,capitalAdvance:false,spentHulks:false}:{}),...(expansionOff?{catastrophe:false,exotics:false}:{}),...(compactOff?{compactFighters:false}:{})});else document.getElementById('reset').click();t.pause(true);const st=t.state();
  Object.assign(st.options,{production:true,reinforce:true,director:false,shakes:false,speed:1});
  // Exercise the existing player-selectable maximum debris lifetime without
  // changing the game's default or any lifetime rule.

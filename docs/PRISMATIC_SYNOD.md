@@ -1,5 +1,9 @@
 # Prismatic Synod
 
+Current V3 fighter deployments use one slower, lower-damage blaster; the original
+faction weapon systems remain on larger classes and in historical saves. See
+[fighter balance](FIGHTER_BLASTER_BALANCE.md) for the physical refit and activation.
+
 The Synod commits behind directional shields, spends the same live reserve on
 charged attacks, and pulls back when depleted. Pale ceramic arc shells surround
 indigo channels and genuine open bays. This is an original fleet; its outlines,

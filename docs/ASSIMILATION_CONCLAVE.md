@@ -1,5 +1,9 @@
 # Assimilation Conclave
 
+Current V3 fighter deployments use one slower, lower-damage blaster; the original
+faction weapon systems remain on larger classes and in historical saves. See
+[fighter balance](FIGHTER_BLASTER_BALANCE.md) for the physical refit and activation.
+
 The Conclave fights as a slow, shielded grappling line. Its graphite citadels
 have offset faceted bodies, attached service arms and genuine empty lattice
 wells. Emerald conduits expose the physical emitter locations. The eight

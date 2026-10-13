@@ -1,5 +1,9 @@
 # Sporehost Communion
 
+Current V3 fighter deployments use one slower, lower-damage blaster; the original
+faction weapon systems remain on larger classes and in historical saves. See
+[fighter balance](FIGHTER_BLASTER_BALANCE.md) for the physical refit and activation.
+
 The Communion fights through exposed material. Its crooked living scaffolds carry grafted plates, open structural bays and offset roots. Each of its eight hulls has an individually authored connected component plan; the openings are real empty cells. This faction uses Voidfront's ordinary reactor, crew, directional shield, magazine, thruster, damage and fracture systems.
 
 | Class | Stock hull | Role |

@@ -1,5 +1,29 @@
 # Voidfront — Changelog
 
+## 2026-10-13 — VF-067 open-space battles and spent-hull cleanup
+
+- Add a compact open-space elimination toggle to V3 Battle and Fleet Studio, with physical fleet clearance, arena framing, portable scenes and delayed final-ordnance resolution.
+- Version new arenas to wait for physical wreck motion and finite tractor, salvage, infection and boarding aftermath before declaring an outcome. Preserve version-1 saved arenas and safe wreck fading when live-hull retirement is off.
+- Bring capital firing stations forward while preserving faction phases, player orders, mounted weapon facing and slow physical propulsion. Historical saves retain their original tactics.
+- Retire physically irrecoverable hull remnants after a 15-second grace period into intact salvageable wrecks. Preserve recoverable ships, real hazards, finite salvage claims and launched rounds; fade and remove settled wrecks from collision work.
+- Fix charged, broken detached engines retaining wrecks indefinitely. Add an explicit archive opt-in under Debris Cleanup and version the lifecycle in saves.
+- Filter escort classes already ignored by faction goals before expensive distance checks. Preserve ordered state, physical systems and simulation cadence; record matched CPU measurements and limitations in `docs/VF067_BATTLE_LIFECYCLE.md`.
+- Fix Frontier roster eligibility and the Fleet Studio queued-close race; regenerate standalone from modular source. All 157 required release gates and both actual 900-second 2,000-ship soaks pass at `fa6f06e`; the historical Linux audit remains a separate negative. Final CPU matrix passes 368 checks, with repeatable Synod/Dominion tick gains and mixed/adverse other timings. Record full evidence, hardware limits and the next optimization plan in `docs/VF067_VERIFICATION.md`.
+
+## 2026-10-12 — VF-066 Shipyard and physical fleet rebuild
+
+- Expand construction grids to 128 × 128, start new drafts at 48 × 32, add Fit and 800% zoom, and fit grid labels to the available scale. Preserve resize undo, cropping rejection and front indicators.
+- Rebuild all 25 faction architectures and 218 physical stock hulls while preserving fitted system counts, update order, compact blaster fighters and stock voxel allocations.
+- Save the separate `fleet-hulls-v1` rule; keep historical hulls and their future production presets, reject incompatible host/worker imports, and preserve custom factions.
+- Add pure and both-build hull/editor/save regression coverage and a complete rendered roster. See `docs/VF066_FLEET_REBUILD.md` for qualification and rollback.
+
+## 2026-10-12 — Fighter blaster balance
+
+- Give fresh V3 fighters one physical blaster based on the Coalition's Sting Dart: 4 damage every 0.60 seconds, 650 range and reduced armor penetration. Retain the orange bolt and original projectile speed/mass; nominal mount damage per second falls about 79%.
+- Remove fighter beam/missile/exotic mounts and their implicit native arsenals. Refit stock, custom, produced and drone fighters consistently while keeping occupied hull silhouettes connected. Fit real ammunition supply into available armor when needed.
+- Limit the fighter editor to one blaster and preserve actual repair-drone service. Version the rule in saves, keep historical unmarked weapons, and reject invalid markers in both import paths.
+- Add physical firing, momentum, autonomous approach, carrier/import and save-continuation coverage for both builds. Generate standalone from modular source. See `docs/FIGHTER_BLASTER_BALANCE.md` for exact verification and scope.
+
 ## 2026-10-12 — VF-065: five-faction expansion release candidate
 
 - Add Prismatic Synod, Obsidian Dominion, Free Worlds Coalition, Sporehost Communion and Assimilation Conclave: forty separately authored connected ships and twenty physically mounted signature systems. Retain the twenty previous factions and 178 exact physical designs; the complete source registry reaches 25 factions and 218 ships.

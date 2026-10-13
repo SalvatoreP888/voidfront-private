@@ -2,6 +2,7 @@
 // exact. Full-browser qualification separately checks real thrust and weapons.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 const V2Core=require('../modular/js/06-v2-core.js');
+const CapitalTactics=require('../modular/js/39-capital-tactics.js');
 const current=fs.readFileSync('modular/js/03-main.js','utf8'),legacy=fs.readFileSync('tools/fixtures/vf061-fighter-goals.js','utf8');
 assert.equal(crypto.createHash('sha256').update(legacy).digest('hex'),'4ae0fb74073884b66133ddf40161d18c4a38ed671eaee5bb188d24fb3d21ee17','The qualified legacy fighter oracle must remain unchanged');
 function extract(source,name){
@@ -10,14 +11,23 @@ function extract(source,name){
  throw Error('Unterminated function '+name);
 }
 function context(source,compactFighters=false){
- const ctx={sciFiEnabled:false,compactFighters,gameEdition:'v3',experience:{agileFighters:true},sim:0,warshipCombat:true,warCounters:{formationRegroups:0},V2Core,
+ const ctx={sciFiEnabled:false,compactFighters,capitalAdvanceEnabled:false,arenaState:null,componentFleet:true,labMode:false,gameEdition:'v3',experience:{agileFighters:true,pilots:'tactical'},sim:0,warshipCombat:true,warCounters:{formationRegroups:0},V2Core,CapitalTactics,
   dist:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp:(x,a,b)=>Math.max(a,Math.min(b,x)),angdiff:(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b)),
   shipPilot:s=>s.pilot,pilotDoctrine:s=>s.doctrine,squadronGoal:()=>null,machineCombatGoal:()=>null,doctrineCombatGoal:()=>null};
- vm.createContext(ctx);vm.runInContext(['compactFighterGoal','humanCombatGoal','pilotCombatGoal','fighterAttackGoal'].filter(n=>source.includes('function '+n+'(')).map(n=>extract(source,n)).join('\n'),ctx);return ctx;
+ vm.createContext(ctx);vm.runInContext(['arenaActive','compactFighterGoal','humanCombatGoal','legacyPilotCombatGoal','capitalLineEligible','capitalCombatGoal','pilotCombatGoal','fighterAttackGoal'].filter(n=>source.includes('function '+n+'(')).map(n=>extract(source,n)).join('\n'),ctx);return ctx;
 }
 const plain=v=>JSON.parse(JSON.stringify(v));
 function fighter(overrides={}){return{id:31,type:'fighter',factionKey:'aegis',team:0,x:-380,y:0,vx:130,vy:0,r:3,angle:0,side:1,d:{v:130,range:620},pilot:{role:'Interceptor',side:1,rangeBias:1,targetId:null,phase:'Transit',phaseUntil:0,holding:false,bearing:0,anchorX:-380,anchorY:0},...overrides};}
 const target={id:90,type:'cruiser',r:100,x:0,y:0,vx:0,vy:0};let checks=0;
+// Exercise the real enabled wrapper as well: even oversized custom fighters
+// retain their exact fighter goals and phase mutations instead of capital lines.
+for(const compact of [false,true])for(const radius of [3,70]){
+ const off=context(current,compact),on=context(current,compact);on.capitalAdvanceEnabled=true;
+ const a=fighter({r:radius,warp:0}),b=plain(a),enemy={...target,alive:true,team:1,warp:0};
+ assert.equal(on.capitalLineEligible(b),false,'Fighters are excluded with capital advance enabled');
+ assert.deepEqual(plain(on.pilotCombatGoal(b,enemy,b.d)),plain(off.pilotCombatGoal(a,enemy,a.d)));
+ assert.deepEqual(b,a,'Capital advance preserves all fighter phase mutations');checks++;
+}
 const ctx=context(current,true),s=fighter();
 const positionBefore=[s.x,s.y,s.vx,s.vy,s.angle],first=plain(ctx.pilotCombatGoal(s,target,s.d));
 assert.equal(s.pilot.phase,'Attack run');assert.equal(first.x,s.pilot.anchorX);assert.ok(first.x>target.x);assert.deepEqual([s.x,s.y,s.vx,s.vy,s.angle],positionBefore);checks++;

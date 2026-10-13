@@ -10,6 +10,12 @@ Both builds, exact historical fleet preservation and two real 900-second soaks
 pass their required gates. Hardware GPU/60 FPS and longer faction balancing
 remain unqualified. See [the expansion verification record](VF065_EXPANSION_VERIFICATION.md).
 
+Fresh fighter deployments use one Coalition-style blaster: 4 damage per shot at
+a 0.60-second cadence. Their actual hull silhouettes remain distinct; beams,
+missiles and faction signature systems remain available on larger ship classes.
+[The fighter balance guide](FIGHTER_BLASTER_BALANCE.md) describes stock/custom
+production and historical-save behavior.
+
 | Faction | Construction and paint |
 | --- | --- |
 | Terran Aegis | Silver naval keels, stepped armored wings and cyan centerline trim; kinetic decks and aft drives. |
@@ -99,3 +105,7 @@ new weapons, infection, decoys, adaptation or fighter containment rule. A new
 battle or reset uses the current registry and explicitly versioned rules. The
 [fighter ammunition containment correction](VF065_FIGHTER_COMBAT_FIX.md) is a
 separate saved change, with its own compatibility and targeted evidence.
+
+## VF066 physical fleet rebuild
+
+Fresh V3 battles use the rebuilt architecture for all 25 factions and 218 stock designs. Fitted systems retain their existing mechanics while hull shapes, room positions and support paths change. Historical saves retain their original designs and future production presets. See [the complete fleet gallery and compatibility record](VF066_FLEET_REBUILD.md).

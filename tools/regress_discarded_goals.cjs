@@ -3,7 +3,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const source=fs.readFileSync('modular/js/03-main.js','utf8');
 function extract(name){const start=source.indexOf('function '+name+'(');assert.ok(start>=0);const end=source.indexOf('\nfunction ',start+1);return source.slice(start,end<0?source.length:end);}
-const names=['legacyGoalFor','goalFor','interstellarGoal','ancientObjectiveGoal','desiredSystem','systemOf','nearestSystem','pilotTransitGoal'];
+const names=['arenaActive','legacyGoalFor','goalFor','interstellarGoal','ancientObjectiveGoal','desiredSystem','systemOf','nearestSystem','pilotTransitGoal'];
 const code=names.map(extract).join('\n');
 const predicate="experience.pilots==='tactical'&&s.target&&!s.order&&!s.retreating&&!(s.homeStart&&sim<s.departAt)";
 // The physical repair-drone goal has priority; the retained navigation-skip
@@ -20,6 +20,7 @@ const factions=['aegis','martian','helios','nomad','imperium','aurora','militia'
 for(const factionKey of factions)for(const type of types)for(const team of [0,1])for(const labMode of [false,true])for(const systemId of [0,1,2])for(const home of ['none','finished','boundary','pending']){
  const s={id:31,x:2400+systemId*30000,y:3800,r:['fighter','bomber'].includes(type)?9:70,type,team,factionKey,systemId,objective:6,target:{id:90,alive:true,x:2900,y:3300,vx:0,vy:0,r:8},order:null,retreating:false,aiMode:'LAST MODE',group:{phase:1.8},escortId:90,homeStart:home==='none'?null:{x:2100,y:3100},departAt:home==='pending'?12:home==='boundary'?10:9,pilot:{formationKey:'old'}};
  const ctx={experience:{pilots:'tactical'},sites,sim:10,labMode,SYSTEMS:[{id:0,x:2000,y:3000},{id:1,x:32000,y:3000},{id:2,x:62000,y:3000}],factionChoice:[factionKey,factionKey],TAU:Math.PI*2,SOLAR:{doctrine:'attack'},LINE_SHIPS:new Set(types),shipsById:new Map([[90,s.target]]),isAncient:q=>q.factionKey==='ancients',gameEdition:'v3',pilotFormationCache:{old:true},shipPilot:q=>q.pilot,pilotFormationKey:()=> 'new'};
+ ctx.arenaState=null; // Exercise the actual dispatch with campaign state.
  vm.createContext(ctx);vm.runInContext(code+`\nfunction shouldSkip(s){return !!(${actualPredicate});}`,ctx);
  const eligible=ctx.shouldSkip(s);assert.equal(eligible,home!=='pending');
  const before=JSON.stringify(s),goal=ctx.goalFor(s);

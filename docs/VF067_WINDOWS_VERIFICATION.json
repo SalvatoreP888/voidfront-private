@@ -1,0 +1,180 @@
+{
+  "runId": 38343240292,
+  "url": "https://github.com/SalvatoreP888/voidfront-private/actions/runs/38343240292",
+  "headSha": "fa6f06e54531ab730cdbb79deeafacf58f955ab9",
+  "status": "completed",
+  "conclusion": "success",
+  "startedAt": "2026-10-13T03:45:55Z",
+  "completedAt": "2026-10-13T05:20:50Z",
+  "rawFiles": [
+    {
+      "path": "_scratch/vf067/windows-fa6f06e-run.json",
+      "sha256": "d20a4bd144b90f78d720880869a30928eb2c5adf083c4dc7f55013c5cd68f5f3"
+    },
+    {
+      "path": "_scratch/vf067/agents/astra_review/windows-38343240292.log",
+      "sha256": "69c917446083462ebce8a4989794f9180ed27118c7a49782c1a289654a831c6c"
+    },
+    {
+      "path": "_scratch/vf067/windows-fa6f06e/_scratch/vf057-battle-soak-ci.json",
+      "sha256": "10ecae2d576233ee79afb457ce2b5e6de7f2b29348af83286e825974d40b9fb8"
+    },
+    {
+      "path": "_scratch/vf067/windows-fa6f06e/_scratch/vf065-ci/standalone/sci-fi-fleets.json",
+      "sha256": "e0a21bdf7bc39e4692bba59629439292439ae5f560a7b751a7c54f32919149b2"
+    }
+  ],
+  "sourceProvenance": {
+    "actionsHead": "fa6f06e54531ab730cdbb79deeafacf58f955ab9",
+    "soakSourceCommit": "6e0203d547c2e81ac9920aa9f1cbe196db6bfdc2",
+    "note": "PR synthetic merge SHA differs; compare actual content hashes.",
+    "moduleCount": 39,
+    "moduleMismatches": [],
+    "entryMatches": true,
+    "buildInputCount": 46,
+    "buildInputMismatches": [],
+    "manifestOutput": {
+      "path": "Voidfront_Ancients_Ascendant.html",
+      "sha256": "f7be37fbfcd53575dad78b1ea2c2272ef2aa34f575eb837727969db7bf6fe711",
+      "chars": 1741830
+    },
+    "localStandaloneSHA256": "f7be37fbfcd53575dad78b1ea2c2272ef2aa34f575eb837727969db7bf6fe711",
+    "initialFinalSourcesEqual": true,
+    "standaloneMatches": true
+  },
+  "featureEvidence": {
+    "source": "Actions full log; six feature JSON reports absent from upload path list",
+    "pureSummaries": [
+      "PASS 120 fixed ticks remain finite",
+      "PASS 120 fixed ticks remain finite"
+    ],
+    "orderedSummaries": [
+      {
+        "summary": "VF067 open-space arena: 0 fail, 0 skip",
+        "passLinesSincePreviousSummary": 203,
+        "note": "203 PASS lines includes 19 pure capital checks before 184 modular arena checks."
+      },
+      {
+        "summary": "VF067 capital advance: 0 fail, 0 skip",
+        "passLinesSincePreviousSummary": 54
+      },
+      {
+        "summary": "Spent hull lifecycle: 0 fail, 0 skip",
+        "passLinesSincePreviousSummary": 77
+      },
+      {
+        "summary": "VF067 open-space arena: 0 fail, 0 skip",
+        "passLinesSincePreviousSummary": 184
+      },
+      {
+        "summary": "VF067 capital advance: 0 fail, 0 skip",
+        "passLinesSincePreviousSummary": 54
+      },
+      {
+        "summary": "Spent hull lifecycle: 0 fail, 0 skip",
+        "passLinesSincePreviousSummary": 77
+      }
+    ],
+    "order": "modular arena/capital/spent, then standalone arena/capital/spent",
+    "exactCheckCounts": {
+      "modular": {
+        "arena": 184,
+        "capital": 54,
+        "spentHulks": 77
+      },
+      "standalone": {
+        "arena": 184,
+        "capital": 54,
+        "spentHulks": 77
+      },
+      "pureCapitalPassLines": 19
+    }
+  },
+  "soak": {
+    "initialShips": 2000,
+    "requestedWallSeconds": 900,
+    "qualifyingWallDuration": true,
+    "actualWallSeconds": 900.1189373,
+    "actualSimulationSeconds": 145.1000000000076,
+    "result": {
+      "completed": true,
+      "fails": 0,
+      "skips": 0,
+      "fatalError": null
+    },
+    "errors": []
+  },
+  "historicalGolden": {
+    "ok": true,
+    "fingerprints": [
+      "a80212f3907adca4b8972b58666e7c5f7ec482a518ce158d2196152674dca4d0"
+    ],
+    "expected": "a80212f3907adca4b8972b58666e7c5f7ec482a518ce158d2196152674dca4d0",
+    "detail": {
+      "kills": [
+        97,
+        21
+      ],
+      "combat": {
+        "ricochets": 28,
+        "penetrations": 146,
+        "shieldHits": 267,
+        "shieldBreaks": 7,
+        "explosions": 322,
+        "spall": 923
+      },
+      "wing": {
+        "proximityBursts": 17,
+        "seekerShieldHits": 17,
+        "droneImpacts": 0,
+        "missilesIntercepted": 0,
+        "seekerHits": 258
+      },
+      "escalation": {
+        "shots": 635,
+        "railShots": 29,
+        "bioShots": 606,
+        "clusters": 22,
+        "children": 132,
+        "combos": 0,
+        "machineIntercepts": 0,
+        "cancelled": 14
+      },
+      "rounds": 118,
+      "wrecks": 44,
+      "chips": 278,
+      "ships": 530,
+      "shipsAlive": 530,
+      "sim": 40,
+      "rngState": 3475106271
+    }
+  },
+  "limitations": [
+    "Feature raw JSON missing from uploaded artifact; exact results recovered from log.",
+    "Only one Windows 900-second soak reported; Linux two-build soaks are separate evidence.",
+    "Software CPU/Canvas; 900.119 wall seconds advances only 145.1 simulation seconds, not real-time or hardware 60 FPS qualification."
+  ],
+  "continuation": {
+    "ticks": 120,
+    "savedHash": "94c96488f641865f9cb0eaeaa31b7586aee913ff922803d12eb5144452db26cc",
+    "atLoadHash": "94c96488f641865f9cb0eaeaa31b7586aee913ff922803d12eb5144452db26cc",
+    "controlHash": "d65307553dc4104c1fe88314059896eb51e010f52ebf93e6945bf967c936d8a8",
+    "replayHash": "d65307553dc4104c1fe88314059896eb51e010f52ebf93e6945bf967c936d8a8",
+    "minimapEqual": true,
+    "portableBattlePixelsEqual": false
+  },
+  "independentVerification": {
+    "moduleBytesChecked": 39,
+    "buildInputsChecked": 46,
+    "actualStandaloneMatches": true,
+    "loggedFeaturePassCountsIncludingPureCapital": [
+      203,
+      54,
+      77,
+      184,
+      54,
+      77
+    ],
+    "allRawHashesMatch": true
+  }
+}

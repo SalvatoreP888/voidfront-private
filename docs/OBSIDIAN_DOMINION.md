@@ -1,5 +1,9 @@
 # Obsidian Dominion
 
+Current V3 fighter deployments use one slower, lower-damage blaster; the original
+faction weapon systems remain on larger classes and in historical saves. See
+[fighter balance](FIGHTER_BLASTER_BALANCE.md) for the physical refit and activation.
+
 The Dominion is an original centralized naval faction for the expansion in
 [Issue #1](https://github.com/SalvatoreP888/voidfront-private/issues/1).
 Its fleet uses broad stepped casemates, transverse white armor bands, charcoal

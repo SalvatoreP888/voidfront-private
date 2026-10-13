@@ -55,6 +55,8 @@ world and compatibility facade.
 | `modular/js/35-sci-fi-presentation.js` | Read-only procedural weapon, charge, contact and persistent-state cues; reduced-motion/flash support |
 | `modular/js/36-sci-fi-resource-host.js` | Real power/ammo spending, ownership transactions, governed physical decoys/drones, finite wreck salvage and surviving-cell repair; `sci-fi-resources-v1` |
 | `modular/js/37-sci-fi-inspector.js` | Pure selected-body arsenal and counterplay rows derived from actual mount, shield and controller resources; no simulation writes |
+| `modular/js/38-fleet-hulls.js` | Versioned physical stock hull profiles and connected component placement for all 25 fleets; `fleet-hulls-v1` |
+| `modular/js/39-capital-tactics.js` | Pure contact-relative capital station tightening and mounted-weapon facing, preserving faction phases and physical motion; `capital-line-v1` |
 
 | `modular/js/03-main.js` | Authoritative state, fixed tick orchestration, combat/damage, production/campaign, scene/HUD/audio and test/restore hooks |
 | `modular/js/08-v2-ui.js` | V3 Battle workspace, persistence/import/export and responsive setup controls |

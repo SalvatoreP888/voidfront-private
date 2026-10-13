@@ -639,6 +639,48 @@
   // a malformed hazard or tether cannot partially replace a running world.
   function validateDramaticState(doc) {
     var extras = doc.globals.extras || {}, rules = extras.player && extras.player.rules || {};
+    if(extras.arena!==undefined){
+      var a=extras.arena,b=a&&a.bounds;
+      function arenaError(message){fail('VF_SAVE_ARENA',message);}
+      if(!a||![1,2].includes(a.version)||a.map!=='open-space'||Object.keys(a).some(k=>!['version','map','bounds','winner','completedAt'].includes(k)))arenaError('incompatible arena marker');
+      if(!b||Object.keys(b).length!==4||!['x','y','w','h'].every(k=>Number.isFinite(b[k]))||b.w<=0||b.h<=0||b.x<0||b.y<0||b.x+b.w>144000||b.y+b.h>84000)arenaError('invalid arena bounds');
+      if(![null,0,1,'draw'].includes(a.winner)||a.winner===null&&a.completedAt!==null||a.winner!==null&&(!Number.isFinite(a.completedAt)||a.completedAt<0||a.completedAt>doc.savedAt.sim))arenaError('invalid arena outcome');
+      if(!extras.v2||extras.v2.edition!=='v3'||doc.globals.labMode||doc.sites.length||doc.bodies.length||doc.rocks.length||doc.pending.length)arenaError('arena contains campaign content');
+      if(doc.globals.options.production||doc.globals.options.reinforce||doc.globals.options.reinforceDefender||doc.globals.options.reinforceAttacker)arenaError('arena production is enabled');
+      var alive=[0,0];for(var ship of doc.ships)if(ship.alive&&!ship.isWreck&&!ship.sciFiDecoy){if(ship.transit||ship.warp>0||ship.retreating)arenaError('arena ship is leaving combat');if(ship.team===0||ship.team===1)alive[ship.team]++;}
+      if(a.winner!==null&&(a.winner==='draw'?alive[0]||alive[1]:alive[1-a.winner]||!alive[a.winner]))arenaError('arena outcome disagrees with surviving fleet');
+      if(a.version===2&&a.winner!==null){
+        var exotic=extras.exoticState,sciFi=extras.sciFiState,spores=sciFi&&sciFi.sporehost,conclave=sciFi&&sciFi.conclave;
+        var physicalRows=[exotic&&exotic.links,exotic&&exotic.claims,spores&&spores.tendons,spores&&spores.residues,spores&&spores.colonies,conclave&&conclave.links,conclave&&conclave.boarding];
+        if(doc.wrecks.some(b=>b.alive)||physicalRows.some(rows=>rows&&rows.length))arenaError('arena outcome has unresolved physical aftermath');
+      }
+      if(a.winner!==null){var resolving=doc.rounds.some(p=>!p._gone&&!p._intercepted)||(extras.catastropheState&&extras.catastropheState.queue||[]).length>0;for(var body of doc.ships.concat(doc.wrecks)){var c=body.catastrophe;if(body.nukeInbound&&body.nukeInbound.t>0||body.alive&&!body.isWreck&&body.dotHits?.some(d=>d.left>0&&d.damage>0)||c&&(c.reactors.some(r=>r.status==='failing'&&r.charge>0)||c.magazines.some(r=>r.status==='failing'&&r.reserve>0)||body.isWreck&&c.engines.some(r=>r.status!=='spent'&&r.charge>0&&r.health>=.25)))resolving=true;}if(resolving)arenaError('arena outcome has unresolved physical ordnance');}
+    }
+    var spentHulks=extras.v2 && extras.v2.spentHulks;
+    if(spentHulks!==rules.spentHulks || spentHulks!==undefined && spentHulks!=='spent-hulks-v1')fail('VF_SAVE_SPENT_HULKS','incompatible spent hull cleanup');
+    if(spentHulks!==undefined && (extras.v2.edition!=='v3' || rules.components!==true))fail('VF_SAVE_SPENT_HULKS','spent hull cleanup requires V3 physical component ships');
+    if(extras.arenaGods!==undefined){
+      var g=extras.arenaGods,kits={lance:[1.2,3.2],gravity:[.8,8],emp:[.5,2.3],scythe:[.7,1.4]};
+      function godError(message){fail('VF_SAVE_ARENA',message);}
+      if(!extras.arena||!g||g.version!==1||Object.keys(g).some(k=>!['version','serial','stats','fields'].includes(k))||!Number.isSafeInteger(g.serial)||g.serial<0||!g.stats||Object.keys(g.stats).length!==3||!['strikes','affected','cuts'].every(k=>Number.isSafeInteger(g.stats[k])&&g.stats[k]>=0)||!Array.isArray(g.fields)||g.fields.length>16)godError('invalid arena god state');
+      var ids=new Set();for(var e of g.fields){var kit=kits[e?.kind];if(!e||!kit||Object.keys(e).some(k=>!['id','kind','x','y','ex','ey','target','radius','age','acc','hits','started','charge','duration'].includes(k))||!Number.isSafeInteger(e.id)||e.id<1||e.id>g.serial||ids.has(e.id)||!['x','y','ex','ey','radius','age','acc','charge','duration'].every(k=>Number.isFinite(e[k]))||e.x<0||e.x>144000||e.ex<0||e.ex>144000||e.y<0||e.y>84000||e.ey<0||e.ey>84000||e.radius<150||e.radius>1800||e.age<0||e.age>=kit[0]+kit[1]||e.acc<0||e.acc>kit[0]+kit[1]||e.charge!==kit[0]||e.duration!==kit[1]||typeof e.started!=='boolean'||!['human','alien','all'].includes(e.target)||!Array.isArray(e.hits)||e.hits.length>100000||e.hits.some(id=>!Number.isSafeInteger(id)||id<1)||new Set(e.hits).size!==e.hits.length)godError('invalid arena god strike');ids.add(e.id);}
+      if(extras.arena.winner!==null&&g.fields.length)godError('arena outcome has unresolved god strikes');
+    }
+    for(var body of doc.ships.concat(doc.wrecks,doc.retainedShips || [])){
+      for(var key of ['spentHulkSince','spentHulkRetiredAt','debrisHoldUntil'])if(body[key]!==undefined){
+        var max=doc.savedAt.sim+(key==='debrisHoldUntil'?2+1/60:0);
+        if(!Number.isFinite(body[key])||body[key]<0||body[key]>max||key==='spentHulkSince'&&(body.isWreck||body.alive&&spentHulks===undefined)||key==='spentHulkRetiredAt'&&(body.alive||body.isWreck)||key==='debrisHoldUntil'&&(!body.isWreck||body.alive&&spentHulks===undefined&&extras.arena?.version!==2))fail('VF_SAVE_SPENT_HULKS','invalid spent hull timer '+key);
+      }
+    }
+    var capitalAdvance=extras.v2 && extras.v2.capitalAdvance;
+    if(capitalAdvance!==rules.capitalAdvance || capitalAdvance!==undefined && capitalAdvance!=='capital-line-v1')fail('VF_SAVE_CAPITAL_ADVANCE','incompatible capital line tactics');
+    if(capitalAdvance!==undefined && (extras.v2.edition!=='v3' || rules.components!==true))fail('VF_SAVE_CAPITAL_ADVANCE','capital line tactics require V3 physical component ships');
+    var hullDesigns=extras.v2 && extras.v2.hullDesigns;
+    if(hullDesigns!==rules.hullDesigns || hullDesigns!==undefined && hullDesigns!=='fleet-hulls-v1')fail('VF_SAVE_HULL_DESIGNS','incompatible fleet hull design rules');
+    if(hullDesigns!==undefined && (extras.v2.edition!=='v3' || rules.components!==true))fail('VF_SAVE_HULL_DESIGNS','fleet hull designs require V3 physical component ships');
+    var fighterBlasters=extras.v2 && extras.v2.fighterBlasters;
+    if(fighterBlasters!==rules.fighterBlasters || fighterBlasters!==undefined && fighterBlasters!=='fighter-blasters-v1')fail('VF_SAVE_FIGHTER_BLASTERS','incompatible fighter blaster rules');
+    if(fighterBlasters!==undefined && (extras.v2.edition!=='v3' || rules.components!==true))fail('VF_SAVE_FIGHTER_BLASTERS','fighter blasters require V3 physical component ships');
     var fighterSafety=extras.v2 && extras.v2.fighterSafety;
     if(fighterSafety!==rules.fighterSafety || fighterSafety!==undefined && fighterSafety!=='fighter-safety-v1')fail('VF_SAVE_FIGHTER_SAFETY','incompatible compact fighter ammunition safety');
     if(fighterSafety!==undefined && (extras.v2.edition!=='v3' || extras.v2.compactFighters!=='compact-fighters-v1' || rules.compactFighters!=='compact-fighters-v1' || rules.components!==true || extras.catastrophe!=='catastrophe-v1' || rules.catastrophe!=='catastrophe-v1'))fail('VF_SAVE_FIGHTER_SAFETY','fighter ammunition safety requires V3 physical compact craft');

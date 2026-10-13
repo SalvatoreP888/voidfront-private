@@ -3,7 +3,7 @@
 Open **Shipyard** in the navigation beside the battle. Load any of the 146
 legal faction/class designs, or choose **New** and paint your own connected
 assembly. Select a part category, rotate a part, mirror it, inspect it, or
-erase it. Undo and redo cover whole edits. Click the grid dimensions to resize
+erase it. Undo and redo cover whole edits. New drafts have 48 × 32 construction space; Fit centers the entire grid and zoom reaches 800%. Click the grid dimensions to resize
 without cropping existing parts. The editor pauses the battle while open.
 Choose **Inspect** and drag to pan, including on touch screens. Use the zoom
 buttons to reach distant parts on a larger grid. A mouse wheel pans, and
@@ -32,7 +32,7 @@ actual component templates, mount state, damage, and component fleet setting.
 
 ## Physical parts and systems
 
-Each part occupies whole cells on a 6–64-cell grid. Multi-cell parts occupy
+Each part occupies whole cells on a 6–128-cell grid. Multi-cell parts occupy
 their full rotated rectangle. Each occupied cell contains three real voxel
 layers. Parts cannot overlap. A deployable design has
 one connected assembly, a bridge, a reactor, and a forward-facing main

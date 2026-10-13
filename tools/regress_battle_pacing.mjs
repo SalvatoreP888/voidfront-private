@@ -54,6 +54,7 @@ try{
   const w=t.armamentFor(shooter),expected=t.pacedShotSpeed(shooter.d.shot*w.speed,w.kind),aim=t.aimVector(shooter,target,expected);shooter.turret=aim.angle;const launched=t.fire(shooter,target),round=st.rounds.at(-1),speed=round?Math.hypot(round.vx,round.vy):0;
   const leadError=Math.hypot(shooter.x+Math.cos(aim.angle)*expected*aim.time-(target.x+target.vx*aim.time),shooter.y+Math.sin(aim.angle)*expected*aim.time-(target.y+target.vy*aim.time));
   const nativeSpeed=shooter.d.shot*w.speed,initial={launched,speed,expected,nativeSpeed,leadError,range:round?speed*round.maxAge:0,ratedRange:shooter.d.range};
+  t.setFighterBlasters(false); // Guided-seeker pacing is a historical armament contract.
   const human=t.spawn(0,'fighter',69000,39500,false),enemy=t.spawn(1,'fighter',69400,39500,false);human.angle=0;human.vx=human.vy=0;human.interceptor=human.interceptor||{};const seeker=vf().__origins.launchSeeker(human,enemy),p=st.rounds.at(-1);
   for(let i=0;i<900;i++){p.age=i/60;vf().__origins.updateGuidedMissiles();}const guided={launched:seeker,speed:Math.hypot(p.vx,p.vy),limit:t.pacedShotSpeed(vf().__wingSupport.kit.missileSpeed,'seeker'),life:p.maxAge,priorLife:vf().__wingSupport.kit.missileLife};
   for(const m of shooter.extraArsenal.mounts){const g=t.escalationGuns[m.weapon];m.state='cooling';m.timer=g.cool*(g.beam?1:1.35);m.heat=1;}t.updateEscalationArsenals();const cooling=shooter.extraArsenal.mounts.map(m=>({state:m.state,heat:m.heat}));

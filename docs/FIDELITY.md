@@ -182,6 +182,31 @@ actor/projectile budget or debris lifetime is reduced for this expansion.
 Qualification evidence and platform limitations belong to
 [the VF065 verification record](VF065_EXPANSION_VERIFICATION.md).
 
+VF-066 applies the explicit all-25-faction hull redesign and larger Shipyard
+request under the separate `fleet-hulls-v1` rule. All 218 new-battle stock
+outlines, room positions and load-bearing paths intentionally change. Fitted
+system counts, weapon values, physical costs, class/world scale, saved fighter
+blaster and containment rules, doctrines, actor limits and fixed cadences remain.
+Stock grid allocations do not increase. Archives without the marker retain
+their original complete physical templates and future production designs.
+The earlier VF064/065 preset preservation gates continue to exercise the
+historical preset API; new-fleet gates exercise the explicitly versioned rebuild.
+Player blueprints are not reauthored. Shipyard construction space increases to
+128 cells per side, with the existing physical radius bound and no cropping.
+Standalone remains generated from modular source. See VF066_FLEET_REBUILD.md.
+
+VF-067 implements the requested open-space elimination mode and closer capital
+engagement under explicit arena state and `capital-line-v1`. Capital goal
+postprocessing retains faction phase/memory and physical motion; an absent
+marker preserves archived tactics. `spent-hulks-v1` conservatively retires
+irrecoverable hulls, preserves pending hazards and finite salvage claims, and
+fixes inert charged engines blocking wreck expiry. Historical continuation
+keeps its original lifecycle until an explicit player opt-in. These are
+authorized gameplay changes, distinct from the escort-query optimization,
+which must retain complete ordered state and pixels. Timestep, actor budgets,
+weapon values and propulsion rates are unchanged. See
+[VF067 lifecycle and qualification](VF067_BATTLE_LIFECYCLE.md).
+
 1. Fixed `1/60` timestep and current subsystem cadences. Render
    interpolation may change presentation, never authoritative combat state.
 2. Preserve factions, weapon behavior, directional shields, shield surges,

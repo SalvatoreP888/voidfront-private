@@ -33,11 +33,11 @@ async function fighterScenario({mode,kind,historical=false}){
  // The VF-053 volley/evasion A/B comparisons keep their original fighter
  // geometry and pilot on both sides. Compact attack passes have their own
  // actual new-mode coverage below and in fighter_cinematics.
- if(historical||['cannon','flak','fleet'].includes(kind))delete rules.compactFighters;
+ if(historical||['cannon','flak','fleet'].includes(kind)){delete rules.compactFighters;delete rules.hullDesigns;delete rules.capitalAdvance;delete rules.spentHulks;}
  // The original minimum-speed/path-ratio oracle predates projectile recoil.
  // Match that rule version on both sides; the armed new-mode flight is also
  // exercised below with sustained movement and physical attack-pass checks.
- if(historical){delete rules.catastrophe;delete rules.exotics;}
+ if(historical){delete rules.catastrophe;delete rules.exotics;delete rules.fighterBlasters;}
  await v.start({...v.configuration(),defender:'aegis',attacker:'imperium',seed:79321,rules,reinforceDefender:false,reinforceAttacker:false,production:false,squadrons:false});t.pause(true);
  const st=t.state();st.options.production=st.options.reinforce=st.options.director=false;for(const a of st.ships)a.alive=false;t.__save.syncRoster(st.ships);st.rounds.length=0;t.refreshSpatialIndex();
  const c=t.spawn(1,'battleship',70500,38000,false),fighters=[],count=kind==='fleet'?24:1;
@@ -84,7 +84,7 @@ async function fighterScenario({mode,kind,historical=false}){
   if(i%60===0)trace.push({second:(i+1)/60,alive:f.alive,hull:f.hp/f.d.hp,speed:Math.hypot(f.vx,f.vy),x,y,mode:f.aiMode});
  }
  if(slowStart!==null)lowSpeedWindows.push({startTick:slowStart,endTick:st.tick,duration:slowTicks/60});
- return{snapshot,mode,kind,historical,rules:effectiveRules,extras:effectiveExtras,rng:{initial:initialRng,final:t.rngState()},shots,passes,lowSpeedWindows,finite,order:f.order,poweredWeapon:f.systems.weapons>0&&f.systems.core>0&&!!f.interceptor&&!f.interceptor.disabled,rosterCount:st.ships.filter(s=>s.id===f.id).length,lastShot:f.lastShot??null,launch,path,meanSpeed:speedTicks?speedSum/speedTicks:null,longestSlowSeconds:maxSlowTicks/60,minSpeed:Number.isFinite(minSpeed)?minSpeed:null,death,alive:fighters.filter(f=>f.alive).length,hits:t.state().destruction.impacts,evasions:fighters.reduce((n,f)=>n+(f.pilot?.evasions||0),0),trace};
+ return{snapshot,mode,kind,historical,rules:effectiveRules,extras:effectiveExtras,rng:{initial:initialRng,final:t.rngState()},shots,passes,lowSpeedWindows,finite,order:f.order,poweredWeapon:f.systems.weapons>0&&f.systems.core>0&&(effectiveRules.fighterBlasters===VFComponents.FIGHTER_BLASTERS_VERSION?f.model.blueprint.parts.some((p,i)=>p.kind==='fighterBlaster'&&f.componentState.health[i]>=.25)&&f.catastrophe.magazines.some(m=>m.reserve>0):!!f.interceptor&&!f.interceptor.disabled),rosterCount:st.ships.filter(s=>s.id===f.id).length,lastShot:f.lastShot??null,launch,path,meanSpeed:speedTicks?speedSum/speedTicks:null,longestSlowSeconds:maxSlowTicks/60,minSpeed:Number.isFinite(minSpeed)?minSpeed:null,death,alive:fighters.filter(f=>f.alive).length,hits:t.state().destruction.impacts,evasions:fighters.reduce((n,f)=>n+(f.pilot?.evasions||0),0),trace};
 }
 let completed=false,fatalError=null;
 try{

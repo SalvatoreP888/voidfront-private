@@ -5,10 +5,11 @@
  const expansion=typeof module==='object'&&module.exports?require('./24-faction-expansion.js'):root.VFFactionExpansion;
  const frontier=typeof module==='object'&&module.exports?require('./27-frontier-fleet.js'):root.VFFrontier;
  const sciFi=typeof module==='object'&&module.exports?require('./33-sci-fi-fleets.js'):root.VFSciFiFleets;
- const api=factory(expansion,frontier,sciFi);if(typeof module==='object'&&module.exports)module.exports=api;else root.VFComponents=api;
-})(typeof globalThis==='object'?globalThis:this,function(expansion,frontier,sciFi){
+ const hulls=typeof module==='object'&&module.exports?require('./38-fleet-hulls.js'):root.VFFleetHulls;
+ const api=factory(expansion,frontier,sciFi,hulls);if(typeof module==='object'&&module.exports)module.exports=api;else root.VFComponents=api;
+})(typeof globalThis==='object'?globalThis:this,function(expansion,frontier,sciFi,hulls){
  'use strict';
- const VERSION=1,MAX_GRID=64,classes=['fighter','bomber','frigate','destroyer','cruiser','battleship','carrier','flagship','bastion','spear'];
+ const VERSION=1,MAX_GRID=128,classes=['fighter','bomber','frigate','destroyer','cruiser','battleship','carrier','flagship','bastion','spear'];
  const groups=['Structure','Power','Propulsion','Weapons','Systems'];
  const specs=[
   ['frame','Hull frame','Structure',1,1,190,.35,0,0,'Structural support.','#687e8d'],
@@ -40,7 +41,8 @@
  ];
  // Refits share their predecessor's footprint, casing, mass and idle draw.
  // This keeps existing hull connections, propulsion and generation intact.
- const REFIT_VERSION='arsenal-v1';
+ const REFIT_VERSION='arsenal-v1',FIGHTER_BLASTERS_VERSION='fighter-blasters-v1';
+ specs.push(['fighterBlaster','Fighter blaster','Weapons',1,1,185,1,3,0,'A small physical bolt based on the Free Worlds Sting Dart. One mount per fighter, four damage, one shot every 0.60 seconds. Uses ammo and power.','#ffbb78']);
  const refitSpecs=[
   ['burstCannon','cannon','Twin-burst autocannon','Two tightly spaced physical slugs share one salvo; good against attack craft.','#f3c77d'],
   ['flechette','cannon','Flechette scattergun','Three low-energy needles fan across a narrow attack lane. Needs ammo.','#a5e2cc'],
@@ -59,6 +61,7 @@
  if(expansion)specs.push(...expansion.specs);if(frontier)specs.push(...frontier.specs);if(sciFi)specs.push(...sciFi.specs);
  const catalog=Object.freeze(Object.fromEntries(specs.map(([id,name,group,w,h,hp,mass,power,generation,detail,color])=>[id,Object.freeze({id,name,group,w,h,hp,mass,power,generation,detail,color})])));
  const weapons=Object.freeze({
+  fighterBlaster:{damage:4,range:650,speed:1150,cd:.60,kind:'autocannon',penetration:.15,arc:Math.PI*2,energy:1,ammoCost:1,mass:.005,boundedRange:true,refit:true},
   ...(expansion?expansion.weapons:{}),...(frontier?frontier.weapons:{}),...(sciFi?sciFi.weapons:{}),
   burstCannon:{damage:24,range:1100,speed:660,cd:.85,kind:'autocannon',penetration:.2,arc:Math.PI*2,energy:2,pellets:2,spread:.012,refit:true},
   flechette:{damage:24,range:1000,speed:680,cd:.85,kind:'canister',penetration:.6,arc:Math.PI*2,energy:2,pellets:3,spread:.035,refit:true},
@@ -125,7 +128,7 @@
  function normalize(input){
   if(!input||input.magic!=='VF-SHIP'||input.version!==VERSION)throw Error('Use a Voidfront component blueprint (version 1).');
   if(!classes.includes(input.shipClass)||typeof input.faction!=='string'||!/^[a-z]+$/.test(input.faction))throw Error('Unknown ship class or faction.');
-  if(![input.width,input.height].every(n=>Number.isInteger(n)&&n>=6&&n<=MAX_GRID))throw Error('The grid must be between 6 and 64 cells on each side.');
+  if(![input.width,input.height].every(n=>Number.isInteger(n)&&n>=6&&n<=MAX_GRID))throw Error('The grid must be between 6 and '+MAX_GRID+' cells on each side.');
   if(!Array.isArray(input.parts)||input.parts.length>input.width*input.height)throw Error('Invalid part list.');
   const bp={magic:'VF-SHIP',version:VERSION,name:typeof input.name==='string'?input.name.trim().slice(0,60)||'Untitled ship':'Untitled ship',faction:input.faction,shipClass:input.shipClass,width:input.width,height:input.height,parts:[]};
   for(const p of input.parts){
@@ -152,7 +155,7 @@
   if(!counts.maneuver)warnings.push('No maneuver jets: slower turns.');if(!counts.sensor)warnings.push('No sensor array: short acquisition range.');if(!counts.warp)warnings.push('No warp drive: this ship stays in its current system.');
   return{blueprint:bp,cells,errors,warnings,valid:errors.length===0,connected:components===1,components,occupied,parts:parts.length,mass,hull,power,generation,counts};
  }
- function blank(faction='aegis',shipClass='fighter'){return normalize({magic:'VF-SHIP',version:VERSION,name:'Untitled ship',faction,shipClass,width:24,height:18,parts:[]});}
+ function blank(faction='aegis',shipClass='fighter'){return normalize({magic:'VF-SHIP',version:VERSION,name:'Untitled ship',faction,shipClass,width:48,height:32,parts:[]});}
  // Each faction has its own assembly grammar. Open wings, collars, nacelles
  // and lattice gaps are empty grid cells, with real frame struts between them.
  const layouts={
@@ -323,6 +326,26 @@
   crystal:{laser:'shard',railgun:'siegeRail'},pirates:{cannon:'flechette',missile:'torpedo'},
   ancients:{laser:'cutter',railgun:'siegeRail'},veyra:{lens:'phaseLens',convergence:'phaseConvergence',pulse:'screenPulse'}
  });
+ // Refit only newly spawned fighter designs. Keep every occupied hull cell;
+ // spare/oversized weapon casing becomes armor, never a disconnected hole.
+ function fighterRefit(input){
+  const bp=normalize(input);if(bp.shipClass!=='fighter')return bp;
+  let armed=false;const parts=[];
+  for(const p of bp.parts){
+   const kit=weapons[p.kind];if(!kit){parts.push(p);continue;}
+   const footprint=size(p),active=!armed&&kit.damage>0;
+   const bx=p.rotation===0?p.x+footprint.w-1:p.rotation===2?p.x:p.x+Math.floor(footprint.w/2);
+   const by=p.rotation===1?p.y+footprint.h-1:p.rotation===3?p.y:p.y+Math.floor(footprint.h/2);
+   for(let y=p.y;y<p.y+footprint.h;y++)for(let x=p.x;x<p.x+footprint.w;x++)parts.push({kind:active&&x===bx&&y===by?'fighterBlaster':'armor',x,y,rotation:active&&x===bx&&y===by?p.rotation:0});
+   if(active)armed=true;
+  }
+  if(armed&&!parts.some(p=>p.kind==='ammo')){
+   const cells=new Map();for(let i=0;i<parts.length;i++){const p=parts[i];if(['armor','frame','corridor','heavyArmor'].includes(p.kind)&&size(p).w===1&&size(p).h===1)cells.set(p.x+','+p.y,i);}
+   let store=null;for(const p of parts){if(!cells.has(p.x+','+p.y))continue;for(const [dx,dy,rotation]of [[0,1,0],[1,0,1]]){const adjacent=cells.get((p.x+dx)+','+(p.y+dy));if(adjacent!==undefined){store={indices:new Set([cells.get(p.x+','+p.y),adjacent]),part:{kind:'ammo',x:p.x,y:p.y,rotation}};break;}}if(store)break;}
+   if(store){const remaining=parts.filter((_,i)=>!store.indices.has(i));parts.length=0;parts.push(...remaining,store.part);}
+  }
+  return normalize({...bp,parts});
+ }
  function refit(input){const bp=normalize(input);if(expansion?.factions[bp.faction])return bp;const map=factionRefits[bp.faction]||{};return normalize({...bp,parts:bp.parts.map(p=>({...p,kind:map[p.kind]|| (p.kind==='railgun'?'siegeRail':p.kind==='missile'?'torpedo':p.kind)}))});}
  const primaryWeapons=new WeakMap();
  function primaryWeapon(bp){if(!bp)return null;if(primaryWeapons.has(bp))return primaryWeapons.get(bp);const part=bp.parts.find(p=>weapons[p.kind]),value=part?{part,kit:weapons[part.kind],catalog:catalog[part.kind]}:null;primaryWeapons.set(bp,value);return value;}
@@ -457,5 +480,6 @@
   if(health<.8){g.fillStyle='#181d2670';g.fillRect(w*.25,h*.25,w*.5,h*.5);}g.restore();
  }
 
- return{VERSION,REFIT_VERSION,refitSpecs,factionRefits,refit,primaryWeapon,nativeWeapon,MAX_GRID,classes,groups,catalog,weapons,widths,copy,size,signature,normalize,analyze,blank,preset,compile,health,outputs,massGeometry,propulsion,solvePropulsion,propulsionCheck,setPalette,paletteFor,appearance,paintPart};
+ function redesign(input){return hulls.rebuild(input,{normalize,size,weapons,analyze});}
+ return{HULL_DESIGNS_VERSION:hulls.VERSION,redesign,VERSION,REFIT_VERSION,FIGHTER_BLASTERS_VERSION,fighterRefit,refitSpecs,factionRefits,refit,primaryWeapon,nativeWeapon,MAX_GRID,classes,groups,catalog,weapons,widths,copy,size,signature,normalize,analyze,blank,preset,compile,health,outputs,massGeometry,propulsion,solvePropulsion,propulsionCheck,setPalette,paletteFor,appearance,paintPart};
 });
