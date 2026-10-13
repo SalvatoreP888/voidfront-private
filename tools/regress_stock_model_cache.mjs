@@ -54,6 +54,12 @@ try{
   check(row.label+': exact complete save continuation',row.control===row.replay,{control:row.control,replay:row.replay});
   check(row.label+': finite physics and complete roster',row.finite&&row.roster.length===0,row.roster);
  }
+ const editions=await page.evaluate(async()=>{
+  const v=vf().__v3,t=vf().__test,C=VFComponents,seen=[];
+  for(const edition of ['v3','v2','v3']){await v.start({...v.configuration(),edition,defender:'aegis',attacker:'machine',seed:79321,production:false,reinforceDefender:false,reinforceAttacker:false,rules:v.defaultRules()});t.pause(true);
+   const actual=t.state().ships.find(s=>s.alive&&s.type==='fighter'&&s.team===0);let expected=C.preset('aegis','fighter',VF2Assets);if(v.rules().hullDesigns===C.HULL_DESIGNS_VERSION)expected=C.redesign(expected);expected=C.refit(expected);expected=VFCombatRefinement.reinforceBlueprint(expected,C);if(v.rules().fighterBlasters===C.FIGHTER_BLASTERS_VERSION)expected=C.fighterRefit(expected);seen.push({requested:edition,effective:v.configuration().edition,id:actual.model.blueprint.id,expected:expected.id});}
+  return seen;
+ });check('Normalized edition requests reuse only the effective edition’s correct physical templates',editions.every(r=>r.id===r.expected),editions);
  check('No browser or console errors',errors.length===0,errors);reporter.summary('Stock model cache rule transitions (software CPU/Canvas)');completed=true;
 }catch(error){fatalError=String(error);throw error;
 }finally{

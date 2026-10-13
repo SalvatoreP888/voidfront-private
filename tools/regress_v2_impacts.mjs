@@ -20,7 +20,7 @@ try{
   // by regress_dramatic_destruction.mjs. New-faction start requests force the
   // exotic marker, so select their real native allegiance without resetting
   // this explicitly markerless historical battle before stock hull spawning.
-  const start=async(defender='aegis',attacker='machine')=>{const rules=v.defaultRules();delete rules.catastrophe;delete rules.exotics;if(components)rules.components=true;
+  const start=async(defender='aegis',attacker='machine')=>{const rules=v.defaultRules();delete rules.catastrophe;delete rules.exotics;delete rules.hullDesigns;if(components)rules.components=true;
    const expansion=expansionKeys.has(defender)||expansionKeys.has(attacker);
    await v.start({...v.configuration(),edition:'v2',seed:79321,defender:expansion?'aegis':defender,attacker:expansion?'machine':attacker,production:false,reinforceDefender:false,reinforceAttacker:false,rules});t.pause(true);
    if(expansion){t.setFaction(0,defender,false);t.setFaction(1,attacker,false);}
@@ -106,11 +106,11 @@ try{
    t.step(1);const packets=t.state().rounds.filter(p=>p.siteSource===n.id).map(p=>({kind:p.kind,damage:p.damage,r:p.r}));
    for(let i=0;i<120&&target.alive;i++)t.step(1);sites.push({siteType,packets,target:info(target),finite:t.invariants().finite});
   }
-  // The new hull is allowed to lose its exposed reactor without inheriting the
+  // The authored VF061 hull is allowed to lose its exposed reactor without inheriting the
   // historical immediate-death rule. Exercise the same real 32-damage contact
   // on both teams with the explicitly versioned, committed-time failure rules.
   const staged=[];for(const team of [0,1]){await v.start({...v.configuration(),edition:'v3',seed:79321,defender:team?'aegis':'stormglass',attacker:team?'stormglass':'aegis',production:false,reinforceDefender:false,reinforceAttacker:false,
-    rules:{...v.defaultRules(),catastrophe:'catastrophe-v1',exotics:'exotic-v1'}});t.pause(true);clear();const s=spawn(team,'bomber'),before={hp:s.hp,cells:(s.vox||s.model).count,tick:t.state().tick,sim:t.state().sim};
+    rules:{...v.defaultRules(),hullDesigns:undefined,catastrophe:'catastrophe-v1',exotics:'exotic-v1'}});t.pause(true);clear();const s=spawn(team,'bomber'),before={hp:s.hp,cells:(s.vox||s.model).count,tick:t.state().tick,sim:t.state().sim};
    run(round(s,{kind:'round',damage:32,r:1}));const h=s.vox||s.model;
    staged.push({team,before,...info(s),faction:s.factionKey,cells:h.count,power:s.componentState.output.power,tick:t.state().tick,sim:t.state().sim,rules:v.rules(),status:vf().__catastrophe.status(s),timeline:vf().__catastrophe.timeline(s),
     reactors:s.catastrophe.reactors.map(r=>({part:r.part,health:r.health,status:r.status,charge:r.charge,fuse:r.fuse,removedCells:r.indices.filter(i=>!h.mat[i]).length})),finite:t.invariants().finite});
