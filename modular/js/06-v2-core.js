@@ -87,6 +87,15 @@
     return out;
   }
 
+  // Borrowed, read-only outer view for synchronous engine consumers. Unlike
+  // gridNearBuckets it has a stable identity within the rectangle-cache entry.
+  function gridBucketView(grid, x, y, radius) {
+    const buckets = gridQuery(grid, x, y, radius);
+    let count = 0; for (const bucket of buckets) count += bucket.length;
+    grid.lastCandidates = count; grid.totalCandidates += count;
+    return buckets;
+  }
+
   const classViews = new WeakMap(), classValue = Symbol('ordered actor class');
   let classRevision = 0;
   function getClass() { return this[classValue]; }
@@ -104,13 +113,17 @@
   }
   function classViewRevision() { return classRevision; }
   function clearClassViews(grid) { classViews.delete(grid); }
-  function orderedClassMembers(grid, bucket, allowedTypes) {
-    if (!Object.isFrozen(allowedTypes)) return bucket;
+  function classCache(grid) {
     let cache = classViews.get(grid);
     if (!cache || cache.build !== grid.builds || cache.insert !== grid.inserts || cache.cells !== grid.cells || cache.cell !== grid.cell) {
-      cache = { build: grid.builds, insert: grid.inserts, cells: grid.cells, cell: grid.cell, buckets: new WeakMap() };
+      cache = { build: grid.builds, insert: grid.inserts, cells: grid.cells, cell: grid.cell, buckets: new WeakMap(), queries: new WeakMap() };
       classViews.set(grid, cache);
     }
+    return cache;
+  }
+  function orderedClassMembers(grid, bucket, allowedTypes) {
+    if (!Object.isFrozen(allowedTypes)) return bucket;
+    const cache = classCache(grid);
     let views = cache.buckets.get(bucket);
     if (!views) { views = new Map(); cache.buckets.set(bucket, views); }
     let entry = views.get(allowedTypes);
@@ -122,6 +135,18 @@
       views.set(allowedTypes, entry);
     }
     return entry.members;
+  }
+  function orderedClassBuckets(grid, buckets, allowedTypes) {
+    if (!Object.isFrozen(allowedTypes)) return {rows: buckets, revision: classRevision};
+    const queries = classCache(grid).queries;
+    let views = queries.get(buckets);
+    if (!views) { views = new Map(); queries.set(buckets, views); }
+    let entry = views.get(allowedTypes);
+    if (!entry || entry.revision !== classRevision) {
+      entry = {rows: buckets.map(bucket => orderedClassMembers(grid, bucket, allowedTypes)), revision: classRevision};
+      views.set(allowedTypes, entry);
+    }
+    return entry;
   }
 
   // Projectile damage and impulses leave hull origins/radii fixed until the
@@ -327,7 +352,7 @@
     return { voxelBytes: bytes, estimatedSpriteBytes: spriteBytes, models: models.size, damaged, buffers: buffers.size };
   }
 
-  return { VERSION, metrics, components, gridNear, gridNearBuckets, orderedClassMembers, classViewRevision, clearClassViews,
+  return { VERSION, metrics, components, gridNear, gridNearBuckets, gridBucketView, orderedClassMembers, orderedClassBuckets, classViewRevision, clearClassViews,
     beginHullQueries, invalidateHullQueries, endHullQueries, hullBucketMayReach, forkHull, writableMaterial, interceptTime, fighterVelocity,
     encodeTyped, decodeTyped, bytesToBase64, base64ToBytes, readBounded, compressionWorker, memoryOf };
 });

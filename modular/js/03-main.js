@@ -788,7 +788,7 @@ function traceComponentBeam(s,x,y,angle,range,energy,weapon={shield:1}){
 const componentTargetQueries=new Map();let componentTargetBuild=-1,componentTargetInsert=-1,componentTargetCells=null,componentTargetCell=0;
 function componentTargetBuckets(s,r){
  // Keep optional V2 grid cache metrics and collision/rebuild behavior intact.
- if(v2Engine.queryCache&&r>=tactical.cell*2)return tactical.nearBuckets(s.x,s.y,r,[]);
+ if(v2Engine.queryCache&&r>=tactical.cell*2)return V2Core.gridBucketView(tactical,s.x,s.y,r);
  if(componentTargetBuild!==tactical.builds||componentTargetInsert!==tactical.inserts||componentTargetCells!==tactical.cells||componentTargetCell!==tactical.cell){componentTargetQueries.clear();componentTargetBuild=tactical.builds;componentTargetInsert=tactical.inserts;componentTargetCells=tactical.cells;componentTargetCell=tactical.cell;}
  const c=tactical.cell,x0=Math.floor((s.x-r)/c),x1=Math.floor((s.x+r)/c),y0=Math.floor((s.y-r)/c),y1=Math.floor((s.y+r)/c),w=x1-x0,h=y1-y0;
  const key=x0>=-8192&&x0<8192&&y0>=-8192&&y0<8192&&w>=0&&w<256&&h>=0&&h<256?(((y0+8192)*16384+x0+8192)*256+w)*256+h:[x0,x1,y0,y1].join(':');
@@ -1956,22 +1956,23 @@ function compactFighterGoal(s,t,d,p,doctrine,dd=dist(s,t)){
 // Conclave's frigate support search uses the smaller boarding-leader set.
 const localCapitalEscortTypes=Object.freeze(['cruiser','battleship','carrier','flagship']),localBoardingEscortTypes=Object.freeze(['carrier','battleship','flagship']);
 function sciFiEscortTypes(key){return key==='synod'||key==='dominion'?localCapitalEscortTypes:key==='conclave'?localBoardingEscortTypes:null;}
-function* frontierLocalEscorts(s,allowedTypes=null){
- const radius=Math.min(1800,sensorRange(s)),buckets=componentTargetBuckets(s,radius+MAX_R);
- // Keep unfiltered factions' inner loop unchanged; the optional dispatch is
- // outside the candidate walk so Free Worlds pays no per-contact type branch.
- if(!allowedTypes){for(const bucket of buckets)for(const ally of bucket)if(ally!==s&&ally.team===s.team&&ally.alive&&!ally.transit&&ally.warp<=0&&systemOf(ally)===systemOf(s)&&dist(s,ally)<=radius)yield ally;return;}
- // Dominion screens query a leader for every engaged craft on every tick.
- // Sparse/conditional users retain the original filtered walk: observing class
- // assignments has a setup/property-access cost that their profiles don't repay.
- const indexed=s.factionKey==='dominion';
- for(const bucket of buckets){const members=indexed?V2Core.orderedClassMembers(tactical,bucket,allowedTypes):bucket,revision=indexed?V2Core.classViewRevision():0;
+function* indexedLocalEscorts(s,radius,buckets,allowedTypes){
+ const grouped=V2Core.orderedClassBuckets(tactical,buckets,allowedTypes);
+ for(let row=0;row<buckets.length;row++){const bucket=buckets[row],revision=V2Core.classViewRevision(),members=grouped.revision===revision?grouped.rows[row]:V2Core.orderedClassMembers(tactical,bucket,allowedTypes);
   for(const ally of members)if(allowedTypes.includes(ally.type)&&ally!==s&&ally.team===s.team&&ally.alive&&!ally.transit&&ally.warp<=0&&systemOf(ally)===systemOf(s)&&dist(s,ally)<=radius){yield ally;
    // A consumer may change a future actor's class after a yield. Finish that
    // bucket with the original live traversal, starting after this exact actor.
-   if(indexed&&revision!==V2Core.classViewRevision()){for(let i=bucket.indexOf(ally)+1;i<bucket.length;i++){const next=bucket[i];if(allowedTypes.includes(next.type)&&next!==s&&next.team===s.team&&next.alive&&!next.transit&&next.warp<=0&&systemOf(next)===systemOf(s)&&dist(s,next)<=radius)yield next;}break;}
+   if(revision!==V2Core.classViewRevision()){for(let i=bucket.indexOf(ally)+1;i<bucket.length;i++){const next=bucket[i];if(allowedTypes.includes(next.type)&&next!==s&&next.team===s.team&&next.alive&&!next.transit&&next.warp<=0&&systemOf(next)===systemOf(s)&&dist(s,next)<=radius)yield next;}break;}
   }
  }
+}
+function* frontierLocalEscorts(s,allowedTypes=null){
+ const radius=Math.min(1800,sensorRange(s)),buckets=componentTargetBuckets(s,radius+MAX_R);
+ // Dominion's per-craft screening repays indexed membership; sparse users
+ // retain their original loop without indexed-generator state or setup work.
+ if(allowedTypes&&s.factionKey==='dominion'){yield* indexedLocalEscorts(s,radius,buckets,allowedTypes);return;}
+ if(!allowedTypes){for(const bucket of buckets)for(const ally of bucket)if(ally!==s&&ally.team===s.team&&ally.alive&&!ally.transit&&ally.warp<=0&&systemOf(ally)===systemOf(s)&&dist(s,ally)<=radius)yield ally;return;}
+ for(const bucket of buckets)for(const ally of bucket)if(allowedTypes.includes(ally.type)&&ally!==s&&ally.team===s.team&&ally.alive&&!ally.transit&&ally.warp<=0&&systemOf(ally)===systemOf(s)&&dist(s,ally)<=radius)yield ally;
 }
 function capitalLineEligible(s){return capitalAdvanceEnabled&&gameEdition==='v3'&&componentFleet&&experience.pilots==='tactical'&&CapitalTactics.eligible(s)&&!s.order&&!s.retreating&&!labMode&&!s.transit&&s.warp<=0&&!(s.homeStart&&sim<s.departAt);}
 function capitalCombatGoal(s,t,d,base=null){

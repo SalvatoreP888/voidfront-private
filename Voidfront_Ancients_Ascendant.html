@@ -1511,6 +1511,15 @@ window.VoidfrontGPU={GPUCanvas2D,shader:SHADER,version:'1.0.0'};
     return out;
   }
 
+  // Borrowed, read-only outer view for synchronous engine consumers. Unlike
+  // gridNearBuckets it has a stable identity within the rectangle-cache entry.
+  function gridBucketView(grid, x, y, radius) {
+    const buckets = gridQuery(grid, x, y, radius);
+    let count = 0; for (const bucket of buckets) count += bucket.length;
+    grid.lastCandidates = count; grid.totalCandidates += count;
+    return buckets;
+  }
+
   const classViews = new WeakMap(), classValue = Symbol('ordered actor class');
   let classRevision = 0;
   function getClass() { return this[classValue]; }
@@ -1528,13 +1537,17 @@ window.VoidfrontGPU={GPUCanvas2D,shader:SHADER,version:'1.0.0'};
   }
   function classViewRevision() { return classRevision; }
   function clearClassViews(grid) { classViews.delete(grid); }
-  function orderedClassMembers(grid, bucket, allowedTypes) {
-    if (!Object.isFrozen(allowedTypes)) return bucket;
+  function classCache(grid) {
     let cache = classViews.get(grid);
     if (!cache || cache.build !== grid.builds || cache.insert !== grid.inserts || cache.cells !== grid.cells || cache.cell !== grid.cell) {
-      cache = { build: grid.builds, insert: grid.inserts, cells: grid.cells, cell: grid.cell, buckets: new WeakMap() };
+      cache = { build: grid.builds, insert: grid.inserts, cells: grid.cells, cell: grid.cell, buckets: new WeakMap(), queries: new WeakMap() };
       classViews.set(grid, cache);
     }
+    return cache;
+  }
+  function orderedClassMembers(grid, bucket, allowedTypes) {
+    if (!Object.isFrozen(allowedTypes)) return bucket;
+    const cache = classCache(grid);
     let views = cache.buckets.get(bucket);
     if (!views) { views = new Map(); cache.buckets.set(bucket, views); }
     let entry = views.get(allowedTypes);
@@ -1546,6 +1559,18 @@ window.VoidfrontGPU={GPUCanvas2D,shader:SHADER,version:'1.0.0'};
       views.set(allowedTypes, entry);
     }
     return entry.members;
+  }
+  function orderedClassBuckets(grid, buckets, allowedTypes) {
+    if (!Object.isFrozen(allowedTypes)) return {rows: buckets, revision: classRevision};
+    const queries = classCache(grid).queries;
+    let views = queries.get(buckets);
+    if (!views) { views = new Map(); queries.set(buckets, views); }
+    let entry = views.get(allowedTypes);
+    if (!entry || entry.revision !== classRevision) {
+      entry = {rows: buckets.map(bucket => orderedClassMembers(grid, bucket, allowedTypes)), revision: classRevision};
+      views.set(allowedTypes, entry);
+    }
+    return entry;
   }
 
   // Projectile damage and impulses leave hull origins/radii fixed until the
@@ -1751,7 +1776,7 @@ window.VoidfrontGPU={GPUCanvas2D,shader:SHADER,version:'1.0.0'};
     return { voxelBytes: bytes, estimatedSpriteBytes: spriteBytes, models: models.size, damaged, buffers: buffers.size };
   }
 
-  return { VERSION, metrics, components, gridNear, gridNearBuckets, orderedClassMembers, classViewRevision, clearClassViews,
+  return { VERSION, metrics, components, gridNear, gridNearBuckets, gridBucketView, orderedClassMembers, orderedClassBuckets, classViewRevision, clearClassViews,
     beginHullQueries, invalidateHullQueries, endHullQueries, hullBucketMayReach, forkHull, writableMaterial, interceptTime, fighterVelocity,
     encodeTyped, decodeTyped, bytesToBase64, base64ToBytes, readBounded, compressionWorker, memoryOf };
 });
@@ -7619,7 +7644,7 @@ function traceComponentBeam(s,x,y,angle,range,energy,weapon={shield:1}){
 const componentTargetQueries=new Map();let componentTargetBuild=-1,componentTargetInsert=-1,componentTargetCells=null,componentTargetCell=0;
 function componentTargetBuckets(s,r){
  // Keep optional V2 grid cache metrics and collision/rebuild behavior intact.
- if(v2Engine.queryCache&&r>=tactical.cell*2)return tactical.nearBuckets(s.x,s.y,r,[]);
+ if(v2Engine.queryCache&&r>=tactical.cell*2)return V2Core.gridBucketView(tactical,s.x,s.y,r);
  if(componentTargetBuild!==tactical.builds||componentTargetInsert!==tactical.inserts||componentTargetCells!==tactical.cells||componentTargetCell!==tactical.cell){componentTargetQueries.clear();componentTargetBuild=tactical.builds;componentTargetInsert=tactical.inserts;componentTargetCells=tactical.cells;componentTargetCell=tactical.cell;}
  const c=tactical.cell,x0=Math.floor((s.x-r)/c),x1=Math.floor((s.x+r)/c),y0=Math.floor((s.y-r)/c),y1=Math.floor((s.y+r)/c),w=x1-x0,h=y1-y0;
  const key=x0>=-8192&&x0<8192&&y0>=-8192&&y0<8192&&w>=0&&w<256&&h>=0&&h<256?(((y0+8192)*16384+x0+8192)*256+w)*256+h:[x0,x1,y0,y1].join(':');
@@ -8787,22 +8812,23 @@ function compactFighterGoal(s,t,d,p,doctrine,dd=dist(s,t)){
 // Conclave's frigate support search uses the smaller boarding-leader set.
 const localCapitalEscortTypes=Object.freeze(['cruiser','battleship','carrier','flagship']),localBoardingEscortTypes=Object.freeze(['carrier','battleship','flagship']);
 function sciFiEscortTypes(key){return key==='synod'||key==='dominion'?localCapitalEscortTypes:key==='conclave'?localBoardingEscortTypes:null;}
-function* frontierLocalEscorts(s,allowedTypes=null){
- const radius=Math.min(1800,sensorRange(s)),buckets=componentTargetBuckets(s,radius+MAX_R);
- // Keep unfiltered factions' inner loop unchanged; the optional dispatch is
- // outside the candidate walk so Free Worlds pays no per-contact type branch.
- if(!allowedTypes){for(const bucket of buckets)for(const ally of bucket)if(ally!==s&&ally.team===s.team&&ally.alive&&!ally.transit&&ally.warp<=0&&systemOf(ally)===systemOf(s)&&dist(s,ally)<=radius)yield ally;return;}
- // Dominion screens query a leader for every engaged craft on every tick.
- // Sparse/conditional users retain the original filtered walk: observing class
- // assignments has a setup/property-access cost that their profiles don't repay.
- const indexed=s.factionKey==='dominion';
- for(const bucket of buckets){const members=indexed?V2Core.orderedClassMembers(tactical,bucket,allowedTypes):bucket,revision=indexed?V2Core.classViewRevision():0;
+function* indexedLocalEscorts(s,radius,buckets,allowedTypes){
+ const grouped=V2Core.orderedClassBuckets(tactical,buckets,allowedTypes);
+ for(let row=0;row<buckets.length;row++){const bucket=buckets[row],revision=V2Core.classViewRevision(),members=grouped.revision===revision?grouped.rows[row]:V2Core.orderedClassMembers(tactical,bucket,allowedTypes);
   for(const ally of members)if(allowedTypes.includes(ally.type)&&ally!==s&&ally.team===s.team&&ally.alive&&!ally.transit&&ally.warp<=0&&systemOf(ally)===systemOf(s)&&dist(s,ally)<=radius){yield ally;
    // A consumer may change a future actor's class after a yield. Finish that
    // bucket with the original live traversal, starting after this exact actor.
-   if(indexed&&revision!==V2Core.classViewRevision()){for(let i=bucket.indexOf(ally)+1;i<bucket.length;i++){const next=bucket[i];if(allowedTypes.includes(next.type)&&next!==s&&next.team===s.team&&next.alive&&!next.transit&&next.warp<=0&&systemOf(next)===systemOf(s)&&dist(s,next)<=radius)yield next;}break;}
+   if(revision!==V2Core.classViewRevision()){for(let i=bucket.indexOf(ally)+1;i<bucket.length;i++){const next=bucket[i];if(allowedTypes.includes(next.type)&&next!==s&&next.team===s.team&&next.alive&&!next.transit&&next.warp<=0&&systemOf(next)===systemOf(s)&&dist(s,next)<=radius)yield next;}break;}
   }
  }
+}
+function* frontierLocalEscorts(s,allowedTypes=null){
+ const radius=Math.min(1800,sensorRange(s)),buckets=componentTargetBuckets(s,radius+MAX_R);
+ // Dominion's per-craft screening repays indexed membership; sparse users
+ // retain their original loop without indexed-generator state or setup work.
+ if(allowedTypes&&s.factionKey==='dominion'){yield* indexedLocalEscorts(s,radius,buckets,allowedTypes);return;}
+ if(!allowedTypes){for(const bucket of buckets)for(const ally of bucket)if(ally!==s&&ally.team===s.team&&ally.alive&&!ally.transit&&ally.warp<=0&&systemOf(ally)===systemOf(s)&&dist(s,ally)<=radius)yield ally;return;}
+ for(const bucket of buckets)for(const ally of bucket)if(allowedTypes.includes(ally.type)&&ally!==s&&ally.team===s.team&&ally.alive&&!ally.transit&&ally.warp<=0&&systemOf(ally)===systemOf(s)&&dist(s,ally)<=radius)yield ally;
 }
 function capitalLineEligible(s){return capitalAdvanceEnabled&&gameEdition==='v3'&&componentFleet&&experience.pilots==='tactical'&&CapitalTactics.eligible(s)&&!s.order&&!s.retreating&&!labMode&&!s.transit&&s.warp<=0&&!(s.homeStart&&sim<s.departAt);}
 function capitalCombatGoal(s,t,d,base=null){

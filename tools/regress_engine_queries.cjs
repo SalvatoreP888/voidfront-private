@@ -76,9 +76,20 @@ for (const cell of [64, 180, 900]) {
 {
   const grid = new context.Grid(900), actor = {type: 'fighter', x: 0, y: 0, r: 5, alive: true};
   grid.build([actor]); const bucket = grid.active[0];
+  const view = V2Core.gridBucketView(grid, 0, 0, 2000);
+  assert.equal(V2Core.gridBucketView(grid, 0, 0, 2000), view);
+  const grouped = V2Core.orderedClassBuckets(grid, view, capitals);
+  assert.equal(V2Core.orderedClassBuckets(grid, view, capitals), grouped);
+  same(grouped.rows.flat(), []);
+  actor.type = 'carrier';
+  const changed = V2Core.orderedClassBuckets(grid, view, capitals);
+  assert.notEqual(changed, grouped); same(changed.rows.flat(), [actor]);
+  actor.type = 'fighter';
   V2Core.orderedClassMembers(grid, bucket, capitals);
   grid.insert({type: 'carrier', x: 0, y: 0, r: 100, alive: true});
   same(V2Core.orderedClassMembers(grid, bucket, capitals), [bucket[1]]);
+  const inserted = V2Core.gridBucketView(grid, 0, 0, 2000);
+  assert.notEqual(inserted, view); same(V2Core.orderedClassBuckets(grid, inserted, capitals).rows.flat(), [bucket[1]]);
   grid.build([{...actor, type: 'flagship'}]);
   same(V2Core.orderedClassMembers(grid, grid.active[0], capitals), [grid.active[0][0]]);
   const mutableTypes = ['fighter'];
