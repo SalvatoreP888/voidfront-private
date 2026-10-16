@@ -45,7 +45,7 @@ function snapshot(root) {
 const reference = snapshot(referenceRoot), candidate = snapshot(candidateRoot);
 const harnessFiles = ['tools/benchmark_engine.mjs', 'tools/fixtures/vf069-engine-battles.mjs', 'tools/harness.mjs'];
 const harnessHashes = Object.fromEntries(harnessFiles.map(file => [file, sha(fs.readFileSync(file))]));
-const report = {createdAt: new Date().toISOString(), label: 'Managed Linux CPU/Canvas; software renderer, no hardware FPS qualification',
+const report = {schemaVersion: 2, createdAt: new Date().toISOString(), label: 'Managed Linux CPU/Canvas; software renderer, no hardware FPS qualification',
   mode, off, pairs, ticks, frames, prepareTicks, liveMs, seed: 69021, sourceParent: execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim(),
   host: {cpu: os.cpus()[0]?.model, logicalCpus: os.cpus().length, arch: os.arch(), platform: os.platform()},
   viewport: {width: 1280, height: 800, dpr: 1},
@@ -54,7 +54,9 @@ const report = {createdAt: new Date().toISOString(), label: 'Managed Linux CPU/C
   notes: ['Same seed prepares the procedural backdrop; both builds then load the exact same reference checkpoint.',
     'Only the pre-existing derived _staticMark is excluded from full canonical archive fingerprints.',
     'Pixels cover the entire battlefield and minimap without masking or cropping.',
-    'Cold and warm timings are separate; instrumentation is off for both timing batches.',
+    'The unchanged __test.bench API times raw simulation loops, rendering and HUD separately; instrumentation is off for timing batches.',
+    'Each bench call performs 120 untimed warmup ticks. First and warm batches measure 60 and the configured number of ticks respectively.',
+    'Recorded simulation/render values are batch means, not per-tick/per-frame percentile samples. HUD timing is recorded separately.',
     'Live frame work measures the complete synchronous application RAF callback; browser compositing and asynchronous GPU work are outside it.',
     'Live RAF intervals and actual simulation/wall speed are recorded separately. Tick/render burst timings are never converted into FPS.']};
 const check = (name, ok, detail) => {
@@ -126,12 +128,14 @@ async function counters() {
 async function batch(count) {
   return page.evaluate(({count, frames}) => {
     const t = vf().__test; t.perf(false);
-    const tickMs = [], renderMs = [];
-    for (let i = 0; i < count; i++) { const at = performance.now(); t.step(1); tickMs.push(performance.now() - at); }
-    t.render();
-    for (let i = 0; i < frames; i++) { const at = performance.now(); t.render(); renderMs.push(performance.now() - at); }
+    // step(1) synchronizes the HUD after every call. Use the existing raw-loop
+    // timing API on BOTH untouched builds, keeping UI work outside simMs.
+    const startTick = t.state().tick, measured = t.bench(count, frames);
     const st = t.state();
-    return {tickMs, renderMs, actors: st.ships.filter(s => s.alive).length, rounds: st.rounds.length, wrecks: st.wrecks.length,
+    return {tickMeanMs: measured.simMsPerTick, timedTicks: count, warmupTicks: 120,
+      firstTimedTick: startTick + 121, lastTimedTick: st.tick, actualAdvancedTicks: st.tick - startTick,
+      renderMeanMs: measured.renderMsPerFrame, timedFrames: frames, hudMeanMs: measured.hudMsPerCall, hudCalls: 20,
+      actors: st.ships.filter(s => s.alive).length, rounds: st.rounds.length, wrecks: st.wrecks.length,
       shots: st.ships.reduce((n, s) => n + (s.componentState?.shots || 0), 0), invariants: t.invariants(), roster: t.rosterAudit(), pool: t.poolStats()};
   }, {count, frames});
 }
@@ -184,12 +188,12 @@ try {
         opened = await open(variant.build);
         await page.evaluate(engineBattle, spec);
         await page.evaluate(async doc => { await vf().__v3.load(doc); vf().__test.pause(true); vf().__test.perf(false); vf().__test.render(); }, checkpoint);
-        const initial = await fingerprint(), before = await counters(), cold = await batch(60), warmBefore = await counters();
+        const initial = await fingerprint(), before = await counters(), first = await batch(60), warmBefore = await counters();
         const warm = await batch(ticks), after = await counters(), future = await fingerprint(), backends = await readBackendStatus(page);
-        const sample = {spec, run, variant: variant.name, served: opened.served, initial, cold, warm, before, warmBefore, after, future, backends};
+        const sample = {spec, run, variant: variant.name, served: opened.served, initial, first, warm, before, warmBefore, after, future, backends};
         const steering = after.steering.calls - warmBefore.steering.calls, contacts = after.contact.stages - warmBefore.contact.stages;
         check(key + '/' + run + '/' + variant.name + ': actual requested kernels', off ? !after.wasm && steering === 0 && contacts === 0 : after.wasm && after.steering.ready && after.contact.ready && steering > 0 && contacts > 0, {steering, contacts});
-        check(key + '/' + run + '/' + variant.name + ': finite physical battle', initial.visible > 0 && warm.invariants.finite && !warm.roster.mismatches.length && warm.shots > 0 && backends.compute.active === 'cpu' && backends.graphics.active === 'canvas', {visible: initial.visible, actors: warm.actors, shots: warm.shots});
+        check(key + '/' + run + '/' + variant.name + ': finite physical battle and exact timed workload', initial.visible > 0 && warm.invariants.finite && !warm.roster.mismatches.length && warm.shots > 0 && warm.actualAdvancedTicks === ticks + 120 && first.actualAdvancedTicks === 180 && backends.compute.active === 'cpu' && backends.graphics.active === 'canvas', {visible: initial.visible, actors: warm.actors, shots: warm.shots, firstTimedTick: warm.firstTimedTick, lastTimedTick: warm.lastTimedTick, actualAdvancedTicks: warm.actualAdvancedTicks});
         if (mode === 'profile') sample.profile = await profile(key + '-' + variant.name);
         if (mode === 'live') {
           sample.live = await live();
@@ -202,7 +206,7 @@ try {
       check(key + '/' + run + ': exact future state/RNG/full pixels', JSON.stringify(pair[0].future) === JSON.stringify(pair[1].future), pair.map(s => s.future));
       save();
       const mean = a => a.reduce((n, x) => n + x, 0) / a.length;
-      console.log(JSON.stringify({spec, run, results: pair.map(s => ({variant: s.variant, tickMs: mean(s.warm.tickMs), renderMs: mean(s.warm.renderMs), actors: s.warm.actors, ...(s.live ? {frameWorkMs: mean(s.live.workMs), actualSpeed: s.live.actualSpeed} : {})}))}));
+      console.log(JSON.stringify({spec, run, results: pair.map(s => ({variant: s.variant, tickMs: s.warm.tickMeanMs, renderMs: s.warm.renderMeanMs, hudMs: s.warm.hudMeanMs, actors: s.warm.actors, ...(s.live ? {frameWorkMs: mean(s.live.workMs), actualSpeed: s.live.actualSpeed} : {})}))}));
     }
   }
 } catch (error) { report.fatal = error.stack; throw error; }

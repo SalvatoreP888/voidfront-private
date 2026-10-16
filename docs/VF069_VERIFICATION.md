@@ -27,7 +27,11 @@ The initial 188-check, six-case native matrix completed with exact state/pixels,
 but its 1,000-ship Conclave/Synod timing was 5.00% adverse. Synod/Dominion tick
 cost improved 16.97–20.81%; other cases ranged from the adverse case to a 6.16%
 gain. Those observations belong to the earlier candidate and cannot be assigned
-to the final runtime.
+to the final runtime. A later harness audit found that all schema-1 per-tick
+debug calls synchronized the HUD after every tick. Their timings include that
+extra work and are not pure physics timings. Those raw records are retained;
+schema-2 timing repeats use the unchanged `__test.bench` API to measure raw
+simulation/render/HUD loops separately on both unmodified applications.
 
 An unrestricted class-observer prototype also added cost to sparse searches.
 The shipping path restricts indexing to Dominion's frequent screen queries;
@@ -57,7 +61,8 @@ ordered spatial/voxel-contact browser gate. Final release results remain pending
 ## Required final qualification
 
 - Frozen-source six-case, five-pair native CPU and ordered-JavaScript matrices,
-  retaining all raw tick/render samples and adverse pairs.
+  retaining all raw batch means and adverse pairs. Individual simulation tick
+  percentiles are not inferred from aggregate means.
 - Separate post-engagement and normal 1x live-frame observations with full
   synchronous callback work, RAF intervals, actual simulation/wall speed and
   physical actor/round/wreck counts. Live runs share an initial checkpoint and

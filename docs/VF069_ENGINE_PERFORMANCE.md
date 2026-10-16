@@ -54,10 +54,15 @@ Free Worlds/Sporehost and Conclave/Synod, each at 1,000 and 2,000 actors.
 Each has five alternating pairs. Both builds prepare the same seeded backdrop,
 then load the same actual reference checkpoint. Independent full-state/RNG and
 uncropped battlefield/minimap hashes must match before and after the timing
-workload. Cold (first 60 post-restore ticks) and warm (next 180 ticks) samples,
-40 paused renders, heap observations, executed kernel counters and errors are
-retained. Source, generated artifact, served response and harness hashes are
-bound to each report. Checkpoints are losslessly compressed beside the report.
+workload. The unchanged `__test.bench` method times actual simulation loops,
+rendering and HUD work separately on both builds. Each call first performs 120
+untimed warmup ticks. The first batch then measures 60 ticks; the second call
+warms another 120 and measures 180 ticks. Each also measures 40 paused renders
+and 20 HUD updates separately. Reports retain the actual timed tick ranges,
+batch means, heap observations, executed kernel counters and errors. Quantiles
+of batch means are not individual tick/frame quantiles. Source, generated
+artifact, served response and harness hashes are bound to each report.
+Checkpoints are losslessly compressed beside the report.
 
 Use `VF_ENGINE_JS=1` for the ordered JavaScript fallback. `VF_ENGINE_MODE=live`
 adds normal 1x RAF observation, complete synchronous callback timings, raw
@@ -79,6 +84,11 @@ historical Linux golden audit remains a separate result. CPU/Canvas evidence
 from the managed host cannot qualify consumer-hardware 60 FPS or WebGPU speed.
 
 Development prototypes and adverse pairs are retained under `_scratch/vf069`.
+The original per-tick debug-hook measurements refreshed the HUD every tick;
+they remain as legacy debug-plus-HUD observations, not pure physics timings.
+The corrected schema-2 runner uses the existing raw-loop timing API without
+changing either measured application's code. Normal RAF frame probes supply
+real per-frame distributions separately.
 An unrestricted class-observer prototype made sparse Conclave searches slower;
 the final source restricts that index to the measured frequent Dominion path.
 The initial new unit oracle also exposed a cross-realm array comparison in its

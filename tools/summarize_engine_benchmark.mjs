@@ -9,6 +9,9 @@ const stats = values => ({n: values.length, mean: mean(values), p50: percentile(
 const summaries = [];
 for (const file of files) {
   const bytes = fs.readFileSync(file), report = JSON.parse(file.endsWith('.gz') ? zlib.gunzipSync(bytes) : bytes);
+  const batched = report.schemaVersion === 2;
+  const tickMean = sample => batched ? sample.warm.tickMeanMs : mean(sample.warm.tickMs);
+  const renderMean = sample => batched ? sample.warm.renderMeanMs : mean(sample.warm.renderMs);
   const groups = new Map();
   for (const sample of report.samples) {
     const key = Object.values(sample.spec).join('-');
@@ -21,8 +24,9 @@ for (const file of files) {
     for (const name of ['reference', 'candidate']) {
       const rows = samples.filter(s => s.variant === name);
       if (!rows.length) continue;
-      const metric = (batch, column) => ({...stats(rows.flatMap(s => s[batch][column])), medianRunMean: percentile(rows.map(s => mean(s[batch][column])), .5)});
-      variants[name] = {runs: rows.length, coldTicks: metric('cold', 'tickMs'), warmTicks: metric('warm', 'tickMs'), render: metric('warm', 'renderMs'),
+      const metric = (batch, column) => ({...stats(rows.flatMap(s => batched ? [s[batch][column]] : s[batch][column])), medianRunMean: percentile(rows.map(s => batched ? s[batch][column] : mean(s[batch][column])), .5),
+        distribution: batched ? 'per-run batch means; percentiles are NOT individual tick/frame percentiles' : 'legacy debug-hook call samples, including per-tick HUD synchronization'});
+      variants[name] = {runs: rows.length, firstTicks: metric(batched ? 'first' : 'cold', batched ? 'tickMeanMs' : 'tickMs'), warmTicks: metric('warm', batched ? 'tickMeanMs' : 'tickMs'), render: metric('warm', batched ? 'renderMeanMs' : 'renderMs'),
         actors: rows.map(s => s.warm.actors), rounds: rows.map(s => s.warm.rounds), wrecks: rows.map(s => s.warm.wrecks), heap: rows.map(s => s.after.heap)};
       if (rows.every(s => s.live)) variants[name].live = {work: stats(rows.flatMap(s => s.live.workMs)), intervals: stats(rows.flatMap(s => s.live.intervalsMs)),
         actualSpeeds: rows.map(s => s.live.actualSpeed), framesAbove16_67ms: rows.flatMap(s => s.live.intervalsMs).filter(n => n > 1000 / 60).length};
@@ -30,14 +34,15 @@ for (const file of files) {
     const pairs = [];
     for (const run of [...new Set(samples.map(s => s.run))]) {
       const a = samples.find(s => s.run === run && s.variant === 'reference'), b = samples.find(s => s.run === run && s.variant === 'candidate');
-      if (a && b) pairs.push({run, referenceTickMs: mean(a.warm.tickMs), candidateTickMs: mean(b.warm.tickMs), costReductionPercent: (1 - mean(b.warm.tickMs) / mean(a.warm.tickMs)) * 100,
-        referenceRenderMs: mean(a.warm.renderMs), candidateRenderMs: mean(b.warm.renderMs), exactInitial: JSON.stringify(a.initial) === JSON.stringify(b.initial), exactFuture: JSON.stringify(a.future) === JSON.stringify(b.future)});
+      if (a && b) pairs.push({run, referenceTickMs: tickMean(a), candidateTickMs: tickMean(b), costReductionPercent: (1 - tickMean(b) / tickMean(a)) * 100,
+        referenceRenderMs: renderMean(a), candidateRenderMs: renderMean(b), exactInitial: JSON.stringify(a.initial) === JSON.stringify(b.initial), exactFuture: JSON.stringify(a.future) === JSON.stringify(b.future)});
     }
     const a = variants.reference?.warmTicks.medianRunMean, b = variants.candidate?.warmTicks.medianRunMean;
     cases.push({key, variants, pairs, ...(a && b ? {medianCostReductionPercent: (1 - b / a) * 100, throughputGainPercent: (a / b - 1) * 100} : {})});
   }
   summaries.push({file, sha256: crypto.createHash('sha256').update(bytes).digest('hex'), mode: report.mode, off: report.off,
     sourceParent: report.sourceParent, sources: report.sources, harnessHashes: report.harnessHashes,
+    schemaVersion: report.schemaVersion || 1, measurement: batched ? 'raw simulation/render/HUD batch means timed separately' : 'legacy debug-hook timings include per-tick HUD synchronization',
     prepareTicks: report.prepareTicks, ticks: report.ticks, frames: report.frames, pairs: report.pairs,
     checks: report.checks.length, failedChecks: report.checks.filter(c => !c.ok), fatal: report.fatal || null, cases});
 }
