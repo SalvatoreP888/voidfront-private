@@ -5,7 +5,7 @@ capabilities below are verified against the present modules; completed test
 results belong to the pinned verification reports, not this overview.
 
 **VF069 engine source: implemented; final qualification in progress.**
-Runtime `2315e70` reduces repeated ordered spatial/class-query work and physics
+Runtime `3e3e2d7` reduces repeated ordered spatial/class-query work and physics
 controller preparation, with guarded projectile-phase bounds and unchanged
 physical outcomes. A full source-bound before/after matrix, fallback/live-frame
 observations and all required release/endurance checks are pending. See

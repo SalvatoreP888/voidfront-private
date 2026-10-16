@@ -20,7 +20,9 @@ development failures separately from final qualification.
 - Cache conservative projectile-bucket boxes within the fixed-geometry
   projectile phase. Damage and impulses leave hull origins/radii in place;
   actual origin writers and spatial membership changes invalidate the boxes.
-  Close the batch before deferred damage and on exceptions. Boxes only discard
+  Reset row caches collectively on spatial Map replacement, so reused live
+  buckets do not keep retired maps alive. Close the batch before deferred damage
+  and on exceptions. Boxes only discard
   buckets that cannot pass the original per-hull predicate. Physical shield,
   voxel, penetration, recoil and ordered impact paths remain authoritative.
 - Avoid sorting the entire destruction-controller roster on every fixed tick.
