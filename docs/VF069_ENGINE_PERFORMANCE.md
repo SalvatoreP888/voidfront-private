@@ -17,6 +17,7 @@ development failures separately from final qualification.
   Observe plain class assignments without adding enumerable saved fields;
   retain source-order continuation after live iterator mutations. Sparse users
   keep their original traversal, and grid rebuilds release old membership.
+- Skip retained empty grid cells before deriving projectile bounds.
 - Cache conservative projectile-bucket boxes within the fixed-geometry
   projectile phase. Damage and impulses leave hull origins/radii in place;
   actual origin writers and spatial membership changes invalidate the boxes.

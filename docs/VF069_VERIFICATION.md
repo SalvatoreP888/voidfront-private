@@ -66,6 +66,14 @@ unchanged oracle then releases every retired Map while its rooted negative
 control stays live. This final change requires a fresh source-bound matrix;
 earlier timing results are not assigned to this artifact.
 
+The next native repeat exposed small adverse sparse-case timings. Inspection
+also found needless bound-cache work on retained empty grid cells. A diagnostic
+on the actual extracted Grid reproduces nine bound calls, eight on empty
+buckets; the empty-cell guard reduces that to one while returning the same
+ordered actor. This is an operation count, not a claimed battle speedup. The
+interrupted queue and every adverse pair remain in the evidence; final timing
+qualification repeats after the guard.
+
 ## Required final qualification
 
 - Frozen-source six-case, five-pair native CPU and ordered-JavaScript matrices,
