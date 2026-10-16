@@ -317,3 +317,5 @@ an unsigned desktop archive, signing, distribution or packaged performance.
 The [VF066 fleet rebuild](docs/VF066_FLEET_REBUILD.md) expands Shipyard to 128 × 128 and rebuilds all 25 fleets under a separate saved design version. Existing saves retain their physical ships.
 
 The [VF067 battle lifecycle changes](docs/VF067_BATTLE_LIFECYCLE.md) add **Open space · Last fleet standing** to V3 Battle and Fleet Studio, bring capital firing stations forward, and retire irrecoverable hull remnants into fading physical wrecks. New battles enable cleanup automatically. For an older saved battle, enable **Retire spent hulls** under Debris Cleanup; recoverable ships and pending hazards remain protected. Required software qualification passes all 157 release gates and both 900-second soaks; see [exact results and limits](docs/VF067_VERIFICATION.md).
+
+[VF068 open-space armadas](docs/VF068_OPEN_SPACE_ARMADAS.md) start with complete fleets warping in at opposite ends. Use Command to place further warp reinforcements; working carriers keep launching fighters. Older arenas keep their saved rules.

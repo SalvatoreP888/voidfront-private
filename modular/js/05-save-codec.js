@@ -642,14 +642,14 @@
     if(extras.arena!==undefined){
       var a=extras.arena,b=a&&a.bounds;
       function arenaError(message){fail('VF_SAVE_ARENA',message);}
-      if(!a||![1,2].includes(a.version)||a.map!=='open-space'||Object.keys(a).some(k=>!['version','map','bounds','winner','completedAt'].includes(k)))arenaError('incompatible arena marker');
+      if(!a||![1,2,3].includes(a.version)||a.map!=='open-space'||Object.keys(a).some(k=>!['version','map','bounds','winner','completedAt'].includes(k)))arenaError('incompatible arena marker');
       if(!b||Object.keys(b).length!==4||!['x','y','w','h'].every(k=>Number.isFinite(b[k]))||b.w<=0||b.h<=0||b.x<0||b.y<0||b.x+b.w>144000||b.y+b.h>84000)arenaError('invalid arena bounds');
       if(![null,0,1,'draw'].includes(a.winner)||a.winner===null&&a.completedAt!==null||a.winner!==null&&(!Number.isFinite(a.completedAt)||a.completedAt<0||a.completedAt>doc.savedAt.sim))arenaError('invalid arena outcome');
       if(!extras.v2||extras.v2.edition!=='v3'||doc.globals.labMode||doc.sites.length||doc.bodies.length||doc.rocks.length||doc.pending.length)arenaError('arena contains campaign content');
-      if(doc.globals.options.production||doc.globals.options.reinforce||doc.globals.options.reinforceDefender||doc.globals.options.reinforceAttacker)arenaError('arena production is enabled');
-      var alive=[0,0];for(var ship of doc.ships)if(ship.alive&&!ship.isWreck&&!ship.sciFiDecoy){if(ship.transit||ship.warp>0||ship.retreating)arenaError('arena ship is leaving combat');if(ship.team===0||ship.team===1)alive[ship.team]++;}
+      if(a.version<3&&doc.globals.options.production||doc.globals.options.reinforce||doc.globals.options.reinforceDefender||doc.globals.options.reinforceAttacker)arenaError('arena production is enabled');
+      var alive=[0,0];for(var ship of doc.ships)if(ship.alive&&!ship.isWreck&&!ship.sciFiDecoy){if(ship.transit||ship.retreating||ship.warp>0&&(a.version<3||a.winner!==null))arenaError('arena ship is leaving combat');if(ship.warp>0){var arrival=ship.arrivalFx;if(!arrival||!['x','y','heading','at','duration'].every(k=>Number.isFinite(arrival[k]))||arrival.duration<=0||arrival.duration>5||arrival.at<0||arrival.at>doc.savedAt.sim||ship.warp>arrival.duration+1e-8||Math.abs(arrival.at+arrival.duration-doc.savedAt.sim-ship.warp)>1e-7)arenaError('invalid reinforcement warp arrival');}if(ship.team===0||ship.team===1)alive[ship.team]++;}
       if(a.winner!==null&&(a.winner==='draw'?alive[0]||alive[1]:alive[1-a.winner]||!alive[a.winner]))arenaError('arena outcome disagrees with surviving fleet');
-      if(a.version===2&&a.winner!==null){
+      if(a.version>=2&&a.winner!==null){
         var exotic=extras.exoticState,sciFi=extras.sciFiState,spores=sciFi&&sciFi.sporehost,conclave=sciFi&&sciFi.conclave;
         var physicalRows=[exotic&&exotic.links,exotic&&exotic.claims,spores&&spores.tendons,spores&&spores.residues,spores&&spores.colonies,conclave&&conclave.links,conclave&&conclave.boarding];
         if(doc.wrecks.some(b=>b.alive)||physicalRows.some(rows=>rows&&rows.length))arenaError('arena outcome has unresolved physical aftermath');
@@ -669,7 +669,7 @@
     for(var body of doc.ships.concat(doc.wrecks,doc.retainedShips || [])){
       for(var key of ['spentHulkSince','spentHulkRetiredAt','debrisHoldUntil'])if(body[key]!==undefined){
         var max=doc.savedAt.sim+(key==='debrisHoldUntil'?2+1/60:0);
-        if(!Number.isFinite(body[key])||body[key]<0||body[key]>max||key==='spentHulkSince'&&(body.isWreck||body.alive&&spentHulks===undefined)||key==='spentHulkRetiredAt'&&(body.alive||body.isWreck)||key==='debrisHoldUntil'&&(!body.isWreck||body.alive&&spentHulks===undefined&&extras.arena?.version!==2))fail('VF_SAVE_SPENT_HULKS','invalid spent hull timer '+key);
+        if(!Number.isFinite(body[key])||body[key]<0||body[key]>max||key==='spentHulkSince'&&(body.isWreck||body.alive&&spentHulks===undefined)||key==='spentHulkRetiredAt'&&(body.alive||body.isWreck)||key==='debrisHoldUntil'&&(!body.isWreck||body.alive&&spentHulks===undefined&&!(extras.arena?.version>=2)))fail('VF_SAVE_SPENT_HULKS','invalid spent hull timer '+key);
       }
     }
     var capitalAdvance=extras.v2 && extras.v2.capitalAdvance;
@@ -1084,7 +1084,8 @@
     }
     if (doc.runtime) {
       var rt=doc.runtime;
-      if(rt.version!==1||!Array.isArray(rt.pool)||!Array.isArray(rt.retired)||!Number.isSafeInteger(rt.nextImpactProjId)||rt.nextImpactProjId<1||!Number.isSafeInteger(rt.cap)||rt.cap<1||rt.pool.length>rt.cap) fail('VF_SAVE_SECTION','invalid projectile allocator');
+      if(![1,2].includes(rt.version)||!Array.isArray(rt.pool)||!Array.isArray(rt.retired)||!Number.isSafeInteger(rt.nextImpactProjId)||rt.nextImpactProjId<1||!Number.isSafeInteger(rt.cap)||rt.cap<1||rt.pool.length>rt.cap) fail('VF_SAVE_SECTION','invalid projectile allocator');
+      if(rt.version===2?(!Array.isArray(rt.fighterCount)||rt.fighterCount.length!==2||rt.fighterCount.some(function(n){return !Number.isSafeInteger(n)||n<0;})):rt.fighterCount!==undefined)fail('VF_SAVE_SECTION','invalid cached fighter production count');
       for(var list of [rt.pool,rt.retired]) for(var entry of list) {
         if(!Array.isArray(entry)||entry.length!==(list===rt.pool?2:3)||entry.slice(0,2).some(function(v){return v!==null&&(!Number.isSafeInteger(v)||v<0);})||list===rt.retired&&(!Number.isFinite(entry[2])||entry[2]<0||entry[2]>doc.savedAt.sim)) fail('VF_SAVE_SECTION','invalid projectile reuse identity');
       }

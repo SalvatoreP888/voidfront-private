@@ -4,6 +4,11 @@
 
 ## Player behavior
 
+This section describes the original arena-v2 contract. Current new battles use
+[VF068 arena-v3](VF068_OPEN_SPACE_ARMADAS.md), which adds larger opposing armadas,
+warp arrivals, manual reinforcements and carrier launches. Existing v1/v2 saves
+retain the behavior below; the capital and spent-hull rules continue in v3.
+
 V3 Battle and Fleet Studio offer **Open space · Last fleet standing**. The starting fleets meet in a clear, bounded arena; its footprint expands to accommodate their physical hull sizes and formation. The camera and minimap frame that arena. Campaign planets, sites, rocks, capture objectives and interstellar travel are absent. Production, reinforcement waves, Concord arrivals and manual reinforcement placement are disabled. Ships still use their real weapons, component damage, shields, propulsion and collision rules. Paid, finite weapon reserves, including drones, remain available.
 
 The arena counts surviving real fleet actors, excluding wrecks and decoys. New version-2 arenas wait for already launched ordnance, delayed damage and active god strikes, plus every live physical wreck and finite exotic links/payload claims, Sporehost tendons/residues/colonies and Conclave links/boarding, before recording a winner or mutual elimination. Wrecks continue moving and colliding through their ordinary lifetime and fade, including after a released payload's claim has ended. Cosmetic effects, cooldowns and adaptive memories do not delay victory. Completion then pauses the battle. A surviving but recoverable disabled ship can keep a match unresolved; the arena does not award victory from a damage percentage or arbitrary time limit. Manual orders can also prevent an automatic engagement.

@@ -13,6 +13,7 @@ export const references = {
   vf061:'486f70c436717fd2b3e0b88ae93a1f6dcc5f4b11',
   vf064:'d1dde3d3cfb0baed398844268aa12c0560b295a0',
   vf066:'8ba562cc54e0118ef04d1b45484334524b64c8b2',
+  vf067:'56f3435ae8af4d880cf8948b33dde38794fc5451',
 };
 export const defaults = {VF_REPEAT:'1', VF_COMPONENTS:'1', VF_EDITION:'v3'};
 export const evidenceRoot = '_scratch/vf059/test-runs';
@@ -25,7 +26,7 @@ const pureNames = ['steering_kernel','v2_core','v2_save','specialist_registry','
   'discarded_goals','damage_presentation','teamwork','target_buckets','threat_queries','empty_motion',
   'frontline','veyra','combat_refinement','import_limits','hud_metrics','electron_policy','fleet_studio',
   'catastrophe','faction_expansion','exotic_arsenal','catastrophe_save','catastrophe_presentation','compute_grid','workspace_storage','recoil_physics','native_balance','mount_target','movement_perf',
-  'compact_fighter_scale','compact_fighter_tactics','compact_fighter_art','warp_cinematics','contact_effect_routing','fighter_reactors','fighter_fragment_conservation','fighter_combat_safety','fighter_blasters','fleet_hulls','capital_tactics','escort_pushdown','frontier','frontier_save','sci_fi_fleets','sci_fi_save','synod','dominion','freeworlds','sporehost','conclave','sci_fi_resources','sci_fi_inspector'];
+  'compact_fighter_scale','compact_fighter_tactics','compact_fighter_art','warp_cinematics','contact_effect_routing','fighter_reactors','fighter_fragment_conservation','fighter_combat_safety','fighter_blasters','fleet_hulls','arena_armadas','capital_tactics','escort_pushdown','frontier','frontier_save','sci_fi_fleets','sci_fi_save','synod','dominion','freeworlds','sporehost','conclave','sci_fi_resources','sci_fi_inspector'];
 const pureMjs = new Set(['steering_kernel']);
 const core = [
   'standalone-build','steering-build',
@@ -43,6 +44,9 @@ const smoke = [...core,
   browser('sci-fi-counterplay','tools/regress_sci_fi_counterplay.mjs'),
   browser('fighter-blasters','tools/regress_fighter_blasters.mjs'),
   browser('fleet-hulls','tools/regress_fleet_hulls.mjs'),
+  browser('arena-backends','tools/regress_arena_backends.mjs'),
+  browser('fighter-count-save','tools/regress_fighter_count_save.mjs'),
+  browser('arena-armadas','tools/regress_arena_armadas.mjs',{env:{VF_ARMADA_REFERENCE_URL:'$vf067'}}),
   browser('open-space','tools/regress_open_space.mjs',{env:{VF_REFERENCE_URL:'$vf066'}}),
   browser('capital-advance','tools/regress_capital_advance.mjs',{env:{VF_REFERENCE_URL:'$vf066'},reports:['VF_CAPITAL_REPORT']}),
   browser('spent-hulks','tools/regress_spent_hulks.mjs',{env:{VF_REFERENCE_URL:'$vf066'},reports:['VF_SPENT_HULKS_REPORT']}),
@@ -71,6 +75,8 @@ const compatibility = [...archive, browser('armaments', 'tools/regress_armaments
   browser('standalone-sci-fi-counterplay','tools/regress_sci_fi_counterplay.mjs',{app:'standalone',env:{VF_APP_PATH:'Voidfront_Ancients_Ascendant.html'}}),
   browser('standalone-fighter-blasters','tools/regress_fighter_blasters.mjs',{app:'standalone',env:{VF_APP_PATH:'Voidfront_Ancients_Ascendant.html'}}),
   browser('standalone-fleet-hulls','tools/regress_fleet_hulls.mjs',{app:'standalone',env:{VF_APP_PATH:'Voidfront_Ancients_Ascendant.html'}}),
+  browser('standalone-arena-armadas','tools/regress_arena_armadas.mjs',{app:'standalone',env:{VF_APP_PATH:'Voidfront_Ancients_Ascendant.html',VF_ARMADA_REFERENCE_URL:'$vf067'}}),
+  browser('standalone-fighter-count-save','tools/regress_fighter_count_save.mjs',{app:'standalone',env:{VF_APP_PATH:'Voidfront_Ancients_Ascendant.html'}}),
   browser('standalone-open-space','tools/regress_open_space.mjs',{app:'standalone',env:{VF_APP_PATH:'Voidfront_Ancients_Ascendant.html',VF_REFERENCE_URL:'$vf066'}}),
   browser('standalone-capital-advance','tools/regress_capital_advance.mjs',{app:'standalone',env:{VF_APP_PATH:'Voidfront_Ancients_Ascendant.html',VF_REFERENCE_URL:'$vf066'},reports:['VF_CAPITAL_REPORT']}),
   browser('standalone-spent-hulks','tools/regress_spent_hulks.mjs',{app:'standalone',env:{VF_APP_PATH:'Voidfront_Ancients_Ascendant.html',VF_REFERENCE_URL:'$vf066'},reports:['VF_SPENT_HULKS_REPORT']}),

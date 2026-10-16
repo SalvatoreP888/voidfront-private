@@ -1,5 +1,12 @@
 # Fidelity contract (non-negotiable, applies to every item)
 
+VF068 allocator version 2 saves the fighter production count from its last
+scheduled poll. It restores that count independently of the real unit roster,
+preserving carrier launches and RNG across a mid-poll checkpoint. Production
+governors and the existing 10-tick poll cadence are unchanged. Allocator
+version-1 archives retain their original loader behavior and captures; an old
+reader rejects version 2 rather than silently discarding the stored count.
+
 From master plan §2, condensed as the working gate list:
 
 VF-045 applies the user's requested heavy-impact correction to V2 only:
@@ -206,6 +213,18 @@ authorized gameplay changes, distinct from the escort-query optimization,
 which must retain complete ordered state and pixels. Timestep, actor budgets,
 weapon values and propulsion rates are unchanged. See
 [VF067 lifecycle and qualification](VF067_BATTLE_LIFECYCLE.md).
+
+VF-068 implements the user's larger, more distant warp-in armadas, manual
+reinforcements and ongoing carrier launches under arena version 3. Default stock
+instance counts and opening geometry intentionally change. Authored scene/roster
+counts remain exact. Local arrivals reuse real ships, finite saved stabilization
+clocks and existing procedural warp rendering; they are not system travel.
+Carrier production uses the existing powered hangars, queues, periods and
+500/1,000 fighter governors. No automatic site/home waves or Machine construction
+are enabled. Older arena versions retain their exact future and blocked placement.
+Weapon values, all 218 designs, miniature blaster fighters, physics, material
+breakup, ordnance, shields, actor budgets and 1/60 time are unchanged. See
+[VF068 player guide](VF068_OPEN_SPACE_ARMADAS.md).
 
 1. Fixed `1/60` timestep and current subsystem cadences. Render
    interpolation may change presentation, never authoritative combat state.
