@@ -1,4 +1,4 @@
-# Architecture (current source, 2026-10-11)
+# Architecture (current source, 2026-10-16)
 
 The source of truth is `modular/`. `tools/build_monolith.py` generates
 `Voidfront_Ancients_Ascendant.html` in the ordered `INPUTS` list and records
@@ -9,9 +9,10 @@ records destruction and faction expansion checks.
 
 VF065's source registry contains 25 factions and 218 stock assemblies. The five
 new eight-ship modules and 20 mounted systems complete the six-faction content
-inventory alongside Frontier; **final qualification is still work in progress**.
+inventory alongside Frontier; its required software qualification is complete.
 See [VF065 verification](VF065_EXPANSION_VERIFICATION.md) for source freezes,
-completed observations and pending release gates.
+completed observations and platform limitations. VF069 engine qualification is
+tracked separately in [the current verification record](VF069_VERIFICATION.md).
 
 ## Runtime modules
 
@@ -57,6 +58,7 @@ world and compatibility facade.
 | `modular/js/37-sci-fi-inspector.js` | Pure selected-body arsenal and counterplay rows derived from actual mount, shield and controller resources; no simulation writes |
 | `modular/js/38-fleet-hulls.js` | Versioned physical stock hull profiles and connected component placement for all 25 fleets; `fleet-hulls-v1` |
 | `modular/js/39-capital-tactics.js` | Pure contact-relative capital station tightening and mounted-weapon facing, preserving faction phases and physical motion; `capital-line-v1` |
+| `modular/js/40-arena-armadas.js` | Pure ordered stock-armada planning, physical opposite-edge packing and collision-safe local reinforcement slots; arena version 3 |
 
 | `modular/js/03-main.js` | Authoritative state, fixed tick orchestration, combat/damage, production/campaign, scene/HUD/audio and test/restore hooks |
 | `modular/js/08-v2-ui.js` | V3 Battle workspace, persistence/import/export and responsive setup controls |
@@ -98,6 +100,16 @@ modules, so the browser does not fetch the WGSL or compiler toolchain at runtime
 `unitRoster` maintains per-team fighter counts and bastion sets transactionally.
 Projectiles use stable tombstone compaction and a generation-safe pool; retained
 targets carry generation guards. Static obstacle uploads are revisioned.
+
+VF069's ordered bucket views and Dominion class-query groups are disposable
+engine data. They preserve row/cell/insertion order and live target eligibility;
+grid rebuilds release old class views. Projectile bounds are scoped to the
+fixed-geometry projectile phase. Damage and impulses do not move hull origins
+during that phase; actual origin writers invalidate bounds, as do spatial
+build/insert changes. The batch closes before deferred damage and on exceptions.
+The mutation audit exercises warm bounds, invalid writes and real guarded motion.
+Destruction-controller body ordering is reused only while full source membership
+and reference keys remain unchanged. None of these caches enters a save.
 
 The save codec captures committed snapshots, stable IDs/generations, physical
 hulls, projectiles, damage, orders, RNG and versioned rules. Restoring reconstructs

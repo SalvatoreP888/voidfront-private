@@ -6,6 +6,8 @@ the simulation and visual output. A 50% reduction means twice the throughput;
 percentage throughput gains and percentage time reductions are reported
 separately. Qualification is in progress; this document does not yet claim a
 release pass or the target gain.
+The [verification record](VF069_VERIFICATION.md) pins the runtime and records
+development failures separately from final qualification.
 
 ## Engine changes
 
@@ -63,6 +65,9 @@ frame intervals and simulation-seconds/wall-second evidence; it does not turn
 isolated tick/render timings into FPS. `VF_ENGINE_MODE=profile` records separate
 CDP profiles; instrumented timings are diagnostic only. Cases, pair count and
 workload sizes have explicit `VF_ENGINE_*` overrides in the runner.
+`VF_ENGINE_PREPARE_TICKS=1200` captures an actual post-engagement reference
+checkpoint before either measured variant starts. Preparation is not timed and
+does not substitute for the real-duration endurance gates.
 
 ## Qualification boundaries
 

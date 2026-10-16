@@ -1,15 +1,23 @@
 # Voidfront current status
 
-Updated 2026-10-13. This is the current navigation/index document. Source
+Updated 2026-10-16. This is the current navigation/index document. Source
 capabilities below are verified against the present modules; completed test
 results belong to the pinned verification reports, not this overview.
+
+**VF069 engine source: implemented; final qualification in progress.**
+Runtime `2315e70` reduces repeated ordered spatial/class-query work and physics
+controller preparation, with guarded projectile-phase bounds and unchanged
+physical outcomes. A full source-bound before/after matrix, fallback/live-frame
+observations and all required release/endurance checks are pending. See
+[engine changes and reproduction](VF069_ENGINE_PERFORMANCE.md) and
+[verification](VF069_VERIFICATION.md). No 50% or hardware frame-rate claim is made.
 
 **VF068 source: full armadas and carrier launches implemented; required software gates verified.**
 Default open-space fleets warp in at opposite ends with a 6,400-unit clear
 approach corridor. Manual warp reinforcements and continuous powered carrier
 launches are available until completion. Both-build focused checks and exact
 native/ordered-JavaScript arena continuation pass. See [arena guide](VF068_OPEN_SPACE_ARMADAS.md)
-and [draft PR #8](https://github.com/SalvatoreP888/voidfront-private/pull/8).
+and [merged PR #8](https://github.com/SalvatoreP888/voidfront-private/pull/8).
 All 163 required gates are verified through the complete release and archive
 follow-up, including two actual 900-second, 2,000-ship endurance passes. The
 [verification record](VF068_VERIFICATION.md) retains all failed attempts and
