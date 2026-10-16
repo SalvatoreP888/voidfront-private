@@ -310,14 +310,14 @@ function sampleSimulationSpeed(wall,advanced){
 const perfRecorder={enabled:false,cap:512,stats:new Map(),enable(on=true){this.enabled=!!on;this.reset();return this.enabled;},record(name,ms){if(!this.enabled)return;let s=this.stats.get(name);if(!s){s={buf:new Float32Array(this.cap),n:0,i:0,count:0,totalMs:0};this.stats.set(name,s);}s.buf[s.i]=ms;s.i=(s.i+1)%this.cap;if(s.n<this.cap)s.n++;s.count++;s.totalMs+=ms;},count(name,by=1){if(!this.enabled)return;let s=this.stats.get(name);if(!s){s={buf:new Float32Array(this.cap),n:0,i:0,count:0,totalMs:0};this.stats.set(name,s);}s.count+=by;},reset(){this.stats.clear();},report(){if(!this.enabled)return{enabled:false};const out={enabled:true,cap:this.cap,requested:speedMeter.requested,actual:speedMeter.actual,stages:{}};for(const[name,s]of this.stats){const a=Array.from(s.buf.slice(0,s.n)).sort((x,y)=>x-y);const q=p=>a.length?+a[Math.min(a.length-1,Math.floor(p*a.length))].toFixed(4):0;out.stages[name]={count:s.count,n:s.n,totalMs:+s.totalMs.toFixed(3),p50:q(.5),p95:q(.95),p99:q(.99),max:a.length?+a[a.length-1].toFixed(4):0};}return out;}};
 
 
-class Grid{constructor(cell){this.cell=cell;this.cells=new Map();this.active=[];this.builds=0;this.inserts=0;this.maxOccupancy=0;this.totalCandidates=0;this.lastCandidates=0;}key(x,y){return y*16384+x;}build(items){this.builds++;for(const a of this.active)a.length=0;this.active.length=0;for(const q of items){if(q.alive===false||q.transit)continue;const k=this.key(Math.floor(q.x/this.cell),Math.floor(q.y/this.cell));let bucket=this.cells.get(k);if(!bucket){bucket=[];this.cells.set(k,bucket);}if(!bucket.length)this.active.push(bucket);bucket.push(q);if(bucket.length>this.maxOccupancy)this.maxOccupancy=bucket.length;}
+class Grid{constructor(cell){this.cell=cell;this.cells=new Map();this.active=[];this.builds=0;this.inserts=0;this.maxOccupancy=0;this.totalCandidates=0;this.lastCandidates=0;}key(x,y){return y*16384+x;}build(items){this.builds++;V2Core.clearClassViews(this);for(const a of this.active)a.length=0;this.active.length=0;for(const q of items){if(q.alive===false||q.transit)continue;const k=this.key(Math.floor(q.x/this.cell),Math.floor(q.y/this.cell));let bucket=this.cells.get(k);if(!bucket){bucket=[];this.cells.set(k,bucket);}if(!bucket.length)this.active.push(bucket);bucket.push(q);if(bucket.length>this.maxOccupancy)this.maxOccupancy=bucket.length;}
  // Release abandoned buckets from visited-but-now-empty cells so the Map cannot grow with the world's
  // traversed area. Live buckets stay untouched (same rule as the biter grid's prune).
- if(this.cells.size>Math.max(256,this.active.length*4)){const live=new Map();for(const a of this.active)if(a.length)live.set(this.key(Math.floor(a[0].x/this.cell),Math.floor(a[0].y/this.cell)),a);this.cells=live;}}insert(q){if(q.alive===false||q.transit)return;this.inserts++;const k=this.key(Math.floor(q.x/this.cell),Math.floor(q.y/this.cell));let a=this.cells.get(k);if(!a){a=[];this.cells.set(k,a);}if(!a.length)this.active.push(a);a.push(q);}near(x,y,r,out=[]){if(v2Engine.queryCache&&r>=this.cell*2)return V2Core.gridNear(this,x,y,r,out);out.length=0;const c=this.cell,iy0=Math.floor((y-r)/c),iy1=Math.floor((y+r)/c),ix0=Math.floor((x-r)/c),ix1=Math.floor((x+r)/c);for(let iy=iy0;iy<=iy1;iy++)for(let ix=ix0;ix<=ix1;ix++){const b=this.cells.get(this.key(ix,iy));if(b)for(const q of b)out.push(q);}this.lastCandidates=out.length;this.totalCandidates+=out.length;return out;}nearHull(x,y,r,reach,out=[]){out.length=0;const c=this.cell,iy0=Math.floor((y-r)/c),iy1=Math.floor((y+r)/c),ix0=Math.floor((x-r)/c),ix1=Math.floor((x+r)/c);for(let iy=iy0;iy<=iy1;iy++)for(let ix=ix0;ix<=ix1;ix++){const b=this.cells.get(this.key(ix,iy));if(b)for(const q of b){const limit=q.r*1.25+reach;if(Math.abs(q.x-x)>limit||Math.abs(q.y-y)>limit)continue;out.push(q);}}this.lastCandidates=out.length;this.totalCandidates+=out.length;return out;}nearBuckets(x,y,r,out=[]){
+ if(this.cells.size>Math.max(256,this.active.length*4)){const live=new Map();for(const a of this.active)if(a.length)live.set(this.key(Math.floor(a[0].x/this.cell),Math.floor(a[0].y/this.cell)),a);this.cells=live;}}insert(q){if(q.alive===false||q.transit)return;this.inserts++;const k=this.key(Math.floor(q.x/this.cell),Math.floor(q.y/this.cell));let a=this.cells.get(k);if(!a){a=[];this.cells.set(k,a);}if(!a.length)this.active.push(a);a.push(q);}near(x,y,r,out=[]){if(v2Engine.queryCache&&r>=this.cell*2)return V2Core.gridNear(this,x,y,r,out);out.length=0;const c=this.cell,iy0=Math.floor((y-r)/c),iy1=Math.floor((y+r)/c),ix0=Math.floor((x-r)/c),ix1=Math.floor((x+r)/c);for(let iy=iy0;iy<=iy1;iy++)for(let ix=ix0;ix<=ix1;ix++){const b=this.cells.get(this.key(ix,iy));if(b)for(const q of b)out.push(q);}this.lastCandidates=out.length;this.totalCandidates+=out.length;return out;}nearHull(x,y,r,reach,out=[]){out.length=0;const c=this.cell,iy0=Math.floor((y-r)/c),iy1=Math.floor((y+r)/c),ix0=Math.floor((x-r)/c),ix1=Math.floor((x+r)/c);for(let iy=iy0;iy<=iy1;iy++)for(let ix=ix0;ix<=ix1;ix++){const b=this.cells.get(this.key(ix,iy));if(b&&(!this.hullQueriesOpen||V2Core.hullBucketMayReach(this,b,x,y,reach)))for(const q of b){const limit=q.r*1.25+reach;if(Math.abs(q.x-x)>limit||Math.abs(q.y-y)>limit)continue;out.push(q);}}this.lastCandidates=out.length;this.totalCandidates+=out.length;return out;}nearBuckets(x,y,r,out=[]){
  // Ordered live bucket views avoid copying every candidate. Callers consume
  // them synchronously, before any grid rebuild/insert, preserving Grid.near's
  // complete row/cell/insertion order and its coarse membership semantics.
- out.length=0;if(v2Engine.queryCache&&r>=this.cell*2){const items=V2Core.gridNear(this,x,y,r,[]);if(items.length)out.push(items);return out;}
+ out.length=0;if(v2Engine.queryCache&&r>=this.cell*2)return V2Core.gridNearBuckets(this,x,y,r,out);
  const c=this.cell,iy0=Math.floor((y-r)/c),iy1=Math.floor((y+r)/c),ix0=Math.floor((x-r)/c),ix1=Math.floor((x+r)/c);let count=0;
  for(let iy=iy0;iy<=iy1;iy++)for(let ix=ix0;ix<=ix1;ix++){const bucket=this.cells.get(this.key(ix,iy));if(bucket?.length){out.push(bucket);count+=bucket.length;}}
  this.lastCandidates=count;this.totalCandidates+=count;return out;
@@ -1488,6 +1488,7 @@ function updateCamera(dt){updatedCamera(dt);}
 let raf=0,disposed=false;const ro=new ResizeObserver(resize);ro.observe(canvas.parentElement);
 function cleanup(){if(disposed)return;disposed=true;pilotFormationCache=null;frontlineNavigationCache=null;doctrineNavigationCache=null;teamworkNavigationCache=null;clearSteeringQueries();squadronIndex=null;machineCircuit=null;v2WingIndex=v2MachineIndex=null;clearRosterRows();root.__studioUI?.dispose();root.__v2UI?.dispose();root.__shipyardUI?.dispose();componentActors.clear();hasComponentShips=false;componentModels.clear();componentBlueprints.clear();componentDefinitions.clear();godKeyAbort.abort();uiAbort.abort();closeInterior();disposeCompute();disposeGraphics();cancelAnimationFrame(raf);ro.disconnect();inputController.dispose();document.removeEventListener('fullscreenchange',onFullscreen);document.removeEventListener('visibilitychange',onVisibility);if(audio)audio.close().catch(()=>{});}
 function frame(now){
+ const measureFrame=perfRecorder.enabled||performanceOverlay.enabled,frameStart=measureFrame?performance.now():0;
  if(performanceOverlay.enabled&&!document.hidden){const previous=performanceOverlay.previousFrame;if(previous!==null&&now>previous)performanceOverlay.recorder.record('frameInterval',now-previous);performanceOverlay.previousFrame=now;}
  if(!root.isConnected){cleanup();return;}if(!last)last=now;
  const elapsed=Math.max(0,(now-last)/1000),wall=Math.min(elapsed,.1);last=now;
@@ -1513,6 +1514,7 @@ function frame(now){
  if(toastTimer>0){toastTimer-=wall;if(toastTimer<=0)$('toast').classList.remove('show');}
  render(paused?1:Math.min(1,accum/DT));hudTimer+=wall;if(hudTimer>.2){hudTimer=0;const perfHudT0=performance.now();updateHUD();recordTiming('updateHUD',performance.now()-perfHudT0);simulationUI();}
  updatePerformanceOverlay(now);
+ if(measureFrame)recordTiming('frameWork',performance.now()-frameStart);
  raf=requestAnimationFrame(frame);
 }
 // SOLAR SIEGE / original campaign and hierarchical fleet AI.
@@ -1959,7 +1961,17 @@ function* frontierLocalEscorts(s,allowedTypes=null){
  // Keep unfiltered factions' inner loop unchanged; the optional dispatch is
  // outside the candidate walk so Free Worlds pays no per-contact type branch.
  if(!allowedTypes){for(const bucket of buckets)for(const ally of bucket)if(ally!==s&&ally.team===s.team&&ally.alive&&!ally.transit&&ally.warp<=0&&systemOf(ally)===systemOf(s)&&dist(s,ally)<=radius)yield ally;return;}
- for(const bucket of buckets)for(const ally of bucket)if(allowedTypes.includes(ally.type)&&ally!==s&&ally.team===s.team&&ally.alive&&!ally.transit&&ally.warp<=0&&systemOf(ally)===systemOf(s)&&dist(s,ally)<=radius)yield ally;
+ // Dominion screens query a leader for every engaged craft on every tick.
+ // Sparse/conditional users retain the original filtered walk: observing class
+ // assignments has a setup/property-access cost that their profiles don't repay.
+ const indexed=s.factionKey==='dominion';
+ for(const bucket of buckets){const members=indexed?V2Core.orderedClassMembers(tactical,bucket,allowedTypes):bucket,revision=indexed?V2Core.classViewRevision():0;
+  for(const ally of members)if(allowedTypes.includes(ally.type)&&ally!==s&&ally.team===s.team&&ally.alive&&!ally.transit&&ally.warp<=0&&systemOf(ally)===systemOf(s)&&dist(s,ally)<=radius){yield ally;
+   // A consumer may change a future actor's class after a yield. Finish that
+   // bucket with the original live traversal, starting after this exact actor.
+   if(indexed&&revision!==V2Core.classViewRevision()){for(let i=bucket.indexOf(ally)+1;i<bucket.length;i++){const next=bucket[i];if(allowedTypes.includes(next.type)&&next!==s&&next.team===s.team&&next.alive&&!next.transit&&next.warp<=0&&systemOf(next)===systemOf(s)&&dist(s,next)<=radius)yield next;}break;}
+  }
+ }
 }
 function capitalLineEligible(s){return capitalAdvanceEnabled&&gameEdition==='v3'&&componentFleet&&experience.pilots==='tactical'&&CapitalTactics.eligible(s)&&!s.order&&!s.retreating&&!labMode&&!s.transit&&s.warp<=0&&!(s.homeStart&&sim<s.departAt);}
 function capitalCombatGoal(s,t,d,base=null){
@@ -2991,6 +3003,8 @@ function topologyCheck(){
  return {compared,identical,notes,pendingNow:pending,marked:bakeStats.marked,resolved:bakeStats.resolved,cache:{...topoStats},gpuCompared:false,engineReady:!!(simulation.engine&&simulation.engine.ready)};
 }
 function updateRounds(){
+ V2Core.beginHullQueries(sg);
+ try{
  const processCount=rounds.length;
  impactBeginTick();
  for(let i=processCount-1;i>=0;i--){const p=rounds[i];if(p._intercepted||p._gone){p._gone=true;continue;}initRound(p);if(sciFiEnabled&&p.sciFiGuide)guideSciFiProjectile(p);impactNoteProjectile(p,processCount-1-i);p.px=p.x;p.py=p.y;let left=DT,elapsed=0,alive=true,contacts=0;
@@ -3015,6 +3029,7 @@ function updateRounds(){
    const bite=biterBlockContact(p,ex,ey,elapsed,left);if(bite&&bite.t<best){best=bite.t;obj=bite.biter;contact=null;shieldHit=false;interceptHit=false;droneHit=null;biterHit=bite;}
    const proximity=seekerProximity(p,ex,ey,elapsed,left);if(proximity&&proximity.t<best){best=proximity.t;obj=proximity.target;contact=null;shieldHit=false;interceptHit=false;droneHit=null;biterHit=null;proximityHit=true;}
    if(!obj){p.x=ex;p.y=ey;elapsed+=left;left=0;break;}
+   V2Core.invalidateHullQueries(sg);
    const t=clamp(best,0,1);p.x+=p.vx*left*t;p.y+=p.vy*left*t;const used=left*t;elapsed+=used;left-=used;contacts++;impactNoteContact(contacts,elapsed,left,used);
    if(p.exotic&&exoticsEnabled&&!interceptHit&&!droneHit&&!biterHit){const q=contact?.i!==undefined&&obj.model?hullWorld(obj,contact.x+.5,contact.y+.5):{x:p.x,y:p.y};exotic.onProjectileHit(p,{body:obj,kind:shieldHit?'shield':obj.isWreck?'wreck':obj.d?'hull':'terrain',cell:contact?.i,shieldIndex:contact?.index,partIndex:obj.model?.partAt?.[contact?.i%(obj.model.plane||obj.model.nx*obj.model.ny)]??-1,...q});alive=false;}
    else if(proximityHit){p.fuzed=true;wingUpgradeStats.proximityBursts++;detonate(p);alive=false;}
@@ -3037,15 +3052,16 @@ function updateRounds(){
   // Work is bounded; a pathological contact chain is stopped at the last safe
   // contact, not teleported through geometry.
   if(contacts>=6)alive=false;
-  p.age+=DT;p.fuse-=DT;if(p.fuse<=0&&alive){detonate(p);alive=false;}
+  p.age+=DT;p.fuse-=DT;if(p.fuse<=0&&alive){V2Core.invalidateHullQueries(sg);detonate(p);alive=false;}
   if(p.x<0||p.y<0||p.x>W||p.y>H||p.age>(p.maxAge||25))alive=false;
-  if(!alive){if(p.biter&&!p.biter.ended)endBiter(p,p.age>=p.maxAge?'expired':'collision');if(p.ramDrone&&p.age>p.maxAge&&!p.ramDrone.committed)endRamDrone(p,'expired');p._gone=true;}
+  if(!alive){V2Core.invalidateHullQueries(sg);if(p.biter&&!p.biter.ended)endBiter(p,p.age>=p.maxAge?'expired':'collision');if(p.ramDrone&&p.age>p.maxAge&&!p.ramDrone.committed)endRamDrone(p,'expired');p._gone=true;}
  }
  for(let i=rounds.length-1;i>=0;i--)if(rounds[i]._intercepted){rounds[i]._gone=true;}
  let rw=0;for(let i=0;i<roundsRetired.length;i++){const q=roundsRetired[i];if(sim-q._goneTick>=1&&roundPool.length<roundPoolCap){roundPool.push(q);}else if(sim-q._goneTick<1)roundsRetired[rw++]=q;}roundsRetired.length=rw;
  let w=0;for(let i=0;i<rounds.length;i++){const q=rounds[i];if(!q._gone){rounds[w++]=q;}else{q._goneTick=sim;roundsRetired.push(q);}}
  rounds.length=w;
  impactEndTick();
+ }finally{V2Core.endHullQueries(sg);}
  flushDamage();
 }
 function convexHull(points){

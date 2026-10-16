@@ -42,8 +42,7 @@
     return groups;
   }
 
-  function gridNear(grid, x, y, radius, out) {
-    out.length = 0;
+  function gridQuery(grid, x, y, radius) {
     const c = grid.cell, x0 = Math.floor((x - radius) / c), x1 = Math.floor((x + radius) / c),
       y0 = Math.floor((y - radius) / c), y1 = Math.floor((y + radius) / c);
     const hash = (Math.imul(x0, 73856093) ^ Math.imul(x1, 19349663) ^ Math.imul(y0, 83492791) ^ Math.imul(y1, 15485863)) >>> 0;
@@ -62,13 +61,101 @@
       }
       cache.records.set(hash, entry);
     } else metrics.queryHits++;
+    return entry.buckets;
+  }
+
+  function gridNear(grid, x, y, radius, out) {
+    out.length = 0;
+    const buckets = gridQuery(grid, x, y, radius);
     let count = 0;
-    for (let i = 0; i < entry.buckets.length; i++) {
-      const bucket = entry.buckets[i];
+    for (let i = 0; i < buckets.length; i++) {
+      const bucket = buckets[i];
       for (let j = 0; j < bucket.length; j++) out[count++] = bucket[j];
     }
     grid.lastCandidates = count; grid.totalCandidates += count;
     return out;
+  }
+
+  // Same rectangle, cache accounting and row/cell/insertion order as gridNear.
+  // The private caller owns only the outer array; bucket contents stay live.
+  function gridNearBuckets(grid, x, y, radius, out) {
+    out.length = 0;
+    const buckets = gridQuery(grid, x, y, radius);
+    let count = 0;
+    for (const bucket of buckets) { out.push(bucket); count += bucket.length; }
+    grid.lastCandidates = count; grid.totalCandidates += count;
+    return out;
+  }
+
+  const classViews = new WeakMap(), classValue = Symbol('ordered actor class');
+  let classRevision = 0;
+  function getClass() { return this[classValue]; }
+  function setClass(value) { if (this[classValue] !== value) { this[classValue] = value; classRevision++; } }
+  const classProperty = { enumerable: true, configurable: true, get: getClass, set: setClass };
+  function observeClass(actor) {
+    const descriptor = Object.getOwnPropertyDescriptor(actor, 'type');
+    if (descriptor?.get === getClass) return true;
+    if (!descriptor || !Object.hasOwn(descriptor, 'value')) return false;
+    if (!descriptor.writable) return !descriptor.configurable;
+    if (!descriptor.configurable || !Object.isExtensible(actor)) return false;
+    Object.defineProperty(actor, classValue, { value: descriptor.value, writable: true });
+    Object.defineProperty(actor, 'type', classProperty);
+    return true;
+  }
+  function classViewRevision() { return classRevision; }
+  function clearClassViews(grid) { classViews.delete(grid); }
+  function orderedClassMembers(grid, bucket, allowedTypes) {
+    if (!Object.isFrozen(allowedTypes)) return bucket;
+    let cache = classViews.get(grid);
+    if (!cache || cache.build !== grid.builds || cache.insert !== grid.inserts || cache.cells !== grid.cells || cache.cell !== grid.cell) {
+      cache = { build: grid.builds, insert: grid.inserts, cells: grid.cells, cell: grid.cell, buckets: new WeakMap() };
+      classViews.set(grid, cache);
+    }
+    let views = cache.buckets.get(bucket);
+    if (!views) { views = new Map(); cache.buckets.set(bucket, views); }
+    let entry = views.get(allowedTypes);
+    if (!entry || entry.revision !== classRevision) {
+      // Plain class assignments invalidate every view. Exotic descriptors use
+      // the original live traversal. Observation adds no enumerable save field.
+      const observed = bucket.every(observeClass);
+      entry = { revision: classRevision, members: observed ? bucket.filter(actor => allowedTypes.includes(actor.type)) : bucket };
+      views.set(allowedTypes, entry);
+    }
+    return entry.members;
+  }
+
+  // A projectile search batch has fixed ship transforms. The host invalidates
+  // it BEFORE any contact, fuse or expiring payload can mutate a body. Bounds
+  // retain the original bucket encounter order and only reject whole misses.
+  const hullQueries = new WeakMap();
+  function beginHullQueries(grid) {
+    let cache = hullQueries.get(grid);
+    if (!cache) { cache = { epoch: 0, rows: new WeakMap() }; hullQueries.set(grid, cache); }
+    cache.epoch++; grid.hullQueriesOpen = true;
+  }
+  function invalidateHullQueries(grid) { const cache = hullQueries.get(grid); if (cache) cache.epoch++; }
+  function endHullQueries(grid) { grid.hullQueriesOpen = false; }
+  function hullBucketMayReach(grid, bucket, x, y, reach) {
+    if (!Number.isFinite(x + y + reach) || reach < 0 || Math.abs(x) > 1e6 || Math.abs(y) > 1e6) return true;
+    const cache = hullQueries.get(grid);
+    if (!cache || !grid.hullQueriesOpen) return true;
+    let row = cache.rows.get(bucket);
+    if (!row) { row = {}; cache.rows.set(bucket, row); }
+    if (row.epoch !== cache.epoch || row.build !== grid.builds || row.insert !== grid.inserts || row.cells !== grid.cells || row.length !== bucket.length) {
+      row.x0 = row.y0 = Infinity; row.x1 = row.y1 = -Infinity;
+      for (const actor of bucket) {
+        const radius = actor.r * 1.25;
+        if (!Number.isFinite(actor.x + actor.y + radius) || radius < 0 || radius > 10000 || Math.abs(actor.x) > 1e6 || Math.abs(actor.y) > 1e6) {
+          row.x0 = row.y0 = -Infinity; row.x1 = row.y1 = Infinity; break;
+        }
+        row.x0 = Math.min(row.x0, actor.x - radius - 1); row.x1 = Math.max(row.x1, actor.x + radius + 1);
+        row.y0 = Math.min(row.y0, actor.y - radius - 1); row.y1 = Math.max(row.y1, actor.y + radius + 1);
+      }
+      row.epoch = cache.epoch; row.build = grid.builds; row.insert = grid.inserts; row.cells = grid.cells; row.length = bucket.length;
+    }
+    // A full unit of conservative slack covers boundary arithmetic. Every
+    // retained bucket still runs the original live per-hull predicate.
+    return !(x + reach < row.x0 || x - reach > row.x1 || y + reach < row.y0 || y - reach > row.y1);
   }
 
   function forkHull(template) {
@@ -240,6 +327,7 @@
     return { voxelBytes: bytes, estimatedSpriteBytes: spriteBytes, models: models.size, damaged, buffers: buffers.size };
   }
 
-  return { VERSION, metrics, components, gridNear, forkHull, writableMaterial, interceptTime, fighterVelocity,
+  return { VERSION, metrics, components, gridNear, gridNearBuckets, orderedClassMembers, classViewRevision, clearClassViews,
+    beginHullQueries, invalidateHullQueries, endHullQueries, hullBucketMayReach, forkHull, writableMaterial, interceptTime, fighterVelocity,
     encodeTyped, decodeTyped, bytesToBase64, base64ToBytes, readBounded, compressionWorker, memoryOf };
 });

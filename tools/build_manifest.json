@@ -11,7 +11,7 @@
     "modular/js/01-compute.js": "c4a101b9b749a7a3ce8dd5e7fe3449cccf0116b55d0b4b80db55ac430d89fb26",
     "modular/js/02-renderer.js": "99eafdc4bc9885cfcf73c00dee0a180a27785e864b8ba95653234366dcdda759",
     "modular/js/04-engine-core.js": "cdaecf2e14a18c72e49423a652a89f14d2b33dc069b3962eefeac17bef452d9e",
-    "modular/js/06-v2-core.js": "741520ef8e8c8dbee679713011ca9a497bf06c9c73dc124af515e88745fef7a7",
+    "modular/js/06-v2-core.js": "e77575445c00d79b3fcda9d8124eda968b8537b5dbd6dc7d20819a9c34927385",
     "modular/js/24-faction-expansion.js": "a93df7a6446e38393532f77e9b7e1223c7fc1e2b01356d46afe2809753d2165a",
     "modular/js/27-frontier-fleet.js": "f80849846d43a2c0772da7e0f9c3d3082dc99e2f671ba789459bd8b3d8a294be",
     "modular/js/28-prismatic-synod.js": "3a3059d36e9d559ca25b0c1bb65c37ecf056de6bc0836a3651ed1b1606228ebd",
@@ -24,7 +24,7 @@
     "modular/js/07-v2-assets.js": "6edf5e9194ac1ded61b0e54dfd49d96a3cf705a38e772cfe2a637a7040208903",
     "modular/js/09-performance-core.js": "526cc29afafaf0d94fe40ab21de79cd59a8805167d1de5c77ab407d28d119122",
     "modular/js/38-fleet-hulls.js": "70ced3f50d36a1e545f85b00bc56975ff642bd12e73e4dc98a5074a198fe311e",
-    "modular/js/10-component-core.js": "920aedaa1a0e26f11a52df9842a247c53389798a69eaa0b7be8020d443f3c16f",
+    "modular/js/10-component-core.js": "25dfb688b6e72d17dc451c0b018b6f414fa806701b650f3abd7e50ab5dd4d82b",
     "modular/js/12-battle-pacing.js": "28bfe34292185254904f60a1e7d991153b091db8ae4dac1846bfbde104f08ff7",
     "modular/js/13-combat-refinement.js": "99ec32553c79a1ddc8cd34fa28d1da3beba353cf6797a25d495757e89872b5f1",
     "modular/js/14-veyra.js": "3eb6fbef958b42377eb4a75775c0baa89370d29f4279ebca7ab69f25569e1bbc",
@@ -35,7 +35,7 @@
     "modular/js/19-hud-metrics.js": "92bbc28504de60023a887b7cd02101a60d36a467e1a6d4fa47969933a2adb9cf",
     "modular/js/20-custom-factions.js": "d66eb1822efc46377f596063e6c896f1123c07303d61e199a2c101f7d3642a7f",
     "modular/js/21-combat-presentation.js": "821c858ab6da7298087fcb8a8129fe654860365773122d182040b5b383336afb",
-    "modular/js/23-destruction-core.js": "bdb9300571afe4b0b4fb07fa536aaffb13ae92fea4fb09e22181e8bab12afa60",
+    "modular/js/23-destruction-core.js": "8ed175348be4a29aeebfb5e5e2a225effb88936d63453f6651951dc3f2599439",
     "modular/js/25-exotic-arsenal.js": "08b2034e65cea9fb6e3ea915b7ee5892ee728902b4490cd0927f0d92badbed31",
     "modular/js/26-catastrophe-presentation.js": "6b46bf45215643848e6bdd800b3aceeaa94910b27f676f3b7eeb09a95c587647",
     "modular/js/34-sci-fi-arsenal.js": "3bb6b25d432f4734d9ab8da54a833e23fa18392287653693fe996c3432ec72e2",
@@ -44,14 +44,14 @@
     "modular/js/37-sci-fi-inspector.js": "45c234bdb7bb5e003669e120eb7c6a353d3cfc21195fbe2b590702dc2948514e",
     "modular/js/39-capital-tactics.js": "fdcd3daf9002e9766321cafd8cf04789fcb77286e8e59dee00409448f1a174ce",
     "modular/js/40-arena-armadas.js": "b99c06d2823a29681e051f4792eccf1fb27c00f0426ff7076156105e6a4fdab2",
-    "modular/js/03-main.js": "33cf172ca92f84abe9dbdb56c5a42234b309701a1e3b2d0e97d0f068c5c23712",
+    "modular/js/03-main.js": "eea1741df471081f8a28907631b79a9778f7b1a1e582279fe57e5bc38992d6de",
     "modular/js/08-v2-ui.js": "d3d8fc493dcf43476451ad1360dc273c19815eab8f1fddbbcd8eda7a978fefb2",
     "modular/js/11-shipyard-ui.js": "51ed2a88f876ce6239c5236d20e333a1e7836c008f42ddf183934a72223bffed",
     "modular/js/22-fleet-studio-ui.js": "4e1fd01e8de6eaef5a046325fd8a368a1c0c20c0a5f7e39e624e69a93489e8ee"
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "72c549cb325998ca0b7d74884e18d15df47694b3f0cbbb78cba8be1565cfe3e7",
-    "chars": 1750825
+    "sha256": "b46906a077ca3842d6005c564f0c9e5b1749674fb1679568cd38ad49c8bdbce2",
+    "chars": 1757957
   }
 }

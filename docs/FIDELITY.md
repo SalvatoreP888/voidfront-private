@@ -1,5 +1,24 @@
 # Fidelity contract (non-negotiable, applies to every item)
 
+VF069 is a behavior-preserving engine optimization against merged VF068.
+Ordered bucket views retain the flat query's row/cell/insertion encounter order
+and candidate accounting. Dominion's class views observe ordinary assignments,
+invalidate on membership/class changes and retain live team, position, health,
+warp and transit checks, including changes after a generator yields. Rebuilding
+a grid releases its old class membership immediately.
+
+Projectile bucket bounds exist only inside a synchronous search batch. Contacts,
+fuse explosions and expiring payloads invalidate the bounds before changing a
+body; the host closes the batch before deferred damage flush and on exceptions.
+Uncertain/nonfinite bounds use the original traversal. Retained buckets run the
+original live per-hull and physical narrowphase checks, in the original order.
+Destruction ordering is reused only while every encountered body/reference key
+is unchanged; equal keys retain stable source order. Force allocation keeps all
+four passes, original arithmetic order, live power and surviving mount geometry.
+No new save marker, gameplay rule, cadence, cap, balance value or presentation
+change accompanies this slice. Complete current and historical state/RNG/pixels
+remain required gates; timing gains alone cannot qualify it.
+
 VF068 allocator version 2 saves the fighter production count from its last
 scheduled poll. It restores that count independently of the real unit roster,
 preserving carrier launches and RNG across a mid-poll checkpoint. Production

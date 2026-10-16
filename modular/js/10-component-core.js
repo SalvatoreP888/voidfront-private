@@ -420,7 +420,7 @@
   // main engines can only push. Saturation leaves real residual drift/torque.
   for(let pass=0;pass<4;pass++){
    const rx=dx-fx,ry=dy-fy,rt=dt-ft,vx=g[0]*rx+g[1]*ry+g[2]*rt,vy=g[1]*rx+g[3]*ry+g[4]*rt,vt=g[2]*rx+g[4]*ry+g[5]*rt;fx=fy=ft=0;
-   for(let i=0;i<axes.length;i++){const q=axes[i];u[i]=clamp(u[i]+q.a*vx+q.b*vy+q.c*vt,q.positive?0:-power,power);fx+=q.a*u[i];fy+=q.b*u[i];ft+=q.c*u[i];}
+   for(let i=0;i<axes.length;i++){const q=axes[i],a=q.a,b=q.b,c=q.c,value=clamp(u[i]+a*vx+b*vy+c*vt,q.positive?0:-power,power);u[i]=value;fx+=a*value;fy+=b*value;ft+=c*value;}
   }
   out.x=fx*drive.forceScale;out.y=fy*drive.forceScale;out.torque=ft*drive.torqueScale;out.effort=0;for(const v of u)out.effort=Math.max(out.effort,Math.abs(v));return out;
  }

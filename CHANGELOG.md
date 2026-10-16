@@ -1,5 +1,12 @@
 # Voidfront — Changelog
 
+## 2026-10-16 — VF-069 engine query and physics throughput
+
+- Reuse ordered spatial bucket views without flattening every neighbor list. Index Dominion's frequent capital-screen searches while preserving live class assignments and iterator order.
+- Reject whole, provably unreachable projectile buckets within an explicitly invalidated search batch. Retain the original live per-hull, directional shield and swept voxel collision paths.
+- Reuse destruction-controller body ordering until membership or identities change, release derived class views on grid rebuilds, and avoid redundant force-solver loads.
+- Add whole-frame CPU-work instrumentation, source-bound paired battle benchmarks and independent query/physics oracles. Preserve all faction content, fixed ticks, physical outcomes, production, saves and presentation. Qualification and measured gains are recorded in `docs/VF069_ENGINE_PERFORMANCE.md`.
+
 ## 2026-10-13 — VF-068 opposite-edge armadas and warp reinforcements
 
 - Start stock open-space battles with full legal armadas at opposite edges and a 6,400-unit clear approach corridor. Warp in both starting fleets; preserve tiny fighters and slow physical capital movement.

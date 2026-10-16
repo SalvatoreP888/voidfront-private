@@ -22,7 +22,7 @@ function node(id, file = `tools/regress_${id}.mjs`, options = {}) {
   const step = {id, executable:'node', args:[file], browser:false, app:'candidate', env:{}, reports:[], ...options};
   steps.push(step); return id;
 }
-const pureNames = ['steering_kernel','v2_core','v2_save','specialist_registry','components','thrusters','armaments',
+const pureNames = ['steering_kernel','v2_core','engine_queries','engine_physics','v2_save','specialist_registry','components','thrusters','armaments',
   'discarded_goals','damage_presentation','teamwork','target_buckets','threat_queries','empty_motion',
   'frontline','veyra','combat_refinement','import_limits','hud_metrics','electron_policy','fleet_studio',
   'catastrophe','faction_expansion','exotic_arsenal','catastrophe_save','catastrophe_presentation','compute_grid','workspace_storage','recoil_physics','native_balance','mount_target','movement_perf',

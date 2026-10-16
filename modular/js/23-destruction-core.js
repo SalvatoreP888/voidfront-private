@@ -30,6 +30,16 @@
   const mass=b=>Math.max(host.physicalFloor?.(b,.08)??.08,finite(b.bodyMass,finite(b.massReference,finite(b.d?.mass,10)))),inertia=b=>Math.max(host.physicalFloor?.(b,.01)??.01,finite(b.inertia,finite(b.bodyInertia,mass(b)*Math.max(1,finite(b.r,1))**2*.5)));
   let serial=0,queue=[],contacts=new Map(),completed=new Set(),healthCache=new WeakMap(),observedRevision=new WeakMap(),originBodies=new WeakMap(),relinkOrigins=false;const components=host.components||{},catalog=components.catalog||{};
   const world=()=>host.world?.()||{ships:[],wrecks:[],rounds:[],sim:0,tick:0},now=()=>finite(world().sim),all=()=>[...(world().ships||[]),...(world().wrecks||[])];
+  let bodyOrder={source:[],keys:[],sorted:[]};
+  function orderedBodies(){
+   let count=0,changed=false;const source=bodyOrder.source,keys=bodyOrder.keys,w=world();
+   for(const list of [w.ships||[],w.wrecks||[]])for(const b of list)if(b.catastrophe){const key=ref(b);if(source[count]!==b||keys[count]!==key){source[count]=b;keys[count]=key;changed=true;}count++;}
+   if(source.length!==count){source.length=keys.length=count;changed=true;}
+   // Check identities on every fixed tick; sort only when membership/order or
+   // a live identity changes. Equal reference keys retain source encounter order.
+   if(changed)bodyOrder.sorted=source.map((body,index)=>({body,key:keys[index]})).sort((a,b)=>a.key.localeCompare(b.key)).map(row=>row.body);
+   return bodyOrder.sorted;
+  }
   const hull=b=>host.hull?.(b)||b.vox||b.model;
   const smallReactor=b=>host.smallReactor?.(b)===true,smallMagazine=b=>host.smallMagazine?.(b)===true,reactorRadius=b=>Math.max(.5,Math.min(32,finite(b.r)*.8));
   // A host can identify its immutable shared templates with a finite sentinel.
@@ -170,7 +180,7 @@
    for(const w of items){const dx=b.x-w.x,dy=b.y-w.y,d=Math.hypot(dx,dy),limit=finite(b.r)+finite(w.r)+20;if(d>limit||d<1e-9)continue;const strength=clamp((limit-d)/limit,0,1)*Math.min(12,speed*.2+3);x+=dx/d*strength;y+=dy/d*strength;}return{x,y};
   }
   function step(dt=1/60){
-   if(!Number.isFinite(dt)||dt<=0||dt>1)throw Error('Use a finite catastrophe step.');const at=now(),bodies=all().filter(b=>b.catastrophe).sort((a,b)=>ref(a).localeCompare(ref(b)));
+   if(!Number.isFinite(dt)||dt<=0||dt>1)throw Error('Use a finite catastrophe step.');const at=now(),bodies=orderedBodies();
    for(const b of bodies){const s=b.catastrophe,v=hull(b),revision=materialRevision(b,v),seen=observedRevision.get(b);if(b.alive!==false&&(!Number.isFinite(revision)||!seen||seen.volume!==v||seen.revision!==revision))onDamage(b,{by:b.damageBy,cause:'component hit'});
     for(const r of s.reactors){if(r.status==='failing'){r.fuse=Math.max(0,r.due-at);if(at+1e-9>=r.due){const energy=r.charge*(r.health>.1?.85:1.35);r.charge=0;r.status='spent';r.fuse=0;enqueue(b,r,'reactor',energy,smallReactor(b)?reactorRadius(b):Math.max(14,Math.sqrt(energy)*4));}}}
     for(const r of s.magazines){if(r.status!=='failing')continue;r.fuse=Math.max(0,r.due-at);if(at+1e-9<r.due)continue;if(r.reserve<=0){r.status='spent';continue;}const use=smallMagazine(b)?r.reserve:Math.min(r.reserve,Math.max(12,r.capacity/4));r.reserve-=use;r.bursts++;enqueue(b,r,'magazine',use*.6,Math.max(6,Math.sqrt(use)));if(r.reserve<=1e-9){r.reserve=0;r.status='spent';r.fuse=0;}else{r.fuse=.55;r.due=at+r.fuse;}}
@@ -180,8 +190,8 @@
   }
   function status(b){const s=b.catastrophe;if(!s)return null;const active=rows(s).filter(r=>r.status==='failing'),ammo=s.magazines.reduce((n,r)=>n+r.reserve,0);return{version:VERSION,label:active.length?active.some(r=>r.kind==='reactor')?'REACTOR FAILURE':'MAGAZINE COOKOFF':powerScale(b)<=0?'SAFE BLACKOUT':'',active:active.map(r=>({part:r.part,uid:r.uid,kind:r.kind,status:r.status,fuse:Math.max(0,r.due-now()),...point(b,r)})),ammo,capacity:s.magazines.reduce((n,r)=>n+r.capacity,0),power:powerScale(b),timeline:clone(s.timeline)};}
   function capture(){return{version:VERSION,serial,queue:clone(queue),contacts:[...contacts].sort((a,b)=>a[0].localeCompare(b[0])),completed:[...completed].sort()};}
-  function restore(data){validate(data);const next=clone(data);serial=next.serial;queue=next.queue;contacts=new Map(next.contacts);completed=new Set(next.completed);healthCache=new WeakMap();observedRevision=new WeakMap();originBodies=new WeakMap();relinkOrigins=true;}
-  function reset(){serial=0;queue=[];contacts.clear();completed.clear();healthCache=new WeakMap();observedRevision=new WeakMap();originBodies=new WeakMap();relinkOrigins=false;}
+  function restore(data){validate(data);const next=clone(data);serial=next.serial;queue=next.queue;contacts=new Map(next.contacts);completed=new Set(next.completed);healthCache=new WeakMap();observedRevision=new WeakMap();originBodies=new WeakMap();bodyOrder={source:[],keys:[],sorted:[]};relinkOrigins=true;}
+  function reset(){serial=0;queue=[];contacts.clear();completed.clear();healthCache=new WeakMap();observedRevision=new WeakMap();originBodies=new WeakMap();bodyOrder={source:[],keys:[],sorted:[]};relinkOrigins=false;}
   function commitDeath(b,info={}){const s=b.catastrophe||initShip(b);if(!s||s.deathCommitted)return false;s.deathCommitted=true;event(b,null,'hull-loss',{by:info.by??b.damageBy??-1,cause:info.cause||'structural loss'});return true;}
   return Object.freeze({VERSION,initShip,linkOrigins,onDamage,step,transferFragment,consumeAmmo,scram,repair,capture,restore,validate,validateBody,status,timeline,activeHazard,hasHazardCells,retireBody,powerScale,avoidance,collision,commitDeath,point,vent,reset});
  }

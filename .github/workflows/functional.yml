@@ -34,6 +34,12 @@ jobs:
       - name: Install harness from committed lockfile
         working-directory: tools
         run: npm ci
+      - name: Ordered engine query and physics cache oracles
+        run: |
+          node tools/regress_engine_queries.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/regress_engine_physics.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Serve apps and frozen VF-048 through VF-066 references
         run: |
           New-Item -ItemType Directory -Force _scratch/vf048 | Out-Null

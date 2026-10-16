@@ -5,7 +5,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const root=path.resolve(__dirname,'../modular/js'),source=fs.readFileSync(path.join(root,'03-main.js'),'utf8');
 const factions=[['frontier','27-frontier-fleet.js'],['synod','28-prismatic-synod.js'],['dominion','29-obsidian-dominion.js'],['freeworlds','30-free-worlds.js'],['sporehost','31-sporehost-communion.js'],['conclave','32-assimilation-conclave.js']];
 const modules=Object.fromEntries(factions.map(([key,file])=>[key,require(path.join(root,file))]));
-const capitals=['cruiser','battleship','carrier','flagship'],boarding=['carrier','battleship','flagship'];
+const capitals=Object.freeze(['cruiser','battleship','carrier','flagship']),boarding=Object.freeze(['carrier','battleship','flagship']);
 const classes=['fighter','bomber','frigate','destroyer',...capitals,'bastion','spear'];
 const original=`function* frontierLocalEscorts(s){
  const radius=Math.min(1800,sensorRange(s));
@@ -19,7 +19,7 @@ const dispatchEnd=source.indexOf(' const coordinated=squadronGoal(',dispatchStar
 assert.ok(dispatchStart>=0&&dispatchEnd>dispatchStart,'Shipping faction dispatch boundaries');
 const dispatch=source.slice(dispatchStart,dispatchEnd).replace(/function (?:legacy)?[pP]ilotCombatGoal\(/,'function dispatch(')+' return null;\n}';
 function context(optimized){
- const c={MAX_R:100,distances:0,queries:[],candidates:0,lastCandidates:0,buckets:[],sim:3,sciFiEnabled:true,frontierEnabled:true,
+ const c={V2Core:require('../modular/js/06-v2-core.js'),tactical:{builds:0,inserts:0,cells:new Map(),cell:900},MAX_R:100,distances:0,queries:[],candidates:0,lastCandidates:0,buckets:[],sim:3,sciFiEnabled:true,frontierEnabled:true,
   sensorRange:s=>s.sensor,systemOf:s=>Number.isInteger(s.systemId)?s.systemId:s.x<0?0:1,
   shipPilot:s=>s.pilot,pilotDoctrine:()=>({}),Frontier:modules.frontier,
   SciFi:{moduleForFaction:key=>key==='frontier'?null:modules[key],goal:(s,t,d,p,nearby,time)=>modules[s.factionKey].goal(s,t,d,p,nearby,time)}};
@@ -32,7 +32,7 @@ function context(optimized){
  return c;
 }
 const old=context(false),next=context(true);
-function reset(c,rows){c.buckets=[[],rows.slice(0,57),[],rows.slice(57)];c.queries=[];c.candidates=c.lastCandidates=0;c.distances=0;}
+function reset(c,rows){c.tactical.builds++;c.buckets=[[],rows.slice(0,57),[],rows.slice(57)];c.queries=[];c.candidates=c.lastCandidates=0;c.distances=0;}
 function counters(label){
  assert.deepEqual(next.queries,old.queries,label+' broadphase calls/radii');
  assert.equal(next.candidates,old.candidates,label+' total candidates');
@@ -89,7 +89,7 @@ assert.ok(newDistances<oldDistances,'Pushdown reduces aggregate distance work');
 // Explicit eligibility and order oracle: rejected fields, unknown/NaN warp,
 // exact inclusive radius, smaller sensor reach, capped reach, self identity,
 // no class filter, empty class filter, and both class sets.
-const body=(id,extra={})=>({id,type:'carrier',x:0,y:0,team:0,systemId:1,alive:true,transit:false,warp:0,...extra});
+const body=(id,extra={})=>({id,factionKey:'dominion',type:'carrier',x:0,y:0,team:0,systemId:1,alive:true,transit:false,warp:0,...extra});
 let iteratorCases=0;
 function accepted(iterator,allowed){let q;do{q=iterator.next();}while(!q.done&&allowed&&!allowed.includes(q.value.type));return q;}
 for(const key of [...factions.map(([key])=>key),'unknown']){

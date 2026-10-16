@@ -1466,8 +1466,7 @@ window.VoidfrontGPU={GPUCanvas2D,shader:SHADER,version:'1.0.0'};
     return groups;
   }
 
-  function gridNear(grid, x, y, radius, out) {
-    out.length = 0;
+  function gridQuery(grid, x, y, radius) {
     const c = grid.cell, x0 = Math.floor((x - radius) / c), x1 = Math.floor((x + radius) / c),
       y0 = Math.floor((y - radius) / c), y1 = Math.floor((y + radius) / c);
     const hash = (Math.imul(x0, 73856093) ^ Math.imul(x1, 19349663) ^ Math.imul(y0, 83492791) ^ Math.imul(y1, 15485863)) >>> 0;
@@ -1486,13 +1485,101 @@ window.VoidfrontGPU={GPUCanvas2D,shader:SHADER,version:'1.0.0'};
       }
       cache.records.set(hash, entry);
     } else metrics.queryHits++;
+    return entry.buckets;
+  }
+
+  function gridNear(grid, x, y, radius, out) {
+    out.length = 0;
+    const buckets = gridQuery(grid, x, y, radius);
     let count = 0;
-    for (let i = 0; i < entry.buckets.length; i++) {
-      const bucket = entry.buckets[i];
+    for (let i = 0; i < buckets.length; i++) {
+      const bucket = buckets[i];
       for (let j = 0; j < bucket.length; j++) out[count++] = bucket[j];
     }
     grid.lastCandidates = count; grid.totalCandidates += count;
     return out;
+  }
+
+  // Same rectangle, cache accounting and row/cell/insertion order as gridNear.
+  // The private caller owns only the outer array; bucket contents stay live.
+  function gridNearBuckets(grid, x, y, radius, out) {
+    out.length = 0;
+    const buckets = gridQuery(grid, x, y, radius);
+    let count = 0;
+    for (const bucket of buckets) { out.push(bucket); count += bucket.length; }
+    grid.lastCandidates = count; grid.totalCandidates += count;
+    return out;
+  }
+
+  const classViews = new WeakMap(), classValue = Symbol('ordered actor class');
+  let classRevision = 0;
+  function getClass() { return this[classValue]; }
+  function setClass(value) { if (this[classValue] !== value) { this[classValue] = value; classRevision++; } }
+  const classProperty = { enumerable: true, configurable: true, get: getClass, set: setClass };
+  function observeClass(actor) {
+    const descriptor = Object.getOwnPropertyDescriptor(actor, 'type');
+    if (descriptor?.get === getClass) return true;
+    if (!descriptor || !Object.hasOwn(descriptor, 'value')) return false;
+    if (!descriptor.writable) return !descriptor.configurable;
+    if (!descriptor.configurable || !Object.isExtensible(actor)) return false;
+    Object.defineProperty(actor, classValue, { value: descriptor.value, writable: true });
+    Object.defineProperty(actor, 'type', classProperty);
+    return true;
+  }
+  function classViewRevision() { return classRevision; }
+  function clearClassViews(grid) { classViews.delete(grid); }
+  function orderedClassMembers(grid, bucket, allowedTypes) {
+    if (!Object.isFrozen(allowedTypes)) return bucket;
+    let cache = classViews.get(grid);
+    if (!cache || cache.build !== grid.builds || cache.insert !== grid.inserts || cache.cells !== grid.cells || cache.cell !== grid.cell) {
+      cache = { build: grid.builds, insert: grid.inserts, cells: grid.cells, cell: grid.cell, buckets: new WeakMap() };
+      classViews.set(grid, cache);
+    }
+    let views = cache.buckets.get(bucket);
+    if (!views) { views = new Map(); cache.buckets.set(bucket, views); }
+    let entry = views.get(allowedTypes);
+    if (!entry || entry.revision !== classRevision) {
+      // Plain class assignments invalidate every view. Exotic descriptors use
+      // the original live traversal. Observation adds no enumerable save field.
+      const observed = bucket.every(observeClass);
+      entry = { revision: classRevision, members: observed ? bucket.filter(actor => allowedTypes.includes(actor.type)) : bucket };
+      views.set(allowedTypes, entry);
+    }
+    return entry.members;
+  }
+
+  // A projectile search batch has fixed ship transforms. The host invalidates
+  // it BEFORE any contact, fuse or expiring payload can mutate a body. Bounds
+  // retain the original bucket encounter order and only reject whole misses.
+  const hullQueries = new WeakMap();
+  function beginHullQueries(grid) {
+    let cache = hullQueries.get(grid);
+    if (!cache) { cache = { epoch: 0, rows: new WeakMap() }; hullQueries.set(grid, cache); }
+    cache.epoch++; grid.hullQueriesOpen = true;
+  }
+  function invalidateHullQueries(grid) { const cache = hullQueries.get(grid); if (cache) cache.epoch++; }
+  function endHullQueries(grid) { grid.hullQueriesOpen = false; }
+  function hullBucketMayReach(grid, bucket, x, y, reach) {
+    if (!Number.isFinite(x + y + reach) || reach < 0 || Math.abs(x) > 1e6 || Math.abs(y) > 1e6) return true;
+    const cache = hullQueries.get(grid);
+    if (!cache || !grid.hullQueriesOpen) return true;
+    let row = cache.rows.get(bucket);
+    if (!row) { row = {}; cache.rows.set(bucket, row); }
+    if (row.epoch !== cache.epoch || row.build !== grid.builds || row.insert !== grid.inserts || row.cells !== grid.cells || row.length !== bucket.length) {
+      row.x0 = row.y0 = Infinity; row.x1 = row.y1 = -Infinity;
+      for (const actor of bucket) {
+        const radius = actor.r * 1.25;
+        if (!Number.isFinite(actor.x + actor.y + radius) || radius < 0 || radius > 10000 || Math.abs(actor.x) > 1e6 || Math.abs(actor.y) > 1e6) {
+          row.x0 = row.y0 = -Infinity; row.x1 = row.y1 = Infinity; break;
+        }
+        row.x0 = Math.min(row.x0, actor.x - radius - 1); row.x1 = Math.max(row.x1, actor.x + radius + 1);
+        row.y0 = Math.min(row.y0, actor.y - radius - 1); row.y1 = Math.max(row.y1, actor.y + radius + 1);
+      }
+      row.epoch = cache.epoch; row.build = grid.builds; row.insert = grid.inserts; row.cells = grid.cells; row.length = bucket.length;
+    }
+    // A full unit of conservative slack covers boundary arithmetic. Every
+    // retained bucket still runs the original live per-hull predicate.
+    return !(x + reach < row.x0 || x - reach > row.x1 || y + reach < row.y0 || y - reach > row.y1);
   }
 
   function forkHull(template) {
@@ -1664,7 +1751,8 @@ window.VoidfrontGPU={GPUCanvas2D,shader:SHADER,version:'1.0.0'};
     return { voxelBytes: bytes, estimatedSpriteBytes: spriteBytes, models: models.size, damaged, buffers: buffers.size };
   }
 
-  return { VERSION, metrics, components, gridNear, forkHull, writableMaterial, interceptTime, fighterVelocity,
+  return { VERSION, metrics, components, gridNear, gridNearBuckets, orderedClassMembers, classViewRevision, clearClassViews,
+    beginHullQueries, invalidateHullQueries, endHullQueries, hullBucketMayReach, forkHull, writableMaterial, interceptTime, fighterVelocity,
     encodeTyped, decodeTyped, bytesToBase64, base64ToBytes, readBounded, compressionWorker, memoryOf };
 });
 
@@ -4914,7 +5002,7 @@ window.VoidfrontGPU={GPUCanvas2D,shader:SHADER,version:'1.0.0'};
   // main engines can only push. Saturation leaves real residual drift/torque.
   for(let pass=0;pass<4;pass++){
    const rx=dx-fx,ry=dy-fy,rt=dt-ft,vx=g[0]*rx+g[1]*ry+g[2]*rt,vy=g[1]*rx+g[3]*ry+g[4]*rt,vt=g[2]*rx+g[4]*ry+g[5]*rt;fx=fy=ft=0;
-   for(let i=0;i<axes.length;i++){const q=axes[i];u[i]=clamp(u[i]+q.a*vx+q.b*vy+q.c*vt,q.positive?0:-power,power);fx+=q.a*u[i];fy+=q.b*u[i];ft+=q.c*u[i];}
+   for(let i=0;i<axes.length;i++){const q=axes[i],a=q.a,b=q.b,c=q.c,value=clamp(u[i]+a*vx+b*vy+c*vt,q.positive?0:-power,power);u[i]=value;fx+=a*value;fy+=b*value;ft+=c*value;}
   }
   out.x=fx*drive.forceScale;out.y=fy*drive.forceScale;out.torque=ft*drive.torqueScale;out.effort=0;for(const v of u)out.effort=Math.max(out.effort,Math.abs(v));return out;
  }
@@ -5851,6 +5939,16 @@ window.VoidfrontGPU={GPUCanvas2D,shader:SHADER,version:'1.0.0'};
   const mass=b=>Math.max(host.physicalFloor?.(b,.08)??.08,finite(b.bodyMass,finite(b.massReference,finite(b.d?.mass,10)))),inertia=b=>Math.max(host.physicalFloor?.(b,.01)??.01,finite(b.inertia,finite(b.bodyInertia,mass(b)*Math.max(1,finite(b.r,1))**2*.5)));
   let serial=0,queue=[],contacts=new Map(),completed=new Set(),healthCache=new WeakMap(),observedRevision=new WeakMap(),originBodies=new WeakMap(),relinkOrigins=false;const components=host.components||{},catalog=components.catalog||{};
   const world=()=>host.world?.()||{ships:[],wrecks:[],rounds:[],sim:0,tick:0},now=()=>finite(world().sim),all=()=>[...(world().ships||[]),...(world().wrecks||[])];
+  let bodyOrder={source:[],keys:[],sorted:[]};
+  function orderedBodies(){
+   let count=0,changed=false;const source=bodyOrder.source,keys=bodyOrder.keys,w=world();
+   for(const list of [w.ships||[],w.wrecks||[]])for(const b of list)if(b.catastrophe){const key=ref(b);if(source[count]!==b||keys[count]!==key){source[count]=b;keys[count]=key;changed=true;}count++;}
+   if(source.length!==count){source.length=keys.length=count;changed=true;}
+   // Check identities on every fixed tick; sort only when membership/order or
+   // a live identity changes. Equal reference keys retain source encounter order.
+   if(changed)bodyOrder.sorted=source.map((body,index)=>({body,key:keys[index]})).sort((a,b)=>a.key.localeCompare(b.key)).map(row=>row.body);
+   return bodyOrder.sorted;
+  }
   const hull=b=>host.hull?.(b)||b.vox||b.model;
   const smallReactor=b=>host.smallReactor?.(b)===true,smallMagazine=b=>host.smallMagazine?.(b)===true,reactorRadius=b=>Math.max(.5,Math.min(32,finite(b.r)*.8));
   // A host can identify its immutable shared templates with a finite sentinel.
@@ -5991,7 +6089,7 @@ window.VoidfrontGPU={GPUCanvas2D,shader:SHADER,version:'1.0.0'};
    for(const w of items){const dx=b.x-w.x,dy=b.y-w.y,d=Math.hypot(dx,dy),limit=finite(b.r)+finite(w.r)+20;if(d>limit||d<1e-9)continue;const strength=clamp((limit-d)/limit,0,1)*Math.min(12,speed*.2+3);x+=dx/d*strength;y+=dy/d*strength;}return{x,y};
   }
   function step(dt=1/60){
-   if(!Number.isFinite(dt)||dt<=0||dt>1)throw Error('Use a finite catastrophe step.');const at=now(),bodies=all().filter(b=>b.catastrophe).sort((a,b)=>ref(a).localeCompare(ref(b)));
+   if(!Number.isFinite(dt)||dt<=0||dt>1)throw Error('Use a finite catastrophe step.');const at=now(),bodies=orderedBodies();
    for(const b of bodies){const s=b.catastrophe,v=hull(b),revision=materialRevision(b,v),seen=observedRevision.get(b);if(b.alive!==false&&(!Number.isFinite(revision)||!seen||seen.volume!==v||seen.revision!==revision))onDamage(b,{by:b.damageBy,cause:'component hit'});
     for(const r of s.reactors){if(r.status==='failing'){r.fuse=Math.max(0,r.due-at);if(at+1e-9>=r.due){const energy=r.charge*(r.health>.1?.85:1.35);r.charge=0;r.status='spent';r.fuse=0;enqueue(b,r,'reactor',energy,smallReactor(b)?reactorRadius(b):Math.max(14,Math.sqrt(energy)*4));}}}
     for(const r of s.magazines){if(r.status!=='failing')continue;r.fuse=Math.max(0,r.due-at);if(at+1e-9<r.due)continue;if(r.reserve<=0){r.status='spent';continue;}const use=smallMagazine(b)?r.reserve:Math.min(r.reserve,Math.max(12,r.capacity/4));r.reserve-=use;r.bursts++;enqueue(b,r,'magazine',use*.6,Math.max(6,Math.sqrt(use)));if(r.reserve<=1e-9){r.reserve=0;r.status='spent';r.fuse=0;}else{r.fuse=.55;r.due=at+r.fuse;}}
@@ -6001,8 +6099,8 @@ window.VoidfrontGPU={GPUCanvas2D,shader:SHADER,version:'1.0.0'};
   }
   function status(b){const s=b.catastrophe;if(!s)return null;const active=rows(s).filter(r=>r.status==='failing'),ammo=s.magazines.reduce((n,r)=>n+r.reserve,0);return{version:VERSION,label:active.length?active.some(r=>r.kind==='reactor')?'REACTOR FAILURE':'MAGAZINE COOKOFF':powerScale(b)<=0?'SAFE BLACKOUT':'',active:active.map(r=>({part:r.part,uid:r.uid,kind:r.kind,status:r.status,fuse:Math.max(0,r.due-now()),...point(b,r)})),ammo,capacity:s.magazines.reduce((n,r)=>n+r.capacity,0),power:powerScale(b),timeline:clone(s.timeline)};}
   function capture(){return{version:VERSION,serial,queue:clone(queue),contacts:[...contacts].sort((a,b)=>a[0].localeCompare(b[0])),completed:[...completed].sort()};}
-  function restore(data){validate(data);const next=clone(data);serial=next.serial;queue=next.queue;contacts=new Map(next.contacts);completed=new Set(next.completed);healthCache=new WeakMap();observedRevision=new WeakMap();originBodies=new WeakMap();relinkOrigins=true;}
-  function reset(){serial=0;queue=[];contacts.clear();completed.clear();healthCache=new WeakMap();observedRevision=new WeakMap();originBodies=new WeakMap();relinkOrigins=false;}
+  function restore(data){validate(data);const next=clone(data);serial=next.serial;queue=next.queue;contacts=new Map(next.contacts);completed=new Set(next.completed);healthCache=new WeakMap();observedRevision=new WeakMap();originBodies=new WeakMap();bodyOrder={source:[],keys:[],sorted:[]};relinkOrigins=true;}
+  function reset(){serial=0;queue=[];contacts.clear();completed.clear();healthCache=new WeakMap();observedRevision=new WeakMap();originBodies=new WeakMap();bodyOrder={source:[],keys:[],sorted:[]};relinkOrigins=false;}
   function commitDeath(b,info={}){const s=b.catastrophe||initShip(b);if(!s||s.deathCommitted)return false;s.deathCommitted=true;event(b,null,'hull-loss',{by:info.by??b.damageBy??-1,cause:info.cause||'structural loss'});return true;}
   return Object.freeze({VERSION,initShip,linkOrigins,onDamage,step,transferFragment,consumeAmmo,scram,repair,capture,restore,validate,validateBody,status,timeline,activeHazard,hasHazardCells,retireBody,powerScale,avoidance,collision,commitDeath,point,vent,reset});
  }
@@ -7043,14 +7141,14 @@ function sampleSimulationSpeed(wall,advanced){
 const perfRecorder={enabled:false,cap:512,stats:new Map(),enable(on=true){this.enabled=!!on;this.reset();return this.enabled;},record(name,ms){if(!this.enabled)return;let s=this.stats.get(name);if(!s){s={buf:new Float32Array(this.cap),n:0,i:0,count:0,totalMs:0};this.stats.set(name,s);}s.buf[s.i]=ms;s.i=(s.i+1)%this.cap;if(s.n<this.cap)s.n++;s.count++;s.totalMs+=ms;},count(name,by=1){if(!this.enabled)return;let s=this.stats.get(name);if(!s){s={buf:new Float32Array(this.cap),n:0,i:0,count:0,totalMs:0};this.stats.set(name,s);}s.count+=by;},reset(){this.stats.clear();},report(){if(!this.enabled)return{enabled:false};const out={enabled:true,cap:this.cap,requested:speedMeter.requested,actual:speedMeter.actual,stages:{}};for(const[name,s]of this.stats){const a=Array.from(s.buf.slice(0,s.n)).sort((x,y)=>x-y);const q=p=>a.length?+a[Math.min(a.length-1,Math.floor(p*a.length))].toFixed(4):0;out.stages[name]={count:s.count,n:s.n,totalMs:+s.totalMs.toFixed(3),p50:q(.5),p95:q(.95),p99:q(.99),max:a.length?+a[a.length-1].toFixed(4):0};}return out;}};
 
 
-class Grid{constructor(cell){this.cell=cell;this.cells=new Map();this.active=[];this.builds=0;this.inserts=0;this.maxOccupancy=0;this.totalCandidates=0;this.lastCandidates=0;}key(x,y){return y*16384+x;}build(items){this.builds++;for(const a of this.active)a.length=0;this.active.length=0;for(const q of items){if(q.alive===false||q.transit)continue;const k=this.key(Math.floor(q.x/this.cell),Math.floor(q.y/this.cell));let bucket=this.cells.get(k);if(!bucket){bucket=[];this.cells.set(k,bucket);}if(!bucket.length)this.active.push(bucket);bucket.push(q);if(bucket.length>this.maxOccupancy)this.maxOccupancy=bucket.length;}
+class Grid{constructor(cell){this.cell=cell;this.cells=new Map();this.active=[];this.builds=0;this.inserts=0;this.maxOccupancy=0;this.totalCandidates=0;this.lastCandidates=0;}key(x,y){return y*16384+x;}build(items){this.builds++;V2Core.clearClassViews(this);for(const a of this.active)a.length=0;this.active.length=0;for(const q of items){if(q.alive===false||q.transit)continue;const k=this.key(Math.floor(q.x/this.cell),Math.floor(q.y/this.cell));let bucket=this.cells.get(k);if(!bucket){bucket=[];this.cells.set(k,bucket);}if(!bucket.length)this.active.push(bucket);bucket.push(q);if(bucket.length>this.maxOccupancy)this.maxOccupancy=bucket.length;}
  // Release abandoned buckets from visited-but-now-empty cells so the Map cannot grow with the world's
  // traversed area. Live buckets stay untouched (same rule as the biter grid's prune).
- if(this.cells.size>Math.max(256,this.active.length*4)){const live=new Map();for(const a of this.active)if(a.length)live.set(this.key(Math.floor(a[0].x/this.cell),Math.floor(a[0].y/this.cell)),a);this.cells=live;}}insert(q){if(q.alive===false||q.transit)return;this.inserts++;const k=this.key(Math.floor(q.x/this.cell),Math.floor(q.y/this.cell));let a=this.cells.get(k);if(!a){a=[];this.cells.set(k,a);}if(!a.length)this.active.push(a);a.push(q);}near(x,y,r,out=[]){if(v2Engine.queryCache&&r>=this.cell*2)return V2Core.gridNear(this,x,y,r,out);out.length=0;const c=this.cell,iy0=Math.floor((y-r)/c),iy1=Math.floor((y+r)/c),ix0=Math.floor((x-r)/c),ix1=Math.floor((x+r)/c);for(let iy=iy0;iy<=iy1;iy++)for(let ix=ix0;ix<=ix1;ix++){const b=this.cells.get(this.key(ix,iy));if(b)for(const q of b)out.push(q);}this.lastCandidates=out.length;this.totalCandidates+=out.length;return out;}nearHull(x,y,r,reach,out=[]){out.length=0;const c=this.cell,iy0=Math.floor((y-r)/c),iy1=Math.floor((y+r)/c),ix0=Math.floor((x-r)/c),ix1=Math.floor((x+r)/c);for(let iy=iy0;iy<=iy1;iy++)for(let ix=ix0;ix<=ix1;ix++){const b=this.cells.get(this.key(ix,iy));if(b)for(const q of b){const limit=q.r*1.25+reach;if(Math.abs(q.x-x)>limit||Math.abs(q.y-y)>limit)continue;out.push(q);}}this.lastCandidates=out.length;this.totalCandidates+=out.length;return out;}nearBuckets(x,y,r,out=[]){
+ if(this.cells.size>Math.max(256,this.active.length*4)){const live=new Map();for(const a of this.active)if(a.length)live.set(this.key(Math.floor(a[0].x/this.cell),Math.floor(a[0].y/this.cell)),a);this.cells=live;}}insert(q){if(q.alive===false||q.transit)return;this.inserts++;const k=this.key(Math.floor(q.x/this.cell),Math.floor(q.y/this.cell));let a=this.cells.get(k);if(!a){a=[];this.cells.set(k,a);}if(!a.length)this.active.push(a);a.push(q);}near(x,y,r,out=[]){if(v2Engine.queryCache&&r>=this.cell*2)return V2Core.gridNear(this,x,y,r,out);out.length=0;const c=this.cell,iy0=Math.floor((y-r)/c),iy1=Math.floor((y+r)/c),ix0=Math.floor((x-r)/c),ix1=Math.floor((x+r)/c);for(let iy=iy0;iy<=iy1;iy++)for(let ix=ix0;ix<=ix1;ix++){const b=this.cells.get(this.key(ix,iy));if(b)for(const q of b)out.push(q);}this.lastCandidates=out.length;this.totalCandidates+=out.length;return out;}nearHull(x,y,r,reach,out=[]){out.length=0;const c=this.cell,iy0=Math.floor((y-r)/c),iy1=Math.floor((y+r)/c),ix0=Math.floor((x-r)/c),ix1=Math.floor((x+r)/c);for(let iy=iy0;iy<=iy1;iy++)for(let ix=ix0;ix<=ix1;ix++){const b=this.cells.get(this.key(ix,iy));if(b&&(!this.hullQueriesOpen||V2Core.hullBucketMayReach(this,b,x,y,reach)))for(const q of b){const limit=q.r*1.25+reach;if(Math.abs(q.x-x)>limit||Math.abs(q.y-y)>limit)continue;out.push(q);}}this.lastCandidates=out.length;this.totalCandidates+=out.length;return out;}nearBuckets(x,y,r,out=[]){
  // Ordered live bucket views avoid copying every candidate. Callers consume
  // them synchronously, before any grid rebuild/insert, preserving Grid.near's
  // complete row/cell/insertion order and its coarse membership semantics.
- out.length=0;if(v2Engine.queryCache&&r>=this.cell*2){const items=V2Core.gridNear(this,x,y,r,[]);if(items.length)out.push(items);return out;}
+ out.length=0;if(v2Engine.queryCache&&r>=this.cell*2)return V2Core.gridNearBuckets(this,x,y,r,out);
  const c=this.cell,iy0=Math.floor((y-r)/c),iy1=Math.floor((y+r)/c),ix0=Math.floor((x-r)/c),ix1=Math.floor((x+r)/c);let count=0;
  for(let iy=iy0;iy<=iy1;iy++)for(let ix=ix0;ix<=ix1;ix++){const bucket=this.cells.get(this.key(ix,iy));if(bucket?.length){out.push(bucket);count+=bucket.length;}}
  this.lastCandidates=count;this.totalCandidates+=count;return out;
@@ -8221,6 +8319,7 @@ function updateCamera(dt){updatedCamera(dt);}
 let raf=0,disposed=false;const ro=new ResizeObserver(resize);ro.observe(canvas.parentElement);
 function cleanup(){if(disposed)return;disposed=true;pilotFormationCache=null;frontlineNavigationCache=null;doctrineNavigationCache=null;teamworkNavigationCache=null;clearSteeringQueries();squadronIndex=null;machineCircuit=null;v2WingIndex=v2MachineIndex=null;clearRosterRows();root.__studioUI?.dispose();root.__v2UI?.dispose();root.__shipyardUI?.dispose();componentActors.clear();hasComponentShips=false;componentModels.clear();componentBlueprints.clear();componentDefinitions.clear();godKeyAbort.abort();uiAbort.abort();closeInterior();disposeCompute();disposeGraphics();cancelAnimationFrame(raf);ro.disconnect();inputController.dispose();document.removeEventListener('fullscreenchange',onFullscreen);document.removeEventListener('visibilitychange',onVisibility);if(audio)audio.close().catch(()=>{});}
 function frame(now){
+ const measureFrame=perfRecorder.enabled||performanceOverlay.enabled,frameStart=measureFrame?performance.now():0;
  if(performanceOverlay.enabled&&!document.hidden){const previous=performanceOverlay.previousFrame;if(previous!==null&&now>previous)performanceOverlay.recorder.record('frameInterval',now-previous);performanceOverlay.previousFrame=now;}
  if(!root.isConnected){cleanup();return;}if(!last)last=now;
  const elapsed=Math.max(0,(now-last)/1000),wall=Math.min(elapsed,.1);last=now;
@@ -8246,6 +8345,7 @@ function frame(now){
  if(toastTimer>0){toastTimer-=wall;if(toastTimer<=0)$('toast').classList.remove('show');}
  render(paused?1:Math.min(1,accum/DT));hudTimer+=wall;if(hudTimer>.2){hudTimer=0;const perfHudT0=performance.now();updateHUD();recordTiming('updateHUD',performance.now()-perfHudT0);simulationUI();}
  updatePerformanceOverlay(now);
+ if(measureFrame)recordTiming('frameWork',performance.now()-frameStart);
  raf=requestAnimationFrame(frame);
 }
 // SOLAR SIEGE / original campaign and hierarchical fleet AI.
@@ -8692,7 +8792,17 @@ function* frontierLocalEscorts(s,allowedTypes=null){
  // Keep unfiltered factions' inner loop unchanged; the optional dispatch is
  // outside the candidate walk so Free Worlds pays no per-contact type branch.
  if(!allowedTypes){for(const bucket of buckets)for(const ally of bucket)if(ally!==s&&ally.team===s.team&&ally.alive&&!ally.transit&&ally.warp<=0&&systemOf(ally)===systemOf(s)&&dist(s,ally)<=radius)yield ally;return;}
- for(const bucket of buckets)for(const ally of bucket)if(allowedTypes.includes(ally.type)&&ally!==s&&ally.team===s.team&&ally.alive&&!ally.transit&&ally.warp<=0&&systemOf(ally)===systemOf(s)&&dist(s,ally)<=radius)yield ally;
+ // Dominion screens query a leader for every engaged craft on every tick.
+ // Sparse/conditional users retain the original filtered walk: observing class
+ // assignments has a setup/property-access cost that their profiles don't repay.
+ const indexed=s.factionKey==='dominion';
+ for(const bucket of buckets){const members=indexed?V2Core.orderedClassMembers(tactical,bucket,allowedTypes):bucket,revision=indexed?V2Core.classViewRevision():0;
+  for(const ally of members)if(allowedTypes.includes(ally.type)&&ally!==s&&ally.team===s.team&&ally.alive&&!ally.transit&&ally.warp<=0&&systemOf(ally)===systemOf(s)&&dist(s,ally)<=radius){yield ally;
+   // A consumer may change a future actor's class after a yield. Finish that
+   // bucket with the original live traversal, starting after this exact actor.
+   if(indexed&&revision!==V2Core.classViewRevision()){for(let i=bucket.indexOf(ally)+1;i<bucket.length;i++){const next=bucket[i];if(allowedTypes.includes(next.type)&&next!==s&&next.team===s.team&&next.alive&&!next.transit&&next.warp<=0&&systemOf(next)===systemOf(s)&&dist(s,next)<=radius)yield next;}break;}
+  }
+ }
 }
 function capitalLineEligible(s){return capitalAdvanceEnabled&&gameEdition==='v3'&&componentFleet&&experience.pilots==='tactical'&&CapitalTactics.eligible(s)&&!s.order&&!s.retreating&&!labMode&&!s.transit&&s.warp<=0&&!(s.homeStart&&sim<s.departAt);}
 function capitalCombatGoal(s,t,d,base=null){
@@ -9724,6 +9834,8 @@ function topologyCheck(){
  return {compared,identical,notes,pendingNow:pending,marked:bakeStats.marked,resolved:bakeStats.resolved,cache:{...topoStats},gpuCompared:false,engineReady:!!(simulation.engine&&simulation.engine.ready)};
 }
 function updateRounds(){
+ V2Core.beginHullQueries(sg);
+ try{
  const processCount=rounds.length;
  impactBeginTick();
  for(let i=processCount-1;i>=0;i--){const p=rounds[i];if(p._intercepted||p._gone){p._gone=true;continue;}initRound(p);if(sciFiEnabled&&p.sciFiGuide)guideSciFiProjectile(p);impactNoteProjectile(p,processCount-1-i);p.px=p.x;p.py=p.y;let left=DT,elapsed=0,alive=true,contacts=0;
@@ -9748,6 +9860,7 @@ function updateRounds(){
    const bite=biterBlockContact(p,ex,ey,elapsed,left);if(bite&&bite.t<best){best=bite.t;obj=bite.biter;contact=null;shieldHit=false;interceptHit=false;droneHit=null;biterHit=bite;}
    const proximity=seekerProximity(p,ex,ey,elapsed,left);if(proximity&&proximity.t<best){best=proximity.t;obj=proximity.target;contact=null;shieldHit=false;interceptHit=false;droneHit=null;biterHit=null;proximityHit=true;}
    if(!obj){p.x=ex;p.y=ey;elapsed+=left;left=0;break;}
+   V2Core.invalidateHullQueries(sg);
    const t=clamp(best,0,1);p.x+=p.vx*left*t;p.y+=p.vy*left*t;const used=left*t;elapsed+=used;left-=used;contacts++;impactNoteContact(contacts,elapsed,left,used);
    if(p.exotic&&exoticsEnabled&&!interceptHit&&!droneHit&&!biterHit){const q=contact?.i!==undefined&&obj.model?hullWorld(obj,contact.x+.5,contact.y+.5):{x:p.x,y:p.y};exotic.onProjectileHit(p,{body:obj,kind:shieldHit?'shield':obj.isWreck?'wreck':obj.d?'hull':'terrain',cell:contact?.i,shieldIndex:contact?.index,partIndex:obj.model?.partAt?.[contact?.i%(obj.model.plane||obj.model.nx*obj.model.ny)]??-1,...q});alive=false;}
    else if(proximityHit){p.fuzed=true;wingUpgradeStats.proximityBursts++;detonate(p);alive=false;}
@@ -9770,15 +9883,16 @@ function updateRounds(){
   // Work is bounded; a pathological contact chain is stopped at the last safe
   // contact, not teleported through geometry.
   if(contacts>=6)alive=false;
-  p.age+=DT;p.fuse-=DT;if(p.fuse<=0&&alive){detonate(p);alive=false;}
+  p.age+=DT;p.fuse-=DT;if(p.fuse<=0&&alive){V2Core.invalidateHullQueries(sg);detonate(p);alive=false;}
   if(p.x<0||p.y<0||p.x>W||p.y>H||p.age>(p.maxAge||25))alive=false;
-  if(!alive){if(p.biter&&!p.biter.ended)endBiter(p,p.age>=p.maxAge?'expired':'collision');if(p.ramDrone&&p.age>p.maxAge&&!p.ramDrone.committed)endRamDrone(p,'expired');p._gone=true;}
+  if(!alive){V2Core.invalidateHullQueries(sg);if(p.biter&&!p.biter.ended)endBiter(p,p.age>=p.maxAge?'expired':'collision');if(p.ramDrone&&p.age>p.maxAge&&!p.ramDrone.committed)endRamDrone(p,'expired');p._gone=true;}
  }
  for(let i=rounds.length-1;i>=0;i--)if(rounds[i]._intercepted){rounds[i]._gone=true;}
  let rw=0;for(let i=0;i<roundsRetired.length;i++){const q=roundsRetired[i];if(sim-q._goneTick>=1&&roundPool.length<roundPoolCap){roundPool.push(q);}else if(sim-q._goneTick<1)roundsRetired[rw++]=q;}roundsRetired.length=rw;
  let w=0;for(let i=0;i<rounds.length;i++){const q=rounds[i];if(!q._gone){rounds[w++]=q;}else{q._goneTick=sim;roundsRetired.push(q);}}
  rounds.length=w;
  impactEndTick();
+ }finally{V2Core.endHullQueries(sg);}
  flushDamage();
 }
 function convexHull(points){
