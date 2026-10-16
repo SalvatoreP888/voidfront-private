@@ -38,6 +38,8 @@ jobs:
         run: |
           node tools/regress_engine_queries.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/regress_query_lifetime.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node tools/regress_engine_physics.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Serve apps and frozen VF-048 through VF-066 references

@@ -155,7 +155,7 @@
   const hullQueries = new WeakMap();
   function beginHullQueries(grid) {
     let cache = hullQueries.get(grid);
-    if (!cache) { cache = { epoch: 0, rows: new WeakMap() }; hullQueries.set(grid, cache); }
+    if (!cache || cache.cells !== grid.cells) { cache = { epoch: 0, rows: new WeakMap(), cells: grid.cells }; hullQueries.set(grid, cache); }
     cache.epoch++; grid.hullQueriesOpen = true;
   }
   function invalidateHullQueries(grid) { const cache = hullQueries.get(grid); if (cache) cache.epoch++; }
@@ -164,9 +164,12 @@
     if (!Number.isFinite(x + y + reach) || reach < 0 || Math.abs(x) > 1e6 || Math.abs(y) > 1e6) return true;
     const cache = hullQueries.get(grid);
     if (!cache || !grid.hullQueriesOpen) return true;
+    // A pruned Map can reuse live bucket arrays. Reset ALL rows on replacement;
+    // a per-row Map reference would keep abandoned maps/buckets reachable.
+    if (cache.cells !== grid.cells) { cache.rows = new WeakMap(); cache.cells = grid.cells; cache.epoch++; }
     let row = cache.rows.get(bucket);
     if (!row) { row = {}; cache.rows.set(bucket, row); }
-    if (row.epoch !== cache.epoch || row.build !== grid.builds || row.insert !== grid.inserts || row.cells !== grid.cells || row.length !== bucket.length) {
+    if (row.epoch !== cache.epoch || row.build !== grid.builds || row.insert !== grid.inserts || row.length !== bucket.length) {
       row.x0 = row.y0 = Infinity; row.x1 = row.y1 = -Infinity;
       for (const actor of bucket) {
         const radius = actor.r * 1.25;
@@ -176,7 +179,7 @@
         row.x0 = Math.min(row.x0, actor.x - radius - 1); row.x1 = Math.max(row.x1, actor.x + radius + 1);
         row.y0 = Math.min(row.y0, actor.y - radius - 1); row.y1 = Math.max(row.y1, actor.y + radius + 1);
       }
-      row.epoch = cache.epoch; row.build = grid.builds; row.insert = grid.inserts; row.cells = grid.cells; row.length = bucket.length;
+      row.epoch = cache.epoch; row.build = grid.builds; row.insert = grid.inserts; row.length = bucket.length;
     }
     // A full unit of conservative slack covers boundary arithmetic. Every
     // retained bucket still runs the original live per-hull predicate.

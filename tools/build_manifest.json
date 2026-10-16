@@ -11,7 +11,7 @@
     "modular/js/01-compute.js": "c4a101b9b749a7a3ce8dd5e7fe3449cccf0116b55d0b4b80db55ac430d89fb26",
     "modular/js/02-renderer.js": "99eafdc4bc9885cfcf73c00dee0a180a27785e864b8ba95653234366dcdda759",
     "modular/js/04-engine-core.js": "cdaecf2e14a18c72e49423a652a89f14d2b33dc069b3962eefeac17bef452d9e",
-    "modular/js/06-v2-core.js": "8989b0b873b1f1ccc1e5b42fa7534a80b5beb11be81aec532f26e36e222b5a7e",
+    "modular/js/06-v2-core.js": "81aaf867ba12236e52282fd7f11af40d6165a21f7d62c50a798142688530de21",
     "modular/js/24-faction-expansion.js": "a93df7a6446e38393532f77e9b7e1223c7fc1e2b01356d46afe2809753d2165a",
     "modular/js/27-frontier-fleet.js": "f80849846d43a2c0772da7e0f9c3d3082dc99e2f671ba789459bd8b3d8a294be",
     "modular/js/28-prismatic-synod.js": "3a3059d36e9d559ca25b0c1bb65c37ecf056de6bc0836a3651ed1b1606228ebd",
@@ -51,7 +51,7 @@
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "90f267f750f0f19eebe9a0f0dfa0f02de31d82064ef8ba2c96c01f6e27a32167",
-    "chars": 1759488
+    "sha256": "4aa8849a34bf9cb8aeb6b083e789a371ef0259969866f990f96a16f79fe9e3c3",
+    "chars": 1759751
   }
 }

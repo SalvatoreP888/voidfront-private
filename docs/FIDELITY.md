@@ -6,6 +6,9 @@ and candidate accounting. Dominion's class views observe ordinary assignments,
 invalidate on membership/class changes and retain live team, position, health,
 warp and transit checks, including changes after a generator yields. Rebuilding
 a grid releases its old class membership immediately.
+Projectile row caches reset collectively when a pruned spatial Map is replaced;
+unqueried live buckets retain no chain of retired maps. A real garbage-collection
+oracle covers map replacement both within and between projectile phases.
 
 Projectile bucket bounds exist only inside a synchronous search batch. Damage,
 impulses and ordinary payloads preserve hull origins/radii during that phase;
