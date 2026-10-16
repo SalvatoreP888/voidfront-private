@@ -25,6 +25,7 @@ const number = (name, fallback, minimum = 1, maximum = 10000) => {
 };
 const pairs = number('VF_ENGINE_PAIRS', 5, mode === 'profile' ? 1 : 5, 30);
 const ticks = number('VF_ENGINE_TICKS', 180), frames = number('VF_ENGINE_FRAMES', 40);
+const prepareTicks = number('VF_ENGINE_PREPARE_TICKS', 0, 0, 54000);
 const liveMs = number('VF_ENGINE_LIVE_MS', 6000, 1000, 30000);
 const cases = (process.env.VF_ENGINE_CASES || 'synod:dominion:1000:dense,synod:dominion:2000:dense,freeworlds:sporehost:1000:dense,freeworlds:sporehost:2000:dense,conclave:synod:1000:distributed,conclave:synod:2000:distributed')
   .split(',').map(text => {
@@ -45,7 +46,7 @@ const reference = snapshot(referenceRoot), candidate = snapshot(candidateRoot);
 const harnessFiles = ['tools/benchmark_engine.mjs', 'tools/fixtures/vf069-engine-battles.mjs', 'tools/harness.mjs'];
 const harnessHashes = Object.fromEntries(harnessFiles.map(file => [file, sha(fs.readFileSync(file))]));
 const report = {createdAt: new Date().toISOString(), label: 'Managed Linux CPU/Canvas; software renderer, no hardware FPS qualification',
-  mode, off, pairs, ticks, frames, liveMs, seed: 69021, sourceParent: execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim(),
+  mode, off, pairs, ticks, frames, prepareTicks, liveMs, seed: 69021, sourceParent: execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim(),
   host: {cpu: os.cpus()[0]?.model, logicalCpus: os.cpus().length, arch: os.arch(), platform: os.platform()},
   viewport: {width: 1280, height: 800, dpr: 1},
   sources: {reference: reference.hashes, candidate: candidate.hashes}, harnessHashes,
@@ -168,6 +169,9 @@ try {
     let opened = await open(reference);
     const setup = await page.evaluate(engineBattle, spec);
     check(key + ': full physical fixture and production', setup.ships === spec.ships && setup.teams.every(n => n === spec.ships / 2) && setup.production && setup.reinforcements.every(Boolean), setup);
+    // Advance only the pinned reference, then load its real checkpoint on both
+    // builds. Paused chunk boundaries keep long preparation responsive.
+    for (let done = 0; done < prepareTicks; done += 120) await page.evaluate(n => vf().__test.step(n), Math.min(120, prepareTicks - done));
     const checkpoint = await page.evaluate(() => vf().__v3.capture());
     const filename = key + '.checkpoint.json.gz', bytes = zlib.gzipSync(JSON.stringify(checkpoint));
     fs.writeFileSync(path.join(directory, filename), bytes); report.checkpoints.push({spec, filename, sha256: sha(bytes)});

@@ -27,7 +27,7 @@ export async function engineBattle({ships, left, right, density}) {
       homeStart: null, departAt: 0, warp: 0, order: null, scan: 0, aiNext: 0});
   }
   t.refreshSpatialIndex();
-  // Keep the complete combat front visible, including in distributed fixtures.
+  // Keep a populated front in view; distributed battles also run offscreen.
   const center = density === 'dense' ? st.systems[0] : {x: 72000, y: 42000};
   Object.assign(st.camera, {x: center.x, tx: center.x, y: center.y, ty: center.y, z: 6, tz: 6});
   return {ships: st.ships.filter(s => s.alive).length,
