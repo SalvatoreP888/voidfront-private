@@ -11,7 +11,7 @@
     "modular/js/01-compute.js": "c4a101b9b749a7a3ce8dd5e7fe3449cccf0116b55d0b4b80db55ac430d89fb26",
     "modular/js/02-renderer.js": "99eafdc4bc9885cfcf73c00dee0a180a27785e864b8ba95653234366dcdda759",
     "modular/js/04-engine-core.js": "cdaecf2e14a18c72e49423a652a89f14d2b33dc069b3962eefeac17bef452d9e",
-    "modular/js/06-v2-core.js": "e77575445c00d79b3fcda9d8124eda968b8537b5dbd6dc7d20819a9c34927385",
+    "modular/js/06-v2-core.js": "fdbda3d83ec48cb19963af075370cc7576fa796c6ec2f5cb20eab15bf06036d0",
     "modular/js/24-faction-expansion.js": "a93df7a6446e38393532f77e9b7e1223c7fc1e2b01356d46afe2809753d2165a",
     "modular/js/27-frontier-fleet.js": "f80849846d43a2c0772da7e0f9c3d3082dc99e2f671ba789459bd8b3d8a294be",
     "modular/js/28-prismatic-synod.js": "3a3059d36e9d559ca25b0c1bb65c37ecf056de6bc0836a3651ed1b1606228ebd",
@@ -44,14 +44,14 @@
     "modular/js/37-sci-fi-inspector.js": "45c234bdb7bb5e003669e120eb7c6a353d3cfc21195fbe2b590702dc2948514e",
     "modular/js/39-capital-tactics.js": "fdcd3daf9002e9766321cafd8cf04789fcb77286e8e59dee00409448f1a174ce",
     "modular/js/40-arena-armadas.js": "b99c06d2823a29681e051f4792eccf1fb27c00f0426ff7076156105e6a4fdab2",
-    "modular/js/03-main.js": "eea1741df471081f8a28907631b79a9778f7b1a1e582279fe57e5bc38992d6de",
+    "modular/js/03-main.js": "b206d423a3e6f035409ae41df3fbfce0102e174808fee24afba767cfe6067d3d",
     "modular/js/08-v2-ui.js": "d3d8fc493dcf43476451ad1360dc273c19815eab8f1fddbbcd8eda7a978fefb2",
     "modular/js/11-shipyard-ui.js": "51ed2a88f876ce6239c5236d20e333a1e7836c008f42ddf183934a72223bffed",
     "modular/js/22-fleet-studio-ui.js": "4e1fd01e8de6eaef5a046325fd8a368a1c0c20c0a5f7e39e624e69a93489e8ee"
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "b46906a077ca3842d6005c564f0c9e5b1749674fb1679568cd38ad49c8bdbce2",
-    "chars": 1757957
+    "sha256": "e0e78e3832a35ae09a53d14f5dbdf014a15eaff83d7fe5989065c75fb678b496",
+    "chars": 1758095
   }
 }

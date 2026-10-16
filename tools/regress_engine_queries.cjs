@@ -94,4 +94,23 @@ for (const cell of [64, 180, 900]) {
     V2Core.endHullQueries(grid); checks++;
   }
 }
+{
+  // Exercise the shipping origin writers against warm bounds, rather than
+  // proving only that a manually invoked invalidation helper works.
+  const grid = new context.Grid(900), body = {id: 9, type: 'fighter', x: 10000, y: 10000, r: 5, alive: true, vx: 1, vy: 0};
+  Object.assign(context, {sg: grid, W: 144000, H: 84000, contactRegions: new WeakMap(),
+    staticScratch: [], rg: {revision: 1, near: () => []}, staticHit: () => null,
+    clamp: (v, a, b) => Math.max(a, Math.min(b, v))});
+  const start = source.indexOf('function moveSafe('), end = source.indexOf('// Optional presentation-only telemetry.', start);
+  const depStart = source.indexOf('function depenetrateStatic(');
+  vm.runInContext(source.slice(start, end) + '\n' + source.slice(depStart, start), context);
+  grid.build([body]); V2Core.beginHullQueries(grid);
+  same(grid.nearHull(body.x, body.y, 600, 0, []), [body]);
+  context.moveSafe(body, 220, 0);
+  same(grid.nearHull(body.x, body.y, 600, 0, []), [body]);
+  const obstacle = {x: body.x, y: body.y, r: 35}; context.rg.near = () => [obstacle];
+  context.depenetrateStatic(body);
+  same(grid.nearHull(body.x, body.y, 600, 0, []), flat(grid, body.x, body.y, 600, 0));
+  V2Core.endHullQueries(grid);
+}
 console.log(`PASS ${checks} exact ordered engine queries: cached/flat views, both cache modes, live class assignments, insertion/rebuilds, damage-batch invalidation, arbitrary out-of-batch edits and nonfinite fallback`);

@@ -15,9 +15,10 @@ release pass or the target gain.
   Observe plain class assignments without adding enumerable saved fields;
   retain source-order continuation after live iterator mutations. Sparse users
   keep their original traversal, and grid rebuilds release old membership.
-- Cache conservative projectile-bucket boxes only between potential body
-  mutations. Invalidate before contacts, fuse explosions and expiring payloads;
-  close the batch before deferred damage and on exceptions. Boxes only discard
+- Cache conservative projectile-bucket boxes within the fixed-geometry
+  projectile phase. Damage and impulses leave hull origins/radii in place;
+  actual origin writers and spatial membership changes invalidate the boxes.
+  Close the batch before deferred damage and on exceptions. Boxes only discard
   buckets that cannot pass the original per-hull predicate. Physical shield,
   voxel, penetration, recoil and ordered impact paths remain authoritative.
 - Avoid sorting the entire destruction-controller roster on every fixed tick.

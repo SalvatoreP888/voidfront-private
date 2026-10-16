@@ -7,9 +7,12 @@ invalidate on membership/class changes and retain live team, position, health,
 warp and transit checks, including changes after a generator yields. Rebuilding
 a grid releases its old class membership immediately.
 
-Projectile bucket bounds exist only inside a synchronous search batch. Contacts,
-fuse explosions and expiring payloads invalidate the bounds before changing a
-body; the host closes the batch before deferred damage flush and on exceptions.
+Projectile bucket bounds exist only inside a synchronous search batch. Damage,
+impulses and ordinary payloads preserve hull origins/radii during that phase;
+actual origin writers invalidate bounds before moving, and grid build/insert
+changes invalidate membership. An instrumented real-battle audit rejects any
+unannounced transform write after a bounds read. The host closes the batch
+before deferred damage flush and on exceptions.
 Uncertain/nonfinite bounds use the original traversal. Retained buckets run the
 original live per-hull and physical narrowphase checks, in the original order.
 Destruction ordering is reused only while every encountered body/reference key

@@ -124,9 +124,9 @@
     return entry.members;
   }
 
-  // A projectile search batch has fixed ship transforms. The host invalidates
-  // it BEFORE any contact, fuse or expiring payload can mutate a body. Bounds
-  // retain the original bucket encounter order and only reject whole misses.
+  // Projectile damage and impulses leave hull origins/radii fixed until the
+  // next movement phase. Explicit origin movement invalidates this batch; grid
+  // insert/build changes also invalidate each row. Bounds retain source order.
   const hullQueries = new WeakMap();
   function beginHullQueries(grid) {
     let cache = hullQueries.get(grid);

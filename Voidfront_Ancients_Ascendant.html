@@ -1548,9 +1548,9 @@ window.VoidfrontGPU={GPUCanvas2D,shader:SHADER,version:'1.0.0'};
     return entry.members;
   }
 
-  // A projectile search batch has fixed ship transforms. The host invalidates
-  // it BEFORE any contact, fuse or expiring payload can mutate a body. Bounds
-  // retain the original bucket encounter order and only reject whole misses.
+  // Projectile damage and impulses leave hull origins/radii fixed until the
+  // next movement phase. Explicit origin movement invalidates this batch; grid
+  // insert/build changes also invalidate each row. Bounds retain source order.
   const hullQueries = new WeakMap();
   function beginHullQueries(grid) {
     let cache = hullQueries.get(grid);
@@ -9042,8 +9042,10 @@ function staticSweptCandidates(x,y,ex,ey,r,out=[]){return rg.near((x+ex)/2,(y+ey
 // then static insertion order), so repeated queries are deterministic.
 function staticHit(x,y,ex,ey,r){let time=Infinity,hit=null;const list=staticSweptCandidates(x,y,ex,ey,r,hitScratch);for(const q of list){const t=segCircle(x,y,ex,ey,q.x,q.y,q.r+r+.6);if(t<time){time=t;hit=q;}}return hit?{t:time,o:hit}:null;}
 function clearAt(x,y,r,all=true){if(x<r+15||x>W-r-15||y<r+15||y>H-r-15)return false;for(const a of rg.near(x,y,r+10,clearScratch))if((x-a.x)**2+(y-a.y)**2<(r+a.r+8)**2)return false;if(all)for(const s of sg.near(x,y,r+MAX_R+20,clearScratch))if(s.alive&&!s.transit&&(x-s.x)**2+(y-s.y)**2<(r+s.r+10)**2)return false;return true;}
-function depenetrateStatic(s){for(let k=0;k<5;k++){let touched=false;for(const a of rg.near(s.x,s.y,s.r+2,staticScratch)){let dx=s.x-a.x,dy=s.y-a.y,min=s.r+a.r+.85,dd2=dx*dx+dy*dy;if(dd2>=min*min)continue;let d=Math.sqrt(dd2);if(d<1e-7){dx=Math.cos((s.id||1)*1.718);dy=Math.sin((s.id||1)*1.718);d=1;}const nx=dx/d,ny=dy/d;s.x=a.x+nx*min;s.y=a.y+ny*min;const vn=s.vx*nx+s.vy*ny;if(vn<0){s.vx-=vn*nx;s.vy-=vn*ny;}touched=true;}if(!touched)break;}}
+function depenetrateStatic(s){if(typeof sg!=='undefined'&&sg.hullQueriesOpen)V2Core.invalidateHullQueries(sg);for(let k=0;k<5;k++){let touched=false;for(const a of rg.near(s.x,s.y,s.r+2,staticScratch)){let dx=s.x-a.x,dy=s.y-a.y,min=s.r+a.r+.85,dd2=dx*dx+dy*dy;if(dd2>=min*min)continue;let d=Math.sqrt(dd2);if(d<1e-7){dx=Math.cos((s.id||1)*1.718);dy=Math.sin((s.id||1)*1.718);d=1;}const nx=dx/d,ny=dy/d;s.x=a.x+nx*min;s.y=a.y+ny*min;const vn=s.vx*nx+s.vy*ny;if(vn<0){s.vx-=vn*nx;s.vy-=vn*ny;}touched=true;}if(!touched)break;}}
 function moveSafe(s,dx,dy,velocity=true){
+ // Physical origin changes invalidate the projectile phase's derived bounds.
+ if(typeof sg!=='undefined'&&sg.hullQueriesOpen)V2Core.invalidateHullQueries(sg);
  // Tiny corrections have always been suppressed; keep their world clamps
  // without looking up static-region certificates or constructing endpoints.
  if(Math.abs(dx)+Math.abs(dy)<=.00001){s.x=clamp(s.x,s.r+1,W-s.r-1);s.y=clamp(s.y,s.r+1,H-s.r-1);return;}
@@ -9860,7 +9862,6 @@ function updateRounds(){
    const bite=biterBlockContact(p,ex,ey,elapsed,left);if(bite&&bite.t<best){best=bite.t;obj=bite.biter;contact=null;shieldHit=false;interceptHit=false;droneHit=null;biterHit=bite;}
    const proximity=seekerProximity(p,ex,ey,elapsed,left);if(proximity&&proximity.t<best){best=proximity.t;obj=proximity.target;contact=null;shieldHit=false;interceptHit=false;droneHit=null;biterHit=null;proximityHit=true;}
    if(!obj){p.x=ex;p.y=ey;elapsed+=left;left=0;break;}
-   V2Core.invalidateHullQueries(sg);
    const t=clamp(best,0,1);p.x+=p.vx*left*t;p.y+=p.vy*left*t;const used=left*t;elapsed+=used;left-=used;contacts++;impactNoteContact(contacts,elapsed,left,used);
    if(p.exotic&&exoticsEnabled&&!interceptHit&&!droneHit&&!biterHit){const q=contact?.i!==undefined&&obj.model?hullWorld(obj,contact.x+.5,contact.y+.5):{x:p.x,y:p.y};exotic.onProjectileHit(p,{body:obj,kind:shieldHit?'shield':obj.isWreck?'wreck':obj.d?'hull':'terrain',cell:contact?.i,shieldIndex:contact?.index,partIndex:obj.model?.partAt?.[contact?.i%(obj.model.plane||obj.model.nx*obj.model.ny)]??-1,...q});alive=false;}
    else if(proximityHit){p.fuzed=true;wingUpgradeStats.proximityBursts++;detonate(p);alive=false;}
@@ -9883,9 +9884,9 @@ function updateRounds(){
   // Work is bounded; a pathological contact chain is stopped at the last safe
   // contact, not teleported through geometry.
   if(contacts>=6)alive=false;
-  p.age+=DT;p.fuse-=DT;if(p.fuse<=0&&alive){V2Core.invalidateHullQueries(sg);detonate(p);alive=false;}
+  p.age+=DT;p.fuse-=DT;if(p.fuse<=0&&alive){detonate(p);alive=false;}
   if(p.x<0||p.y<0||p.x>W||p.y>H||p.age>(p.maxAge||25))alive=false;
-  if(!alive){V2Core.invalidateHullQueries(sg);if(p.biter&&!p.biter.ended)endBiter(p,p.age>=p.maxAge?'expired':'collision');if(p.ramDrone&&p.age>p.maxAge&&!p.ramDrone.committed)endRamDrone(p,'expired');p._gone=true;}
+  if(!alive){if(p.biter&&!p.biter.ended)endBiter(p,p.age>=p.maxAge?'expired':'collision');if(p.ramDrone&&p.age>p.maxAge&&!p.ramDrone.committed)endRamDrone(p,'expired');p._gone=true;}
  }
  for(let i=rounds.length-1;i>=0;i--)if(rounds[i]._intercepted){rounds[i]._gone=true;}
  let rw=0;for(let i=0;i<roundsRetired.length;i++){const q=roundsRetired[i];if(sim-q._goneTick>=1&&roundPool.length<roundPoolCap){roundPool.push(q);}else if(sim-q._goneTick<1)roundsRetired[rw++]=q;}roundsRetired.length=rw;

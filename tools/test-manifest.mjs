@@ -63,7 +63,7 @@ const archiveCases = [
 ];
 const archive = archiveCases.map(([name, variable, reference, report]) => browser(`archive-${name}`, `tools/regress_${name}.mjs`,
   {env:{[variable]:`$${reference}`}, reports:report ? [report] : []}));
-const standalone = ['frontier','fleet_studio','dramatic_destruction','new_factions','expansion_hardening','fighter_cinematics','render_parity','input_ui','blueprint_storage','import_ui','stock_model_cache','v2','shipyard','armaments','specialist_registry','damage_presentation',
+const standalone = ['projectile_phase','frontier','fleet_studio','dramatic_destruction','new_factions','expansion_hardening','fighter_cinematics','render_parity','input_ui','blueprint_storage','import_ui','stock_model_cache','v2','shipyard','armaments','specialist_registry','damage_presentation',
   'contact_kernel','contact_motion', ...archiveCases.map(row => row[0])].map(name => {
   const archiveCase = archiveCases.find(row => row[0] === name);
   const env = archiveCase ? {[archiveCase[1]]:`$${archiveCase[2]}`} : name === 'frontier' ? {VF_FRONTIER_REFERENCE_URL:'$vf063'} : name === 'fighter_cinematics' ? {VF_FIGHTER_REFERENCE_URL:'$vf061'} : {};
@@ -86,7 +86,7 @@ const compatibility = [...archive, browser('armaments', 'tools/regress_armaments
 ];
 const reports = {reinforcement_ui:'VF_REINFORCEMENT_UI_REPORT', damage_presentation:'VF_DAMAGE_REPORT',
   thrusters:'VF_THRUSTER_REPORT', thruster_bridge:'VF_THRUSTER_BRIDGE_REPORT'};
-const releaseOther = ['contact_packets','reinforcement_ui','damage_presentation','neighbor_boundaries','thrusters','thruster_bridge',
+const releaseOther = ['projectile_phase','contact_packets','reinforcement_ui','damage_presentation','neighbor_boundaries','thrusters','thruster_bridge',
   'contact_kernel','contact_motion','factions','v2_impacts','battle_kernels',
   'pilots','faction_tactics','steering_cache','militia','formations','formation_probe','sandbox','specialist_save',
   'specialist_registry','spatial','roster','telemetry'].map(name => browser(name, `tools/regress_${name}.mjs`,
