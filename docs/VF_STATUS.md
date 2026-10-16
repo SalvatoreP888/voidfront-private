@@ -4,13 +4,17 @@ Updated 2026-10-16. This is the current navigation/index document. Source
 capabilities below are verified against the present modules; completed test
 results belong to the pinned verification reports, not this overview.
 
-**VF069 engine source: implemented; final qualification in progress.**
+**VF069 engine source: required software qualification complete; draft PR #9.**
 Runtime `2ea1bbb` reduces repeated ordered spatial/class-query work and physics
 controller preparation, with guarded projectile-phase bounds and unchanged
-physical outcomes. A full source-bound before/after matrix, fallback/live-frame
-observations and all required release/endurance checks are pending. See
+physical outcomes. The final native/fallback, post-engagement and live matrices pass 596 checks.
+The strongest 2,000-actor fresh native case shows 48.7% more physics throughput;
+other cases vary. All 168 required software suites and both actual 900-second,
+2,000-ship endurance/replay runs pass. The historical Linux audit remains a
+separate negative; Windows CI is blocked by billing and physical GPU timings
+are unavailable. See
 [engine changes and reproduction](VF069_ENGINE_PERFORMANCE.md) and
-[verification](VF069_VERIFICATION.md). No 50% or hardware frame-rate claim is made.
+[verification](VF069_VERIFICATION.md). No uniform 50% or hardware frame-rate claim is made.
 
 **VF068 source: full armadas and carrier launches implemented; required software gates verified.**
 Default open-space fleets warp in at opposite ends with a 6,400-unit clear

@@ -1,0 +1,2579 @@
+{
+  "runtimeCommit": "2ea1bbb944d263b38084fcbce2d8582996c8f76d",
+  "verificationCommit": "892c740db3aa02e876d5149f9c5ef0b03c01220c",
+  "baselineCommit": "db27ba8234ef04832a5e94d0d8e3efa91b683525",
+  "standaloneSHA256": "e893ba498e7e8caba29e27a36c2255ddb6a8cb7044e9c32379e523285f040040",
+  "result": "all-168-required-software-gates-passed-with-separate-platform-and-historical-limits",
+  "benchmarks": [
+    {
+      "name": "native",
+      "path": "_scratch/vf069/final-v5-native/report.json",
+      "sha256": "9622ead98643f38c2355c3dbe8bc353b40303ed9304acdc57adf97d7f2ffda13",
+      "checks": 188,
+      "samples": 60,
+      "schemaVersion": 2,
+      "harnessHashes": {
+        "tools/benchmark_engine.mjs": "8b01bf31710bd2ad9c4f9421d7fbc9f1a88d4166798268c4e50db469a6cfe8f1",
+        "tools/fixtures/vf069-engine-battles.mjs": "7efba1c36d5090d652e1af0f896ec7a0feea0547df1da23058fd41a92ed9b522",
+        "tools/harness.mjs": "b079a4c10965614f79170f3db0ddc1ad8e9a1d58acea791045139df4c3f0d3a6"
+      }
+    },
+    {
+      "name": "js",
+      "path": "_scratch/vf069/final-v5-js/report.json",
+      "sha256": "0776c7462439767b0e4fed63d208c69b61fd0004b554e26a3c30ea6b60f1dcfb",
+      "checks": 188,
+      "samples": 60,
+      "schemaVersion": 2,
+      "harnessHashes": {
+        "tools/benchmark_engine.mjs": "8b01bf31710bd2ad9c4f9421d7fbc9f1a88d4166798268c4e50db469a6cfe8f1",
+        "tools/fixtures/vf069-engine-battles.mjs": "7efba1c36d5090d652e1af0f896ec7a0feea0547df1da23058fd41a92ed9b522",
+        "tools/harness.mjs": "b079a4c10965614f79170f3db0ddc1ad8e9a1d58acea791045139df4c3f0d3a6"
+      }
+    },
+    {
+      "name": "post-engagement",
+      "path": "_scratch/vf069/final-v5-post-engagement/report.json",
+      "sha256": "f2260d4804494e9da1d5c43d545f7cd992dc6ccf7e89bdc917a110c7beb0c14d",
+      "checks": 95,
+      "samples": 30,
+      "schemaVersion": 2,
+      "harnessHashes": {
+        "tools/benchmark_engine.mjs": "8b01bf31710bd2ad9c4f9421d7fbc9f1a88d4166798268c4e50db469a6cfe8f1",
+        "tools/fixtures/vf069-engine-battles.mjs": "7efba1c36d5090d652e1af0f896ec7a0feea0547df1da23058fd41a92ed9b522",
+        "tools/harness.mjs": "b079a4c10965614f79170f3db0ddc1ad8e9a1d58acea791045139df4c3f0d3a6"
+      }
+    },
+    {
+      "name": "live",
+      "path": "_scratch/vf069/final-v5-live/report.json",
+      "sha256": "d547d3ff14b5818c40a94e46cecf598e36cae0d49a4d0e11a22ea258e12361b7",
+      "checks": 125,
+      "samples": 30,
+      "schemaVersion": 2,
+      "harnessHashes": {
+        "tools/benchmark_engine.mjs": "8b01bf31710bd2ad9c4f9421d7fbc9f1a88d4166798268c4e50db469a6cfe8f1",
+        "tools/fixtures/vf069-engine-battles.mjs": "7efba1c36d5090d652e1af0f896ec7a0feea0547df1da23058fd41a92ed9b522",
+        "tools/harness.mjs": "b079a4c10965614f79170f3db0ddc1ad8e9a1d58acea791045139df4c3f0d3a6"
+      }
+    }
+  ],
+  "release": {
+    "path": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/run.json",
+    "sha256": "e0d3e6acc4d447b09ade4e3a38d89fbe1d287393a68edc47b425615da939008f",
+    "totalInvocations": 169,
+    "requiredPassed": 168,
+    "requiredFailed": [],
+    "actualResult": "required-gates-passed-with-historical-audit-failure",
+    "startedAt": "2026-10-16T14:39:29.585Z",
+    "endedAt": "2026-10-16T15:57:37.981Z",
+    "exitCode": 0,
+    "dirtyWorktree": true,
+    "note": "Only pending documentation differed; 240 runtime/harness/shader/data files match verification commit and all generated runtime inputs match the runtime anchor."
+  },
+  "verifiedSuites": [
+    {
+      "id": "standalone-build",
+      "executable": "python3",
+      "args": [
+        "tools/build_monolith.py",
+        "--check"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:39:29.769Z",
+      "endedAt": "2026-10-16T14:39:29.831Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-build.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-build.log"
+    },
+    {
+      "id": "steering-build",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/build_steering_wasm.mjs",
+        "--check"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:39:29.832Z",
+      "endedAt": "2026-10-16T14:39:30.746Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/steering-build.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/steering-build.log"
+    },
+    {
+      "id": "pure-steering_kernel",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_steering_kernel.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:39:30.746Z",
+      "endedAt": "2026-10-16T14:39:31.949Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-steering_kernel.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-steering_kernel.log"
+    },
+    {
+      "id": "pure-v2_core",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_v2_core.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:39:31.949Z",
+      "endedAt": "2026-10-16T14:39:32.068Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-v2_core.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-v2_core.log"
+    },
+    {
+      "id": "pure-engine_queries",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_engine_queries.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:39:32.068Z",
+      "endedAt": "2026-10-16T14:39:32.924Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-engine_queries.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-engine_queries.log"
+    },
+    {
+      "id": "pure-engine_physics",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_engine_physics.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:39:32.925Z",
+      "endedAt": "2026-10-16T14:39:33.375Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-engine_physics.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-engine_physics.log"
+    },
+    {
+      "id": "pure-query_lifetime",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_query_lifetime.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:39:33.376Z",
+      "endedAt": "2026-10-16T14:39:33.450Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-query_lifetime.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-query_lifetime.log"
+    },
+    {
+      "id": "pure-v2_save",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_v2_save.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:39:33.450Z",
+      "endedAt": "2026-10-16T14:39:33.552Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-v2_save.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-v2_save.log"
+    },
+    {
+      "id": "pure-specialist_registry",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_specialist_registry.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:39:33.553Z",
+      "endedAt": "2026-10-16T14:39:33.609Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-specialist_registry.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-specialist_registry.log"
+    },
+    {
+      "id": "pure-components",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_components.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:39:33.609Z",
+      "endedAt": "2026-10-16T14:39:34.126Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-components.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-components.log"
+    },
+    {
+      "id": "pure-thrusters",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_thrusters.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:39:34.126Z",
+      "endedAt": "2026-10-16T14:39:34.353Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-thrusters.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-thrusters.log"
+    },
+    {
+      "id": "pure-armaments",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_armaments.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:39:34.354Z",
+      "endedAt": "2026-10-16T14:39:35.550Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-armaments.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-armaments.log"
+    },
+    {
+      "id": "pure-discarded_goals",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_discarded_goals.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:39:35.551Z",
+      "endedAt": "2026-10-16T14:39:38.455Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-discarded_goals.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-discarded_goals.log"
+    },
+    {
+      "id": "pure-damage_presentation",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_damage_presentation.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:39:38.456Z",
+      "endedAt": "2026-10-16T14:39:39.436Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-damage_presentation.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-damage_presentation.log"
+    },
+    {
+      "id": "pure-teamwork",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_teamwork.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:39:39.436Z",
+      "endedAt": "2026-10-16T14:39:40.098Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-teamwork.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-teamwork.log"
+    },
+    {
+      "id": "pure-target_buckets",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_target_buckets.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:39:40.098Z",
+      "endedAt": "2026-10-16T14:39:40.560Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-target_buckets.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-target_buckets.log"
+    },
+    {
+      "id": "pure-threat_queries",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_threat_queries.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:39:40.560Z",
+      "endedAt": "2026-10-16T14:39:40.623Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-threat_queries.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-threat_queries.log"
+    },
+    {
+      "id": "pure-empty_motion",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_empty_motion.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:39:40.623Z",
+      "endedAt": "2026-10-16T14:39:40.757Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-empty_motion.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-empty_motion.log"
+    },
+    {
+      "id": "pure-frontline",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_frontline.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:39:40.757Z",
+      "endedAt": "2026-10-16T14:39:40.883Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-frontline.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-frontline.log"
+    },
+    {
+      "id": "pure-veyra",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_veyra.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:39:40.883Z",
+      "endedAt": "2026-10-16T14:39:42.243Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-veyra.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-veyra.log"
+    },
+    {
+      "id": "pure-combat_refinement",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_combat_refinement.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:39:42.243Z",
+      "endedAt": "2026-10-16T14:39:42.634Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-combat_refinement.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-combat_refinement.log"
+    },
+    {
+      "id": "pure-import_limits",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_import_limits.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:39:42.634Z",
+      "endedAt": "2026-10-16T14:39:42.743Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-import_limits.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-import_limits.log"
+    },
+    {
+      "id": "pure-hud_metrics",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_hud_metrics.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:39:42.744Z",
+      "endedAt": "2026-10-16T14:39:42.773Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-hud_metrics.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-hud_metrics.log"
+    },
+    {
+      "id": "pure-electron_policy",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_electron_policy.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:39:42.773Z",
+      "endedAt": "2026-10-16T14:39:42.826Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-electron_policy.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-electron_policy.log"
+    },
+    {
+      "id": "pure-fleet_studio",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_fleet_studio.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:39:42.827Z",
+      "endedAt": "2026-10-16T14:39:42.910Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-fleet_studio.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-fleet_studio.log"
+    },
+    {
+      "id": "pure-catastrophe",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_catastrophe.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:39:42.910Z",
+      "endedAt": "2026-10-16T14:39:43.030Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-catastrophe.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-catastrophe.log"
+    },
+    {
+      "id": "pure-faction_expansion",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_faction_expansion.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:39:43.031Z",
+      "endedAt": "2026-10-16T14:39:43.649Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-faction_expansion.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-faction_expansion.log"
+    },
+    {
+      "id": "pure-exotic_arsenal",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_exotic_arsenal.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:39:43.649Z",
+      "endedAt": "2026-10-16T14:39:43.783Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-exotic_arsenal.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-exotic_arsenal.log"
+    },
+    {
+      "id": "pure-catastrophe_save",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_catastrophe_save.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:39:43.784Z",
+      "endedAt": "2026-10-16T14:39:43.972Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-catastrophe_save.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-catastrophe_save.log"
+    },
+    {
+      "id": "pure-catastrophe_presentation",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_catastrophe_presentation.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:39:43.973Z",
+      "endedAt": "2026-10-16T14:39:44.640Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-catastrophe_presentation.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-catastrophe_presentation.log"
+    },
+    {
+      "id": "pure-compute_grid",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_compute_grid.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:39:44.640Z",
+      "endedAt": "2026-10-16T14:39:44.681Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-compute_grid.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-compute_grid.log"
+    },
+    {
+      "id": "pure-workspace_storage",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_workspace_storage.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:39:44.681Z",
+      "endedAt": "2026-10-16T14:39:44.710Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-workspace_storage.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-workspace_storage.log"
+    },
+    {
+      "id": "pure-recoil_physics",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_recoil_physics.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:39:44.710Z",
+      "endedAt": "2026-10-16T14:39:44.856Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-recoil_physics.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-recoil_physics.log"
+    },
+    {
+      "id": "pure-native_balance",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_native_balance.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:39:44.857Z",
+      "endedAt": "2026-10-16T14:39:45.033Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-native_balance.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-native_balance.log"
+    },
+    {
+      "id": "pure-mount_target",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_mount_target.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:39:45.034Z",
+      "endedAt": "2026-10-16T14:40:01.873Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-mount_target.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-mount_target.log"
+    },
+    {
+      "id": "pure-movement_perf",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_movement_perf.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:40:01.873Z",
+      "endedAt": "2026-10-16T14:40:03.734Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-movement_perf.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-movement_perf.log"
+    },
+    {
+      "id": "pure-compact_fighter_scale",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_compact_fighter_scale.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:40:03.734Z",
+      "endedAt": "2026-10-16T14:40:03.835Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-compact_fighter_scale.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-compact_fighter_scale.log"
+    },
+    {
+      "id": "pure-compact_fighter_tactics",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_compact_fighter_tactics.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:40:03.836Z",
+      "endedAt": "2026-10-16T14:40:03.955Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-compact_fighter_tactics.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-compact_fighter_tactics.log"
+    },
+    {
+      "id": "pure-compact_fighter_art",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_compact_fighter_art.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:40:03.956Z",
+      "endedAt": "2026-10-16T14:40:04.021Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-compact_fighter_art.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-compact_fighter_art.log"
+    },
+    {
+      "id": "pure-warp_cinematics",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_warp_cinematics.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:40:04.021Z",
+      "endedAt": "2026-10-16T14:40:04.121Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-warp_cinematics.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-warp_cinematics.log"
+    },
+    {
+      "id": "pure-contact_effect_routing",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_contact_effect_routing.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:40:04.121Z",
+      "endedAt": "2026-10-16T14:40:04.184Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-contact_effect_routing.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-contact_effect_routing.log"
+    },
+    {
+      "id": "pure-fighter_reactors",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_fighter_reactors.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:40:04.184Z",
+      "endedAt": "2026-10-16T14:40:04.284Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-fighter_reactors.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-fighter_reactors.log"
+    },
+    {
+      "id": "pure-fighter_fragment_conservation",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_fighter_fragment_conservation.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:40:04.284Z",
+      "endedAt": "2026-10-16T14:40:04.479Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-fighter_fragment_conservation.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-fighter_fragment_conservation.log"
+    },
+    {
+      "id": "pure-fighter_combat_safety",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_fighter_combat_safety.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:40:04.480Z",
+      "endedAt": "2026-10-16T14:40:04.563Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-fighter_combat_safety.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-fighter_combat_safety.log"
+    },
+    {
+      "id": "pure-fighter_blasters",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_fighter_blasters.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:40:04.564Z",
+      "endedAt": "2026-10-16T14:40:04.871Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-fighter_blasters.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-fighter_blasters.log"
+    },
+    {
+      "id": "pure-fleet_hulls",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_fleet_hulls.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:40:04.871Z",
+      "endedAt": "2026-10-16T14:40:05.516Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-fleet_hulls.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-fleet_hulls.log"
+    },
+    {
+      "id": "pure-arena_armadas",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_arena_armadas.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:40:05.517Z",
+      "endedAt": "2026-10-16T14:40:05.578Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-arena_armadas.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-arena_armadas.log"
+    },
+    {
+      "id": "pure-capital_tactics",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_capital_tactics.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:40:05.579Z",
+      "endedAt": "2026-10-16T14:40:05.611Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-capital_tactics.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-capital_tactics.log"
+    },
+    {
+      "id": "pure-escort_pushdown",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_escort_pushdown.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:40:05.611Z",
+      "endedAt": "2026-10-16T14:40:09.193Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-escort_pushdown.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-escort_pushdown.log"
+    },
+    {
+      "id": "pure-frontier",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_frontier.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:40:09.194Z",
+      "endedAt": "2026-10-16T14:40:11.988Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-frontier.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-frontier.log"
+    },
+    {
+      "id": "pure-frontier_save",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_frontier_save.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:40:11.988Z",
+      "endedAt": "2026-10-16T14:40:12.139Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-frontier_save.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-frontier_save.log"
+    },
+    {
+      "id": "pure-sci_fi_fleets",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_sci_fi_fleets.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:40:12.140Z",
+      "endedAt": "2026-10-16T14:40:15.473Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-sci_fi_fleets.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-sci_fi_fleets.log"
+    },
+    {
+      "id": "pure-sci_fi_save",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_sci_fi_save.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:40:15.473Z",
+      "endedAt": "2026-10-16T14:40:18.587Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-sci_fi_save.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-sci_fi_save.log"
+    },
+    {
+      "id": "pure-synod",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_synod.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:40:18.588Z",
+      "endedAt": "2026-10-16T14:40:18.685Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-synod.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-synod.log"
+    },
+    {
+      "id": "pure-dominion",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_dominion.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:40:18.686Z",
+      "endedAt": "2026-10-16T14:40:18.952Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-dominion.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-dominion.log"
+    },
+    {
+      "id": "pure-freeworlds",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_freeworlds.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:40:18.952Z",
+      "endedAt": "2026-10-16T14:40:19.040Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-freeworlds.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-freeworlds.log"
+    },
+    {
+      "id": "pure-sporehost",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_sporehost.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:40:19.040Z",
+      "endedAt": "2026-10-16T14:40:19.167Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-sporehost.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-sporehost.log"
+    },
+    {
+      "id": "pure-conclave",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_conclave.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:40:19.168Z",
+      "endedAt": "2026-10-16T14:40:19.303Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-conclave.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-conclave.log"
+    },
+    {
+      "id": "pure-sci_fi_resources",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_sci_fi_resources.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:40:19.304Z",
+      "endedAt": "2026-10-16T14:40:19.427Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-sci_fi_resources.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-sci_fi_resources.log"
+    },
+    {
+      "id": "pure-sci_fi_inspector",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_sci_fi_inspector.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:40:19.427Z",
+      "endedAt": "2026-10-16T14:40:19.734Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-sci_fi_inspector.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pure-sci_fi_inspector.log"
+    },
+    {
+      "id": "server",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_server.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:40:19.734Z",
+      "endedAt": "2026-10-16T14:40:20.316Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/server.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/server.log"
+    },
+    {
+      "id": "harness",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_harness.cjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:40:20.317Z",
+      "endedAt": "2026-10-16T14:40:20.458Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/harness.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/harness.log"
+    },
+    {
+      "id": "runner",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_test_runner.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:40:20.459Z",
+      "endedAt": "2026-10-16T14:40:20.710Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/runner.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/runner.log"
+    },
+    {
+      "id": "input_ui",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_input_ui.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:40:20.711Z",
+      "endedAt": "2026-10-16T14:40:28.843Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/input_ui.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/input_ui.log"
+    },
+    {
+      "id": "blueprint_storage",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_blueprint_storage.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:40:28.844Z",
+      "endedAt": "2026-10-16T14:40:36.219Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/blueprint_storage.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/blueprint_storage.log"
+    },
+    {
+      "id": "import_ui",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_import_ui.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:40:36.219Z",
+      "endedAt": "2026-10-16T14:40:40.619Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/import_ui.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/import_ui.log"
+    },
+    {
+      "id": "stock_model_cache",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_stock_model_cache.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:40:40.620Z",
+      "endedAt": "2026-10-16T14:40:45.633Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/stock_model_cache.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/stock_model_cache.log"
+    },
+    {
+      "id": "alpha",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_alpha.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:40:45.634Z",
+      "endedAt": "2026-10-16T14:40:51.207Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/alpha.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/alpha.log"
+    },
+    {
+      "id": "v2",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_v2.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:40:51.207Z",
+      "endedAt": "2026-10-16T14:41:06.651Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/v2.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/v2.log"
+    },
+    {
+      "id": "shipyard",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_shipyard.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:41:06.652Z",
+      "endedAt": "2026-10-16T14:41:17.355Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/shipyard.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/shipyard.log"
+    },
+    {
+      "id": "save",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_save.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:41:17.356Z",
+      "endedAt": "2026-10-16T14:41:40.224Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/save.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/save.log"
+    },
+    {
+      "id": "fleet_studio",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_fleet_studio.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:41:40.224Z",
+      "endedAt": "2026-10-16T14:41:44.019Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/fleet_studio.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/fleet_studio.log"
+    },
+    {
+      "id": "dramatic_destruction",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_dramatic_destruction.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:41:44.019Z",
+      "endedAt": "2026-10-16T14:41:51.029Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/dramatic_destruction.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/dramatic_destruction.log"
+    },
+    {
+      "id": "new_factions",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_new_factions.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:41:51.030Z",
+      "endedAt": "2026-10-16T14:41:57.214Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/new_factions.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/new_factions.log"
+    },
+    {
+      "id": "expansion_hardening",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_expansion_hardening.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:41:57.215Z",
+      "endedAt": "2026-10-16T14:42:00.199Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/expansion_hardening.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/expansion_hardening.log"
+    },
+    {
+      "id": "fighter_cinematics",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_fighter_cinematics.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:42:00.200Z",
+      "endedAt": "2026-10-16T14:42:18.136Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/fighter_cinematics.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/fighter_cinematics.log"
+    },
+    {
+      "id": "render_parity",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_render_parity.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:42:18.136Z",
+      "endedAt": "2026-10-16T14:42:53.199Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/render_parity.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/render_parity.log"
+    },
+    {
+      "id": "frontier",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_frontier.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:42:53.200Z",
+      "endedAt": "2026-10-16T14:43:01.592Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/frontier.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/frontier.log"
+    },
+    {
+      "id": "sci-fi-fleets",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_sci_fi_fleets.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:43:01.593Z",
+      "endedAt": "2026-10-16T14:43:33.776Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/sci-fi-fleets.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/sci-fi-fleets.log"
+    },
+    {
+      "id": "sci-fi-counterplay",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_sci_fi_counterplay.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:43:33.776Z",
+      "endedAt": "2026-10-16T14:43:40.139Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/sci-fi-counterplay.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/sci-fi-counterplay.log"
+    },
+    {
+      "id": "fighter-blasters",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_fighter_blasters.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:43:40.140Z",
+      "endedAt": "2026-10-16T14:43:51.229Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/fighter-blasters.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/fighter-blasters.log"
+    },
+    {
+      "id": "fleet-hulls",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_fleet_hulls.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:43:51.230Z",
+      "endedAt": "2026-10-16T14:44:01.097Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/fleet-hulls.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/fleet-hulls.log"
+    },
+    {
+      "id": "arena-backends",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_arena_backends.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:44:01.098Z",
+      "endedAt": "2026-10-16T14:44:14.139Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/arena-backends.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/arena-backends.log"
+    },
+    {
+      "id": "fighter-count-save",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_fighter_count_save.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:44:14.140Z",
+      "endedAt": "2026-10-16T14:44:23.952Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/fighter-count-save.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/fighter-count-save.log"
+    },
+    {
+      "id": "arena-armadas",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_arena_armadas.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:44:23.953Z",
+      "endedAt": "2026-10-16T14:45:20.504Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/arena-armadas.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/arena-armadas.log"
+    },
+    {
+      "id": "open-space",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_open_space.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:45:20.504Z",
+      "endedAt": "2026-10-16T14:45:30.851Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/open-space.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/open-space.log"
+    },
+    {
+      "id": "capital-advance",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_capital_advance.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:45:30.852Z",
+      "endedAt": "2026-10-16T14:45:46.486Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/capital-advance.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/capital-advance.log"
+    },
+    {
+      "id": "spent-hulks",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_spent_hulks.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:45:46.487Z",
+      "endedAt": "2026-10-16T14:45:50.594Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/spent-hulks.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/spent-hulks.log"
+    },
+    {
+      "id": "fighter-combat-safety",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_fighter_combat_safety.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:45:50.595Z",
+      "endedAt": "2026-10-16T14:45:58.345Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/fighter-combat-safety.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/fighter-combat-safety.log"
+    },
+    {
+      "id": "archive-v3",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_v3.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:45:58.346Z",
+      "endedAt": "2026-10-16T14:46:09.834Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/archive-v3.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/archive-v3.log"
+    },
+    {
+      "id": "archive-battle_pacing",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_battle_pacing.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:46:09.834Z",
+      "endedAt": "2026-10-16T14:46:21.109Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/archive-battle_pacing.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/archive-battle_pacing.log"
+    },
+    {
+      "id": "archive-warship_combat",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_warship_combat.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:46:21.109Z",
+      "endedAt": "2026-10-16T14:47:08.618Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/archive-warship_combat.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/archive-warship_combat.log"
+    },
+    {
+      "id": "archive-veyra",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_veyra.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:47:08.619Z",
+      "endedAt": "2026-10-16T14:47:25.921Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/archive-veyra.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/archive-veyra.log"
+    },
+    {
+      "id": "archive-frontline",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_frontline.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:47:25.922Z",
+      "endedAt": "2026-10-16T14:47:53.937Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/archive-frontline.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/archive-frontline.log"
+    },
+    {
+      "id": "archive-fronts",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_fronts.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:47:53.938Z",
+      "endedAt": "2026-10-16T14:48:17.831Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/archive-fronts.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/archive-fronts.log"
+    },
+    {
+      "id": "archive-teamwork",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_teamwork.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:48:17.832Z",
+      "endedAt": "2026-10-16T14:48:29.192Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/archive-teamwork.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/archive-teamwork.log"
+    },
+    {
+      "id": "armaments",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_armaments.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:48:29.193Z",
+      "endedAt": "2026-10-16T14:48:55.898Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/armaments.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/armaments.log"
+    },
+    {
+      "id": "standalone-projectile_phase",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_projectile_phase.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:48:55.899Z",
+      "endedAt": "2026-10-16T14:50:41.004Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-projectile_phase.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-projectile_phase.log"
+    },
+    {
+      "id": "standalone-frontier",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_frontier.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:50:41.005Z",
+      "endedAt": "2026-10-16T14:50:49.075Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-frontier.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-frontier.log"
+    },
+    {
+      "id": "standalone-fleet_studio",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_fleet_studio.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:50:49.076Z",
+      "endedAt": "2026-10-16T14:50:52.639Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-fleet_studio.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-fleet_studio.log"
+    },
+    {
+      "id": "standalone-dramatic_destruction",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_dramatic_destruction.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:50:52.640Z",
+      "endedAt": "2026-10-16T14:50:59.319Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-dramatic_destruction.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-dramatic_destruction.log"
+    },
+    {
+      "id": "standalone-new_factions",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_new_factions.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:50:59.320Z",
+      "endedAt": "2026-10-16T14:51:05.463Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-new_factions.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-new_factions.log"
+    },
+    {
+      "id": "standalone-expansion_hardening",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_expansion_hardening.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:51:05.464Z",
+      "endedAt": "2026-10-16T14:51:08.288Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-expansion_hardening.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-expansion_hardening.log"
+    },
+    {
+      "id": "standalone-fighter_cinematics",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_fighter_cinematics.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:51:08.288Z",
+      "endedAt": "2026-10-16T14:51:26.001Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-fighter_cinematics.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-fighter_cinematics.log"
+    },
+    {
+      "id": "standalone-render_parity",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_render_parity.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:51:26.002Z",
+      "endedAt": "2026-10-16T14:52:02.093Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-render_parity.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-render_parity.log"
+    },
+    {
+      "id": "standalone-input_ui",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_input_ui.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:52:02.093Z",
+      "endedAt": "2026-10-16T14:52:11.920Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-input_ui.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-input_ui.log"
+    },
+    {
+      "id": "standalone-blueprint_storage",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_blueprint_storage.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:52:11.922Z",
+      "endedAt": "2026-10-16T14:52:19.893Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-blueprint_storage.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-blueprint_storage.log"
+    },
+    {
+      "id": "standalone-import_ui",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_import_ui.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:52:19.894Z",
+      "endedAt": "2026-10-16T14:52:24.726Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-import_ui.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-import_ui.log"
+    },
+    {
+      "id": "standalone-stock_model_cache",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_stock_model_cache.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:52:24.727Z",
+      "endedAt": "2026-10-16T14:52:30.015Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-stock_model_cache.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-stock_model_cache.log"
+    },
+    {
+      "id": "standalone-v2",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_v2.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:52:30.016Z",
+      "endedAt": "2026-10-16T14:52:46.351Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-v2.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-v2.log"
+    },
+    {
+      "id": "standalone-shipyard",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_shipyard.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:52:46.352Z",
+      "endedAt": "2026-10-16T14:52:56.135Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-shipyard.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-shipyard.log"
+    },
+    {
+      "id": "standalone-armaments",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_armaments.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:52:56.136Z",
+      "endedAt": "2026-10-16T14:53:21.917Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-armaments.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-armaments.log"
+    },
+    {
+      "id": "standalone-specialist_registry",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_specialist_registry.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:53:21.918Z",
+      "endedAt": "2026-10-16T14:53:24.350Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-specialist_registry.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-specialist_registry.log"
+    },
+    {
+      "id": "standalone-damage_presentation",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_damage_presentation.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:53:24.351Z",
+      "endedAt": "2026-10-16T14:53:28.774Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-damage_presentation.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-damage_presentation.log"
+    },
+    {
+      "id": "standalone-contact_kernel",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_contact_kernel.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:53:28.775Z",
+      "endedAt": "2026-10-16T14:53:30.649Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-contact_kernel.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-contact_kernel.log"
+    },
+    {
+      "id": "standalone-contact_motion",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_contact_motion.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:53:30.650Z",
+      "endedAt": "2026-10-16T14:53:31.845Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-contact_motion.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-contact_motion.log"
+    },
+    {
+      "id": "standalone-v3",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_v3.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:53:31.845Z",
+      "endedAt": "2026-10-16T14:53:43.208Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-v3.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-v3.log"
+    },
+    {
+      "id": "standalone-battle_pacing",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_battle_pacing.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:53:43.209Z",
+      "endedAt": "2026-10-16T14:53:54.472Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-battle_pacing.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-battle_pacing.log"
+    },
+    {
+      "id": "standalone-warship_combat",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_warship_combat.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:53:54.473Z",
+      "endedAt": "2026-10-16T14:54:42.385Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-warship_combat.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-warship_combat.log"
+    },
+    {
+      "id": "standalone-veyra",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_veyra.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:54:42.386Z",
+      "endedAt": "2026-10-16T14:54:59.854Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-veyra.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-veyra.log"
+    },
+    {
+      "id": "standalone-frontline",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_frontline.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:54:59.854Z",
+      "endedAt": "2026-10-16T14:55:27.423Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-frontline.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-frontline.log"
+    },
+    {
+      "id": "standalone-fronts",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_fronts.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:55:27.424Z",
+      "endedAt": "2026-10-16T14:55:50.912Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-fronts.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-fronts.log"
+    },
+    {
+      "id": "standalone-teamwork",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_teamwork.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:55:50.913Z",
+      "endedAt": "2026-10-16T14:56:01.709Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-teamwork.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-teamwork.log"
+    },
+    {
+      "id": "standalone-sci-fi-fleets",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_sci_fi_fleets.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:56:01.710Z",
+      "endedAt": "2026-10-16T14:56:34.022Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-sci-fi-fleets.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-sci-fi-fleets.log"
+    },
+    {
+      "id": "standalone-sci-fi-counterplay",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_sci_fi_counterplay.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:56:34.023Z",
+      "endedAt": "2026-10-16T14:56:39.992Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-sci-fi-counterplay.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-sci-fi-counterplay.log"
+    },
+    {
+      "id": "standalone-fighter-blasters",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_fighter_blasters.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:56:39.993Z",
+      "endedAt": "2026-10-16T14:56:50.468Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-fighter-blasters.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-fighter-blasters.log"
+    },
+    {
+      "id": "standalone-fleet-hulls",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_fleet_hulls.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:56:50.469Z",
+      "endedAt": "2026-10-16T14:56:59.895Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-fleet-hulls.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-fleet-hulls.log"
+    },
+    {
+      "id": "standalone-arena-armadas",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_arena_armadas.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:56:59.897Z",
+      "endedAt": "2026-10-16T14:57:57.788Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-arena-armadas.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-arena-armadas.log"
+    },
+    {
+      "id": "standalone-fighter-count-save",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_fighter_count_save.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:57:57.789Z",
+      "endedAt": "2026-10-16T14:58:06.944Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-fighter-count-save.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-fighter-count-save.log"
+    },
+    {
+      "id": "standalone-open-space",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_open_space.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:58:06.945Z",
+      "endedAt": "2026-10-16T14:58:17.198Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-open-space.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-open-space.log"
+    },
+    {
+      "id": "standalone-capital-advance",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_capital_advance.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:58:17.199Z",
+      "endedAt": "2026-10-16T14:58:33.011Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-capital-advance.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-capital-advance.log"
+    },
+    {
+      "id": "standalone-spent-hulks",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_spent_hulks.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:58:33.012Z",
+      "endedAt": "2026-10-16T14:58:37.382Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-spent-hulks.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-spent-hulks.log"
+    },
+    {
+      "id": "standalone-fighter-combat-safety",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_fighter_combat_safety.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:58:37.383Z",
+      "endedAt": "2026-10-16T14:58:45.249Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-fighter-combat-safety.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-fighter-combat-safety.log"
+    },
+    {
+      "id": "armament-scale",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_armament_scale.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T14:58:54.873Z",
+      "endedAt": "2026-10-16T15:00:16.706Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/armament-scale.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/armament-scale.log"
+    },
+    {
+      "id": "projectile_phase",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_projectile_phase.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T15:00:16.707Z",
+      "endedAt": "2026-10-16T15:02:01.070Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/projectile_phase.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/projectile_phase.log"
+    },
+    {
+      "id": "contact_packets",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_contact_packets.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T15:02:01.071Z",
+      "endedAt": "2026-10-16T15:02:09.872Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/contact_packets.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/contact_packets.log"
+    },
+    {
+      "id": "reinforcement_ui",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_reinforcement_ui.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T15:02:09.873Z",
+      "endedAt": "2026-10-16T15:02:22.389Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/reinforcement_ui.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/reinforcement_ui.log"
+    },
+    {
+      "id": "damage_presentation",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_damage_presentation.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T15:02:22.390Z",
+      "endedAt": "2026-10-16T15:02:27.023Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/damage_presentation.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/damage_presentation.log"
+    },
+    {
+      "id": "neighbor_boundaries",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_neighbor_boundaries.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T15:02:27.024Z",
+      "endedAt": "2026-10-16T15:02:28.836Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/neighbor_boundaries.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/neighbor_boundaries.log"
+    },
+    {
+      "id": "thrusters",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_thrusters.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T15:02:28.837Z",
+      "endedAt": "2026-10-16T15:02:31.225Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/thrusters.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/thrusters.log"
+    },
+    {
+      "id": "thruster_bridge",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_thruster_bridge.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T15:02:31.227Z",
+      "endedAt": "2026-10-16T15:02:34.430Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/thruster_bridge.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/thruster_bridge.log"
+    },
+    {
+      "id": "contact_kernel",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_contact_kernel.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T15:02:34.431Z",
+      "endedAt": "2026-10-16T15:02:36.293Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/contact_kernel.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/contact_kernel.log"
+    },
+    {
+      "id": "contact_motion",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_contact_motion.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T15:02:36.294Z",
+      "endedAt": "2026-10-16T15:02:37.555Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/contact_motion.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/contact_motion.log"
+    },
+    {
+      "id": "factions",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_factions.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T15:02:37.556Z",
+      "endedAt": "2026-10-16T15:02:57.608Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/factions.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/factions.log"
+    },
+    {
+      "id": "v2_impacts",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_v2_impacts.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T15:02:57.609Z",
+      "endedAt": "2026-10-16T15:03:00.859Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/v2_impacts.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/v2_impacts.log"
+    },
+    {
+      "id": "battle_kernels",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_battle_kernels.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T15:03:00.859Z",
+      "endedAt": "2026-10-16T15:03:02.653Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/battle_kernels.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/battle_kernels.log"
+    },
+    {
+      "id": "pilots",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_pilots.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T15:03:02.654Z",
+      "endedAt": "2026-10-16T15:03:19.441Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pilots.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/pilots.log"
+    },
+    {
+      "id": "faction_tactics",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_faction_tactics.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T15:03:19.441Z",
+      "endedAt": "2026-10-16T15:03:22.893Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/faction_tactics.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/faction_tactics.log"
+    },
+    {
+      "id": "steering_cache",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_steering_cache.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T15:03:22.894Z",
+      "endedAt": "2026-10-16T15:03:24.177Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/steering_cache.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/steering_cache.log"
+    },
+    {
+      "id": "militia",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_militia.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T15:03:24.178Z",
+      "endedAt": "2026-10-16T15:03:35.783Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/militia.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/militia.log"
+    },
+    {
+      "id": "formations",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_formations.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T15:03:35.784Z",
+      "endedAt": "2026-10-16T15:03:37.800Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/formations.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/formations.log"
+    },
+    {
+      "id": "formation_probe",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_formation_probe.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T15:03:37.801Z",
+      "endedAt": "2026-10-16T15:03:43.202Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/formation_probe.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/formation_probe.log"
+    },
+    {
+      "id": "sandbox",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_sandbox.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T15:03:43.203Z",
+      "endedAt": "2026-10-16T15:03:50.424Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/sandbox.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/sandbox.log"
+    },
+    {
+      "id": "specialist_save",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_specialist_save.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T15:03:50.425Z",
+      "endedAt": "2026-10-16T15:03:52.573Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/specialist_save.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/specialist_save.log"
+    },
+    {
+      "id": "specialist_registry",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_specialist_registry.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T15:03:52.574Z",
+      "endedAt": "2026-10-16T15:03:55.135Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/specialist_registry.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/specialist_registry.log"
+    },
+    {
+      "id": "spatial",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_spatial.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T15:03:55.136Z",
+      "endedAt": "2026-10-16T15:03:56.258Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/spatial.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/spatial.log"
+    },
+    {
+      "id": "roster",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_roster.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T15:03:56.259Z",
+      "endedAt": "2026-10-16T15:04:06.312Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/roster.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/roster.log"
+    },
+    {
+      "id": "telemetry",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_telemetry.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T15:04:06.313Z",
+      "endedAt": "2026-10-16T15:04:12.986Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/telemetry.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/telemetry.log"
+    },
+    {
+      "id": "sci-fi-balance",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_faction_balance.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T15:04:12.987Z",
+      "endedAt": "2026-10-16T15:05:01.222Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/sci-fi-balance.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/sci-fi-balance.log"
+    },
+    {
+      "id": "sci-fi-performance",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_sci_fi_performance.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T15:05:01.223Z",
+      "endedAt": "2026-10-16T15:10:28.168Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/sci-fi-performance.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/sci-fi-performance.log"
+    },
+    {
+      "id": "frontier-performance",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/perf_frontier.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T15:10:28.169Z",
+      "endedAt": "2026-10-16T15:11:08.855Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/frontier-performance.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/frontier-performance.log"
+    },
+    {
+      "id": "scale-native-js",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_v2_battle_scale.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T15:11:08.856Z",
+      "endedAt": "2026-10-16T15:12:51.322Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/scale-native-js.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/scale-native-js.log"
+    },
+    {
+      "id": "scale-vf056",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_v2_battle_scale.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T15:12:51.323Z",
+      "endedAt": "2026-10-16T15:14:04.953Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/scale-vf056.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/scale-vf056.log"
+    },
+    {
+      "id": "scale-vf055",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_v2_battle_scale.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T15:14:04.954Z",
+      "endedAt": "2026-10-16T15:15:18.179Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/scale-vf055.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/scale-vf055.log"
+    },
+    {
+      "id": "sustained",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_v2_sustained.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T15:15:18.180Z",
+      "endedAt": "2026-10-16T15:26:45.884Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/sustained.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/sustained.log"
+    },
+    {
+      "id": "host-bridge",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_steering_bridge.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T15:26:45.885Z",
+      "endedAt": "2026-10-16T15:27:00.894Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/host-bridge.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/host-bridge.log"
+    },
+    {
+      "id": "battle-soak",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_battle_soak.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T15:27:00.896Z",
+      "endedAt": "2026-10-16T15:42:19.221Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/battle-soak.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/battle-soak.log"
+    },
+    {
+      "id": "sci-fi-soak",
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "args": [
+        "tools/regress_battle_soak.mjs"
+      ],
+      "cwd": "/workspace/voidfront-private/",
+      "startedAt": "2026-10-16T15:42:19.222Z",
+      "endedAt": "2026-10-16T15:57:37.979Z",
+      "code": 0,
+      "result": "passed",
+      "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/sci-fi-soak.log",
+      "archiveLogPath": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/sci-fi-soak.log"
+    }
+  ],
+  "soaks": [
+    {
+      "id": "battle-soak",
+      "path": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/battle-soak-vf_soak_output.json",
+      "sha256": "06e47441b5388151bda9404d8cb3aa49bd541af736c57159787b4f1a7a88a917",
+      "actualWallSeconds": 900.108104344,
+      "actualSimulationSeconds": 223.88333333340364,
+      "initialShips": 2000,
+      "windows": 30,
+      "result": {
+        "completed": true,
+        "fails": 0,
+        "skips": 0,
+        "fatalError": null
+      },
+      "savedStateHash": "da47e33e0d9043e2bcb230c79a1d667d52aff193961f4d43a8a0159255471ffc",
+      "atLoadHash": "da47e33e0d9043e2bcb230c79a1d667d52aff193961f4d43a8a0159255471ffc",
+      "controlFutureHash": "0b29ed36fccb75627f653407144967b4a47f7108270928bf44b3a7021766da4b",
+      "replayFutureHash": "0b29ed36fccb75627f653407144967b4a47f7108270928bf44b3a7021766da4b",
+      "mapPixelsExact": true,
+      "transientBattlefieldPixelsExact": false
+    },
+    {
+      "id": "sci-fi-soak",
+      "path": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/sci-fi-soak-vf_soak_output.json",
+      "sha256": "3bef7b2799a8f798c5334086e02f4dd0484c5a1cc3e0aa42e1734549dc28ab5c",
+      "actualWallSeconds": 900.1307223809999,
+      "actualSimulationSeconds": 245.73333333342103,
+      "initialShips": 2000,
+      "windows": 30,
+      "result": {
+        "completed": true,
+        "fails": 0,
+        "skips": 0,
+        "fatalError": null
+      },
+      "savedStateHash": "3f77ed894f888d7641899b446fd5484f5a6741b15e413a5302901e40292f799f",
+      "atLoadHash": "3f77ed894f888d7641899b446fd5484f5a6741b15e413a5302901e40292f799f",
+      "controlFutureHash": "c0aad02e307c01779b9ad00c72539ee641524700505ecd2c22d5aed3d8d477a4",
+      "replayFutureHash": "c0aad02e307c01779b9ad00c72539ee641524700505ecd2c22d5aed3d8d477a4",
+      "mapPixelsExact": true,
+      "transientBattlefieldPixelsExact": false
+    }
+  ],
+  "separateHistoricalAudit": {
+    "id": "historical-golden",
+    "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "args": [
+      "tools/golden_rounds.mjs",
+      "--expect",
+      "tools/golden/rounds_cpu.json"
+    ],
+    "cwd": "/workspace/voidfront-private/",
+    "settings": {
+      "VF_REPEAT": "1",
+      "VF_COMPONENTS": "1",
+      "VF_EDITION": "v3",
+      "VF_REQUIRE_GPU": "0",
+      "VF_EVIDENCE_DIR": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793",
+      "VF_EVIDENCE_NAME": "historical-golden.json",
+      "VF_BASE_URL": "http://127.0.0.1:38849/"
+    },
+    "logFile": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/historical-golden.log",
+    "startedAt": "2026-10-16T14:58:45.250Z",
+    "endedAt": "2026-10-16T14:58:54.872Z",
+    "code": 1,
+    "signal": null,
+    "spawnError": null,
+    "logError": null,
+    "result": "historical-audit-failed"
+  },
+  "optionalGpuSkips": [
+    {
+      "suite": "alpha",
+      "line": "SKIP compute backend is webgpu (as requested) \u2014 actual compute=cpu (Compute unavailable: No compatible WebGPU adapter.. The current battle is unchanged.). SwiftShader run \u2014 labeled software, not hardware GPU."
+    },
+    {
+      "suite": "damage_presentation",
+      "line": "SKIP WebGPU damage rendering path \u2014 WebGPU could not start: No WebGPU adapter was available. Canvas 2D remains active."
+    },
+    {
+      "suite": "standalone-damage_presentation",
+      "line": "SKIP WebGPU damage rendering path \u2014 WebGPU could not start: No WebGPU adapter was available. Canvas 2D remains active."
+    }
+  ],
+  "hardwareProbe": {
+    "capturedAt": "2026-10-16T14:33:49.341Z",
+    "status": "blocked",
+    "headless": true,
+    "args": [
+      "--no-sandbox"
+    ],
+    "base": "http://127.0.0.1:8742/",
+    "seconds": 5,
+    "requestedSizes": [
+      1000
+    ],
+    "commit": "55c714ed33203eb4ef3647a145f364bebe735773",
+    "dirtyWorktree": false,
+    "harnessSHA256": "e6eb9214ed7b8422a7e7e423bb9a66e5a11e9428b30b58ce88ebb987b0907641",
+    "host": {
+      "platform": "linux",
+      "release": "6.18.44",
+      "arch": "x64",
+      "cpu": "AMD EPYC 9V74 80-Core Processor"
+    },
+    "cases": [],
+    "errors": [],
+    "browser": "Chrome/154.0.8037.57",
+    "sourceSHA256": "a16774f56cb6fe223a6ed16061ef56dc2ec41c50d27c9821b0fdefa072cd1de7",
+    "adapter": {
+      "available": false,
+      "reason": "No native WebGPU adapter"
+    },
+    "reason": "Physical GPU unavailable or adapter identity undisclosed. No hardware timing claimed."
+  },
+  "windows": {
+    "runId": 38917448310,
+    "jobId": 117028460623,
+    "head": "892c740db3aa02e876d5149f9c5ef0b03c01220c",
+    "executedSteps": 0,
+    "annotation": [
+      {
+        "path": ".github",
+        "blob_href": "https://github.com/SalvatoreP888/voidfront-private/blob/892c740db3aa02e876d5149f9c5ef0b03c01220c/.github",
+        "start_line": 1,
+        "start_column": null,
+        "end_line": 1,
+        "end_column": null,
+        "annotation_level": "failure",
+        "title": "",
+        "message": "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings",
+        "raw_details": ""
+      }
+    ]
+  },
+  "sourceInventory": {
+    "path": "_scratch/vf069/source-inventory.json",
+    "sha256": "3904e4ca20b6b98a541d423c52b3840d64bfc23b5ab499216898b2de41b45ebe",
+    "verifiedFiles": 240
+  },
+  "playtest": {
+    "path": "_scratch/vf069/playtest.json",
+    "sha256": "69ed9be630cf2b27fed4de495fd61d956d5a80ca7b74840a90c17505e32ea60d",
+    "reviewedImages": 6
+  },
+  "originalFailedRelease": "_scratch/vf059/test-runs/2026-10-16T14-33-50-495Z-729842/run.json",
+  "harnessCorrection": "One exact expected-source spelling; all strict occurrence counts/reference substitutions and image/save/RNG/HUD assertions preserved. The measured runtime and benchmark imports did not change.",
+  "timingLimit": "Schema-2 values are separately timed raw-loop batch means; live frame samples are independent. Retain legacy HUD-inclusive schema-1 records and adverse/interrupted runs without assigning their timings to final code."
+}

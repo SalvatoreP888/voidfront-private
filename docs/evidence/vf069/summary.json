@@ -1,0 +1,3927 @@
+{
+  "metric": "Median of per-run mean tick costs; positive reduction means less CPU time. All raw distributions and adverse pairs retained.",
+  "summaries": [
+    {
+      "file": "_scratch/vf069/final-v5-native/report.json",
+      "sha256": "9622ead98643f38c2355c3dbe8bc353b40303ed9304acdc57adf97d7f2ffda13",
+      "mode": "ab",
+      "off": false,
+      "sourceParent": "2ea1bbb944d263b38084fcbce2d8582996c8f76d",
+      "sources": {
+        "reference": {
+          "modular/index.html": "98cbf24e206f2cc5c8a066b82bdbfa906a8a666340b6ddf261caf8c2ae671b42",
+          "modular/css/01-voidfront.css": "11885524a0b1deaf416e1c475b5eb6f43a286c48bc62168691c9d08897264d1c",
+          "modular/css/02-living-fleets.css": "d593a398dd986eabb888e3e3fc255da7e334c397d4ff1cf066ddd29e00fdd64f",
+          "modular/css/03-v2.css": "0c270f0ce70c3f471b9be587b621531c99e27485b725a3ea8c89ca09cd351a36",
+          "modular/css/04-shipyard.css": "5085cb39108bde00770799384ef8e1fba8004eca7848ca8ab7cd3bda74c77823",
+          "modular/css/05-fleet-studio.css": "4bc69cdc1401a2318f38652af53f1aca537208c41d4e2f4810a037b2844fabc7",
+          "modular/css/06-catastrophe.css": "fade9f6a7ebda1ec5ae4f0f4765bd5c434dd7ed19e066546a75c597ce11969f8",
+          "modular/js/01-compute.js": "c4a101b9b749a7a3ce8dd5e7fe3449cccf0116b55d0b4b80db55ac430d89fb26",
+          "modular/js/02-renderer.js": "99eafdc4bc9885cfcf73c00dee0a180a27785e864b8ba95653234366dcdda759",
+          "modular/js/04-engine-core.js": "cdaecf2e14a18c72e49423a652a89f14d2b33dc069b3962eefeac17bef452d9e",
+          "modular/js/06-v2-core.js": "741520ef8e8c8dbee679713011ca9a497bf06c9c73dc124af515e88745fef7a7",
+          "modular/js/24-faction-expansion.js": "a93df7a6446e38393532f77e9b7e1223c7fc1e2b01356d46afe2809753d2165a",
+          "modular/js/27-frontier-fleet.js": "f80849846d43a2c0772da7e0f9c3d3082dc99e2f671ba789459bd8b3d8a294be",
+          "modular/js/28-prismatic-synod.js": "3a3059d36e9d559ca25b0c1bb65c37ecf056de6bc0836a3651ed1b1606228ebd",
+          "modular/js/29-obsidian-dominion.js": "97c76e31d2ec760cf475bfcb156032d22d2ac154b90fec7b70e626340d0f0865",
+          "modular/js/30-free-worlds.js": "8fd9ef9cea4e96a5b62a81b62d05a0ec22603cf421def822b3fa3c05e9f148b3",
+          "modular/js/31-sporehost-communion.js": "1cfd16fd25a7e07b8a21cf453fe439e145253f30f572ab51552d22daecae05a2",
+          "modular/js/32-assimilation-conclave.js": "aa9998e715c50235767246496e8e4561eac4a945640f5a032f5e521d9ba9925a",
+          "modular/js/33-sci-fi-fleets.js": "f7822081af44ded1c9d3f065e99e2ed37c9017397ae6642187d8d1cc60aa0c1c",
+          "modular/js/05-save-codec.js": "5eafe5e470ad6dd4f8af53bf80cddb0832a04915a1a2dca64bbd3cc825e28801",
+          "modular/js/07-v2-assets.js": "6edf5e9194ac1ded61b0e54dfd49d96a3cf705a38e772cfe2a637a7040208903",
+          "modular/js/09-performance-core.js": "526cc29afafaf0d94fe40ab21de79cd59a8805167d1de5c77ab407d28d119122",
+          "modular/js/38-fleet-hulls.js": "70ced3f50d36a1e545f85b00bc56975ff642bd12e73e4dc98a5074a198fe311e",
+          "modular/js/10-component-core.js": "920aedaa1a0e26f11a52df9842a247c53389798a69eaa0b7be8020d443f3c16f",
+          "modular/js/12-battle-pacing.js": "28bfe34292185254904f60a1e7d991153b091db8ae4dac1846bfbde104f08ff7",
+          "modular/js/13-combat-refinement.js": "99ec32553c79a1ddc8cd34fa28d1da3beba353cf6797a25d495757e89872b5f1",
+          "modular/js/14-veyra.js": "3eb6fbef958b42377eb4a75775c0baa89370d29f4279ebca7ab69f25569e1bbc",
+          "modular/js/15-frontline.js": "1c8f41fa618e74912e01ba929bcc53c136dab7fe62ab91d8589c4dd87a8e6287",
+          "modular/js/16-damage-presentation.js": "543a0eb73bb8d971de6138409970dab0e5cbcfbb61691e4afb4f8362b52a7bba",
+          "modular/js/17-fleet-teamwork.js": "146e41c6641558a843a08e50528350baa395dcf992aa7e75976f5b63fb578d77",
+          "modular/js/18-input-controller.js": "3b83a912e95be68dd1b20d963a305e73c70962e259daae3b700d9510741a686e",
+          "modular/js/19-hud-metrics.js": "92bbc28504de60023a887b7cd02101a60d36a467e1a6d4fa47969933a2adb9cf",
+          "modular/js/20-custom-factions.js": "d66eb1822efc46377f596063e6c896f1123c07303d61e199a2c101f7d3642a7f",
+          "modular/js/21-combat-presentation.js": "821c858ab6da7298087fcb8a8129fe654860365773122d182040b5b383336afb",
+          "modular/js/23-destruction-core.js": "bdb9300571afe4b0b4fb07fa536aaffb13ae92fea4fb09e22181e8bab12afa60",
+          "modular/js/25-exotic-arsenal.js": "08b2034e65cea9fb6e3ea915b7ee5892ee728902b4490cd0927f0d92badbed31",
+          "modular/js/26-catastrophe-presentation.js": "6b46bf45215643848e6bdd800b3aceeaa94910b27f676f3b7eeb09a95c587647",
+          "modular/js/34-sci-fi-arsenal.js": "3bb6b25d432f4734d9ab8da54a833e23fa18392287653693fe996c3432ec72e2",
+          "modular/js/35-sci-fi-presentation.js": "5366d1f2b988293622818ee185652264efc5d7f6d4054d51bf1c490bd015276c",
+          "modular/js/36-sci-fi-resource-host.js": "73bd7baab18a5ea4c8a20fc6171ce4a46bf7748b6b221e6bdbf557ebf2dab9cb",
+          "modular/js/37-sci-fi-inspector.js": "45c234bdb7bb5e003669e120eb7c6a353d3cfc21195fbe2b590702dc2948514e",
+          "modular/js/39-capital-tactics.js": "fdcd3daf9002e9766321cafd8cf04789fcb77286e8e59dee00409448f1a174ce",
+          "modular/js/40-arena-armadas.js": "b99c06d2823a29681e051f4792eccf1fb27c00f0426ff7076156105e6a4fdab2",
+          "modular/js/03-main.js": "33cf172ca92f84abe9dbdb56c5a42234b309701a1e3b2d0e97d0f068c5c23712",
+          "modular/js/08-v2-ui.js": "d3d8fc493dcf43476451ad1360dc273c19815eab8f1fddbbcd8eda7a978fefb2",
+          "modular/js/11-shipyard-ui.js": "51ed2a88f876ce6239c5236d20e333a1e7836c008f42ddf183934a72223bffed",
+          "modular/js/22-fleet-studio-ui.js": "4e1fd01e8de6eaef5a046325fd8a368a1c0c20c0a5f7e39e624e69a93489e8ee",
+          "Voidfront_Ancients_Ascendant.html": "72c549cb325998ca0b7d74884e18d15df47694b3f0cbbb78cba8be1565cfe3e7",
+          "tools/build_manifest.json": "63766486dbe2d3a835199d6615d389561cb192b4ba3fb06cffcfcf289093df41"
+        },
+        "candidate": {
+          "modular/index.html": "98cbf24e206f2cc5c8a066b82bdbfa906a8a666340b6ddf261caf8c2ae671b42",
+          "modular/css/01-voidfront.css": "11885524a0b1deaf416e1c475b5eb6f43a286c48bc62168691c9d08897264d1c",
+          "modular/css/02-living-fleets.css": "d593a398dd986eabb888e3e3fc255da7e334c397d4ff1cf066ddd29e00fdd64f",
+          "modular/css/03-v2.css": "0c270f0ce70c3f471b9be587b621531c99e27485b725a3ea8c89ca09cd351a36",
+          "modular/css/04-shipyard.css": "5085cb39108bde00770799384ef8e1fba8004eca7848ca8ab7cd3bda74c77823",
+          "modular/css/05-fleet-studio.css": "4bc69cdc1401a2318f38652af53f1aca537208c41d4e2f4810a037b2844fabc7",
+          "modular/css/06-catastrophe.css": "fade9f6a7ebda1ec5ae4f0f4765bd5c434dd7ed19e066546a75c597ce11969f8",
+          "modular/js/01-compute.js": "c4a101b9b749a7a3ce8dd5e7fe3449cccf0116b55d0b4b80db55ac430d89fb26",
+          "modular/js/02-renderer.js": "99eafdc4bc9885cfcf73c00dee0a180a27785e864b8ba95653234366dcdda759",
+          "modular/js/04-engine-core.js": "cdaecf2e14a18c72e49423a652a89f14d2b33dc069b3962eefeac17bef452d9e",
+          "modular/js/06-v2-core.js": "81aaf867ba12236e52282fd7f11af40d6165a21f7d62c50a798142688530de21",
+          "modular/js/24-faction-expansion.js": "a93df7a6446e38393532f77e9b7e1223c7fc1e2b01356d46afe2809753d2165a",
+          "modular/js/27-frontier-fleet.js": "f80849846d43a2c0772da7e0f9c3d3082dc99e2f671ba789459bd8b3d8a294be",
+          "modular/js/28-prismatic-synod.js": "3a3059d36e9d559ca25b0c1bb65c37ecf056de6bc0836a3651ed1b1606228ebd",
+          "modular/js/29-obsidian-dominion.js": "97c76e31d2ec760cf475bfcb156032d22d2ac154b90fec7b70e626340d0f0865",
+          "modular/js/30-free-worlds.js": "8fd9ef9cea4e96a5b62a81b62d05a0ec22603cf421def822b3fa3c05e9f148b3",
+          "modular/js/31-sporehost-communion.js": "1cfd16fd25a7e07b8a21cf453fe439e145253f30f572ab51552d22daecae05a2",
+          "modular/js/32-assimilation-conclave.js": "aa9998e715c50235767246496e8e4561eac4a945640f5a032f5e521d9ba9925a",
+          "modular/js/33-sci-fi-fleets.js": "f7822081af44ded1c9d3f065e99e2ed37c9017397ae6642187d8d1cc60aa0c1c",
+          "modular/js/05-save-codec.js": "5eafe5e470ad6dd4f8af53bf80cddb0832a04915a1a2dca64bbd3cc825e28801",
+          "modular/js/07-v2-assets.js": "6edf5e9194ac1ded61b0e54dfd49d96a3cf705a38e772cfe2a637a7040208903",
+          "modular/js/09-performance-core.js": "526cc29afafaf0d94fe40ab21de79cd59a8805167d1de5c77ab407d28d119122",
+          "modular/js/38-fleet-hulls.js": "70ced3f50d36a1e545f85b00bc56975ff642bd12e73e4dc98a5074a198fe311e",
+          "modular/js/10-component-core.js": "25dfb688b6e72d17dc451c0b018b6f414fa806701b650f3abd7e50ab5dd4d82b",
+          "modular/js/12-battle-pacing.js": "28bfe34292185254904f60a1e7d991153b091db8ae4dac1846bfbde104f08ff7",
+          "modular/js/13-combat-refinement.js": "99ec32553c79a1ddc8cd34fa28d1da3beba353cf6797a25d495757e89872b5f1",
+          "modular/js/14-veyra.js": "3eb6fbef958b42377eb4a75775c0baa89370d29f4279ebca7ab69f25569e1bbc",
+          "modular/js/15-frontline.js": "1c8f41fa618e74912e01ba929bcc53c136dab7fe62ab91d8589c4dd87a8e6287",
+          "modular/js/16-damage-presentation.js": "543a0eb73bb8d971de6138409970dab0e5cbcfbb61691e4afb4f8362b52a7bba",
+          "modular/js/17-fleet-teamwork.js": "146e41c6641558a843a08e50528350baa395dcf992aa7e75976f5b63fb578d77",
+          "modular/js/18-input-controller.js": "3b83a912e95be68dd1b20d963a305e73c70962e259daae3b700d9510741a686e",
+          "modular/js/19-hud-metrics.js": "92bbc28504de60023a887b7cd02101a60d36a467e1a6d4fa47969933a2adb9cf",
+          "modular/js/20-custom-factions.js": "d66eb1822efc46377f596063e6c896f1123c07303d61e199a2c101f7d3642a7f",
+          "modular/js/21-combat-presentation.js": "821c858ab6da7298087fcb8a8129fe654860365773122d182040b5b383336afb",
+          "modular/js/23-destruction-core.js": "8ed175348be4a29aeebfb5e5e2a225effb88936d63453f6651951dc3f2599439",
+          "modular/js/25-exotic-arsenal.js": "08b2034e65cea9fb6e3ea915b7ee5892ee728902b4490cd0927f0d92badbed31",
+          "modular/js/26-catastrophe-presentation.js": "6b46bf45215643848e6bdd800b3aceeaa94910b27f676f3b7eeb09a95c587647",
+          "modular/js/34-sci-fi-arsenal.js": "3bb6b25d432f4734d9ab8da54a833e23fa18392287653693fe996c3432ec72e2",
+          "modular/js/35-sci-fi-presentation.js": "5366d1f2b988293622818ee185652264efc5d7f6d4054d51bf1c490bd015276c",
+          "modular/js/36-sci-fi-resource-host.js": "73bd7baab18a5ea4c8a20fc6171ce4a46bf7748b6b221e6bdbf557ebf2dab9cb",
+          "modular/js/37-sci-fi-inspector.js": "45c234bdb7bb5e003669e120eb7c6a353d3cfc21195fbe2b590702dc2948514e",
+          "modular/js/39-capital-tactics.js": "fdcd3daf9002e9766321cafd8cf04789fcb77286e8e59dee00409448f1a174ce",
+          "modular/js/40-arena-armadas.js": "b99c06d2823a29681e051f4792eccf1fb27c00f0426ff7076156105e6a4fdab2",
+          "modular/js/03-main.js": "a16774f56cb6fe223a6ed16061ef56dc2ec41c50d27c9821b0fdefa072cd1de7",
+          "modular/js/08-v2-ui.js": "d3d8fc493dcf43476451ad1360dc273c19815eab8f1fddbbcd8eda7a978fefb2",
+          "modular/js/11-shipyard-ui.js": "51ed2a88f876ce6239c5236d20e333a1e7836c008f42ddf183934a72223bffed",
+          "modular/js/22-fleet-studio-ui.js": "4e1fd01e8de6eaef5a046325fd8a368a1c0c20c0a5f7e39e624e69a93489e8ee",
+          "Voidfront_Ancients_Ascendant.html": "e893ba498e7e8caba29e27a36c2255ddb6a8cb7044e9c32379e523285f040040",
+          "tools/build_manifest.json": "9a778100fb44da4daf1b6ee7d7fb4f038d345af430c62db4523535f48ed88225"
+        }
+      },
+      "harnessHashes": {
+        "tools/benchmark_engine.mjs": "8b01bf31710bd2ad9c4f9421d7fbc9f1a88d4166798268c4e50db469a6cfe8f1",
+        "tools/fixtures/vf069-engine-battles.mjs": "7efba1c36d5090d652e1af0f896ec7a0feea0547df1da23058fd41a92ed9b522",
+        "tools/harness.mjs": "b079a4c10965614f79170f3db0ddc1ad8e9a1d58acea791045139df4c3f0d3a6"
+      },
+      "schemaVersion": 2,
+      "measurement": "raw simulation/render/HUD batch means timed separately",
+      "prepareTicks": 0,
+      "ticks": 180,
+      "frames": 40,
+      "pairs": 5,
+      "checks": 188,
+      "failedChecks": [],
+      "fatal": null,
+      "cases": [
+        {
+          "key": "synod-dominion-1000-dense",
+          "variants": {
+            "reference": {
+              "runs": 5,
+              "firstTicks": {
+                "n": 5,
+                "mean": 21.899666666587194,
+                "p50": 22.92166666587194,
+                "p95": 24.87333333392938,
+                "p99": 24.87333333392938,
+                "max": 24.87333333392938,
+                "medianRunMean": 22.92166666587194,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "warmTicks": {
+                "n": 5,
+                "mean": 33.84533333334658,
+                "p50": 33.37888888882266,
+                "p95": 36.76111111111111,
+                "p99": 36.76111111111111,
+                "max": 36.76111111111111,
+                "medianRunMean": 33.37888888882266,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "render": {
+                "n": 5,
+                "mean": 18.009000000059604,
+                "p50": 17.690000000596047,
+                "p95": 19.17749999910593,
+                "p99": 19.17749999910593,
+                "max": 19.17749999910593,
+                "medianRunMean": 17.690000000596047,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "actors": [
+                1005,
+                1005,
+                1005,
+                1005,
+                1005
+              ],
+              "rounds": [
+                799,
+                799,
+                799,
+                799,
+                799
+              ],
+              "wrecks": [
+                42,
+                42,
+                42,
+                42,
+                42
+              ],
+              "heap": [
+                111283800,
+                75366632,
+                67669078,
+                69476786,
+                56289526
+              ]
+            },
+            "candidate": {
+              "runs": 5,
+              "firstTicks": {
+                "n": 5,
+                "mean": 17.170333333412806,
+                "p50": 17.31999999980132,
+                "p95": 18.868333333730696,
+                "p99": 18.868333333730696,
+                "max": 18.868333333730696,
+                "medianRunMean": 17.31999999980132,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "warmTicks": {
+                "n": 5,
+                "mean": 24.212888888981606,
+                "p50": 24.458333333333332,
+                "p95": 25.711666666799122,
+                "p99": 25.711666666799122,
+                "max": 25.711666666799122,
+                "medianRunMean": 24.458333333333332,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "render": {
+                "n": 5,
+                "mean": 17.665000000298022,
+                "p50": 17.392500001192094,
+                "p95": 19.12749999910593,
+                "p99": 19.12749999910593,
+                "max": 19.12749999910593,
+                "medianRunMean": 17.392500001192094,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "actors": [
+                1005,
+                1005,
+                1005,
+                1005,
+                1005
+              ],
+              "rounds": [
+                799,
+                799,
+                799,
+                799,
+                799
+              ],
+              "wrecks": [
+                42,
+                42,
+                42,
+                42,
+                42
+              ],
+              "heap": [
+                65736594,
+                59722188,
+                78868684,
+                60990158,
+                64230440
+              ]
+            }
+          },
+          "pairs": [
+            {
+              "run": 0,
+              "referenceTickMs": 36.76111111111111,
+              "candidateTickMs": 22.604444444510673,
+              "costReductionPercent": 38.50989874547498,
+              "referenceRenderMs": 19.17749999910593,
+              "candidateRenderMs": 17.332500000298023,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 1,
+              "referenceTickMs": 31.990555555621782,
+              "candidateTickMs": 24.458333333333332,
+              "costReductionPercent": 23.545143532103474,
+              "referenceRenderMs": 16.854999999701977,
+              "candidateRenderMs": 17.392500001192094,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 2,
+              "referenceTickMs": 33.162222222156,
+              "candidateTickMs": 25.63277777797646,
+              "costReductionPercent": 22.704885075973714,
+              "referenceRenderMs": 17.352500000596045,
+              "candidateRenderMs": 17.525,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 3,
+              "referenceTickMs": 33.93388888902135,
+              "candidateTickMs": 25.711666666799122,
+              "costReductionPercent": 24.230120659357635,
+              "referenceRenderMs": 18.970000000298022,
+              "candidateRenderMs": 19.12749999910593,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 4,
+              "referenceTickMs": 33.37888888882266,
+              "candidateTickMs": 22.65722222228845,
+              "costReductionPercent": 32.12110116141251,
+              "referenceRenderMs": 17.690000000596047,
+              "candidateRenderMs": 16.94750000089407,
+              "exactInitial": true,
+              "exactFuture": true
+            }
+          ],
+          "medianCostReductionPercent": 26.725142305370408,
+          "throughputGainPercent": 36.47245882993933
+        },
+        {
+          "key": "synod-dominion-2000-dense",
+          "variants": {
+            "reference": {
+              "runs": 5,
+              "firstTicks": {
+                "n": 5,
+                "mean": 38.21333333333334,
+                "p50": 38.66166666646799,
+                "p95": 40.15,
+                "p99": 40.15,
+                "max": 40.15,
+                "medianRunMean": 38.66166666646799,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "warmTicks": {
+                "n": 5,
+                "mean": 59.72877777768506,
+                "p50": 58.46111111111111,
+                "p95": 63.08888888888889,
+                "p99": 63.08888888888889,
+                "max": 63.08888888888889,
+                "medianRunMean": 58.46111111111111,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "render": {
+                "n": 5,
+                "mean": 22.43,
+                "p50": 22.45,
+                "p95": 23.190000000596047,
+                "p99": 23.190000000596047,
+                "max": 23.190000000596047,
+                "medianRunMean": 22.45,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "actors": [
+                1994,
+                1994,
+                1994,
+                1994,
+                1994
+              ],
+              "rounds": [
+                903,
+                903,
+                903,
+                903,
+                903
+              ],
+              "wrecks": [
+                41,
+                41,
+                41,
+                41,
+                41
+              ],
+              "heap": [
+                89742374,
+                67878900,
+                91503224,
+                90909734,
+                96144917
+              ]
+            },
+            "candidate": {
+              "runs": 5,
+              "firstTicks": {
+                "n": 5,
+                "mean": 29.666000000039737,
+                "p50": 29.428333333134653,
+                "p95": 31.17000000079473,
+                "p99": 31.17000000079473,
+                "max": 31.17000000079473,
+                "medianRunMean": 29.428333333134653,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "warmTicks": {
+                "n": 5,
+                "mean": 40.10188888880942,
+                "p50": 39.315555555621785,
+                "p95": 42.537222222156,
+                "p99": 42.537222222156,
+                "max": 42.537222222156,
+                "medianRunMean": 39.315555555621785,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "render": {
+                "n": 5,
+                "mean": 23.087999999523163,
+                "p50": 22.83999999910593,
+                "p95": 25.66499999910593,
+                "p99": 25.66499999910593,
+                "max": 25.66499999910593,
+                "medianRunMean": 22.83999999910593,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "actors": [
+                1994,
+                1994,
+                1994,
+                1994,
+                1994
+              ],
+              "rounds": [
+                903,
+                903,
+                903,
+                903,
+                903
+              ],
+              "wrecks": [
+                41,
+                41,
+                41,
+                41,
+                41
+              ],
+              "heap": [
+                93005092,
+                84784212,
+                86819552,
+                82011476,
+                81938136
+              ]
+            }
+          },
+          "pairs": [
+            {
+              "run": 0,
+              "referenceTickMs": 63.08888888888889,
+              "candidateTickMs": 39.315555555621785,
+              "costReductionPercent": 37.68228249373088,
+              "referenceRenderMs": 23.05249999910593,
+              "candidateRenderMs": 21.742499999701977,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 1,
+              "referenceTickMs": 61.56611111097865,
+              "candidateTickMs": 38.589444444245764,
+              "costReductionPercent": 37.32031510860789,
+              "referenceRenderMs": 21.717499999701978,
+              "candidateRenderMs": 23.879999999701976,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 2,
+              "referenceTickMs": 57.15499999986754,
+              "candidateTickMs": 37.704444444179536,
+              "costReductionPercent": 34.03124058390882,
+              "referenceRenderMs": 22.45,
+              "candidateRenderMs": 21.3125,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 3,
+              "referenceTickMs": 58.372777777579095,
+              "candidateTickMs": 42.537222222156,
+              "costReductionPercent": 27.12832275305136,
+              "referenceRenderMs": 23.190000000596047,
+              "candidateRenderMs": 25.66499999910593,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 4,
+              "referenceTickMs": 58.46111111111111,
+              "candidateTickMs": 42.362777777844,
+              "costReductionPercent": 27.536824099478086,
+              "referenceRenderMs": 21.740000000596048,
+              "candidateRenderMs": 22.83999999910593,
+              "exactInitial": true,
+              "exactFuture": true
+            }
+          ],
+          "medianCostReductionPercent": 32.749216002927675,
+          "throughputGainPercent": 48.69715125455394
+        },
+        {
+          "key": "freeworlds-sporehost-1000-dense",
+          "variants": {
+            "reference": {
+              "runs": 5,
+              "firstTicks": {
+                "n": 5,
+                "mean": 13.15733333349228,
+                "p50": 12.956666666269303,
+                "p95": 13.820000000794728,
+                "p99": 13.820000000794728,
+                "max": 13.820000000794728,
+                "medianRunMean": 12.956666666269303,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "warmTicks": {
+                "n": 5,
+                "mean": 21.89177777780427,
+                "p50": 21.52833333346579,
+                "p95": 23.44944444431199,
+                "p99": 23.44944444431199,
+                "max": 23.44944444431199,
+                "medianRunMean": 21.52833333346579,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "render": {
+                "n": 5,
+                "mean": 14.893499999940394,
+                "p50": 14.657500000298024,
+                "p95": 15.532500000298024,
+                "p99": 15.532500000298024,
+                "max": 15.532500000298024,
+                "medianRunMean": 14.657500000298024,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "actors": [
+                1024,
+                1024,
+                1024,
+                1024,
+                1024
+              ],
+              "rounds": [
+                568,
+                568,
+                568,
+                568,
+                568
+              ],
+              "wrecks": [
+                39,
+                39,
+                39,
+                39,
+                39
+              ],
+              "heap": [
+                45897310,
+                81492043,
+                45968110,
+                45343663,
+                45997975
+              ]
+            },
+            "candidate": {
+              "runs": 5,
+              "firstTicks": {
+                "n": 5,
+                "mean": 12.188999999960263,
+                "p50": 12.198333332935968,
+                "p95": 12.713333333532015,
+                "p99": 12.713333333532015,
+                "max": 12.713333333532015,
+                "medianRunMean": 12.198333332935968,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "warmTicks": {
+                "n": 5,
+                "mean": 21.289444444378216,
+                "p50": 21.466666666666665,
+                "p95": 22.23277777797646,
+                "p99": 22.23277777797646,
+                "max": 22.23277777797646,
+                "medianRunMean": 21.466666666666665,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "render": {
+                "n": 5,
+                "mean": 14.97199999988079,
+                "p50": 14.9125,
+                "p95": 15.910000000894069,
+                "p99": 15.910000000894069,
+                "max": 15.910000000894069,
+                "medianRunMean": 14.9125,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "actors": [
+                1024,
+                1024,
+                1024,
+                1024,
+                1024
+              ],
+              "rounds": [
+                568,
+                568,
+                568,
+                568,
+                568
+              ],
+              "wrecks": [
+                39,
+                39,
+                39,
+                39,
+                39
+              ],
+              "heap": [
+                84087588,
+                83610568,
+                80879578,
+                84973134,
+                46908200
+              ]
+            }
+          },
+          "pairs": [
+            {
+              "run": 0,
+              "referenceTickMs": 20.48555555575424,
+              "candidateTickMs": 22.23277777797646,
+              "costReductionPercent": -8.529044855370982,
+              "referenceRenderMs": 14.5625,
+              "candidateRenderMs": 14.36499999910593,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 1,
+              "referenceTickMs": 21.29333333339956,
+              "candidateTickMs": 19.86111111111111,
+              "costReductionPercent": 6.726153204214125,
+              "referenceRenderMs": 14.50249999910593,
+              "candidateRenderMs": 14.972499999403954,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 2,
+              "referenceTickMs": 21.52833333346579,
+              "candidateTickMs": 21.054444444179534,
+              "costReductionPercent": 2.201233518386647,
+              "referenceRenderMs": 15.2125,
+              "candidateRenderMs": 14.9125,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 3,
+              "referenceTickMs": 22.702222222089766,
+              "candidateTickMs": 21.832222221957313,
+              "costReductionPercent": 3.8322239630177,
+              "referenceRenderMs": 14.657500000298024,
+              "candidateRenderMs": 15.910000000894069,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 4,
+              "referenceTickMs": 23.44944444431199,
+              "candidateTickMs": 21.466666666666665,
+              "costReductionPercent": 8.45554265626227,
+              "referenceRenderMs": 15.532500000298024,
+              "candidateRenderMs": 14.7,
+              "exactInitial": true,
+              "exactFuture": true
+            }
+          ],
+          "medianCostReductionPercent": 0.2864442214078111,
+          "throughputGainPercent": 0.28726708136237455
+        },
+        {
+          "key": "freeworlds-sporehost-2000-dense",
+          "variants": {
+            "reference": {
+              "runs": 5,
+              "firstTicks": {
+                "n": 5,
+                "mean": 26.505333333412807,
+                "p50": 26.718333332737288,
+                "p95": 27.633333333333333,
+                "p99": 27.633333333333333,
+                "max": 27.633333333333333,
+                "medianRunMean": 26.718333332737288,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "warmTicks": {
+                "n": 5,
+                "mean": 37.157111111084625,
+                "p50": 37.037222222156,
+                "p95": 38.387222222156,
+                "p99": 38.387222222156,
+                "max": 38.387222222156,
+                "medianRunMean": 37.037222222156,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "render": {
+                "n": 5,
+                "mean": 18.190999999940395,
+                "p50": 18.2,
+                "p95": 18.6625,
+                "p99": 18.6625,
+                "max": 18.6625,
+                "medianRunMean": 18.2,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "actors": [
+                2000,
+                2000,
+                2000,
+                2000,
+                2000
+              ],
+              "rounds": [
+                550,
+                550,
+                550,
+                550,
+                550
+              ],
+              "wrecks": [
+                21,
+                21,
+                21,
+                21,
+                21
+              ],
+              "heap": [
+                136266476,
+                108374396,
+                130302984,
+                106402878,
+                110953432
+              ]
+            },
+            "candidate": {
+              "runs": 5,
+              "firstTicks": {
+                "n": 5,
+                "mean": 24.457333333094915,
+                "p50": 24.15166666607062,
+                "p95": 27.67666666706403,
+                "p99": 27.67666666706403,
+                "max": 27.67666666706403,
+                "medianRunMean": 24.15166666607062,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "warmTicks": {
+                "n": 5,
+                "mean": 36.22544444441795,
+                "p50": 36.54277777771155,
+                "p95": 36.901111111044884,
+                "p99": 36.901111111044884,
+                "max": 36.901111111044884,
+                "medianRunMean": 36.54277777771155,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "render": {
+                "n": 5,
+                "mean": 18.449500000178812,
+                "p50": 18.059999999403953,
+                "p95": 20.945000000298023,
+                "p99": 20.945000000298023,
+                "max": 20.945000000298023,
+                "medianRunMean": 18.059999999403953,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "actors": [
+                2000,
+                2000,
+                2000,
+                2000,
+                2000
+              ],
+              "rounds": [
+                550,
+                550,
+                550,
+                550,
+                550
+              ],
+              "wrecks": [
+                21,
+                21,
+                21,
+                21,
+                21
+              ],
+              "heap": [
+                122526970,
+                120111794,
+                113827844,
+                93501534,
+                115050934
+              ]
+            }
+          },
+          "pairs": [
+            {
+              "run": 0,
+              "referenceTickMs": 37.037222222156,
+              "candidateTickMs": 34.559444444378215,
+              "costReductionPercent": 6.689966550179216,
+              "referenceRenderMs": 18.6625,
+              "candidateRenderMs": 16.620000000298024,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 1,
+              "referenceTickMs": 36.46722222235468,
+              "candidateTickMs": 36.287222222156,
+              "costReductionPercent": 0.49359394335316553,
+              "referenceRenderMs": 17.954999999701975,
+              "candidateRenderMs": 18.027500000596046,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 2,
+              "referenceTickMs": 38.387222222156,
+              "candidateTickMs": 36.83666666679912,
+              "costReductionPercent": 4.0392491709440375,
+              "referenceRenderMs": 18.2375,
+              "candidateRenderMs": 18.059999999403953,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 3,
+              "referenceTickMs": 37.57888888882266,
+              "candidateTickMs": 36.901111111044884,
+              "costReductionPercent": 1.8036131397684119,
+              "referenceRenderMs": 18.2,
+              "candidateRenderMs": 20.945000000298023,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 4,
+              "referenceTickMs": 36.314999999933775,
+              "candidateTickMs": 36.54277777771155,
+              "costReductionPercent": -0.6272278060806435,
+              "referenceRenderMs": 17.9,
+              "candidateRenderMs": 18.595000000298022,
+              "exactInitial": true,
+              "exactFuture": true
+            }
+          ],
+          "medianCostReductionPercent": 1.3349933250357715,
+          "throughputGainPercent": 1.353056539522357
+        },
+        {
+          "key": "conclave-synod-1000-distributed",
+          "variants": {
+            "reference": {
+              "runs": 5,
+              "firstTicks": {
+                "n": 5,
+                "mean": 18.420333333412806,
+                "p50": 19.29666666686535,
+                "p95": 20.781666667262712,
+                "p99": 20.781666667262712,
+                "max": 20.781666667262712,
+                "medianRunMean": 19.29666666686535,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "warmTicks": {
+                "n": 5,
+                "mean": 33.559555555515814,
+                "p50": 34.06777777771155,
+                "p95": 34.308888888690205,
+                "p99": 34.308888888690205,
+                "max": 34.308888888690205,
+                "medianRunMean": 34.06777777771155,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "render": {
+                "n": 5,
+                "mean": 11.17350000023842,
+                "p50": 11.1875,
+                "p95": 11.527500000596046,
+                "p99": 11.527500000596046,
+                "max": 11.527500000596046,
+                "medianRunMean": 11.1875,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "actors": [
+                996,
+                996,
+                996,
+                996,
+                996
+              ],
+              "rounds": [
+                1236,
+                1236,
+                1236,
+                1236,
+                1236
+              ],
+              "wrecks": [
+                154,
+                154,
+                154,
+                154,
+                154
+              ],
+              "heap": [
+                73155106,
+                104646958,
+                88206080,
+                98775040,
+                90269762
+              ]
+            },
+            "candidate": {
+              "runs": 5,
+              "firstTicks": {
+                "n": 5,
+                "mean": 16.74233333349228,
+                "p50": 16.6933333337307,
+                "p95": 19.306666667262714,
+                "p99": 19.306666667262714,
+                "max": 19.306666667262714,
+                "medianRunMean": 16.6933333337307,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "warmTicks": {
+                "n": 5,
+                "mean": 33.569333333439296,
+                "p50": 32.790555555621786,
+                "p95": 37.560000000066225,
+                "p99": 37.560000000066225,
+                "max": 37.560000000066225,
+                "medianRunMean": 32.790555555621786,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "render": {
+                "n": 5,
+                "mean": 10.571500000059604,
+                "p50": 10.572499999403954,
+                "p95": 10.990000000596046,
+                "p99": 10.990000000596046,
+                "max": 10.990000000596046,
+                "medianRunMean": 10.572499999403954,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "actors": [
+                996,
+                996,
+                996,
+                996,
+                996
+              ],
+              "rounds": [
+                1236,
+                1236,
+                1236,
+                1236,
+                1236
+              ],
+              "wrecks": [
+                154,
+                154,
+                154,
+                154,
+                154
+              ],
+              "heap": [
+                99692750,
+                111129230,
+                91823432,
+                92358418,
+                118438787
+              ]
+            }
+          },
+          "pairs": [
+            {
+              "run": 0,
+              "referenceTickMs": 31.770555555489327,
+              "candidateTickMs": 33.062777777844005,
+              "costReductionPercent": -4.067357966396679,
+              "referenceRenderMs": 11.4375,
+              "candidateRenderMs": 10.107500000298023,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 1,
+              "referenceTickMs": 34.06777777771155,
+              "candidateTickMs": 32.790555555621786,
+              "costReductionPercent": 3.749062326352759,
+              "referenceRenderMs": 11.1875,
+              "candidateRenderMs": 10.990000000596046,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 2,
+              "referenceTickMs": 34.308888888690205,
+              "candidateTickMs": 31.73222222228845,
+              "costReductionPercent": 7.510201437188324,
+              "referenceRenderMs": 10.977500000596047,
+              "candidateRenderMs": 10.925,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 3,
+              "referenceTickMs": 33.49000000026491,
+              "candidateTickMs": 32.70111111137602,
+              "costReductionPercent": 2.3555953684163744,
+              "referenceRenderMs": 10.7375,
+              "candidateRenderMs": 10.2625,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 4,
+              "referenceTickMs": 34.1605555554231,
+              "candidateTickMs": 37.560000000066225,
+              "costReductionPercent": -9.951373417003605,
+              "referenceRenderMs": 11.527500000596046,
+              "candidateRenderMs": 10.572499999403954,
+              "exactInitial": true,
+              "exactFuture": true
+            }
+          ],
+          "medianCostReductionPercent": 3.749062326352759,
+          "throughputGainPercent": 3.8950917434846133
+        },
+        {
+          "key": "conclave-synod-2000-distributed",
+          "variants": {
+            "reference": {
+              "runs": 5,
+              "firstTicks": {
+                "n": 5,
+                "mean": 36.95166666646798,
+                "p50": 36.44833333293597,
+                "p95": 40.483333333333334,
+                "p99": 40.483333333333334,
+                "max": 40.483333333333334,
+                "medianRunMean": 36.44833333293597,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "warmTicks": {
+                "n": 5,
+                "mean": 54.828777777751284,
+                "p50": 53.9894444445769,
+                "p95": 59.20722222195731,
+                "p99": 59.20722222195731,
+                "max": 59.20722222195731,
+                "medianRunMean": 53.9894444445769,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "render": {
+                "n": 5,
+                "mean": 13.738499999940396,
+                "p50": 13.525,
+                "p95": 14.3875,
+                "p99": 14.3875,
+                "max": 14.3875,
+                "medianRunMean": 13.525,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "actors": [
+                1957,
+                1957,
+                1957,
+                1957,
+                1957
+              ],
+              "rounds": [
+                1701,
+                1701,
+                1701,
+                1701,
+                1701
+              ],
+              "wrecks": [
+                222,
+                222,
+                222,
+                222,
+                222
+              ],
+              "heap": [
+                152141430,
+                80842814,
+                164720171,
+                160805533,
+                104038417
+              ]
+            },
+            "candidate": {
+              "runs": 5,
+              "firstTicks": {
+                "n": 5,
+                "mean": 34.47599999984105,
+                "p50": 34.543333332737284,
+                "p95": 35.85500000019868,
+                "p99": 35.85500000019868,
+                "max": 35.85500000019868,
+                "medianRunMean": 34.543333332737284,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "warmTicks": {
+                "n": 5,
+                "mean": 54.41077777769831,
+                "p50": 54.089999999933774,
+                "p95": 60.13944444424576,
+                "p99": 60.13944444424576,
+                "max": 60.13944444424576,
+                "medianRunMean": 54.089999999933774,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "render": {
+                "n": 5,
+                "mean": 13.673000000417233,
+                "p50": 13.465000000596046,
+                "p95": 14.479999999701977,
+                "p99": 14.479999999701977,
+                "max": 14.479999999701977,
+                "medianRunMean": 13.465000000596046,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "actors": [
+                1957,
+                1957,
+                1957,
+                1957,
+                1957
+              ],
+              "rounds": [
+                1701,
+                1701,
+                1701,
+                1701,
+                1701
+              ],
+              "wrecks": [
+                222,
+                222,
+                222,
+                222,
+                222
+              ],
+              "heap": [
+                170352237,
+                159728659,
+                108908652,
+                80449615,
+                164470546
+              ]
+            }
+          },
+          "pairs": [
+            {
+              "run": 0,
+              "referenceTickMs": 52.92666666673289,
+              "candidateTickMs": 60.13944444424576,
+              "costReductionPercent": -13.627870848035982,
+              "referenceRenderMs": 13.2375,
+              "candidateRenderMs": 12.98500000089407,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 1,
+              "referenceTickMs": 59.20722222195731,
+              "candidateTickMs": 53.82444444431199,
+              "costReductionPercent": 9.091420903798264,
+              "referenceRenderMs": 13.525,
+              "candidateRenderMs": 14.165000000596047,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 2,
+              "referenceTickMs": 52.337222222155994,
+              "candidateTickMs": 54.12888888882266,
+              "costReductionPercent": -3.423312492706576,
+              "referenceRenderMs": 13.220000000298024,
+              "candidateRenderMs": 14.479999999701977,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 3,
+              "referenceTickMs": 55.68333333333333,
+              "candidateTickMs": 54.089999999933774,
+              "costReductionPercent": 2.8614187370240463,
+              "referenceRenderMs": 14.322499999403954,
+              "candidateRenderMs": 13.270000000298023,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 4,
+              "referenceTickMs": 53.9894444445769,
+              "candidateTickMs": 49.87111111117734,
+              "costReductionPercent": 7.628034286641439,
+              "referenceRenderMs": 14.3875,
+              "candidateRenderMs": 13.465000000596046,
+              "exactInitial": true,
+              "exactFuture": true
+            }
+          ],
+          "medianCostReductionPercent": -0.18625039837203428,
+          "throughputGainPercent": -0.1859041511499404
+        }
+      ]
+    },
+    {
+      "file": "_scratch/vf069/final-v5-js/report.json",
+      "sha256": "0776c7462439767b0e4fed63d208c69b61fd0004b554e26a3c30ea6b60f1dcfb",
+      "mode": "ab",
+      "off": true,
+      "sourceParent": "55c714ed33203eb4ef3647a145f364bebe735773",
+      "sources": {
+        "reference": {
+          "modular/index.html": "98cbf24e206f2cc5c8a066b82bdbfa906a8a666340b6ddf261caf8c2ae671b42",
+          "modular/css/01-voidfront.css": "11885524a0b1deaf416e1c475b5eb6f43a286c48bc62168691c9d08897264d1c",
+          "modular/css/02-living-fleets.css": "d593a398dd986eabb888e3e3fc255da7e334c397d4ff1cf066ddd29e00fdd64f",
+          "modular/css/03-v2.css": "0c270f0ce70c3f471b9be587b621531c99e27485b725a3ea8c89ca09cd351a36",
+          "modular/css/04-shipyard.css": "5085cb39108bde00770799384ef8e1fba8004eca7848ca8ab7cd3bda74c77823",
+          "modular/css/05-fleet-studio.css": "4bc69cdc1401a2318f38652af53f1aca537208c41d4e2f4810a037b2844fabc7",
+          "modular/css/06-catastrophe.css": "fade9f6a7ebda1ec5ae4f0f4765bd5c434dd7ed19e066546a75c597ce11969f8",
+          "modular/js/01-compute.js": "c4a101b9b749a7a3ce8dd5e7fe3449cccf0116b55d0b4b80db55ac430d89fb26",
+          "modular/js/02-renderer.js": "99eafdc4bc9885cfcf73c00dee0a180a27785e864b8ba95653234366dcdda759",
+          "modular/js/04-engine-core.js": "cdaecf2e14a18c72e49423a652a89f14d2b33dc069b3962eefeac17bef452d9e",
+          "modular/js/06-v2-core.js": "741520ef8e8c8dbee679713011ca9a497bf06c9c73dc124af515e88745fef7a7",
+          "modular/js/24-faction-expansion.js": "a93df7a6446e38393532f77e9b7e1223c7fc1e2b01356d46afe2809753d2165a",
+          "modular/js/27-frontier-fleet.js": "f80849846d43a2c0772da7e0f9c3d3082dc99e2f671ba789459bd8b3d8a294be",
+          "modular/js/28-prismatic-synod.js": "3a3059d36e9d559ca25b0c1bb65c37ecf056de6bc0836a3651ed1b1606228ebd",
+          "modular/js/29-obsidian-dominion.js": "97c76e31d2ec760cf475bfcb156032d22d2ac154b90fec7b70e626340d0f0865",
+          "modular/js/30-free-worlds.js": "8fd9ef9cea4e96a5b62a81b62d05a0ec22603cf421def822b3fa3c05e9f148b3",
+          "modular/js/31-sporehost-communion.js": "1cfd16fd25a7e07b8a21cf453fe439e145253f30f572ab51552d22daecae05a2",
+          "modular/js/32-assimilation-conclave.js": "aa9998e715c50235767246496e8e4561eac4a945640f5a032f5e521d9ba9925a",
+          "modular/js/33-sci-fi-fleets.js": "f7822081af44ded1c9d3f065e99e2ed37c9017397ae6642187d8d1cc60aa0c1c",
+          "modular/js/05-save-codec.js": "5eafe5e470ad6dd4f8af53bf80cddb0832a04915a1a2dca64bbd3cc825e28801",
+          "modular/js/07-v2-assets.js": "6edf5e9194ac1ded61b0e54dfd49d96a3cf705a38e772cfe2a637a7040208903",
+          "modular/js/09-performance-core.js": "526cc29afafaf0d94fe40ab21de79cd59a8805167d1de5c77ab407d28d119122",
+          "modular/js/38-fleet-hulls.js": "70ced3f50d36a1e545f85b00bc56975ff642bd12e73e4dc98a5074a198fe311e",
+          "modular/js/10-component-core.js": "920aedaa1a0e26f11a52df9842a247c53389798a69eaa0b7be8020d443f3c16f",
+          "modular/js/12-battle-pacing.js": "28bfe34292185254904f60a1e7d991153b091db8ae4dac1846bfbde104f08ff7",
+          "modular/js/13-combat-refinement.js": "99ec32553c79a1ddc8cd34fa28d1da3beba353cf6797a25d495757e89872b5f1",
+          "modular/js/14-veyra.js": "3eb6fbef958b42377eb4a75775c0baa89370d29f4279ebca7ab69f25569e1bbc",
+          "modular/js/15-frontline.js": "1c8f41fa618e74912e01ba929bcc53c136dab7fe62ab91d8589c4dd87a8e6287",
+          "modular/js/16-damage-presentation.js": "543a0eb73bb8d971de6138409970dab0e5cbcfbb61691e4afb4f8362b52a7bba",
+          "modular/js/17-fleet-teamwork.js": "146e41c6641558a843a08e50528350baa395dcf992aa7e75976f5b63fb578d77",
+          "modular/js/18-input-controller.js": "3b83a912e95be68dd1b20d963a305e73c70962e259daae3b700d9510741a686e",
+          "modular/js/19-hud-metrics.js": "92bbc28504de60023a887b7cd02101a60d36a467e1a6d4fa47969933a2adb9cf",
+          "modular/js/20-custom-factions.js": "d66eb1822efc46377f596063e6c896f1123c07303d61e199a2c101f7d3642a7f",
+          "modular/js/21-combat-presentation.js": "821c858ab6da7298087fcb8a8129fe654860365773122d182040b5b383336afb",
+          "modular/js/23-destruction-core.js": "bdb9300571afe4b0b4fb07fa536aaffb13ae92fea4fb09e22181e8bab12afa60",
+          "modular/js/25-exotic-arsenal.js": "08b2034e65cea9fb6e3ea915b7ee5892ee728902b4490cd0927f0d92badbed31",
+          "modular/js/26-catastrophe-presentation.js": "6b46bf45215643848e6bdd800b3aceeaa94910b27f676f3b7eeb09a95c587647",
+          "modular/js/34-sci-fi-arsenal.js": "3bb6b25d432f4734d9ab8da54a833e23fa18392287653693fe996c3432ec72e2",
+          "modular/js/35-sci-fi-presentation.js": "5366d1f2b988293622818ee185652264efc5d7f6d4054d51bf1c490bd015276c",
+          "modular/js/36-sci-fi-resource-host.js": "73bd7baab18a5ea4c8a20fc6171ce4a46bf7748b6b221e6bdbf557ebf2dab9cb",
+          "modular/js/37-sci-fi-inspector.js": "45c234bdb7bb5e003669e120eb7c6a353d3cfc21195fbe2b590702dc2948514e",
+          "modular/js/39-capital-tactics.js": "fdcd3daf9002e9766321cafd8cf04789fcb77286e8e59dee00409448f1a174ce",
+          "modular/js/40-arena-armadas.js": "b99c06d2823a29681e051f4792eccf1fb27c00f0426ff7076156105e6a4fdab2",
+          "modular/js/03-main.js": "33cf172ca92f84abe9dbdb56c5a42234b309701a1e3b2d0e97d0f068c5c23712",
+          "modular/js/08-v2-ui.js": "d3d8fc493dcf43476451ad1360dc273c19815eab8f1fddbbcd8eda7a978fefb2",
+          "modular/js/11-shipyard-ui.js": "51ed2a88f876ce6239c5236d20e333a1e7836c008f42ddf183934a72223bffed",
+          "modular/js/22-fleet-studio-ui.js": "4e1fd01e8de6eaef5a046325fd8a368a1c0c20c0a5f7e39e624e69a93489e8ee",
+          "Voidfront_Ancients_Ascendant.html": "72c549cb325998ca0b7d74884e18d15df47694b3f0cbbb78cba8be1565cfe3e7",
+          "tools/build_manifest.json": "63766486dbe2d3a835199d6615d389561cb192b4ba3fb06cffcfcf289093df41"
+        },
+        "candidate": {
+          "modular/index.html": "98cbf24e206f2cc5c8a066b82bdbfa906a8a666340b6ddf261caf8c2ae671b42",
+          "modular/css/01-voidfront.css": "11885524a0b1deaf416e1c475b5eb6f43a286c48bc62168691c9d08897264d1c",
+          "modular/css/02-living-fleets.css": "d593a398dd986eabb888e3e3fc255da7e334c397d4ff1cf066ddd29e00fdd64f",
+          "modular/css/03-v2.css": "0c270f0ce70c3f471b9be587b621531c99e27485b725a3ea8c89ca09cd351a36",
+          "modular/css/04-shipyard.css": "5085cb39108bde00770799384ef8e1fba8004eca7848ca8ab7cd3bda74c77823",
+          "modular/css/05-fleet-studio.css": "4bc69cdc1401a2318f38652af53f1aca537208c41d4e2f4810a037b2844fabc7",
+          "modular/css/06-catastrophe.css": "fade9f6a7ebda1ec5ae4f0f4765bd5c434dd7ed19e066546a75c597ce11969f8",
+          "modular/js/01-compute.js": "c4a101b9b749a7a3ce8dd5e7fe3449cccf0116b55d0b4b80db55ac430d89fb26",
+          "modular/js/02-renderer.js": "99eafdc4bc9885cfcf73c00dee0a180a27785e864b8ba95653234366dcdda759",
+          "modular/js/04-engine-core.js": "cdaecf2e14a18c72e49423a652a89f14d2b33dc069b3962eefeac17bef452d9e",
+          "modular/js/06-v2-core.js": "81aaf867ba12236e52282fd7f11af40d6165a21f7d62c50a798142688530de21",
+          "modular/js/24-faction-expansion.js": "a93df7a6446e38393532f77e9b7e1223c7fc1e2b01356d46afe2809753d2165a",
+          "modular/js/27-frontier-fleet.js": "f80849846d43a2c0772da7e0f9c3d3082dc99e2f671ba789459bd8b3d8a294be",
+          "modular/js/28-prismatic-synod.js": "3a3059d36e9d559ca25b0c1bb65c37ecf056de6bc0836a3651ed1b1606228ebd",
+          "modular/js/29-obsidian-dominion.js": "97c76e31d2ec760cf475bfcb156032d22d2ac154b90fec7b70e626340d0f0865",
+          "modular/js/30-free-worlds.js": "8fd9ef9cea4e96a5b62a81b62d05a0ec22603cf421def822b3fa3c05e9f148b3",
+          "modular/js/31-sporehost-communion.js": "1cfd16fd25a7e07b8a21cf453fe439e145253f30f572ab51552d22daecae05a2",
+          "modular/js/32-assimilation-conclave.js": "aa9998e715c50235767246496e8e4561eac4a945640f5a032f5e521d9ba9925a",
+          "modular/js/33-sci-fi-fleets.js": "f7822081af44ded1c9d3f065e99e2ed37c9017397ae6642187d8d1cc60aa0c1c",
+          "modular/js/05-save-codec.js": "5eafe5e470ad6dd4f8af53bf80cddb0832a04915a1a2dca64bbd3cc825e28801",
+          "modular/js/07-v2-assets.js": "6edf5e9194ac1ded61b0e54dfd49d96a3cf705a38e772cfe2a637a7040208903",
+          "modular/js/09-performance-core.js": "526cc29afafaf0d94fe40ab21de79cd59a8805167d1de5c77ab407d28d119122",
+          "modular/js/38-fleet-hulls.js": "70ced3f50d36a1e545f85b00bc56975ff642bd12e73e4dc98a5074a198fe311e",
+          "modular/js/10-component-core.js": "25dfb688b6e72d17dc451c0b018b6f414fa806701b650f3abd7e50ab5dd4d82b",
+          "modular/js/12-battle-pacing.js": "28bfe34292185254904f60a1e7d991153b091db8ae4dac1846bfbde104f08ff7",
+          "modular/js/13-combat-refinement.js": "99ec32553c79a1ddc8cd34fa28d1da3beba353cf6797a25d495757e89872b5f1",
+          "modular/js/14-veyra.js": "3eb6fbef958b42377eb4a75775c0baa89370d29f4279ebca7ab69f25569e1bbc",
+          "modular/js/15-frontline.js": "1c8f41fa618e74912e01ba929bcc53c136dab7fe62ab91d8589c4dd87a8e6287",
+          "modular/js/16-damage-presentation.js": "543a0eb73bb8d971de6138409970dab0e5cbcfbb61691e4afb4f8362b52a7bba",
+          "modular/js/17-fleet-teamwork.js": "146e41c6641558a843a08e50528350baa395dcf992aa7e75976f5b63fb578d77",
+          "modular/js/18-input-controller.js": "3b83a912e95be68dd1b20d963a305e73c70962e259daae3b700d9510741a686e",
+          "modular/js/19-hud-metrics.js": "92bbc28504de60023a887b7cd02101a60d36a467e1a6d4fa47969933a2adb9cf",
+          "modular/js/20-custom-factions.js": "d66eb1822efc46377f596063e6c896f1123c07303d61e199a2c101f7d3642a7f",
+          "modular/js/21-combat-presentation.js": "821c858ab6da7298087fcb8a8129fe654860365773122d182040b5b383336afb",
+          "modular/js/23-destruction-core.js": "8ed175348be4a29aeebfb5e5e2a225effb88936d63453f6651951dc3f2599439",
+          "modular/js/25-exotic-arsenal.js": "08b2034e65cea9fb6e3ea915b7ee5892ee728902b4490cd0927f0d92badbed31",
+          "modular/js/26-catastrophe-presentation.js": "6b46bf45215643848e6bdd800b3aceeaa94910b27f676f3b7eeb09a95c587647",
+          "modular/js/34-sci-fi-arsenal.js": "3bb6b25d432f4734d9ab8da54a833e23fa18392287653693fe996c3432ec72e2",
+          "modular/js/35-sci-fi-presentation.js": "5366d1f2b988293622818ee185652264efc5d7f6d4054d51bf1c490bd015276c",
+          "modular/js/36-sci-fi-resource-host.js": "73bd7baab18a5ea4c8a20fc6171ce4a46bf7748b6b221e6bdbf557ebf2dab9cb",
+          "modular/js/37-sci-fi-inspector.js": "45c234bdb7bb5e003669e120eb7c6a353d3cfc21195fbe2b590702dc2948514e",
+          "modular/js/39-capital-tactics.js": "fdcd3daf9002e9766321cafd8cf04789fcb77286e8e59dee00409448f1a174ce",
+          "modular/js/40-arena-armadas.js": "b99c06d2823a29681e051f4792eccf1fb27c00f0426ff7076156105e6a4fdab2",
+          "modular/js/03-main.js": "a16774f56cb6fe223a6ed16061ef56dc2ec41c50d27c9821b0fdefa072cd1de7",
+          "modular/js/08-v2-ui.js": "d3d8fc493dcf43476451ad1360dc273c19815eab8f1fddbbcd8eda7a978fefb2",
+          "modular/js/11-shipyard-ui.js": "51ed2a88f876ce6239c5236d20e333a1e7836c008f42ddf183934a72223bffed",
+          "modular/js/22-fleet-studio-ui.js": "4e1fd01e8de6eaef5a046325fd8a368a1c0c20c0a5f7e39e624e69a93489e8ee",
+          "Voidfront_Ancients_Ascendant.html": "e893ba498e7e8caba29e27a36c2255ddb6a8cb7044e9c32379e523285f040040",
+          "tools/build_manifest.json": "9a778100fb44da4daf1b6ee7d7fb4f038d345af430c62db4523535f48ed88225"
+        }
+      },
+      "harnessHashes": {
+        "tools/benchmark_engine.mjs": "8b01bf31710bd2ad9c4f9421d7fbc9f1a88d4166798268c4e50db469a6cfe8f1",
+        "tools/fixtures/vf069-engine-battles.mjs": "7efba1c36d5090d652e1af0f896ec7a0feea0547df1da23058fd41a92ed9b522",
+        "tools/harness.mjs": "b079a4c10965614f79170f3db0ddc1ad8e9a1d58acea791045139df4c3f0d3a6"
+      },
+      "schemaVersion": 2,
+      "measurement": "raw simulation/render/HUD batch means timed separately",
+      "prepareTicks": 0,
+      "ticks": 180,
+      "frames": 40,
+      "pairs": 5,
+      "checks": 188,
+      "failedChecks": [],
+      "fatal": null,
+      "cases": [
+        {
+          "key": "synod-dominion-1000-dense",
+          "variants": {
+            "reference": {
+              "runs": 5,
+              "firstTicks": {
+                "n": 5,
+                "mean": 22.108666666348775,
+                "p50": 22.459999999403955,
+                "p95": 23.565000000596047,
+                "p99": 23.565000000596047,
+                "max": 23.565000000596047,
+                "medianRunMean": 22.459999999403955,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "warmTicks": {
+                "n": 5,
+                "mean": 35.86988888879617,
+                "p50": 37.0105555554231,
+                "p95": 38.34722222222222,
+                "p99": 38.34722222222222,
+                "max": 38.34722222222222,
+                "medianRunMean": 37.0105555554231,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "render": {
+                "n": 5,
+                "mean": 17.7190000000596,
+                "p50": 17.840000000596046,
+                "p95": 18.875,
+                "p99": 18.875,
+                "max": 18.875,
+                "medianRunMean": 17.840000000596046,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "actors": [
+                1005,
+                1005,
+                1005,
+                1005,
+                1005
+              ],
+              "rounds": [
+                799,
+                799,
+                799,
+                799,
+                799
+              ],
+              "wrecks": [
+                42,
+                42,
+                42,
+                42,
+                42
+              ],
+              "heap": [
+                60073046,
+                86658624,
+                57242042,
+                85025320,
+                83394202
+              ]
+            },
+            "candidate": {
+              "runs": 5,
+              "firstTicks": {
+                "n": 5,
+                "mean": 18.015,
+                "p50": 17.956666666269303,
+                "p95": 18.590000000596046,
+                "p99": 18.590000000596046,
+                "max": 18.590000000596046,
+                "medianRunMean": 17.956666666269303,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "warmTicks": {
+                "n": 5,
+                "mean": 24.249111111031638,
+                "p50": 24.321666666534213,
+                "p95": 25.173333333267106,
+                "p99": 25.173333333267106,
+                "max": 25.173333333267106,
+                "medianRunMean": 24.321666666534213,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "render": {
+                "n": 5,
+                "mean": 17.6375,
+                "p50": 17.729999999701977,
+                "p95": 18.557500000298024,
+                "p99": 18.557500000298024,
+                "max": 18.557500000298024,
+                "medianRunMean": 17.729999999701977,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "actors": [
+                1005,
+                1005,
+                1005,
+                1005,
+                1005
+              ],
+              "rounds": [
+                799,
+                799,
+                799,
+                799,
+                799
+              ],
+              "wrecks": [
+                42,
+                42,
+                42,
+                42,
+                42
+              ],
+              "heap": [
+                55560478,
+                66457036,
+                67161728,
+                59147770,
+                77731326
+              ]
+            }
+          },
+          "pairs": [
+            {
+              "run": 0,
+              "referenceTickMs": 34.083888888690204,
+              "candidateTickMs": 24.658333333333335,
+              "costReductionPercent": 27.653990969570607,
+              "referenceRenderMs": 16.907500000298022,
+              "candidateRenderMs": 17.729999999701977,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 1,
+              "referenceTickMs": 38.34722222222222,
+              "candidateTickMs": 23.42222222222222,
+              "costReductionPercent": 38.92068091271279,
+              "referenceRenderMs": 17.072499999403952,
+              "candidateRenderMs": 17.147499999403955,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 2,
+              "referenceTickMs": 37.51777777771155,
+              "candidateTickMs": 23.669999999801316,
+              "costReductionPercent": 36.90990937671389,
+              "referenceRenderMs": 18.875,
+              "candidateRenderMs": 18.325,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 3,
+              "referenceTickMs": 37.0105555554231,
+              "candidateTickMs": 24.321666666534213,
+              "costReductionPercent": 34.284513427223075,
+              "referenceRenderMs": 17.9,
+              "candidateRenderMs": 18.557500000298024,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 4,
+              "referenceTickMs": 32.38999999993377,
+              "candidateTickMs": 25.173333333267106,
+              "costReductionPercent": 22.28053926113437,
+              "referenceRenderMs": 17.840000000596046,
+              "candidateRenderMs": 16.427500000596048,
+              "exactInitial": true,
+              "exactFuture": true
+            }
+          ],
+          "medianCostReductionPercent": 34.284513427223075,
+          "throughputGainPercent": 52.171132278316975
+        },
+        {
+          "key": "synod-dominion-2000-dense",
+          "variants": {
+            "reference": {
+              "runs": 5,
+              "firstTicks": {
+                "n": 5,
+                "mean": 40.683999999960264,
+                "p50": 39.893333333730695,
+                "p95": 43.31999999980132,
+                "p99": 43.31999999980132,
+                "max": 43.31999999980132,
+                "medianRunMean": 39.893333333730695,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "warmTicks": {
+                "n": 5,
+                "mean": 64.60055555555556,
+                "p50": 64.02777777777777,
+                "p95": 68.34500000013246,
+                "p99": 68.34500000013246,
+                "max": 68.34500000013246,
+                "medianRunMean": 64.02777777777777,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "render": {
+                "n": 5,
+                "mean": 22.765999999940398,
+                "p50": 22.720000000298022,
+                "p95": 23.794999998807906,
+                "p99": 23.794999998807906,
+                "max": 23.794999998807906,
+                "medianRunMean": 22.720000000298022,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "actors": [
+                1994,
+                1994,
+                1994,
+                1994,
+                1994
+              ],
+              "rounds": [
+                903,
+                903,
+                903,
+                903,
+                903
+              ],
+              "wrecks": [
+                41,
+                41,
+                41,
+                41,
+                41
+              ],
+              "heap": [
+                86218834,
+                83863467,
+                85401584,
+                70024284,
+                92728974
+              ]
+            },
+            "candidate": {
+              "runs": 5,
+              "firstTicks": {
+                "n": 5,
+                "mean": 31.548666667143504,
+                "p50": 30.006666667262714,
+                "p95": 36.936666667461395,
+                "p99": 36.936666667461395,
+                "max": 36.936666667461395,
+                "medianRunMean": 30.006666667262714,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "warmTicks": {
+                "n": 5,
+                "mean": 42.047777777777775,
+                "p50": 42.5894444445769,
+                "p95": 44.68388888902135,
+                "p99": 44.68388888902135,
+                "max": 44.68388888902135,
+                "medianRunMean": 42.5894444445769,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "render": {
+                "n": 5,
+                "mean": 22.700000000298026,
+                "p50": 22.692499999701976,
+                "p95": 24.670000000298025,
+                "p99": 24.670000000298025,
+                "max": 24.670000000298025,
+                "medianRunMean": 22.692499999701976,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "actors": [
+                1994,
+                1994,
+                1994,
+                1994,
+                1994
+              ],
+              "rounds": [
+                903,
+                903,
+                903,
+                903,
+                903
+              ],
+              "wrecks": [
+                41,
+                41,
+                41,
+                41,
+                41
+              ],
+              "heap": [
+                87489452,
+                81111508,
+                107577239,
+                83604278,
+                83674800
+              ]
+            }
+          },
+          "pairs": [
+            {
+              "run": 0,
+              "referenceTickMs": 64.02777777777777,
+              "candidateTickMs": 42.5894444445769,
+              "costReductionPercent": 33.48286334035711,
+              "referenceRenderMs": 21.8875,
+              "candidateRenderMs": 22.692499999701976,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 1,
+              "referenceTickMs": 63.35,
+              "candidateTickMs": 44.68388888902135,
+              "costReductionPercent": 29.465053056004187,
+              "referenceRenderMs": 23.794999998807906,
+              "candidateRenderMs": 24.670000000298025,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 2,
+              "referenceTickMs": 62.35611111091243,
+              "candidateTickMs": 40.912222222156,
+              "costReductionPercent": 34.3893942497702,
+              "referenceRenderMs": 21.857500000298025,
+              "candidateRenderMs": 20.8875,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 3,
+              "referenceTickMs": 64.92388888895512,
+              "candidateTickMs": 38.89499999980132,
+              "costReductionPercent": 40.091389062773544,
+              "referenceRenderMs": 23.570000000298023,
+              "candidateRenderMs": 21.66000000089407,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 4,
+              "referenceTickMs": 68.34500000013246,
+              "candidateTickMs": 43.15833333333333,
+              "costReductionPercent": 36.85224473882553,
+              "referenceRenderMs": 22.720000000298022,
+              "candidateRenderMs": 23.590000000596046,
+              "exactInitial": true,
+              "exactFuture": true
+            }
+          ],
+          "medianCostReductionPercent": 33.48286334035711,
+          "throughputGainPercent": 50.33719883596817
+        },
+        {
+          "key": "freeworlds-sporehost-1000-dense",
+          "variants": {
+            "reference": {
+              "runs": 5,
+              "firstTicks": {
+                "n": 5,
+                "mean": 14.114333333571754,
+                "p50": 14.02333333293597,
+                "p95": 14.62666666706403,
+                "p99": 14.62666666706403,
+                "max": 14.62666666706403,
+                "medianRunMean": 14.02333333293597,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "warmTicks": {
+                "n": 5,
+                "mean": 23.12188888894187,
+                "p50": 22.651666666732893,
+                "p95": 25.861666666467986,
+                "p99": 25.861666666467986,
+                "max": 25.861666666467986,
+                "medianRunMean": 22.651666666732893,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "render": {
+                "n": 5,
+                "mean": 15.267999999821185,
+                "p50": 15.1125,
+                "p95": 15.8875,
+                "p99": 15.8875,
+                "max": 15.8875,
+                "medianRunMean": 15.1125,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "actors": [
+                1024,
+                1024,
+                1024,
+                1024,
+                1024
+              ],
+              "rounds": [
+                568,
+                568,
+                568,
+                568,
+                568
+              ],
+              "wrecks": [
+                39,
+                39,
+                39,
+                39,
+                39
+              ],
+              "heap": [
+                85888002,
+                63279448,
+                84311998,
+                67805940,
+                59935844
+              ]
+            },
+            "candidate": {
+              "runs": 5,
+              "firstTicks": {
+                "n": 5,
+                "mean": 13.905666666626932,
+                "p50": 13.241666666666667,
+                "p95": 16.706666666269303,
+                "p99": 16.706666666269303,
+                "max": 16.706666666269303,
+                "medianRunMean": 13.241666666666667,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "warmTicks": {
+                "n": 5,
+                "mean": 23.214444444378216,
+                "p50": 23.154444444179536,
+                "p95": 25.373333333267105,
+                "p99": 25.373333333267105,
+                "max": 25.373333333267105,
+                "medianRunMean": 23.154444444179536,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "render": {
+                "n": 5,
+                "mean": 14.638500000238418,
+                "p50": 14.55,
+                "p95": 15.327500000596046,
+                "p99": 15.327500000596046,
+                "max": 15.327500000596046,
+                "medianRunMean": 14.55,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "actors": [
+                1024,
+                1024,
+                1024,
+                1024,
+                1024
+              ],
+              "rounds": [
+                568,
+                568,
+                568,
+                568,
+                568
+              ],
+              "wrecks": [
+                39,
+                39,
+                39,
+                39,
+                39
+              ],
+              "heap": [
+                84229234,
+                44639648,
+                83102542,
+                81408618,
+                83897852
+              ]
+            }
+          },
+          "pairs": [
+            {
+              "run": 0,
+              "referenceTickMs": 22.651666666732893,
+              "candidateTickMs": 21.534444444378217,
+              "costReductionPercent": 4.932185515494414,
+              "referenceRenderMs": 14.9875,
+              "candidateRenderMs": 14.170000000298023,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 1,
+              "referenceTickMs": 21.601666666732893,
+              "candidateTickMs": 23.154444444179536,
+              "costReductionPercent": -7.188231359193953,
+              "referenceRenderMs": 15.1125,
+              "candidateRenderMs": 14.75,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 2,
+              "referenceTickMs": 24.06888888908757,
+              "candidateTickMs": 23.660000000066226,
+              "costReductionPercent": 1.6988274402925496,
+              "referenceRenderMs": 15.267499999701977,
+              "candidateRenderMs": 14.395000000298023,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 3,
+              "referenceTickMs": 21.42555555568801,
+              "candidateTickMs": 22.35,
+              "costReductionPercent": -4.314681324875003,
+              "referenceRenderMs": 15.084999999403953,
+              "candidateRenderMs": 14.55,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 4,
+              "referenceTickMs": 25.861666666467986,
+              "candidateTickMs": 25.373333333267105,
+              "costReductionPercent": 1.8882515945271572,
+              "referenceRenderMs": 15.8875,
+              "candidateRenderMs": 15.327500000596046,
+              "exactInitial": true,
+              "exactFuture": true
+            }
+          ],
+          "medianCostReductionPercent": -2.2196061104194253,
+          "throughputGainPercent": -2.171409375244282
+        },
+        {
+          "key": "freeworlds-sporehost-2000-dense",
+          "variants": {
+            "reference": {
+              "runs": 5,
+              "firstTicks": {
+                "n": 5,
+                "mean": 27.343000000119208,
+                "p50": 27.186666666467985,
+                "p95": 29.935000000397363,
+                "p99": 29.935000000397363,
+                "max": 29.935000000397363,
+                "medianRunMean": 27.186666666467985,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "warmTicks": {
+                "n": 5,
+                "mean": 40.27311111112436,
+                "p50": 39.94333333339956,
+                "p95": 41.8355555554231,
+                "p99": 41.8355555554231,
+                "max": 41.8355555554231,
+                "medianRunMean": 39.94333333339956,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "render": {
+                "n": 5,
+                "mean": 17.97050000011921,
+                "p50": 18.18000000119209,
+                "p95": 18.334999999403955,
+                "p99": 18.334999999403955,
+                "max": 18.334999999403955,
+                "medianRunMean": 18.18000000119209,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "actors": [
+                2000,
+                2000,
+                2000,
+                2000,
+                2000
+              ],
+              "rounds": [
+                550,
+                550,
+                550,
+                550,
+                550
+              ],
+              "wrecks": [
+                21,
+                21,
+                21,
+                21,
+                21
+              ],
+              "heap": [
+                136005874,
+                126077818,
+                72289211,
+                108675784,
+                128584158
+              ]
+            },
+            "candidate": {
+              "runs": 5,
+              "firstTicks": {
+                "n": 5,
+                "mean": 27.42600000003974,
+                "p50": 27.22333333293597,
+                "p95": 28.42666666706403,
+                "p99": 28.42666666706403,
+                "max": 28.42666666706403,
+                "medianRunMean": 27.22333333293597,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "warmTicks": {
+                "n": 5,
+                "mean": 39.3274444444312,
+                "p50": 38.43166666660044,
+                "p95": 41.82055555548933,
+                "p99": 41.82055555548933,
+                "max": 41.82055555548933,
+                "medianRunMean": 38.43166666660044,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "render": {
+                "n": 5,
+                "mean": 18.02199999988079,
+                "p50": 18.205000001192094,
+                "p95": 18.679999999701977,
+                "p99": 18.679999999701977,
+                "max": 18.679999999701977,
+                "medianRunMean": 18.205000001192094,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "actors": [
+                2000,
+                2000,
+                2000,
+                2000,
+                2000
+              ],
+              "rounds": [
+                550,
+                550,
+                550,
+                550,
+                550
+              ],
+              "wrecks": [
+                21,
+                21,
+                21,
+                21,
+                21
+              ],
+              "heap": [
+                127979150,
+                119608618,
+                129572578,
+                113701612,
+                120980714
+              ]
+            }
+          },
+          "pairs": [
+            {
+              "run": 0,
+              "referenceTickMs": 39.937777777844005,
+              "candidateTickMs": 38.05222222208977,
+              "costReductionPercent": 4.72123302964611,
+              "referenceRenderMs": 18.2625,
+              "candidateRenderMs": 17.552500000596048,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 1,
+              "referenceTickMs": 39.94333333339956,
+              "candidateTickMs": 40.291111111309796,
+              "costReductionPercent": -0.8706779051397717,
+              "referenceRenderMs": 17.6125,
+              "candidateRenderMs": 17.44499999880791,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 2,
+              "referenceTickMs": 40.769444444444446,
+              "candidateTickMs": 38.041666666666664,
+              "costReductionPercent": 6.690740614567014,
+              "referenceRenderMs": 17.4625,
+              "candidateRenderMs": 18.679999999701977,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 3,
+              "referenceTickMs": 41.8355555554231,
+              "candidateTickMs": 41.82055555548933,
+              "costReductionPercent": 0.035854668916490695,
+              "referenceRenderMs": 18.18000000119209,
+              "candidateRenderMs": 18.22749999910593,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 4,
+              "referenceTickMs": 38.879444444510675,
+              "candidateTickMs": 38.43166666660044,
+              "costReductionPercent": 1.1517082723476402,
+              "referenceRenderMs": 18.334999999403955,
+              "candidateRenderMs": 18.205000001192094,
+              "exactInitial": true,
+              "exactFuture": true
+            }
+          ],
+          "medianCostReductionPercent": 3.784528081774041,
+          "throughputGainPercent": 3.9333882652371477
+        },
+        {
+          "key": "conclave-synod-1000-distributed",
+          "variants": {
+            "reference": {
+              "runs": 5,
+              "firstTicks": {
+                "n": 5,
+                "mean": 16.607333332896236,
+                "p50": 16.868333332737286,
+                "p95": 17.114999999602635,
+                "p99": 17.114999999602635,
+                "max": 17.114999999602635,
+                "medianRunMean": 16.868333332737286,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "warmTicks": {
+                "n": 5,
+                "mean": 33.26466666658719,
+                "p50": 33.27777777777778,
+                "p95": 35.04499999980132,
+                "p99": 35.04499999980132,
+                "max": 35.04499999980132,
+                "medianRunMean": 33.27777777777778,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "render": {
+                "n": 5,
+                "mean": 11.255000000596047,
+                "p50": 10.967500001192093,
+                "p95": 12.020000000298023,
+                "p99": 12.020000000298023,
+                "max": 12.020000000298023,
+                "medianRunMean": 10.967500001192093,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "actors": [
+                996,
+                996,
+                996,
+                996,
+                996
+              ],
+              "rounds": [
+                1236,
+                1236,
+                1236,
+                1236,
+                1236
+              ],
+              "wrecks": [
+                154,
+                154,
+                154,
+                154,
+                154
+              ],
+              "heap": [
+                83462853,
+                110237904,
+                97907868,
+                85180635,
+                99871264
+              ]
+            },
+            "candidate": {
+              "runs": 5,
+              "firstTicks": {
+                "n": 5,
+                "mean": 18.598000000119207,
+                "p50": 18.4,
+                "p95": 20.308333333333334,
+                "p99": 20.308333333333334,
+                "max": 20.308333333333334,
+                "medianRunMean": 18.4,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "warmTicks": {
+                "n": 5,
+                "mean": 33.80577777776453,
+                "p50": 32.9711111108462,
+                "p95": 36.19777777791023,
+                "p99": 36.19777777791023,
+                "max": 36.19777777791023,
+                "medianRunMean": 32.9711111108462,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "render": {
+                "n": 5,
+                "mean": 11.211999999582767,
+                "p50": 10.73500000089407,
+                "p95": 13.32749999910593,
+                "p99": 13.32749999910593,
+                "max": 13.32749999910593,
+                "medianRunMean": 10.73500000089407,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "actors": [
+                996,
+                996,
+                996,
+                996,
+                996
+              ],
+              "rounds": [
+                1236,
+                1236,
+                1236,
+                1236,
+                1236
+              ],
+              "wrecks": [
+                154,
+                154,
+                154,
+                154,
+                154
+              ],
+              "heap": [
+                79755464,
+                80241177,
+                144580660,
+                163853922,
+                110888533
+              ]
+            }
+          },
+          "pairs": [
+            {
+              "run": 0,
+              "referenceTickMs": 33.888888888888886,
+              "candidateTickMs": 32.9711111108462,
+              "costReductionPercent": 2.70819672209317,
+              "referenceRenderMs": 11.777500000596046,
+              "candidateRenderMs": 10.475,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 1,
+              "referenceTickMs": 33.27777777777778,
+              "candidateTickMs": 32.27166666653421,
+              "costReductionPercent": 3.02337228754328,
+              "referenceRenderMs": 10.825,
+              "candidateRenderMs": 10.73500000089407,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 2,
+              "referenceTickMs": 33.13333333333333,
+              "candidateTickMs": 32.64055555562178,
+              "costReductionPercent": 1.4872568743809378,
+              "referenceRenderMs": 10.68500000089407,
+              "candidateRenderMs": 13.32749999910593,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 3,
+              "referenceTickMs": 35.04499999980132,
+              "candidateTickMs": 34.94777777791023,
+              "costReductionPercent": 0.2774210925713727,
+              "referenceRenderMs": 12.020000000298023,
+              "candidateRenderMs": 10.67749999910593,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 4,
+              "referenceTickMs": 30.97833333313465,
+              "candidateTickMs": 36.19777777791023,
+              "costReductionPercent": -16.84869353249816,
+              "referenceRenderMs": 10.967500001192093,
+              "candidateRenderMs": 10.844999998807907,
+              "exactInitial": true,
+              "exactFuture": true
+            }
+          ],
+          "medianCostReductionPercent": 0.9215358939513196,
+          "throughputGainPercent": 0.9301071653320614
+        },
+        {
+          "key": "conclave-synod-2000-distributed",
+          "variants": {
+            "reference": {
+              "runs": 5,
+              "firstTicks": {
+                "n": 5,
+                "mean": 38.87066666682561,
+                "p50": 38.80333333412806,
+                "p95": 41.38333333333333,
+                "p99": 41.38333333333333,
+                "max": 41.38333333333333,
+                "medianRunMean": 38.80333333412806,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "warmTicks": {
+                "n": 5,
+                "mean": 58.35777777777778,
+                "p50": 58.34388888908757,
+                "p95": 59.30166666673289,
+                "p99": 59.30166666673289,
+                "max": 59.30166666673289,
+                "medianRunMean": 58.34388888908757,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "render": {
+                "n": 5,
+                "mean": 13.551500000059605,
+                "p50": 13.552500000596046,
+                "p95": 13.840000000596046,
+                "p99": 13.840000000596046,
+                "max": 13.840000000596046,
+                "medianRunMean": 13.552500000596046,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "actors": [
+                1957,
+                1957,
+                1957,
+                1957,
+                1957
+              ],
+              "rounds": [
+                1701,
+                1701,
+                1701,
+                1701,
+                1701
+              ],
+              "wrecks": [
+                222,
+                222,
+                222,
+                222,
+                222
+              ],
+              "heap": [
+                174530755,
+                157338701,
+                165779506,
+                156476593,
+                88732224
+              ]
+            },
+            "candidate": {
+              "runs": 5,
+              "firstTicks": {
+                "n": 5,
+                "mean": 37.97633333325386,
+                "p50": 38.67833333313465,
+                "p95": 39.9316666662693,
+                "p99": 39.9316666662693,
+                "max": 39.9316666662693,
+                "medianRunMean": 38.67833333313465,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "warmTicks": {
+                "n": 5,
+                "mean": 56.83088888890213,
+                "p50": 56.72222222222222,
+                "p95": 58.604999999867545,
+                "p99": 58.604999999867545,
+                "max": 58.604999999867545,
+                "medianRunMean": 56.72222222222222,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "render": {
+                "n": 5,
+                "mean": 14.132999999821186,
+                "p50": 14.3,
+                "p95": 14.704999999701977,
+                "p99": 14.704999999701977,
+                "max": 14.704999999701977,
+                "medianRunMean": 14.3,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "actors": [
+                1957,
+                1957,
+                1957,
+                1957,
+                1957
+              ],
+              "rounds": [
+                1701,
+                1701,
+                1701,
+                1701,
+                1701
+              ],
+              "wrecks": [
+                222,
+                222,
+                222,
+                222,
+                222
+              ],
+              "heap": [
+                173416999,
+                107425070,
+                165327419,
+                170475245,
+                147734404
+              ]
+            }
+          },
+          "pairs": [
+            {
+              "run": 0,
+              "referenceTickMs": 58.28999999993377,
+              "candidateTickMs": 55.44777777791023,
+              "costReductionPercent": 4.87600312579648,
+              "referenceRenderMs": 13.15,
+              "candidateRenderMs": 14.3,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 1,
+              "referenceTickMs": 58.48499999973509,
+              "candidateTickMs": 58.604999999867545,
+              "costReductionPercent": -0.20518081582114878,
+              "referenceRenderMs": 13.552500000596046,
+              "candidateRenderMs": 14.704999999701977,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 2,
+              "referenceTickMs": 58.34388888908757,
+              "candidateTickMs": 56.83222222228845,
+              "costReductionPercent": 2.5909597313144794,
+              "referenceRenderMs": 13.767499999701977,
+              "candidateRenderMs": 13.1625,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 3,
+              "referenceTickMs": 59.30166666673289,
+              "candidateTickMs": 56.547222222222224,
+              "costReductionPercent": 4.644801064344895,
+              "referenceRenderMs": 13.840000000596046,
+              "candidateRenderMs": 14.145000000298023,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 4,
+              "referenceTickMs": 57.36833333339956,
+              "candidateTickMs": 56.72222222222222,
+              "costReductionPercent": 1.1262504479996438,
+              "referenceRenderMs": 13.447499999403954,
+              "candidateRenderMs": 14.35249999910593,
+              "exactInitial": true,
+              "exactFuture": true
+            }
+          ],
+          "medianCostReductionPercent": 2.7794970437232225,
+          "throughputGainPercent": 2.8589618025050223
+        }
+      ]
+    },
+    {
+      "file": "_scratch/vf069/final-v5-post-engagement/report.json",
+      "sha256": "f2260d4804494e9da1d5c43d545f7cd992dc6ccf7e89bdc917a110c7beb0c14d",
+      "mode": "ab",
+      "off": false,
+      "sourceParent": "55c714ed33203eb4ef3647a145f364bebe735773",
+      "sources": {
+        "reference": {
+          "modular/index.html": "98cbf24e206f2cc5c8a066b82bdbfa906a8a666340b6ddf261caf8c2ae671b42",
+          "modular/css/01-voidfront.css": "11885524a0b1deaf416e1c475b5eb6f43a286c48bc62168691c9d08897264d1c",
+          "modular/css/02-living-fleets.css": "d593a398dd986eabb888e3e3fc255da7e334c397d4ff1cf066ddd29e00fdd64f",
+          "modular/css/03-v2.css": "0c270f0ce70c3f471b9be587b621531c99e27485b725a3ea8c89ca09cd351a36",
+          "modular/css/04-shipyard.css": "5085cb39108bde00770799384ef8e1fba8004eca7848ca8ab7cd3bda74c77823",
+          "modular/css/05-fleet-studio.css": "4bc69cdc1401a2318f38652af53f1aca537208c41d4e2f4810a037b2844fabc7",
+          "modular/css/06-catastrophe.css": "fade9f6a7ebda1ec5ae4f0f4765bd5c434dd7ed19e066546a75c597ce11969f8",
+          "modular/js/01-compute.js": "c4a101b9b749a7a3ce8dd5e7fe3449cccf0116b55d0b4b80db55ac430d89fb26",
+          "modular/js/02-renderer.js": "99eafdc4bc9885cfcf73c00dee0a180a27785e864b8ba95653234366dcdda759",
+          "modular/js/04-engine-core.js": "cdaecf2e14a18c72e49423a652a89f14d2b33dc069b3962eefeac17bef452d9e",
+          "modular/js/06-v2-core.js": "741520ef8e8c8dbee679713011ca9a497bf06c9c73dc124af515e88745fef7a7",
+          "modular/js/24-faction-expansion.js": "a93df7a6446e38393532f77e9b7e1223c7fc1e2b01356d46afe2809753d2165a",
+          "modular/js/27-frontier-fleet.js": "f80849846d43a2c0772da7e0f9c3d3082dc99e2f671ba789459bd8b3d8a294be",
+          "modular/js/28-prismatic-synod.js": "3a3059d36e9d559ca25b0c1bb65c37ecf056de6bc0836a3651ed1b1606228ebd",
+          "modular/js/29-obsidian-dominion.js": "97c76e31d2ec760cf475bfcb156032d22d2ac154b90fec7b70e626340d0f0865",
+          "modular/js/30-free-worlds.js": "8fd9ef9cea4e96a5b62a81b62d05a0ec22603cf421def822b3fa3c05e9f148b3",
+          "modular/js/31-sporehost-communion.js": "1cfd16fd25a7e07b8a21cf453fe439e145253f30f572ab51552d22daecae05a2",
+          "modular/js/32-assimilation-conclave.js": "aa9998e715c50235767246496e8e4561eac4a945640f5a032f5e521d9ba9925a",
+          "modular/js/33-sci-fi-fleets.js": "f7822081af44ded1c9d3f065e99e2ed37c9017397ae6642187d8d1cc60aa0c1c",
+          "modular/js/05-save-codec.js": "5eafe5e470ad6dd4f8af53bf80cddb0832a04915a1a2dca64bbd3cc825e28801",
+          "modular/js/07-v2-assets.js": "6edf5e9194ac1ded61b0e54dfd49d96a3cf705a38e772cfe2a637a7040208903",
+          "modular/js/09-performance-core.js": "526cc29afafaf0d94fe40ab21de79cd59a8805167d1de5c77ab407d28d119122",
+          "modular/js/38-fleet-hulls.js": "70ced3f50d36a1e545f85b00bc56975ff642bd12e73e4dc98a5074a198fe311e",
+          "modular/js/10-component-core.js": "920aedaa1a0e26f11a52df9842a247c53389798a69eaa0b7be8020d443f3c16f",
+          "modular/js/12-battle-pacing.js": "28bfe34292185254904f60a1e7d991153b091db8ae4dac1846bfbde104f08ff7",
+          "modular/js/13-combat-refinement.js": "99ec32553c79a1ddc8cd34fa28d1da3beba353cf6797a25d495757e89872b5f1",
+          "modular/js/14-veyra.js": "3eb6fbef958b42377eb4a75775c0baa89370d29f4279ebca7ab69f25569e1bbc",
+          "modular/js/15-frontline.js": "1c8f41fa618e74912e01ba929bcc53c136dab7fe62ab91d8589c4dd87a8e6287",
+          "modular/js/16-damage-presentation.js": "543a0eb73bb8d971de6138409970dab0e5cbcfbb61691e4afb4f8362b52a7bba",
+          "modular/js/17-fleet-teamwork.js": "146e41c6641558a843a08e50528350baa395dcf992aa7e75976f5b63fb578d77",
+          "modular/js/18-input-controller.js": "3b83a912e95be68dd1b20d963a305e73c70962e259daae3b700d9510741a686e",
+          "modular/js/19-hud-metrics.js": "92bbc28504de60023a887b7cd02101a60d36a467e1a6d4fa47969933a2adb9cf",
+          "modular/js/20-custom-factions.js": "d66eb1822efc46377f596063e6c896f1123c07303d61e199a2c101f7d3642a7f",
+          "modular/js/21-combat-presentation.js": "821c858ab6da7298087fcb8a8129fe654860365773122d182040b5b383336afb",
+          "modular/js/23-destruction-core.js": "bdb9300571afe4b0b4fb07fa536aaffb13ae92fea4fb09e22181e8bab12afa60",
+          "modular/js/25-exotic-arsenal.js": "08b2034e65cea9fb6e3ea915b7ee5892ee728902b4490cd0927f0d92badbed31",
+          "modular/js/26-catastrophe-presentation.js": "6b46bf45215643848e6bdd800b3aceeaa94910b27f676f3b7eeb09a95c587647",
+          "modular/js/34-sci-fi-arsenal.js": "3bb6b25d432f4734d9ab8da54a833e23fa18392287653693fe996c3432ec72e2",
+          "modular/js/35-sci-fi-presentation.js": "5366d1f2b988293622818ee185652264efc5d7f6d4054d51bf1c490bd015276c",
+          "modular/js/36-sci-fi-resource-host.js": "73bd7baab18a5ea4c8a20fc6171ce4a46bf7748b6b221e6bdbf557ebf2dab9cb",
+          "modular/js/37-sci-fi-inspector.js": "45c234bdb7bb5e003669e120eb7c6a353d3cfc21195fbe2b590702dc2948514e",
+          "modular/js/39-capital-tactics.js": "fdcd3daf9002e9766321cafd8cf04789fcb77286e8e59dee00409448f1a174ce",
+          "modular/js/40-arena-armadas.js": "b99c06d2823a29681e051f4792eccf1fb27c00f0426ff7076156105e6a4fdab2",
+          "modular/js/03-main.js": "33cf172ca92f84abe9dbdb56c5a42234b309701a1e3b2d0e97d0f068c5c23712",
+          "modular/js/08-v2-ui.js": "d3d8fc493dcf43476451ad1360dc273c19815eab8f1fddbbcd8eda7a978fefb2",
+          "modular/js/11-shipyard-ui.js": "51ed2a88f876ce6239c5236d20e333a1e7836c008f42ddf183934a72223bffed",
+          "modular/js/22-fleet-studio-ui.js": "4e1fd01e8de6eaef5a046325fd8a368a1c0c20c0a5f7e39e624e69a93489e8ee",
+          "Voidfront_Ancients_Ascendant.html": "72c549cb325998ca0b7d74884e18d15df47694b3f0cbbb78cba8be1565cfe3e7",
+          "tools/build_manifest.json": "63766486dbe2d3a835199d6615d389561cb192b4ba3fb06cffcfcf289093df41"
+        },
+        "candidate": {
+          "modular/index.html": "98cbf24e206f2cc5c8a066b82bdbfa906a8a666340b6ddf261caf8c2ae671b42",
+          "modular/css/01-voidfront.css": "11885524a0b1deaf416e1c475b5eb6f43a286c48bc62168691c9d08897264d1c",
+          "modular/css/02-living-fleets.css": "d593a398dd986eabb888e3e3fc255da7e334c397d4ff1cf066ddd29e00fdd64f",
+          "modular/css/03-v2.css": "0c270f0ce70c3f471b9be587b621531c99e27485b725a3ea8c89ca09cd351a36",
+          "modular/css/04-shipyard.css": "5085cb39108bde00770799384ef8e1fba8004eca7848ca8ab7cd3bda74c77823",
+          "modular/css/05-fleet-studio.css": "4bc69cdc1401a2318f38652af53f1aca537208c41d4e2f4810a037b2844fabc7",
+          "modular/css/06-catastrophe.css": "fade9f6a7ebda1ec5ae4f0f4765bd5c434dd7ed19e066546a75c597ce11969f8",
+          "modular/js/01-compute.js": "c4a101b9b749a7a3ce8dd5e7fe3449cccf0116b55d0b4b80db55ac430d89fb26",
+          "modular/js/02-renderer.js": "99eafdc4bc9885cfcf73c00dee0a180a27785e864b8ba95653234366dcdda759",
+          "modular/js/04-engine-core.js": "cdaecf2e14a18c72e49423a652a89f14d2b33dc069b3962eefeac17bef452d9e",
+          "modular/js/06-v2-core.js": "81aaf867ba12236e52282fd7f11af40d6165a21f7d62c50a798142688530de21",
+          "modular/js/24-faction-expansion.js": "a93df7a6446e38393532f77e9b7e1223c7fc1e2b01356d46afe2809753d2165a",
+          "modular/js/27-frontier-fleet.js": "f80849846d43a2c0772da7e0f9c3d3082dc99e2f671ba789459bd8b3d8a294be",
+          "modular/js/28-prismatic-synod.js": "3a3059d36e9d559ca25b0c1bb65c37ecf056de6bc0836a3651ed1b1606228ebd",
+          "modular/js/29-obsidian-dominion.js": "97c76e31d2ec760cf475bfcb156032d22d2ac154b90fec7b70e626340d0f0865",
+          "modular/js/30-free-worlds.js": "8fd9ef9cea4e96a5b62a81b62d05a0ec22603cf421def822b3fa3c05e9f148b3",
+          "modular/js/31-sporehost-communion.js": "1cfd16fd25a7e07b8a21cf453fe439e145253f30f572ab51552d22daecae05a2",
+          "modular/js/32-assimilation-conclave.js": "aa9998e715c50235767246496e8e4561eac4a945640f5a032f5e521d9ba9925a",
+          "modular/js/33-sci-fi-fleets.js": "f7822081af44ded1c9d3f065e99e2ed37c9017397ae6642187d8d1cc60aa0c1c",
+          "modular/js/05-save-codec.js": "5eafe5e470ad6dd4f8af53bf80cddb0832a04915a1a2dca64bbd3cc825e28801",
+          "modular/js/07-v2-assets.js": "6edf5e9194ac1ded61b0e54dfd49d96a3cf705a38e772cfe2a637a7040208903",
+          "modular/js/09-performance-core.js": "526cc29afafaf0d94fe40ab21de79cd59a8805167d1de5c77ab407d28d119122",
+          "modular/js/38-fleet-hulls.js": "70ced3f50d36a1e545f85b00bc56975ff642bd12e73e4dc98a5074a198fe311e",
+          "modular/js/10-component-core.js": "25dfb688b6e72d17dc451c0b018b6f414fa806701b650f3abd7e50ab5dd4d82b",
+          "modular/js/12-battle-pacing.js": "28bfe34292185254904f60a1e7d991153b091db8ae4dac1846bfbde104f08ff7",
+          "modular/js/13-combat-refinement.js": "99ec32553c79a1ddc8cd34fa28d1da3beba353cf6797a25d495757e89872b5f1",
+          "modular/js/14-veyra.js": "3eb6fbef958b42377eb4a75775c0baa89370d29f4279ebca7ab69f25569e1bbc",
+          "modular/js/15-frontline.js": "1c8f41fa618e74912e01ba929bcc53c136dab7fe62ab91d8589c4dd87a8e6287",
+          "modular/js/16-damage-presentation.js": "543a0eb73bb8d971de6138409970dab0e5cbcfbb61691e4afb4f8362b52a7bba",
+          "modular/js/17-fleet-teamwork.js": "146e41c6641558a843a08e50528350baa395dcf992aa7e75976f5b63fb578d77",
+          "modular/js/18-input-controller.js": "3b83a912e95be68dd1b20d963a305e73c70962e259daae3b700d9510741a686e",
+          "modular/js/19-hud-metrics.js": "92bbc28504de60023a887b7cd02101a60d36a467e1a6d4fa47969933a2adb9cf",
+          "modular/js/20-custom-factions.js": "d66eb1822efc46377f596063e6c896f1123c07303d61e199a2c101f7d3642a7f",
+          "modular/js/21-combat-presentation.js": "821c858ab6da7298087fcb8a8129fe654860365773122d182040b5b383336afb",
+          "modular/js/23-destruction-core.js": "8ed175348be4a29aeebfb5e5e2a225effb88936d63453f6651951dc3f2599439",
+          "modular/js/25-exotic-arsenal.js": "08b2034e65cea9fb6e3ea915b7ee5892ee728902b4490cd0927f0d92badbed31",
+          "modular/js/26-catastrophe-presentation.js": "6b46bf45215643848e6bdd800b3aceeaa94910b27f676f3b7eeb09a95c587647",
+          "modular/js/34-sci-fi-arsenal.js": "3bb6b25d432f4734d9ab8da54a833e23fa18392287653693fe996c3432ec72e2",
+          "modular/js/35-sci-fi-presentation.js": "5366d1f2b988293622818ee185652264efc5d7f6d4054d51bf1c490bd015276c",
+          "modular/js/36-sci-fi-resource-host.js": "73bd7baab18a5ea4c8a20fc6171ce4a46bf7748b6b221e6bdbf557ebf2dab9cb",
+          "modular/js/37-sci-fi-inspector.js": "45c234bdb7bb5e003669e120eb7c6a353d3cfc21195fbe2b590702dc2948514e",
+          "modular/js/39-capital-tactics.js": "fdcd3daf9002e9766321cafd8cf04789fcb77286e8e59dee00409448f1a174ce",
+          "modular/js/40-arena-armadas.js": "b99c06d2823a29681e051f4792eccf1fb27c00f0426ff7076156105e6a4fdab2",
+          "modular/js/03-main.js": "a16774f56cb6fe223a6ed16061ef56dc2ec41c50d27c9821b0fdefa072cd1de7",
+          "modular/js/08-v2-ui.js": "d3d8fc493dcf43476451ad1360dc273c19815eab8f1fddbbcd8eda7a978fefb2",
+          "modular/js/11-shipyard-ui.js": "51ed2a88f876ce6239c5236d20e333a1e7836c008f42ddf183934a72223bffed",
+          "modular/js/22-fleet-studio-ui.js": "4e1fd01e8de6eaef5a046325fd8a368a1c0c20c0a5f7e39e624e69a93489e8ee",
+          "Voidfront_Ancients_Ascendant.html": "e893ba498e7e8caba29e27a36c2255ddb6a8cb7044e9c32379e523285f040040",
+          "tools/build_manifest.json": "9a778100fb44da4daf1b6ee7d7fb4f038d345af430c62db4523535f48ed88225"
+        }
+      },
+      "harnessHashes": {
+        "tools/benchmark_engine.mjs": "8b01bf31710bd2ad9c4f9421d7fbc9f1a88d4166798268c4e50db469a6cfe8f1",
+        "tools/fixtures/vf069-engine-battles.mjs": "7efba1c36d5090d652e1af0f896ec7a0feea0547df1da23058fd41a92ed9b522",
+        "tools/harness.mjs": "b079a4c10965614f79170f3db0ddc1ad8e9a1d58acea791045139df4c3f0d3a6"
+      },
+      "schemaVersion": 2,
+      "measurement": "raw simulation/render/HUD batch means timed separately",
+      "prepareTicks": 1200,
+      "ticks": 180,
+      "frames": 40,
+      "pairs": 5,
+      "checks": 95,
+      "failedChecks": [],
+      "fatal": null,
+      "cases": [
+        {
+          "key": "synod-dominion-2000-dense",
+          "variants": {
+            "reference": {
+              "runs": 5,
+              "firstTicks": {
+                "n": 5,
+                "mean": 73.85299999992053,
+                "p50": 74.05,
+                "p95": 75.47666666607061,
+                "p99": 75.47666666607061,
+                "max": 75.47666666607061,
+                "medianRunMean": 74.05,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "warmTicks": {
+                "n": 5,
+                "mean": 69.61077777776453,
+                "p50": 70.0661111113098,
+                "p95": 71.05166666640176,
+                "p99": 71.05166666640176,
+                "max": 71.05166666640176,
+                "medianRunMean": 70.0661111113098,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "render": {
+                "n": 5,
+                "mean": 26.306500000059607,
+                "p50": 26.045000000298025,
+                "p95": 28.782499998807907,
+                "p99": 28.782499998807907,
+                "max": 28.782499998807907,
+                "medianRunMean": 26.045000000298025,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "actors": [
+                1682,
+                1682,
+                1682,
+                1682,
+                1682
+              ],
+              "rounds": [
+                1065,
+                1065,
+                1065,
+                1065,
+                1065
+              ],
+              "wrecks": [
+                221,
+                221,
+                221,
+                221,
+                221
+              ],
+              "heap": [
+                82054179,
+                89748812,
+                109431151,
+                81412536,
+                89445080
+              ]
+            },
+            "candidate": {
+              "runs": 5,
+              "firstTicks": {
+                "n": 5,
+                "mean": 61.41866666654746,
+                "p50": 61.6933333337307,
+                "p95": 62.70333333313465,
+                "p99": 62.70333333313465,
+                "max": 62.70333333313465,
+                "medianRunMean": 61.6933333337307,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "warmTicks": {
+                "n": 5,
+                "mean": 56.50755555563503,
+                "p50": 56.38555555575424,
+                "p95": 59.51000000006623,
+                "p99": 59.51000000006623,
+                "max": 59.51000000006623,
+                "medianRunMean": 56.38555555575424,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "render": {
+                "n": 5,
+                "mean": 26.802000000178815,
+                "p50": 26.432500000298024,
+                "p95": 28.727500000596045,
+                "p99": 28.727500000596045,
+                "max": 28.727500000596045,
+                "medianRunMean": 26.432500000298024,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "actors": [
+                1682,
+                1682,
+                1682,
+                1682,
+                1682
+              ],
+              "rounds": [
+                1065,
+                1065,
+                1065,
+                1065,
+                1065
+              ],
+              "wrecks": [
+                221,
+                221,
+                221,
+                221,
+                221
+              ],
+              "heap": [
+                96206940,
+                96003230,
+                136007001,
+                156389134,
+                82447154
+              ]
+            }
+          },
+          "pairs": [
+            {
+              "run": 0,
+              "referenceTickMs": 70.75499999986755,
+              "candidateTickMs": 56.38555555575424,
+              "costReductionPercent": 20.30873357945051,
+              "referenceRenderMs": 24.990000000596048,
+              "candidateRenderMs": 27.667499999701977,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 1,
+              "referenceTickMs": 67.56666666666666,
+              "candidateTickMs": 56.457777777645326,
+              "costReductionPercent": 16.441374774081897,
+              "referenceRenderMs": 24.840000000596046,
+              "candidateRenderMs": 28.727500000596045,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 2,
+              "referenceTickMs": 68.6144444445769,
+              "candidateTickMs": 55.58666666679912,
+              "costReductionPercent": 18.986931808944295,
+              "referenceRenderMs": 26.045000000298025,
+              "candidateRenderMs": 25.4875,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 3,
+              "referenceTickMs": 71.05166666640176,
+              "candidateTickMs": 54.59777777791023,
+              "costReductionPercent": 23.157639588871305,
+              "referenceRenderMs": 26.875,
+              "candidateRenderMs": 25.695000000298023,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 4,
+              "referenceTickMs": 70.0661111113098,
+              "candidateTickMs": 59.51000000006623,
+              "costReductionPercent": 15.06592979660839,
+              "referenceRenderMs": 28.782499998807907,
+              "candidateRenderMs": 26.432500000298024,
+              "exactInitial": true,
+              "exactFuture": true
+            }
+          ],
+          "medianCostReductionPercent": 19.525210317184705,
+          "throughputGainPercent": 24.262517981273014
+        },
+        {
+          "key": "freeworlds-sporehost-2000-dense",
+          "variants": {
+            "reference": {
+              "runs": 5,
+              "firstTicks": {
+                "n": 5,
+                "mean": 49.95333333333333,
+                "p50": 49.891666666666666,
+                "p95": 52.494999999801315,
+                "p99": 52.494999999801315,
+                "max": 52.494999999801315,
+                "medianRunMean": 49.891666666666666,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "warmTicks": {
+                "n": 5,
+                "mean": 45.6225555555688,
+                "p50": 44.87777777777778,
+                "p95": 48.55555555555556,
+                "p99": 48.55555555555556,
+                "max": 48.55555555555556,
+                "medianRunMean": 44.87777777777778,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "render": {
+                "n": 5,
+                "mean": 19.744499999880794,
+                "p50": 19.64750000089407,
+                "p95": 21.01499999910593,
+                "p99": 21.01499999910593,
+                "max": 21.01499999910593,
+                "medianRunMean": 19.64750000089407,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "actors": [
+                1809,
+                1809,
+                1809,
+                1809,
+                1809
+              ],
+              "rounds": [
+                583,
+                583,
+                583,
+                583,
+                583
+              ],
+              "wrecks": [
+                133,
+                133,
+                133,
+                133,
+                133
+              ],
+              "heap": [
+                109449646,
+                116616938,
+                137791544,
+                106486740,
+                138820201
+              ]
+            },
+            "candidate": {
+              "runs": 5,
+              "firstTicks": {
+                "n": 5,
+                "mean": 49.02700000007947,
+                "p50": 49.77166666686535,
+                "p95": 50.460000000397365,
+                "p99": 50.460000000397365,
+                "max": 50.460000000397365,
+                "medianRunMean": 49.77166666686535,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "warmTicks": {
+                "n": 5,
+                "mean": 44.02855555554231,
+                "p50": 43.92555555568801,
+                "p95": 46.263888888888886,
+                "p99": 46.263888888888886,
+                "max": 46.263888888888886,
+                "medianRunMean": 43.92555555568801,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "render": {
+                "n": 5,
+                "mean": 18.207999999821187,
+                "p50": 17.904999999701978,
+                "p95": 18.915000000596045,
+                "p99": 18.915000000596045,
+                "max": 18.915000000596045,
+                "medianRunMean": 17.904999999701978,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "actors": [
+                1809,
+                1809,
+                1809,
+                1809,
+                1809
+              ],
+              "rounds": [
+                583,
+                583,
+                583,
+                583,
+                583
+              ],
+              "wrecks": [
+                133,
+                133,
+                133,
+                133,
+                133
+              ],
+              "heap": [
+                107976564,
+                139973022,
+                137473797,
+                156448792,
+                168420127
+              ]
+            }
+          },
+          "pairs": [
+            {
+              "run": 0,
+              "referenceTickMs": 44.87777777777778,
+              "candidateTickMs": 45.09944444431199,
+              "costReductionPercent": -0.4939341418192411,
+              "referenceRenderMs": 19.64750000089407,
+              "candidateRenderMs": 17.85,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 1,
+              "referenceTickMs": 43.425,
+              "candidateTickMs": 46.263888888888886,
+              "costReductionPercent": -6.537452824154033,
+              "referenceRenderMs": 19.83999999910593,
+              "candidateRenderMs": 18.70249999910593,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 2,
+              "referenceTickMs": 44.72944444451067,
+              "candidateTickMs": 42.81722222202354,
+              "costReductionPercent": 4.275086011540674,
+              "referenceRenderMs": 19.117499999701977,
+              "candidateRenderMs": 18.915000000596045,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 3,
+              "referenceTickMs": 48.55555555555556,
+              "candidateTickMs": 43.92555555568801,
+              "costReductionPercent": 9.535469107278704,
+              "referenceRenderMs": 21.01499999910593,
+              "candidateRenderMs": 17.667499999701977,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 4,
+              "referenceTickMs": 46.525,
+              "candidateTickMs": 42.03666666679912,
+              "costReductionPercent": 9.647143112736977,
+              "referenceRenderMs": 19.102500000596045,
+              "candidateRenderMs": 17.904999999701978,
+              "exactInitial": true,
+              "exactFuture": true
+            }
+          ],
+          "medianCostReductionPercent": 2.1218123294894697,
+          "throughputGainPercent": 2.167809171776014
+        },
+        {
+          "key": "conclave-synod-2000-distributed",
+          "variants": {
+            "reference": {
+              "runs": 5,
+              "firstTicks": {
+                "n": 5,
+                "mean": 69.37466666678587,
+                "p50": 68.625,
+                "p95": 72.61499999960263,
+                "p99": 72.61499999960263,
+                "max": 72.61499999960263,
+                "medianRunMean": 68.625,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "warmTicks": {
+                "n": 5,
+                "mean": 60.9992222223017,
+                "p50": 61.13500000006623,
+                "p95": 64.25277777777778,
+                "p99": 64.25277777777778,
+                "max": 64.25277777777778,
+                "medianRunMean": 61.13500000006623,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "render": {
+                "n": 5,
+                "mean": 14.202499999701976,
+                "p50": 14.144999998807908,
+                "p95": 15.954999999701977,
+                "p99": 15.954999999701977,
+                "max": 15.954999999701977,
+                "medianRunMean": 14.144999998807908,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "actors": [
+                1413,
+                1413,
+                1413,
+                1413,
+                1413
+              ],
+              "rounds": [
+                1608,
+                1608,
+                1608,
+                1608,
+                1608
+              ],
+              "wrecks": [
+                379,
+                379,
+                379,
+                379,
+                379
+              ],
+              "heap": [
+                115846327,
+                221795006,
+                214877585,
+                190203594,
+                106291400
+              ]
+            },
+            "candidate": {
+              "runs": 5,
+              "firstTicks": {
+                "n": 5,
+                "mean": 69.8930000001192,
+                "p50": 69.37333333293597,
+                "p95": 77.08166666726271,
+                "p99": 77.08166666726271,
+                "max": 77.08166666726271,
+                "medianRunMean": 69.37333333293597,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "warmTicks": {
+                "n": 5,
+                "mean": 56.3847777777248,
+                "p50": 56.731111111243564,
+                "p95": 57.356111111243564,
+                "p99": 57.356111111243564,
+                "max": 57.356111111243564,
+                "medianRunMean": 56.731111111243564,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "render": {
+                "n": 5,
+                "mean": 14.435499999523163,
+                "p50": 14.8875,
+                "p95": 15.679999999701977,
+                "p99": 15.679999999701977,
+                "max": 15.679999999701977,
+                "medianRunMean": 14.8875,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "actors": [
+                1413,
+                1413,
+                1413,
+                1413,
+                1413
+              ],
+              "rounds": [
+                1608,
+                1608,
+                1608,
+                1608,
+                1608
+              ],
+              "wrecks": [
+                379,
+                379,
+                379,
+                379,
+                379
+              ],
+              "heap": [
+                121666690,
+                157124502,
+                113538384,
+                110642534,
+                228614113
+              ]
+            }
+          },
+          "pairs": [
+            {
+              "run": 0,
+              "referenceTickMs": 61.3022222224209,
+              "candidateTickMs": 56.731111111243564,
+              "costReductionPercent": 7.456680925190806,
+              "referenceRenderMs": 15.954999999701977,
+              "candidateRenderMs": 13.934999999403953,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 1,
+              "referenceTickMs": 58.8605555554231,
+              "candidateTickMs": 56.54499999980132,
+              "costReductionPercent": 3.9339682301188117,
+              "referenceRenderMs": 13.145000000298023,
+              "candidateRenderMs": 14.8875,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 2,
+              "referenceTickMs": 61.13500000006623,
+              "candidateTickMs": 54.204999999867546,
+              "costReductionPercent": 11.335568823409137,
+              "referenceRenderMs": 12.942499999701976,
+              "candidateRenderMs": 15.679999999701977,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 3,
+              "referenceTickMs": 59.44555555582046,
+              "candidateTickMs": 57.356111111243564,
+              "costReductionPercent": 3.514887572402059,
+              "referenceRenderMs": 14.144999998807908,
+              "candidateRenderMs": 14.944999998807907,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 4,
+              "referenceTickMs": 64.25277777777778,
+              "candidateTickMs": 57.086666666467984,
+              "costReductionPercent": 11.152998141332093,
+              "referenceRenderMs": 14.825,
+              "candidateRenderMs": 12.729999999701977,
+              "exactInitial": true,
+              "exactFuture": true
+            }
+          ],
+          "medianCostReductionPercent": 7.203547703963187,
+          "throughputGainPercent": 7.762740412728952
+        }
+      ]
+    },
+    {
+      "file": "_scratch/vf069/final-v5-live/report.json",
+      "sha256": "d547d3ff14b5818c40a94e46cecf598e36cae0d49a4d0e11a22ea258e12361b7",
+      "mode": "live",
+      "off": false,
+      "sourceParent": "55c714ed33203eb4ef3647a145f364bebe735773",
+      "sources": {
+        "reference": {
+          "modular/index.html": "98cbf24e206f2cc5c8a066b82bdbfa906a8a666340b6ddf261caf8c2ae671b42",
+          "modular/css/01-voidfront.css": "11885524a0b1deaf416e1c475b5eb6f43a286c48bc62168691c9d08897264d1c",
+          "modular/css/02-living-fleets.css": "d593a398dd986eabb888e3e3fc255da7e334c397d4ff1cf066ddd29e00fdd64f",
+          "modular/css/03-v2.css": "0c270f0ce70c3f471b9be587b621531c99e27485b725a3ea8c89ca09cd351a36",
+          "modular/css/04-shipyard.css": "5085cb39108bde00770799384ef8e1fba8004eca7848ca8ab7cd3bda74c77823",
+          "modular/css/05-fleet-studio.css": "4bc69cdc1401a2318f38652af53f1aca537208c41d4e2f4810a037b2844fabc7",
+          "modular/css/06-catastrophe.css": "fade9f6a7ebda1ec5ae4f0f4765bd5c434dd7ed19e066546a75c597ce11969f8",
+          "modular/js/01-compute.js": "c4a101b9b749a7a3ce8dd5e7fe3449cccf0116b55d0b4b80db55ac430d89fb26",
+          "modular/js/02-renderer.js": "99eafdc4bc9885cfcf73c00dee0a180a27785e864b8ba95653234366dcdda759",
+          "modular/js/04-engine-core.js": "cdaecf2e14a18c72e49423a652a89f14d2b33dc069b3962eefeac17bef452d9e",
+          "modular/js/06-v2-core.js": "741520ef8e8c8dbee679713011ca9a497bf06c9c73dc124af515e88745fef7a7",
+          "modular/js/24-faction-expansion.js": "a93df7a6446e38393532f77e9b7e1223c7fc1e2b01356d46afe2809753d2165a",
+          "modular/js/27-frontier-fleet.js": "f80849846d43a2c0772da7e0f9c3d3082dc99e2f671ba789459bd8b3d8a294be",
+          "modular/js/28-prismatic-synod.js": "3a3059d36e9d559ca25b0c1bb65c37ecf056de6bc0836a3651ed1b1606228ebd",
+          "modular/js/29-obsidian-dominion.js": "97c76e31d2ec760cf475bfcb156032d22d2ac154b90fec7b70e626340d0f0865",
+          "modular/js/30-free-worlds.js": "8fd9ef9cea4e96a5b62a81b62d05a0ec22603cf421def822b3fa3c05e9f148b3",
+          "modular/js/31-sporehost-communion.js": "1cfd16fd25a7e07b8a21cf453fe439e145253f30f572ab51552d22daecae05a2",
+          "modular/js/32-assimilation-conclave.js": "aa9998e715c50235767246496e8e4561eac4a945640f5a032f5e521d9ba9925a",
+          "modular/js/33-sci-fi-fleets.js": "f7822081af44ded1c9d3f065e99e2ed37c9017397ae6642187d8d1cc60aa0c1c",
+          "modular/js/05-save-codec.js": "5eafe5e470ad6dd4f8af53bf80cddb0832a04915a1a2dca64bbd3cc825e28801",
+          "modular/js/07-v2-assets.js": "6edf5e9194ac1ded61b0e54dfd49d96a3cf705a38e772cfe2a637a7040208903",
+          "modular/js/09-performance-core.js": "526cc29afafaf0d94fe40ab21de79cd59a8805167d1de5c77ab407d28d119122",
+          "modular/js/38-fleet-hulls.js": "70ced3f50d36a1e545f85b00bc56975ff642bd12e73e4dc98a5074a198fe311e",
+          "modular/js/10-component-core.js": "920aedaa1a0e26f11a52df9842a247c53389798a69eaa0b7be8020d443f3c16f",
+          "modular/js/12-battle-pacing.js": "28bfe34292185254904f60a1e7d991153b091db8ae4dac1846bfbde104f08ff7",
+          "modular/js/13-combat-refinement.js": "99ec32553c79a1ddc8cd34fa28d1da3beba353cf6797a25d495757e89872b5f1",
+          "modular/js/14-veyra.js": "3eb6fbef958b42377eb4a75775c0baa89370d29f4279ebca7ab69f25569e1bbc",
+          "modular/js/15-frontline.js": "1c8f41fa618e74912e01ba929bcc53c136dab7fe62ab91d8589c4dd87a8e6287",
+          "modular/js/16-damage-presentation.js": "543a0eb73bb8d971de6138409970dab0e5cbcfbb61691e4afb4f8362b52a7bba",
+          "modular/js/17-fleet-teamwork.js": "146e41c6641558a843a08e50528350baa395dcf992aa7e75976f5b63fb578d77",
+          "modular/js/18-input-controller.js": "3b83a912e95be68dd1b20d963a305e73c70962e259daae3b700d9510741a686e",
+          "modular/js/19-hud-metrics.js": "92bbc28504de60023a887b7cd02101a60d36a467e1a6d4fa47969933a2adb9cf",
+          "modular/js/20-custom-factions.js": "d66eb1822efc46377f596063e6c896f1123c07303d61e199a2c101f7d3642a7f",
+          "modular/js/21-combat-presentation.js": "821c858ab6da7298087fcb8a8129fe654860365773122d182040b5b383336afb",
+          "modular/js/23-destruction-core.js": "bdb9300571afe4b0b4fb07fa536aaffb13ae92fea4fb09e22181e8bab12afa60",
+          "modular/js/25-exotic-arsenal.js": "08b2034e65cea9fb6e3ea915b7ee5892ee728902b4490cd0927f0d92badbed31",
+          "modular/js/26-catastrophe-presentation.js": "6b46bf45215643848e6bdd800b3aceeaa94910b27f676f3b7eeb09a95c587647",
+          "modular/js/34-sci-fi-arsenal.js": "3bb6b25d432f4734d9ab8da54a833e23fa18392287653693fe996c3432ec72e2",
+          "modular/js/35-sci-fi-presentation.js": "5366d1f2b988293622818ee185652264efc5d7f6d4054d51bf1c490bd015276c",
+          "modular/js/36-sci-fi-resource-host.js": "73bd7baab18a5ea4c8a20fc6171ce4a46bf7748b6b221e6bdbf557ebf2dab9cb",
+          "modular/js/37-sci-fi-inspector.js": "45c234bdb7bb5e003669e120eb7c6a353d3cfc21195fbe2b590702dc2948514e",
+          "modular/js/39-capital-tactics.js": "fdcd3daf9002e9766321cafd8cf04789fcb77286e8e59dee00409448f1a174ce",
+          "modular/js/40-arena-armadas.js": "b99c06d2823a29681e051f4792eccf1fb27c00f0426ff7076156105e6a4fdab2",
+          "modular/js/03-main.js": "33cf172ca92f84abe9dbdb56c5a42234b309701a1e3b2d0e97d0f068c5c23712",
+          "modular/js/08-v2-ui.js": "d3d8fc493dcf43476451ad1360dc273c19815eab8f1fddbbcd8eda7a978fefb2",
+          "modular/js/11-shipyard-ui.js": "51ed2a88f876ce6239c5236d20e333a1e7836c008f42ddf183934a72223bffed",
+          "modular/js/22-fleet-studio-ui.js": "4e1fd01e8de6eaef5a046325fd8a368a1c0c20c0a5f7e39e624e69a93489e8ee",
+          "Voidfront_Ancients_Ascendant.html": "72c549cb325998ca0b7d74884e18d15df47694b3f0cbbb78cba8be1565cfe3e7",
+          "tools/build_manifest.json": "63766486dbe2d3a835199d6615d389561cb192b4ba3fb06cffcfcf289093df41"
+        },
+        "candidate": {
+          "modular/index.html": "98cbf24e206f2cc5c8a066b82bdbfa906a8a666340b6ddf261caf8c2ae671b42",
+          "modular/css/01-voidfront.css": "11885524a0b1deaf416e1c475b5eb6f43a286c48bc62168691c9d08897264d1c",
+          "modular/css/02-living-fleets.css": "d593a398dd986eabb888e3e3fc255da7e334c397d4ff1cf066ddd29e00fdd64f",
+          "modular/css/03-v2.css": "0c270f0ce70c3f471b9be587b621531c99e27485b725a3ea8c89ca09cd351a36",
+          "modular/css/04-shipyard.css": "5085cb39108bde00770799384ef8e1fba8004eca7848ca8ab7cd3bda74c77823",
+          "modular/css/05-fleet-studio.css": "4bc69cdc1401a2318f38652af53f1aca537208c41d4e2f4810a037b2844fabc7",
+          "modular/css/06-catastrophe.css": "fade9f6a7ebda1ec5ae4f0f4765bd5c434dd7ed19e066546a75c597ce11969f8",
+          "modular/js/01-compute.js": "c4a101b9b749a7a3ce8dd5e7fe3449cccf0116b55d0b4b80db55ac430d89fb26",
+          "modular/js/02-renderer.js": "99eafdc4bc9885cfcf73c00dee0a180a27785e864b8ba95653234366dcdda759",
+          "modular/js/04-engine-core.js": "cdaecf2e14a18c72e49423a652a89f14d2b33dc069b3962eefeac17bef452d9e",
+          "modular/js/06-v2-core.js": "81aaf867ba12236e52282fd7f11af40d6165a21f7d62c50a798142688530de21",
+          "modular/js/24-faction-expansion.js": "a93df7a6446e38393532f77e9b7e1223c7fc1e2b01356d46afe2809753d2165a",
+          "modular/js/27-frontier-fleet.js": "f80849846d43a2c0772da7e0f9c3d3082dc99e2f671ba789459bd8b3d8a294be",
+          "modular/js/28-prismatic-synod.js": "3a3059d36e9d559ca25b0c1bb65c37ecf056de6bc0836a3651ed1b1606228ebd",
+          "modular/js/29-obsidian-dominion.js": "97c76e31d2ec760cf475bfcb156032d22d2ac154b90fec7b70e626340d0f0865",
+          "modular/js/30-free-worlds.js": "8fd9ef9cea4e96a5b62a81b62d05a0ec22603cf421def822b3fa3c05e9f148b3",
+          "modular/js/31-sporehost-communion.js": "1cfd16fd25a7e07b8a21cf453fe439e145253f30f572ab51552d22daecae05a2",
+          "modular/js/32-assimilation-conclave.js": "aa9998e715c50235767246496e8e4561eac4a945640f5a032f5e521d9ba9925a",
+          "modular/js/33-sci-fi-fleets.js": "f7822081af44ded1c9d3f065e99e2ed37c9017397ae6642187d8d1cc60aa0c1c",
+          "modular/js/05-save-codec.js": "5eafe5e470ad6dd4f8af53bf80cddb0832a04915a1a2dca64bbd3cc825e28801",
+          "modular/js/07-v2-assets.js": "6edf5e9194ac1ded61b0e54dfd49d96a3cf705a38e772cfe2a637a7040208903",
+          "modular/js/09-performance-core.js": "526cc29afafaf0d94fe40ab21de79cd59a8805167d1de5c77ab407d28d119122",
+          "modular/js/38-fleet-hulls.js": "70ced3f50d36a1e545f85b00bc56975ff642bd12e73e4dc98a5074a198fe311e",
+          "modular/js/10-component-core.js": "25dfb688b6e72d17dc451c0b018b6f414fa806701b650f3abd7e50ab5dd4d82b",
+          "modular/js/12-battle-pacing.js": "28bfe34292185254904f60a1e7d991153b091db8ae4dac1846bfbde104f08ff7",
+          "modular/js/13-combat-refinement.js": "99ec32553c79a1ddc8cd34fa28d1da3beba353cf6797a25d495757e89872b5f1",
+          "modular/js/14-veyra.js": "3eb6fbef958b42377eb4a75775c0baa89370d29f4279ebca7ab69f25569e1bbc",
+          "modular/js/15-frontline.js": "1c8f41fa618e74912e01ba929bcc53c136dab7fe62ab91d8589c4dd87a8e6287",
+          "modular/js/16-damage-presentation.js": "543a0eb73bb8d971de6138409970dab0e5cbcfbb61691e4afb4f8362b52a7bba",
+          "modular/js/17-fleet-teamwork.js": "146e41c6641558a843a08e50528350baa395dcf992aa7e75976f5b63fb578d77",
+          "modular/js/18-input-controller.js": "3b83a912e95be68dd1b20d963a305e73c70962e259daae3b700d9510741a686e",
+          "modular/js/19-hud-metrics.js": "92bbc28504de60023a887b7cd02101a60d36a467e1a6d4fa47969933a2adb9cf",
+          "modular/js/20-custom-factions.js": "d66eb1822efc46377f596063e6c896f1123c07303d61e199a2c101f7d3642a7f",
+          "modular/js/21-combat-presentation.js": "821c858ab6da7298087fcb8a8129fe654860365773122d182040b5b383336afb",
+          "modular/js/23-destruction-core.js": "8ed175348be4a29aeebfb5e5e2a225effb88936d63453f6651951dc3f2599439",
+          "modular/js/25-exotic-arsenal.js": "08b2034e65cea9fb6e3ea915b7ee5892ee728902b4490cd0927f0d92badbed31",
+          "modular/js/26-catastrophe-presentation.js": "6b46bf45215643848e6bdd800b3aceeaa94910b27f676f3b7eeb09a95c587647",
+          "modular/js/34-sci-fi-arsenal.js": "3bb6b25d432f4734d9ab8da54a833e23fa18392287653693fe996c3432ec72e2",
+          "modular/js/35-sci-fi-presentation.js": "5366d1f2b988293622818ee185652264efc5d7f6d4054d51bf1c490bd015276c",
+          "modular/js/36-sci-fi-resource-host.js": "73bd7baab18a5ea4c8a20fc6171ce4a46bf7748b6b221e6bdbf557ebf2dab9cb",
+          "modular/js/37-sci-fi-inspector.js": "45c234bdb7bb5e003669e120eb7c6a353d3cfc21195fbe2b590702dc2948514e",
+          "modular/js/39-capital-tactics.js": "fdcd3daf9002e9766321cafd8cf04789fcb77286e8e59dee00409448f1a174ce",
+          "modular/js/40-arena-armadas.js": "b99c06d2823a29681e051f4792eccf1fb27c00f0426ff7076156105e6a4fdab2",
+          "modular/js/03-main.js": "a16774f56cb6fe223a6ed16061ef56dc2ec41c50d27c9821b0fdefa072cd1de7",
+          "modular/js/08-v2-ui.js": "d3d8fc493dcf43476451ad1360dc273c19815eab8f1fddbbcd8eda7a978fefb2",
+          "modular/js/11-shipyard-ui.js": "51ed2a88f876ce6239c5236d20e333a1e7836c008f42ddf183934a72223bffed",
+          "modular/js/22-fleet-studio-ui.js": "4e1fd01e8de6eaef5a046325fd8a368a1c0c20c0a5f7e39e624e69a93489e8ee",
+          "Voidfront_Ancients_Ascendant.html": "e893ba498e7e8caba29e27a36c2255ddb6a8cb7044e9c32379e523285f040040",
+          "tools/build_manifest.json": "9a778100fb44da4daf1b6ee7d7fb4f038d345af430c62db4523535f48ed88225"
+        }
+      },
+      "harnessHashes": {
+        "tools/benchmark_engine.mjs": "8b01bf31710bd2ad9c4f9421d7fbc9f1a88d4166798268c4e50db469a6cfe8f1",
+        "tools/fixtures/vf069-engine-battles.mjs": "7efba1c36d5090d652e1af0f896ec7a0feea0547df1da23058fd41a92ed9b522",
+        "tools/harness.mjs": "b079a4c10965614f79170f3db0ddc1ad8e9a1d58acea791045139df4c3f0d3a6"
+      },
+      "schemaVersion": 2,
+      "measurement": "raw simulation/render/HUD batch means timed separately",
+      "prepareTicks": 0,
+      "ticks": 180,
+      "frames": 40,
+      "pairs": 5,
+      "checks": 125,
+      "failedChecks": [],
+      "fatal": null,
+      "cases": [
+        {
+          "key": "synod-dominion-2000-dense",
+          "variants": {
+            "reference": {
+              "runs": 5,
+              "firstTicks": {
+                "n": 5,
+                "mean": 38.81633333305518,
+                "p50": 38.29499999980132,
+                "p95": 42.163333333532016,
+                "p99": 42.163333333532016,
+                "max": 42.163333333532016,
+                "medianRunMean": 38.29499999980132,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "warmTicks": {
+                "n": 5,
+                "mean": 60.979999999933774,
+                "p50": 60.97333333326711,
+                "p95": 62.47555555535688,
+                "p99": 62.47555555535688,
+                "max": 62.47555555535688,
+                "medianRunMean": 60.97333333326711,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "render": {
+                "n": 5,
+                "mean": 22.493500000834466,
+                "p50": 22.36000000089407,
+                "p95": 23.152500000596046,
+                "p99": 23.152500000596046,
+                "max": 23.152500000596046,
+                "medianRunMean": 22.36000000089407,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "actors": [
+                1994,
+                1994,
+                1994,
+                1994,
+                1994
+              ],
+              "rounds": [
+                903,
+                903,
+                903,
+                903,
+                903
+              ],
+              "wrecks": [
+                41,
+                41,
+                41,
+                41,
+                41
+              ],
+              "heap": [
+                71353548,
+                69118400,
+                70120600,
+                90864714,
+                89731278
+              ],
+              "live": {
+                "work": {
+                  "n": 328,
+                  "mean": 77.52103658383939,
+                  "p50": 73.70000004768372,
+                  "p95": 103.69999998807907,
+                  "p99": 125.60000002384186,
+                  "max": 184.20000004768372
+                },
+                "intervals": {
+                  "n": 323,
+                  "mean": 92.46253869969041,
+                  "p50": 83.40000000000146,
+                  "p95": 116.70000000000073,
+                  "p99": 150,
+                  "max": 200
+                },
+                "actualSpeeds": [
+                  0.17893618309817058,
+                  0.1822278179054402,
+                  0.18419243986255213,
+                  0.1864648458922984,
+                  0.17211321718433875
+                ],
+                "framesAbove16_67ms": 323
+              }
+            },
+            "candidate": {
+              "runs": 5,
+              "firstTicks": {
+                "n": 5,
+                "mean": 29.18233333329359,
+                "p50": 28.503333333134652,
+                "p95": 30.468333333730698,
+                "p99": 30.468333333730698,
+                "max": 30.468333333730698,
+                "medianRunMean": 28.503333333134652,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "warmTicks": {
+                "n": 5,
+                "mean": 39.91866666674614,
+                "p50": 38.81833333339956,
+                "p95": 43.21166666679912,
+                "p99": 43.21166666679912,
+                "max": 43.21166666679912,
+                "medianRunMean": 38.81833333339956,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "render": {
+                "n": 5,
+                "mean": 22.393499999642373,
+                "p50": 22.347499999403954,
+                "p95": 22.682499998807906,
+                "p99": 22.682499998807906,
+                "max": 22.682499998807906,
+                "medianRunMean": 22.347499999403954,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "actors": [
+                1994,
+                1994,
+                1994,
+                1994,
+                1994
+              ],
+              "rounds": [
+                903,
+                903,
+                903,
+                903,
+                903
+              ],
+              "wrecks": [
+                41,
+                41,
+                41,
+                41,
+                41
+              ],
+              "heap": [
+                83952940,
+                85621167,
+                86843484,
+                85384188,
+                132442479
+              ],
+              "live": {
+                "work": {
+                  "n": 429,
+                  "mean": 55.645221444693476,
+                  "p50": 53.19999998807907,
+                  "p95": 69.80000001192093,
+                  "p99": 100.09999996423721,
+                  "max": 129.5
+                },
+                "intervals": {
+                  "n": 424,
+                  "mean": 70.4372641509434,
+                  "p50": 66.70000000000073,
+                  "p95": 83.40000000000146,
+                  "p99": 116.60000000000218,
+                  "max": 133.40000000000146
+                },
+                "actualSpeeds": [
+                  0.24800357125094954,
+                  0.23595773858198216,
+                  0.2362935975434871,
+                  0.2396100140461162,
+                  0.22494001599485206
+                ],
+                "framesAbove16_67ms": 424
+              }
+            }
+          },
+          "pairs": [
+            {
+              "run": 0,
+              "referenceTickMs": 59.20111111104488,
+              "candidateTickMs": 40.581111111243565,
+              "costReductionPercent": 31.452112384977625,
+              "referenceRenderMs": 23.152500000596046,
+              "candidateRenderMs": 22.682499998807906,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 1,
+              "referenceTickMs": 62.47555555535688,
+              "candidateTickMs": 38.67444444464313,
+              "costReductionPercent": 38.0966778112515,
+              "referenceRenderMs": 21.94750000089407,
+              "candidateRenderMs": 22.109999999403954,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 2,
+              "referenceTickMs": 60.50833333333333,
+              "candidateTickMs": 43.21166666679912,
+              "costReductionPercent": 28.585594270542703,
+              "referenceRenderMs": 22.36000000089407,
+              "candidateRenderMs": 22.347499999403954,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 3,
+              "referenceTickMs": 60.97333333326711,
+              "candidateTickMs": 38.30777777764532,
+              "costReductionPercent": 37.17289889948569,
+              "referenceRenderMs": 21.890000000596046,
+              "candidateRenderMs": 22.175,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 4,
+              "referenceTickMs": 61.74166666666667,
+              "candidateTickMs": 38.81833333339956,
+              "costReductionPercent": 37.127817519126104,
+              "referenceRenderMs": 23.11750000119209,
+              "candidateRenderMs": 22.652500000596046,
+              "exactInitial": true,
+              "exactFuture": true
+            }
+          ],
+          "medianCostReductionPercent": 36.335556527265936,
+          "throughputGainPercent": 57.0735477218576
+        },
+        {
+          "key": "freeworlds-sporehost-2000-dense",
+          "variants": {
+            "reference": {
+              "runs": 5,
+              "firstTicks": {
+                "n": 5,
+                "mean": 25.669999999999998,
+                "p50": 26.2,
+                "p95": 27.75500000019868,
+                "p99": 27.75500000019868,
+                "max": 27.75500000019868,
+                "medianRunMean": 26.2,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "warmTicks": {
+                "n": 5,
+                "mean": 37.01288888891538,
+                "p50": 37.17555555535687,
+                "p95": 38.21111111111111,
+                "p99": 38.21111111111111,
+                "max": 38.21111111111111,
+                "medianRunMean": 37.17555555535687,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "render": {
+                "n": 5,
+                "mean": 17.576500000059603,
+                "p50": 17.640000000596046,
+                "p95": 18.2,
+                "p99": 18.2,
+                "max": 18.2,
+                "medianRunMean": 17.640000000596046,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "actors": [
+                2000,
+                2000,
+                2000,
+                2000,
+                2000
+              ],
+              "rounds": [
+                550,
+                550,
+                550,
+                550,
+                550
+              ],
+              "wrecks": [
+                21,
+                21,
+                21,
+                21,
+                21
+              ],
+              "heap": [
+                108399578,
+                126353262,
+                136570488,
+                134884684,
+                111870188
+              ],
+              "live": {
+                "work": {
+                  "n": 459,
+                  "mean": 52.122440085691565,
+                  "p50": 49.60000002384186,
+                  "p95": 69.09999996423721,
+                  "p99": 100.19999998807907,
+                  "max": 113.60000002384186
+                },
+                "intervals": {
+                  "n": 454,
+                  "mean": 65.89295154185022,
+                  "p50": 66.69999999999709,
+                  "p95": 83.40000000000146,
+                  "p99": 116.70000000000073,
+                  "max": 133.29999999999927
+                },
+                "actualSpeeds": [
+                  0.24314765694077248,
+                  0.255300255300268,
+                  0.2424643191712249,
+                  0.2560290716881528,
+                  0.2715523929856649
+                ],
+                "framesAbove16_67ms": 454
+              }
+            },
+            "candidate": {
+              "runs": 5,
+              "firstTicks": {
+                "n": 5,
+                "mean": 25.483333333532016,
+                "p50": 25.386666666467985,
+                "p95": 26.710000000397365,
+                "p99": 26.710000000397365,
+                "max": 26.710000000397365,
+                "medianRunMean": 25.386666666467985,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "warmTicks": {
+                "n": 5,
+                "mean": 36.00788888891538,
+                "p50": 36.11777777771155,
+                "p95": 36.45666666660044,
+                "p99": 36.45666666660044,
+                "max": 36.45666666660044,
+                "medianRunMean": 36.11777777771155,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "render": {
+                "n": 5,
+                "mean": 17.334999999701978,
+                "p50": 17.170000000298025,
+                "p95": 18.022499999403955,
+                "p99": 18.022499999403955,
+                "max": 18.022499999403955,
+                "medianRunMean": 17.170000000298025,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "actors": [
+                2000,
+                2000,
+                2000,
+                2000,
+                2000
+              ],
+              "rounds": [
+                550,
+                550,
+                550,
+                550,
+                550
+              ],
+              "wrecks": [
+                21,
+                21,
+                21,
+                21,
+                21
+              ],
+              "heap": [
+                116624318,
+                112676762,
+                117846402,
+                119200022,
+                121240668
+              ],
+              "live": {
+                "work": {
+                  "n": 482,
+                  "mean": 49.562655600274745,
+                  "p50": 47,
+                  "p95": 66.19999998807907,
+                  "p99": 95.40000003576279,
+                  "max": 151.20000004768372
+                },
+                "intervals": {
+                  "n": 477,
+                  "mean": 62.71614255765201,
+                  "p50": 66.59999999999854,
+                  "p95": 83.39999999999782,
+                  "p99": 116.70000000000073,
+                  "max": 166.70000000000073
+                },
+                "actualSpeeds": [
+                  0.26584255474591123,
+                  0.2733145602120394,
+                  0.26527837649739766,
+                  0.26090238919924635,
+                  0.26714698041185436
+                ],
+                "framesAbove16_67ms": 477
+              }
+            }
+          },
+          "pairs": [
+            {
+              "run": 0,
+              "referenceTickMs": 38.21111111111111,
+              "candidateTickMs": 35.221111111177336,
+              "costReductionPercent": 7.82494911294096,
+              "referenceRenderMs": 18.2,
+              "candidateRenderMs": 17.617499999701977,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 1,
+              "referenceTickMs": 37.691111111309795,
+              "candidateTickMs": 36.45666666660044,
+              "costReductionPercent": 3.2751606633823482,
+              "referenceRenderMs": 17.3625,
+              "candidateRenderMs": 17.170000000298025,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 2,
+              "referenceTickMs": 36.32000000013245,
+              "candidateTickMs": 36.33000000019868,
+              "costReductionPercent": -0.02753303982983013,
+              "referenceRenderMs": 16.95249999910593,
+              "candidateRenderMs": 16.97749999910593,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 3,
+              "referenceTickMs": 37.17555555535687,
+              "candidateTickMs": 35.91388888888889,
+              "costReductionPercent": 3.3938071607007347,
+              "referenceRenderMs": 17.640000000596046,
+              "candidateRenderMs": 18.022499999403955,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 4,
+              "referenceTickMs": 35.666666666666664,
+              "candidateTickMs": 36.11777777771155,
+              "costReductionPercent": -1.2647975076024887,
+              "referenceRenderMs": 17.727500000596045,
+              "candidateRenderMs": 16.8875,
+              "exactInitial": true,
+              "exactFuture": true
+            }
+          ],
+          "medianCostReductionPercent": 2.8453583593935017,
+          "throughputGainPercent": 2.9286900876223987
+        },
+        {
+          "key": "conclave-synod-2000-distributed",
+          "variants": {
+            "reference": {
+              "runs": 5,
+              "firstTicks": {
+                "n": 5,
+                "mean": 36.57199999988079,
+                "p50": 36.36499999960264,
+                "p95": 39.025,
+                "p99": 39.025,
+                "max": 39.025,
+                "medianRunMean": 36.36499999960264,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "warmTicks": {
+                "n": 5,
+                "mean": 55.839111111164094,
+                "p50": 55.76111111111111,
+                "p95": 58.423333333598244,
+                "p99": 58.423333333598244,
+                "max": 58.423333333598244,
+                "medianRunMean": 55.76111111111111,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "render": {
+                "n": 5,
+                "mean": 14.41699999988079,
+                "p50": 14.084999999403953,
+                "p95": 15.492499999701977,
+                "p99": 15.492499999701977,
+                "max": 15.492499999701977,
+                "medianRunMean": 14.084999999403953,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "actors": [
+                1957,
+                1957,
+                1957,
+                1957,
+                1957
+              ],
+              "rounds": [
+                1701,
+                1701,
+                1701,
+                1701,
+                1701
+              ],
+              "wrecks": [
+                222,
+                222,
+                222,
+                222,
+                222
+              ],
+              "heap": [
+                91864237,
+                164295811,
+                175096395,
+                160948871,
+                156270293
+              ],
+              "live": {
+                "work": {
+                  "n": 346,
+                  "mean": 77.62167630013013,
+                  "p50": 74.30000001192093,
+                  "p95": 106.69999998807907,
+                  "p99": 152.19999998807907,
+                  "max": 187.30000001192093
+                },
+                "intervals": {
+                  "n": 341,
+                  "mean": 87.58152492668621,
+                  "p50": 83.30000000000291,
+                  "p95": 116.70000000000073,
+                  "p99": 166.59999999999854,
+                  "max": 200
+                },
+                "actualSpeeds": [
+                  0.1950603038545112,
+                  0.2025212508612374,
+                  0.1679136318345614,
+                  0.1863207676419371,
+                  0.19593233435439888
+                ],
+                "framesAbove16_67ms": 341
+              }
+            },
+            "candidate": {
+              "runs": 5,
+              "firstTicks": {
+                "n": 5,
+                "mean": 36.0526666667064,
+                "p50": 36.35,
+                "p95": 38.54499999980132,
+                "p99": 38.54499999980132,
+                "max": 38.54499999980132,
+                "medianRunMean": 36.35,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "warmTicks": {
+                "n": 5,
+                "mean": 53.497000000013244,
+                "p50": 53.23166666660044,
+                "p95": 55.79555555548933,
+                "p99": 55.79555555548933,
+                "max": 55.79555555548933,
+                "medianRunMean": 53.23166666660044,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "render": {
+                "n": 5,
+                "mean": 13.557000000178814,
+                "p50": 13.214999999105931,
+                "p95": 15.705000001192094,
+                "p99": 15.705000001192094,
+                "max": 15.705000001192094,
+                "medianRunMean": 13.214999999105931,
+                "distribution": "per-run batch means; percentiles are NOT individual tick/frame percentiles"
+              },
+              "actors": [
+                1957,
+                1957,
+                1957,
+                1957,
+                1957
+              ],
+              "rounds": [
+                1701,
+                1701,
+                1701,
+                1701,
+                1701
+              ],
+              "wrecks": [
+                222,
+                222,
+                222,
+                222,
+                222
+              ],
+              "heap": [
+                178296635,
+                174027476,
+                158247324,
+                161716379,
+                103738793
+              ],
+              "live": {
+                "work": {
+                  "n": 373,
+                  "mean": 71.50777480126067,
+                  "p50": 70,
+                  "p95": 90.60000002384186,
+                  "p99": 123,
+                  "max": 147.5999999642372
+                },
+                "intervals": {
+                  "n": 368,
+                  "mean": 81.24701086956522,
+                  "p50": 83.29999999999927,
+                  "p95": 100,
+                  "p99": 133.29999999999927,
+                  "max": 150
+                },
+                "actualSpeeds": [
+                  0.20724185954099636,
+                  0.20637619904450816,
+                  0.2054254527684043,
+                  0.20018537714416862,
+                  0.20420440308886684
+                ],
+                "framesAbove16_67ms": 368
+              }
+            }
+          },
+          "pairs": [
+            {
+              "run": 0,
+              "referenceTickMs": 55.76111111111111,
+              "candidateTickMs": 52.76833333339956,
+              "costReductionPercent": 5.367141576049406,
+              "referenceRenderMs": 14.942499999701976,
+              "candidateRenderMs": 13.214999999105931,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 1,
+              "referenceTickMs": 56.111111111111114,
+              "candidateTickMs": 53.23166666660044,
+              "costReductionPercent": 5.131683168434864,
+              "referenceRenderMs": 14.002500000596047,
+              "candidateRenderMs": 12.807500000298024,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 2,
+              "referenceTickMs": 58.423333333598244,
+              "candidateTickMs": 55.190555555621785,
+              "costReductionPercent": 5.533367566546133,
+              "referenceRenderMs": 15.492499999701977,
+              "candidateRenderMs": 12.6625,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 3,
+              "referenceTickMs": 55.50333333346579,
+              "candidateTickMs": 50.498888888955115,
+              "costReductionPercent": 9.016475487055553,
+              "referenceRenderMs": 14.084999999403953,
+              "candidateRenderMs": 13.395000000298023,
+              "exactInitial": true,
+              "exactFuture": true
+            },
+            {
+              "run": 4,
+              "referenceTickMs": 53.39666666653421,
+              "candidateTickMs": 55.79555555548933,
+              "costReductionPercent": -4.492581726002376,
+              "referenceRenderMs": 13.5625,
+              "candidateRenderMs": 15.705000001192094,
+              "exactInitial": true,
+              "exactFuture": true
+            }
+          ],
+          "medianCostReductionPercent": 4.536216000915827,
+          "throughputGainPercent": 4.75176638814081
+        }
+      ]
+    }
+  ]
+}

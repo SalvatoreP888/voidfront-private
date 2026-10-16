@@ -59,7 +59,6 @@ world and compatibility facade.
 | `modular/js/38-fleet-hulls.js` | Versioned physical stock hull profiles and connected component placement for all 25 fleets; `fleet-hulls-v1` |
 | `modular/js/39-capital-tactics.js` | Pure contact-relative capital station tightening and mounted-weapon facing, preserving faction phases and physical motion; `capital-line-v1` |
 | `modular/js/40-arena-armadas.js` | Pure ordered stock-armada planning, physical opposite-edge packing and collision-safe local reinforcement slots; arena version 3 |
-
 | `modular/js/03-main.js` | Authoritative state, fixed tick orchestration, combat/damage, production/campaign, scene/HUD/audio and test/restore hooks |
 | `modular/js/08-v2-ui.js` | V3 Battle workspace, persistence/import/export and responsive setup controls |
 | `modular/js/11-shipyard-ui.js` | Component editor, blueprint storage/import/export and deployment |
@@ -103,7 +102,10 @@ targets carry generation guards. Static obstacle uploads are revisioned.
 
 VF069's ordered bucket views and Dominion class-query groups are disposable
 engine data. They preserve row/cell/insertion order and live target eligibility;
-grid rebuilds release old class views. Projectile bounds are scoped to the
+grid rebuilds release old class views. Empty retained cells bypass projectile
+bound construction, and Map replacement resets row caches collectively so live
+buckets retain no chain of retired Maps. A real GC oracle verifies release.
+Projectile bounds are scoped to the
 fixed-geometry projectile phase. Damage and impulses do not move hull origins
 during that phase; actual origin writers invalidate bounds, as do spatial
 build/insert changes. The batch closes before deferred damage and on exceptions.

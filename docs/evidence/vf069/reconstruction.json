@@ -1,0 +1,10 @@
+{
+  "filesVerified": 1082,
+  "archiveSHA256": "cdc28adb85d2ebadfcece4bc4b20d32fa80559827fd6ee02c9b68e0455b931e9",
+  "destination": "/tmp/voidfront-vf069-evidence-2ea1bbb-20261016",
+  "sidecarsExact": [
+    "qualification.json",
+    "summary.json",
+    "playtest.json"
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "runtimeCommit": "2ea1bbb944d263b38084fcbce2d8582996c8f76d",
+  "releaseHarnessCommit": "892c740",
+  "method": "Actual required UI flows plus visual inspection of captured images; screenshot FPS text is not performance evidence.",
+  "builds": {
+    "modular": {
+      "reviewed": true,
+      "images": [
+        {
+          "path": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/arena-armadas-opening.png",
+          "sha256": "94f24af2e22f4b309d4a2c8173f5bd9ff728e249732a3ecde090f5c1eb86b4f1"
+        },
+        {
+          "path": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/arena-armadas-arrival.png",
+          "sha256": "ca3e24ce31addbab183dbe0558f4e943408a0b86cb77b74ab189c60a167c47ae"
+        },
+        {
+          "path": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/arena-armadas-engagement.png",
+          "sha256": "22fd1df1354f536eb7bd7072ef551c5fe7d997cd28455808ae4172aa0752828e"
+        }
+      ],
+      "observations": [
+        "Opposite-edge fleets and clear approach corridor remain visible, with differently colored horizontal arrival streaks and warp rings.",
+        "Manual arrivals show a 12/12 reinforcement toast and intact fleet-count HUD; controls remain readable.",
+        "Engagement shows small craft distinct from capital hulls, directional shield outlines on warships, and 1,118 ships after carrier production.",
+        "No new clipped controls, blank battlefield or missing fleet was visible in these captures."
+      ]
+    },
+    "standalone": {
+      "reviewed": true,
+      "images": [
+        {
+          "path": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-arena-armadas-opening.png",
+          "sha256": "21c1f518aaf28904700325679eadf958a6a5f2e4f8c1bff18fd52b202fe3fbce"
+        },
+        {
+          "path": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-arena-armadas-arrival.png",
+          "sha256": "5e092ace0a481533e56717363fdb29a1cac1234e9e951a443997b72912351a88"
+        },
+        {
+          "path": "_scratch/vf059/test-runs/2026-10-16T14-39-29-585Z-733793/standalone-arena-armadas-engagement.png",
+          "sha256": "4157d5875fd97bda9dbd36e6dea7b76284a273a7f29faf10781fcae3bb79f369"
+        }
+      ],
+      "observations": [
+        "Opening, reinforcement and engagement captures retain the same readable layout and physical fleet presentation as modular.",
+        "Manual 12-fighter arrivals, tiny strike craft, capital shield outlines and the 1,118-ship carrier-built engagement remain visible.",
+        "No new blank canvas, clipped controls or missing armada was visible."
+      ]
+    }
+  },
+  "uiSuites": {
+    "arena-armadas": {
+      "result": "passed",
+      "checks": 29,
+      "fails": 0,
+      "skips": 0
+    },
+    "standalone-arena-armadas": {
+      "result": "passed",
+      "checks": 29,
+      "fails": 0,
+      "skips": 0
+    }
+  }
+}
