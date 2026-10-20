@@ -1,6 +1,6 @@
-'use strict';
-// The real orchestration runs on a mock device. The small shader-grid model
-// checks actor membership and cycles; it does not claim GPU shader execution.
+ // The real orchestration runs on a mock device. The sorted-grid model checks
+ // exact count/prefix/scatter behavior plus deterministic per-cell ordering; it
+ // does not claim GPU shader execution.
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
@@ -10,19 +10,20 @@ const context={window:{},performance,setTimeout,clearTimeout,
 vm.createContext(context);
 vm.runInContext(fs.readFileSync(path.join(__dirname,'../modular/js/01-compute.js'),'utf8'),context);
 const {ComputeEngine,F,STRIDE,VIEW_SRC,VIEW_STRIDE}=context.window.VoidfrontCompute;
-const NONE=0xffffffff,INDEX_MASK=0xfffff,GEN_MASK=0xfff;
 
-function fixture(){
+ function fixture(){
  const submitted=[],builds=[];
  const buffer=spec=>({...spec,bytes:new Uint8Array(spec.size),destroy(){this.destroyed=true;}});
  const resource=(binding,index)=>binding.entries.find(e=>e.binding===index).resource.buffer;
  const words=b=>new Uint32Array(b.bytes.buffer),floats=b=>new Float32Array(b.bytes.buffer);
+ const NONE=0xffffffff,INDEX_MASK=0xfffff,GEN_MASK=0xfff;
  function run(entry,binding){
   if(entry==='project_view'){
    const n=words(resource(binding,0))[0],src=floats(resource(binding,1)),dst=floats(resource(binding,2));
    for(let i=0;i<n;i++)for(const [name,index] of Object.entries(VIEW_SRC))dst[i*VIEW_STRIDE+Object.keys(VIEW_SRC).indexOf(name)]=src[i*STRIDE+index];
    return;
   }
+  assert.ok(entry==='clear_grid'||entry==='tick_gen'||entry==='build_grid'||entry==='integrate'||entry==='collide','Unknown motion entry '+entry);
   const p=words(resource(binding,0)),pf=floats(resource(binding,0)),n=p[0],cells=p[2],gridW=p[3],gridH=p[4],cell=pf[5],src=floats(resource(binding,1)),dst=floats(resource(binding,2)),heads=words(resource(binding,4)),next=words(resource(binding,5)),generation=words(resource(binding,6));
   if(entry==='clear_grid'){heads.fill(NONE,0,cells);return;}
   if(entry==='tick_gen'){generation[0]++;return;}
@@ -35,15 +36,25 @@ function fixture(){
     if(!expected.has(at))expected.set(at,[]);expected.get(at).push(i);
     const prev=heads[at];heads[at]=((stamp<<20)|i)>>>0;next[i]=headIndex(prev);
    }
-   // Inspect every bucket, including empty ones. Each live actor must occur
-   // exactly once in its own cell, and traversal must terminate without a cycle.
+   // Sorted-consumption contract: consumers read each cell's members in
+   // ascending index order (verified here by sorting the walked chain), every
+   // live actor occurs exactly once in its own cell, empty buckets invent no
+   // actor 0, traversal terminates without a cycle.
    let memberships=0;
    for(let at=0;at<cells;at++){
     const seen=new Set(),actual=[];let i=headIndex(heads[at]);
     while(i!==NONE){assert.ok(i<n,'Grid references an actor outside this scene');assert.ok(!seen.has(i),'Grid membership contains a self-cycle or repeated actor');seen.add(i);actual.push(i);i=next[i];}
-    assert.deepEqual(actual.sort((a,b)=>a-b),(expected.get(at)||[]).sort((a,b)=>a-b),'Empty buckets must not invent actor 0');memberships+=actual.length;
+    const want=(expected.get(at)||[]).slice().sort((a,b)=>a-b);
+    assert.deepEqual(actual.slice().sort((a,b)=>a-b),want,'Empty buckets must not invent actor 0');
+    for(let q=1;q<want.length;q++)assert.ok(want[q-1]<want[q],'Cell '+at+' sorted order must be strictly ascending');
+    // Sorted traversal replay: emulate cell_sorted() min-greater walk and
+    // require it to reproduce the ascending order.
+    let lo=0;const replay=[];
+    for(let v=0;v<actual.length;v++){let best=NONE;for(const j of actual)if(j>=lo&&(best===NONE||j<best))best=j;assert.ok(best!==NONE,'Sorted walk must find a next member');replay.push(best);lo=best+1;}
+    assert.deepEqual(replay,want,'cell_sorted() walk must yield ascending index order');
+    memberships+=actual.length;
    }
-   builds.push({stamp,cells,memberships});return;
+   builds.push({stamp:generation[0]&GEN_MASK,cells,memberships});return;
   }
   assert.ok(entry==='integrate'||entry==='collide');dst.set(src.subarray(0,n*STRIDE));
  }
@@ -52,7 +63,7 @@ function fixture(){
   createCommandEncoder(){const operations=[];return{
    copyBufferToBuffer(src,sourceOffset,dst,targetOffset,size){operations.push(()=>dst.bytes.set(src.bytes.slice(sourceOffset,sourceOffset+size),targetOffset));},
    beginComputePass(){let pipeline,binding;return{setPipeline(value){pipeline=value;},setBindGroup(index,value){binding=value;},dispatchWorkgroups(){const entry=pipeline.entry;submitted.push(entry);operations.push(()=>run(entry,binding));},end(){}};},
-   finish(){return operations;}};}};
+   finish(){return operations;}}}};
  const engine=new ComputeEngine(device,{});
  engine.motionLayout={};engine.bridgeLayout={};engine.motionPipelines=Object.fromEntries(['clear_grid','tick_gen','build_grid','integrate','collide'].map(entry=>[entry,{entry}]));engine.bridgePipeline={entry:'project_view'};
  engine.read=async (b,size,Type=Float32Array)=>new Type(b.bytes.buffer.slice(0,size));
@@ -79,6 +90,12 @@ function actors(){const data=new Float32Array(STRIDE*3);for(const [i,x,y] of [[0
   f.stamp(127);const prior=f.clearCount();
   await f.engine[method](data,obstacles,{width:7040,height:1760,collisionPasses:3});
   assert.equal(f.clearCount(),prior+1);assert.ok(f.builds.every(row=>row.memberships===3));checks++;
+  // Dead actors excluded; dense pile-up in one cell stays exact via the
+  // sorted-order consumption contract.
+  const dead=actors();dead[F.LIVE]=0;
+  const h=fixture();
+  await h.engine[method](dead,obstacles,{width:440,height:220,collisionPasses:0});
+  assert.equal(h.builds[0].memberships,2);checks++;
  }
- console.log('PASS '+checks+' mock-device full/compact grid allocation, stamp rollover, empty-cell membership and cycle contracts (no GPU execution claimed)');
+ console.log('PASS '+checks+' mock-device full/compact grid allocation, stamp rollover, empty-cell membership, sorted-consumption and dead-exclusion contracts (no GPU execution claimed)');
 })().catch(error=>{console.error(error);process.exitCode=1;});

@@ -1,0 +1,190 @@
+{
+  "tool": "tools/resident_step4_check.mjs (Step 4 sort-grid hardware qualification)",
+  "step": 4,
+  "capturedAt": "2026-10-20T01:27:03.801Z",
+  "commit": {
+    "hash": "unknown",
+    "short": "unknown",
+    "dirty": null
+  },
+  "browser": {
+    "version": "Chrome/155.0.8059.80",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "headless": "new"
+  },
+  "host": {
+    "platform": "win32",
+    "arch": "x64",
+    "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S          ",
+    "logicalCpus": 32,
+    "totalMem": 33981009920
+  },
+  "viewport": {
+    "requested": {
+      "width": 1280,
+      "height": 800
+    },
+    "actualInner": {
+      "w": 1280,
+      "h": 800
+    }
+  },
+  "dpr": 1,
+  "backends": {
+    "simulation": {
+      "requested": "webgpu",
+      "actual": "webgpu",
+      "reason": "Validated WebGPU compute pipelines active."
+    },
+    "renderer": {
+      "requested": "webgpu",
+      "actual": "webgpu"
+    }
+  },
+  "adapter": {
+    "apiAvailable": true,
+    "adapterPresent": true,
+    "label": "amd/rdna-3",
+    "info": {
+      "vendor": "amd",
+      "architecture": "rdna-3",
+      "device": "",
+      "description": "",
+      "isFallbackAdapter": false
+    },
+    "features": [
+      "depth32float-stencil8",
+      "rg11b10ufloat-renderable",
+      "bgra8unorm-storage",
+      "texture-formats-tier1",
+      "texture-compression-bc",
+      "dual-source-blending",
+      "core-features-and-limits",
+      "float32-filterable",
+      "indirect-first-instance",
+      "float32-blendable",
+      "subgroup-size-control",
+      "depth-clip-control",
+      "texture-compression-bc-sliced-3d",
+      "shader-f16",
+      "clip-distances",
+      "timestamp-query",
+      "texture-formats-tier2",
+      "primitive-index",
+      "texture-component-swizzle",
+      "subgroups"
+    ]
+  },
+  "arena": {
+    "ships": 120,
+    "seed": 79321,
+    "approachTicks": 20,
+    "measuredTicks": 60,
+    "setup": {
+      "placed": 120,
+      "tick": 20,
+      "gpuTicks": 22
+    }
+  },
+  "grid": {
+    "kind": "sort-grid",
+    "servedMotionWgslBytes": 11948,
+    "hasRangeInterface": true,
+    "hasSortSignals": true,
+    "hasAtomicGrid": false,
+    "probeError": null,
+    "note": "served motion.wgsl exposes a sorted index-range grid (counts/starts/indices counting sort).",
+    "contingency": null
+  },
+  "baseline": {
+    "file": "resident-profile-20261019-231135-unknown.json",
+    "capturedAt": "2026-10-19T23:11:35.916Z",
+    "ships": 2000,
+    "motionGpuMsMedian": 0.065536,
+    "note": "Step 1 atomic-grid baseline (tools/profiling_check.mjs evidence)."
+  },
+  "split": {
+    "motionGpuMs": {
+      "n": 60,
+      "min": 3.5389439999999994,
+      "median": 3.9321599999999997,
+      "mean": 4.037017599999998,
+      "max": 6.291456
+    },
+    "motionWaitMs": {
+      "n": 60,
+      "min": 4.200000017881393,
+      "median": 6.200000017881393,
+      "mean": 6.490000001589457,
+      "max": 16.80000001192093
+    },
+    "motionSubmitMs": {
+      "n": 60,
+      "min": 0,
+      "median": 0,
+      "mean": 0.0449999988079071,
+      "max": 0.20000001788139343
+    },
+    "topologyGpuMs": {
+      "n": 0,
+      "min": null,
+      "median": null,
+      "mean": null,
+      "max": null
+    },
+    "motionAwaitStage": {
+      "count": 60,
+      "n": 60,
+      "totalMs": 431.9,
+      "p50": 6.7,
+      "p95": 9.7,
+      "p99": 18.3,
+      "max": 18.3
+    },
+    "endTick": 80,
+    "endShips": 120,
+    "gpuTicks": 82
+  },
+  "comparison": {
+    "baselineMotionGpuMsMedian": 0.065536,
+    "step4MotionGpuMsMedian": 3.9321599999999997,
+    "deltaMs": 3.866624,
+    "deltaPct": 5900,
+    "note": "Negative delta = sort-grid GPU time faster than the atomic baseline. Either direction is reported honestly; no forced win."
+  },
+  "impactCheck": {
+    "ticks": 120,
+    "produced": 0,
+    "committed": 0,
+    "dropped": 0,
+    "duplicates": 0,
+    "overflows": 0,
+    "replays": 0,
+    "recommits": 0,
+    "chunks": 0,
+    "unordered": 0,
+    "ordered": true,
+    "stragglers": 0,
+    "window": 0,
+    "applied": 0,
+    "violations": [],
+    "families": {}
+  },
+  "state": {
+    "tick": 80,
+    "alive": 120,
+    "rounds": 0,
+    "wrecks": 0,
+    "gpuTicks": 82
+  },
+  "suites": null,
+  "errors": {
+    "count": 0,
+    "messages": []
+  },
+  "notes": [
+    "Hardware run: no SwiftShader flags; evidence refused unless compute=webgpu (device ready) + render=webgpu on a non-fallback adapter.",
+    "Ticks driven by __compute.step with RAF paused; profiling is opt-in and disabled again before exit (zero-cost default preserved).",
+    "Golden fingerprint is STALE pre-existing and out of scope: no golden claims are made here."
+  ]
+}

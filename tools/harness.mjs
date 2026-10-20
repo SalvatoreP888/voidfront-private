@@ -31,8 +31,13 @@ export {evidencePath} from './evidence.mjs';
 export const DEFAULT_CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 // Software-rendering flags: keep local/headless runs working without a GPU.
 // Any run launched with these flags is SOFTWARE rendering, not hardware GPU.
+// VF_HARDWARE=1 drops --enable-unsafe-swiftshader so WebGPU binds the real
+// adapter (resident-plan hardware gates). backendKindLabel still reports
+// honestly from the actual flag set; suites must still read back actual
+// backends and never claim hardware from a flagged run.
 export const DEFAULT_ARGS = ['--no-sandbox', '--disable-gpu-sandbox', '--enable-unsafe-swiftshader'];
-
+export const HARDWARE_ARGS = ['--no-sandbox', '--disable-gpu-sandbox'];
+export function hardwareFlags() { return process.env.VF_HARDWARE === '1'; }
 // This is a capability gate, not a hardware claim: SwiftShader stays software.
 export function gpuRequired() { return process.env.VF_REQUIRE_GPU === '1'; }
 
@@ -80,7 +85,7 @@ export function backendKindLabel(swiftShader) {
 
 export async function launchBrowser(extraArgs = []) {
   const executablePath = resolveChrome();
-  const args = [...DEFAULT_ARGS, ...extraArgs];
+  const args = [...(hardwareFlags() ? HARDWARE_ARGS : DEFAULT_ARGS), ...extraArgs];
   const swiftShader = args.some((a) => /swiftshader/i.test(a));
   const browser = await puppeteer.launch({ executablePath, headless: 'new', args });
   return { browser, executablePath, args, swiftShader };

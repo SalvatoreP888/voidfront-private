@@ -461,6 +461,10 @@ jobs:
         env:
           VF_EVIDENCE_NAME: vf049-impacts-ci.json
         run: node tools/regress_v2_impacts.mjs
+      - name: Ordered impact protocol on GPU, CPU-vs-GPU candidate agreement
+        env:
+          VF_EVIDENCE_NAME: vf069-gpu-impacts-ci.json
+        run: node tools/regress_gpu_impacts.mjs
       - name: Ordered broadphase and 54000 independent physical voxel traces
         env:
           VF_EVIDENCE_NAME: vf049-kernels-ci.json

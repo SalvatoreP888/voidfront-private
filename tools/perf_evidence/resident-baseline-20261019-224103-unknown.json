@@ -1,0 +1,1229 @@
+{
+  "tool": "tools/resident_baseline.mjs (Step 0 hardware baseline)",
+  "capturedAt": "2026-10-19T22:41:03.335Z",
+  "commit": {
+    "hash": "unknown",
+    "short": "unknown",
+    "dirtyWorktree": null
+  },
+  "browser": {
+    "version": "Chrome/155.0.8059.80",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "headless": "new"
+  },
+  "host": {
+    "platform": "win32",
+    "arch": "x64",
+    "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S          ",
+    "logicalCpus": 32,
+    "totalMem": 33981009920
+  },
+  "viewport": {
+    "requested": {
+      "width": 1280,
+      "height": 800
+    },
+    "actualInner": {
+      "w": 1280,
+      "h": 800
+    }
+  },
+  "dpr": 1,
+  "backends": {
+    "renderer": {
+      "requested": "webgpu",
+      "actual": "webgpu",
+      "reason": "WebGPU rendering enabled. Simulation backend is selected separately.",
+      "adapter": {
+        "vendor": "amd",
+        "architecture": "rdna-3",
+        "description": "",
+        "fallback": false,
+        "contextId": 1
+      }
+    },
+    "simulation": {
+      "requested": "webgpu",
+      "actual": "webgpu",
+      "reason": "WebGPU compute selected. Complete weapon/campaign rules remain active."
+    }
+  },
+  "adapter": {
+    "apiAvailable": true,
+    "adapterPresent": true,
+    "label": "amd/rdna-3",
+    "info": {
+      "vendor": "amd",
+      "architecture": "rdna-3",
+      "device": "",
+      "description": "",
+      "isFallbackAdapter": false
+    },
+    "features": [
+      "depth32float-stencil8",
+      "rg11b10ufloat-renderable",
+      "bgra8unorm-storage",
+      "texture-formats-tier1",
+      "texture-compression-bc",
+      "dual-source-blending",
+      "core-features-and-limits",
+      "float32-filterable",
+      "indirect-first-instance",
+      "float32-blendable",
+      "subgroup-size-control",
+      "depth-clip-control",
+      "texture-compression-bc-sliced-3d",
+      "texture-formats-tier2",
+      "clip-distances",
+      "timestamp-query",
+      "shader-f16",
+      "primitive-index",
+      "texture-component-swizzle",
+      "subgroups"
+    ]
+  },
+  "samplesPerTier": 5,
+  "estimation": "min/median/max over samples; stage percentiles are recorder-computed (cap 512), stored verbatim",
+  "tiers": {
+    "arena-1000": {
+      "description": "Open-space arena, 1000 fighters (500/side), 600-step close approach + 600 measured hybrid GPU ticks + 180 WebGPU renders.",
+      "setup": {
+        "ships": 1000,
+        "factions": [
+          "aegis",
+          "machine"
+        ],
+        "seed": 79321,
+        "preSteps": 600,
+        "sims": 600,
+        "frames": 180,
+        "chunk": 60,
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        }
+      },
+      "seed": {
+        "value": 79321,
+        "controllable": true,
+        "note": "__v3.start seed; battleSeed consumed by reset() at arena start"
+      },
+      "setupTrace": [
+        [
+          "arena:open-space ships=1000/1000 seed=79321 startMs=125.8"
+        ],
+        [
+          "arena:open-space ships=1000/1000 seed=79321 startMs=235.3"
+        ],
+        [
+          "arena:open-space ships=1000/1000 seed=79321 startMs=243.0"
+        ],
+        [
+          "arena:open-space ships=1000/1000 seed=79321 startMs=186.4"
+        ],
+        [
+          "arena:open-space ships=1000/1000 seed=79321 startMs=175.4"
+        ]
+      ],
+      "setupInfo": [
+        {
+          "placed": 1000,
+          "startMs": 125.7999999821186,
+          "tick": 1200,
+          "sim": 20.000000000000146
+        },
+        {
+          "placed": 1000,
+          "startMs": 235.2999999821186,
+          "tick": 1200,
+          "sim": 20.000000000000146
+        },
+        {
+          "placed": 1000,
+          "startMs": 243,
+          "tick": 1200,
+          "sim": 20.000000000000146
+        },
+        {
+          "placed": 1000,
+          "startMs": 186.40000000596046,
+          "tick": 1200,
+          "sim": 20.000000000000146
+        },
+        {
+          "placed": 1000,
+          "startMs": 175.40000000596046,
+          "tick": 1200,
+          "sim": 20.000000000000146
+        }
+      ],
+      "samples": [
+        {
+          "simMsPerTick": 22.2013333333532,
+          "renderMsPerFrame": 4.182777777810892,
+          "ships": 977,
+          "rounds": 376,
+          "wrecks": 83,
+          "gpuTicks": 1203,
+          "world": [
+            144000,
+            84000
+          ]
+        },
+        {
+          "simMsPerTick": 21.797999999970198,
+          "renderMsPerFrame": 4.168888888922003,
+          "ships": 977,
+          "rounds": 376,
+          "wrecks": 83,
+          "gpuTicks": 2403,
+          "world": [
+            144000,
+            84000
+          ]
+        },
+        {
+          "simMsPerTick": 23.638333333333332,
+          "renderMsPerFrame": 3.7899999999337726,
+          "ships": 977,
+          "rounds": 376,
+          "wrecks": 83,
+          "gpuTicks": 3603,
+          "world": [
+            144000,
+            84000
+          ]
+        },
+        {
+          "simMsPerTick": 17.984166666666667,
+          "renderMsPerFrame": 3.3472222222222223,
+          "ships": 977,
+          "rounds": 376,
+          "wrecks": 83,
+          "gpuTicks": 4803,
+          "world": [
+            144000,
+            84000
+          ]
+        },
+        {
+          "simMsPerTick": 18.66633333330353,
+          "renderMsPerFrame": 3.3066666667660076,
+          "ships": 977,
+          "rounds": 376,
+          "wrecks": 83,
+          "gpuTicks": 6003,
+          "world": [
+            144000,
+            84000
+          ]
+        }
+      ],
+      "stats": {
+        "simMsPerTick": {
+          "min": 17.984166666666667,
+          "median": 21.797999999970198,
+          "max": 23.638333333333332,
+          "n": 5,
+          "raw": [
+            22.2013333333532,
+            21.797999999970198,
+            23.638333333333332,
+            17.984166666666667,
+            18.66633333330353
+          ]
+        },
+        "renderMsPerFrame": {
+          "min": 3.3066666667660076,
+          "median": 3.7899999999337726,
+          "max": 4.182777777810892,
+          "n": 5,
+          "raw": [
+            4.182777777810892,
+            4.168888888922003,
+            3.7899999999337726,
+            3.3472222222222223,
+            3.3066666667660076
+          ]
+        },
+        "ships": {
+          "min": 977,
+          "median": 977,
+          "max": 977,
+          "n": 5,
+          "raw": [
+            977,
+            977,
+            977,
+            977,
+            977
+          ]
+        },
+        "rounds": {
+          "min": 376,
+          "median": 376,
+          "max": 376,
+          "n": 5,
+          "raw": [
+            376,
+            376,
+            376,
+            376,
+            376
+          ]
+        },
+        "wrecks": {
+          "min": 83,
+          "median": 83,
+          "max": 83,
+          "n": 5,
+          "raw": [
+            83,
+            83,
+            83,
+            83,
+            83
+          ]
+        },
+        "gpuTicks": {
+          "min": 1203,
+          "median": 3603,
+          "max": 6003,
+          "n": 5,
+          "raw": [
+            1203,
+            2403,
+            3603,
+            4803,
+            6003
+          ]
+        }
+      }
+    },
+    "arena-2000": {
+      "description": "Open-space arena, 2000 fighters (1000/side), 600-step close approach + 600 measured hybrid GPU ticks + 180 WebGPU renders.",
+      "setup": {
+        "ships": 2000,
+        "factions": [
+          "aegis",
+          "machine"
+        ],
+        "seed": 79321,
+        "preSteps": 600,
+        "sims": 600,
+        "frames": 180,
+        "chunk": 60,
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        }
+      },
+      "seed": {
+        "value": 79321,
+        "controllable": true,
+        "note": "__v3.start seed; battleSeed consumed by reset() at arena start"
+      },
+      "setupTrace": [
+        [
+          "arena:open-space ships=2000/2000 seed=79321 startMs=237.0"
+        ],
+        [
+          "arena:open-space ships=2000/2000 seed=79321 startMs=335.2"
+        ],
+        [
+          "arena:open-space ships=2000/2000 seed=79321 startMs=494.0"
+        ],
+        [
+          "arena:open-space ships=2000/2000 seed=79321 startMs=368.7"
+        ],
+        [
+          "arena:open-space ships=2000/2000 seed=79321 startMs=318.4"
+        ]
+      ],
+      "setupInfo": [
+        {
+          "placed": 2000,
+          "startMs": 237,
+          "tick": 1200,
+          "sim": 20.000000000000146
+        },
+        {
+          "placed": 2000,
+          "startMs": 335.2000000178814,
+          "tick": 1200,
+          "sim": 20.000000000000146
+        },
+        {
+          "placed": 2000,
+          "startMs": 494,
+          "tick": 1200,
+          "sim": 20.000000000000146
+        },
+        {
+          "placed": 2000,
+          "startMs": 368.7000000178814,
+          "tick": 1200,
+          "sim": 20.000000000000146
+        },
+        {
+          "placed": 2000,
+          "startMs": 318.40000000596046,
+          "tick": 1200,
+          "sim": 20.000000000000146
+        }
+      ],
+      "samples": [
+        {
+          "simMsPerTick": 41.589166666666664,
+          "renderMsPerFrame": 6.757777777810891,
+          "ships": 1978,
+          "rounds": 584,
+          "wrecks": 122,
+          "gpuTicks": 7203,
+          "world": [
+            144000,
+            84000
+          ]
+        },
+        {
+          "simMsPerTick": 57.700166666656735,
+          "renderMsPerFrame": 11.40333333330022,
+          "ships": 1978,
+          "rounds": 584,
+          "wrecks": 122,
+          "gpuTicks": 8403,
+          "world": [
+            144000,
+            84000
+          ]
+        },
+        {
+          "simMsPerTick": 58.61666666666667,
+          "renderMsPerFrame": 8.733888888855775,
+          "ships": 1978,
+          "rounds": 584,
+          "wrecks": 122,
+          "gpuTicks": 9603,
+          "world": [
+            144000,
+            84000
+          ]
+        },
+        {
+          "simMsPerTick": 35.837166666686535,
+          "renderMsPerFrame": 5.472222222222222,
+          "ships": 1978,
+          "rounds": 584,
+          "wrecks": 122,
+          "gpuTicks": 10803,
+          "world": [
+            144000,
+            84000
+          ]
+        },
+        {
+          "simMsPerTick": 46.95333333333333,
+          "renderMsPerFrame": 5.769444444444445,
+          "ships": 1978,
+          "rounds": 584,
+          "wrecks": 122,
+          "gpuTicks": 12003,
+          "world": [
+            144000,
+            84000
+          ]
+        }
+      ],
+      "stats": {
+        "simMsPerTick": {
+          "min": 35.837166666686535,
+          "median": 46.95333333333333,
+          "max": 58.61666666666667,
+          "n": 5,
+          "raw": [
+            41.589166666666664,
+            57.700166666656735,
+            58.61666666666667,
+            35.837166666686535,
+            46.95333333333333
+          ]
+        },
+        "renderMsPerFrame": {
+          "min": 5.472222222222222,
+          "median": 6.757777777810891,
+          "max": 11.40333333330022,
+          "n": 5,
+          "raw": [
+            6.757777777810891,
+            11.40333333330022,
+            8.733888888855775,
+            5.472222222222222,
+            5.769444444444445
+          ]
+        },
+        "ships": {
+          "min": 1978,
+          "median": 1978,
+          "max": 1978,
+          "n": 5,
+          "raw": [
+            1978,
+            1978,
+            1978,
+            1978,
+            1978
+          ]
+        },
+        "rounds": {
+          "min": 584,
+          "median": 584,
+          "max": 584,
+          "n": 5,
+          "raw": [
+            584,
+            584,
+            584,
+            584,
+            584
+          ]
+        },
+        "wrecks": {
+          "min": 122,
+          "median": 122,
+          "max": 122,
+          "n": 5,
+          "raw": [
+            122,
+            122,
+            122,
+            122,
+            122
+          ]
+        },
+        "gpuTicks": {
+          "min": 7203,
+          "median": 9603,
+          "max": 12003,
+          "n": 5,
+          "raw": [
+            7203,
+            8403,
+            9603,
+            10803,
+            12003
+          ]
+        }
+      }
+    },
+    "arena-5000": {
+      "description": "Open-space arena, 5000 fighters (2500/side), 600-step close approach + 600 measured hybrid GPU ticks + 180 WebGPU renders.",
+      "setup": {
+        "ships": 5000,
+        "factions": [
+          "aegis",
+          "machine"
+        ],
+        "seed": 79321,
+        "preSteps": 600,
+        "sims": 600,
+        "frames": 180,
+        "chunk": 60,
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        }
+      },
+      "seed": {
+        "value": 79321,
+        "controllable": true,
+        "note": "__v3.start seed; battleSeed consumed by reset() at arena start"
+      },
+      "setupTrace": [
+        [
+          "arena:open-space ships=5000/5000 seed=79321 startMs=482.3"
+        ],
+        [
+          "arena:open-space ships=5000/5000 seed=79321 startMs=788.2"
+        ],
+        [
+          "arena:open-space ships=5000/5000 seed=79321 startMs=745.0"
+        ],
+        [
+          "arena:open-space ships=5000/5000 seed=79321 startMs=742.2"
+        ],
+        [
+          "arena:open-space ships=5000/5000 seed=79321 startMs=931.3"
+        ]
+      ],
+      "setupInfo": [
+        {
+          "placed": 5000,
+          "startMs": 482.2999999821186,
+          "tick": 1200,
+          "sim": 20.000000000000146
+        },
+        {
+          "placed": 5000,
+          "startMs": 788.2000000178814,
+          "tick": 1200,
+          "sim": 20.000000000000146
+        },
+        {
+          "placed": 5000,
+          "startMs": 745,
+          "tick": 1200,
+          "sim": 20.000000000000146
+        },
+        {
+          "placed": 5000,
+          "startMs": 742.1999999880791,
+          "tick": 1200,
+          "sim": 20.000000000000146
+        },
+        {
+          "placed": 5000,
+          "startMs": 931.2999999821186,
+          "tick": 1200,
+          "sim": 20.000000000000146
+        }
+      ],
+      "samples": [
+        {
+          "simMsPerTick": 123.8338333333532,
+          "renderMsPerFrame": 11.03944444441133,
+          "ships": 4959,
+          "rounds": 732,
+          "wrecks": 143,
+          "gpuTicks": 13203,
+          "world": [
+            144000,
+            84000
+          ]
+        },
+        {
+          "simMsPerTick": 114.38400000000993,
+          "renderMsPerFrame": 9.416666666666666,
+          "ships": 4959,
+          "rounds": 732,
+          "wrecks": 143,
+          "gpuTicks": 14403,
+          "world": [
+            144000,
+            84000
+          ]
+        },
+        {
+          "simMsPerTick": 122.7231666666766,
+          "renderMsPerFrame": 12.242222222189108,
+          "ships": 4959,
+          "rounds": 732,
+          "wrecks": 143,
+          "gpuTicks": 15603,
+          "world": [
+            144000,
+            84000
+          ]
+        },
+        {
+          "simMsPerTick": 123.1229999999702,
+          "renderMsPerFrame": 13.831666666766008,
+          "ships": 4959,
+          "rounds": 732,
+          "wrecks": 143,
+          "gpuTicks": 16803,
+          "world": [
+            144000,
+            84000
+          ]
+        },
+        {
+          "simMsPerTick": 118.87949999998013,
+          "renderMsPerFrame": 9.78888888888889,
+          "ships": 4959,
+          "rounds": 732,
+          "wrecks": 143,
+          "gpuTicks": 18003,
+          "world": [
+            144000,
+            84000
+          ]
+        }
+      ],
+      "stats": {
+        "simMsPerTick": {
+          "min": 114.38400000000993,
+          "median": 122.7231666666766,
+          "max": 123.8338333333532,
+          "n": 5,
+          "raw": [
+            123.8338333333532,
+            114.38400000000993,
+            122.7231666666766,
+            123.1229999999702,
+            118.87949999998013
+          ]
+        },
+        "renderMsPerFrame": {
+          "min": 9.416666666666666,
+          "median": 11.03944444441133,
+          "max": 13.831666666766008,
+          "n": 5,
+          "raw": [
+            11.03944444441133,
+            9.416666666666666,
+            12.242222222189108,
+            13.831666666766008,
+            9.78888888888889
+          ]
+        },
+        "ships": {
+          "min": 4959,
+          "median": 4959,
+          "max": 4959,
+          "n": 5,
+          "raw": [
+            4959,
+            4959,
+            4959,
+            4959,
+            4959
+          ]
+        },
+        "rounds": {
+          "min": 732,
+          "median": 732,
+          "max": 732,
+          "n": 5,
+          "raw": [
+            732,
+            732,
+            732,
+            732,
+            732
+          ]
+        },
+        "wrecks": {
+          "min": 143,
+          "median": 143,
+          "max": 143,
+          "n": 5,
+          "raw": [
+            143,
+            143,
+            143,
+            143,
+            143
+          ]
+        },
+        "gpuTicks": {
+          "min": 13203,
+          "median": 15603,
+          "max": 18003,
+          "n": 5,
+          "raw": [
+            13203,
+            14403,
+            15603,
+            16803,
+            18003
+          ]
+        }
+      }
+    }
+  },
+  "stageStats": {
+    "arena-1000": {
+      "enabled": true,
+      "cap": 512,
+      "requested": 0.75,
+      "actual": null,
+      "stages": {
+        "hostPrepare": {
+          "count": 6000,
+          "n": 512,
+          "totalMs": 7398.5,
+          "p50": 1.2,
+          "p95": 1.6,
+          "p99": 1.8,
+          "max": 2.1
+        },
+        "pack": {
+          "count": 6000,
+          "n": 512,
+          "totalMs": 21391.7,
+          "p50": 3.9,
+          "p95": 5.3,
+          "p99": 5.7,
+          "max": 6.9
+        },
+        "renderScene": {
+          "count": 6536,
+          "n": 512,
+          "totalMs": 15016.5,
+          "p50": 2.8,
+          "p95": 3.7,
+          "p99": 4,
+          "max": 5.3
+        },
+        "endFrame": {
+          "count": 6536,
+          "n": 512,
+          "totalMs": 2909.4,
+          "p50": 0.5,
+          "p95": 0.7,
+          "p99": 1.1,
+          "max": 1.6
+        },
+        "motionAwait": {
+          "count": 6000,
+          "n": 512,
+          "totalMs": 28144.6,
+          "p50": 4.7,
+          "p95": 8.7,
+          "p99": 9.7,
+          "max": 13.2
+        },
+        "motionUploadBytes": {
+          "count": 297600000,
+          "n": 0,
+          "totalMs": 0,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "motionReadbackBytes": {
+          "count": 297216000,
+          "n": 0,
+          "totalMs": 0,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "motionUploadSaved": {
+          "count": 0,
+          "n": 0,
+          "totalMs": 0,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "apply": {
+          "count": 6000,
+          "n": 512,
+          "totalMs": 1314.1,
+          "p50": 0.2,
+          "p95": 0.4,
+          "p99": 0.5,
+          "max": 0.6
+        },
+        "validate": {
+          "count": 6000,
+          "n": 512,
+          "totalMs": 2466.7,
+          "p50": 0.2,
+          "p95": 0.9,
+          "p99": 1.2,
+          "max": 1.5
+        },
+        "updateRounds": {
+          "count": 6000,
+          "n": 512,
+          "totalMs": 2211.9,
+          "p50": 0.7,
+          "p95": 1,
+          "p99": 1.2,
+          "max": 1.7
+        },
+        "updateWrecks": {
+          "count": 6000,
+          "n": 512,
+          "totalMs": 382.9,
+          "p50": 0.1,
+          "p95": 0.3,
+          "p99": 0.3,
+          "max": 0.4
+        },
+        "flushDamage": {
+          "count": 6000,
+          "n": 512,
+          "totalMs": 512.3,
+          "p50": 0.1,
+          "p95": 0.4,
+          "p99": 0.6,
+          "max": 1
+        },
+        "flushTopology": {
+          "count": 6000,
+          "n": 512,
+          "totalMs": 12533.6,
+          "p50": 3.9,
+          "p95": 7.8,
+          "p99": 9.1,
+          "max": 14.3
+        },
+        "computeTick": {
+          "count": 6000,
+          "n": 512,
+          "totalMs": 94168.3,
+          "p50": 19.3,
+          "p95": 25.6,
+          "p99": 27.5,
+          "max": 36.2
+        },
+        "updateHUD": {
+          "count": 451,
+          "n": 451,
+          "totalMs": 565,
+          "p50": 1.2,
+          "p95": 1.7,
+          "p99": 2,
+          "max": 2.4
+        }
+      }
+    },
+    "arena-2000": {
+      "enabled": true,
+      "cap": 512,
+      "requested": 0.75,
+      "actual": null,
+      "stages": {
+        "hostPrepare": {
+          "count": 6000,
+          "n": 512,
+          "totalMs": 18519.6,
+          "p50": 3.2,
+          "p95": 4,
+          "p99": 4.4,
+          "max": 5.5
+        },
+        "pack": {
+          "count": 6000,
+          "n": 512,
+          "totalMs": 52201.5,
+          "p50": 9.4,
+          "p95": 11.6,
+          "p99": 12.2,
+          "max": 12.4
+        },
+        "renderScene": {
+          "count": 13522,
+          "n": 512,
+          "totalMs": 58324.7,
+          "p50": 5.6,
+          "p95": 7.3,
+          "p99": 8.6,
+          "max": 13.7
+        },
+        "endFrame": {
+          "count": 13522,
+          "n": 512,
+          "totalMs": 7932.3,
+          "p50": 0.8,
+          "p95": 1,
+          "p99": 1,
+          "max": 1.2
+        },
+        "updateHUD": {
+          "count": 1046,
+          "n": 512,
+          "totalMs": 1767.6,
+          "p50": 1.6,
+          "p95": 2.3,
+          "p99": 2.6,
+          "max": 2.8
+        },
+        "motionAwait": {
+          "count": 6000,
+          "n": 512,
+          "totalMs": 60998.4,
+          "p50": 14.5,
+          "p95": 19.6,
+          "p99": 21.3,
+          "max": 27.9
+        },
+        "motionUploadBytes": {
+          "count": 297600000,
+          "n": 0,
+          "totalMs": 0,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "motionReadbackBytes": {
+          "count": 297216000,
+          "n": 0,
+          "totalMs": 0,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "motionUploadSaved": {
+          "count": 0,
+          "n": 0,
+          "totalMs": 0,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "apply": {
+          "count": 6000,
+          "n": 512,
+          "totalMs": 4164.9,
+          "p50": 0.7,
+          "p95": 1,
+          "p99": 1.1,
+          "max": 1.9
+        },
+        "validate": {
+          "count": 6000,
+          "n": 512,
+          "totalMs": 5978,
+          "p50": 0.8,
+          "p95": 2.4,
+          "p99": 2.7,
+          "max": 3.4
+        },
+        "updateRounds": {
+          "count": 6000,
+          "n": 512,
+          "totalMs": 3215.4,
+          "p50": 1,
+          "p95": 1.6,
+          "p99": 2.3,
+          "max": 2.9
+        },
+        "updateWrecks": {
+          "count": 6000,
+          "n": 512,
+          "totalMs": 505.8,
+          "p50": 0.2,
+          "p95": 0.4,
+          "p99": 0.4,
+          "max": 1.3
+        },
+        "flushDamage": {
+          "count": 6000,
+          "n": 512,
+          "totalMs": 593.2,
+          "p50": 0.2,
+          "p95": 0.4,
+          "p99": 0.5,
+          "max": 0.6
+        },
+        "flushTopology": {
+          "count": 6000,
+          "n": 512,
+          "totalMs": 25852.3,
+          "p50": 7.4,
+          "p95": 17.8,
+          "p99": 20.4,
+          "max": 23.6
+        },
+        "computeTick": {
+          "count": 6000,
+          "n": 512,
+          "totalMs": 220384.8,
+          "p50": 49.1,
+          "p95": 67.4,
+          "p99": 71.4,
+          "max": 80.2
+        }
+      }
+    },
+    "arena-5000": {
+      "enabled": true,
+      "cap": 512,
+      "requested": 0.75,
+      "actual": null,
+      "stages": {
+        "renderScene": {
+          "count": 18596,
+          "n": 512,
+          "totalMs": 179426.8,
+          "p50": 10.6,
+          "p95": 13.1,
+          "p99": 13.9,
+          "max": 14.5
+        },
+        "endFrame": {
+          "count": 18596,
+          "n": 512,
+          "totalMs": 11437.7,
+          "p50": 0.4,
+          "p95": 0.5,
+          "p99": 0.6,
+          "max": 2.5
+        },
+        "updateHUD": {
+          "count": 2565,
+          "n": 512,
+          "totalMs": 7458.4,
+          "p50": 2.8,
+          "p95": 3.6,
+          "p99": 3.9,
+          "max": 4.7
+        },
+        "hostPrepare": {
+          "count": 6000,
+          "n": 512,
+          "totalMs": 51942.4,
+          "p50": 8.1,
+          "p95": 10,
+          "p99": 14.4,
+          "max": 32.6
+        },
+        "pack": {
+          "count": 6000,
+          "n": 512,
+          "totalMs": 135874.2,
+          "p50": 24.1,
+          "p95": 26.7,
+          "p99": 28.4,
+          "max": 34.2
+        },
+        "motionAwait": {
+          "count": 6000,
+          "n": 512,
+          "totalMs": 153601,
+          "p50": 30,
+          "p95": 35.2,
+          "p99": 36.8,
+          "max": 38
+        },
+        "motionUploadBytes": {
+          "count": 297600000,
+          "n": 0,
+          "totalMs": 0,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "motionReadbackBytes": {
+          "count": 297216000,
+          "n": 0,
+          "totalMs": 0,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "motionUploadSaved": {
+          "count": 0,
+          "n": 0,
+          "totalMs": 0,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "apply": {
+          "count": 6000,
+          "n": 512,
+          "totalMs": 11553.9,
+          "p50": 1.9,
+          "p95": 2.1,
+          "p99": 2.2,
+          "max": 3.6
+        },
+        "validate": {
+          "count": 6000,
+          "n": 512,
+          "totalMs": 17882.4,
+          "p50": 2,
+          "p95": 5.6,
+          "p99": 6.9,
+          "max": 8.9
+        },
+        "updateRounds": {
+          "count": 6000,
+          "n": 512,
+          "totalMs": 5175.2,
+          "p50": 1.8,
+          "p95": 2.5,
+          "p99": 3.6,
+          "max": 7.1
+        },
+        "updateWrecks": {
+          "count": 6000,
+          "n": 512,
+          "totalMs": 766,
+          "p50": 0.3,
+          "p95": 0.5,
+          "p99": 0.6,
+          "max": 2.3
+        },
+        "flushDamage": {
+          "count": 6000,
+          "n": 512,
+          "totalMs": 787.4,
+          "p50": 0.2,
+          "p95": 0.5,
+          "p99": 0.6,
+          "max": 2.3
+        },
+        "flushTopology": {
+          "count": 6000,
+          "n": 512,
+          "totalMs": 76447.4,
+          "p50": 25.8,
+          "p95": 30.1,
+          "p99": 31.9,
+          "max": 34.1
+        },
+        "computeTick": {
+          "count": 6000,
+          "n": 512,
+          "totalMs": 586184.9,
+          "p50": 119.5,
+          "p95": 133.6,
+          "p99": 138.6,
+          "max": 150.5
+        }
+      }
+    }
+  },
+  "errors": {
+    "count": 0,
+    "messages": []
+  },
+  "notes": [
+    "Hardware run: no SwiftShader flags; evidence refused unless compute=webgpu (device ready) and render=webgpu on a non-fallback adapter.",
+    "Each sample re-runs setup (__v3.start arena, 600 approach steps) so samples share one deterministic start (seed 79321).",
+    "Ticks are driven by __compute.step (hybrid computeTick); RAF is paused throughout measurement.",
+    "The 5,000-ship tier is expected to miss frame budget on the hybrid path; that miss is the quantified gap later steps close.",
+    "ERRATUM: stageStats motionUploadBytes/motionReadbackBytes/motionUploadSaved are stale-self-test values (see transportCounterErratum); all stage TIMINGS are unaffected and valid."
+  ],
+  "transportCounterErratum": {
+    "status": "INVALID — DO NOT USE stageStats.*.motionUploadBytes/motionReadbackBytes/motionUploadSaved from this file",
+    "cause": "computeTick counts engine.lastMotion, which motionCompact() never updates; the value is stale from the last full motion() (engine self-test 129-actor tail: 49600/49536/0 per tick). Identical 297.6MB/297.2MB/0 totals at all three tiers prove no live accounting.",
+    "code": [
+      "modular/js/03-main.js:3718 (counts lastMotion)",
+      "modular/js/01-compute.js:141 (motion sets lastMotion)",
+      "modular/js/01-compute.js:motionCompact (never sets lastMotion)"
+    ],
+    "replacement": "engine.metrics motionUploadBytes/motionReadbackBytes deltas (bump counters, live in both paths). Forensic probe (1000-ship arena, 5 GPU ticks): upload 387,582 B/tick, readback 103,686 B/tick, saved 181 B/tick = 64.0% of the 768,064 B full roundtrip; readback alone 27.0% of full. True per-tier transport will be re-measured by the Step 2 gate via regress_bridge B3 (which reads engine.metrics, unaffected by this bug).",
+    "verified": "2026-10-19 tools/_scratch_probe_counters.mjs (throwaway, since removed)",
+    "timingsUnaffected": [
+      "hostPrepare",
+      "pack",
+      "motionAwait",
+      "apply",
+      "validate",
+      "updateRounds",
+      "updateWrecks",
+      "flushTopology",
+      "renderScene",
+      "endFrame",
+      "computeTick",
+      "simMsPerTick",
+      "renderMsPerFrame"
+    ]
+  }
+}

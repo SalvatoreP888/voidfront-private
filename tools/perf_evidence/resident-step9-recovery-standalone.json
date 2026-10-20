@@ -1,0 +1,254 @@
+{
+  "capturedAt": "2026-10-20T04:53:44.593Z",
+  "suite": "resident-recovery",
+  "build": "standalone",
+  "app": "http://127.0.0.1:8742/.resident-recovery-standalone.html",
+  "hardware": true,
+  "flags": [
+    "--no-sandbox",
+    "--disable-gpu-sandbox"
+  ],
+  "browser": "Chrome/155.0.8059.80",
+  "viewport": {
+    "w": 800,
+    "h": 600
+  },
+  "dpr": 1,
+  "adapter": "rdna-3",
+  "adapterInfo": {
+    "vendor": "amd",
+    "architecture": "rdna-3",
+    "device": "",
+    "description": "",
+    "isFallbackAdapter": false
+  },
+  "preTicks": 40,
+  "postTicks": 10,
+  "extraFightersPerSide": 40,
+  "pageErrors": [],
+  "legA": {
+    "lossTick": 41,
+    "lossSim": 0.6833333333333338,
+    "lossShips": 409,
+    "lossAlive": 409,
+    "preDigest": "bb805943",
+    "preCpId": 6,
+    "postTick": 51,
+    "postSim": 0.850000000000001,
+    "postDigest": "d6d43c81",
+    "journal": [
+      {
+        "seq": 1,
+        "epoch": 0,
+        "tick": 0,
+        "sim": 0,
+        "kind": "checkpoint",
+        "detail": "id=1 tick=0 alive=0 digest=0"
+      },
+      {
+        "seq": 2,
+        "epoch": 0,
+        "tick": 0,
+        "sim": 0,
+        "kind": "restore-validated",
+        "detail": "id=1 tick=0"
+      },
+      {
+        "seq": 3,
+        "epoch": 0,
+        "tick": 0,
+        "sim": 0,
+        "kind": "dry-run",
+        "detail": "id=1 ok=true digest=0 (quiet probe)"
+      },
+      {
+        "seq": 4,
+        "epoch": 1,
+        "tick": 0,
+        "sim": 0,
+        "kind": "checkpoint",
+        "detail": "id=2 tick=0 alive=323 digest=b77517f7"
+      },
+      {
+        "seq": 5,
+        "epoch": 1,
+        "tick": 0,
+        "sim": 0,
+        "kind": "restore-validated",
+        "detail": "id=2 tick=0"
+      },
+      {
+        "seq": 6,
+        "epoch": 1,
+        "tick": 0,
+        "sim": 0,
+        "kind": "dry-run",
+        "detail": "id=2 ok=true digest=b77517f7 (quiet probe)"
+      },
+      {
+        "seq": 7,
+        "epoch": 2,
+        "tick": 1,
+        "sim": 0.016667,
+        "kind": "checkpoint",
+        "detail": "id=3 tick=1 alive=323 digest=3b9238ea"
+      },
+      {
+        "seq": 8,
+        "epoch": 2,
+        "tick": 1,
+        "sim": 0.016667,
+        "kind": "restore-validated",
+        "detail": "id=3 tick=1"
+      },
+      {
+        "seq": 9,
+        "epoch": 2,
+        "tick": 1,
+        "sim": 0.016667,
+        "kind": "dry-run",
+        "detail": "id=3 ok=true digest=3b9238ea (quiet probe)"
+      },
+      {
+        "seq": 10,
+        "epoch": 2,
+        "tick": 1,
+        "sim": 0.016667,
+        "kind": "checkpoint",
+        "detail": "id=4 tick=1 alive=409 digest=8463710"
+      },
+      {
+        "seq": 11,
+        "epoch": 2,
+        "tick": 1,
+        "sim": 0.016667,
+        "kind": "restore-validated",
+        "detail": "id=4 tick=1"
+      },
+      {
+        "seq": 12,
+        "epoch": 2,
+        "tick": 1,
+        "sim": 0.016667,
+        "kind": "dry-run",
+        "detail": "id=4 ok=true digest=8463710 (quiet probe)"
+      },
+      {
+        "seq": 13,
+        "epoch": 2,
+        "tick": 41,
+        "sim": 0.683333,
+        "kind": "checkpoint",
+        "detail": "id=5 tick=41 alive=409 digest=bb805943"
+      },
+      {
+        "seq": 14,
+        "epoch": 2,
+        "tick": 41,
+        "sim": 0.683333,
+        "kind": "restore-validated",
+        "detail": "id=5 tick=41"
+      },
+      {
+        "seq": 15,
+        "epoch": 2,
+        "tick": 41,
+        "sim": 0.683333,
+        "kind": "dry-run",
+        "detail": "id=5 ok=true digest=bb805943 (quiet probe)"
+      },
+      {
+        "seq": 16,
+        "epoch": 2,
+        "tick": 41,
+        "sim": 0.683333,
+        "kind": "checkpoint",
+        "detail": "id=6 tick=41 alive=409 digest=bb805943"
+      },
+      {
+        "seq": 17,
+        "epoch": 2,
+        "tick": 41,
+        "sim": 0.683333,
+        "kind": "restore-validated",
+        "detail": "id=6 tick=41"
+      },
+      {
+        "seq": 18,
+        "epoch": 2,
+        "tick": 41,
+        "sim": 0.683333,
+        "kind": "checkpoint",
+        "detail": "id=7 tick=41 alive=409 digest=bb805943"
+      },
+      {
+        "seq": 19,
+        "epoch": 2,
+        "tick": 41,
+        "sim": 0.683333,
+        "kind": "device-loss",
+        "detail": "compute: Device was destroyed. checkpoint=7"
+      },
+      {
+        "seq": 20,
+        "epoch": 2,
+        "tick": 41,
+        "sim": 0.683333,
+        "kind": "checkpoint",
+        "detail": "id=8 tick=41 alive=409 digest=bb805943"
+      },
+      {
+        "seq": 21,
+        "epoch": 2,
+        "tick": 41,
+        "sim": 0.683333,
+        "kind": "restore-validated",
+        "detail": "id=8 tick=41"
+      },
+      {
+        "seq": 22,
+        "epoch": 2,
+        "tick": 41,
+        "sim": 0.683333,
+        "kind": "dry-run",
+        "detail": "id=8 ok=true digest=bb805943 (quiet probe)"
+      },
+      {
+        "seq": 23,
+        "epoch": 2,
+        "tick": 51,
+        "sim": 0.85,
+        "kind": "checkpoint",
+        "detail": "id=9 tick=51 alive=409 digest=d6d43c81"
+      },
+      {
+        "seq": 24,
+        "epoch": 2,
+        "tick": 51,
+        "sim": 0.85,
+        "kind": "restore-validated",
+        "detail": "id=9 tick=51"
+      },
+      {
+        "seq": 25,
+        "epoch": 2,
+        "tick": 51,
+        "sim": 0.85,
+        "kind": "dry-run",
+        "detail": "id=9 ok=true digest=d6d43c81 (quiet probe)"
+      }
+    ],
+    "ui": "COMPATIBILITY SIMULATION | Compute device failed; the complete CPU simulation continues without resetting the sector. | Compute device failed; the complete CPU simulation continues without resetting the sector.",
+    "settledActive": "cpu",
+    "lossEntries": [
+      {
+        "seq": 19,
+        "epoch": 2,
+        "tick": 41,
+        "sim": 0.683333,
+        "kind": "device-loss",
+        "detail": "compute: Device was destroyed. checkpoint=7"
+      }
+    ]
+  }
+}

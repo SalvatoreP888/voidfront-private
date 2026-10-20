@@ -1,4 +1,3 @@
-
 /* Voidfront WebGPU renderer — original, dependency-free implementation.
  * GPU-rasterized textured triangles + cached sprite/text atlases.
  * CPU: existing simulation, voxel sprite baking, path tessellation, text rasterization.
@@ -33,6 +32,59 @@ struct Out { @builtin(position) pos: vec4f, @location(0) uv: vec2f,
  // Atlas pixels are premultiplied; tint opacity must scale RGB and A equally.
  return vec4f(t.rgb*v.color.rgb*v.color.a,t.a*v.color.a);
 }`;
+// VF-021 step 3: resident quad-expansion shaders. Instance attributes carry
+// precomputed data; the vertex shader expands each instance to 6 verts
+// (0,1,2,0,2,3 over the rotated+translated local corners) and emits the SAME
+// vertex fields the classic pipeline rasterizes (pos,uv,color,mode), so
+// round pixels match the blit path. Ships expand to a team-color impostor
+// quad (hx=r, hy=0.62r); rounds expand the packed local corners. The canvas
+// transform m is snapshotted per draw request into an xform uniform at
+// submit; round globalAlpha composition (paint.c[3]*globalAlpha, mode 0 —
+const RESIDENT_WGSL_SHIPS=`
+struct View { size: vec2f, padding: vec2f };
+struct Xf { m: vec4f, t: vec2f, alpha: vec4f };
+@group(0) @binding(0) var<uniform> view: View;
+@group(0) @binding(1) var<uniform> xf: Xf;
+struct In { @location(0) inst: vec4f, @location(1) inst2: vec4f };
+struct Out { @builtin(position) pos: vec4f, @location(0) uv: vec2f,
+ @location(1) color: vec4f, @location(2) @interpolate(flat) mode: f32 };
+@vertex fn vs(@builtin(vertex_index) vi: u32, v: In) -> Out {
+ var o: Out;
+ let px=v.inst.x; let py=v.inst.y; let ang=v.inst.z; let r=v.inst.w;
+ let team=v.inst2.x;
+ let hx=r; let hy=r*0.62;
+ let ca=cos(ang); let sa=sin(ang);
+ var lx=0.0; var ly=0.0;
+ if(vi==1u||vi==4u){lx=hx;ly=-hy;}else if(vi==2u||vi==5u){lx=hx;ly=hy;}else if(vi==3u){lx=-hx;ly=hy;}else{lx=-hx;ly=-hy;}
+ let wx=px+lx*ca-ly*sa; let wy=py+lx*sa+ly*ca;
+ let dx=xf.m.x*wx+xf.m.z*wy+xf.t.x; let dy=xf.m.y*wx+xf.m.w*wy+xf.t.y;
+ o.pos=vec4f(dx/view.size.x*2.0-1.0,1.0-dy/view.size.y*2.0,0.0,1.0);
+ o.uv=vec2f(0.0,0.0);
+ var c=vec3f(0.678,0.780,0.914);
+ if(team>0.5){c=vec3f(0.675,0.847,0.533);}
+ o.color=vec4f(c,1.0); o.mode=0.0; return o;
+}`;
+const RESIDENT_WGSL_ROUNDS=`
+struct View { size: vec2f, padding: vec2f };
+struct Xf { m: vec4f, t: vec2f, alpha: vec4f };
+@group(0) @binding(0) var<uniform> view: View;
+@group(0) @binding(1) var<uniform> xf: Xf;
+struct In { @location(0) inst: vec4f, @location(1) inst2: vec4f, @location(2) inst3: vec4f };
+struct Out { @builtin(position) pos: vec4f, @location(0) uv: vec2f,
+ @location(1) color: vec4f, @location(2) @interpolate(flat) mode: f32 };
+@vertex fn vs(@builtin(vertex_index) vi: u32, v: In) -> Out {
+ var o: Out;
+ let px=v.inst.x; let py=v.inst.y; let ca=v.inst.z; let sa=v.inst.w;
+ let lx0=v.inst2.x; let ly0=v.inst2.y; let lx1=v.inst2.z; let ly1=v.inst2.w;
+ var lx=lx0; var ly=ly0;
+ if(vi==1u||vi==4u){lx=lx1;ly=ly0;}else if(vi==2u||vi==5u){lx=lx1;ly=ly1;}else if(vi==3u){lx=lx0;ly=ly1;}
+ let wx=px+lx*ca-ly*sa; let wy=py+lx*sa+ly*ca;
+ let dx=xf.m.x*wx+xf.m.z*wy+xf.t.x; let dy=xf.m.y*wx+xf.m.w*wy+xf.t.y;
+ o.pos=vec4f(dx/view.size.x*2.0-1.0,1.0-dy/view.size.y*2.0,0.0,1.0);
+ o.uv=vec2f(0.0,0.0);
+ let a=v.inst3.w*xf.alpha.x;
+ o.color=vec4f(v.inst3.xyz,a); o.mode=0.0; return o;
+}`;
 const colorMemo=new Map();
 function rgba(value){
  if(colorMemo.has(value))return colorMemo.get(value);
@@ -65,6 +117,28 @@ class LinearPaint{
  constructor(ctx,x0,y0,x1,y1){this.a=transform(ctx.m,x0,y0);this.b=transform(ctx.m,x1,y1);this.stops=[];}
  addColorStop(offset,color){this.stops.push([clamp(Number(offset),0,1),color]);this.stops.sort((a,b)=>a[0]-b[0]);}
 }
+// VF-021 step 3: resident instance path. Renderer-owned grow-only instance
+// buffers (VERTEX|COPY_DST) fed once per tick by host upload calls, drawn via
+// a NEW instanced pipeline with an instance-step vertex layout + tiny
+// quad-expansion WGSL. The existing pipeline (buffers[0], stride 36) and all
+// existing methods are byte-identical. Ships: 8 floats/row (RENDER_STRIDE
+// mirror: x,y,angle,r,team,typeId,shieldFrac,flame). Rounds: 12 floats/quad
+// (x,y,cosA,sinA,lx0,ly0,lx1,ly1,r,g,b,a) with precomputed local corners and
+// linear rgb 0..1; alpha is the css alpha — the live canvas transform and the
+// submit-time globalAlpha composition are applied at submit (same as
+// rectDirect: paint.c[3]*globalAlpha — see paint() mode 0).
+// Pixel contract: ROUNDS are pixel-exact vs rectDirect (same rotQuad corners
+// in JS doubles, same canvas transform, fp32 upload, same fs shader path).
+// SHIPS are approximate by construction (solid team-color impostor quads —
+// the 8-float mirror carries no atlas UVs, and texture()/atlas placement is
+// per-frame dynamic). Do NOT claim ship impostors are hull-sprite faithful.
+// Ordering: draws are recorded in call order and emitted inside submitPass
+// after the classic batches; ships[] / rounds[] order is preserved (one
+// contiguous draw per contiguous first..first+count range is exact because
+// each instance expands to its own 6 verts). Counters live in _instanced
+// (residentShips/residentRounds/residentDraws/residentUploads) — never
+// stats.*. Zero cost when unused: no buffer/pipeline creation until the first
+// upload call; beginFrame/endFrame accounting untouched.
 class GPUCanvas2D{
  constructor(canvas,device,format,context,ctx=null){
   this.canvas=canvas;this.device=device;this.format=format;this.context=context;this._ctx=ctx||null;this._ownsDevice=!ctx;this.ready=false;this.disposed=false;
@@ -194,7 +268,7 @@ class GPUCanvas2D{
   const pass=encoder.beginRenderPass({label:'Batched battlefield geometry',colorAttachments:[attachment]});
   pass.setVertexBuffer(0,this.vertexBuffer);pass.setBindGroup(0,this.viewGroup);
   let pipeline=null,page=null;for(const b of this.batches){const key=this.samples+':'+b.blend;if(key!==pipeline){pass.setPipeline(this.pipelines[key]);pipeline=key;}if(b.page!==page){pass.setBindGroup(1,b.page.group);page=b.page;}pass.draw(b.count,1,b.start,0);}
-  pass.end();if(final)encoder.copyTextureToTexture({texture:this.target},{texture:this.context.getCurrentTexture()},[this.width,this.height]);d.queue.submit([encoder.finish()]);this.submitted=true;
+  pass.end();if(final&&this.__res&&this.__res.draws.length)this._submitResidentAfter(encoder);if(final)encoder.copyTextureToTexture({texture:this.target},{texture:this.context.getCurrentTexture()},[this.width,this.height]);d.queue.submit([encoder.finish()]);this.submitted=true;
  }
  flush(){if(!this.ready||this.disposed)return;if(!this.batches.length){this.unpin();return;}this.uploadVertices();this.submitPass(false);this.flushedDraws+=this.batches.length;this.batches.length=0;this.unpin();this.stats.atlasFlushes++;}
  ensure(n){if(this.used+n<=this.vertices.length)return;let size=this.vertices.length;while(size<this.used+n)size*=2;if(size*4>64*1024*1024)throw new Error('Scene exceeded the WebGPU geometry budget.');const a=new Float32Array(size);a.set(this.vertices.subarray(0,this.used));this.vertices=a;}
@@ -241,6 +315,125 @@ class GPUCanvas2D{
  }
  drawInstancedSprites(list){let n=0;if(!list||!list.length)return 0;this.instancedStats().calls++;for(const e of list){if(this.blitSpriteDirect(e.img,e.sx,e.sy,e.sw,e.sh,e.quad,e.alpha,e.smoothing))n++;}return n;}
  drawInstancedRects(list){let n=0;if(!list||!list.length)return 0;this.instancedStats().calls++;for(const e of list){if(this.rectDirect(e.quad,e.style,e.alpha))n++;}return n;}
+ // VF-021 step 3: resident instance buffers + upload/draw contract. Ships:
+ // 8 floats/row RENDER_STRIDE mirror rows in ships[] order. Rounds: 12
+ // floats/quad [x,y,cosA,sinA,lx0,ly0,lx1,ly1,r,g,b,a] in rounds[] emission
+ // order (2 quads per plain round). Buffers are renderer-owned grow-only
+ // (VERTEX|COPY_DST, realloc idiom copied from uploadVertices); a single
+ // writeBuffer carries count*stride floats per upload call. Draws record
+ // {first,count,kind,order} in call order and emit inside submitPass AFTER
+ // the classic batches (same pass, same attachment), honoring blend/batch
+ // boundaries: solid mode-0 source-over on the current page, one contiguous
+ // draw per recorded range. Culling is the host's job (eligibility +
+ // extentVisible before packing); no per-instance culling here. Resident
+ // draws apply the live canvas transform m at record time (world→device via
+ // the same transform() primitive) and the globalAlpha composition at submit
+ // time (paint.c[3]*globalAlpha, mode 0 — same as rectDirect), so a zero
+ // globalAlpha frame emits nothing. Ship instances render as solid
+ // team-color impostor quads (hx=r, hy=0.62r rotated by angle; team<0.5 →
+ // #81c7e9 else #acd888, alpha 1): approximate by construction, see header.
+ // Counters: residentShips/residentRounds (instances drawn), residentDraws
+ // (draw calls), residentUploads (upload calls) in _instanced only.
+ // Resident vertex layout (NEW pipeline, instance step): ships stride 8
+ // floats (32 B), rounds stride 12 floats (48 B); quad expansion (6 verts:
+ // 0,1,2,0,2,3 over the rotated+translated local corners) happens in WGSL,
+ // emitting the SAME 9-float vertex fields the classic fs rasterizes, so
+ // round pixels match the blit path. The existing pipeline declaration
+ // (buffers[0], stride 36) is never altered.
+ _resident(){return this.__res||(this.__res={shipBuf:null,shipCap:0,shipCount:0,roundBuf:null,roundCap:0,roundCount:0,draws:[],pipelines:null,seq:0});}
+ _residentSt(){const s=this.instancedStats();if(s.residentShips===undefined){s.residentShips=0;s.residentRounds=0;s.residentDraws=0;s.residentUploads=0;}return s;}
+ uploadResidentShips(data,count){
+  const st=this._resident();this._residentSt().residentUploads++;
+  const avail=data?(data.length/8|0):0,n=Math.max(0,Math.min(count|0,avail));st.shipCount=n;if(!n)return;
+  const need=n*8*4;
+  if(!st.shipBuf||st.shipCap<need){if(st.shipBuf)try{st.shipBuf.destroy();}catch{}st.shipCap=Math.max(need,st.shipCap*2||65536);st.shipBuf=this.device.createBuffer({label:'Resident ship instances',size:st.shipCap,usage:GPUBufferUsage.VERTEX|GPUBufferUsage.COPY_DST});}
+  this.device.queue.writeBuffer(st.shipBuf,0,data,0,n*8);
+ }
+ uploadResidentRounds(data,count){
+  const st=this._resident();this._residentSt().residentUploads++;
+  const avail=data?(data.length/12|0):0,n=Math.max(0,Math.min(count|0,avail));st.roundCount=n;if(!n)return;
+  const need=n*12*4;
+  if(!st.roundBuf||st.roundCap<need){if(st.roundBuf)try{st.roundBuf.destroy();}catch{}st.roundCap=Math.max(need,st.roundCap*2||65536);st.roundBuf=this.device.createBuffer({label:'Resident round instances',size:st.roundCap,usage:GPUBufferUsage.VERTEX|GPUBufferUsage.COPY_DST});}
+  this.device.queue.writeBuffer(st.roundBuf,0,data,0,n*12);
+ }
+ drawResidentShips(first,count){const st=this._resident();first|=0;if(count===undefined)count=st.shipCount-first;count|=0;count=Math.max(0,Math.min(count,st.shipCount-first));if(count<=0)return;this._residentSt().residentShips+=count;st.draws.push({first,count,kind:'ships',order:st.seq++,m:this.m.slice(),page:this.currentPage,alpha:clamp(this.globalAlpha,0,1),blend:['screen','lighter'].includes(this.globalCompositeOperation)?this.globalCompositeOperation:'source-over'});}
+ drawResidentRounds(first,count){const st=this._resident();first|=0;if(count===undefined)count=st.roundCount-first;count|=0;count=Math.max(0,Math.min(count,st.roundCount-first));if(count<=0)return;this._residentSt().residentRounds+=count;st.draws.push({first,count,kind:'rounds',order:st.seq++,m:this.m.slice(),page:this.currentPage,alpha:clamp(this.globalAlpha,0,1),blend:['screen','lighter'].includes(this.globalCompositeOperation)?this.globalCompositeOperation:'source-over'});}
+ // VF-021 step 3: lazy resident pipeline set. Built once on first resident
+ // draw (never when unused): one xform uniform layout (view + xform) shared
+ // by both resident shaders, one pipeline per (kind, samples, blend). Blend
+ // factors mirror the classic pipelines exactly.
+ _residentPipelines(){
+  const st=this._resident();if(st.pipelines)return st.pipelines;
+  const d=this.device;
+  const xformLayout=d.createBindGroupLayout({entries:[{binding:0,visibility:GPUShaderStage.VERTEX,buffer:{type:'uniform'}},{binding:1,visibility:GPUShaderStage.VERTEX,buffer:{type:'uniform'}}]});
+  // Resident shaders sample no textures: the pipeline layout carries ONLY the
+  // xform group. (Including textureLayout fails pipeline creation: declared
+  // groups must be statically used by the shader — validated 2026-10-20.)
+  const xformPipeLayout=d.createPipelineLayout({bindGroupLayouts:[xformLayout]});
+  const fsMod=d.createShaderModule({label:'Voidfront resident fragment',code:'@fragment fn fs(@location(0) uv: vec2f,@location(1) color: vec4f,@location(2) @interpolate(flat) mode: f32) -> @location(0) vec4f { return vec4f(color.rgb*color.a,color.a); }'});
+  const mk=(kind,code,attrs,stride)=>{const mod=d.createShaderModule({label:'Voidfront resident '+kind+' instances',code});
+   const table={};
+   for(const samples of [1,4])for(const blend of ['source-over','screen','lighter']){
+    const color=blend==='screen'?{srcFactor:'one',dstFactor:'one-minus-src',operation:'add'}:blend==='lighter'?{srcFactor:'one',dstFactor:'one',operation:'add'}:{srcFactor:'one',dstFactor:'one-minus-src-alpha',operation:'add'};
+    table[samples+':'+blend]=d.createRenderPipeline({label:'Voidfront resident '+kind+' '+blend+' '+samples+'x',layout:xformPipeLayout,
+     vertex:{module:mod,entryPoint:'vs',buffers:[{arrayStride:stride,stepMode:'instance',attributes:attrs}]},
+     fragment:{module:fsMod,entryPoint:'fs',targets:[{format:this.format,blend:{color,alpha:{srcFactor:'one',dstFactor:'one-minus-src-alpha',operation:'add'}}}]},
+     primitive:{topology:'triangle-list',cullMode:'none'},multisample:{count:samples}});
+   }
+   return table;};
+  st.xformLayout=xformLayout;st.xformPipeLayout=xformPipeLayout;
+  st.xformBuf=d.createBuffer({label:'Resident canvas transform',size:48,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
+  st.xformGroup=d.createBindGroup({layout:xformLayout,entries:[{binding:0,resource:{buffer:this.viewBuffer}},{binding:1,resource:{buffer:st.xformBuf}}]});
+  st.pipelines={ships:mk('ships',RESIDENT_WGSL_SHIPS,[{shaderLocation:0,offset:0,format:'float32x4'},{shaderLocation:1,offset:16,format:'float32x4'}],32),
+   rounds:mk('rounds',RESIDENT_WGSL_ROUNDS,[{shaderLocation:0,offset:0,format:'float32x4'},{shaderLocation:1,offset:16,format:'float32x4'},{shaderLocation:2,offset:32,format:'float32x4'}],48)};
+  return st.pipelines;
+ }
+ // VF-021 step 3: emit recorded resident draws after the classic batches.
+ // submitPass ends the classic pass (pass.end()), then this opens a SECOND
+ // render pass (LOAD, same target) and draws the resident instances there —
+ // queue.writeBuffer between the two passes is legal (never inside a pass).
+ // One contiguous draw per recorded range (6 verts per instance); ranges are
+ // recorded in call order so ships[]/rounds[] order is preserved. Per-draw
+ // xform uploads happen inline before each draw. Mid-frame flush() never
+ // reaches here (final only); requests are consumed after the draws.
+ _submitResidentAfter(encoder){
+  const st=this._resident();this._residentPipelines();
+  // The classic pass already resolved MSAA into targetView (its storeOp is
+  // discard, so the MSAA surface is undefined afterward). The resident pass
+  // therefore renders DIRECTLY to targetView (no MSAA, samples:1 pipeline
+  // key forced below) — never re-enters the MSAA surface.
+  const att={view:this.targetView,loadOp:'load',storeOp:'store'};
+  // One pass PER DISTINCT draw-time transform: each recorded draw carries its
+  // draw-time canvas matrix m + alpha snapshot (r.m, r.alpha). Groups of
+  // consecutive draws sharing m+alpha upload once and draw together; the pass
+  // stays open across groups with the same xform (no writeBuffer inside a
+  // pass allowed). In practice all resident draws in a frame share one
+  // transform, so this is a single pass + single upload.
+  const groups=[];
+  for(const r of st.draws){
+   const g=groups[groups.length-1];
+   if(g&&g.m[0]===r.m[0]&&g.m[1]===r.m[1]&&g.m[2]===r.m[2]&&g.m[3]===r.m[3]&&g.m[4]===r.m[4]&&g.m[5]===r.m[5]&&(g.alpha===(r.alpha===undefined?1:r.alpha)))g.ranges.push(r);
+   else groups.push({m:r.m.slice(),alpha:r.alpha===undefined?1:r.alpha,ranges:[r]});
+  }
+  let nd=0;
+  for(const g of groups){
+   // Xf layout {m:vec4f@0, t:vec2f@16, alpha:vec4f@32}: alpha.x lives at
+   // float 8, NOT float 6 (t is followed by vec4 padding). Upload accordingly.
+   this.device.queue.writeBuffer(st.xformBuf,0,new Float32Array([g.m[0],g.m[1],g.m[2],g.m[3],g.m[4],g.m[5],0,0,g.alpha,0,0,0]));
+   const pass=encoder.beginRenderPass({label:'Resident instances',colorAttachments:[att]});
+   for(const r of g.ranges){
+    const buf=r.kind==='ships'?st.shipBuf:st.roundBuf;if(!buf)continue;
+    const table=st.pipelines[r.kind],key='1:'+r.blend,pipe=table[key];if(!pipe)continue;
+    pass.setPipeline(pipe);pass.setBindGroup(0,st.xformGroup);
+    // No group 1: resident shaders sample no textures; the pipeline layout
+    // carries only the xform group (setting a group the layout lacks is invalid).
+    pass.setVertexBuffer(0,buf,r.first*(r.kind==='ships'?32:48));
+    pass.draw(6,r.count,0,0);nd++;this._residentSt().residentDraws++;
+   }
+   pass.end();
+  }
+  st.draws.length=0;return nd;
+ }
  paint(style){
   if(!(style instanceof LinearPaint)){const c=rgba(style);return{c:[c[0],c[1],c[2],c[3]*clamp(this.globalAlpha,0,1)],mode:0,page:this.currentPage};}
   const key=JSON.stringify(style.stops);let strip=this.gradientCache.get(key);
@@ -325,8 +518,7 @@ class GPUCanvas2D{
  // VF-010: release renderer resources; destroy the device only when this
  // renderer owns its context. Borrowed contexts survive renderer disposal,
  // so switching one backend never kills the peer backend's device.
- dispose(){if(this.disposed)return;this.disposed=true;this.ready=false;try{this.context.unconfigure();}catch{}for(const p of this.pages)try{p.texture.destroy();}catch{}this.pages=[];try{this.target?.destroy();}catch{}try{this.msaa?.destroy();}catch{}try{this.vertexBuffer?.destroy();}catch{}try{this.viewBuffer?.destroy();}catch{}this.textCache.clear();this.gradientCache.clear();this.entries=new WeakMap();const c=this._ctx;this._ctx=null;if(c){if(this._ownsDevice){try{c.dispose();}catch{}}}else{try{this.device.destroy();}catch{}}}
+ dispose(){if(this.disposed)return;this.disposed=true;this.ready=false;try{this.context.unconfigure();}catch{}for(const p of this.pages)try{p.texture.destroy();}catch{}this.pages=[];try{this.target?.destroy();}catch{}try{this.msaa?.destroy();}catch{}try{this.vertexBuffer?.destroy();}catch{}try{this.viewBuffer?.destroy();}catch{}try{this.__res?.shipBuf?.destroy();}catch{}try{this.__res?.roundBuf?.destroy();}catch{}try{this.__res?.xformBuf?.destroy();}catch{}this.__res=null;this.textCache.clear();this.gradientCache.clear();this.entries=new WeakMap();const c=this._ctx;this._ctx=null;if(c){if(this._ownsDevice){try{c.dispose();}catch{}}}else{try{this.device.destroy();}catch{}}}
 }
 window.VoidfrontGPU={GPUCanvas2D,shader:SHADER,version:'1.0.0'};
 })();
-

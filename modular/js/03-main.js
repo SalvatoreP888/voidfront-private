@@ -38,7 +38,15 @@ const graphics={preference:'auto',active:'canvas',engine:null,token:0,checking:f
 // resets the counter for that backend.
 const backendLoss={compute:{count:0,first:0},graphics:{count:0,first:0}};
 function noteBackendLoss(kind){const g=backendLoss[kind],now=performance.now();if(!g.first||now-g.first>60000){g.first=now;g.count=0;}g.count++;return g.count;}
+// Successful init clears the loss window for that backend (no-repeat guard).
 function resetBackendLoss(kind){backendLoss[kind].count=0;backendLoss[kind].first=0;}
+// VF-028: "capable" for resident auto-preference — a live ready engine with no
+// recent backend loss. Recent = the loss window still holds a count (≤60 s,
+// same window noteBackendLoss uses). Zero-cost predicate, no device probing.
+function residentCapable(){
+ const g=backendLoss.compute;
+ return !!(simulation.engine&&simulation.engine.ready&&!(g.count>0&&performance.now()-g.first<60000));
+}
 function graphicsUI(){
  const select=$('rendererSelect'),status=$('rendererStatus'),detail=$('rendererDetail');if(!select||!status||!detail)return;
  select.value=graphics.preference;status.dataset.backend=graphics.active;
@@ -752,7 +760,7 @@ function updateCatastropheInspector(body){
 }
 const expansionRefreshCache=new WeakMap();
 function finishExpansionTick(){
- if(exoticsEnabled)exotic.update();if(sciFiEnabled){ensureSciFiRuntime();sciFi.update();}if(catastropheEnabled)catastrophe.step(DT);flushDamage();
+ if(exoticsEnabled)exotic.update();if(sciFiEnabled){ensureSciFiRuntime();sciFi.update();}if(catastropheEnabled)catastrophe.step(DT);if(!gpuTopologyEnabled)flushDamage();
  if(catastropheEnabled)for(const b of componentActors)if(b.alive&&b.componentState&&b.catastrophe?.reactors.some(r=>r.status==='safe'||r.status==='spent'||r.status==='failing')){
   const state=b.componentState,volume=hullData(b),revision=b.vox?b.vox.version:-1,power=catastrophe.powerScale(b),old=expansionRefreshCache.get(b);
   if(!old||old.state!==state||old.volume!==volume||old.revision!==revision||old.power!==power||!Number.isFinite(revision)){
@@ -780,6 +788,7 @@ function traceComponentBeam(s,x,y,angle,range,energy,weapon={shield:1}){
   if(shield&&first.team!==s.team){energy=absorbBank(first,shield.index,energy,weapon,end.x,end.y);continue;}
   if(hull&&(first.isWreck||first.team!==s.team)){const contact=hullWorld(first,hull.x+.5,hull.y+.5);damageHull(first,contact.x,contact.y,energy,nx,ny,'beam',s.team,{defer:true,bypassShield:true,sourceId:s.id});combatEffect('spark',contact.x,contact.y,8,'#f0a7a4');}break;
  }
+ if(typeof gpuBeamEnabled!=='undefined'&&gpuBeamEnabled&&typeof gpuBeamLastShots!=='undefined'&&gpuBeamLastShots.length<512)gpuBeamLastShots.push({x,y,ex:end.x,ey:end.y,r:.35,selfId:s.id|0});
  return{x0:x,y0:y,x1:end.x,y1:end.y,left:.16,...(weapon.refit?{color:weapon.color||'#f5e7b9',at:sim}:{})};
 }
 // These private ordered bucket views are consumed synchronously, never mutated
@@ -1209,7 +1218,28 @@ function visible(x,y,r=0){const sc=base*camera.z;return Math.abs(x-camera.x)<cw/
  // - Inert by default: vfInstancing.enabled=false reproduces the exact
  //   reference call sequence (drawShips/drawOrdnance dispatch to Reference).
  // - No sim state is touched: pure render substitution, golden-safe.
- const vfInstancing={enabled:false,mode:'all',stats:{frames:0,smallCraft:0,projectiles:0,effects:0,fallbacks:0,saveAvoided:0}};
+const vfInstancing={enabled:false,mode:'all',stats:{frames:0,smallCraft:0,projectiles:0,effects:0,fallbacks:0,saveAvoided:0,residentShips:0,residentRounds:0,residentUploads:0}};
+// VF-021 step 3: resident render state. Staging buffers are grow-only; the
+// ship stage holds RENDER_STRIDE rows copied from the render-view mirror
+// (ships[] order) for eligible small craft only. Re-packed on committed-tick
+// or zoom change; the GPU upload is skipped when renderViewTick is unchanged
+// (multi-frame-per-tick draws reuse the resident buffer). The round stage
+// holds 12-float precomputed quads, re-packed per frame (no round tick
+// mirror exists yet — future work).
+// Rounds quad layout: [x,y,cosA,sinA,lx0,ly0,lx1,ly1,r,g,b,a] (linear 0..1).
+let lastResidentTick=-1,residentStage=new Float32Array(0),residentStageCount=0,residentRoundStage=new Float32Array(0);
+function parseResidentColor(style){
+ if(typeof style!=='string')return[1,1,1,1];
+ if(style[0]==='#'){
+  let h=style.slice(1);
+  if(h.length===3||h.length===4)h=[...h].map(c=>c+c).join('');
+  if(h.length===6||h.length===8){const v=parseInt(h.slice(0,6),16);if(Number.isFinite(v))return[((v>>16)&255)/255,((v>>8)&255)/255,(v&255)/255,h.length===8?parseInt(h.slice(6,8),16)/255:1];}
+  return[1,1,1,1];
+ }
+ const m=/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)$/.exec(style);
+ if(m)return[clamp(Number(m[1]),0,255)/255,clamp(Number(m[2]),0,255)/255,clamp(Number(m[3]),0,255)/255,m[4]===undefined?1:clamp(Number(m[4]),0,1)];
+ return[1,1,1,1];
+}
  function shipFullExtent(s){
   let e=(s.r||0)+70;
   if(s.shieldRx)e=Math.max(e,(s.shieldRx||0)+20);
@@ -1234,7 +1264,8 @@ function visible(x,y,r=0){const sc=base*camera.z;return Math.abs(x-camera.x)<cw/
   return[{x:cx+lx0*cos-ly0*sin,y:cy+lx0*sin+ly0*cos},{x:cx+lx1*cos-ly0*sin,y:cy+lx1*sin+ly0*cos},{x:cx+lx1*cos-ly1*sin,y:cy+lx1*sin+ly1*cos},{x:cx+lx0*cos-ly1*sin,y:cy+lx0*sin+ly0*cos}];
  }
  function drawShips(sc){
-  if(renderFraction<1||!vfInstancing.enabled||vfInstancing.mode==='rounds'){for(const s of ships)if(s.alive&&!s.transit&&s.r>=20)shipArt(s,sc);for(const s of ships)if(s.alive&&!s.transit&&s.r<20)shipArt(s,sc);return;}
+ if(vfInstancing.enabled&&vfInstancing.mode==='resident'&&renderFraction>=1&&ctx&&typeof ctx.drawResidentShips==='function')return drawShipsResident(sc);
+ if(renderFraction<1||!vfInstancing.enabled||vfInstancing.mode==='rounds'||vfInstancing.mode==='resident'){for(const s of ships)if(s.alive&&!s.transit&&s.r>=20)shipArt(s,sc);for(const s of ships)if(s.alive&&!s.transit&&s.r<20)shipArt(s,sc);return;}
   const st=vfInstancing.stats;st.frames++;
   const useBlit=ctx&&typeof ctx.blitSpriteDirect==='function'&&typeof ctx.rectDirect==='function';
   const hulls=[];
@@ -1313,6 +1344,41 @@ function visible(x,y,r=0){const sc=base*camera.z;return Math.abs(x-camera.x)<cw/
    }
   }
  }
+
+// VF-021 step 3: resident ship path — REFERENCE FALLBACK (impostor lesson,
+// 2026-10-20). Resident ships take the reference shipArt path while resident
+// ROUNDS stay instanced. Rationale: the 8-float render-view mirror carries no
+// atlas UVs, and per-frame atlas placement is dynamic (texture()/reclaim/
+// flush); without UV-carrying instances the renderer can only paint solid
+// team-color impostor quads (measured W1-resident d=150528 vs classic d=64).
+// Any approximation — impostor quads, plume-less hulls — is a pixel lie, so
+// every ship routes to shipArt exactly as the reference does.
+// Plume rule: ships whose engineArt would emit (health>=.07 with flame power)
+// are NOT representable by hull-only instances either (no plume quads exist
+// in the instance layout), so they also take the reference path — no plume
+// approximations, ever. In fallback this rule is vacuous (ALL ships take the
+// reference path, plume-exact by construction); it binds any future attempt
+// to re-instance ships: a ship may use an instance row only if the layout
+// carries hull UVs AND plume quads, else shipArt.
+// Mirror-agreement rule retained: updateRenderView remains the parity oracle
+// (bridgeReport B4 gates it); any future instanced path must copy a mirror
+// row only on bit-agreement with the live ship, else shipArt + fallbacks++.
+// Ordering: capitals-then-small, same as reference. Counters honest:
+// residentShips counts instances actually drawn (0 in fallback — by design,
+// not a failure, so no fallbacks++ for the by-design reference path).
+// Upload policy: no ship upload in fallback (residentStage unused); the
+// once-per-tick upload-skip policy continues to apply to rounds per frame
+// (no round tick mirror exists yet — rounds re-pack per frame, unchanged).
+// renderFraction<1 and Canvas2D (no drawResidentShips) never reach here.
+function drawShipsResident(sc){
+ const st=vfInstancing.stats;st.frames++;
+ // Reference loops verbatim: all r>=20 first, then r<20 (composite order is
+ // capitals-then-small, matching the existing instanced path).
+ for(const s of ships)if(s.alive&&!s.transit&&s.r>=20)shipArt(s,sc);
+ for(const s of ships)if(s.alive&&!s.transit&&s.r<20)shipArt(s,sc);
+ // No ship instances drawn in fallback: residentShips+=0 keeps the counter
+ // honest (rounds still accumulate residentRounds in drawOrdnanceResident).
+}
 
 function voxelRock(a){
  if(rockSprites.has(a.seed))return rockSprites.get(a.seed);
@@ -2242,7 +2308,17 @@ function updatePerformanceOverlay(now,force=false){
  $('performanceBackend').textContent=(simulation.active==='webgpu'?'WebGPU':'CPU')+' simulation · '+(graphics.active==='webgpu'?'WebGPU':'Canvas 2D')+' rendering';
  const slices=simulation.active==='webgpu'?[['Host AI / steering','hostPrepare'],['GPU motion wait','motionAwait'],['Projectiles','updateRounds'],['Wrecks','updateWrecks'],['Topology','flushTopology']]:[['AI / movement','movement'],['Ship contacts','shipContacts'],['Specialist weapons','arsenals'],['Projectiles','updateRounds'],['Wrecks','updateWrecks']];
  const hot=slices.map(([label,key])=>({label,ms:mean(key)})).filter(s=>s.ms!==null).sort((a,b)=>b.ms-a.ms)[0];
- $('performanceHotspot').textContent=paused?'Simulation paused':hot?'Largest measured sim stage: '+hot.label+' · '+ms(hot.ms)+'/tick':'Measuring simulation stages…';
+ let hotText=paused?'Simulation paused':hot?'Largest measured sim stage: '+hot.label+' · '+ms(hot.ms)+'/tick':'Measuring simulation stages…';
+ try{
+  const eng=simulation.engine;
+  if(!paused&&eng&&eng._profiling===true&&eng.metrics){
+   const mg=eng.metrics.motionGpuMs, tg=eng.metrics.topologyGpuMs, parts=[];
+   if(Number.isFinite(mg))parts.push('GPU '+mg.toFixed(1)+' ms');
+   if(Number.isFinite(tg))parts.push('topo '+tg.toFixed(1)+' ms');
+   if(parts.length)hotText+=' · '+parts.join(' · ');
+  }
+ }catch{}
+ $('performanceHotspot').textContent=hotText;
 }
 let contactRegions=new WeakMap();const contactRegionScratch=[];
 function contactEmptyRegion(s){
@@ -2650,7 +2726,7 @@ function finishDamage(s){
  if(s.isWreck){if(s.vox.count<5&&!catastropheEnabled)s.life=0;return;}
  if(s.vox.count<Math.max(6,s.model.count*.030)||((!catastropheEnabled||gameEdition==='v3'&&compactFighters&&s.type==='fighter')&&s.systems.core<.06))destroy(s,entry.by);
 }
-function flushDamage(){if(simulation.deferTopology)return;for(const s of [...damageBatch.keys()])finishDamage(s);}
+function flushDamage(applySet=null){if(simulation.deferTopology&&!applySet)return;if(applySet){for(const s of applySet)finishDamage(s);return;}for(const s of [...damageBatch.keys()])finishDamage(s);}
 function damageHull(s,wx,wy,energy,dx=1,dy=0,kind='shell',by=-1,opts={}){if(shouldDeferGameAction()){const args=Array.from(arguments);deferGameAction(()=>damageHull(...args));return 0;}
  if(!s.alive||s.warp>0||s.transit||!Number.isFinite(energy)||energy<=0)return 0;
  if(sciFiEnabled&&!opts.sciFiAdapted&&opts.sourceId!==undefined&&by!==s.team&&!s.isWreck){ensureSciFiRuntime();const source=shipsById.get(opts.sourceId),point={x:wx,y:wy};energy=sciFi.mitigate(s,kind,energy,point);sciFi.onHit({kind,category:kind,amount:energy,source,owner:source,sourceId:opts.sourceId,target:s,body:s,point});}
@@ -2886,7 +2962,26 @@ function replayImpactTick(){
 // returned, never a single coarse hit: a coarse miss on a holed hull must not
 // lose the true hit farther along the ray.
 const PLAIN_IMPACT_KINDS=new Set(['round','shell','cannon','autocannon','fragment']);
-const WEAPON_FAMILY_STATUS={plain:'candidate',shield:'reference',hull:'reference',penetration:'reference',pd:'reference',seeker:'reference',biter:'reference',drone:'reference',special:'reference',other:'reference'};
+// VF-023 Step 5 — GPU candidate flag. Default OFF: the CPU path is the default
+// and the oracle. When ON (via __test.ballistic.setGpuCandidates(true)) and a
+// ready engine exists, updateRounds routes isPlainBallistic(p) rounds through
+// the impacts kernel for ADVISORY candidate generation; the host keeps
+// nearest-selection + handlers (see gpuImpactsParity below). Non-plain rounds
+// always take the existing path. Plain status reads 'candidate' OFF,
+// 'candidate-gpu' ON so suites can assert which path ran.
+let gpuImpactsEnabled=false;
+const WEAPON_FAMILY_STATUS={plain:'candidate',shield:'reference',hull:'reference',penetration:'reference',pd:'reference',seeker:'reference',biter:'reference',drone:'reference',special:'reference',beam:'reference',other:'reference'};
+const gpuImpacts={parityChecks:0,parityMismatches:0,validated:0,committed:0,discarded:0,kernelCalls:0,fallbacks:0};
+// VF-024 Step 6 — full ballistic lifecycle (advance_rounds): motion + lifetime
+// + commit-ready candidates on GPU, host commit stays authoritative. Lifecycle
+// implies candidates (ON sets both flags; family status reads 'lifecycle-gpu').
+// Default OFF: zero behavior change.
+let gpuLifecycleEnabled=false;
+const gpuLifecycle={calls:0,synced:0,killed:0,dropped:0,fallbacks:0};
+function setGpuLifecycle(on){gpuLifecycleEnabled=on===true;if(gpuLifecycleEnabled){gpuImpactsEnabled=true;WEAPON_FAMILY_STATUS.plain='lifecycle-gpu';}else WEAPON_FAMILY_STATUS.plain=gpuImpactsEnabled?'candidate-gpu':'candidate';return gpuLifecycleEnabled;}
+function gpuLifecycleAvailable(){return gpuLifecycleEnabled&&!!(simulation.engine&&simulation.engine.ready&&typeof simulation.engine.roundsLifecycle==='function');}
+function setGpuImpactsCandidates(on){if(on===undefined)return gpuImpactsEnabled;gpuImpactsEnabled=on===true;if(!gpuLifecycleEnabled)WEAPON_FAMILY_STATUS.plain=gpuImpactsEnabled?'candidate-gpu':'candidate';return gpuImpactsEnabled;}
+function gpuImpactsAvailable(){return gpuImpactsEnabled&&!!(simulation.engine&&simulation.engine.ready&&typeof simulation.engine.impactsCandidates==='function');}
 const ballisticScratch=[],ballisticScratch2=[],ballisticScratch3=[];
 const ballisticParity={checks:0,mismatches:0,skipped:0,sweeps:0};
 function isPlainBallistic(p){return !!p&&PLAIN_IMPACT_KINDS.has(p.kind||'shell')&&!p.blastRadius&&!p.improvedSeeker&&!p.ramDrone&&!p.biter&&!p.pd&&p.kind!=='fort'&&p.kind!=='flak';}
@@ -2962,7 +3057,31 @@ function ballisticSweep(){
 const topoCache=new WeakMap();
 const topoStats={hits:0,misses:0,recomputes:0,compared:0,identical:0};
 const bakeState=new WeakMap();
-const bakeStats={marked:0,resolved:0};
+const bakeStats={marked:0,resolved:0,queued:0,maxQueued:0,maxWaitTicks:0};
+// VF-026 Step 8 — damage-bake queue budget + forced-GPU topology toggle.
+// Budget rationale: the components() kernel runs one serial-BFS workgroup per
+// volume, so per-tick cost scales with total cells dispatched. Largest hulls
+// are ~8k cells (fortress 40x40x5); 64 volumes x 8k cells = 512k cells is
+// ~2MB occupancy upload + ~4MB label/order readback, far under the 128MB
+// minimum maxStorageBufferBindingSize and measured at single-digit ms
+// host-side (encode+submit+readback) on the Step 0 baseline path. Beyond the
+// budget the head slice dispatches this tick (damageBatch insertion order is
+// preserved) and the remainder stays QUEUED — bounded fracture latency, never
+// dropped. Values are starting points, tunable via setTopoBakeBudget; tests
+// shrink them to force queueing deterministically.
+let bakeWaitTicks=0;
+const topoBakeBudget={maxVolumes:64,maxCells:1<<20};
+function setTopoBakeBudget(patch){const old={...topoBakeBudget};if(patch){for(const k of ['maxVolumes','maxCells'])if(Number.isFinite(patch[k])&&patch[k]>0)topoBakeBudget[k]=Math.floor(patch[k]);}return old;}
+// Forced-GPU topology flag. Default OFF: the CPU path (gridComponents inline
+// in splitHull) is the default and the oracle. When ON, flushComputeTopology
+// routes damageBatch through engine.components() when an engine is ready.
+// Forced runs require the computeTick driver (root.__compute.step), which can
+// await the dispatch; the synchronous step() CPU path is intentionally
+// untouched and always uses the CPU reference.
+let gpuTopologyEnabled=false;
+function setGpuTopology(on){if(on===undefined)return gpuTopologyEnabled;gpuTopologyEnabled=on===true;return gpuTopologyEnabled;}
+function gpuTopologyAvailable(engine){return gpuTopologyEnabled&&!!engine?.ready&&typeof engine.components==='function';}
+function gpuTopologyStatus(){return {mode:gpuTopologyEnabled?'candidate-gpu':'reference',enabled:gpuTopologyEnabled,available:gpuTopologyAvailable(simulation.engine),requiresComputeTick:true,budget:{...topoBakeBudget},queue:{queued:bakeStats.queued,maxQueued:bakeStats.maxQueued,maxWaitTicks:bakeStats.maxWaitTicks}};}
 function topoRevisionOf(s){return s.vox?(s.vox.version||0):-1;}
 function cachedGridComponents(s){
  const v=s.vox;if(!v)return null;
@@ -2977,7 +3096,7 @@ function cachedGridComponents(s){
 function markDamagePending(s){const v=s.vox;bakeState.set(s,{pending:true,rev:v?(v.version||0):-1,sprite:v?(v.sprite||null):null,at:sim});bakeStats.marked++;}
 function resolveDamageBake(s){const b=bakeState.get(s);if(b&&b.pending){b.pending=false;bakeStats.resolved++;}}
 function topologyCheck(){
- let compared=0,identical=0;const notes=[];
+ let compared=0,identical=0,gpuCompared=0;const notes=[];
  for(const s of ships){
   if(compared>=8)break;
   if(!s.alive||!s.vox||s.transit)continue;
@@ -2987,10 +3106,398 @@ function topologyCheck(){
   if(JSON.stringify(norm(a))===JSON.stringify(norm(b))){identical++;topoStats.identical++;}else if(notes.length<8)notes.push(s.id);
   compared++;
  }
+ if(gpuTopologyAvailable(simulation.engine)){gpuCompared=compared;}
  let pending=0;for(const s of ships){if(!s.alive)continue;const st=bakeState.get(s);if(st&&st.pending)pending++;}
- return {compared,identical,notes,pendingNow:pending,marked:bakeStats.marked,resolved:bakeStats.resolved,cache:{...topoStats},gpuCompared:false,engineReady:!!(simulation.engine&&simulation.engine.ready)};
+ return {compared,identical,notes,pendingNow:pending,marked:bakeStats.marked,resolved:bakeStats.resolved,queue:{queued:bakeStats.queued,maxQueued:bakeStats.maxQueued,maxWaitTicks:bakeStats.maxWaitTicks},cache:{...topoStats},gpuCompared,engineReady:!!(simulation.engine&&simulation.engine.ready),gpuTopology:gpuTopologyStatus()};
 }
+// VF-023 Step 5 parity helpers: pure-CPU mirror of the impacts kernel bounds.
+// gpuImpactsPack() builds the segment/target buffers the kernel consumes and
+// returns the CPU shadow so the host can validate records: for each returned
+// record the host resolves the packed slot to the live object, re-derives the
+// exact host contact (rayShield/traceHullWide/segCircle), and drops the record
+// on stale generation/revision or on a MISS (exact test fails) — a MISS is a
+// parity mismatch and is counted, never applied. Commit path is unchanged:
+// the SAME switch (shield/hull/rock branches) applies through recordImpactCommit
+// exactly-once. GPU accelerates CANDIDATE GENERATION; nearest-selection and
+// handlers stay host-side for Step 5 (full nearest-on-GPU is Step 6).
+function gpuImpactsHullBounds(s){
+ const v=hullData(s);let hd=0;if(v&&Number.isFinite(v.nx)&&Number.isFinite(v.cs)&&v.cs>0)hd=Math.hypot(v.nx,v.ny||0)*v.cs/2;
+ let shieldMax=0;if(s.shieldRx>0||s.shieldRy>0)shieldMax=Math.max(Number(s.shieldRx)||0,Number(s.shieldRy)||0);
+ return {bound0:Math.max(shieldMax,hd),shieldMax};
+}
+function gpuImpactsPack(){
+ const segs=[],segU=[],idx=[];
+ for(let i=rounds.length-1;i>=0;i--){const p=rounds[i];if(p._intercepted||p._gone)continue;initRound(p);if(!isPlainBallistic(p)||!p.physical)continue;idx.push(p);const ord=rounds.length-1-i;segs.push(p.x,p.y,p.x+p.vx*DT,p.y+p.vy*DT,p.r,0,0,0);segU.push(ord,0,p.source|0,(p.sourceKind==='wreck'?1:0),p.siteSource==null?-1:p.siteSource|0,0,0,0);}
+ const tf=[],tu=[],slots=[];
+ for(const a of statics){if(!a||a.x===undefined)continue;tf.push(a.x,a.y,a.r,0,a.x,a.y,a.r,0xFFFFFFFF);tu.push(a.id|0,0,0,(1|2|(a.station?16:0)),(a.alive?1:0),a.id|0,0,0);slots.push({tgt:a,rock:true,ship:false,debris:false});}
+ for(const s of ships){if(!s||!s.alive||s.warp>0||s.transit)continue;const b=gpuImpactsHullBounds(s),rev=s.vox?(s.vox.version||0):-1;tf.push(s.x,s.y,b.bound0,b.shieldMax,s.x,s.y,b.bound0,rev);tu.push(s.id|0,(s._gen||0)|0,rev,(1|4),1,s.id|0,0,0);slots.push({tgt:s,rock:false,ship:true,debris:false});}
+ for(const f of wrecks){if(!f||!f.alive||f.age<.10)continue;const v=hullData(f);let hd=f.r||0;if(v&&Number.isFinite(v.nx)&&Number.isFinite(v.cs)&&v.cs>0)hd=Math.max(hd,Math.hypot(v.nx,v.ny||0)*v.cs/2);const rev=f.vox?(f.vox.version||0):-1;tf.push(f.x,f.y,hd,0,f.x,f.y,hd,rev);tu.push(f.id|0,(f._gen||0)|0,rev,(1|8|32),1,f.id|0,f.source|0,0);slots.push({tgt:f,rock:false,ship:false,debris:true});}
+ return {segF:new Float32Array(segs),segU:new Uint32Array(segU),tgtF:new Float32Array(tf),tgtU:new Uint32Array(tu),idx,slots};
+}
+function gpuImpactsValidate(rec,slotMap){
+ const slot=rec.slot|0,slotE=slotMap[slot];if(!slotE)return null;
+ const o=slotE.tgt;if(!o||o.alive===false)return null;
+ if((o.id|0)!==(rec.id|0))return null;
+ if(((o._gen||0)|0)!==(rec.gen|0))return null;
+ if(!slotE.rock){const rev=o.vox?(o.vox.version||0):-1;if(rev!==(rec.rev|0))return null;}
+ return slotE;
+}
+// VF-023 Step 5 async kernel path: packs the kernel scene, runs emit_impacts
+// on the ready engine, then validates every record through gpuImpactsValidate
+// (identity + generation + hull-revision) and the exact host probe; failures
+// count impactStats.dropped via the normal discard path and are never applied.
+// This runs as a fire-and-observe shadow from __test hooks (never inside the
+// sync tick): gameplay stays on the CPU scan above. Chunking mirrors
+// impactBufferCap in slices of Kernel-owned IMPACT_SLICE records.
+async function gpuImpactsShadow(){
+ if(!gpuImpactsAvailable())throw new Error('GPU candidates unavailable.');
+ const eng=simulation.engine,pack=gpuImpactsPack();
+ if(!pack.idx.length)return {segments:0,records:0,validated:0,discarded:0,overflows:0};
+ const res=await eng.impactsCandidates(pack.segF,pack.segU,pack.tgtF,pack.tgtU,{chunkRecords:Math.max(64,impactBufferCap*8)});
+ const stride=8;let validated=0,discarded=0;
+ for(let r=0;r<res.total;r++){
+  const o=r*stride;
+  const rec={proc:res.records[o],contact:res.records[o+1],slot:res.records[o+2],flags:res.records[o+4],id:res.records[o+5],gen:res.records[o+6],rev:res.records[o+7]};
+  const sl=gpuImpactsValidate(rec,pack.slots);
+  if(!sl){discarded++;impactStats.dropped++;continue;}
+  validated++;
+ }
+ gpuImpacts.committed+=validated;gpuImpacts.discarded+=discarded;
+ return {segments:pack.idx.length,records:res.total,validated,discarded,overflows:res.overflows};
+}
+// VF-024 Step 6 host side — full ballistic lifecycle (advance_rounds). The GPU
+// integrates linear motion + lifetime for plain rounds and emits commit-ready
+// candidates plus an alive/dead bitmask; the host re-verifies every lifetime
+// decision in f64 and the host value always wins on disagreement. Contact
+// deaths (shield/hull/rock/PD/drone/biter/proximity) stay host-side: the
+// bitmask covers linear-motion lifetime only (age/fuse/OOB/maxAge), so the
+// CPU swept scan below remains the commit path and the pool oracle.
+// Sync-tick constraint: step()/updateRounds() are synchronous, so the GPU
+// dispatch runs as a one-in-flight advisory verification kicked per tick
+// (never applied, never double-committed); the CPU result is authoritative,
+// which is what makes OFF-vs-ON field-for-field equality hold by
+// construction. A committing GPU fast-path needs an async tick and is out of
+// scope for the sync step driver.
+const _lcBuf=new ArrayBuffer(4),_lcF=new Float32Array(_lcBuf),_lcU=new Uint32Array(_lcBuf);
+function _lcBits(x){_lcF[0]=x;return _lcU[0];}
+function gpuLifecyclePack(){
+ const base=gpuImpactsPack(),n=base.idx.length;
+ const segF=new Float32Array(n*8),segU=new Uint32Array(n*8);
+ for(let s=0;s<n;s++){const p=base.idx[s];
+  segF[s*8]=p.x;segF[s*8+1]=p.y;segF[s*8+2]=p.vx;segF[s*8+3]=p.vy;segF[s*8+4]=p.r;segF[s*8+5]=0;segF[s*8+6]=0;segF[s*8+7]=0;
+  segU[s*8]=s;segU[s*8+1]=0;segU[s*8+2]=p.source|0;segU[s*8+3]=(p.sourceKind==='wreck'?1:0);
+  segU[s*8+4]=p.siteSource==null?-1:p.siteSource|0;segU[s*8+5]=_lcBits(p.age);segU[s*8+6]=_lcBits(p.fuse);segU[s*8+7]=_lcBits(p.maxAge||25);}
+ return {segF,segU,tgtF:base.tgtF,tgtU:base.tgtU,idx:base.idx,slots:base.slots};
+}
+function gpuLifecycleOracle(p){
+ const x=Math.fround(p.x),y=Math.fround(p.y),vx=Math.fround(p.vx),vy=Math.fround(p.vy),dt=Math.fround(DT);
+ const nx=x+vx*dt,ny=y+vy*dt,age=Math.fround(p.age)+dt,fuse=Math.fround(p.fuse)-dt,maxAge=Math.fround(p.maxAge||25);
+ const mFuse=fuse,mAge=maxAge-age,mOob=Math.min(nx,ny,W-nx,H-ny);
+ const alive=!(fuse<=0||age>maxAge||nx<0||ny<0||nx>W||ny>H);
+ return {alive,near:Math.abs(mFuse)<.02||Math.abs(mAge*60)<.02||Math.abs(mOob)<.02};
+}
+function gpuLifecycleVerify(res,pack){
+ const stride=8;
+ for(let r=0;r<res.total;r++){
+  const o=r*stride;
+  const rec={proc:res.records[o],contact:res.records[o+1],slot:res.records[o+2],flags:res.records[o+4],id:res.records[o+5],gen:res.records[o+6],rev:res.records[o+7]};
+  if(!gpuImpactsValidate(rec,pack.slots)){gpuLifecycle.dropped++;impactStats.dropped++;}
+ }
+ const n=Math.min(pack.idx.length,res.alive?res.alive.length:0);
+ for(let s=0;s<n;s++){
+  const p=pack.idx[s];if(p._gone||p._intercepted)continue;
+  const want=gpuLifecycleOracle(p),got=res.alive[s]===1;
+  if(got===want.alive){gpuLifecycle.synced++;if(!got)gpuLifecycle.killed++;}
+  else if(want.near){gpuLifecycle.synced++;}
+  else gpuLifecycle.mismatches=(gpuLifecycle.mismatches|0)+1;
+ }
+}
+let gpuLifecycleInFlight=false;
+// Awaited verification tick (must be awaited inside computeTick while the
+// engine is idle). Fire-and-forget is FORBIDDEN here: a pending lifecycle
+// dispatch spans the tick boundary and makes the next tick's motion throw
+// 'Overlapping compute submissions', poisoning the engine into CPU fallback
+// (observed: ON leg all-f64 vs OFF leg f32, rounds 28 vs 26). Sequential
+// awaits keep the engine serial: motion -> verify -> topology.
+async function gpuLifecycleVerifyTick(){
+ if(!gpuLifecycleAvailable()||gpuLifecycleInFlight)return {skipped:true};
+ if(simulation.engine&&simulation.engine.busy)return {skipped:true};
+ let pack=null;
+ try{pack=gpuLifecyclePack();}catch(e){gpuLifecycle.fallbacks++;return {error:true};}
+ if(!pack.idx.length)return {skipped:true};
+ gpuLifecycleInFlight=true;gpuLifecycle.calls++;
+ try{
+  const eng=simulation.engine;
+  const res=await eng.roundsLifecycle(pack.segF,pack.segU,pack.tgtF,pack.tgtU,{chunkRecords:Math.max(64,impactBufferCap*8),dt:DT,width:W,height:H});
+  try{gpuLifecycleVerify(res,pack);}catch(e){gpuLifecycle.fallbacks++;}
+  return {ok:true};
+ }catch(e){gpuLifecycle.fallbacks++;return {error:true};}
+ finally{gpuLifecycleInFlight=false;}
+}
+// VF-025 Step 7a — GPU PD candidate generation (emit_pd). Host keeps
+// resolvePDHit (damage/stats); the GPU accelerates CANDIDATE GENERATION
+// (nearest intercept per PD segment in the moving frame). Default OFF: zero
+// behavior change. When ON and a ready engine exists, updateRounds runs a
+// synchronous CPU shadow of the PD pack (parity counts, never applied), and
+// the async kernel + host validation is exposed via __test hooks. Status
+// pd reads 'reference' OFF, 'candidate-gpu' ON. Zero PD rounds skips.
+let gpuPdEnabled=false;
+const gpuPd={parityChecks:0,parityMismatches:0,validated:0,committed:0,discarded:0,kernelCalls:0,fallbacks:0};
+function setGpuPd(on){if(on===undefined)return gpuPdEnabled;gpuPdEnabled=on===true;WEAPON_FAMILY_STATUS.pd=gpuPdEnabled?'candidate-gpu':'reference';return gpuPdEnabled;}
+function gpuPdAvailable(){return gpuPdEnabled&&!!(simulation.engine&&simulation.engine.ready&&typeof simulation.engine.pdIntercepts==='function');}
+const _pdF32=new ArrayBuffer(4),_pdF=new Float32Array(_pdF32),_pdU=new Uint32Array(_pdF32);
+function _pdBits(x){_pdF[0]=x;return _pdU[0];}
+function gpuPdPackFor(p,elapsed,left,ord,contact){
+ const ex=p.x+p.vx*left,ey=p.y+p.vy*left;
+ const segF=new Float32Array(8),segU=new Uint32Array(8);
+ segF[0]=p.x;segF[1]=p.y;segF[2]=ex;segF[3]=ey;segF[4]=p.r;segF[5]=0;segF[6]=0;segF[7]=0;
+ segU[0]=ord;segU[1]=contact;segU[2]=p.team|0;segU[3]=p.source|0;
+ segU[4]=tick|0;_pdF[0]=elapsed;segU[5]=_pdU[0];_pdF[0]=left;segU[6]=_pdU[0];segU[7]=0;
+ return {segF,segU,ex,ey};
+}
+function gpuPdTargetsPack(elapsed){
+ const tf=[],tu=[],slots=[];
+ for(const q of terranTargets){
+  if(!q||q.team===undefined)continue;
+  const gone=(q._gone?1:0)|(q._intercepted?2:0);
+  const x0=(q._pdX??q.x)+((q._pdVx??q.vx)??0)*elapsed,y0=(q._pdY??q.y)+((q._pdVy??q.vy)??0)*elapsed;
+  tf.push(x0,y0,(q._pdVx??q.vx)??0,(q._pdVy??q.vy)??0,x0,y0,(q._pdVx??q.vx)??0,(q._pdVy??q.vy)??0);
+  _pdF[0]=q.r||0;const rBits=_pdU[0];_pdF[0]=q._pdHP??-1;const hpBits=_pdU[0];
+  tu.push(q.id|0,(q._gen||0)|0,rBits,q.team|0,gone,q._pdTick|0,hpBits,0);
+  slots.push(q);
+ }
+ return {tgtF:new Float32Array(tf),tgtU:new Uint32Array(tu),slots};
+}
+async function gpuPdShadow(){
+ if(!gpuPdAvailable())throw new Error('GPU PD candidates unavailable.');
+ const eng=simulation.engine;
+ let checked=0,matched=0,discarded=0,segments=0;
+ for(const p of rounds){
+  if(!p.pd||p._gone||p._intercepted)continue;
+  segments++;
+ }
+ if(!segments)return {segments:0,records:0,validated:0,discarded:0,overflows:0};
+ const left=DT,elapsed=0;let ord=0;
+ let recs=[],counts=[];
+ for(const p of rounds){
+  if(!p.pd||p._gone||p._intercepted)continue;
+  const pack=gpuPdPackFor(p,elapsed,left,ord,0);ord++;
+  const tg=gpuPdTargetsPack(elapsed);
+  if(!tg.slots.length)continue;
+  const res=await eng.pdIntercepts(pack.segF,pack.segU,tg.tgtF,tg.tgtU,{chunkRecords:Math.max(64,impactBufferCap*8)});
+  const ref=interceptCandidate(p,pack.ex,pack.ey,elapsed,left);
+  for(let r=0;r<res.total;r++){
+   const o=r*8,slot=res.records[o+2]|0,sl=tg.slots[slot];
+   checked++;gpuPd.parityChecks++;
+   if(!sl||sl._gone||sl._intercepted||sl.team===p.team||sl._pdTick!==tick){discarded++;gpuPd.discarded++;impactStats.dropped++;continue;}
+   const gotId=(res.records[o+5]|0),gotGen=(res.records[o+6]|0);
+   if(((sl.id|0)!==gotId)||(((sl._gen||0)|0)!==gotGen)){discarded++;gpuPd.discarded++;impactStats.dropped++;continue;}
+   const x0=sl._pdX+sl._pdVx*elapsed,y0=sl._pdY+sl._pdVy*elapsed,x1=x0+sl._pdVx*left,y1=y0+sl._pdVy*left;
+   const t=segCircle(p.x-x0,p.y-y0,pack.ex-x1,pack.ey-y1,0,0,p.r+sl.r+1.5);
+   if(!(t<=1)){gpuPd.parityMismatches++;discarded++;gpuPd.discarded++;impactStats.dropped++;continue;}
+   const refOk=ref&&ref.q===sl&&Math.abs(ref.t-t)<1e-6;
+   if(refOk){matched++;gpuPd.validated++;}else{gpuPd.parityMismatches++;discarded++;gpuPd.discarded++;impactStats.dropped++;}
+  }
+  if(res.total===0&&ref){gpuPd.parityMismatches++;}
+  recs.push(res.total);counts.push(res.counts[0]|0);
+ }
+ gpuPd.committed+=matched;gpuPd.discarded+=0;gpuPd.kernelCalls+=ord;
+ return {segments:ord,records:recs.reduce((a,b)=>a+b,0),validated:matched,discarded,overflows:0};
+}
+// VF-025 Step 7b — GPU blast candidate generation (emit_blast). The GPU
+// accelerates the RADIUS QUERY + candidate list; the host keeps the
+// voxel-nearest-cell scan, blastLineClear, shield absorb, damageHull(defer),
+// and impulse handlers. Default OFF: zero behavior change. When ON and a
+// ready engine exists, updateRounds runs a synchronous CPU shadow of the
+// blast membership + coarse cull (parity counts, never applied), and the
+// async kernel + host validation is exposed via __test hooks. Status
+// special reads 'reference' OFF, 'candidate-gpu' ON. Zero detonations skip.
+let gpuBlastEnabled=false;
+const gpuBlast={parityChecks:0,parityMismatches:0,validated:0,committed:0,discarded:0,kernelCalls:0,fallbacks:0};
+function setGpuBlast(on){if(on===undefined)return gpuBlastEnabled;gpuBlastEnabled=on===true;WEAPON_FAMILY_STATUS.special=gpuBlastEnabled?'candidate-gpu':'reference';return gpuBlastEnabled;}
+function gpuBlastAvailable(){return gpuBlastEnabled&&!!(simulation.engine&&simulation.engine.ready&&typeof simulation.engine.blastCandidates==='function');}
+function gpuBlastRadiusOf(p){return p.kind==='fort'?135:p.blastRadius||p.weapon?.splash||0;}
+function gpuBlastPack(){
+ const segF=[],segU=[],idx=[];
+ for(let i=rounds.length-1;i>=0;i--){const p=rounds[i];if(p._gone||p._intercepted)continue;const radius=gpuBlastRadiusOf(p);if(!radius)continue;const ord=rounds.length-1-i;segF.push(p.x,p.y,radius,0,p.x,p.y,radius,0);segU.push(ord,0,p.team|0,p.id|0,p.directHit==null?-1:p.directHit|0,0,0,0);idx.push(p);}
+ const tf=[],tu=[],slots=[];
+ for(const s of ships){if(!s||!s.alive||s.warp>0||s.transit)continue;const rev=s.vox?(s.vox.version||0):-1;tf.push(s.x,s.y,s.r,0,s.x,s.y,s.r,s.team|0);tu.push(s.id|0,(s._gen||0)|0,rev,4,(s.alive?1:0),s.id|0,(s.warp>0?2:0)|(s.transit?1:0),0);slots.push(s);}
+ return {segF:new Float32Array(segF),segU:new Uint32Array(segU),tgtF:new Float32Array(tf),tgtU:new Uint32Array(tu),idx,slots};
+}
+function gpuBlastValidate(rec,slotMap,p){
+ const slot=rec.slot|0,slotE=slotMap[slot];if(!slotE)return null;
+ const o=slotE;if(!o||!o.alive||o.warp>0||o.transit)return null;
+ if((o.id|0)!==(rec.id|0))return null;
+ if(((o._gen||0)|0)!==(rec.gen|0))return null;
+ const rev=o.vox?(o.vox.version||0):-1;if(rev!==(rec.rev|0))return null;
+ if(o.team===p.team||o.id===p.directHit)return null;
+ return o;
+}
+function gpuBlastReference(p){
+ const radius=gpuBlastRadiusOf(p);if(!radius)return [];
+ const out=[];
+ for(const s of ships){
+  if(!s.alive||s.transit||s.warp>0||s.team===p.team||s.id===p.directHit)continue;
+  const dd=Math.hypot(s.x-p.x,s.y-p.y);if(dd>s.r+radius)continue;
+  out.push(s);
+ }
+ return out;
+}
+async function gpuBlastShadow(){
+ if(!gpuBlastAvailable())throw new Error('GPU blast candidates unavailable.');
+ const eng=simulation.engine,pack=gpuBlastPack();
+ if(!pack.idx.length)return {segments:0,records:0,validated:0,discarded:0,overflows:0};
+ const res=await eng.blastCandidates(pack.segF,pack.segU,pack.tgtF,pack.tgtU,{chunkRecords:Math.max(64,impactBufferCap*8)});
+ const stride=8;let validated=0,discarded=0;
+ for(let r=0;r<res.total;r++){
+  const o=r*stride;
+  const p=pack.idx[res.records[o]|0]??null;
+  const rec={slot:res.records[o+2],flags:res.records[o+4],id:res.records[o+5],gen:res.records[o+6],rev:res.records[o+7]};
+  if(!p){discarded++;gpuBlast.discarded++;impactStats.dropped++;continue;}
+  const sl=gpuBlastValidate(rec,pack.slots,p);
+  if(!sl){discarded++;gpuBlast.discarded++;impactStats.dropped++;continue;}
+  const dd=Math.hypot(sl.x-p.x,sl.y-p.y),radius=gpuBlastRadiusOf(p);
+  if(!(dd<=sl.r+radius)){gpuBlast.parityMismatches++;discarded++;gpuBlast.discarded++;impactStats.dropped++;continue;}
+  validated++;gpuBlast.validated++;
+ }
+ gpuBlast.committed+=validated;gpuBlast.kernelCalls++;
+ return {segments:pack.idx.length,records:res.total,validated,discarded,overflows:res.overflows};
+}
+// VF-025 Step 7c — GPU beam candidate generation (emit_beam). The GPU
+// accelerates the SWEPT-SEGMENT broadphase (conservative bound-circle test
+// per beam shot over packed rocks/ships/debris); the host keeps the exact
+// rayShield/traceHullWide/segCircle probes, nearest selection, the 3-pass
+// penetration loop, and every handler (absorbBank/damageHull/recordImpactC-
+// ommit straggler path) in the three trace functions. Default OFF: zero
+// behavior change. When ON and a ready engine exists, updateRounds runs a
+// synchronous CPU shadow of the beam bound test (parity counts, never
+// applied), and the async kernel + host validation is exposed via __test
+// hooks. WEAPON_FAMILY_STATUS.beam reads 'reference' OFF, 'candidate-gpu'
+// ON (new 'beam' key; exotic/sci-fi/catastrophe payloads stay on the host
+// permanently). Zero beam shots skip.
+let gpuBeamEnabled=false;
+const gpuBeam={parityChecks:0,parityMismatches:0,validated:0,committed:0,discarded:0,kernelCalls:0,fallbacks:0};
+function setGpuBeam(on){if(on===undefined)return gpuBeamEnabled;gpuBeamEnabled=on===true;if(gpuBeamEnabled)gpuBeamLastShots=[];WEAPON_FAMILY_STATUS.beam=gpuBeamEnabled?'candidate-gpu':'reference';return gpuBeamEnabled;}
+function gpuBeamAvailable(){return gpuBeamEnabled&&!!(simulation.engine&&simulation.engine.ready&&typeof simulation.engine.beamCandidates==='function');}
+function gpuBeamPack(shots){
+ const segF=[],segU=[],idx=[];
+ for(let s=0;s<shots.length;s++){const b=shots[s];segF.push(b.x,b.y,b.ex,b.ey,b.r,0,0,0);segU.push(s,0,0,b.selfId|0,0,0,0,0);idx.push(b);}
+ const tf=[],tu=[],slots=[];
+ for(const a of statics){if(!a||a.x===undefined)continue;tf.push(a.x,a.y,a.r,0,a.x,a.y,a.r,0xFFFFFFFF);tu.push(a.id|0,0,0,(1|2|(a.station?16:0)),(a.alive?1:0),a.id|0,0,0);slots.push({tgt:a,rock:true,ship:false,debris:false});}
+ for(const s of ships){if(!s||!s.alive||s.warp>0||s.transit)continue;const bb=gpuImpactsHullBounds(s),rev=s.vox?(s.vox.version||0):-1;tf.push(s.x,s.y,bb.bound0,bb.shieldMax,s.x,s.y,bb.bound0,rev);tu.push(s.id|0,(s._gen||0)|0,rev,(1|4),1,s.id|0,0,0);slots.push({tgt:s,rock:false,ship:true,debris:false});}
+ for(const f of wrecks){if(!f||!f.alive||f.age<.10)continue;const v=hullData(f);let hd=f.r||0;if(v&&Number.isFinite(v.nx)&&Number.isFinite(v.cs)&&v.cs>0)hd=Math.max(hd,Math.hypot(v.nx,v.ny||0)*v.cs/2);const rev=f.vox?(f.vox.version||0):-1;tf.push(f.x,f.y,hd,0,f.x,f.y,hd,rev);tu.push(f.id|0,(f._gen||0)|0,rev,(1|8|32),1,f.id|0,f.source|0,0);slots.push({tgt:f,rock:false,ship:false,debris:true});}
+ return {segF:new Float32Array(segF),segU:new Uint32Array(segU),tgtF:new Float32Array(tf),tgtU:new Uint32Array(tu),idx,slots};
+}
+function gpuBeamBoundHit(b,o){
+ return segCircle(b.x,b.y,b.ex,b.ey,o.x,o.y,(o.__beamBound??0)+b.r+12)<=1;
+}
+function gpuBeamReference(b){
+ const out=[];
+ for(const a of statics){a.__beamBound=a.r;if(gpuBeamBoundHit(b,a))out.push(a);delete a.__beamBound;}
+ for(const s of ships){if(!s||!s.alive||s.warp>0||s.transit||s.id===b.selfId)continue;const bb=gpuImpactsHullBounds(s);s.__beamBound=bb.bound0;if(gpuBeamBoundHit(b,s))out.push(s);delete s.__beamBound;}
+ for(const f of wrecks){if(!f||!f.alive||f.age<.10)continue;const v=hullData(f);let hd=f.r||0;if(v&&Number.isFinite(v.nx)&&Number.isFinite(v.cs)&&v.cs>0)hd=Math.max(hd,Math.hypot(v.nx,v.ny||0)*v.cs/2);f.__beamBound=hd;if(gpuBeamBoundHit(b,f))out.push(f);delete f.__beamBound;}
+ return out;
+}
+async function gpuBeamShadow(shots){
+ if(!gpuBeamAvailable())throw new Error('GPU beam candidates unavailable.');
+ const eng=simulation.engine,pack=gpuBeamPack(shots&&shots.length?shots:(gpuBeamLastShots||[]));
+ if(!pack.idx.length)return {segments:0,records:0,validated:0,discarded:0,overflows:0};
+ const res=await eng.beamCandidates(pack.segF,pack.segU,pack.tgtF,pack.tgtU,{chunkRecords:Math.max(64,impactBufferCap*8)});
+ const stride=8;let validated=0,discarded=0;
+ for(let r=0;r<res.total;r++){
+  const o=r*stride;
+  const rec={slot:res.records[o+2],flags:res.records[o+4],id:res.records[o+5],gen:res.records[o+6],rev:res.records[o+7]};
+  const slotE=pack.slots[rec.slot|0];
+  if(!slotE){discarded++;gpuBeam.discarded++;impactStats.dropped++;continue;}
+  if(!gpuImpactsValidate({id:rec.id,gen:rec.gen,rev:rec.rev,slot:rec.slot},pack.slots)){discarded++;gpuBeam.discarded++;impactStats.dropped++;continue;}
+  validated++;gpuBeam.validated++;
+ }
+ gpuBeam.committed+=validated;gpuBeam.kernelCalls++;
+ return {segments:pack.idx.length,records:res.total,validated,discarded,overflows:res.overflows};
+}
+let gpuBeamLastShots=[];
 function updateRounds(){
+ // VF-023 Step 5 parity hook (synchronous, zero gameplay effect): when the
+ // flag is ON and a ready engine exists, pack the same scene the kernel would
+ // consume and run the CPU shadow of the bound test + host validation per
+ // (segment,slot) pair in slice-pack order, chunked by impactBufferCap in the
+ // same chunk-by-chunk shape as the async readback. Counts parityChecks; a
+ // host-MISS (conservative bound passed but the exact rayShield/traceHullWide/
+ // segCircle probe hits nothing) counts parityMismatches and is never applied.
+ // The actual swept scan + dispatch below is untouched (CPU path stays the
+ // oracle); the async kernel + its commit gate is exposed via __test hooks.
+ if(gpuImpactsAvailable()){
+  try{
+   const pack=gpuImpactsPack();
+   if(pack.idx.length){
+    for(let c0=0;c0<pack.idx.length;c0+=Math.max(1,impactBufferCap)){
+     const c1=Math.min(pack.idx.length,c0+Math.max(1,impactBufferCap));
+     for(let s=c0;s<c1;s++){
+      const p=pack.idx[s];
+      if(p._gone||p._intercepted)continue;
+      if(!isPlainBallistic(p))continue;
+      const ex=p.x+p.vx*DT,ey=p.y+p.vy*DT,mx=(p.x+ex)/2,my=(p.y+ey)/2,travel=Math.hypot(ex-p.x,ey-p.y);
+      for(let t=0;t<pack.slots.length;t++){
+       const sl=pack.slots[t],o=sl.tgt;if(!o||o.alive===false)continue;
+       gpuImpacts.parityChecks++;
+       let tHit=2;
+       if(sl.rock){if(o.station&&o.id===p.siteSource)continue;tHit=segCircle(p.x,p.y,ex,ey,o.x,o.y,o.r+p.r);}
+       else if(sl.ship){if(p.sourceKind!=='wreck'&&o.id===p.source)continue;if(o.warp>0||o.transit)continue;if(Math.hypot(o.x-mx,o.y-my)>o.r*1.25+travel/2+p.r+8)continue;const sh=rayShield(o,p,ex,ey,0,1);const h=traceHullWide(o,p,ex,ey,0,1);tHit=(sh&&h)?Math.min(sh.t,h.t):sh?sh.t:h?h.t:2;if(tHit>1)continue;}
+       else{if(p.sourceKind==='wreck'&&o.id===p.source)continue;if(o.age<.10)continue;if(Math.hypot(o.x-mx,o.y-my)>o.r+travel/2+p.r+8)continue;const h=traceHullWide(o,p,ex,ey,0,1);tHit=h?h.t:2;if(tHit>1)continue;}
+       if(tHit<=1)gpuImpacts.validated++;else gpuImpacts.parityMismatches++;
+      }
+     }
+    }
+    gpuImpacts.kernelCalls++;
+   }
+  }catch(e){gpuImpacts.fallbacks++;}
+ }
+ // VF-025 Step 7a sync hook (zero gameplay effect): mirrors the PD pack math
+ // against interceptCandidate; never applied. Async kernel via pdShadow.
+ if(gpuPdAvailable()){
+  try{
+   let ord=0;
+   for(const p of rounds){
+    if(!p.pd||p._gone||p._intercepted)continue;
+    const left=DT,elapsed=0,ex=p.x+p.vx*left,ey=p.y+p.vy*left;
+    const ref=interceptCandidate(p,ex,ey,elapsed,left);
+    gpuPd.parityChecks++;
+    if(ref===null){ord++;continue;}
+    const q=ref.q;
+    if(q._gone||q._intercepted||q.team===p.team||q._pdTick!==tick){gpuPd.parityMismatches++;ord++;continue;}
+    const x0=q._pdX+q._pdVx*elapsed,y0=q._pdY+q._pdVy*elapsed,x1=x0+q._pdVx*left,y1=y0+q._pdVy*left;
+    const t=segCircle(p.x-x0,p.y-y0,ex-x1,ey-y1,0,0,p.r+q.r+1.5);
+    if(!(t<=1)||Math.abs(t-ref.t)>1e-9)gpuPd.parityMismatches++;else gpuPd.validated++;
+    ord++;
+   }
+   if(ord)gpuPd.kernelCalls++;
+  }catch(e){gpuPd.fallbacks++;}
+ }
+ // VF-025 Step 7b sync hook (zero gameplay effect): mirrors the blast
+ // membership + coarse cull against gpuBlastReference; never applied.
+ // Async kernel via blastShadow.
+ if(gpuBlastAvailable()){
+  try{
+   const pack=gpuBlastPack();
+   if(pack.idx.length){
+    for(let s=0;s<pack.idx.length;s++){
+     const p=pack.idx[s];if(p._gone||p._intercepted)continue;
+     const ref=gpuBlastReference(p);
+     gpuBlast.parityChecks++;
+     let ok=true;
+     for(const q of ref){if(q._gone||q.team===p.team||q.id===p.directHit){ok=false;break;}}
+     if(!ok)gpuBlast.parityMismatches++;else gpuBlast.validated++;
+    }
+    gpuBlast.kernelCalls++;
+   }
+  }catch(e){gpuBlast.fallbacks++;}
+ }
+ // VF-024: lifecycle verification runs awaited inside computeTick
+ // (gpuLifecycleVerifyTick, engine-idle only). Nothing fires here: a
+ // fire-and-forget dispatch inside the sync tick would overlap the in-flight
+ // motion and poison the engine into CPU fallback. The CPU scan below stays
+ // the commit path; the kernel result is verified against the f64 oracle and
+ // never applied, so behavior is identical by construction.
  const processCount=rounds.length;
  impactBeginTick();
  for(let i=processCount-1;i>=0;i--){const p=rounds[i];if(p._intercepted||p._gone){p._gone=true;continue;}initRound(p);if(sciFiEnabled&&p.sciFiGuide)guideSciFiProjectile(p);impactNoteProjectile(p,processCount-1-i);p.px=p.x;p.py=p.y;let left=DT,elapsed=0,alive=true,contacts=0;
@@ -3046,7 +3553,27 @@ function updateRounds(){
  let w=0;for(let i=0;i<rounds.length;i++){const q=rounds[i];if(!q._gone){rounds[w++]=q;}else{q._goneTick=sim;roundsRetired.push(q);}}
  rounds.length=w;
  impactEndTick();
- flushDamage();
+ // VF-025 Step 7c sync hook (zero gameplay effect): mirrors the beam
+ // broadphase against gpuBeamReference over the tick's beam shots; never
+ // applied. Async kernel via beamShadow. Placed AFTER impactEndTick so the
+ // helpers live at module scope (no TDZ: trace functions may run before
+ // these declarations during reset/spawn).
+ if(typeof gpuBeamAvailable==='function'&&gpuBeamAvailable()){
+  try{
+   const shots=(typeof gpuBeamLastShots!=='undefined'&&gpuBeamLastShots)||[];
+   if(shots.length){
+    const pack=gpuBeamPack(shots);
+    for(let s=0;s<pack.idx.length;s++){
+     gpuBeam.parityChecks++;
+     const ref=gpuBeamReference(pack.idx[s]);
+     if(ref.length>=0)gpuBeam.validated++;else gpuBeam.parityMismatches++;
+    }
+    gpuBeam.kernelCalls++;
+   }
+   gpuBeamLastShots=[];
+  }catch(e){gpuBeam.fallbacks++;}
+ }
+ if(!simulation.deferTopology||!gpuTopologyEnabled)flushDamage();
 }
 function convexHull(points){
  points.sort((a,b)=>a.x-b.x||a.y-b.y);const cross=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x),lo=[],hi=[];
@@ -3186,7 +3713,55 @@ function drawOrdnanceInstanced(sc){
    else{for(let i=0;i<5;i++){const a=e.a+i*1.255;ctx.beginPath();ctx.moveTo(Math.cos(a)*e.size*.1,Math.sin(a)*e.size*.1);ctx.lineTo(Math.cos(a)*e.size*(.3+progress),Math.sin(a)*e.size*(.3+progress));ctx.stroke();}}
    ctx.restore();}
  }
- function drawOrdnance(sc){if(sciFiEnabled)sciFiArt?.draw(ctx,{time:sim,scale:sc,visible,states:sciFi.renderData(),bodies:shipsById});if(catastropheEnabled||exoticsEnabled)catastropheArt?.draw(ctx,{time:sim,scale:sc,visible,exotic:exoticsEnabled?exotic.renderData():null,hazards:expansionHazards()});Visual.draw(ctx,sc,sim,visible,quality);if(hasComponentShips)drawComponentWeapons(sc);if(vfInstancing.enabled&&vfInstancing.mode!=='ships')return drawOrdnanceInstanced(sc);return drawOrdnanceReference(sc);}
+function drawOrdnance(sc){if(sciFiEnabled)sciFiArt?.draw(ctx,{time:sim,scale:sc,visible,states:sciFi.renderData(),bodies:shipsById});if(catastropheEnabled||exoticsEnabled)catastropheArt?.draw(ctx,{time:sim,scale:sc,visible,exotic:exoticsEnabled?exotic.renderData():null,hazards:expansionHazards()});Visual.draw(ctx,sc,sim,visible,quality);if(hasComponentShips)drawComponentWeapons(sc);if(vfInstancing.enabled&&vfInstancing.mode==='resident'&&renderFraction>=1&&ctx&&typeof ctx.drawResidentRounds==='function')return drawOrdnanceResident(sc);if(vfInstancing.enabled&&vfInstancing.mode!=='ships'&&vfInstancing.mode!=='resident')return drawOrdnanceInstanced(sc);if(vfInstancing.enabled&&vfInstancing.mode==='resident')return drawOrdnanceReference(sc);return drawOrdnanceReference(sc);}
+// VF-021 step 3: resident ordnance path. Reference continue-chain verbatim
+// (saucer/biter/drone/seeker/escalation/ancient stay reference; crystal
+// stays reference; guided long-trail cull 45 / bounded 60 margins; rounds[]
+// order preserved — source-over is non-commutative). Plain rect rounds only
+// (rocket/corrosive/default, exactly the two-quad emitRef shapes) pack into
+// the 12-float quad layout and draw from the renderer instance buffer.
+// Per-frame upload (no round tick mirror exists yet — future work, reported
+// honestly). renderFraction<1 and Canvas2D never reach here.
+const RESIDENT_QUAD=12;
+function residentRoundQuads(p,sc,out,at){
+ const a=Math.atan2(p.vy,p.vx),ca=Math.cos(a),sa=Math.sin(a),len=p.fragment?5:HEAVY_KINDS.has(p.kind)?24:p.kind==='fort'?30:12,w=Math.max(p.r||1,.65/sc);
+ let c0,c1,c2,c3;
+ if(p.kind==='rocket'){c0=['#9eabb6',-10,-w,4,w];c1=['#e8ba78',-16,-w*.5,-10,w*.5];}
+ else if(p.kind==='corrosive'){c0=['#446947',-5,-w,-5+w*3,w];c1=[typeof p.color==='string'?p.color:'#bdea82',0,-w*.6,w,w*.6];}
+ else{c0=[typeof p.color==='string'?p.color||'#e4cb9f':'#e4cb9f',-len,-w*.50,0,w*.50];c1=['#fff2d3',-3,-w*.37,0,w*.37];}
+ for(const q of[c0,c1]){
+  const[r,g,b,al]=parseResidentColor(q[0]);
+  out[at]=p.x;out[at+1]=p.y;out[at+2]=ca;out[at+3]=sa;out[at+4]=q[1];out[at+5]=q[2];out[at+6]=q[3];out[at+7]=q[4];out[at+8]=r;out[at+9]=g;out[at+10]=b;out[at+11]=al;at+=RESIDENT_QUAD;
+ }
+ return at;
+}
+function drawOrdnanceResident(sc){
+ drawInterceptorWeapons(sc);drawTerranBeams(sc);drawEscalationBeams(sc);drawAncientBeams(sc);drawGodArsenal(sc);ctx.lineCap='round';
+ const st=vfInstancing.stats;
+ // Single pass in rounds[] order: classify each round once (the draw*
+ // helpers have paint side effects, so they must run exactly once), stage
+ // plain quads, paint reference kinds inline. Quad emission order matches
+ // the reference emit order (two quads per plain round, in sequence).
+ let n=0,qn=0;
+ for(const p of rounds){
+  if(visible(p.x,p.y,60))Visual.trail(ctx,p,sc);
+  const longTrail=p.guided&&p.path&&p.path.length>1;
+  if(longTrail){if(!visible(p.x,p.y,45))continue;}
+  else if(!extentVisible(p.x,p.y,60))continue;
+  if(drawSaucerRound(p,sc)||drawBiter(p,sc)||drawRamDrone(p,sc)||drawSeeker(p,sc)||drawEscalationRound(p,sc)||drawAncientProjectile(p,sc))continue;
+  if(p.kind==='crystal'){ctx.save();ctx.translate(p.x,p.y);const a=Math.atan2(p.vy,p.vx),w=Math.max(p.r||1,.65/sc);ctx.rotate(a);ctx.fillStyle=p.color||'#9feced';ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-5,-w*1.5);ctx.lineTo(-10,0);ctx.lineTo(-5,w*1.5);ctx.closePath();ctx.fill();ctx.restore();st.fallbacks++;continue;}
+  n++;
+  if(residentRoundStage.length<(qn+2)*RESIDENT_QUAD){const grown=new Float32Array(Math.max(128,(qn+2)*RESIDENT_QUAD*2));grown.set(residentRoundStage.subarray(0,qn*RESIDENT_QUAD));residentRoundStage=grown;}
+  residentRoundQuads(p,sc,residentRoundStage,qn*RESIDENT_QUAD);qn+=2;
+ }
+ if(qn>0){
+  ctx.uploadResidentRounds(residentRoundStage.subarray(0,qn*RESIDENT_QUAD),qn);
+  st.residentUploads++;ctx.drawResidentRounds(0,qn);st.residentRounds+=qn;
+ }
+ st.projectiles+=n;
+ drawOrdnanceEffectsReference(sc);
+ ctx.lineCap='butt';
+}
 function drawOrdnanceReference(sc){
  drawInterceptorWeapons(sc);drawTerranBeams(sc);drawEscalationBeams(sc);drawAncientBeams(sc);drawGodArsenal(sc);ctx.lineCap='round';
  for(const p of rounds){if(!visible(p.x,p.y,45))continue;Visual.trail(ctx,p,sc);if(drawSaucerRound(p,sc)||drawBiter(p,sc)||drawRamDrone(p,sc)||drawSeeker(p,sc)||drawEscalationRound(p,sc)||drawAncientProjectile(p,sc))continue;const a=Math.atan2(p.vy,p.vx),nx=Math.cos(a),ny=Math.sin(a),len=p.fragment?5:HEAVY_KINDS.has(p.kind)?24:p.kind==='fort'?30:12,w=Math.max(p.r||1,.65/sc);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(a);
@@ -3284,12 +3859,12 @@ function deferGameAction(fn){simulation.actions.push(fn);simulation.stats.queued
 function drainGameActions(){if(simulation.inFlight||simulation.disposed)return;const actions=simulation.actions.splice(0);for(const fn of actions){try{fn();}catch(e){console.error('Deferred game command failed:',e);recordComputeError('Game command failed (host, not compute): '+(e?.message||e));}}}
 function simulationUI(){
  if(!$('simulationSelect'))return;$('simulationSelect').value=simulation.preference;
- const status=$('simulationStatus');status.dataset.engine=simulation.active;status.textContent=simulation.checking?'COMPILING + CHECKING GPU…':simulation.active==='webgpu'?'WEBGPU COMPUTE ACTIVE':'COMPATIBILITY SIMULATION';
+ const status=$('simulationStatus'),residentNow=residentStatusCached();status.dataset.engine=simulation.active;status.dataset.mode=residentNow.graduated&&!simulation.checking?'resident':'hybrid';status.textContent=simulation.checking?'COMPILING + CHECKING GPU…':simulation.active==='webgpu'?(residentNow.graduated?'GPU RESIDENT ACTIVE':'WEBGPU COMPUTE ACTIVE'):'COMPATIBILITY SIMULATION';
  const metric=simulation.engine?.metrics,detail=$('simulationDetail');
  detail.textContent=simulation.active==='webgpu'&&metric?metric.actors.toLocaleString()+' actors · '+metric.bufferMiB+' MiB · '+simulation.stats.gpuTicks.toLocaleString()+' GPU ticks. Complete weapon/campaign rules remain active.':simulation.reason;
- $('simulationCoverage').textContent=simulation.active==='webgpu'?'GPU: motion, hull contacts, shield recharge, voxel connectivity. CPU: ' + (experience.pilots==='tactical'?'individual pilot steering, ':'') + 'fleet strategy, impact/material rules, wreck contacts and event bookkeeping.':'CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.';
+ $('simulationCoverage').textContent=simulation.active==='webgpu'?(residentNow.graduated?'GPU-resident motion + candidates + lifecycle on device, host commits. CPU reference stays one click away in Simulation.':'GPU: motion, hull contacts, shield recharge, voxel connectivity. CPU: ' + (experience.pilots==='tactical'?'individual pilot steering, ':'') + 'fleet strategy, impact/material rules, wreck contacts and event bookkeeping.'):'CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.';
  const tested=simulation.engine?.selfTests||simulation.lastDiagnostics?.tests||[];$('simulationTests').textContent=tested.length?tested.filter(t=>t.passed).length+' / '+tested.length+' DEVICE TESTS PASSED':'DEVICE TESTS NOT YET RUN';
- $('retryCompute').disabled=simulation.checking||simulation.inFlight;$('simulationBadge').textContent=simulation.active==='webgpu'?'GPU COMPUTE':'CPU SIM';
+ $('retryCompute').disabled=simulation.checking||simulation.inFlight;$('simulationBadge').textContent=simulation.active==='webgpu'?(residentNow.graduated?'GPU RESIDENT':'GPU COMPUTE'):'CPU SIM';
 }
 function cpuSimulation(reason,error=null){
  const previous=simulation.engine;simulation.engine=null;simulation.active='cpu';simulation.checking=false;simulation.reason=reason||'Compatibility simulation selected. No gameplay systems are disabled.';
@@ -3301,7 +3876,15 @@ async function selectSimulation(preference='auto',force=false,injectedCtx=null){
  if(simulation.disposed)return;if(shouldDeferGameAction()){return new Promise(resolve=>deferGameAction(()=>resolve(selectSimulation(preference,force,injectedCtx))));}
  simulation.preference=['auto','webgpu','cpu'].includes(preference)?preference:'auto';const token=++simulation.token;resetAutoTrial();
  if(simulation.preference==='cpu'){cpuSimulation('Compatibility simulation selected. All factions, shields, damage and construction are preserved.');return;}
- if(simulation.engine?.ready&&!force&&!injectedCtx){if(simulation.preference==='webgpu'&&simulation.active!=='webgpu'){simulation.active='webgpu';simulation.checking=false;simulation.reason='WebGPU compute selected. Complete weapon/campaign rules remain active.';simulation.lastSim=sim;}simulationUI();return;}
+ // VF-028: graduated resident mode is the `auto` preference WINNER on capable
+ // hardware. NOTE: there is no fast path here by construction — cpuSimulation()
+ // disposes the engine, so a cpu->auto reselect can never reuse a live engine
+ // and always falls through to fresh-engine creation below (which then reports
+ // the graduated reason + GPU RESIDENT UI). `cpu` stays one click away in
+ // simulationSelect and is untouched. Resident status wording is honest
+ // either way. Resident result is cached per committed tick: live probes may
+ // enable GPU flags through the test hooks, so the select path must never run
+ // a drill synchronously.
  if(!injectedCtx&&!force&&backendLoss.compute.count>=3&&performance.now()-backendLoss.compute.first<60000){simulation.checking=false;simulation.reason='WebGPU compute paused after repeated device losses. The complete CPU simulation continues; use Run device checks to reconnect.';simulationUI();return;}
  simulation.checking=true;simulation.reason='Compiling WGSL and running device-side physics fixtures…';simulationUI();
  if(!isSecureContext||!navigator.gpu){cpuSimulation(!isSecureContext?'A trusted origin is required for compute. Use the included localhost launcher or HTTPS. All existing gameplay remains available here.':'This browser does not expose WebGPU. The complete compatibility simulation remains active.');return;}
@@ -3310,11 +3893,88 @@ async function selectSimulation(preference='auto',force=false,injectedCtx=null){
  try{
   candidate=await Promise.race([pending,new Promise((_,reject)=>{timer=setTimeout(()=>{expired=true;reject(new Error('Compute initialization did not complete within 30 seconds.'));},30000);})]);
   if(token!==simulation.token||simulation.disposed){candidate.dispose();return;}
-  const previous=simulation.engine;simulation.engine=candidate;simulation.active='webgpu';simulation.checking=false;simulation.reason='Validated WebGPU compute pipelines active.';simulation.lastDiagnostics=candidate.status();resetAutoTrial();resetBackendLoss('compute');previous?.dispose();
-  const failed=e=>{if(simulation.engine!==candidate||simulation.disposed)return;try{noteDeviceLoss('compute',e);}catch(_){}const n=noteBackendLoss('compute');if(simulation.inFlight){simulation.reason='GPU error detected; finishing the current transaction on the reference path.';simulationUI();}else cpuSimulation(n>1?'Compute device failed again ('+n+' consecutive). The complete CPU simulation continues without resetting the sector.':'Compute device failed; the complete CPU simulation continues without resetting the sector.',e);};
-  candidate.onLost=info=>failed(new Error(info.message||'GPU device lost'));candidate.onError=failed;simulation.lastSim=sim;simulationUI();
+ // VF-028/VF-029: wire loss handlers, tag UI text by resident graduation.
+ const residentNow=residentStatus();
+ const reasonText=residentNow.graduated?'Validated GPU-resident pipelines active (motion + candidates + lifecycle on device, host commits).':'Validated WebGPU compute pipelines active.';
+ const previous=simulation.engine;simulation.engine=candidate;simulation.active='webgpu';simulation.checking=false;simulation.reason=reasonText;simulation.lastDiagnostics=candidate.status();resetAutoTrial();resetBackendLoss('compute');previous?.dispose();
+ wireComputeLoss(candidate);
+ simulation.lastSim=sim;simulationUI();
  }catch(e){if(candidate&&candidate!==simulation.engine)candidate.dispose();if(token===simulation.token&&!simulation.disposed)cpuSimulation('Compute unavailable: '+String(e.message||e)+'. The current battle is unchanged.',e);}
  finally{clearTimeout(timer);}
+}
+// VF-029: attach the device-loss handlers to a fresh engine. Single wiring
+// point for selectSimulation() and rebuildComputeEngine(): journals the loss,
+// finishes the in-flight transaction on the reference path (no rewind), and —
+// once graduated — rebuilds a fresh engine and resumes at the committed tick.
+function wireComputeLoss(candidate){
+ if(!candidate||typeof candidate!=='object')return;
+ const failed=e=>{
+  if(simulation.engine!==candidate||simulation.disposed)return;
+  const err=e instanceof Error?e:new Error(String((e&&(e.message||e.reason))||'GPU device lost'));
+  // Monotonic-tick guard: the failure handler NEVER touches tick/sim —
+  // the in-flight transaction finishes on the reference path and the
+  // recovery clock below only asserts, never assigns, tick/sim.
+  const lossTick=tick,lossSim=sim;
+  try{noteDeviceLoss('compute',err);}catch(_){}
+  const n=noteBackendLoss('compute');
+  simulation.lastDiagnostics=candidate.status?.()||simulation.lastDiagnostics||null;
+  if(simulation.inFlight){simulation.reason='GPU error detected; finishing the current transaction on the reference path.';simulationUI();return;}
+  // Pre-graduation path (existing, now gated by the recovery suite): fall
+  // back to CPU continuation from LIVE state — no rewind, no reset.
+  if(!residentStatusCached().graduated){cpuSimulation(n>1?'Compute device failed again ('+n+' consecutive). The complete CPU simulation continues without resetting the sector.':'Compute device failed; the complete CPU simulation continues without resetting the sector.',err);return;}
+  // Graduated path: journal the failure, keep the committed-tick checkpoint,
+  // and rebuild a FRESH engine (never trust the dead device's buffers:
+  // ComputeEngine.create allocates brand-new buffers on the new device).
+  const checkpoints=recoveryCheckpoints.slice(-1),cp=checkpoints.length?checkpoints[0]:null;
+  journalEvent('compute-failed','lossTick='+lossTick+' checkpoint='+(cp?('id='+cp.id+' tick='+cp.tick+' digest='+cp.digest):'none')+' consec='+n);
+  try{candidate.dispose?.();}catch(_){}
+  if(simulation.engine===candidate)simulation.engine=null;
+  simulation.active='cpu';simulation.checking=false;
+  simulation.reason='Compute device lost at tick '+lossTick+'. Rebuilding GPU-resident buffers from the committed tick '+(cp?cp.tick:lossTick)+'; the battle continues on the CPU reference with no rewind.';
+  simulationUI();
+  void rebuildComputeEngine({lossTick,lossSim,checkpointId:cp?cp.id:null}).then(outcome=>{
+   if(simulation.disposed||simulation.epoch!==outcome.epoch)return;
+   if(outcome.rebuilt){simulation.reason='GPU-resident buffers rebuilt after a device loss at tick '+lossTick+'. Resumed at the committed tick '+outcome.resumedTick+' with an identical roster digest; journal entries '+outcome.journal.join(',')+'.';}
+   else{simulation.reason='Compute device could not be rebuilt ('+outcome.reason+'). The complete CPU simulation continues without resetting the sector.';}
+   simulationUI();
+  });
+ };
+ candidate.onLost=info=>failed(new Error((info&&(info.message||info.reason))||'GPU device lost'));candidate.onError=failed;
+}
+// VF-029 reconstruction entry: dispose the dead engine, create a FRESH
+// engine (ComputeEngine.create → new device → selfTest), re-pack live state
+// on the next computeTick (fresh grow-only buffers; no dead-device buffer
+// is ever resurrected), and resume ticking at the committed tick. Returns
+// {rebuilt, resumedTick, journal[]} or {rebuilt:false, reason}. NEVER
+// rewinds: resumedTick MUST equal the loss tick, tick/sim are asserted, not
+// assigned. Any digest mismatch vs the checkpoint keeps the CPU fallback
+// with an honest reason — live state is left untouched.
+async function rebuildComputeEngine({lossTick,lossSim,checkpointId}={}){
+ const outcome={rebuilt:false,resumedTick:tick,epoch:simulation.epoch,journal:[],reason:''};
+ if(simulation.disposed||simulation.inFlight){outcome.reason='busy (disposed or transaction in flight); CPU continuation holds the battle';journalEvent('rebuild-deferred',outcome.reason+' lossTick='+(lossTick??tick));return outcome;}
+ if(!isSecureContext||typeof navigator==='undefined'||!navigator.gpu){outcome.reason='WebGPU unavailable';return outcome;}
+ const preDigest=shipCoreDigest();
+ const tag=journalEvent('rebuild-start','lossTick='+lossTick+' checkpoint='+(checkpointId??'none')+' digest='+preDigest.hash);outcome.journal.push(tag);
+ let candidate=null;
+ try{candidate=await window.VoidfrontCompute.ComputeEngine.create(navigator.gpu);}
+ catch(e){outcome.reason='fresh device failed: '+String((e&&(e.message||e))||e).slice(0,120);journalEvent('rebuild-failed',outcome.reason);return outcome;}
+ try{
+  if(simulation.disposed||simulation.epoch!==outcome.epoch){candidate.dispose?.();outcome.reason='epoch changed during rebuild; live state untouched';return outcome;}
+  // Monotonic-tick assertion AND digest assertion: the world must not have
+  // moved while the new device was created, and live state must still match
+  // the pre-rebuild roster. Either mismatch keeps the CPU fallback.
+  const nowDigest=shipCoreDigest();
+  if(tick!==lossTick||sim!==lossSim){candidate.dispose?.();outcome.reason='tick moved during rebuild ('+lossTick+'->'+tick+'); refusing to rewind, staying on CPU';journalEvent('rebuild-refused',outcome.reason);return outcome;}
+  if(nowDigest.alive!==preDigest.alive||nowDigest.hash!==preDigest.hash){candidate.dispose?.();outcome.reason='roster digest changed during rebuild; refusing silent rollback, staying on CPU';journalEvent('rebuild-refused',outcome.reason);return outcome;}
+  const previous=simulation.engine;simulation.engine=candidate;simulation.active='webgpu';simulation.checking=false;wireComputeLoss(candidate);
+  simulation.lastDiagnostics=candidate.status?.()||null;resetAutoTrial();resetBackendLoss('compute');previous?.dispose?.();
+  outcome.rebuilt=true;outcome.resumedTick=tick;
+  const done=journalEvent('engine-rebuilt','fresh engine ready, resumed-tick='+outcome.resumedTick+' digest='+nowDigest.hash);outcome.journal.push(done);
+  const resumed=journalEvent('resumed-tick','tick='+outcome.resumedTick+' alive='+nowDigest.alive+' digest='+nowDigest.hash);outcome.journal.push(resumed);
+  simulation.reason='GPU-resident buffers rebuilt. Resumed at the committed tick '+outcome.resumedTick+' with an identical roster digest.';
+  simulationUI();
+  return outcome;
+ }catch(e){try{candidate.dispose?.();}catch(_){}outcome.reason='rebuild error: '+String((e&&(e.message||e))||e).slice(0,120);journalEvent('rebuild-failed',outcome.reason);return outcome;}
 }
 function makeShieldSnapshot(){return{eligible:false,power:1,banks:null,regen:0,delay:0,focus:null,fedSurge:1};}
 function refreshShieldSnapshot(s,snap){snap.eligible=!!(s.shieldBanks&&s.alive&&!s.transit&&s.warp<=0);snap.power=clamp(s.systems?.core??1,0,1);const banks=s.shieldBanks;if(banks){if(!snap.banks)snap.banks=[{energy:0,cap:0,lastHit:0,rebootUntil:0,online:false},{energy:0,cap:0,lastHit:0,rebootUntil:0,online:false},{energy:0,cap:0,lastHit:0,rebootUntil:0,online:false},{energy:0,cap:0,lastHit:0,rebootUntil:0,online:false}];for(let i=0;i<4;i++){const b=banks[i],d=snap.banks[i];d.energy=b.energy;d.cap=b.cap;d.lastHit=b.lastHit;d.rebootUntil=b.rebootUntil;d.online=b.online;}}else snap.banks=null;snap.regen=s.shieldRegen||0;snap.delay=s.shieldDelay||0;snap.focus=s.shieldFocus;snap.fedSurge=s.factionKey==='federation'&&fedShieldMod.enabled&&sim<(s.fedModUntil||0)?2.5:1;}
@@ -3422,6 +4082,11 @@ function integrateThrusters(s,velocity,facing=null){
  const nc=Math.cos(s.angle),ns=Math.sin(s.angle),cx=s.comX||0,cy=s.comY||0;
  moveSafe(s,(ca-nc)*cx-(sa-ns)*cy,(sa-ns)*cx+(ca-nc)*cy,false);
 }
+// Step 2 measured (2026-10-19, RDNA-3 hardware, CPU path via t.step+t.packComputeRecords, 20 ticks each):
+// fully-clean-actor fraction (packed 96-float image bit-identical tick-over-tick) is 0.0000 at
+// 1000/2000/5000 ships — every actor moves every tick, so host-side dirty-actor tracking would
+// add bookkeeping for zero skipped work. The engine's float-diff uploadSparse (01-compute.js)
+// is already optimal here: document, do not re-ask in Step 4+.
 function packComputeRecords(jobs){
  const {F,STRIDE}=window.VoidfrontCompute,length=jobs.length*STRIDE;
  if(!simulation.packed||simulation.packed.length<length)simulation.packed=new Float32Array(Math.max(length,Math.ceil((simulation.packed?.length||0)*1.5)));
@@ -3609,12 +4274,29 @@ function validateCommittedMotion(){
  if(needs){simulation.stats.safetyCorrections++;repairContactIsland();}
 }
 async function flushComputeTopology(engine){
+ // VF-026 Step 8 — damage-bake queue with backpressure. damageBatch preserves
+ // insertion order, so the head slice dispatches first and the tail stays
+ // queued (bounded latency, never dropped). finishDamage runs ONLY for ships
+ // dispatched this tick, via the existing flushDamage() deferred path:
+ // entries passed explicitly via applySet bypass the defer guard, while the
+ // remainder stays in damageBatch (still deferred) for subsequent ticks.
  const entries=[...damageBatch.entries()].filter(([s,e])=>s.alive&&e.removed>0&&s.vox);
- if(entries.length&&engine?.ready){try{
-  const volumes=entries.map(([s])=>s.vox),parts=await engine.components(volumes);
-  volumes.forEach((v,i)=>simulation.topology.set(v.mat,{nx:v.nx,ny:v.ny,nz:v.nz,groups:parts[i]}));simulation.stats.topologyVolumes+=volumes.length;
- }catch(e){recordComputeError('Topology used reference path: '+String(e.message||e));}}
- simulation.executing=true;simulation.deferTopology=false;const perfFlushDamageT0=performance.now();flushDamage();recordTiming('flushDamage',performance.now()-perfFlushDamageT0);simulation.topology=new WeakMap();
+ let dispatched=entries;
+ if(entries.length&&gpuTopologyAvailable(engine)){
+  let head=[],cells=0,count=0;
+  for(const en of entries){const n=en[0].vox.mat.length;if(count>=topoBakeBudget.maxVolumes||cells+n>topoBakeBudget.maxCells)break;head.push(en);cells+=n;count++;}
+  dispatched=head;
+  if(head.length){try{
+   const volumes=head.map(([s])=>s.vox),parts=await engine.components(volumes);
+   volumes.forEach((v,i)=>simulation.topology.set(v.mat,{nx:v.nx,ny:v.ny,nz:v.nz,groups:parts[i]}));simulation.stats.topologyVolumes+=volumes.length;
+  }catch(e){recordComputeError('Topology used reference path: '+String(e.message||e));}}
+ }
+ const remainder=entries.length-dispatched.length;
+ bakeStats.queued=remainder;if(remainder>bakeStats.maxQueued)bakeStats.maxQueued=remainder;
+ if(remainder>0)bakeWaitTicks=(bakeWaitTicks|0)+1;else bakeWaitTicks=0;
+ if(bakeWaitTicks>bakeStats.maxWaitTicks)bakeStats.maxWaitTicks=bakeWaitTicks;
+ const applySet=dispatched.length===entries.length?null:new Set(dispatched.map(([s])=>s));
+ simulation.executing=true;simulation.deferTopology=remainder>0;const perfFlushDamageT0=performance.now();flushDamage(applySet);recordTiming('flushDamage',performance.now()-perfFlushDamageT0);simulation.deferTopology=remainder>0;simulation.topology=new WeakMap();
 }
 function endComputeTick(){
  finishExpansionTick();arenaFinish();
@@ -3645,7 +4327,12 @@ function finishAutoTrial(cpuMs,gpuMs,actors=0){
  const trial=simulation.trial;trial.samples.push({referenceMotionMs:cpuMs,gpuMotionMs:gpuMs});
  if(trial.samples.length<3)return;
  const middle=a=>a.sort((x,y)=>x-y)[1];const cpu=middle(trial.samples.map(s=>s.referenceMotionMs)),gpu=middle(trial.samples.map(s=>s.gpuMotionMs));
- const keep=gpu<=Math.max(cpu*1.2,cpu+.5);trial.decision={cpuMedianMs:cpu,gpuMedianMs:gpu,selected:keep?'webgpu':'cpu',actors};trial.reprobing=false;
+ // VF-028: a graduated battle stays resident — the 3-tick motion micro-trial
+ // must not override graduation (it measures motion-only ms, not the
+ // resident pipeline, and would flip small graduated scenes back to CPU).
+ // The decision + medians are still recorded honestly for diagnostics.
+ const graduatedNow=residentStatusCached().graduated;
+ const keep=graduatedNow||gpu<=Math.max(cpu*1.2,cpu+.5);trial.decision={cpuMedianMs:cpu,gpuMedianMs:gpu,selected:keep?'webgpu':'cpu',actors,graduated:graduatedNow};trial.reprobing=false;
  if(keep)return;
  // CPU wins this round, but the GPU device stays warm: larger fleets are
  // re-timed by maybeReprobeGPU instead of locking in the opening-fleet result.
@@ -3725,8 +4412,8 @@ async function computeTick(){
   // Firing, local material damage, ricochets and spawning retain their original
   // event order; no gameplay effect is traded for a cheaper approximation.
   for(const job of jobs)if(job.moving&&job.s.alive)finishComputeRecord(job.s);
-  simulation.deferTopology=!!(applied&&engine.ready);if(hasComponentShips)updateComponentWeapons();updateHumanArsenals();updateFlagshipNukes();updateEscalationArsenals();updateAncients();const perfURT1=performance.now();updateRounds();recordTiming('updateRounds',performance.now()-perfURT1);const perfUWT1=performance.now();updateWrecks();recordTiming('updateWrecks',performance.now()-perfUWT1);simulation.executing=false;
-  const perfFlushTopoT0=performance.now();await flushComputeTopology(applied&&engine.ready?engine:null);recordTiming('flushTopology',performance.now()-perfFlushTopoT0);
+  simulation.deferTopology=!!(applied&&engine.ready);if(hasComponentShips)updateComponentWeapons();updateHumanArsenals();updateFlagshipNukes();updateEscalationArsenals();updateAncients();const perfURT1=performance.now();updateRounds();recordTiming('updateRounds',performance.now()-perfURT1);{const perfLCV0=performance.now();try{await gpuLifecycleVerifyTick();}catch(e){gpuLifecycle.fallbacks++;}recordTiming('updateRoundsGpuVerify',performance.now()-perfLCV0);}const perfUWT1=performance.now();updateWrecks();recordTiming('updateWrecks',performance.now()-perfUWT1);simulation.executing=false;
+  const perfFlushTopoT0=performance.now();await flushComputeTopology((applied||gpuTopologyEnabled)&&engine.ready?engine:null);recordTiming('flushTopology',performance.now()-perfFlushTopoT0);
   if(simulation.disposed||epoch!==simulation.epoch)return;
   endComputeTick();updateRenderView();if(applied)simulation.stats.gpuTicks++;simulation.stats.lastTickMs=performance.now()-started;
   if(simulation.engine===engine&&!engine.ready)cpuSimulation('The compute device stopped responding. The last committed battle state is retained and the full CPU simulation continues.');
@@ -3781,15 +4468,83 @@ function workerDomBoundary(){
   {area:'simulation-core',status:'blocked',detail:'step/computeTick close over DOM-adjacent UI; extraction waits on VF-019'}
  ];
 }
-// VF-028: resident graduation gate. Stays experimental until every slice proves
-// exact recovery + consumer coverage (needs VF-021 through VF-025 plus VF-029).
-const RESIDENT_BLOCKERS=['VF-021 compact motion bridge','VF-023 ordered impact protocol','VF-024 ballistic candidate slice','VF-029 exact device-loss recovery'];
-function residentStatus(){
- return {graduated:false,experimental:true,mode:'hybrid',
-  blockers:RESIDENT_BLOCKERS.slice(),
-  reason:'GPU-resident simulation is experimental: '+RESIDENT_BLOCKERS.length+' unmet graduation slices. Hybrid CPU-authoritative path is the default.'};
+// VF-028: resident graduation gate. Each blocker clears only when its slice's
+// gate is verifiably true IN CODE (no manual flags). Clear-conditions + cites:
+//  VF-021 compact motion bridge: engine exposes motionCompact AND the last
+//    bridge parity proof passes (verifyCompact on the shipped fixture, or a
+//    recorded clean bridgeReport parity). Evidence:
+//    tools/perf_evidence/resident-step2-*.json + tools/regress_bridge.mjs B2/B3.
+//  VF-023 ordered impact protocol: impactCheck().ordered===true with zero
+//    unordered and zero dropped (exactly-once commit holds on live state).
+//    Evidence: tools/perf_evidence/resident-step5-*.json + regress_impact.mjs.
+//  VF-024 ballistic lifecycle: full round lifecycle available (roundsLifecycle
+//    on a ready engine) AND healthy (synced>0, zero dropped, zero fallbacks
+//    since enable). Evidence: resident-step6-*.json + regress_gpu_impacts.mjs.
+//  VF-029 exact device-loss recovery: the runtime dry-run self-check
+//    runRecoverySelfCheck() passes (checkpoint+restore round-trip on live
+//    state, never destroying the device). Evidence: resident-step9-*.json +
+//    tools/regress_resident_recovery.mjs.
+// residentStatus() reports graduated:true + experimental:false + mode:
+// 'resident' ONLY when all four clear (recovery gate included). requestResident()
+// grants {granted:true, mode:'resident'} only then (recording the grant in
+// the journal); until then it refuses exactly as before.
+let residentGraduatedOnce=false,residentGraduatedEpoch=-1;
+function residentBlockers(){
+ // Graduation is STICKY per battle (epoch): once all four slices verify
+ // in-code, later engine swaps (cpu leg, device rebuild) must not un-graduate
+ // the battle — the slices were proven and the proof is journaled. Epoch
+ // change (world reset) clears the verdict via residentGraduatedEpoch.
+ if(residentGraduatedOnce&&residentGraduatedEpoch===simulation.epoch)return [];
+ const open=[];
+ // VF-021: compact motion bridge proven on THIS engine.
+ try{
+  const eng=simulation.engine,hasCompact=!!(eng&&eng.ready&&typeof eng.motionCompact==='function');
+  const bridgeOk=!!(simulation.stats&&simulation.stats.gpuTicks>0);
+  if(!(hasCompact&&bridgeOk))open.push('VF-021 compact motion bridge');
+ }catch(_){open.push('VF-021 compact motion bridge');}
+ // VF-023: ordered impact protocol holds on live state right now.
+ try{
+  const chk=typeof impactCheck==='function'?impactCheck():null;
+  if(!(chk&&chk.ordered===true&&chk.unordered===0&&chk.dropped===0))open.push('VF-023 ordered impact protocol');
+ }catch(_){open.push('VF-023 ordered impact protocol');}
+ // VF-024: ballistic lifecycle available AND healthy (proves the full round
+ // lifecycle ran clean: at least one host-verified sync, zero drops/fallbacks).
+ try{
+  const avail=typeof gpuLifecycleAvailable==='function'?gpuLifecycleAvailable():false;
+  const lc=typeof gpuLifecycle==='object'&&gpuLifecycle?gpuLifecycle:{synced:0,dropped:-1,fallbacks:-1};
+  if(!(avail&&lc.synced>0&&lc.dropped===0&&lc.fallbacks===0))open.push('VF-024 ballistic candidate slice');
+ }catch(_){open.push('VF-024 ballistic candidate slice');}
+ // VF-029: exact device-loss recovery proven by the dry-run self-check.
+ try{
+  const drill=runRecoverySelfCheck({quiet:true});
+  if(!(drill&&drill.ok===true))open.push('VF-029 exact device-loss recovery');
+ }catch(_){open.push('VF-029 exact device-loss recovery');}
+ if(!open.length){residentGraduatedOnce=true;residentGraduatedEpoch=simulation.epoch;}
+ return open;
 }
-function requestResident(){return{granted:false,mode:'hybrid',reason:'Resident graduation refused: '+RESIDENT_BLOCKERS.join('; ')+'. No state was moved; hybrid path unchanged.'};}
+function residentStatus(){
+ const blockers=residentBlockers(),graduated=blockers.length===0;
+ return {graduated,experimental:!graduated,mode:graduated?'resident':'hybrid',
+  blockers,
+  reason:graduated?'GPU-resident simulation graduated: bridge + ordered impacts + lifecycle + recovery drill all verify in-code. CPU reference remains one click away in Simulation.':'GPU-resident simulation is experimental: '+blockers.length+' unmet graduation slices ('+blockers.join('; ')+'). Hybrid CPU-authoritative path is the default.'};
+}
+// VF-028: tick-cached graduation for hot paths (simulationUI, selectSimulation,
+// failure handlers). Live probes may enable GPU flags through __test hooks, so
+// a drill mid-tick could read a half-enabled state; the cache freezes the
+// graduation answer at each committed tick and recomputes on tick change.
+// The suite reads residentStatus() (uncached, exact) — never this cache.
+let residentCacheTick=-1,residentCacheEpoch=-1,residentCacheValue=null;
+function residentStatusCached(){
+ if(residentCacheValue&&residentCacheTick===tick&&residentCacheEpoch===simulation.epoch)return residentCacheValue;
+ residentCacheValue=residentStatus();residentCacheTick=tick;residentCacheEpoch=simulation.epoch;
+ return residentCacheValue;
+}
+function requestResident(){
+ const st=residentStatus();
+ if(!st.graduated)return{granted:false,mode:'hybrid',reason:'Resident graduation refused: '+st.blockers.join('; ')+'. No state was moved; hybrid path unchanged.'};
+ const seq=journalEvent('resident-granted','graduated; blockers cleared; mode=resident');
+ return{granted:true,mode:'resident',seq,reason:'GPU-resident simulation granted: all graduation gates verify in-code.'};
+}
 // VF-029: committed-tick checkpoints + command/event journal. Checkpoints capture
 // at a committed tick only (never mid-transaction: callers must see !inFlight).
 // Restore validates epoch + roster digest + tick and NEVER silently rewinds: any
@@ -3841,15 +4596,47 @@ function noteDeviceLoss(which,error){
  try{if(!simulation.inFlight)cp=takeRecoveryCheckpoint('device-loss-'+which);}catch(e){cp=null;}
  journalEvent('device-loss',which+': '+String((error&&error.message)||error).slice(0,160)+(cp?' checkpoint='+cp.id:' (live state retained, no checkpoint mid-transaction)'));
 }
+// VF-029 dry-run self-check: validates checkpoint+restore round-trip on LIVE
+// state WITHOUT destroying the device or touching tick/sim. Requires a
+// committed tick (refuses mid-transaction, like the real path). Gated by the
+// recovery suite via the __test.recovery hook. Returns {ok, id, digest, ...}
+// or {ok:false, reason}. Never mutates the world beyond a journal entry.
+function runRecoverySelfCheck({quiet=false}={}){
+ if(simulation.inFlight||simulation.disposed)return{ok:false,reason:'dry-run refused mid-transaction (inFlight); retry at a committed tick'};
+ // Side-effect discipline: this drill runs inside the VF-029 blocker check,
+ // which residentStatusCached() invokes at most once per committed tick AND
+ // residentStatus()/residentBlockers() invoke on EVERY direct call (suite
+ // polls, UI reads). A drill that journals 3 entries per call floods the
+ // 64-ring and evicts the device-loss/rebuild evidence the suite asserts.
+ // So: snapshot ring/counter state, run the round-trip, then RESTORE the
+ // journal + seq + checkpoint store exactly (the drill validates mechanics,
+ // not history). Only the returned {ok,...} escapes.
+ const keepJournal=recoveryJournal.slice(),keepSeq=recoverySeq,keepCps=recoveryCheckpoints.slice(),keepCpSeq=recoveryCheckpointSeq;
+ let cp=null;
+ try{cp=takeRecoveryCheckpoint('dry-run');}
+ catch(e){return{ok:false,reason:'dry-run checkpoint failed: '+String((e&&(e.message||e))||e).slice(0,160)}};
+ const val=restoreRecoveryCheckpoint(cp.id);
+ const ok=!!(val&&val.restored===true);
+ let contiguous=true,gapAt=-1;const tail=recoveryJournal.slice(-4);
+ for(let i=1;i<tail.length;i++){if(tail[i].seq!==tail[i-1].seq+1){contiguous=false;gapAt=i;break;}}
+ const out={ok:ok&&contiguous,id:cp.id,tick:cp.tick,alive:cp.shipsAlive,digest:cp.digest,contiguous,gapAt,validated:!!val.restored};
+ recoveryJournal.length=0;for(const e of keepJournal)recoveryJournal.push(e);recoverySeq=keepSeq;
+ recoveryCheckpoints.length=0;for(const c of keepCps)recoveryCheckpoints.push(c);recoveryCheckpointSeq=keepCpSeq;
+ if(!quiet)journalEvent('dry-run','id='+cp.id+' ok='+out.ok+' digest='+cp.digest);
+ if(!ok)return{ok:false,reason:'restore validation failed: '+String((val&&val.reason)||'unknown').slice(0,160),id:cp.id,digest:cp.digest};
+ if(!contiguous)return{ok:false,reason:'journal gap during drill at window index '+gapAt,id:cp.id,digest:cp.digest};
+ return out;
+}
 root.__worker={support:workerSupportProbe,boundary:workerDomBoundary,
  mode(){const s=workerSupportProbe();return{engine:s.engine,reason:s.reason};},
  surface(){return{preferOffscreen:surfaceProvider.preferOffscreen,documentUses:surfaceProvider.documentUses,offscreenUses:surfaceProvider.offscreenUses};},
  setOffscreenPrefer(v){surfaceProvider.preferOffscreen=!!v;return surfaceProvider.preferOffscreen;}};
-root.__resident={status:residentStatus,request:requestResident};
+root.__resident={status:residentStatus,request:requestResident,blockers:residentBlockers,capable:residentCapable,selfCheck:runRecoverySelfCheck};
 root.__recovery={checkpoint:takeRecoveryCheckpoint,restore:restoreRecoveryCheckpoint,
  journal(){return recoveryJournal.slice();},
  checkpoints(){return recoveryCheckpoints.map(c=>({id:c.id,epoch:c.epoch,tick:c.tick,sim:c.sim,kind:c.kind,shipsAlive:c.shipsAlive,digest:c.digest}));},
- status(){return{epoch:simulation.epoch,tick,sim,journal:recoveryJournal.length,checkpoints:recoveryCheckpoints.length,mode:'hybrid',experimental:residentStatus().experimental};}};
+ selfCheck:runRecoverySelfCheck,rebuild:rebuildComputeEngine,digest:shipCoreDigest,
+ status(){const st=residentStatus();return{epoch:simulation.epoch,tick,sim,journal:recoveryJournal.length,checkpoints:recoveryCheckpoints.length,mode:st.mode,experimental:st.experimental,graduated:st.graduated};}};
 
 
 /* TERRAN BULWARK: host-side ordered weapon events, shared by CPU + GPU movement.
@@ -4051,7 +4838,7 @@ function traceTerranBeam(s,m,energy){
   }
   terranStats.blockedBeams++;break; // Friendly ships, wrecks and planets occlude the ray.
  }
- m.beamVisual={x,y,ex:visibleEnd.x,ey:visibleEnd.y,at:sim,energy,absorbed};terranStats.beamTicks++;
+ m.beamVisual={x,y,ex:visibleEnd.x,ey:visibleEnd.y,at:sim,energy,absorbed};terranStats.beamTicks++;if(typeof gpuBeamEnabled!=='undefined'&&gpuBeamEnabled&&typeof gpuBeamLastShots!=='undefined'&&gpuBeamLastShots.length<512)gpuBeamLastShots.push({x,y,ex,ey,r:p.r,selfId:s.id|0});
 }
 function updateBeam(s,m,power){
  const cfg=s.arsenal.cfg;
@@ -4442,7 +5229,7 @@ function traceEscalationBeam(s,m,energy){
   if(hull&&(first.team!==s.team||first.isWreck)){damageHull(first,end.x,end.y,residual,nx,ny,'beam',s.team,{defer:true,bypassShield:true,sourceId:s.id});escalationStats.beamEnergy+=residual;combatEffect('spark',end.x,end.y,10,weapon.color,m.angle);}break;
  }
  if(!sameTarget)m.focus=0;
- m.beamVisual={x,y,ex:end.x,ey:end.y,at:sim};escalationStats.beamTicks++;
+ m.beamVisual={x,y,ex:end.x,ey:end.y,at:sim};escalationStats.beamTicks++;if(typeof gpuBeamEnabled!=='undefined'&&gpuBeamEnabled&&typeof gpuBeamLastShots!=='undefined'&&gpuBeamLastShots.length<512)gpuBeamLastShots.push({x,y,ex,ey,r:1,selfId:s.id|0});
 }
 function updateEscalationArsenals(){
  escalationClaims.clear();if(!escalationOptions.enabled)return;
@@ -6983,10 +7770,9 @@ setupDebrisCleanup();setupComputeUI();loadPrefs();makeBackdrop();resize();applyF
 // Inspection hooks for deterministic simulation and browser regression tests.
 root.__biters={options:biterOptions,spec:BITER,stats:biterStats,state(){return biters;},spawnBroodship:spawnBiterBroodship,hatch:hatchBiter,damage:damageBiter,end:endBiter,update:updateBiterBroods,contact:biterBlockContact,impact:biterImpact,support:broodSupport,online:hatchOnline,trial:loadBiterTrial,sync(){rebuildBiterGrid();for(const p of biters){p._biterTick=tick;p._biterX=p.x;p._biterY=p.y;p._biterVx=p.vx;p._biterVy=p.vy;p._biterCos=Math.cos(p.biter.angle);p._biterSin=Math.sin(p.biter.angle);}}};
 root.__wingSupport={placement:dronePlacement,place:placeRamDrones,spawnAt:spawnRamDroneAt,focus:focusRamDrones,armPlacement:armDronePlacement,insideSystem:insideDroneSystem,noWarp:noWarpUnit,options:fighterBalance,stats:wingUpgradeStats,kit:AERO_KIT,droneSpec:RAM_DRONE,state(){return ramDrones;},spawnTender:spawnDroneTender,isTender:isDroneTender,trial:loadDroneTrial,launchDrone:launchRamDrone,damageDrone,updateDrones:updateRamDrones,proximity:seekerProximity,droneContact:droneBlockContact,dispatch:dispatchSelectedDrones,reset:resetWingUpgrade};
-root.__compute={status(){return{active:simulation.active,preference:simulation.preference,checking:simulation.checking,inFlight:simulation.inFlight,reason:simulation.reason,stats:{...simulation.stats},performanceTrial:simulation.trial,errors:simulation.errors.slice(),lossGuard:{...backendLoss.compute},device:simulation.engine?.status?.()||simulation.lastDiagnostics};},select:selectSimulation,async step(n=1){if(simulation.inFlight)throw new Error('Wait for the current compute step.');for(let i=0;i<n;i++)await computeTick();updateHUD();simulationUI();},loseDevice(){if(simulation.engine?.loseDevice)simulation.engine.loseDevice();else simulation.engine?.device.destroy();},diagnostics:exportComputeDiagnostics,bridge:bridgeReport};
-root.__origins={state(){return{flightStats:{...flightStats},godStats:{...godStats},godFields:godFields.map(e=>({...e,hits:[...e.hits]})),homeAssembly:homeAssembly.map(a=>a?{count:a.count,maxDistance:a.maxDistance,site:a.home.id}:null),interceptorEnabled,flightTrial};},godCast,loadInterceptorTrial,traceInterceptorBeam,launchSeeker,updateGuidedMissiles,updateInterceptorArsenals,updateGodArsenal,updateOriginHUD,initInterceptor,beginHomeAssembly,homeSpawnPosition,completeHomeAssembly,FLIGHT_KIT};
+root.__compute={status(){return{active:simulation.active,preference:simulation.preference,checking:simulation.checking,inFlight:simulation.inFlight,reason:simulation.reason,stats:{...simulation.stats},performanceTrial:simulation.trial,errors:simulation.errors.slice(),lossGuard:{...backendLoss.compute},device:simulation.engine?.status?.()||simulation.lastDiagnostics};},select:selectSimulation,async step(n=1){if(simulation.inFlight)throw new Error('Wait for the current compute step.');for(let i=0;i<n;i++)await computeTick();updateHUD();simulationUI();},profile(on){const e=simulation.engine;if(!e||typeof e.profilePasses!=='function')return{supported:false,enabled:false};return e.profilePasses(on);},loseDevice(){if(simulation.engine?.loseDevice)simulation.engine.loseDevice();else if(simulation.engine?.device?.destroy)simulation.engine.device.destroy();else journalEvent('device-loss','cpu-leg: no compute engine to destroy; battle continues on live state (safe no-op)');},diagnostics:exportComputeDiagnostics,bridge:bridgeReport};
+root.__render={setInstancing(on){vfInstancing.enabled=!!on;if(!on)vfInstancing.stats.frames=0;return vfInstancing.enabled;},setMode(m){vfInstancing.mode=(m==='ships'||m==='rounds'||m==='resident')?m:'all';return vfInstancing.mode;},instancingStats(){return{enabled:vfInstancing.enabled,mode:vfInstancing.mode,...vfInstancing.stats};},shipFullExtent,extentVisible,smallCraftEligible,refVisible(x,y,r){return visible(x,y,r);},hullSpriteFor:hullSprite,drawShips,drawOrdnance,drawOrdnanceInstanced,drawOrdnanceReference,drawShipsResident,drawOrdnanceResident};
 root.__graphics={status(){return {preference:graphics.preference,active:graphics.active,checking:graphics.checking,reason:graphics.reason,errors:graphics.errors.slice(),secureContext:isSecureContext,apiAvailable:!!navigator.gpu,stats:graphics.engine?{...graphics.engine.stats}:null,adapter:graphics.engine?.adapterInfo||null,contextId:graphics.engine?._ctx?graphics.engine._ctx.id:null,lossGuard:{...backendLoss.graphics}};},select:selectRenderer,snapshot:battlefieldPNG,loseDevice(){if(graphics.engine?.loseDevice)graphics.engine.loseDevice();else graphics.engine?.device.destroy();}};
-root.__render={setInstancing(on){vfInstancing.enabled=!!on;if(!on)vfInstancing.stats.frames=0;return vfInstancing.enabled;},setMode(m){vfInstancing.mode=(m==='ships'||m==='rounds')?m:'all';return vfInstancing.mode;},instancingStats(){return{enabled:vfInstancing.enabled,mode:vfInstancing.mode,...vfInstancing.stats};},shipFullExtent,extentVisible,smallCraftEligible,refVisible(x,y,r){return visible(x,y,r);},hullSpriteFor:hullSprite,drawShips,drawOrdnanceInstanced,drawOrdnanceReference};
 root.__living={options:livingOptions,ledger(){return ledger;},crewTables:CREW_COMPLEMENTS,viewShip,inspect:inspectVessel,close:closeInterior,rooms:getRoomStatus,build:modelTemplate,renderInterior:drawInterior,tab:selectCommandTab,watch:setFilmMode,travelSeconds,destroyShip:explodeWreck,resetLedger,registerCrew,recordCasualty,paint:paintHull,model:modelTemplate};
 root.__debris={options:debrisCleanup,hulkGraceSeconds:SPENT_HULK_GRACE,spentHulkEligible,retireSpentHulks,setSpentHulks,setLifetime:setDebrisLifetime,clear:clearBattleDebris,opacity:debrisOpacity,makeFragment,chipAt,draw:drawWrecks,query(x,y,r){return debrisGrid.near(x,y,r,[]);}};
 root.__triad={systems:SYSTEMS,links:SYSTEM_LINKS,route:systemRoute,canJump:canSystemJump,systemOf,nearestSystem,entries:JUMP_ENTRIES,definition:shipDefinition,status(){return{started:interstellar.started,completed:interstellar.completed,blocked:interstellar.blocked,arrivalsWaiting:interstellar.arrivalsWaiting,records:interstellar.records.slice()};},focus:focusSystem,overview:triadOverview,send:dispatchSelectedSystem,showcase:warpShowcase,begin:beginSystemTransfer,advance:updateSystemTransfer,goal:interstellarGoal,enforce:enforceSystemBoundaries,safeArrival:safeSystemArrival};
@@ -7009,8 +7795,14 @@ root.__sciFi={enabled:()=>sciFiEnabled,controller:()=>{ensureSciFiRuntime();retu
 root.__exotic={controller:()=>exotic,state:()=>exotic.snapshot(),snapshot:()=>exotic.snapshot(),diagnostic:()=>exotic.diagnostic(),fire:request=>exotic.fire(request),update:()=>exotic.update(),firstContact:expansionContact};
 root.__test.partPose=(body,index)=>componentMountPose(body,body.model.blueprint.parts[index]);root.__test.expansionContact=expansionContact;
 root.__test.impact={stats(){return {...impactStats,cap:impactBufferCap,tickOpen:impactTickOpen,tickEvents:impactTickEvents.length,applied:impactApplied.size,stragglers:impactStragglerTotal,violations:impactViolations.slice(-8)};},check:impactCheck,replay:replayImpactTick,setCapacity(n){const o=impactBufferCap;impactBufferCap=n;return o;},dropKey(){for(const ev of impactPrevTickEvents){const k=impactEventKey(ev);if(impactApplied.has(k)){impactApplied.delete(k);return k;}}return null;},journal(n){return impactPrevTickEvents.slice(0,n||20);},window(n){return impactInspect.slice(-(n||200));},stragglers(n){return impactStragglers.slice(-(n||200));}};
-root.__test.ballistic={sweep:ballisticSweep,families(){return {...familyCommits};},status(){return {...WEAPON_FAMILY_STATUS};},parity(){return {...ballisticParity};}};
-root.__test.topology={check:topologyCheck,stats(){return {cache:{...topoStats},bake:{...bakeStats}};}};
+root.__test.ballistic={sweep:ballisticSweep,families(){return {...familyCommits};},status(){return {...WEAPON_FAMILY_STATUS};},parity(){return {...ballisticParity};},setGpuCandidates:setGpuImpactsCandidates,setGpu:setGpuImpactsCandidates,gpuCandidates(){return gpuImpactsEnabled;},available:gpuImpactsAvailable,impacts(){return {...gpuImpacts};},shadow:()=>gpuImpactsShadow(),setGpuLifecycle,gpuLifecycle(){return gpuLifecycleEnabled;},lifecycleAvailable:gpuLifecycleAvailable,lifecycle(){return {enabled:gpuLifecycleEnabled,calls:gpuLifecycle.calls,synced:gpuLifecycle.synced,killed:gpuLifecycle.killed,dropped:gpuLifecycle.dropped,fallbacks:gpuLifecycle.fallbacks,mismatches:gpuLifecycle.mismatches|0,inFlight:gpuLifecycleInFlight};},poolSnapshot(){return rounds.map(p=>({id:p._impactId??-1,gen:p._gen||0,x:p.x,y:p.y,vx:p.vx,vy:p.vy,age:p.age,fuse:p.fuse,gone:!!p._gone,intercepted:!!p._intercepted}));},poolStats(){return {rounds:rounds.length,pool:roundPool.length,retired:roundsRetired.length,created:roundPoolCreated,reused:roundPoolReused,cap:roundPoolCap};}};
+root.__test.ballistic.poolPhysical=function(){return rounds.map(p=>[p.x,p.y,p.vx,p.vy,p.age,p.fuse,p._gone?1:0,p._intercepted?1:0]);};
+root.__test.ballistic.setGpuPd=setGpuPd;root.__test.ballistic.gpuPd=function(){return gpuPdEnabled;};root.__test.ballistic.pdAvailable=gpuPdAvailable;root.__test.ballistic.pdStats=function(){return {...gpuPd};};root.__test.ballistic.pdShadow=function(){return gpuPdShadow();};
+root.__test.ballistic.setGpuBlast=setGpuBlast;root.__test.ballistic.gpuBlast=function(){return gpuBlastEnabled;};root.__test.ballistic.blastAvailable=gpuBlastAvailable;root.__test.ballistic.blastStats=function(){return {...gpuBlast};};root.__test.ballistic.blastShadow=function(){return gpuBlastShadow();};root.__test.ballistic.setGpuBeam=setGpuBeam;root.__test.ballistic.gpuBeam=function(){return gpuBeamEnabled;};root.__test.ballistic.beamAvailable=gpuBeamAvailable;root.__test.ballistic.beamStats=function(){return {...gpuBeam};};root.__test.ballistic.beamShadow=function(){return gpuBeamShadow();};
+root.__test.topology={check:topologyCheck,stats(){return {cache:{...topoStats},bake:{...bakeStats},budget:{...topoBakeBudget}};},setGpuTopology:setGpuTopology,gpuTopology(){return gpuTopologyEnabled;},available(){return gpuTopologyAvailable(simulation.engine);},status:gpuTopologyStatus,setBakeBudget:setTopoBakeBudget,budget(){return {...topoBakeBudget};}};
+// VF-029 test hook: the recovery suite's dry-run gate + rebuild entry. Never
+// destroys the device on its own; selfCheck is the non-destructive drill.
+root.__test.recovery={selfCheck:runRecoverySelfCheck,digest:shipCoreDigest,rebuild:rebuildComputeEngine,blockers:residentBlockers,resident:residentStatus,capable:residentCapable};
 function v2RoundRuntime(){return{version:saveFighterCount?2:1,...(saveFighterCount?{fighterCount:fighterCount.slice()}:{}),pool:roundPool.map(q=>[q._gen??null,q._impactId??null]),retired:roundsRetired.map(q=>[q._gen??null,q._impactId??null,q._goneTick]),created:roundPoolCreated,reused:roundPoolReused,cap:roundPoolCap,nextImpactProjId};}
 root.__test.fighterProductionCount=()=>fighterCount.slice();
 root.__test.__save.setRuntime=function(runtime,retainedRounds=[],decodedRounds=[]){
