@@ -113,7 +113,6 @@ for (const [wgsl, jsVar, expected, tag] of [
     !!jl && jl.length === expected.length && expected.every(([n, t]) => jl[n] && jl[n].binding === n && jl[n].type === t),
     'binding-by-binding type equality');
 }
-
 // ---- W5: entry points ----------------------------------------------------------
 const MOTION_ENTRIES = ['tick_gen', 'clear_grid', 'build_grid', 'integrate', 'collide'];
 const motionEntries = parseEntryPoints(motion);

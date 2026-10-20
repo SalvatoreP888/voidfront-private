@@ -33,6 +33,8 @@ import {
   createReporter, printRunHeader, logBackendStatus,
 } from './harness.mjs';
 
+const RMODE = process.env.VF_RENDER_MODE || 'all';
+console.log('render mode under test (VF_RENDER_MODE): ' + RMODE);
 const BASE = resolveBaseUrl();
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const GOLDEN_PATH = path.join(HERE, 'golden', 'rounds_cpu.json');
@@ -179,11 +181,11 @@ check('I3 no false negatives (extent keeps every reference-visible round)', cull
 check('I3 far-off-screen culled by both margins', cull.farRef === false && cull.farExt === false, 'farRef=' + cull.farRef + ' farExt=' + cull.farExt);
 
 // ------------------------------------------------------------------ I4
-const parity = await p.evaluate(async () => {
+const parity = await p.evaluate(async (rmode) => {
   const T = vf().__test, R = vf().__render;
   const st = T.state();
   const cam = st.camera;
-  const out = { backend: vf().__graphics.status().active, zooms: [] };
+  const out = { backend: vf().__graphics.status().active, rmode, zooms: [] };
   async function pixels() {
     if (out.backend === 'webgpu') {
       const blob = await vf().__graphics.snapshot();
@@ -220,15 +222,20 @@ const parity = await p.evaluate(async () => {
     R.setInstancing(false); R.setMode('all');
     T.render(); T.render(); // settle: caches (glyph/sprite/atlas) warm identically for both captures
     const a = await pixels();
-    R.setInstancing(true); T.render();
+    R.setInstancing(true); R.setMode(rmode);
+    const modeNow = R.instancingStats().mode;
+    T.render();
     const c = await pixels();
-    R.setInstancing(false); T.render();
+    R.setInstancing(false); R.setMode('all'); T.render();
     const a2 = await pixels();
     const r = diff(a, c), stab = diff(a, a2);
-    out.zooms.push({ z, ...r, frac: r.diffPx / r.total, unstable: stab.diffPx });
+    out.zooms.push({ z, ...r, frac: r.diffPx / r.total, unstable: stab.diffPx, mode: modeNow });
   }
   return out;
-});
+}, RMODE);
+for (const z of parity.zooms) {
+  check('I4 ON-leg mode is ' + RMODE + ' at zoom ' + z.z, z.mode === RMODE, 'mode=' + z.mode);
+}
 for (const z of parity.zooms) {
   check('I4 capture stability at zoom ' + z.z + ' (OFF/ON/OFF control)', z.unstable === 0, 'unstablePx=' + z.unstable);
   // Gate: zero structural (>16/255 ch) diffs and <0.2% subpixel AA pixels.
@@ -240,23 +247,38 @@ for (const z of parity.zooms) {
 }
 
 // ------------------------------------------------------------------ I5
-const prep = await p.evaluate(() => {
+// Resident dispatch runs on the WebGPU renderer: Canvas2D lacks resident
+// methods and takes the reference path (zeros by design). In resident mode
+// switch to webgpu before the prep probe so the dispatch counters reflect
+// the path under test; default mode is untouched.
+if (RMODE === 'resident') {
+  try {
+    const st = await selectRenderBackend(p, 'webgpu');
+    console.log('I5 resident leg: graphics=' + (st && st.graphics && st.graphics.active));
+  } catch (e) { console.log('I5 resident leg webgpu select failed: ' + String((e && e.message) || e).slice(0, 160)); }
+}
+const prep = await p.evaluate((rmode) => {
   const T = vf().__test, R = vf().__render;
-  R.setInstancing(true);
+  R.setInstancing(true); R.setMode(rmode);
   T.render();
   const s = R.instancingStats();
-  R.setInstancing(false);
+  R.setInstancing(false); R.setMode('all');
   return s;
-});
-check('I5 instanced dispatch active (small craft)', (prep.smallCraft || 0) > 0, JSON.stringify(prep));
-check('I5 instanced dispatch active (projectiles)', (prep.projectiles || 0) > 0, JSON.stringify(prep));
+}, RMODE);
+check('I5 ON-leg mode is ' + RMODE, prep.mode === RMODE, 'mode=' + prep.mode);
+// Resident fallback (Host slice): ships take the reference path by design
+// (no atlas-UV ship instances), so residentShips is honestly 0; resident
+// dispatch is proven by residentRounds>0. Default mode short-circuits to
+// the classic conditions (RMODE==='all' makes the resident disjuncts false).
+check('I5 instanced dispatch active (small craft)', (prep.smallCraft || 0) > 0 || (RMODE === 'resident' && ((prep.residentShips || 0) > 0 || (prep.residentRounds || 0) > 0)), JSON.stringify(prep));
+check('I5 instanced dispatch active (projectiles)', (prep.projectiles || 0) > 0 || (RMODE === 'resident' && (prep.residentRounds || 0) > 0), JSON.stringify(prep));
 // Canvas2D uses reference-verbatim fills (raster-exact by gate I4); its prep
 // win is eligibility/culling plus skipped empty damage-block saves, so the
 // timed bench must show no regression rather than a counter delta.
-const benchRef = await p.evaluate(() => { vf().__render.setInstancing(false); return vf().__test.bench(120, 40); });
-const benchInst = await p.evaluate(() => { vf().__render.setInstancing(true); const r = vf().__test.bench(120, 40); vf().__render.setInstancing(false); return r; });
+const benchRef = await p.evaluate(() => { vf().__render.setInstancing(false); vf().__render.setMode('all'); return vf().__test.bench(120, 40); });
+const benchInst = await p.evaluate((rmode) => { vf().__render.setInstancing(true); vf().__render.setMode(rmode); const r = vf().__test.bench(120, 40); vf().__render.setInstancing(false); vf().__render.setMode('all'); return r; }, RMODE);
 console.log('bench reference: sim=' + benchRef.simMsPerTick.toFixed(3) + 'ms render=' + benchRef.renderMsPerFrame.toFixed(3) + 'ms ships=' + benchRef.ships + ' rounds=' + benchRef.rounds);
-console.log('bench instanced: sim=' + benchInst.simMsPerTick.toFixed(3) + 'ms render=' + benchInst.renderMsPerFrame.toFixed(3) + 'ms ships=' + benchInst.ships + ' rounds=' + benchInst.rounds);
+console.log('bench instanced[' + RMODE + ']: sim=' + benchInst.simMsPerTick.toFixed(3) + 'ms render=' + benchInst.renderMsPerFrame.toFixed(3) + 'ms ships=' + benchInst.ships + ' rounds=' + benchInst.rounds);
 check('I5 no render regression (instanced <= 1.1x reference ms/frame)', benchInst.renderMsPerFrame <= benchRef.renderMsPerFrame * 1.1,
   'ref=' + benchRef.renderMsPerFrame.toFixed(3) + ' inst=' + benchInst.renderMsPerFrame.toFixed(3));
 
@@ -274,7 +296,7 @@ try {
 if (!webgpuActive) {
   skip('W1 webgpu blit parity + prep', 'webgpu renderer did not activate on this runner');
 } else {
-  const w = await p.evaluate(async () => {
+  const w = await p.evaluate(async (rmode) => {
     const T = vf().__test, R = vf().__render, st = T.state(), cam = st.camera;
     st.options.shakes = false;
     cam.x = 72000; cam.tx = 72000; cam.y = 42000; cam.ty = 42000; cam.z = 30; cam.tz = 30;
@@ -295,14 +317,16 @@ if (!webgpuActive) {
       }
       return { d, big, total: (w - 2 * rx) * (h - 2 * ry), bbox: d ? [minX, minY, maxX, maxY] : null };
     }
-    const out = {};
+    const out = { rmode };
     R.setInstancing(false); R.setMode('all'); T.render(); T.render();
     const a = await pixels();
     const statsOff = vf().__graphics.status().stats;
-    R.setInstancing(true); T.render();
+    R.setInstancing(true); R.setMode(rmode);
+    out.mode = R.instancingStats().mode;
+    T.render();
     const c = await pixels();
     const statsOn = vf().__graphics.status().stats;
-    R.setInstancing(false); T.render();
+    R.setInstancing(false); R.setMode('all'); T.render();
     const a2 = await pixels();
     const r = diff(a, c), stab = diff(a, a2);
     out.parity = { ...r, frac: r.d / r.total, unstable: stab.d };
@@ -311,7 +335,8 @@ if (!webgpuActive) {
     out.statsOn = { drawCalls: statsOn.drawCalls, sprites: statsOn.sprites, tris: statsOn.triangles, cpuSubmitMs: statsOn.cpuSubmitMs, atlas: atlas(statsOn) };
     out.inst = R.instancingStats();
     return out;
-  });
+  }, RMODE);
+  check('W1 ON-leg mode is ' + RMODE, w.mode === RMODE, 'mode=' + w.mode);
   console.log('webgpu parity: ' + JSON.stringify(w.parity));
   console.log('webgpu stats off: ' + JSON.stringify(w.statsOff) + ' on: ' + JSON.stringify(w.statsOn) + ' inst: ' + JSON.stringify(w.inst));
   check('W1 webgpu capture stability (OFF/ON/OFF control)', w.parity.unstable === 0, 'unstablePx=' + w.parity.unstable);
@@ -323,6 +348,7 @@ if (!webgpuActive) {
   // Hardware runs stay labeled unverified until a physical-GPU baseline
   // exists. Canvas parity (I4, bit-exact 0/0/0) is the blocking gate.
   console.log('W1 webgpu snapshot parity (record-only): d=' + w.parity.d + '/' + w.parity.total + ' big=' + w.parity.big + ' bbox=' + JSON.stringify(w.parity.bbox));
+  console.log('webgpu parity[resident]: d=' + w.parity.d + '/' + w.parity.total + ' big=' + w.parity.big + ' frac=' + w.parity.frac.toExponential(3) + ' unstable=' + w.parity.unstable + ' bbox=' + JSON.stringify(w.parity.bbox) + ' inst=' + JSON.stringify(w.inst));
   check('W1 webgpu instanced path active (sprites+rects via blit)', (w.inst.smallCraft || 0) > 0 && (w.inst.projectiles || 0) > 0, JSON.stringify(w.inst));
   await p.evaluate(() => vf().__graphics.select('canvas').catch(() => {}));
 }
@@ -349,14 +375,15 @@ if (!cpuOk) {
 } else {
   const expected = JSON.parse(fs.readFileSync(GOLDEN_PATH, 'utf8'));
   const fp = (run) => goldenMod.computeFingerprint(run.detail);
-  await p.evaluate(() => vf().__render.setInstancing(false));
+  await p.evaluate(() => { vf().__render.setInstancing(false); vf().__render.setMode('all'); });
   const off = await goldenMod.captureScenario(p, errors, {});
   check('I6 golden matches with instancing OFF', fp(off) === expected.fingerprint,
     'got ' + String(fp(off)).slice(0, 16) + ' want ' + String(expected.fingerprint).slice(0, 16));
-  await p.evaluate(() => vf().__render.setInstancing(true));
+  const modeOn = await p.evaluate((rmode) => { vf().__render.setInstancing(true); return vf().__render.setMode(rmode); }, RMODE);
+  check('I6 ON-leg mode is ' + RMODE, modeOn === RMODE, 'mode=' + modeOn);
   const on = await goldenMod.captureScenario(p, errors, {});
-  await p.evaluate(() => vf().__render.setInstancing(false));
-  check('I6 golden matches with instancing ON (render cannot move sim)', fp(on) === expected.fingerprint,
+  await p.evaluate(() => { vf().__render.setInstancing(false); vf().__render.setMode('all'); });
+  check('I6 golden matches with instancing ON[' + RMODE + '] (render cannot move sim)', fp(on) === expected.fingerprint,
     'got ' + String(fp(on)).slice(0, 16) + ' want ' + String(expected.fingerprint).slice(0, 16));
   if (fp(off) !== expected.fingerprint || fp(on) !== expected.fingerprint) {
     try { goldenMod.printDetailDiff('expected', expected.detail, 'actual-off', off.detail); } catch {}

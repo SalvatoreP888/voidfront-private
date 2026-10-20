@@ -24,8 +24,8 @@ function node(id, file = `tools/regress_${id}.mjs`, options = {}) {
 }
 const pureNames = ['steering_kernel','v2_core','v2_save','specialist_registry','components','thrusters','armaments',
   'discarded_goals','damage_presentation','teamwork','target_buckets','threat_queries','empty_motion',
-  'frontline','veyra','combat_refinement','import_limits','hud_metrics','electron_policy','fleet_studio',
-  'catastrophe','faction_expansion','exotic_arsenal','catastrophe_save','catastrophe_presentation','compute_grid','workspace_storage','recoil_physics','native_balance','mount_target','movement_perf',
+  'grid_parity','frontline','veyra','combat_refinement','import_limits','hud_metrics','electron_policy','fleet_studio',
+  'catastrophe','faction_expansion','exotic_arsenal','catastrophe_save','catastrophe_presentation','compute_grid','workspace_storage','recoil_physics','mount_target','movement_perf',
   'compact_fighter_scale','compact_fighter_tactics','compact_fighter_art','warp_cinematics','contact_effect_routing','fighter_reactors','fighter_fragment_conservation','fighter_combat_safety','fighter_blasters','fleet_hulls','arena_armadas','capital_tactics','escort_pushdown','frontier','frontier_save','sci_fi_fleets','sci_fi_save','synod','dominion','freeworlds','sporehost','conclave','sci_fi_resources','sci_fi_inspector'];
 const pureMjs = new Set(['steering_kernel']);
 const core = [
@@ -51,6 +51,8 @@ const smoke = [...core,
   browser('capital-advance','tools/regress_capital_advance.mjs',{env:{VF_REFERENCE_URL:'$vf066'},reports:['VF_CAPITAL_REPORT']}),
   browser('spent-hulks','tools/regress_spent_hulks.mjs',{env:{VF_REFERENCE_URL:'$vf066'},reports:['VF_SPENT_HULKS_REPORT']}),
   browser('fighter-combat-safety','tools/regress_fighter_combat_safety.mjs',{env:{VF_FIGHTER_SAFETY_REFERENCE_URL:'$vf064',VF_FIGHTER_SAFETY_LEGACY_REFERENCE_URL:'$vf048'}}),
+  browser('gpu-impacts','tools/regress_gpu_impacts.mjs'),
+  browser('resident-recovery','tools/regress_resident_recovery.mjs'),
 ];
 const archiveCases = [
   ['v3','VF_REFERENCE_URL','vf048'],

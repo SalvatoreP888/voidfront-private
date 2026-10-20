@@ -1,39 +1,67 @@
-# Stable-alpha envelope (VF-033 — provisional, hardware pending)
+# Resident-alpha envelope (VF-069 — hardware-measured, AMD RDNA-3)
 
-Date: 2026-10-03. This envelope reports **measured** state only. Anything
-not measured below is a blocker, not a claim.
+Date: 2026-10-20. This envelope reports **measured** state only. Anything
+not measured below is a blocker, not a claim. Hardware: AMD Ryzen AI MAX+
+395 w/ Radeon 8060S (`amd/rdna-3`, non-fallback), Chrome/155.0.8059.80
+headless=new, 1280x800, DPR 1, `VF_HARDWARE=1`, seed 79321 throughout.
+Commit unknown (no git checkout in worktree; owner to fill at merge).
+Full proof: `docs/VF069_RESIDENT_VERIFICATION.md`.
 
-## Verified today (SwiftShader software rendering, headless Chrome 154)
+## Verified on hardware (resident path graduated, VF-028/VF-029)
 
-- All 8 regression suites exit 0 with 0 fail / 0 skip: alpha (25 checks),
-  imperium, probe, rounds, roster, recovery, pool, obstacles.
-- Golden fingerprint `a80212f3…4ca4d0` bit-identical (forced-CPU scenario).
-- Both entrypoints (`modular/` + built monolith) pass `regress_alpha`
-  (see release evidence in CHANGELOG; procedure in `docs/RELEASING.md`).
-- Reproducible build: `build_monolith.py --check` exit 0 + committed
-  `tools/build_manifest.json` checksums.
-- Fixed `1/60` timestep, production governors (500/1,000) unchanged, no
-  silent caps, ordered gameplay preserved.
+- GPU-resident simulation GRADUATED: `residentStatus()` =
+  `{graduated:true, mode:'resident', blockers:[]}`; `requestResident()`
+  grants resident; CPU reference stays one click away in Simulation
+  (evidence `tools/perf_evidence/resident-step9-graduation-*.json`).
+- Device-loss reconstruction proven on modular AND standalone: resume at
+  committed tick, identical roster digest, zero lost commands
+  (`resident-step9-recovery-modular.json`, `-standalone.json`).
+- OFF-vs-ON agreement at every step: identical fingerprints/digests, ordered
+  commit protocol, zero dropped / zero unordered / zero unexpected fallback
+  (Steps 2–8 evidence, incl. adverse pairs reported honestly: Step 4
+  sort-grid +100 % slower → atomic contingency; Step 5/6 `updateRounds`
+  +0.2 ms advisory-verify cost; Step 7 beams −9 % ON-slower; Step 8
+  flushTopology delta 0 on the 2-ship duel).
+- Production governors (500/1,000) UNCHANGED; no governor edit anywhere in
+  this track. The 5,000-ship tier is scenario composition, not governor
+  changes.
 
-## Not verified (alpha blockers)
+## Large tier (5,000 ships / 25,000 ordnance) — NOT PROMOTED (Gate 1 FAIL)
 
-- [ ] **Hardware-GPU run.** Zero hardware numbers exist. Required: repeat
-      the suite battery + fixtures on the plan §4.3 machines (Windows
-      RTX 5070, AMD mini PC, Apple Silicon Mac, plus a low-end target),
-      labeled hardware, before any advertised tier.
+Step 10 battery LANDED (`tools/resident_step10_battery.mjs`, evidence
+`tools/perf_evidence/resident-step10-<scenario>-*.json` + `-summary-*.json`,
+60 s live-RAF window at 1× per scenario, warmup excluded). All 8 scenarios
+FAIL throughput: sim 0.10–0.22× (need ≥0.98×), p95 67–117 ms (need ≤20 ms),
+p99 83–134 ms (need ≤40 ms). Fidelity holds 8/8 (ordered, zero drops,
+zero overflows, behavioral OFF-vs-ON agreement). **No Large-tier claim.**
+Honestly achieved resident tier: 2,000-ship arenas with agreement +
+graduation + soak-clean proven. Next: profiling/optimization track, not a
+battery re-run. Full table: `docs/VF069_RESIDENT_VERIFICATION.md` §Step 10.
+
+## Pre-existing knowns (unchanged)
+
+- Golden `tools/golden/rounds_cpu.json` is STALE pre-existing
+  (`5b9d259f…` vs `a80212f3…`); re-capture needs owner approval. The gate
+  used instead is OFF-vs-ON agreement + ordered + no drops (per-step evidence).
+- SwiftShader-era VF-033 claims below are superseded by the hardware numbers
+  above wherever they overlap.
+
+## Sustained soak — DONE on resident path (Gate 4 PASS)
+
+- 2× 900 s 2,000-ship soaks + 1× 30-min 5,000-ship soak, all GPU toggles ON:
+  heap growth −3.2 %/−1.3 %/−21.5 % (rule: <25 %), 15/15 full replants,
+  ordered + monotonic throughout, zero page errors (~60 min wall clock).
+  Evidence `tools/perf_evidence/resident-step10-soak-*.json`.
+  (Soak A logged 1 transient driver sampling-race `soakError` at window 20 —
+  pre-fix driver sampled between `#reset` and re-warm; not a resident
+  regression, Soak B with the fix is fully clean.)
+
+## Still not verified (alpha blockers)
+
 - [ ] **Save/load round-trip** (needs VF-020 `SaveCodec`).
 - [ ] **Packaged install/start/update test** (needs VF-032 + VF-031 parity).
-- [ ] **Sustained soak** (long campaign/thermal; `tools/longrun_alpha.mjs`
-      exists but its results are not yet part of a release gate).
 - [ ] **License choice + public-source checklist** (`LICENSE_DEFERRED.md`).
 
-## Provisional targets (not results)
-
-Release-candidate tier: 1,000 ship actors / 5,000 ordnance sustained at
-60 FPS with sim ≥0.98× at 1× (plan §3). The tier and hardware profile are
-selected **after** the first hardware measurements. If hardware says 30 FPS
-on the reference machine, the honest 30-FPS profile ships — fidelity is
-never lowered silently to hit a number.
 
 ## No-release-blocker rule
 

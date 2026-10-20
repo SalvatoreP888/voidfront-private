@@ -1,8 +1,15 @@
 // Voidfront Compute 2.0 — fixed-step swarm motion and banked shield regeneration.
 // Original WGSL. No actor cap and no truncated neighbour arrays.
-// Linked-cell heads are generation-stamped (12-bit generation | 20-bit index):
-// rebuilding the grid costs one tick kernel plus one insertion per actor, never a
-// full clear. A full clear_grid pass runs once per generation-cycle rollover.
+// Linked-cell grid with generation-stamped heads (12-bit generation | 20-bit
+// index): rebuilding the grid costs one tick kernel plus one insertion per actor,
+// never a full clear. A full clear_grid pass runs once per generation-cycle
+// rollover. Insertion order is timing-dependent, so steer/collide consume each
+// cell's candidates in (cell ID, actor index) sorted order via an explicit
+// sorted traversal — neighbour order is a pure function of (cell ID, actor
+// index): cells visited y-then-x, indices ascending within each cell. Ranges
+// are exact, never truncated. (Step 4 measured a sort-based counting-sort grid
+// at 3.93ms vs 0.066ms atomic baseline @120 ships on amd/rdna-3 and kept the
+// atomic build per the plan contingency.)
 struct Params { n:u32, rocks:u32, cells:u32, gridW:u32,
  gridH:u32, cell:f32, dt:f32, time:f32,
  width:f32, height:f32, maxR:f32, iteration:u32, pad:vec4<f32> };
@@ -75,6 +82,20 @@ fn cell_head(cell:u32)->u32{let h=atomicLoad(&heads[cell]);return select(NONE,h&
  let prev=atomicExchange(&heads[cell],((gen[0]&4095u)<<20u)|i);
  next[i]=select(NONE,prev&1048575u,prev!=NONE&&prev>>20u==(gen[0]&4095u));
 }
+fn cell_count(cell:u32)->u32{
+ var n=0u;var j=cell_head(cell);var visited=0u;
+ loop{if(j==NONE||visited>=p.n){break;}visited++;n++;j=next[j];}
+ return n;
+}
+fn cell_sorted(cell:u32,k:u32)->u32{
+ var best=NONE;var j=cell_head(cell);var visited=0u;
+ loop{
+  if(j==NONE||visited>=p.n){break;}visited++;
+  if(j>=k&&(best==NONE||j<best)){best=j;}
+  j=next[j];
+ }
+ return best;
+}
 fn steer(s0:Agent,i:u32)->Agent{
  var s=route_goal(s0);let pos=vec2<f32>(s.v[0],s.v[1]);var goal=vec2<f32>(s.v[12],s.v[13]);
  if(s.v[30]>0.5){goal=vec2<f32>(s.v[28],s.v[29]);}
@@ -87,9 +108,9 @@ fn steer(s0:Agent,i:u32)->Agent{
  let x0=i32(clamp(floor((pos.x-near)/p.cell),0.0,f32(p.gridW-1u)));let x1=i32(clamp(floor((pos.x+near)/p.cell),0.0,f32(p.gridW-1u)));
  let y0=i32(clamp(floor((pos.y-near)/p.cell),0.0,f32(p.gridH-1u)));let y1=i32(clamp(floor((pos.y+near)/p.cell),0.0,f32(p.gridH-1u)));
  for(var gy=y0;gy<=y1;gy++){for(var gx=x0;gx<=x1;gx++){
-  var j=cell_head(u32(gy)*p.gridW+u32(gx));var visited=0u;
-  loop {if(j==NONE||visited>=p.n){break;}visited++;let o=src[j];let advance=next[j];
-   if(j!=i&&o.v[17]>0.5&&o.v[76]<0.5){
+  let cell=u32(gy)*p.gridW+u32(gx);let count=cell_count(cell);var lo=0u;
+  for(var v=0u;v<count;v++){let m=cell_sorted(cell,lo);let o=src[m];lo=m+1u;
+   if(m!=i&&o.v[17]>0.5&&o.v[76]<0.5){
     let diff=pos-vec2<f32>(o.v[0],o.v[1]);let d2=dot(diff,diff);
     let padding=select(select(24.0,50.0,small&&battle),select(26.0,70.0,battle),fighter);let safe=s.v[4]+o.v[4]+padding;
     if(d2<safe*safe){let od=max(0.1,sqrt(d2));sep+=diff/od*((safe-od)/safe);}
@@ -102,10 +123,7 @@ fn steer(s0:Agent,i:u32)->Agent{
      let od=max(1.0,sqrt(d2));sep+=diff/od*((1.0-min(1.0,(od-o.v[4])/170.0))*0.55*s.v[75]);
     }
     if(small&&s.v[77]==o.v[77]&&s.v[24]>0.0&&s.v[24]==o.v[24]&&d2<57600.0&&n<20u){coh+=vec2<f32>(o.v[40],o.v[41]);avg+=vec2<f32>(o.v[42],o.v[43]);n++;}
-   }
-   j=advance;
-  }
- }}
+   }}}}
  if(small&&n>0u&&s.v[25]<0.5){let w=select(1.0,select(0.14,0.06,fighter),battle);v+=(coh/f32(n)-pos)*0.45*w+(avg/f32(n)-vec2<f32>(s.v[2],s.v[3]))*select(0.48,0.58,fighter)*w;}
  v+=sep*cruise*select(1.75,2.15,fighter);
  for(var j=0u;j<p.rocks;j++){
@@ -147,17 +165,15 @@ fn shield_update(s0:Agent)->Agent{
  let x0=i32(clamp(floor((pos.x-reach)/p.cell),0.0,f32(p.gridW-1u)));let x1=i32(clamp(floor((pos.x+reach)/p.cell),0.0,f32(p.gridW-1u)));
  let y0=i32(clamp(floor((pos.y-reach)/p.cell),0.0,f32(p.gridH-1u)));let y1=i32(clamp(floor((pos.y+reach)/p.cell),0.0,f32(p.gridH-1u)));
  for(var gy=y0;gy<=y1;gy++){for(var gx=x0;gx<=x1;gx++){
-  var j=cell_head(u32(gy)*p.gridW+u32(gx));var visited=0u;
-  loop {if(j==NONE||visited>=p.n){break;}visited++;let advance=next[j];let o=src[j];
-   if(j!=i&&o.v[17]>0.5){var d=vec2<f32>(o.v[0],o.v[1])-pos;let minimum=s.v[4]+o.v[4]+1.2;let dd=dot(d,d);
+  let cell=u32(gy)*p.gridW+u32(gx);let count=cell_count(cell);var lo=0u;
+  for(var v=0u;v<count;v++){let m=cell_sorted(cell,lo);let o=src[m];lo=m+1u;
+   if(m!=i&&o.v[17]>0.5){var d=vec2<f32>(o.v[0],o.v[1])-pos;let minimum=s.v[4]+o.v[4]+1.2;let dd=dot(d,d);
     if(dd<minimum*minimum){var lengthD=sqrt(dd);if(lengthD<1e-7){let lo=min(s.v[18],o.v[18]);let sign=select(-1.0,1.0,s.v[18]<o.v[18]);d=vec2<f32>(cos(lo*1.9),sin(lo*1.9))*sign;lengthD=1.0;}
      let normal=d/lengthD;let wa=1.0/(max(0.001,s.v[5])*(0.25+0.75*s.v[11]));let wb=1.0/(max(0.001,o.v[5])*(0.25+0.75*o.v[11]));
      let weight=wa/(wa+wb);shift-=normal*(minimum-lengthD)*0.985*weight;
      let vn=dot(vec2<f32>(o.v[2],o.v[3])-vel,normal);if(vn<0.0){impulse+=vn*weight*normal;}
      contacts+=1.0;
     }
-   }j=advance;
-  }
- }}
+   }}}}
  s=safe_move(s,shift,false);s.v[2]+=impulse.x;s.v[3]+=impulse.y;s.v[73]+=contacts;dst[i]=s;
 }

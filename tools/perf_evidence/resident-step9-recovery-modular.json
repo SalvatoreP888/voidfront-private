@@ -1,0 +1,87 @@
+{
+  "capturedAt": "2026-10-20T06:33:15.552Z",
+  "suite": "resident-recovery",
+  "build": "modular",
+  "app": "http://127.0.0.1:8742/",
+  "hardware": false,
+  "flags": [
+    "--no-sandbox",
+    "--disable-gpu-sandbox",
+    "--enable-unsafe-swiftshader"
+  ],
+  "browser": "Chrome/155.0.8059.80",
+  "viewport": {
+    "w": 800,
+    "h": 600
+  },
+  "dpr": 1,
+  "adapter": "rdna-3",
+  "adapterInfo": {
+    "vendor": "amd",
+    "architecture": "rdna-3",
+    "device": "",
+    "description": "",
+    "isFallbackAdapter": false
+  },
+  "preTicks": 40,
+  "postTicks": 10,
+  "extraFightersPerSide": 40,
+  "pageErrors": [],
+  "legA": {
+    "lossTick": 41,
+    "lossSim": 0.6833333333333338,
+    "lossShips": 409,
+    "lossAlive": 409,
+    "preDigest": "bb805943",
+    "preCpId": 1,
+    "postTick": 51,
+    "postSim": 0.850000000000001,
+    "postDigest": "d6d43c81",
+    "journal": [
+      {
+        "seq": 1,
+        "epoch": 2,
+        "tick": 41,
+        "sim": 0.683333,
+        "kind": "checkpoint",
+        "detail": "id=1 tick=41 alive=409 digest=bb805943"
+      },
+      {
+        "seq": 2,
+        "epoch": 2,
+        "tick": 41,
+        "sim": 0.683333,
+        "kind": "restore-validated",
+        "detail": "id=1 tick=41"
+      },
+      {
+        "seq": 3,
+        "epoch": 2,
+        "tick": 41,
+        "sim": 0.683333,
+        "kind": "checkpoint",
+        "detail": "id=2 tick=41 alive=409 digest=bb805943"
+      },
+      {
+        "seq": 4,
+        "epoch": 2,
+        "tick": 41,
+        "sim": 0.683333,
+        "kind": "device-loss",
+        "detail": "compute: Device was destroyed. checkpoint=2"
+      }
+    ],
+    "ui": "COMPATIBILITY SIMULATION | Compute device failed; the complete CPU simulation continues without resetting the sector. | Compute device failed; the complete CPU simulation continues without resetting the sector.",
+    "settledActive": "cpu",
+    "lossEntries": [
+      {
+        "seq": 4,
+        "epoch": 2,
+        "tick": 41,
+        "sim": 0.683333,
+        "kind": "device-loss",
+        "detail": "compute: Device was destroyed. checkpoint=2"
+      }
+    ]
+  }
+}

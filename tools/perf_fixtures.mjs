@@ -4,7 +4,7 @@
 //   CHROME_BIN env (harness convention; CHROME also accepted) overrides the
 //   Chrome path. VF_BASE_URL env (or VF_PORT-derived default) overrides baseUrl.
 //
-//   fixture : opening | dense-fleet | projectile-heavy | machine-production | destruction | all (default)
+//   fixture : opening | dense-fleet | projectile-heavy | machine-production | destruction | large-fleet | all (default)
 //   baseUrl : game server URL (default http://127.0.0.1:8742/)
 //
 // What it does, per fixture:
@@ -92,6 +92,12 @@ const FIXTURES = {
     preSteps: 600, sims: 600, frames: 180,
     damageEnergy: 20000,
   },
+  'large-fleet': {
+    description: 'Open-space arena, 5,000 ships (2,500/side via __v3.start scene), close approach (600 steps), then bench. Resident-baseline fixture: expected to miss frame budget on the hybrid path.',
+    factions: ['aegis', 'machine'],
+    arena: true, ships: 5000, seed: 79321,
+    preSteps: 600, sims: 600, frames: 180,
+  },
 };
 const NAMES = Object.keys(FIXTURES);
 const WANTED = FIXTURE_ARG === 'all' ? NAMES
@@ -109,6 +115,47 @@ function __fixtureSample(spec) {
   const T = el.__test;
   const CX = spec.world.CX, CY = spec.world.CY;
   const trace = [];
+  const info = {};
+  // The harness awaits page.evaluate(__fixtureSample, spec), so returning a
+  // promise from the arena branch below is fine (puppeteer awaits it).
+  const finish = () => {
+    const st = T.state();
+    const settings = {
+      factionChoice: { ...st.factionChoice },
+      factionNames: [...st.FACTIONS],
+      options: {
+        speed: st.options.speed, production: st.options.production,
+        reinforce: st.options.reinforce, interval: st.options.interval,
+        director: st.options.director,
+      },
+    };
+    const bench = T.bench(spec.sims, spec.frames); // 120 warmup steps inside; restores pause
+    return { trace, info, settings, bench };
+  };
+  const runArena = async () => {
+    const G = el.__v3;
+    const total = spec.ships, per = total / 2;
+    const rows = Math.ceil(per / 100), last = per - (rows - 1) * 100;
+    const mk = (faction, cls) => {
+      const bp = el.__shipyard.preset(faction, cls);
+      const arr = [];
+      for (let i = 0; i < rows; i++) arr.push({ blueprint: bp, count: i === rows - 1 ? last : 100 });
+      return arr;
+    };
+    await G.start({
+      ...G.configuration(), map: 'open-space',
+      defender: spec.factions[0], attacker: spec.factions[1],
+      seed: spec.seed, production: false, reinforceDefender: false, reinforceAttacker: false,
+      scene: { version: 1, formation: 'line', distance: 2400, teams: [mk(spec.factions[0], 'fighter'), mk(spec.factions[1], 'fighter')] },
+    });
+    T.pause(true);
+    trace.push('arena:open-space ships=' + total + ' seed=' + spec.seed);
+    info.arenaShips = T.state().ships.filter(s => s.alive).length;
+    T.step(spec.preSteps);
+    info.spawnedOk = info.arenaShips; info.spawnedFail = 0;
+    return finish();
+  };
+  if (spec.arena) return runArena();
   T.pause(true);
   const setSel = (id, val) => {
     const el = document.getElementById(id);
@@ -130,7 +177,6 @@ function __fixtureSample(spec) {
     if (s) spawnedOk++; else spawnedFail++;
     return s;
   };
-  const info = {};
   if (spec.name === 'dense-fleet') {
     const capitals = ['battleship', 'battleship', 'cruiser', 'cruiser',
       'destroyer', 'destroyer', 'frigate', 'frigate', 'carrier'];
@@ -183,18 +229,7 @@ function __fixtureSample(spec) {
   } else { // opening
     T.step(spec.preSteps);
   }
-  const st = T.state();
-  const settings = {
-    factionChoice: { ...st.factionChoice },
-    factionNames: [...st.FACTIONS],
-    options: {
-      speed: st.options.speed, production: st.options.production,
-      reinforce: st.options.reinforce, interval: st.options.interval,
-      director: st.options.director,
-    },
-  };
-  const bench = T.bench(spec.sims, spec.frames); // 120 warmup steps inside; restores pause
-  return { trace, info, settings, bench };
+  return finish();
 }
 
 // ------------------------------------------------------------ stats ----
@@ -298,6 +333,11 @@ for (const name of WANTED) {
       factions: FIXTURES[name].factions,
       preSteps: FIXTURES[name].preSteps,
       sims: FIXTURES[name].sims, frames: FIXTURES[name].frames,
+      ...(FIXTURES[name].arena ? {
+        arena: true,
+        ships: FIXTURES[name].ships,
+        seed: FIXTURES[name].seed,
+      } : {}),
       ...(FIXTURES[name].roundThreshold ? {
         roundThreshold: FIXTURES[name].roundThreshold,
         maxStepChunks: FIXTURES[name].maxStepChunks, chunkSteps: FIXTURES[name].chunkSteps,
