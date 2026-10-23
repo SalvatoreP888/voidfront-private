@@ -78,10 +78,15 @@ const standalone = ['frontier','fleet_studio','dramatic_destruction','new_factio
 // not measured. The variants exist because the shipped rule set structurally
 // disables interceptor seekers and armor ricochets; without them the default
 // fingerprint pinned both subsystems at zero.
+// broadphase-order is the intermediate pin: it fingerprints the ORDER hull
+// candidates come back in, which is what updateRounds' strict `t < best` comparison
+// turns into a hit. The goldens above catch a changed outcome; this catches a
+// spatial-index change that has not changed an outcome yet.
 const projectile = [
   browser('rounds', 'tools/regress_rounds.mjs'),
   browser('pool', 'tools/regress_pool.mjs'),
   browser('impact', 'tools/regress_impact.mjs'),
+  browser('broadphase-order', 'tools/regress_broadphase_order.mjs'),
   node('golden-rounds-default', 'tools/golden_rounds.mjs',
     {browser:true, args:['tools/golden_rounds.mjs','--expect','tools/golden/rounds_cpu.json']}),
   node('golden-rounds-seekers', 'tools/golden_rounds.mjs',
