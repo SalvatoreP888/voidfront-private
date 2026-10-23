@@ -28,9 +28,14 @@ from **unmodified code first**: 1,059,196 queries, 10,383 of them order-decisive
 separate probe then compared skip-rule and shipped candidate lists element-by-element on
 433,372 queries — zero mismatches — and after the edit every digest and every counter
 matched, as did the `rounds_cpu`, `rounds_seekers` and `rounds_ricochet` goldens.
-Measured at 1,000 ships over six alternating matched pairs against a `git archive` of
-`HEAD`: `nearHull` 1.607 → 1.017 ms/tick (median, −37%, all six round reductions
-negative), hull inspections per tick −90.2%. What is left of the old 2.0 ms is the cell
+Measured at 1,000 ships with the rotating single-page rig — one page alive per measurement,
+arms alternating, 20 replicates plus an identical-build control: `nearHull` self time
+**−38.3% median, improved in 20/20 replicates** (−37.5% control-corrected), total tick
+**≈0.27 ms/tick** of a ~11–14.5 ms tick (17/20 replicates), hull inspections per tick −90.2%.
+An earlier version of this entry quoted `nearHull` 1.607 → 1.017 ms/tick and a −2.15 ms/tick tick
+total; that pair came from a rig with both arms alive in one browser, whose own null control
+reported −2.243 ms/tick on identical code. The percentage survived re-measurement, the tick total
+did not. What is left of the old 2.0 ms is the cell
 walk (~23k probes/tick, mostly `Map.get`), not the per-hull tests. New step
 `broadphase-order` is part of `projectile`, therefore of `compatibility`. Monolith
 regenerated `b45569f5…` → `ef90404e…` with the manifest refreshed. Evidence:
@@ -72,6 +77,33 @@ That audit also found the projectile regression net broken — `historical-golde
 red at committed `HEAD`, and `regress_rounds`/`regress_pool`/`regress_impact`
 failing while belonging to no manifest profile. The entry above records the repair,
 so a projectile performance change can be held against a gate that actually runs.
+
+**Projectile attribution, corrected (2026-10-23).**
+The same audit's largest line — `updateRounds` "inline loop body 3.400 ms/tick" —
+was a function-granularity residual, not inline code. Line-level profiling
+(`tools/profile_lines.mjs`) puts `updateRounds` at **1.07–1.15 ms/tick self against
+3.26–3.35 ms/tick inclusive** at ~1,600 rounds: most of what had been grouped under
+it was already in named callees. The hottest line the profiler named, the round-pool
+compaction pass at `03-main.js:3591` (0.156–0.178 ms/tick), was then priced directly
+by repeating provably idempotent work: after the real pass every entry has `_gone`
+falsy, so extra passes can only copy elements onto the indices they already occupy,
+`rounds_cpu` still reproduces golden `1f978df0ef…`, and the arms differ only by
+`?dup=N`. Twelve extra passes cost +0.288 ms/tick and 48 cost +0.766, i.e.
+**≈0.016 ms/tick per pass — ~10 ns per round**, roughly **11× less than attributed**.
+Per-line positions are smeared by inlining, so line numbers are hints about regions
+and must not drive restructuring; nothing in `modular/` was changed on the strength
+of this note. Two code facts did survive: the intercepted-round pass (`:3589`) cannot
+be folded into the loop above it, because `_intercepted` is set from other rounds'
+hit resolution (`:6642`, `:6838`) including already-visited rounds.
+The measurement method changed too, and it matters more than any single number:
+**two candidate pages must never be alive in one browser while being compared.** An
+identical-build control measured that way reported −2.243 ms/tick and −14.8%, and the
+bias followed the page rather than the measurement slot, so position balancing could
+not cancel it. `tools/ab_rotate.mjs` replaces that method — one page alive per
+measurement, alternating arms, an in-page CPU calibration that marks a run unusable
+when the box is busy, and incremental writes — and is now the only rig on this host
+whose wall-clock numbers are quoted. Evidence:
+[line attribution](perf_evidence/projectile-line-attribution-20261023.json).
 
 **Presentation motion time base (2026-10-23).**
 Wrecks, debris chips and particles now draw at the same interpolated instant as

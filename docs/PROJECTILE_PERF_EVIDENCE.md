@@ -12,7 +12,10 @@ on throwaway copies of the app under `_scratch/` (git-ignored); the two patched
 copies served on their own ports and were shut down afterwards.
 
 Machine-readable evidence:
-[`tools/perf_evidence/projectile-attribution-20261023.json`](perf_evidence/projectile-attribution-20261023.json).
+[`tools/perf_evidence/projectile-attribution-20261023.json`](perf_evidence/projectile-attribution-20261023.json)
+(its `inline_loop_self: 3.4` is superseded — see the correction below),
+[`tools/perf_evidence/broadphase-hull-cell-skip-20261023.json`](perf_evidence/broadphase-hull-cell-skip-20261023.json),
+[`tools/perf_evidence/projectile-line-attribution-20261023.json`](perf_evidence/projectile-line-attribution-20261023.json).
 
 ## Where projectile time actually goes
 
@@ -27,7 +30,7 @@ Inside `updateRounds` (7.63 ms/tick inclusive):
 
 | ms/tick | Frame | Share |
 | --- | --- | --- |
-| 3.400 | `updateRounds` inline loop body | 45% |
+| 3.400 | `updateRounds` residual self — **not** an inline loop body, see correction below | 45% |
 | 2.008 | `Grid.nearHull` (hull broadphase query) | 26% |
 | 0.713 | `Grid.near` (statics/debris queries) | 9% |
 | 0.309 | `interceptCandidate` | 4% |
@@ -38,13 +41,25 @@ Inside `updateRounds` (7.63 ms/tick inclusive):
 | 0.083 | `traceHullWide` | 1% |
 | <0.05 | `rayShield`, `detonate`, `emitFragments`, `slabTrace` | below sampling floor |
 
+**Correction, recorded the same day.** The 3.400 row above was captured at function granularity
+and described as the inline loop body. It is the residual a sampler assigns to the function, which
+is inclusive-scale: line-level profiling of the same function gives **1.07–1.15 ms/tick self
+against 3.26–3.35 ms/tick inclusive** at ~1,600 rounds, so about 2.2 ms/tick of what that table
+grouped under `updateRounds` is in callees that already have names. There was never a 3.4 ms/tick
+inline block to recover. The line-level work, and the duplication test that shows how far per-line
+numbers can be trusted on this host, is in
+[`tools/perf_evidence/projectile-line-attribution-20261023.json`](perf_evidence/projectile-line-attribution-20261023.json)
+and summarised under "What is inside `updateRounds`" below.
+
 A second, different workload (sustained `machine`, 1,000 ships, 300 ticks)
 reproduces the shape: `updateRounds` 3.00 ms/tick, inline self 1.382,
 `nearHull` 0.774, `near` 0.294, and `traceHullWide`, `rayShield`, `detonate`,
 `emitFragments` not sampled at all.
 
 Absolute tick cost moves with machine load (the same build measured `step` p50
-40.5 ms and 60-73 ms), so only within-run ratios are used here.
+40.5 ms and 60-73 ms), so only within-run ratios are used here. Wall-clock
+comparisons between builds have a further trap, documented under
+"How these numbers have to be measured".
 
 ## Verdict on each proposed contribution
 
@@ -140,19 +155,104 @@ Proven before it shipped, in this order:
    `rounds_cpu`, `rounds_seekers` and `rounds_ricochet` fingerprints are unchanged.
    `projectile` (7 steps) and `core` (60 steps, 566 pass) both green.
 
-Measured effect at 1,000 ships — six alternating matched pairs against a `git archive`
-of `HEAD`, identical timing wrapper on both arms: `nearHull` self time
-**1.607 → 1.017 ms/tick (median, −37%)**, all six round reductions negative (31–45%),
-identical query counts per round. Total tick time 27.49 → 25.33 ms/tick median, which
-is the weaker number on this host (two of six rounds were flat against ±20% noise).
-Method, per-round rows and caveats:
+Measured effect at 1,000 ships with the rotating single-page rig
+(`tools/ab_rotate.mjs`; the method and the invalidated first attempt are documented below):
+`nearHull` self time **−38.3% median over 20 rotated replicates, improved in 20 of 20** — spread
+−34.7% to −42.0%, and **−37.5%** after subtracting an identical-build control — with identical
+worlds *and* identical query counts in every replicate. Total tick time moves by
+**0.27 ms/tick** (0.27 after the control), improved in 17 of 20 replicates: a small share of a
+~11–14.5 ms tick, because the broadphase query was never a large share of the whole tick.
+Per-session rows, calibration and caveats:
 [`broadphase-hull-cell-skip-20261023.json`](perf_evidence/broadphase-hull-cell-skip-20261023.json).
 
+The figures this replaced — `nearHull` "1.607 → 1.017 ms/tick" and total tick
+"27.49 → 25.33 ms/tick" — were measured with both arms alive in one browser. The `nearHull`
+*percentage* agrees with the corrected measurement, which is why the −37% claim stood; the tick
+*total* did not and is superseded.
+
 **What it does not remove.** The walk itself: the ~23k cell probes per tick stay, only
-the per-hull tests inside them go. That residual ~1.0 ms/tick is now mostly `Map.get`.
+the per-hull tests inside them go. That residual — 0.37–0.48 ms/tick of `nearHull` self time
+depending on session load — is now mostly `Map.get`.
 Taking it down needs either the same provability argument one level up (a coarse
 super-cell block, also order-preserving) or size-class grids — and those need per-cell
 results merged by insertion sequence to keep the order this suite now pins.
+
+## How these numbers have to be measured
+
+The first measurement of the change above was wrong, and the reason is worth keeping so the next
+author does not repeat it. `tools/ab_rotate.mjs` exists because of it.
+
+1. Measuring arm A then arm B in a fixed order made the second arm win every round — even when it
+   did strictly *more* work. Fix attempt: alternate position within each round (ABBA/BAAB).
+2. A null control — the **identical** build on both arms — still reported −2.243 ms/tick and
+   −14.8% `nearHull`. The bias belongs to the **page**, not to the measurement slot: only one page
+   is foreground, and a second live 1,000-ship world changes memory and GC for both. Position
+   alternation cannot cancel a page-level bias.
+3. Fix attempt: run the pair twice with the arms trading pages and take `(d1 − d2) / 2`. That
+   assumes the machine holds still across the two phases. It did not — one phase ran ~1.8× slower
+   end to end and the correction flipped the sign of a real effect.
+
+So: **never have two candidate pages alive during a measurement.** Each measurement opens its own
+page, runs the deterministic fixture, times one segment, closes the page; arms alternate per
+replicate so drift is shared. Each segment is bracketed by a fixed 3·10⁶-iteration arithmetic
+calibration, and a run is marked `usable` only while that calibration stays flat — a 20-replicate
+session was lost to a leftover browser from an interrupted run, with tick swinging 15–39 ms/tick.
+
+Under that rig the noise floor on this host is: median bias ≈ 0, but a **single** replicate of the
+identical build swings about −1.45 to +1.08 ms/tick. So totals are quoted as a median over
+replicates with a sign count, never as one number, and an effect smaller than the control's spread
+is reported as unmeasurable rather than as a win. SwiftShader software raster is never promotion
+evidence — hardware-GPU numbers require `tools/benchmark_hardware.mjs`.
+
+## What is inside `updateRounds`, and how far to trust that
+
+Line-level CPU attribution (`tools/profile_lines.mjs`, `detailSourcePosition`, 200 µs, 400 ticks,
+two independent runs that agree on the ordering) splits `updateRounds` self time into statement
+regions:
+
+| ms/tick (A and B) | Region | run B |
+| --- | --- | --- |
+| 0.37–0.40 | per-round bookkeeping (`O(rounds)`, independent of contacts) | 0.37 |
+| 0.19 | hull candidates: per-candidate filters + `rayShield`/`traceHullWide` sites | 0.185 |
+| 0.18 | debris query + per-candidate filter + trace | 0.185 |
+| 0.12–0.14 | asteroid query `rg.near` + `segCircle` | 0.12 |
+| 0.10–0.12 | swept-loop header + segment geometry | 0.108 |
+| 0.06 | intercept / drone / biter / seeker contacts | 0.06 |
+| 0.04 | advance + hit resolution | 0.036 |
+
+Hottest single line: the round-pool compaction pass at `03-main.js:3591`, 0.156–0.178 ms/tick.
+Comment lines inside the swept loop carry 0.041–0.067 ms/tick, which is the width of the smear on
+those rows.
+
+**That hottest line is not real, and this is the part that matters for anyone restructuring on
+it.** Duplicating provably idempotent work bills the scheduler for work that cannot change the
+simulation, so it measures a pattern's true marginal cost. A scratch arm runs N extra compaction
+passes after the real one — after the real pass every entry has `_gone` falsy, so an extra pass can
+only copy elements onto the indices they already occupy, the arm throws if that stops being true,
+`rounds_cpu` reproduces golden `1f978df0ef…` with it on, and `nearHull` is unmoved. The two arms
+differ only by `?dup=N`:
+
+| extra passes | tick delta (ms/tick) | replicates |
+| --- | --- | --- |
+| 1 | −0.08 | 10 |
+| 12 | +0.288 | 10 |
+| 48 | +0.766 | 10 (all 48-pass replicates slower) |
+
+That is **≈0.016 ms/tick per pass — about 10 ns per round** — against 0.156–0.178 attributed to
+that line: **a factor of ~11**. Per-line positions are smeared, because ticks land on whatever
+position inlined code happens to report, so a line number is a hint about a region and never an
+invoice; group totals inherit the same uncertainty. No pooling, loop-merging or hoisting is
+authorised on the strength of per-line attribution.
+
+Two structural findings that survive, because they are facts about the code rather than about the
+profiler:
+
+- The intercepted-round marking pass (`:3589`) **cannot** be folded into the backward main loop
+  above it. `_intercepted` is set from other rounds' hit resolution (`:6642`, `:6838`) including
+  rounds the main loop has already visited, so marking during that loop would miss them and change
+  which rounds survive the tick.
+- The compaction pass (`:3591`) is already single-pass and order-preserving, and at ~0.016 ms/tick
+  measured there is nothing worth chasing.
 
 ## The regression net was broken — measured, then repaired
 
@@ -208,13 +308,23 @@ constraint above demands.
    measurements, and `regress_rounds`/`regress_pool`/`regress_impact` wired into a
    `projectile` profile instead of being deleted.
 2. **Broadphase query shape — done above.** The whole-cell provability skip shipped at
-   −37% `nearHull` self time with the candidate sequence pinned before the edit. What
-   is left of the 2.0 ms budget is the cell walk, with the two candidate attacks
+   −38.3% `nearHull` self time (improved in 20/20 rotated replicates, −37.5% control-corrected)
+   with the candidate sequence pinned before the edit — worth ≈0.27 ms/tick of a ~11–14.5 ms tick.
+   What is left of the query is the cell walk (0.37–0.48 ms/tick), with the two candidate attacks
    named there; the next one only starts from a pinned order digest.
-3. **Decompose the inline 3.4 ms.** Largest single item and still unexplained;
-   the hypot theory is dead, so it needs the same counter treatment inside the
-   swept loop before any restructuring is proposed.
-4. **Explosion and fragment work only if a fixture produces them.** Both probes
+3. **"Decompose the inline 3.4 ms" — done, and it dissolved.** The 3.4 was function-granularity
+   residual, not inline code: self 1.07–1.15 against inclusive 3.26–3.35 ms/tick. Line profiling
+   named the pool compaction pass as hottest at 0.156–0.178 ms/tick; billing that same pass
+   directly, by repeating provably idempotent work, prices it at ~0.016 ms/tick. This phase is an
+   **attribution note only** — nothing was restructured — and its conclusion is that per-line
+   numbers on this host must not drive restructuring. Every remaining named region is ≤0.19
+   ms/tick, so none of them is worth a PR at 1,000 ships.
+4. **Debris-grid provability, but only after a headroom probe.** The same trick would apply to
+   `debrisGrid.near(mx,my,travel/2+MAX_R+80,…)`, except `debrisGrid.build(wrecks)` inserts radii up
+   to `MAX_R`, so a per-bucket `maxHull` may be dominated by one large wreck and skip nothing.
+   Probe headroom the way the hull case was probed before writing it, and add a method rather than
+   touching the shared `near()`.
+5. **Explosion and fragment work only if a fixture produces them.** Both probes
    ran workloads with ~1 live fragment. If a catastrophe-style workload is a real
    target, profile it before writing a fragment registry.
 

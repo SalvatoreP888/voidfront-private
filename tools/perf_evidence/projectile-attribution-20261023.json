@@ -1,6 +1,35 @@
 {
   "collected": "2026-10-23",
   "purpose": "Attribute projectile (updateRounds) tick cost and test the priority list in the external projectile-performance review. Read-only probes; no source in this repository was modified to produce these numbers.",
+  "corrections": {
+    "added": "2026-10-23",
+    "inline_loop_self": {
+      "recorded_here": 3.4,
+      "what_that_number_was": "Residual time attributed to updateRounds at function granularity, i.e. inclusive-scale. The wording used alongside it (\"inline loop body\") described it as code that could be recovered.",
+      "what_measured_later": {
+        "self_ms_per_tick": [
+          1.147,
+          1.069
+        ],
+        "inclusive_ms_per_tick": [
+          3.348,
+          3.263
+        ],
+        "rounds_per_tick": 1604,
+        "source": "tools/perf_evidence/projectile-line-attribution-20261023.json"
+      },
+      "also_note": "Sampling self time for a large function is session-dependent: helpers are folded into the caller or split out between runs, which is how this row read 3.4 once and ~1.1 twice. Only the self/inclusive pair together is interpretable.",
+      "consequence": "There was never a 3.4 ms/tick inline block. No restructuring was proposed or committed on the strength of this row."
+    },
+    "per_line_attribution": {
+      "finding": "Line-level positions inside updateRounds are smeared by inlining. The line the profiler named as hottest (round-pool compaction, 03-main.js:3591, 0.156-0.178 ms/tick) costs ~0.016 ms/tick when the same work is duplicated and billed directly, a factor of ~11.",
+      "rule": "Treat per-line and per-region attribution as a hint about where to look, never as an invoice. Bill suspicious work by repeating provably idempotent work before proposing a change."
+    },
+    "wall_clock_method": {
+      "finding": "Comparing two builds with both pages alive in one browser is invalid on this host: an identical-build control reported -2.243 ms/tick and -14.8% there, and the bias followed the page rather than the measurement slot.",
+      "rule": "Use tools/ab_rotate.mjs (one page alive per measurement, alternating arms, in-page CPU calibration, identical-build control). Absolute ms/tick from any other rig is not promotion evidence."
+    }
+  },
   "candidate_source": "modular/js/03-main.js (working tree, motion presentation edits; simulation path unchanged)",
   "environment": {
     "renderer": "canvas (SwiftShader software raster)",
@@ -11,11 +40,23 @@
   "workload_a": {
     "command": "VF_KIND=mixed VF_PROFILE_SHIPS=1000 VF_WARM=180 VF_TICKS=400 VF_AUTONOMOUS=1 node tools/profile_v3.mjs",
     "evidence": "_scratch/vf070/projectile/projectile-1000-cpu.json",
-    "status": {"ships": 1043, "rounds": 2096, "wrecks": 190, "tick": 580},
-    "stage_p50_ms": {"step": 40.5, "movement": 16.0, "updateRounds": 9.1, "arsenals": 7.0, "shipContacts": 2.5, "updateWrecks": 0.3},
+    "status": {
+      "ships": 1043,
+      "rounds": 2096,
+      "wrecks": 190,
+      "tick": 580
+    },
+    "stage_p50_ms": {
+      "step": 40.5,
+      "movement": 16,
+      "updateRounds": 9.1,
+      "arsenals": 7,
+      "shipContacts": 2.5,
+      "updateWrecks": 0.3
+    },
     "updateRounds_attribution_ms_per_tick": {
       "inclusive": 7.63,
-      "inline_loop_self": 3.40,
+      "inline_loop_self": 3.4,
       "Grid.nearHull": 2.008,
       "Grid.near_statics_and_debris": 0.713,
       "interceptCandidate": 0.309,
@@ -35,7 +76,7 @@
     "command": "VF_KIND=machine VF_PROFILE_SHIPS=1000 VF_WARM=180 VF_TICKS=300 VF_AUTONOMOUS=1 node tools/profile_v3.mjs",
     "evidence": "_scratch/vf070/projectile/projectile-1000-machine-cpu.json",
     "updateRounds_attribution_ms_per_tick": {
-      "inclusive": 3.0,
+      "inclusive": 3,
       "inline_loop_self": 1.382,
       "Grid.nearHull": 0.774,
       "Grid.near_statics_and_debris": 0.294,
@@ -71,7 +112,12 @@
     "hypothesis": "Math.hypot in the round loop dominates inline updateRounds time.",
     "method_1_counters": "Per-site counters around all 11 Math.hypot sites inside updateRounds (instrumented copy).",
     "callsPerTick_total": 2321,
-    "callsPerTick_bySite": {"travel_per_subiteration": 1462.5, "fragment_candidate_reject": 738.5, "hull_candidate_reject": 119.7, "cold_or_untaken_branches": 0},
+    "callsPerTick_bySite": {
+      "travel_per_subiteration": 1462.5,
+      "fragment_candidate_reject": 738.5,
+      "hull_candidate_reject": 119.7,
+      "cold_or_untaken_branches": 0
+    },
     "ns_math_hypot": 13.45,
     "ns_sqrt_x2_plus_y2": 8.2,
     "method_2_matched_pair": "2x baseline (port 8742) vs 2x sqrt-patched copy (port 8763), tools/profile_v3.mjs, seed 79321; evidence _scratch/vf070/hypot/hypot-{baseline,sqrt}-{1,2}.json",
