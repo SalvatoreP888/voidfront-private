@@ -8,8 +8,8 @@
     "modular/css/04-shipyard.css": "5085cb39108bde00770799384ef8e1fba8004eca7848ca8ab7cd3bda74c77823",
     "modular/css/05-fleet-studio.css": "4bc69cdc1401a2318f38652af53f1aca537208c41d4e2f4810a037b2844fabc7",
     "modular/css/06-catastrophe.css": "fade9f6a7ebda1ec5ae4f0f4765bd5c434dd7ed19e066546a75c597ce11969f8",
-    "modular/js/01-compute.js": "c4a101b9b749a7a3ce8dd5e7fe3449cccf0116b55d0b4b80db55ac430d89fb26",
-    "modular/js/02-renderer.js": "99eafdc4bc9885cfcf73c00dee0a180a27785e864b8ba95653234366dcdda759",
+    "modular/js/01-compute.js": "b8d43d68885ee9680f8e0121c977576bb75bfcf7f717875dadcdab30ad93e53a",
+    "modular/js/02-renderer.js": "1dc65fa4db96dc3c2265de924d9fe02f2b9e3c3e9f21f4b7f6423ed163ea57b4",
     "modular/js/04-engine-core.js": "cdaecf2e14a18c72e49423a652a89f14d2b33dc069b3962eefeac17bef452d9e",
     "modular/js/06-v2-core.js": "741520ef8e8c8dbee679713011ca9a497bf06c9c73dc124af515e88745fef7a7",
     "modular/js/24-faction-expansion.js": "a93df7a6446e38393532f77e9b7e1223c7fc1e2b01356d46afe2809753d2165a",
@@ -44,14 +44,14 @@
     "modular/js/37-sci-fi-inspector.js": "45c234bdb7bb5e003669e120eb7c6a353d3cfc21195fbe2b590702dc2948514e",
     "modular/js/39-capital-tactics.js": "fdcd3daf9002e9766321cafd8cf04789fcb77286e8e59dee00409448f1a174ce",
     "modular/js/40-arena-armadas.js": "b99c06d2823a29681e051f4792eccf1fb27c00f0426ff7076156105e6a4fdab2",
-    "modular/js/03-main.js": "33cf172ca92f84abe9dbdb56c5a42234b309701a1e3b2d0e97d0f068c5c23712",
+    "modular/js/03-main.js": "6af0f8f1ae306f1618981666e7599bfca89226a97ec2ed2d556e63400876e68b",
     "modular/js/08-v2-ui.js": "d3d8fc493dcf43476451ad1360dc273c19815eab8f1fddbbcd8eda7a978fefb2",
     "modular/js/11-shipyard-ui.js": "51ed2a88f876ce6239c5236d20e333a1e7836c008f42ddf183934a72223bffed",
     "modular/js/22-fleet-studio-ui.js": "4e1fd01e8de6eaef5a046325fd8a368a1c0c20c0a5f7e39e624e69a93489e8ee"
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "72c549cb325998ca0b7d74884e18d15df47694b3f0cbbb78cba8be1565cfe3e7",
-    "chars": 1750825
+    "sha256": "b45569f51bcb930d81228cd4ae9014be2a0141aba95e819dfb0d631310692f08",
+    "chars": 1856971
   }
 }
