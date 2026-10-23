@@ -1,0 +1,656 @@
+{
+  "checks": [
+    {
+      "name": "New battle uses the explicit arena-v3 contract",
+      "pass": true
+    },
+    {
+      "name": "Both sides field full strike wings and repeated capital classes",
+      "pass": true,
+      "detail": [
+        {
+          "fighter": 96,
+          "bomber": 24,
+          "frigate": 12,
+          "destroyer": 10,
+          "cruiser": 8,
+          "battleship": 6,
+          "carrier": 4,
+          "flagship": 2,
+          "bastion": 2,
+          "spear": 4
+        },
+        {
+          "fighter": 96,
+          "bomber": 24,
+          "frigate": 12,
+          "destroyer": 10,
+          "cruiser": 8,
+          "battleship": 6,
+          "carrier": 4,
+          "flagship": 2,
+          "bastion": 0,
+          "spear": 0
+        }
+      ]
+    },
+    {
+      "name": "Both armadas start on opposite ends, clear of each other and bounds",
+      "pass": true,
+      "detail": {
+        "arena": {
+          "version": 3,
+          "map": "open-space",
+          "bounds": {
+            "x": 65102,
+            "y": 39000,
+            "w": 11796,
+            "h": 6000
+          },
+          "winner": null,
+          "completedAt": null,
+          "alive": [
+            168,
+            162
+          ],
+          "resolving": false
+        },
+        "counts": [
+          {
+            "fighter": 96,
+            "bomber": 24,
+            "frigate": 12,
+            "destroyer": 10,
+            "cruiser": 8,
+            "battleship": 6,
+            "carrier": 4,
+            "flagship": 2,
+            "bastion": 2,
+            "spear": 4
+          },
+          {
+            "fighter": 96,
+            "bomber": 24,
+            "frigate": 12,
+            "destroyer": 10,
+            "cruiser": 8,
+            "battleship": 6,
+            "carrier": 4,
+            "flagship": 2,
+            "bastion": 0,
+            "spear": 0
+          }
+        ],
+        "actors": 330,
+        "overlap": false,
+        "ends": [
+          true,
+          true
+        ],
+        "within": true,
+        "arriving": true,
+        "separation": 6400,
+        "physical": true,
+        "tiny": true
+      }
+    },
+    {
+      "name": "Every opening actor is a real physical component ship; fighters stay tiny",
+      "pass": true
+    },
+    {
+      "name": "Both full armadas begin warping in across a 6400-unit approach corridor",
+      "pass": true,
+      "detail": {
+        "arena": {
+          "version": 3,
+          "map": "open-space",
+          "bounds": {
+            "x": 65102,
+            "y": 39000,
+            "w": 11796,
+            "h": 6000
+          },
+          "winner": null,
+          "completedAt": null,
+          "alive": [
+            168,
+            162
+          ],
+          "resolving": false
+        },
+        "counts": [
+          {
+            "fighter": 96,
+            "bomber": 24,
+            "frigate": 12,
+            "destroyer": 10,
+            "cruiser": 8,
+            "battleship": 6,
+            "carrier": 4,
+            "flagship": 2,
+            "bastion": 2,
+            "spear": 4
+          },
+          {
+            "fighter": 96,
+            "bomber": 24,
+            "frigate": 12,
+            "destroyer": 10,
+            "cruiser": 8,
+            "battleship": 6,
+            "carrier": 4,
+            "flagship": 2,
+            "bastion": 0,
+            "spear": 0
+          }
+        ],
+        "actors": 330,
+        "overlap": false,
+        "ends": [
+          true,
+          true
+        ],
+        "within": true,
+        "arriving": true,
+        "separation": 6400,
+        "physical": true,
+        "tiny": true
+      }
+    },
+    {
+      "name": "Outside-arena placement creates no ship and consumes no RNG",
+      "pass": true
+    },
+    {
+      "name": "Manual placement adds two capital ships and a real twelve-fighter wing",
+      "pass": true,
+      "detail": {
+        "battleship": 2,
+        "fighter": 12
+      }
+    },
+    {
+      "name": "Arrivals reserve clear physical poses and carry real component ammunition",
+      "pass": true
+    },
+    {
+      "name": "Warp stabilization persists through fixed ticks and gates propulsion/fire",
+      "pass": true
+    },
+    {
+      "name": "Mid-arrival capture decodes identically on host and import worker",
+      "pass": true
+    },
+    {
+      "name": "Mid-warp restore reproduces complete ordered state and RNG for 150 ticks",
+      "pass": true,
+      "detail": {
+        "control": "1ea4c32e07baf159559a7d063fda2b3ff5ba1c6abbe645ccf66aff13211b3e9b",
+        "replay": "1ea4c32e07baf159559a7d063fda2b3ff5ba1c6abbe645ccf66aff13211b3e9b"
+      }
+    },
+    {
+      "name": "Every arrival completes and becomes available to ordinary physical AI",
+      "pass": true
+    },
+    {
+      "name": "missing arrival: malformed warp rejects atomically on host and worker",
+      "pass": true
+    },
+    {
+      "name": "unbounded warp: malformed warp rejects atomically on host and worker",
+      "pass": true
+    },
+    {
+      "name": "impossible phase: malformed warp rejects atomically on host and worker",
+      "pass": true
+    },
+    {
+      "name": "negative duration: malformed warp rejects atomically on host and worker",
+      "pass": true
+    },
+    {
+      "name": "Command panel exposes enabled manual reinforcements",
+      "pass": true
+    },
+    {
+      "name": "Visible reinforcement button and canvas click produce a selected-side warp arrival",
+      "pass": true
+    },
+    {
+      "name": "New arenas retain powered carrier production and real queued strike wings",
+      "pass": true,
+      "detail": [
+        7,
+        8
+      ]
+    },
+    {
+      "name": "Queued hangar groups validate on host and worker",
+      "pass": true
+    },
+    {
+      "name": "Queued carrier launch resumes exactly through 120 physical ticks",
+      "pass": true
+    },
+    {
+      "name": "Surviving carriers naturally send a second fighter wave on both sides",
+      "pass": true,
+      "detail": {
+        "initial": [
+          4,
+          4
+        ],
+        "after": [
+          24,
+          24
+        ],
+        "correct": true,
+        "finite": true
+      }
+    },
+    {
+      "name": "Carrier-launched craft use their parent faction and real tiny fighter assemblies",
+      "pass": true,
+      "detail": {
+        "initial": [
+          4,
+          4
+        ],
+        "after": [
+          24,
+          24
+        ],
+        "correct": true,
+        "finite": true
+      }
+    },
+    {
+      "name": "Destroying actual hangar material stops further fighter launches",
+      "pass": true,
+      "detail": {
+        "alive": true,
+        "power": 1,
+        "hangar": 0,
+        "newChildren": 0,
+        "finite": true
+      }
+    },
+    {
+      "name": "Both fighter wings and both capital lines fire actual paid weapons",
+      "pass": true,
+      "detail": [
+        {
+          "sim": 13.50000000000025,
+          "finite": true,
+          "actors": 455,
+          "roles": [
+            {
+              "fighters": 0,
+              "capitals": 0
+            },
+            {
+              "fighters": 0,
+              "capitals": 0
+            }
+          ],
+          "rounds": 0,
+          "damaged": 0
+        },
+        {
+          "sim": 23.499999999999947,
+          "finite": true,
+          "actors": 592,
+          "roles": [
+            {
+              "fighters": 0,
+              "capitals": 0
+            },
+            {
+              "fighters": 0,
+              "capitals": 0
+            }
+          ],
+          "rounds": 0,
+          "damaged": 0
+        },
+        {
+          "sim": 33.49999999999938,
+          "finite": true,
+          "actors": 744,
+          "roles": [
+            {
+              "fighters": 0,
+              "capitals": 0
+            },
+            {
+              "fighters": 0,
+              "capitals": 0
+            }
+          ],
+          "rounds": 0,
+          "damaged": 0
+        },
+        {
+          "sim": 43.49999999999881,
+          "finite": true,
+          "actors": 901,
+          "roles": [
+            {
+              "fighters": 233,
+              "capitals": 0
+            },
+            {
+              "fighters": 0,
+              "capitals": 72
+            }
+          ],
+          "rounds": 89,
+          "damaged": 30
+        },
+        {
+          "sim": 53.499999999998245,
+          "finite": true,
+          "actors": 1001,
+          "roles": [
+            {
+              "fighters": 718,
+              "capitals": 0
+            },
+            {
+              "fighters": 422,
+              "capitals": 276
+            }
+          ],
+          "rounds": 202,
+          "damaged": 35
+        },
+        {
+          "sim": 63.49999999999768,
+          "finite": true,
+          "actors": 1104,
+          "roles": [
+            {
+              "fighters": 393,
+              "capitals": 0
+            },
+            {
+              "fighters": 1983,
+              "capitals": 642
+            }
+          ],
+          "rounds": 214,
+          "damaged": 64
+        },
+        {
+          "sim": 73.49999999999712,
+          "finite": true,
+          "actors": 1196,
+          "roles": [
+            {
+              "fighters": 577,
+              "capitals": 0
+            },
+            {
+              "fighters": 3209,
+              "capitals": 812
+            }
+          ],
+          "rounds": 315,
+          "damaged": 112
+        },
+        {
+          "sim": 83.49999999999655,
+          "finite": true,
+          "actors": 1263,
+          "roles": [
+            {
+              "fighters": 1345,
+              "capitals": 4
+            },
+            {
+              "fighters": 5715,
+              "capitals": 1059
+            }
+          ],
+          "rounds": 392,
+          "damaged": 253
+        }
+      ]
+    },
+    {
+      "name": "Armada contact stays finite and damages real hull material",
+      "pass": true,
+      "detail": {
+        "sim": 83.49999999999655,
+        "finite": true,
+        "actors": 1263,
+        "roles": [
+          {
+            "fighters": 1345,
+            "capitals": 4
+          },
+          {
+            "fighters": 5715,
+            "capitals": 1059
+          }
+        ],
+        "rounds": 392,
+        "damaged": 253
+      }
+    },
+    {
+      "name": "Completed arena remains immutable and disables reinforcement placement",
+      "pass": true
+    },
+    {
+      "name": "No browser or console errors",
+      "pass": false,
+      "detail": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    }
+  ],
+  "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "opening": {
+    "arena": {
+      "version": 3,
+      "map": "open-space",
+      "bounds": {
+        "x": 65102,
+        "y": 39000,
+        "w": 11796,
+        "h": 6000
+      },
+      "winner": null,
+      "completedAt": null,
+      "alive": [
+        168,
+        162
+      ],
+      "resolving": false
+    },
+    "counts": [
+      {
+        "fighter": 96,
+        "bomber": 24,
+        "frigate": 12,
+        "destroyer": 10,
+        "cruiser": 8,
+        "battleship": 6,
+        "carrier": 4,
+        "flagship": 2,
+        "bastion": 2,
+        "spear": 4
+      },
+      {
+        "fighter": 96,
+        "bomber": 24,
+        "frigate": 12,
+        "destroyer": 10,
+        "cruiser": 8,
+        "battleship": 6,
+        "carrier": 4,
+        "flagship": 2,
+        "bastion": 0,
+        "spear": 0
+      }
+    ],
+    "actors": 330,
+    "overlap": false,
+    "ends": [
+      true,
+      true
+    ],
+    "within": true,
+    "arriving": true,
+    "separation": 6400,
+    "physical": true,
+    "tiny": true
+  },
+  "activity": [
+    {
+      "sim": 13.50000000000025,
+      "finite": true,
+      "actors": 455,
+      "roles": [
+        {
+          "fighters": 0,
+          "capitals": 0
+        },
+        {
+          "fighters": 0,
+          "capitals": 0
+        }
+      ],
+      "rounds": 0,
+      "damaged": 0
+    },
+    {
+      "sim": 23.499999999999947,
+      "finite": true,
+      "actors": 592,
+      "roles": [
+        {
+          "fighters": 0,
+          "capitals": 0
+        },
+        {
+          "fighters": 0,
+          "capitals": 0
+        }
+      ],
+      "rounds": 0,
+      "damaged": 0
+    },
+    {
+      "sim": 33.49999999999938,
+      "finite": true,
+      "actors": 744,
+      "roles": [
+        {
+          "fighters": 0,
+          "capitals": 0
+        },
+        {
+          "fighters": 0,
+          "capitals": 0
+        }
+      ],
+      "rounds": 0,
+      "damaged": 0
+    },
+    {
+      "sim": 43.49999999999881,
+      "finite": true,
+      "actors": 901,
+      "roles": [
+        {
+          "fighters": 233,
+          "capitals": 0
+        },
+        {
+          "fighters": 0,
+          "capitals": 72
+        }
+      ],
+      "rounds": 89,
+      "damaged": 30
+    },
+    {
+      "sim": 53.499999999998245,
+      "finite": true,
+      "actors": 1001,
+      "roles": [
+        {
+          "fighters": 718,
+          "capitals": 0
+        },
+        {
+          "fighters": 422,
+          "capitals": 276
+        }
+      ],
+      "rounds": 202,
+      "damaged": 35
+    },
+    {
+      "sim": 63.49999999999768,
+      "finite": true,
+      "actors": 1104,
+      "roles": [
+        {
+          "fighters": 393,
+          "capitals": 0
+        },
+        {
+          "fighters": 1983,
+          "capitals": 642
+        }
+      ],
+      "rounds": 214,
+      "damaged": 64
+    },
+    {
+      "sim": 73.49999999999712,
+      "finite": true,
+      "actors": 1196,
+      "roles": [
+        {
+          "fighters": 577,
+          "capitals": 0
+        },
+        {
+          "fighters": 3209,
+          "capitals": 812
+        }
+      ],
+      "rounds": 315,
+      "damaged": 112
+    },
+    {
+      "sim": 83.49999999999655,
+      "finite": true,
+      "actors": 1263,
+      "roles": [
+        {
+          "fighters": 1345,
+          "capitals": 4
+        },
+        {
+          "fighters": 5715,
+          "capitals": 1059
+        }
+      ],
+      "rounds": 392,
+      "damaged": 253
+    }
+  ]
+}
