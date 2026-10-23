@@ -11,6 +11,20 @@ Scope: Steps 0–9 graduated the GPU-resident simulation path (VF-021→VF-029).
 Step 10 runs the LARGE_BATTLE_GATES.md promotion battery (5,000 ships /
 25,000 ordnance via scenario composition, governors unchanged) on hardware.
 
+> CORRECTION (VF-070, 2026-10-23) — the "25,000 ordnance" half of that tier has never
+> been measured. The battery always recorded per-second samples of rounds/wrecks/ships;
+> only the end-of-leg sample was ever reported. Auditing the committed evidence offline
+> (`node tools/resident_step10_battery.mjs --census-only`, no browser and no hardware
+> requirement): 14 of the 16 gate-matrix legs held ZERO live rounds from the first tick
+> to the last; the only scenario declaring `rounds:true` (`projectile`, the one that
+> compresses both walls into gun range) peaked at 83 live rounds OFF / 75 ON against a
+> 5,000-ship census; the highest live ordnance ever sampled anywhere in this evidence set
+> is 957 (5,000-ship, 1,800 s soak). Legs at or above 25,000: **0 of 19**.
+> Root cause: only `spec.rounds` moves the fleets into weapon range, so the other
+> scenarios spend the entire leg closing distance and never fire. Every throughput
+> figure in this document therefore describes the cruise / light-ordnance regime, not
+> the claimed ordnance tier; the ship-count half of the tier is unaffected.
+
 > STATUS: all evidence verified on disk (this doc). Battery (Step10Battery)
 > and Soak (Step10Soak) slices have LANDED — gates resolved below.
 

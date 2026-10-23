@@ -252,6 +252,9 @@ breakup, ordnance, shields, actor budgets and 1/60 time are unchanged. See
    time-sorted solver; no readback removal before consumers migrate; GPU
    impacts need an ordered, revisioned, overflow-handled protocol.
 
-Enforcement: golden fingerprint `a80212f3…4ca4d0`
-(`tools/golden/rounds_cpu.json`) bit-identical at every commit; the 8
-regression suites green with 0 fail / 0 skip.
+Enforcement: golden fingerprints bit-identical at every commit — `1f978df0…c0ce256`
+(`tools/golden/rounds_cpu.json`), `cabf9cb5…c3d352` (`rounds_seekers.json`) and
+`aac6676d…370c68` (`rounds_ricochet.json`) — with the regression suites green at
+0 fail / 0 skip. (Until VF-070 this line cited `a80212f3…4ca4d0`, which no commit on
+this tree produces; a stale digest is worse than none, because it silently pins
+nothing.)

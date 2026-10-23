@@ -22,6 +22,22 @@ scenario matrix: open-space transit, dense furball, gate arrival,
 projectile-heavy combat, sustained shield fire, capital engagement,
 three-system simultaneity, zoomed-out rendering.
 
+**Measured ordnance vs the Ordnance column (VF-070, 2026-10-23).** The Ordnance column
+is a target, and the shipped Step 10 battery has not reached it: auditing the committed
+evidence with `node tools/resident_step10_battery.mjs --census-only` shows 14 of 16
+gate-matrix legs held **zero** live rounds for the entire leg, the one scenario that
+compresses both walls into gun range (`projectile`) peaked at **83** rounds against
+5,000 ships, and the highest live count ever sampled anywhere in the evidence is **957**
+(5,000-ship 1,800 s soak). Zero of 19 legs reached 25,000. The cause is fixture design,
+not measurement: only `spec.rounds` repositions the fleets inside weapon range, so
+`furball`, `gate-arrival`, `shield-fire`, `capital`, `three-system` and `zoomed-out`
+burn their whole window closing distance. Those legs still validate their own claims
+(orders, arrivals, rendering, shields as configured) but they are **not** ordnance
+throughput evidence, and a green gate on them must not be read as one. The battery now
+prints the census plus a `warn:` line per leg, and `VF_REQUIRE_ORDNANCE=N` turns a live
+peak of N into a hard promotion gate; it is deliberately unset by default so no
+historical verdict changes without an owner decision.
+
 ## Gates (all required, all on hardware)
 
 1. **Sustained throughput:** sim ≥0.98× at requested 1× over the benchmark

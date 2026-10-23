@@ -12,6 +12,9 @@ import {setupSwarmBattle} from './swarm_fixture.mjs';
 const specs={
  'combat-2000':{ships:2000,defender:'aegis',attacker:'xenohive'},
  'exotic-1000':{ships:1000,defender:'stormglass',attacker:'loom'},
+ // VF-070 P0: the large tier needs a per-stage/function profile, not only the
+ // Step 10 aggregate. Same fixture, same rules, five times the ships.
+ 'massive-5000':{ships:5000,defender:'aegis',attacker:'xenohive'},
 };
 const names=(process.env.VF_PROFILE_CASES||Object.keys(specs).join(',')).split(',');
 if(names.some(name=>!Object.hasOwn(specs,name)))throw Error('Unknown massive battle profile fixture');
@@ -106,7 +109,7 @@ try{
   result.liveEndState=await fingerprint();result.invariants=await page.evaluate(()=>vf().__test.invariants());result.roster=await page.evaluate(()=>vf().__test.rosterAudit());
   reporter.check(name+': normal1x simulation advances full fixed ticks',result.live.requestedSpeed===1&&result.live.advancedTicks>0&&Math.abs(result.live.advancedSeconds-result.live.advancedTicks/60)<1e-8,JSON.stringify({wallMs:result.live.wallMs,actualSpeed:result.live.actualSpeed,ticks:result.live.advancedTicks}));
   reporter.check(name+': finite physics, exact roster, live ordnance',result.invariants.finite&&result.roster.mismatches.length===0&&result.live.actors.rounds>0);
-  console.log(JSON.stringify({fixture:name,uninstrumentedTick:result.uninstrumentedTick,uninstrumentedRender:result.uninstrumentedRender,
+  console.log(JSON.stringify({fixture:name,uninstrumentedTick:result.uninstrumentedTick,uninstrumentedRender:result.uninstrumentedRender,tickStages:result.tickStages,
    live:{actualSpeed:result.live.actualSpeed,p50FrameMs:result.live.p50FrameMs,p95FrameMs:result.live.p95FrameMs,actors:result.live.actors},
    tickHotspots:result.tickProfile.topSelf.slice(0,12),renderHotspots:result.renderProfile.topSelf.slice(0,12)}));
  }

@@ -27,6 +27,23 @@
 //   report on ANY failed scenario gate. --roster runs a fast (10-frame) per-
 //   scenario dry pass instead of full measurement (smoke for the doc slice).
 //
+// VF-070 ORDNANCE CENSUS. __readout() is one end-of-leg sample, so a leg can only
+// ever report the ordnance that happened to be in the air at the last frame. The
+// measure loop already samples rounds/wrecks/ships once per second, so every leg now
+// also reports ordnanceCensus: peak / p95 / median / last plus a regime label
+// (none | light | sustained | claimed-tier). Measured facts behind it, reproducible
+// with --census-only on the committed evidence: 14 of 16 gate-matrix legs held ZERO
+// live rounds start to finish, the one scenario that sets rounds:true peaked at 83
+// (ON leg 75), and the highest live ordnance ever sampled anywhere in this evidence
+// set is 957 (5,000-ship 1,800s soak). The Large tier in docs/LARGE_BATTLE_GATES.md
+// claims 25,000 ordnance, so these legs measure the cruise/light regime, not the
+// claimed tier — each such leg now prints a warn: line. Set VF_REQUIRE_ORDNANCE=N to
+// make a live-ordnance peak of N a hard promotion gate (unset = 0, which cannot
+// change any historical verdict).
+//
+//   node tools/resident_step10_battery.mjs --census-only [evidence.json ...]
+//     Audits committed evidence with NO browser and no hardware requirement.
+//
 // Scenarios (8): transit, furball, gate-arrival, projectile, shield-fire,
 //   capital, three-system, zoomed-out.
 //
@@ -49,6 +66,37 @@ function gate(name, ok, detail = '') {
   if (!ok) failures.push(name + (detail ? ' — ' + detail : ''));
 }
 const snap = (o) => JSON.parse(JSON.stringify(o ?? null));
+
+// VF-070 ordnance census. __readout() is a SINGLE end-of-leg sample, so a leg that
+// fired hard and fell quiet reads exactly like one that never fired, and a leg that
+// ended with an empty magazine reads as "zero ordnance". The measure loop already
+// samples st.rounds / st.wrecks / st.ships once per second, so peak and median are
+// computed here from data that was always recorded — nothing is estimated.
+// LARGE_ORDNANCE_CLAIM is the second half of the Large tier as written in
+// docs/LARGE_BATTLE_GATES.md; it is reported against, never assumed.
+const LARGE_ORDNANCE_CLAIM = 25000;
+const ORDNANCE_FLOOR = Number(process.env.VF_REQUIRE_ORDNANCE || 0);
+const fivenum = (xs) => {
+  if (!xs.length) return { samples: 0, first: null, median: null, p95: null, peak: null, last: null };
+  const s = xs.slice().sort((a, b) => a - b);
+  return {
+    samples: s.length, first: s[0], median: s[s.length >> 1],
+    p95: s[Math.min(s.length - 1, Math.floor(s.length * 0.95))], peak: s[s.length - 1], last: xs[xs.length - 1],
+  };
+};
+function ordnanceCensus(samples) {
+  const rows = Array.isArray(samples) ? samples : [];
+  const rounds = fivenum(rows.map(r => r.rounds ?? 0));
+  const wrecks = fivenum(rows.map(r => r.wrecks ?? 0));
+  const ships = fivenum(rows.map(r => r.ships ?? 0));
+  const ticks = rows.length ? (rows[rows.length - 1].tick ?? 0) - (rows[0].tick ?? 0) : 0;
+  // Regime labels describe what the window actually contained; they are never a cap.
+  // 'none' means not one round was alive in the whole leg, so that leg's throughput
+  // number says nothing at all about ordnance cost.
+  const regime = !rounds.peak ? 'none' : rounds.peak >= LARGE_ORDNANCE_CLAIM ? 'claimed-tier'
+    : rounds.peak >= 1000 ? 'sustained' : 'light';
+  return { rounds, wrecks, ships, ticks, regime, claim: LARGE_ORDNANCE_CLAIM, shortfallVsClaim: LARGE_ORDNANCE_CLAIM - (rounds.peak ?? 0) };
+}
 
 const argv = process.argv.slice(2);
 const opt = (name, def) => {
@@ -83,6 +131,47 @@ const selected = ONLY_IDS === null ? SCENARIOS : SCENARIOS.filter(s => ONLY_IDS.
 const ONLY_UNKNOWN = ONLY_IDS === null ? [] : ONLY_IDS.filter(id => !SCENARIOS.some(s => s.id === id));
 if (ONLY_UNKNOWN.length) { console.log('gate_failed: --only unknown scenario(s): ' + ONLY_UNKNOWN.join(',') + ' (known: ' + SCENARIOS.map(s => s.id).join(',') + ' or all).'); process.exit(2); }
 if (!selected.length) { console.log('gate_failed: --only matched no scenarios.'); process.exit(2); }
+
+// VF-070: --census-only reads committed Step 10 evidence with NO browser and prints
+// the live-ordnance census for every leg/series it finds. This is how the Large
+// tier's "25,000 ordnance" half of the claim gets checked against measurements
+// instead of restated, and it is runnable on any box (the battery itself is
+// hardware-gated, so this is the only way to audit the ordnance regime offline).
+//   node tools/resident_step10_battery.mjs --census-only [file.json ...]
+if (argv.includes('--census-only')) {
+  const dir = path.join(HERE, 'perf_evidence');
+  const explicit = argv.slice(argv.indexOf('--census-only') + 1).filter(a => !a.startsWith('--'));
+  const files = explicit.length
+    ? explicit.map(f => path.resolve(f))
+    : fs.readdirSync(dir).filter(n => n.startsWith('resident-step10-') && n.endsWith('.json') && !n.includes('summary')).map(n => path.join(dir, n));
+  const collect = (node, trail = [], out = []) => {
+    if (Array.isArray(node)) {
+      if (node.length && node.every(v => v && typeof v === 'object' && 'rounds' in v && 'tick' in v)) out.push({ trail: trail.join('.'), rows: node });
+      return out;
+    }
+    if (node && typeof node === 'object') for (const [k, v] of Object.entries(node)) collect(v, [...trail, k], out);
+    return out;
+  };
+  const report = [];
+  for (const file of files) {
+    const j = JSON.parse(fs.readFileSync(file, 'utf8'));
+    for (const { trail, rows } of collect(j)) {
+      const c = ordnanceCensus(rows);
+      const scenario = j.scenario?.id ?? j.id ?? path.basename(file).replace(/^resident-step10-/, '').replace(/-\d{8}-\d{6}\.json$/, '');
+      report.push({ file: path.basename(file), scenario, leg: trail, ...c });
+      console.log(`${scenario} [${trail}] regime=${c.regime} rounds peak=${c.rounds.peak} p95=${c.rounds.p95} median=${c.rounds.median} last=${c.rounds.last} wrecks peak=${c.wrecks.peak} ships median=${c.ships.median} ticks=${c.ticks} shortfall_vs_claim=${c.shortfallVsClaim}`);
+    }
+  }
+  const overall = report.length ? Math.max(...report.map(r => r.rounds.peak ?? 0)) : 0;
+  const claimed = report.filter(r => r.rounds.peak >= LARGE_ORDNANCE_CLAIM).length;
+  console.log(`\ncensus: ${report.length} legs across ${new Set(report.map(r => r.file)).size} evidence files; highest live ordnance ever sampled = ${overall}; legs at or above the ${LARGE_ORDNANCE_CLAIM} claim = ${claimed}`);
+  if (ORDNANCE_FLOOR > 0) {
+    const below = report.filter(r => (r.rounds.peak ?? 0) < ORDNANCE_FLOOR);
+    if (below.length) console.log(`gate_failed: ${below.length} leg(s) peaked below VF_REQUIRE_ORDNANCE=${ORDNANCE_FLOOR}: ` + below.map(b => `${b.scenario}/${b.leg}=${b.rounds.peak}`).join(', '));
+    process.exit(below.length ? 1 : 0);
+  }
+  process.exit(0);
+}
 
 if (process.env.VF_HARDWARE !== '1') {
   console.log('gate_failed: VF_HARDWARE=1 is required (hardware-only promotion proof).');
@@ -502,6 +591,9 @@ for (const spec of selected) {
   const onDeltas = onMeas.deltas || [];
   const onSimRate = onMeas.wallMs > 0 ? (onMeas.sim1 - onMeas.sim0) / (onMeas.wallMs / 1000) : null;
   const pageErrors = errors.slice(errMark);
+  // VF-070: live ordnance census for both legs (peak/median over the per-second
+  // samples, not the end-of-leg sample) — see ordnanceCensus() above.
+  const offCensus = ordnanceCensus(offMeas.samples), onCensus = ordnanceCensus(onMeas.samples);
 
   // Verdicts — honest numbers, no fudging.
   const simRate = onSimRate;
@@ -545,7 +637,12 @@ for (const spec of selected) {
     simRateGate: simGate, p95Gate, p99Gate, orderedOk, droppedOk, fallbackOk,
     graduatedOk, rosterOk, noPageErrors, agree,
     offTicks, onTicks,
-    pass: simGate && p95Gate && p99Gate && orderedOk && droppedOk && fallbackOk && graduatedOk && rosterOk && noPageErrors && agree,
+    // VF-070: what ordnance regime this throughput number was actually measured in.
+    ordnanceRegime: onCensus.regime, ordnancePeak: onCensus.rounds.peak, ordnanceMedian: onCensus.rounds.median,
+    ordnanceFloor: ORDNANCE_FLOOR,
+    // With VF_REQUIRE_ORDNANCE unset the floor is 0, so this term cannot change any
+    // historical verdict; setting it makes sustained ordnance a hard promotion gate.
+    pass: simGate && p95Gate && p99Gate && orderedOk && droppedOk && fallbackOk && graduatedOk && rosterOk && noPageErrors && agree && onCensus.rounds.peak >= ORDNANCE_FLOOR,
   };
 
   const stamp = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, m => (m === 'T' ? '-' : ''));
@@ -594,6 +691,9 @@ for (const spec of selected) {
   console.log(`  ON : simRate=${f2(simRate)}x (need>=0.98 ${simGate ? 'PASS' : 'FAIL'}) p50=${f1(frameP50)}ms p95=${f1(frameP95)}ms (need<=20 ${p95Gate ? 'PASS' : 'FAIL'}) p99=${f1(frameP99)}ms (need<=40 ${p99Gate ? 'PASS' : 'FAIL'}) frames=${onDeltas.length}`);
   console.log(`  ON : ordered=${onPost.impact?.ordered} dropped=${onPost.impact?.dropped} overflows=${onPost.impact?.overflows} graduated=${onPost.graduated} compute=${onPost.computeActive} rosterMismatches=${JSON.stringify(onPost.roster?.mismatches)?.slice(0, 160)}`);
   console.log(`  ON : ordnance separate — rounds=${onPost.rounds} seekers=${onPost.seekers} ramDrones=${onPost.ramDrones} biters=${onPost.biters} total=${onPost.ordnanceTotal} wrecks=${onPost.wrecks}`);
+  console.log(`  ON : live ordnance census — peak=${onCensus.rounds.peak} p95=${onCensus.rounds.p95} median=${onCensus.rounds.median} last=${onCensus.rounds.last} (${onCensus.regime}; documented tier claim ${LARGE_ORDNANCE_CLAIM}) wrecks peak=${onCensus.wrecks.peak} ships median=${onCensus.ships.median} ticks=${onCensus.ticks}`);
+  console.log(`  OFF: live ordnance census — peak=${offCensus.rounds.peak} median=${offCensus.rounds.median} last=${offCensus.rounds.last} (${offCensus.regime})`);
+  if (spec.fire && onCensus.rounds.peak < LARGE_ORDNANCE_CLAIM) console.log(`  warn: this leg peaked at ${onCensus.rounds.peak} live rounds — ${LARGE_ORDNANCE_CLAIM - onCensus.rounds.peak} below the documented ${LARGE_ORDNANCE_CLAIM}-ordnance Large tier, so its throughput numbers describe the ${onCensus.regime} regime, not sustained fire at the claimed tier.`);
   console.log(`  OFF: simRate=${f2(offSimRate)}x p95=${f1(q(offDeltas, 0.95))}ms p99=${f1(q(offDeltas, 0.99))}ms frames=${offDeltas.length} ordered=${offPost.impact?.ordered} dropped=${offPost.impact?.dropped}`);
   console.log(`  agreement OFF-vs-ON: ${agree ? 'EQUAL' : 'DIFFER'} (${offFp.slice(0, 16)}… vs ${onFp.slice(0, 16)}…)`);
   console.log(`  verdict: ${verdict.pass ? 'PASS' : 'FAIL'}  evidence: ${evPath}`);
@@ -606,7 +706,10 @@ for (const spec of selected) {
     overflows: onPost.impact?.overflows, graduated: onPost.graduated,
     computeActive: onPost.computeActive, cpuRecoveryTicks: onPost.cpuRecoveryTicks,
     rosterMismatches: onPost.roster?.mismatches ?? null,
+    // End-of-leg instantaneous counts (kept for continuity with earlier evidence) —
+    // a single sample, which is why ordnanceCensus below is the authoritative field.
     ordnance: { rounds: onPost.rounds, seekers: onPost.seekers, ramDrones: onPost.ramDrones, biters: onPost.biters, total: onPost.ordnanceTotal },
+    ordnanceCensus: { on: onCensus, off: offCensus, claim: LARGE_ORDNANCE_CLAIM, floor: ORDNANCE_FLOOR },
     offSimRate, offP95: q(offDeltas, 0.95), offP99: q(offDeltas, 0.99),
     agree, offFp: offFp.slice(0, 16), onFp: onFp.slice(0, 16),
     pass: verdict.pass, evidence: evPath,
@@ -621,6 +724,11 @@ for (const spec of selected) {
   gate(`scenario ${spec.id}: roster continuity (no dropped units)`, rosterOk, JSON.stringify(onPost.roster?.mismatches)?.slice(0, 200));
   gate(`scenario ${spec.id}: OFF-vs-ON agreement`, agree, 'off=' + offFp.slice(0, 16) + ' on=' + onFp.slice(0, 16));
   gate(`scenario ${spec.id}: zero page errors`, noPageErrors, pageErrors.slice(0, 2).join(' | ').slice(0, 200));
+  // VF-070: throughput gates only prove anything about ordnance cost if ordnance was
+  // actually live. Unset VF_REQUIRE_ORDNANCE keeps the historical gate set (floor 0,
+  // peak is never negative); setting N makes a sustained-ordnance census mandatory.
+  if (ORDNANCE_FLOOR > 0) gate(`scenario ${spec.id}: live ordnance peak >= ${ORDNANCE_FLOOR}`, onCensus.rounds.peak >= ORDNANCE_FLOOR,
+    'peak=' + onCensus.rounds.peak + ' median=' + onCensus.rounds.median + ' regime=' + onCensus.regime);
 }
 
 await browser.close();
