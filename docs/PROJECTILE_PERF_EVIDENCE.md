@@ -108,6 +108,52 @@ exactly this reason) must reproduce the current candidate sequence exactly, or
 the change is a behaviour change and belongs in its own correctness PR with a
 re-baselined golden. Do not fold it into a "bit-identical perf" change.
 
+## The hull broadphase change, shipped: whole-cell provability skip
+
+The fix that satisfies the constraint above without needing a re-baseline: keep the
+row-major cell walk and the per-hull limit test exactly as they are, and discard a
+whole cell when *even its largest hull* cannot reach the query.
+
+`Grid.build` and `Grid.insert` are the only ways into a bucket, so each bucket can carry
+`maxHull` — the largest hull radius stored in that cell, `Infinity` if any member has a
+non-finite radius, reset to 0 alongside the bucket contents by `build`. Hull centres are
+quantised to their cell, so `|qx - x|` is at least the distance from `x` to that cell's
+x-span. When that distance already exceeds `maxHull*1.25 + reach`, no member can pass
+the same limit test the per-hull branch applies, and the cell is dropped unopened.
+Discarding a whole cell cannot reorder what remains, which is exactly the property the
+tie-breaking constraint demands — size-class grids do not have it for free.
+
+Proven before it shipped, in this order:
+
+1. **Order pin captured from unmodified code** (`01298b9`), so the baseline cannot be a
+   fingerprint of the new behaviour. `tools/regress_broadphase_order.mjs` folds
+   `(query geometry, candidate count, candidate ids in order)` over every `nearHull`
+   call, plus `near()` on the hull grid instance adopted by identity.
+2. **Element-by-element equivalence probe:** 433,372 queries, 1,049 ships, 400 ticks.
+   The skip-rule list was compared to the shipped list on every single query —
+   **0 mismatches**, accepted candidates unchanged at 235.5/tick, hull inspections
+   45,172 → 4,410 per tick (**−90.2%**), and 89.9% of the non-empty cells visited are
+   provably skippable.
+3. **After the edit** all three order digests are identical *and* every counter is
+   identical (golden 382,655 queries / 102,058 accepted / 7,156 multi-candidate;
+   seekers 204,710 / 60,411 / 3,223; dense 471,831 / 111,644 / 4), and the
+   `rounds_cpu`, `rounds_seekers` and `rounds_ricochet` fingerprints are unchanged.
+   `projectile` (7 steps) and `core` (60 steps, 566 pass) both green.
+
+Measured effect at 1,000 ships — six alternating matched pairs against a `git archive`
+of `HEAD`, identical timing wrapper on both arms: `nearHull` self time
+**1.607 → 1.017 ms/tick (median, −37%)**, all six round reductions negative (31–45%),
+identical query counts per round. Total tick time 27.49 → 25.33 ms/tick median, which
+is the weaker number on this host (two of six rounds were flat against ±20% noise).
+Method, per-round rows and caveats:
+[`broadphase-hull-cell-skip-20261023.json`](perf_evidence/broadphase-hull-cell-skip-20261023.json).
+
+**What it does not remove.** The walk itself: the ~23k cell probes per tick stay, only
+the per-hull tests inside them go. That residual ~1.0 ms/tick is now mostly `Map.get`.
+Taking it down needs either the same provability argument one level up (a coarse
+super-cell block, also order-preserving) or size-class grids — and those need per-cell
+results merged by insertion sequence to keep the order this suite now pins.
+
 ## The regression net was broken — measured, then repaired
 
 The review asserted that every projectile PR should pass `regress_rounds`,
@@ -161,9 +207,10 @@ constraint above demands.
    coverage floors, the wing-counter and ricochet questions answered with
    measurements, and `regress_rounds`/`regress_pool`/`regress_impact` wired into a
    `projectile` profile instead of being deleted.
-2. **Broadphase query shape.** Attack the 0.53% accept rate: radius-aware hull
-   queries, or a per-size-class index with the candidate order pinned by test.
-   Budget: 2.0 ms/tick at 1,000 ships, `mixed`.
+2. **Broadphase query shape — done above.** The whole-cell provability skip shipped at
+   −37% `nearHull` self time with the candidate sequence pinned before the edit. What
+   is left of the 2.0 ms budget is the cell walk, with the two candidate attacks
+   named there; the next one only starts from a pinned order digest.
 3. **Decompose the inline 3.4 ms.** Largest single item and still unexplained;
    the hypot theory is dead, so it needs the same counter treatment inside the
    swept loop before any restructuring is proposed.

@@ -1,0 +1,80 @@
+{
+  "collected": "2026-10-23",
+  "purpose": "Measure the radius-aware hull broadphase (whole-cell provability skip in Grid.nearHull) and record the evidence that it changed no observable behaviour.",
+  "change": "Grid.build and Grid.insert maintain a per-bucket maxHull (largest hull radius in that cell, Infinity if any member radius is not finite). Grid.nearHull discards a whole cell when the distance from the query point to that cell's span already exceeds maxHull*1.25+reach, i.e. when no member can pass the same limit test the per-hull branch applies. The cell walk order and the per-hull test are untouched, so the accepted candidate sequence is preserved by construction.",
+  "candidate_source": "modular/js/03-main.js (working tree at 01298b9 + this change); monolith ef90404e422a53025d5894f7b0c46138d355d2a68dcf39f319bc98a2db6e6674",
+  "reference_source": "git archive of HEAD (9bac3de) modular/, served on 127.0.0.1:8794",
+  "environment": {
+    "renderer": "canvas (SwiftShader software raster)",
+    "compute": "cpu",
+    "host": "Strix Halo box, dev servers on 127.0.0.1",
+    "caveat": "SwiftShader and shared-browser load are why absolutes here are large. This is NOT hardware-GPU promotion evidence; the nearHull self-time is CPU-side attribution measured identically on both arms."
+  },
+  "correctness": {
+    "order_pin": {
+      "file": "tools/golden/broadphase_order.json",
+      "captured_from": "unmodified code, committed as 01298b9 (test + pin) before the engine edit",
+      "instrument": "tools/regress_broadphase_order.mjs wraps Grid.prototype.nearHull, adopts the receiver as the hull grid by identity (nearHull has exactly one caller), then pins that instance's plain near() too",
+      "fold": "two 32-bit lanes over (query x,y,r,reach quantised, candidate count, candidate ids in order); unsorted, because sorting would hide reordering",
+      "scenarios": {
+        "golden": { "digest": "37e2f9f1139a6c1d", "hullQueries": 382655, "accepted": 102058, "multiCandidateQueries": 7156, "hullNearQueries": 2734, "ticks": 2400 },
+        "seekers": { "digest": "27af534aed5b20a8", "hullQueries": 204710, "accepted": 60411, "multiCandidateQueries": 3223, "hullNearQueries": 2186, "ticks": 1200 },
+        "dense": { "digest": "022430bbc66bef6f", "hullQueries": 471831, "accepted": 111644, "multiCandidateQueries": 4, "hullNearQueries": 5365, "ticks": 600 }
+      },
+      "queriesCompared": 1059196,
+      "orderDecisiveQueries": 10383,
+      "afterChange": "all three digests identical and every counter identical, verified through tools/run_tests.mjs projectile"
+    },
+    "simulation_goldens": {
+      "rounds_cpu.json": "1f978df0efeb6151de502680797788977d47c461957a23fc57b561066c0ce256",
+      "rounds_seekers.json": "cabf9cb59e2dcf871e7c379183404b48d59de61671e407e139b33dc264c3d352",
+      "rounds_ricochet.json": "aac6676d08e3a3740c9f898eb17618ba48f3789136463dd6c996f8851f370c68",
+      "verdict": "all three unchanged after the engine edit (regress_rounds C3/C4/C5, regress_impact I1/I3, and golden_rounds --expect per variant)"
+    },
+    "profiles": {
+      "projectile": "passed, 7 steps, 68 pass, 0 fail, 0 skip, after the change",
+      "core": "see VF_STATUS entry; run after the change"
+    },
+    "headroom_probe": {
+      "note": "Separate in-page probe: for every query, the skip-rule candidate list was compared element-by-element against the shipped nearHull result, then the shipped result was returned so the simulation was unaffected.",
+      "ships": 1049,
+      "ticks": 400,
+      "queries": 433372,
+      "sequenceMismatches": 0,
+      "cellsVisitedPerTick": 10757.9,
+      "cellsSkippedPerTick": 9676.3,
+      "skippedFractionOfVisitedCells": 0.899,
+      "hullInspectionsPerTick": { "before": 45172.1, "after": 4409.6, "reduction": 0.902 },
+      "acceptedCandidatesPerTick": 235.5
+    }
+  },
+  "timing": {
+    "method": "Two arms in one browser (reference 8794, candidate 8742), identical deterministic fixture, measurements ALTERNATING so machine drift hits both arms equally. Each arm reports wall ms/tick for step(400) and self ms of Grid.nearHull under an identical wrapper. Medians over 6 rounds.",
+    "fixture": "setupSustainedBattle({kind:'mixed', ships:1000}), 400 ticks per segment, 6 alternating rounds",
+    "nearHullCallsPerTick": 1604.4,
+    "identicalQueryCountsPerRound": [
+      342916, 641759, 817382, 748957, 616655, 566681
+    ],
+    "rounds": [
+      { "round": 1, "tickRefMs": 14.568, "tickCandMs": 13.55, "nearHullRefMs": 0.912, "nearHullCandMs": 0.498, "reduction": 0.454 },
+      { "round": 2, "tickRefMs": 20.69, "tickCandMs": 20.759, "nearHullRefMs": 1.607, "nearHullCandMs": 0.891, "reduction": 0.446 },
+      { "round": 3, "tickRefMs": 26.706, "tickCandMs": 24.621, "nearHullRefMs": 1.922, "nearHullCandMs": 1.135, "reduction": 0.41 },
+      { "round": 4, "tickRefMs": 27.703, "tickCandMs": 25.334, "nearHullRefMs": 1.793, "nearHullCandMs": 1.071, "reduction": 0.403 },
+      { "round": 5, "tickRefMs": 30.027, "tickCandMs": 26.936, "nearHullRefMs": 1.592, "nearHullCandMs": 1.017, "reduction": 0.361 },
+      { "round": 6, "tickRefMs": 27.486, "tickCandMs": 27.392, "nearHullRefMs": 1.347, "nearHullCandMs": 0.927, "reduction": 0.312 }
+    ],
+    "nearHullMsPerTick": { "referenceMedian": 1.607, "candidateMedian": 1.017, "saving": 0.59, "speedup": 1.58 },
+    "tickMsPerTick": { "referenceMedian": 27.486, "candidateMedian": 25.334, "saving": 2.151, "speedup": 1.085 },
+    "reading": "Every one of the six nearHull reductions is negative and they cluster in 31-45%, which is why the self-time figure is the claim. Total tick time is the weaker number on this box (two of six rounds are flat, host noise is +-20%); -2.15 ms/tick median is consistent with the attribution but should not be quoted alone."
+  },
+  "what_remains": {
+    "cell_walk": "The fix removes per-hull tests inside visited cells, not the walk itself: ~10.8k Map lookups/tick at 1,083-1,604 hull queries/tick remain. That is the residual ~1.0 ms/tick.",
+    "to_remove_the_walk": "Either a coarse super-cell block skip (order-preserving, same provability argument one level up) or size-class grids. Size-class grids change enumeration order unless per-cell results are merged by insertion sequence, which is why tools/golden/broadphase_order.json exists before that work starts.",
+    "not_worthdoing_measured": "Hull-angle trigonometry reuse ceilings at <=0.10 ms/tick and Math.hypot->sqrt at 12 us/tick; see projectile-attribution-20261023.json."
+  },
+  "gates": {
+    "broadphase-order": "tools/regress_broadphase_order.mjs, part of the projectile profile and therefore of compatibility",
+    "command": "node tools/regress_broadphase_order.mjs",
+    "recapture": "node tools/regress_broadphase_order.mjs --capture tools/golden/broadphase_order.json (runs each scenario twice and refuses to write unless the runs agree and every coverage floor is met)"
+  }
+}

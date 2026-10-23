@@ -44,14 +44,14 @@
     "modular/js/37-sci-fi-inspector.js": "45c234bdb7bb5e003669e120eb7c6a353d3cfc21195fbe2b590702dc2948514e",
     "modular/js/39-capital-tactics.js": "fdcd3daf9002e9766321cafd8cf04789fcb77286e8e59dee00409448f1a174ce",
     "modular/js/40-arena-armadas.js": "b99c06d2823a29681e051f4792eccf1fb27c00f0426ff7076156105e6a4fdab2",
-    "modular/js/03-main.js": "6af0f8f1ae306f1618981666e7599bfca89226a97ec2ed2d556e63400876e68b",
+    "modular/js/03-main.js": "db5bc049cf92da6411b83267e38ad21f7cb3af4b978fa4e540f093ebc4158cfa",
     "modular/js/08-v2-ui.js": "d3d8fc493dcf43476451ad1360dc273c19815eab8f1fddbbcd8eda7a978fefb2",
     "modular/js/11-shipyard-ui.js": "51ed2a88f876ce6239c5236d20e333a1e7836c008f42ddf183934a72223bffed",
     "modular/js/22-fleet-studio-ui.js": "4e1fd01e8de6eaef5a046325fd8a368a1c0c20c0a5f7e39e624e69a93489e8ee"
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "b45569f51bcb930d81228cd4ae9014be2a0141aba95e819dfb0d631310692f08",
-    "chars": 1856971
+    "sha256": "ef90404e422a53025d5894f7b0c46138d355d2a68dcf39f319bc98a2db6e6674",
+    "chars": 1858667
   }
 }

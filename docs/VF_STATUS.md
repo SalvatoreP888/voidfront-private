@@ -15,6 +15,27 @@ measured sim 0.10-0.22x and p95 67-117 ms), so it is **NOT PROMOTED to Large**.
 It also corrects the older claim that no hardware-GPU numbers exist at all: they
 exist for this one machine class, and for nothing wider.
 
+**Hull broadphase whole-cell skip (2026-10-23).**
+`Grid.nearHull` answered ~1,600 queries/tick by opening every cell in a box padded to
+the largest hull in the world and then rejecting 99.5% of what it found. Each bucket now
+carries `maxHull` — maintained by `build` and `insert`, the only two write paths — so a
+cell whose nearest possible distance still exceeds `maxHull*1.25 + reach` is dropped
+unopened. Whole cells are discarded rather than re-sorted, so the candidate enumeration
+order that `updateRounds`' strict `t < best` comparison turns into a hit is preserved by
+construction, and that claim is now measured instead of argued. The order pin
+(`tools/golden/broadphase_order.json`, `tools/regress_broadphase_order.mjs`) was captured
+from **unmodified code first**: 1,059,196 queries, 10,383 of them order-decisive. A
+separate probe then compared skip-rule and shipped candidate lists element-by-element on
+433,372 queries — zero mismatches — and after the edit every digest and every counter
+matched, as did the `rounds_cpu`, `rounds_seekers` and `rounds_ricochet` goldens.
+Measured at 1,000 ships over six alternating matched pairs against a `git archive` of
+`HEAD`: `nearHull` 1.607 → 1.017 ms/tick (median, −37%, all six round reductions
+negative), hull inspections per tick −90.2%. What is left of the old 2.0 ms is the cell
+walk (~23k probes/tick, mostly `Map.get`), not the per-hull tests. New step
+`broadphase-order` is part of `projectile`, therefore of `compatibility`. Monolith
+regenerated `b45569f5…` → `ef90404e…` with the manifest refreshed. Evidence:
+[hull cell skip](perf_evidence/broadphase-hull-cell-skip-20261023.json).
+
 **Projectile golden gates repaired (2026-10-23).**
 The net was not merely stale. The committed pin `a80212f390…` matched *neither*
 the pinned vf048 build (`45faa3f3cd…`, today's tool run against a `git archive` of
