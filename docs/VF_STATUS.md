@@ -1,8 +1,52 @@
 # Voidfront current status
 
-Updated 2026-10-13. This is the current navigation/index document. Source
+Updated 2026-10-23. This is the current navigation/index document. Source
 capabilities below are verified against the present modules; completed test
 results belong to the pinned verification reports, not this overview.
+
+**VF069 source: GPU-resident simulation implemented; measured on real hardware;
+Large tier NOT promoted.**
+Steps 0-10 ran on an actual adapter (`amd/rdna-3`, non-fallback, Chrome 155
+headless with `VF_HARDWARE=1`) instead of SwiftShader.
+[VF-069 verification](VF069_RESIDENT_VERIFICATION.md) records the outcome
+plainly: the Large-tier battery (5,000 ships / 25,000 ordnance) misses Gate 1 on
+all eight scenarios (Gate 1 needs sim >=0.98x, p95 <=20 ms, p99 <=40 ms;
+measured sim 0.10-0.22x and p95 67-117 ms), so it is **NOT PROMOTED to Large**.
+It also corrects the older claim that no hardware-GPU numbers exist at all: they
+exist for this one machine class, and for nothing wider.
+
+**Projectile cost attribution (2026-10-23).**
+An external review ranked projectile work with hull-angle trigonometry reuse
+first, explosion scans next and spatial-index replacement last. Measurement
+inverts that order. At 1,000 ships all of `traceHullWide` is 0.083 ms/tick and
+`rayShield`, `detonate` and `emitFragments` never register on the sampling
+profiler, while `Grid.nearHull` costs 2.0 ms/tick and answers 1,328 queries/tick
+that inspect 52,464 hulls to return 274 candidates: a 0.5% accept rate, because
+every query radius is padded by `MAX_R*1.3`, the largest hull in the world.
+Rewriting `Math.hypot` as `sqrt(x*x+y*y)` is worth 12 microseconds per tick, not
+milliseconds. No physics was changed on the strength of this note; counters and
+matched runs are in
+[projectile attribution](perf_evidence/projectile-attribution-20261023.json).
+The same audit found the projectile regression net broken: `historical-golden`
+fails at committed `HEAD` with a byte-identical fingerprint, and
+`regress_rounds`/`regress_pool`/`regress_impact` also fail while belonging to no
+manifest profile. Until that net is repaired, no projectile performance change
+can be called bit-identical.
+
+**Presentation motion time base (2026-10-23).**
+Wrecks, debris chips and particles now draw at the same interpolated instant as
+hulls instead of up to one tick ahead of them, and camera shake follows
+simulation time, so a paused battle stops wobbling and keeps the shake it had
+pending. Interpolation only: no presented frame can show a position past the
+newest committed tick. [Presentation motion time base](MOTION_PRESENTATION.md)
+holds the contract, the per-class time bases, why ordnance deliberately stays on
+the committed tick, and new hardware crossover numbers: real-time holds at 100
+requested ships and is already lost by 150, while `renderScene` is 14-19% of
+frame time. Two browser suites still fail exactly as before this change:
+`open-space`, because `tools/regress_open_space.mjs` still calls the `__origins`
+namespace VF-069 deleted, and `fighter_cinematics`, whose two capture-stability
+checks produce byte-identical digests before and after. Clean `HEAD` fails four
+suites; the two manifest-parity failures are repaired here.
 
 **VF068 source: full armadas and carrier launches implemented; required software gates verified.**
 Default open-space fleets warp in at opposite ends with a 6,400-unit clear
@@ -14,8 +58,9 @@ All 163 required gates are verified through the complete release and archive
 follow-up, including two actual 900-second, 2,000-ship endurance passes. The
 [verification record](VF068_VERIFICATION.md) retains all failed attempts and
 format-comparison corrections. GitHub's Windows job did not start because of
-an account billing/spending-limit error. Hardware 60 FPS remains
-unqualified.
+an account billing/spending-limit error. Release-wide hardware 60 FPS remains
+unqualified; the measurements that do exist for one device class are linked
+below and in [VF-069](VF069_RESIDENT_VERIFICATION.md).
 
 **VF067 source: required software qualification complete; merged.**
 The final `fa6f06e` runtime passes 157 required release suites, both actual
@@ -96,6 +141,12 @@ auto-update and hardware qualification remain separate work.
 
 ## Verification and promotion limits
 
+- [VF-069 resident verification](VF069_RESIDENT_VERIFICATION.md): GPU-resident
+  simulation measured on `amd/rdna-3` hardware, the Large-tier battery result
+  and the promotion refusal that follows from it.
+- [Presentation motion time base](MOTION_PRESENTATION.md): which instant a
+  rendered frame draws, the per-class interpolation rule, shake on simulation
+  time, and measured presentation cost on hardware.
 - [VF-065 expansion verification](VF065_EXPANSION_VERIFICATION.md): implementation
   inventory, exact preservation baseline, completed required software profiles,
   both-build counterplay and two 900-second soaks, with complete decodable raw
@@ -135,7 +186,10 @@ auto-update and hardware qualification remain separate work.
   not automatic claims about current hardware support.
 
 CPU/Canvas and SwiftShader measurements do not qualify real hardware GPU
-performance. Adapter absence/skips must be explicit; `VF_REQUIRE_GPU=1` rejects
+performance. Real hardware measurements do exist for one device class
+(`amd/rdna-3`) in [VF-069](VF069_RESIDENT_VERIFICATION.md) and
+[MOTION_PRESENTATION.md](MOTION_PRESENTATION.md); they qualify that device and no
+other. Adapter absence/skips must be explicit; `VF_REQUIRE_GPU=1` rejects
 missing requested GPU coverage. A passing software or shortened soak profile
 cannot replace the required hardware/long-run release evidence. Owner license
 selection and release/signing decisions remain outstanding as documented in

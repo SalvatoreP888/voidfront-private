@@ -1,0 +1,99 @@
+{
+  "collected": "2026-10-23",
+  "purpose": "Attribute projectile (updateRounds) tick cost and test the priority list in the external projectile-performance review. Read-only probes; no source in this repository was modified to produce these numbers.",
+  "candidate_source": "modular/js/03-main.js (working tree, motion presentation edits; simulation path unchanged)",
+  "environment": {
+    "renderer": "canvas (SwiftShader software raster)",
+    "compute": "cpu",
+    "host": "Strix Halo box, dev servers on 127.0.0.1",
+    "caveat": "Absolute per-tick ms drift with machine load (step p50 measured 40.5 ms and 60-73 ms on the same build). Ratios inside one profile run are the trustworthy quantity, not cross-run absolutes."
+  },
+  "workload_a": {
+    "command": "VF_KIND=mixed VF_PROFILE_SHIPS=1000 VF_WARM=180 VF_TICKS=400 VF_AUTONOMOUS=1 node tools/profile_v3.mjs",
+    "evidence": "_scratch/vf070/projectile/projectile-1000-cpu.json",
+    "status": {"ships": 1043, "rounds": 2096, "wrecks": 190, "tick": 580},
+    "stage_p50_ms": {"step": 40.5, "movement": 16.0, "updateRounds": 9.1, "arsenals": 7.0, "shipContacts": 2.5, "updateWrecks": 0.3},
+    "updateRounds_attribution_ms_per_tick": {
+      "inclusive": 7.63,
+      "inline_loop_self": 3.40,
+      "Grid.nearHull": 2.008,
+      "Grid.near_statics_and_debris": 0.713,
+      "interceptCandidate": 0.309,
+      "droneBlockContact": 0.237,
+      "Grid.near@338": 0.164,
+      "initRound": 0.133,
+      "damageHull": 0.125,
+      "impactNoteProjectile": 0.099,
+      "traceHullWide": 0.083,
+      "rayShield": "below profile top-10 cutoff (<0.05)",
+      "detonate": "below profile top-10 cutoff (<0.05)",
+      "emitFragments": "below profile top-10 cutoff (<0.05)",
+      "slabTrace": "below profile top-10 cutoff (<0.05)"
+    }
+  },
+  "workload_b": {
+    "command": "VF_KIND=machine VF_PROFILE_SHIPS=1000 VF_WARM=180 VF_TICKS=300 VF_AUTONOMOUS=1 node tools/profile_v3.mjs",
+    "evidence": "_scratch/vf070/projectile/projectile-1000-machine-cpu.json",
+    "updateRounds_attribution_ms_per_tick": {
+      "inclusive": 3.0,
+      "inline_loop_self": 1.382,
+      "Grid.nearHull": 0.774,
+      "Grid.near_statics_and_debris": 0.294,
+      "damageHull": 0.071,
+      "interceptCandidate": 0.07,
+      "impactProjectile": 0.052,
+      "traceHullWide": "not sampled",
+      "rayShield": "not sampled",
+      "detonate": "not sampled",
+      "emitFragments": "not sampled"
+    }
+  },
+  "broadphase_counters": {
+    "method": "Instrumented copy of the app in _scratch (Grid.near / Grid.nearHull counters only, results unchanged); never written into this repository.",
+    "call_site": "03-main.js:3527 sg.nearHull(mx,my,travel/2+MAX_R*1.3+24,travel/2+p.r+8,scratch) - the only nearHull call site in the codebase",
+    "queriesPerTick": 1327.6,
+    "radiusFormula": "travel/2 + MAX_R*1.3 + 24",
+    "maxR": 248,
+    "gridCell": 220,
+    "avgRadiusPx": 351.8,
+    "minRadiusPx": 346.4,
+    "maxRadiusPx": 361.1,
+    "cellsVisitedPerQuery": 17.65,
+    "maxCellsPerQuery": 25,
+    "shipsInspectedPerQuery": 39.52,
+    "candidatesReturnedPerQuery": 0.21,
+    "acceptRate": 0.0053,
+    "cellsVisitedPerTick": 23431,
+    "shipsInspectedPerTick": 52464,
+    "reading": "52,464 per-ship distance rejects per tick produce ~274 candidates. Every query is padded to the world's largest hull while almost all candidates are fighters."
+  },
+  "hypot_experiment": {
+    "hypothesis": "Math.hypot in the round loop dominates inline updateRounds time.",
+    "method_1_counters": "Per-site counters around all 11 Math.hypot sites inside updateRounds (instrumented copy).",
+    "callsPerTick_total": 2321,
+    "callsPerTick_bySite": {"travel_per_subiteration": 1462.5, "fragment_candidate_reject": 738.5, "hull_candidate_reject": 119.7, "cold_or_untaken_branches": 0},
+    "ns_math_hypot": 13.45,
+    "ns_sqrt_x2_plus_y2": 8.2,
+    "method_2_matched_pair": "2x baseline (port 8742) vs 2x sqrt-patched copy (port 8763), tools/profile_v3.mjs, seed 79321; evidence _scratch/vf070/hypot/hypot-{baseline,sqrt}-{1,2}.json",
+    "matched_pair_result": "updateRounds p50 baseline 15.05 vs sqrt 12.65 ms, but movement p50 moved 28.95 -> 27.2 ms in the same runs: environment noise (+/-20%) exceeds the effect.",
+    "ceiling_ms_per_tick": 0.012,
+    "verdict": "REJECTED by measurement. V8 Math.hypot is a fast builtin (13.45 ns); the whole class of hypot rewrites is worth ~12 microseconds per tick."
+  },
+  "review_priority_ceilings_ms_per_tick": {
+    "review_PR1_trig_reuse_rayShield_traceHullWide": "<=0.10 (traceHullWide 0.083 self + rayShield below the sampling floor, workload A)",
+    "review_PR1_hoist_t0_t1": "~0 (2 divisions per hull candidate; only ~120 hull candidates/tick)",
+    "review_PR2_fragment_registry": "<0.05 in both workloads; avg live fragments 1.26, emitFragments never sampled",
+    "review_PR2_detonates_voxel_index_cache": "<0.05 in both workloads; detonate never sampled",
+    "review_PR3_swept_broadphase": "2.0 (mixed) / 0.77 (machine), i.e. 26% of projectile time - the only reviewed item with budget behind it",
+    "measured_hypot_rewrite": 0.012
+  },
+  "gates": {
+    "historical_golden_command": "node tools/golden_rounds.mjs --expect tools/golden/rounds_cpu.json",
+    "historical_golden_result": "FAIL on working tree AND FAIL at committed HEAD (port 8753) with byte-identical fingerprint 5b9d259f1c0d954db8aedf4f5692b7db9345780be314f3108cc0ce105c751f06 vs expected a80212f3907adca4b8972b58666e7c5f7ec482a518ce158d2196152674dca4d0. Pre-existing, not caused by uncommitted presentation work.",
+    "regress_rounds": "FAIL (2) - and present in 0 test-manifest profiles",
+    "regress_pool": "FAIL (1) - and present in 0 test-manifest profiles",
+    "regress_impact": "FAIL (2) - and present in 0 test-manifest profiles",
+    "suspicious_detail": "wing counters in the golden scenario collapsed to zero versus the recorded baseline: proximityBursts 17->0, seekerShieldHits 17->0, seekerHits 258->0, while generic scenario drift (ships 530->636, rounds 118->192) explains the rest. Untested because nothing gates these suites.",
+    "consequence": "There is currently no passing projectile bit-identity gate, so no projectile performance change can be proven non-semantic until the net is repaired."
+  }
+}

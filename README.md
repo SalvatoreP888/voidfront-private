@@ -8,9 +8,11 @@ CPU reference path plus WebGPU-accelerated motion/contact paths, Canvas 2D
 fallback renderer, deterministic regression fixtures.
 
 > **Status (2026-10-13):** private pre-release. Performance evidence uses
-> **CPU/Canvas or software rendering (SwiftShader)** — no hardware-GPU
-> numbers exist yet. Do not quote FPS or battle-size support claims beyond
-> `docs/ALPHA_ENVELOPE.md`. No open-source license has been chosen yet; see
+> **CPU/Canvas or software rendering (SwiftShader)**, and most suites still run
+> that way. Real hardware-GPU numbers now exist for one machine class
+> (`amd/rdna-3`, non-fallback) in `docs/VF069_RESIDENT_VERIFICATION.md` and
+> `docs/MOTION_PRESENTATION.md`; they qualify that device, not a release. Do not
+> quote FPS or battle-size support claims beyond `docs/ALPHA_ENVELOPE.md`. No open-source license has been chosen yet; see
 > `LICENSE_DEFERRED.md` — **do not redistribute** until the owner picks one.
 
 Current implementation and qualification limits: [current status](docs/VF_STATUS.md).
