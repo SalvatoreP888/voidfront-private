@@ -108,37 +108,59 @@ exactly this reason) must reproduce the current candidate sequence exactly, or
 the change is a behaviour change and belongs in its own correctness PR with a
 re-baselined golden. Do not fold it into a "bit-identical perf" change.
 
-## The regression net is currently broken
+## The regression net was broken — measured, then repaired
 
 The review asserted that every projectile PR should pass `regress_rounds`,
-`regress_pool`, `regress_impact`. Those files exist and all three fail today, on
-unmodified code, and none of them appears in any profile in
-`tools/test-manifest.mjs`:
+`regress_pool`, `regress_impact`. All three failed on unmodified code and none
+appeared in any profile in `tools/test-manifest.mjs`. Both open questions are now
+answered with measurements instead of argument.
 
-| Gate | State |
+| Finding | Evidence |
 | --- | --- |
-| `historical-golden` (`tools/golden_rounds.mjs --expect tools/golden/rounds_cpu.json`, in compatibility and release) | FAIL on the working tree and FAIL at committed `HEAD`, byte-identical fingerprint `5b9d259f1c0d95...` against expected `a80212f3907adc...` |
-| `tools/regress_rounds.mjs` | FAIL (2), in 0 profiles |
-| `tools/regress_pool.mjs` | FAIL (1), in 0 profiles |
-| `tools/regress_impact.mjs` | FAIL (2), in 0 profiles |
+| The committed pin matched **neither** build | `tools/perf_evidence/golden-drift-20261023.json`: the stored pin `a80212f390…` is not the pinned vf048 build (`45faa3f3cd…`, today's tool run against a `git archive` of `8269b4a2`) and not the candidate (`1f978df0ef…`). `historical-golden` was red before this change and would have stayed red for the next author too. |
+| Wing counters are zero **by design**, not by decay | Only human-faction, non-militia `fighter` hulls get an interceptor (`initInterceptor`), and a blaster fighter never does — `regress_fighter_blasters.mjs` asserts exactly that. Blaster fighters are the v3 default (`reset(…, newBlasters=newCompact)`). With `setFighterBlasters(false)` applied *after* the reset, the same battle gives 35 interceptors, 30 seeker launches, 13 seeker hits, 16 shield hits. |
+| Ricochets are off by default too, and also reachable | `weapon.ricochet` comes from a legacy kit (`WEAPONS[key]`) or `part.kind==='cannon'`; the arsenal refit re-arms `cannon` as `burstCannon`, and every refit-built weapon carries `ricochet:false` (`nativeWeapon` returns the base kit only for non-refit parts). Across `mixed`/`militia`/`capital`/`machine` at 400 ships and 420 ticks: 0 ricochets and 0 rounds carrying the flag, while penetration and spall work normally. |
+| So the golden had been pinning "nothing happened" | Five wing counters sat at zero for hundreds of commits. A fingerprint over zeros cannot detect a seeker bug, which is precisely why nobody noticed the coverage disappearing. |
 
-Most of the diff is ordinary scenario drift (ships 530 to 636, rounds 118 to
-192, RNG state advanced). One part is not: the golden scenario's wing counters
-collapse to zero against the recorded baseline, `proximityBursts` 17 to 0,
-`seekerShieldHits` 17 to 0, `seekerHits` 258 to 0. That may be an intentional
-weapon-family change or a genuine regression. Nothing tests it, which is exactly
-why nobody knows.
+**Repair.**
 
-Because `historical-golden` is red, there is presently no passing projectile
-bit-identity gate. Any claim that a projectile performance change is
-non-semantic would be unfalsifiable. Repair the net first.
+- `tools/golden_rounds.mjs` gained rule-set **variants** (`default`, `seekers`,
+  `ricochet`), each with a **coverage floor** enforced in every mode including
+  capture: a scenario whose counters fall to zero now fails instead of being
+  recorded as a baseline. The wing payload also gained `seekerLaunches` and
+  `dronesLaunched`, so a zero distinguishes "never fired" from "fired and missed".
+- `--capture <path>` replaces the shell redirect. It runs the scenario twice,
+  refuses to write unless both runs agree, and refuses to write a scenario that
+  missed a coverage floor. All four goldens were captured that way; the two variant
+  fingerprints matched independent single runs byte for byte.
+- Goldens: `rounds_cpu.json` (candidate, `1f978df0ef…`), `rounds_seekers.json`
+  (`cabf9cb59e…`, 266 launches / 124 hits / 45 shield hits),
+  `rounds_ricochet.json` (`aac6676d08…`, 2 ricochets), and `rounds_cpu_vf048.json`
+  (`45faa3f3cd…`), which `historical-golden` now compares against the vf048 build
+  it was actually captured from.
+- `regress_rounds` keeps C2 honest about the shipped rule set — ricochets and
+  seeker launches are now pinned *at zero*, so re-enabling either is noticed — and
+  adds C4 seeker coverage and C5 ricochet coverage. `regress_rounds`,
+  `regress_pool` and `regress_impact` each report 0 fail, 0 skip.
+- `tools/test-manifest.mjs` gained the `projectile` profile: `rounds`, `pool`,
+  `impact` plus one golden expect per variant, and `projectile` is part of
+  `compatibility`.
+
+One gap remains and is now visible instead of hidden: `dronesLaunched` is 0 in
+every variant, because ram-drone launches belong to a sandbox option that no
+scenario turns on. Recorded rather than papered over.
+
+For the perf work that follows this matters: the default golden now pins the
+candidate exactly, so a change that alters candidate enumeration order shows up as
+a fingerprint mismatch on an otherwise green-to-green run — the gate the ordering
+constraint above demands.
 
 ## Ordering that follows from this
 
-1. **Gate repair, blocking.** Re-baseline or explain `tools/golden/rounds_cpu.json`,
-   decide the wing-counter question with evidence, then either wire
-   `regress_rounds`/`regress_pool`/`regress_impact` into a manifest profile or
-   delete them so nobody cites a suite that cannot pass.
+1. **Gate repair, blocking — done above.** Goldens re-baselined per rule set with
+   coverage floors, the wing-counter and ricochet questions answered with
+   measurements, and `regress_rounds`/`regress_pool`/`regress_impact` wired into a
+   `projectile` profile instead of being deleted.
 2. **Broadphase query shape.** Attack the 0.53% accept rate: radius-aware hull
    queries, or a per-size-class index with the candidate order pinned by test.
    Budget: 2.0 ms/tick at 1,000 ships, `mixed`.

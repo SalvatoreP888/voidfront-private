@@ -1,0 +1,221 @@
+{
+ "captured": "2026-10-23T12:24:00.719Z",
+ "note": "Each column is the sha256 of that payload under the canonical recipe. The reference column was captured by running today's tool against the frozen vf048 modular/ build, so it is comparable with the candidate column.",
+ "referenceBuild": {
+  "name": "vf048",
+  "commit": "8269b4a2f350563a93edcd6f3088c028624fc13d",
+  "capturedWith": "tools/golden_rounds.mjs --variant default --capture"
+ },
+ "fingerprints": {
+  "committedPin": "a80212f3907adca4b8972b58666e7c5f7ec482a518ce158d2196152674dca4d0",
+  "committedPinRehashed": "a80212f3907adca4b8972b58666e7c5f7ec482a518ce158d2196152674dca4d0",
+  "vf048ReferenceBuild": "45faa3f3cdea72f20bf2d88ae842dfff2be5d984f2430b88b3b386ad896653ae",
+  "candidate": "1f978df0efeb6151de502680797788977d47c461957a23fc57b561066c0ce256",
+  "candidateSeekersVariant": "cabf9cb59e2dcf871e7c379183404b48d59de61671e407e139b33dc264c3d352",
+  "candidateRicochetVariant": "aac6676d08e3a3740c9f898eb17618ba48f3789136463dd6c996f8851f370c68"
+ },
+ "agreement": {
+  "pinEqualsVf048": false,
+  "pinEqualsCandidate": false
+ },
+ "coverage": {
+  "vf048Default": {
+   "seekerLaunches": 388,
+   "seekerHits": 258,
+   "ricochets": 28
+  },
+  "candidateDefault": {
+   "seekerLaunches": 0,
+   "seekerHits": 0,
+   "ricochets": 0
+  },
+  "candidateSeekers": {
+   "seekerLaunches": 266,
+   "seekerHits": 124,
+   "seekerShieldHits": 45
+  },
+  "candidateRicochet": {
+   "ricochets": 2
+  }
+ },
+ "fields": [
+  {
+   "key": "chips",
+   "committedPin": 278,
+   "vf048Reference": 278,
+   "candidate": 194
+  },
+  {
+   "key": "combat.explosions",
+   "committedPin": 322,
+   "vf048Reference": 322,
+   "candidate": 34
+  },
+  {
+   "key": "combat.penetrations",
+   "committedPin": 146,
+   "vf048Reference": 146,
+   "candidate": 33
+  },
+  {
+   "key": "combat.ricochets",
+   "committedPin": 28,
+   "vf048Reference": 28,
+   "candidate": 0
+  },
+  {
+   "key": "combat.shieldBreaks",
+   "committedPin": 7,
+   "vf048Reference": 7,
+   "candidate": 7
+  },
+  {
+   "key": "combat.shieldHits",
+   "committedPin": 267,
+   "vf048Reference": 267,
+   "candidate": 217
+  },
+  {
+   "key": "combat.spall",
+   "committedPin": 923,
+   "vf048Reference": 923,
+   "candidate": 18
+  },
+  {
+   "key": "escalation.bioShots",
+   "committedPin": 606,
+   "vf048Reference": 606,
+   "candidate": 950
+  },
+  {
+   "key": "escalation.cancelled",
+   "committedPin": 14,
+   "vf048Reference": 14,
+   "candidate": 26
+  },
+  {
+   "key": "escalation.children",
+   "committedPin": 132,
+   "vf048Reference": 132,
+   "candidate": 186
+  },
+  {
+   "key": "escalation.clusters",
+   "committedPin": 22,
+   "vf048Reference": 22,
+   "candidate": 31
+  },
+  {
+   "key": "escalation.combos",
+   "committedPin": 0,
+   "vf048Reference": 0,
+   "candidate": 1
+  },
+  {
+   "key": "escalation.machineIntercepts",
+   "committedPin": 0,
+   "vf048Reference": 0,
+   "candidate": 0
+  },
+  {
+   "key": "escalation.railShots",
+   "committedPin": 29,
+   "vf048Reference": 29,
+   "candidate": 6
+  },
+  {
+   "key": "escalation.shots",
+   "committedPin": 635,
+   "vf048Reference": 635,
+   "candidate": 956
+  },
+  {
+   "key": "kills.0",
+   "committedPin": 97,
+   "vf048Reference": 97,
+   "candidate": 38
+  },
+  {
+   "key": "kills.1",
+   "committedPin": 21,
+   "vf048Reference": 21,
+   "candidate": 23
+  },
+  {
+   "key": "rngState",
+   "committedPin": 3475106271,
+   "vf048Reference": 3475106271,
+   "candidate": 1625013047
+  },
+  {
+   "key": "rounds",
+   "committedPin": 118,
+   "vf048Reference": 118,
+   "candidate": 192
+  },
+  {
+   "key": "ships",
+   "committedPin": 530,
+   "vf048Reference": 530,
+   "candidate": 636
+  },
+  {
+   "key": "shipsAlive",
+   "committedPin": 530,
+   "vf048Reference": 530,
+   "candidate": 636
+  },
+  {
+   "key": "sim",
+   "committedPin": 40,
+   "vf048Reference": 40,
+   "candidate": 40
+  },
+  {
+   "key": "wing.droneImpacts",
+   "committedPin": 0,
+   "vf048Reference": 0,
+   "candidate": 0
+  },
+  {
+   "key": "wing.dronesLaunched",
+   "vf048Reference": 0,
+   "candidate": 0
+  },
+  {
+   "key": "wing.missilesIntercepted",
+   "committedPin": 0,
+   "vf048Reference": 0,
+   "candidate": 0
+  },
+  {
+   "key": "wing.proximityBursts",
+   "committedPin": 17,
+   "vf048Reference": 17,
+   "candidate": 0
+  },
+  {
+   "key": "wing.seekerHits",
+   "committedPin": 258,
+   "vf048Reference": 258,
+   "candidate": 0
+  },
+  {
+   "key": "wing.seekerLaunches",
+   "vf048Reference": 388,
+   "candidate": 0
+  },
+  {
+   "key": "wing.seekerShieldHits",
+   "committedPin": 17,
+   "vf048Reference": 17,
+   "candidate": 0
+  },
+  {
+   "key": "wrecks",
+   "committedPin": 44,
+   "vf048Reference": 44,
+   "candidate": 24
+  }
+ ]
+}

@@ -15,6 +15,26 @@ measured sim 0.10-0.22x and p95 67-117 ms), so it is **NOT PROMOTED to Large**.
 It also corrects the older claim that no hardware-GPU numbers exist at all: they
 exist for this one machine class, and for nothing wider.
 
+**Projectile golden gates repaired (2026-10-23).**
+The net was not merely stale. The committed pin `a80212f390…` matched *neither*
+the pinned vf048 build (`45faa3f3cd…`, today's tool run against a `git archive` of
+`8269b4a2`) nor the candidate (`1f978df0ef…`), and five wing counters had been
+pinned at zero for hundreds of commits. Those zeros are the shipped rule set, not
+decay: interceptor seekers exist only on non-blaster human fighters, and the
+arsenal refit re-arms `cannon` as `burstCannon`, which carries `ricochet:false` —
+so the default scenario structurally could not fire either subsystem it claimed to
+cover. `tools/golden_rounds.mjs` now runs rule-set **variants** (`default`,
+`seekers`, `ricochet`) with **coverage floors** enforced in every mode including
+capture; `--capture` refuses to write a baseline unless two runs agree; and the
+wing payload records `seekerLaunches`/`dronesLaunched`, so a zero now means "never
+fired" instead of "fired and missed". Four goldens are pinned, including
+`rounds_cpu_vf048.json`, which lets `historical-golden` audit the build it names.
+`regress_rounds` pins the shipped zeros in C2 and covers both subsystems in the new
+C4/C5 runs; with `regress_pool` and `regress_impact` they form the new `projectile`
+profile — 6 steps, passed, and part of `compatibility`. Ram-drone launches stay
+uncovered: `dronesLaunched` is 0 in every variant because no scenario enables that
+sandbox option. Evidence: [golden drift](perf_evidence/golden-drift-20261023.json).
+
 **Projectile cost attribution (2026-10-23).**
 An external review ranked projectile work with hull-angle trigonometry reuse
 first, explosion scans next and spatial-index replacement last. Measurement
@@ -27,11 +47,10 @@ Rewriting `Math.hypot` as `sqrt(x*x+y*y)` is worth 12 microseconds per tick, not
 milliseconds. No physics was changed on the strength of this note; counters and
 matched runs are in
 [projectile attribution](perf_evidence/projectile-attribution-20261023.json).
-The same audit found the projectile regression net broken: `historical-golden`
-fails at committed `HEAD` with a byte-identical fingerprint, and
-`regress_rounds`/`regress_pool`/`regress_impact` also fail while belonging to no
-manifest profile. Until that net is repaired, no projectile performance change
-can be called bit-identical.
+That audit also found the projectile regression net broken — `historical-golden`
+red at committed `HEAD`, and `regress_rounds`/`regress_pool`/`regress_impact`
+failing while belonging to no manifest profile. The entry above records the repair,
+so a projectile performance change can be held against a gate that actually runs.
 
 **Presentation motion time base (2026-10-23).**
 Wrecks, debris chips and particles now draw at the same interpolated instant as

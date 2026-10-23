@@ -8,13 +8,21 @@
 //      300-tick chunks via __test.step; asserts all ship/projectile positions finite,
 //      zero visual overlap pairs, zero console/page errors, and rounds.length > 0
 //      sampled mid-run.
-//   C2 activity counters — after the fight: combatStats.ricochets > 0,
-//      combatStats.penetrations > 0, fragments fired (combatStats.spall > 0).
+//   C2 activity counters — after the fight: penetrations > 0 and fragments fired
+//      (spall > 0), plus pins that ricochets and seeker launches ARE zero under the
+//      shipped rule set, because the arsenal refit and blaster fighters make those
+//      two paths unreachable by default. Those subsystems are covered by C4/C5.
 //   C3 golden compare — the SAME deterministic scenario as tools/golden_rounds.mjs,
 //      compared against tools/golden/rounds_cpu.json when present. SKIPs with capture
 //      instructions when the golden has not been produced yet (the orchestrator
 //      captures it first):
-//        node tools/golden_rounds.mjs > tools/golden/rounds_cpu.json
+//        node tools/golden_rounds.mjs --capture tools/golden/rounds_cpu.json
+//   C4 seeker coverage — re-runs the battle with fighter blasters off (the v3 default
+//      gives blaster fighters no interceptor) and pins tools/golden/rounds_seekers.json
+//      plus a coverage floor: seekers must actually launch and land.
+//   C5 ricochet coverage — re-runs the battle with the armament refit off (only an
+//      un-refitted 'cannon' mount can still skip off armor) and pins
+//      tools/golden/rounds_ricochet.json plus a coverage floor: ricochets > 0.
 //
 // Run: node tools/regress_rounds.mjs
 //   (requires `node tools/serve.mjs` serving modular/ at VF_BASE_URL, default
@@ -29,7 +37,7 @@ import {
   selectComputeBackend, probeAdapter, readRuntimeInfo,
   createReporter, printRunHeader, logBackendStatus,
 } from './harness.mjs';
-import { captureScenario, computeFingerprint, printDetailDiff, SCENARIO } from './golden_rounds.mjs';
+import { captureScenario, computeFingerprint, printDetailDiff, coverageFailures, VARIANTS, SCENARIO } from './golden_rounds.mjs';
 
 const BASE = resolveBaseUrl();
 const referenceArg=process.argv.find(arg=>arg.startsWith('--reference='));
@@ -76,9 +84,18 @@ if (run) {
 
   // ---- C2: activity counters after the fight --------------------------------
   const c = run.detail.combat || {};
-  check('C2 ricochets > 0 (combatStats.ricochets)', c.ricochets > 0, 'combat=' + JSON.stringify(c));
+  // The shipped rule set cannot ricochet: the arsenal refit re-arms every cannon
+  // mount as burstCannon and refit-built weapons carry ricochet:false. That is
+  // pinned here so a future loadout that re-enables it is noticed, and the
+  // mechanic itself is covered by the C5 un-refitted variant.
+  check('C2 ricochets are zero under the refit (coverage lives in C5)', c.ricochets === 0,
+    'ricochets=' + c.ricochets + ' combat=' + JSON.stringify(c));
   check('C2 penetrations > 0 (combatStats.penetrations)', c.penetrations > 0, 'penetrations=' + c.penetrations);
   check('C2 fragments fired (combatStats.spall > 0)', c.spall > 0, 'spall=' + c.spall + ' chips=' + run.detail.chips);
+  // Guided seekers need a non-blaster fighter, so the default scenario is pinned at
+  // zero launches and C4 owns that subsystem.
+  check('C2 seeker launches are zero under blaster fighters (coverage lives in C4)',
+    run.detail.wing.seekerLaunches === 0, 'seekerLaunches=' + run.detail.wing.seekerLaunches);
 
   // ---- C3: golden fingerprint compare ---------------------------------------
   let goldenText = null;
@@ -101,6 +118,46 @@ if (run) {
       if (!ok && golden.detail) printDetailDiff('golden', golden.detail, 'current', run.detail);
       console.log('     fingerprint: ' + fp);
     }
+  }
+}
+
+// ---- C4/C5: subsystems the shipped rule set switches off ---------------------
+// The default scenario structurally cannot reach guided seekers (blaster fighters
+// carry no interceptor — tools/regress_fighter_blasters.mjs asserts that) or armor
+// ricochets (the arsenal refit re-arms cannons with ricochet:false). Both are still
+// reachable through their documented toggles, so each gets its own rule-set variant
+// and its own pinned golden rather than a comfortable zero in the default fingerprint.
+for (const [id, name] of [['C4', 'seekers'], ['C5', 'ricochet']]) {
+  const variant = VARIANTS[name];
+  const goldenFile = variant.golden.split('/').pop();
+  const errorsBefore = errors.length;
+  let vrun = null, verr = '';
+  try { vrun = await captureScenario(p, errors, { variant: name }); }
+  catch (e) { verr = String((e && e.message) || e).slice(0, 300); }
+  check(id + ' ' + variant.label + ' scenario ran (' + SCENARIO.steps + ' ticks)', !!vrun, verr);
+  if (!vrun) continue;
+  check(id + ' zero console/page errors during the variant run', errors.length === errorsBefore,
+    errors.slice(errorsBefore, errorsBefore + 2).join(' | '));
+  // The whole point of the variant: if its counters fall to zero again, say so
+  // loudly instead of shipping a fingerprint that pins "nothing happened".
+  const uncovered = coverageFailures(name, vrun.detail);
+  check(id + ' scenario still exercises its subsystem', uncovered.length === 0, uncovered.join(' | '));
+  let vgolden = null;
+  try {
+    vgolden = JSON.parse(fs.readFileSync(new URL('./golden/' + goldenFile, import.meta.url), 'utf8')
+      .trim().split(/\r?\n/).filter(Boolean).pop());
+  } catch { vgolden = null; }
+  if (!vgolden || typeof vgolden.fingerprint !== 'string') {
+    skip(id + ' fingerprint matches tools/golden/' + goldenFile,
+      'golden not captured yet — node tools/golden_rounds.mjs --variant ' + name
+      + ' --capture tools/golden/' + goldenFile);
+  } else {
+    const fp = computeFingerprint(vrun.detail);
+    const ok = check(id + ' fingerprint matches tools/golden/' + goldenFile, fp === vgolden.fingerprint,
+      'actual=' + fp + ' expected=' + vgolden.fingerprint);
+    if (!ok) printDetailDiff('golden', vgolden.detail, 'current', vrun.detail);
+    console.log('     ' + name + ' fingerprint: ' + fp
+      + ' seekerLaunches=' + vrun.detail.wing.seekerLaunches + ' ricochets=' + vrun.detail.combat.ricochets);
   }
 }
 

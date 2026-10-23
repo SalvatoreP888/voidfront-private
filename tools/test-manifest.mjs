@@ -72,6 +72,23 @@ const standalone = ['frontier','fleet_studio','dramatic_destruction','new_factio
   return browser(`standalone-${name}`, `tools/regress_${name}.mjs`, {app:'standalone', env:{...env, VF_APP_PATH:'Voidfront_Ancients_Ascendant.html'},
     reports:archiveCase?.[3] ? [archiveCase[3]] : name === 'shipyard' ? ['VF_SHIPYARD_REPORT'] : name === 'damage_presentation' ? ['VF_DAMAGE_REPORT'] : name === 'armaments' ? ['VF_ARMAMENT_REPORT'] : name === 'input_ui' ? ['VF_INPUT_UI_REPORT'] : name === 'fighter_cinematics' ? ['VF_FIGHTER_REPORT'] : []});
 });
+// Projectile regression net: the three suites that pin fixed-tick ordnance
+// behaviour, plus one golden expect per rule-set variant. Each golden is compared
+// against the build it was captured from, so no step claims a fingerprint it has
+// not measured. The variants exist because the shipped rule set structurally
+// disables interceptor seekers and armor ricochets; without them the default
+// fingerprint pinned both subsystems at zero.
+const projectile = [
+  browser('rounds', 'tools/regress_rounds.mjs'),
+  browser('pool', 'tools/regress_pool.mjs'),
+  browser('impact', 'tools/regress_impact.mjs'),
+  node('golden-rounds-default', 'tools/golden_rounds.mjs',
+    {browser:true, args:['tools/golden_rounds.mjs','--expect','tools/golden/rounds_cpu.json']}),
+  node('golden-rounds-seekers', 'tools/golden_rounds.mjs',
+    {browser:true, args:['tools/golden_rounds.mjs','--variant','seekers','--expect','tools/golden/rounds_seekers.json']}),
+  node('golden-rounds-ricochet', 'tools/golden_rounds.mjs',
+    {browser:true, args:['tools/golden_rounds.mjs','--variant','ricochet','--expect','tools/golden/rounds_ricochet.json']}),
+];
 const compatibility = [...archive, browser('armaments', 'tools/regress_armaments.mjs', {reports:['VF_ARMAMENT_REPORT']}), ...standalone,
   browser('standalone-sci-fi-fleets','tools/regress_sci_fi_fleets.mjs',{app:'standalone',env:{VF_APP_PATH:'Voidfront_Ancients_Ascendant.html',VF_SCI_FI_REFERENCE_URL:'$vf064'}}),
   browser('standalone-sci-fi-counterplay','tools/regress_sci_fi_counterplay.mjs',{app:'standalone',env:{VF_APP_PATH:'Voidfront_Ancients_Ascendant.html'}}),
@@ -83,8 +100,11 @@ const compatibility = [...archive, browser('armaments', 'tools/regress_armaments
   browser('standalone-capital-advance','tools/regress_capital_advance.mjs',{app:'standalone',env:{VF_APP_PATH:'Voidfront_Ancients_Ascendant.html',VF_REFERENCE_URL:'$vf066'},reports:['VF_CAPITAL_REPORT']}),
   browser('standalone-spent-hulks','tools/regress_spent_hulks.mjs',{app:'standalone',env:{VF_APP_PATH:'Voidfront_Ancients_Ascendant.html',VF_REFERENCE_URL:'$vf066'},reports:['VF_SPENT_HULKS_REPORT']}),
   browser('standalone-fighter-combat-safety','tools/regress_fighter_combat_safety.mjs',{app:'standalone',env:{VF_APP_PATH:'Voidfront_Ancients_Ascendant.html',VF_FIGHTER_SAFETY_REFERENCE_URL:'$vf064',VF_FIGHTER_SAFETY_LEGACY_REFERENCE_URL:'$vf048'}}),
+  // Audits the frozen vf048 build against a golden captured FROM that build, so the
+  // claim stays true: this step is about the reference, not the candidate.
   node('historical-golden','tools/golden_rounds.mjs', {browser:true, app:'vf048',
-    args:['tools/golden_rounds.mjs','--expect','tools/golden/rounds_cpu.json'], historicalAudit:true}),
+    args:['tools/golden_rounds.mjs','--expect','tools/golden/rounds_cpu_vf048.json'], historicalAudit:true}),
+  ...projectile,
 ];
 const reports = {reinforcement_ui:'VF_REINFORCEMENT_UI_REPORT', damage_presentation:'VF_DAMAGE_REPORT',
   thrusters:'VF_THRUSTER_REPORT', thruster_bridge:'VF_THRUSTER_BRIDGE_REPORT'};
@@ -115,7 +135,7 @@ const releaseComparisons = [
 compatibility.push(releaseComparisons.find(id=>id==='armament-scale'));
 export const gpuCapability = {id:'gpu-capability', executable:'node', args:['tools/regress_gpu_capability.mjs'], browser:true, app:'candidate', env:{}, reports:[]};
 export const tests = Object.fromEntries(steps.map(step => [step.id, step]));
-export const profiles = {core, smoke, compatibility, release:[...new Set([...smoke, ...compatibility, ...releaseOther, ...releaseComparisons])]};
+export const profiles = {core, smoke, projectile, compatibility, release:[...new Set([...smoke, ...compatibility, ...releaseOther, ...releaseComparisons])]};
 
 export function profileSteps(profile, {requireGpu = false} = {}) {
   if (!Object.hasOwn(profiles, profile)) throw new Error(`Unknown profile "${profile}"; choose ${Object.keys(profiles).join(', ')}`);
