@@ -417,7 +417,7 @@ function benchmarkGridLayouts(items,queries,cell=220){
   base:{buildMs:baseBuildMs,queryMs:baseMs,candidates:baseCand,maxOccupancy:base.maxOccupancy},
   compact:{buildMs:candBuildMs,queryMs:candMs,candidates:candCand,maxOccupancy:cand.maxOccupancy}};
 }
-const sg=new Grid(220),rg=new StaticGrid(360),scratch=[],scratch2=[],hitScratch=[],goalScratch=[],reclaimScratch=[],clearA=[],clearB=[],scanScratch=[],scanBucketScratch=[],overlapScratch=[],staticScratch=[],clearScratch=[],blastLineScratch=[],debrisTraceScratch=[],interceptScratch=[],droneContactScratch=[],biterContactScratch=[];
+const sg=new Grid(220),rg=new StaticGrid(360),scratch=[],scratch2=[],hitScratch=[],goalScratch=[],reclaimScratch=[],clearA=[],clearB=[],scanScratch=[],scanBucketScratch=[],overlapScratch=[],staticScratch=[],clearScratch=[],blastLineScratch=[],debrisTraceScratch=[],interceptScratch=[],droneContactScratch=[],biterContactScratch=[],pointDefenseScratch=[],flakMountScratch=[],componentPdScratch=[],escalationPdScratch=[];
 // Hoisted membership sets: these literals sat inside per-ship/per-tick loops and allocated
 // a fresh array on every evaluation. Same members, same predicate, never iterated.
 const CARRIER_CLASSES=new Set(['carrier','flagship','bastion']),LINE_SHIPS=new Set(['frigate','destroyer','cruiser','battleship']),MAJOR_HULLS=new Set(['cruiser','battleship','carrier','flagship','bastion']),REPAIRABLE=new Set(['shipyard','fortress','hive','anchor']),HEAVY_KINDS=new Set(['rail','gauss']),BIO_KINDS=new Set(['spore','sporelet','bioplasma']);
@@ -800,7 +800,7 @@ function traceComponentBeam(s,x,y,angle,range,energy,weapon={shield:1}){
    const h=traceHullWide(a,p,ex,ey,1,1);if(h&&h.t<best){best=h.t;first=a;hull=h;shield=null;}
   }
   for(const a of debrisGrid.near((x+ex)/2,(y+ey)/2,range/2+MAX_R+100,[])){if(!a.alive||a.age<.1)continue;const h=traceHullWide(a,p,ex,ey,1,1);if(h&&h.t<best){best=h.t;first=a;hull=h;shield=null;}}
-  if(weapon.pointDefense&&sciFiEnabled)for(const q of terranIncoming.near((x+ex)/2,(y+ey)/2,range/2+5,[])){if(q.team===s.team||q._gone||q._intercepted)continue;const t=segCircle(x,y,ex,ey,q.x,q.y,(q.r||1)+p.r);if(t<best){best=t;first=q;ordnance=q;hull=null;shield=null;}}
+  if(weapon.pointDefense&&sciFiEnabled)for(const q of terranIncoming.near((x+ex)/2,(y+ey)/2,range/2+5,pointDefenseScratch)){if(q.team===s.team||q._gone||q._intercepted)continue;const t=segCircle(x,y,ex,ey,q.x,q.y,(q.r||1)+p.r);if(t<best){best=t;first=q;ordnance=q;hull=null;shield=null;}}
   const bite=biterBlockContact(p,ex,ey,0,0,true);if(bite&&bite.t<best){best=bite.t;first=bite.biter;shield=null;hull=null;ordnance=null;}
   end={x:x+(ex-x)*best,y:y+(ey-y)*best};if(!first)break;
   if(ordnance){resolvePDHit({x:end.x,y:end.y,team:s.team,source:s.id,damage:energy,kind:'pd'},ordnance);break;}
@@ -874,7 +874,7 @@ function updateFrontierMount(s,m,part,index,kit){
    // capital mounts use the existing 5 Hz local target buckets and saved lock.
    if(kit.kind==='pd'){
     if(m.cooldown>0)return null;let score=Infinity;
-    for(const q of terranIncoming.near(pose.x,pose.y,kit.range,[])){
+    for(const q of terranIncoming.near(pose.x,pose.y,kit.range,flakMountScratch)){
      if(q.team===s.team||q._gone||q._intercepted)continue;const dx=q.x-pose.x,dy=q.y-pose.y,range=Math.hypot(dx,dy);if(range>kit.range)continue;
      const vx=q.vx-s.vx,vy=q.vy-s.vy,approach=-(dx*vx+dy*vy)/(vx*vx+vy*vy||1);if(approach<0||approach>3||Math.hypot(dx+vx*approach,dy+vy*approach)>s.r+180)continue;
      const value=range+approach*80;if(value<score){target=q;score=value;}
@@ -963,7 +963,7 @@ function updateSciFiMount(s,m,part,index,kit){
   solution(){
    pose=componentMountPose(s,part);
    if(kit.kind==='pd'){
-    let score=Infinity;for(const q of terranIncoming.near(pose.x,pose.y,kit.range,[])){if(q.team===s.team||q._gone||q._intercepted)continue;const distance=dist(pose,q),dx=q.x-pose.x,dy=q.y-pose.y,vx=q.vx-s.vx,vy=q.vy-s.vy,approach=-(dx*vx+dy*vy)/(vx*vx+vy*vy||1);if(distance>kit.range||approach<0||approach>3||Math.hypot(dx+vx*approach,dy+vy*approach)>s.r+180)continue;if(distance<score){target=q;score=distance;}}
+    let score=Infinity;for(const q of terranIncoming.near(pose.x,pose.y,kit.range,componentPdScratch)){if(q.team===s.team||q._gone||q._intercepted)continue;const distance=dist(pose,q),dx=q.x-pose.x,dy=q.y-pose.y,vx=q.vx-s.vx,vy=q.vy-s.vy,approach=-(dx*vx+dy*vy)/(vx*vx+vy*vy||1);if(distance>kit.range||approach<0||approach>3||Math.hypot(dx+vx*approach,dy+vy*approach)>s.r+180)continue;if(distance<score){target=q;score=distance;}}
     if(!target){target=s.target;if(!target?.alive||target.team===s.team||!['fighter','bomber'].includes(target.type)||dist(pose,target)>kit.range+target.r)target=null;}
    }else{const previous=m.targetId;target=s.order?.kind==='attack'?s.target:saucerMountTarget(s,m,kit);m.targetId=previous;}
    if(!target||target.team===s.team||target.transit||target.warp>0||target.alive===false)return null;
@@ -3009,7 +3009,43 @@ const PLAIN_IMPACT_KINDS=new Set(['round','shell','cannon','autocannon','fragmen
 // 'candidate-gpu' ON so suites can assert which path ran.
 let gpuImpactsEnabled=false;
 const WEAPON_FAMILY_STATUS={plain:'candidate',shield:'reference',hull:'reference',penetration:'reference',pd:'reference',seeker:'reference',biter:'reference',drone:'reference',special:'reference',beam:'reference',other:'reference'};
-const gpuImpacts={parityChecks:0,parityMismatches:0,validated:0,committed:0,discarded:0,kernelCalls:0,fallbacks:0};
+const gpuImpacts={parityChecks:0,parityMismatches:0,validated:0,committed:0,discarded:0,kernelCalls:0,fallbacks:0,paritySkipped:0};
+// VF-070 bounded shadow sweep. The Step 5 synchronous parity hook swept every
+// (segment,slot) pair — O(projectiles x actors), i.e. 25,000 x 5,000 = 125M probes in
+// a tick at the tier LARGE_BATTLE_GATES.md documents (measured live ordnance in the
+// committed evidence peaks at 957, so that tier is arithmetic, not observation). Each
+// family now gets a per-tick grid built from exactly the census the slot list used,
+// queried at a radius that provably contains every actor the UNCHANGED bound and exact
+// tests below can accept. `validated` is therefore identical to the exhaustive sweep
+// (measured 140 = 140 over 900 ticks, tools/ab_shadow_sweep.mjs); `parityMismatches`
+// can only SHRINK, because far rocks that the unbounded rock walk used to report as
+// host-MISS are now skipped. parityChecks counts pairs that reached the family test and
+// paritySkipped counts the provable skips; the two sum exactly to the old exhaustive
+// total (measured 210,610 + 33,401,879 = 33,612,489). Separate Grid instances keep
+// these shadow queries out of the gameplay broadphase candidate counters.
+const gpuShadowShipGrid=new Grid(220),gpuShadowRockGrid=new Grid(360),gpuShadowWreckGrid=new Grid(220);
+const gpuShadowShots=[],gpuShadowShipList=[],gpuShadowRockList=[],gpuShadowWreckList=[],gpuShadowShipHits=[],gpuShadowRockHits=[],gpuShadowWreckHits=[];
+let gpuShadowShipReach=0,gpuShadowRockReach=0,gpuShadowWreckReach=0,gpuShadowCensus=0;
+// VF-070 verification knob ONLY (tools/ab_shadow_sweep.mjs): when true the three
+// family loops below walk their census lists directly instead of querying the grid,
+// reproducing the O(shots x census) sweep this code replaced so the two arms can be
+// compared inside one page load. Default false is the shipped path and adds nothing
+// to it but one falsy check; no golden can observe it.
+let gpuShadowExhaustiveSweep=false;
+function gpuImpactsShadowScene(){
+ const shots=gpuShadowShots;shots.length=0;
+ for(let i=rounds.length-1;i>=0;i--){const p=rounds[i];if(p._intercepted||p._gone)continue;initRound(p);if(!isPlainBallistic(p)||!p.physical)continue;shots.push(p);}
+ const shipsIn=gpuShadowShipList;shipsIn.length=0;let shipR=0;
+ for(const s of ships){if(!s||!s.alive||s.warp>0||s.transit)continue;shipsIn.push(s);if(s.r>shipR)shipR=s.r;}
+ const rocksIn=gpuShadowRockList;rocksIn.length=0;let rockR=0;
+ for(const a of statics){if(!a||a.x===undefined)continue;rocksIn.push(a);if(a.r>rockR)rockR=a.r;}
+ const wrecksIn=gpuShadowWreckList;wrecksIn.length=0;let wreckR=0;
+ for(const f of wrecks){if(!f||!f.alive||f.age<.10)continue;wrecksIn.push(f);if(f.r>wreckR)wreckR=f.r;}
+ gpuShadowShipGrid.build(shipsIn);gpuShadowRockGrid.build(rocksIn);gpuShadowWreckGrid.build(wrecksIn);
+ gpuShadowShipReach=shipR*1.25+8;gpuShadowRockReach=rockR;gpuShadowWreckReach=wreckR+8;
+ gpuShadowCensus=shipsIn.length+rocksIn.length+wrecksIn.length;
+ return shots;
+}
 // VF-024 Step 6 — full ballistic lifecycle (advance_rounds): motion + lifetime
 // + commit-ready candidates on GPU, host commit stays authoritative. Lifecycle
 // implies candidates (ON sets both flags; family status reads 'lifecycle-gpu').
@@ -3456,34 +3492,59 @@ async function gpuBeamShadow(shots){
 let gpuBeamLastShots=[];
 function updateRounds(){
  // VF-023 Step 5 parity hook (synchronous, zero gameplay effect): when the
- // flag is ON and a ready engine exists, pack the same scene the kernel would
- // consume and run the CPU shadow of the bound test + host validation per
- // (segment,slot) pair in slice-pack order, chunked by impactBufferCap in the
- // same chunk-by-chunk shape as the async readback. Counts parityChecks; a
- // host-MISS (conservative bound passed but the exact rayShield/traceHullWide/
- // segCircle probe hits nothing) counts parityMismatches and is never applied.
- // The actual swept scan + dispatch below is untouched (CPU path stays the
- // oracle); the async kernel + its commit gate is exposed via __test hooks.
+ // flag is ON and a ready engine exists, run the CPU shadow of the bound test +
+ // host validation over the scene the kernel would consume, chunked by
+ // impactBufferCap in the same chunk-by-chunk shape as the async readback.
+ // Counts parityChecks; a host-MISS (conservative bound passed but the exact
+ // rayShield/traceHullWide/segCircle probe hits nothing) counts parityMismatches
+ // and is never applied. The actual swept scan + dispatch below is untouched
+ // (CPU path stays the oracle); the async kernel + its commit gate is exposed
+ // via __test hooks.
+ // VF-070: the sweep is now bounded. It used to test every (segment,slot) pair,
+ // i.e. O(projectiles × actors); each family is now queried from its own grid at
+ // a radius that provably contains every actor the UNCHANGED bound/exact tests
+ // below can accept, so validated and parityMismatches for ships, wrecks and
+ // in-range rocks are identical while the swept set no longer grows with the
+ // roster. parityChecks now counts pairs that reached the family test and
+ // paritySkipped counts the provably-outside skips; the two sum to the old
+ // exhaustive pair total. The one intentional metric change: a rock far outside
+ // its own segCircle reach used to be reported as a host-MISS because the rock
+ // family had no bound test at all — it is now counted in paritySkipped, so
+ // parityMismatches means exactly what this comment has always claimed.
+ // __test.ballistic.shadowSweep() exposes the counters and the census.
  if(gpuImpactsAvailable()){
   try{
-   const pack=gpuImpactsPack();
-   if(pack.idx.length){
-    for(let c0=0;c0<pack.idx.length;c0+=Math.max(1,impactBufferCap)){
-     const c1=Math.min(pack.idx.length,c0+Math.max(1,impactBufferCap));
+   const shots=gpuImpactsShadowScene();
+   if(shots.length){
+    for(let c0=0;c0<shots.length;c0+=Math.max(1,impactBufferCap)){
+     const c1=Math.min(shots.length,c0+Math.max(1,impactBufferCap));
      for(let s=c0;s<c1;s++){
-      const p=pack.idx[s];
+      const p=shots[s];
       if(p._gone||p._intercepted)continue;
       if(!isPlainBallistic(p))continue;
       const ex=p.x+p.vx*DT,ey=p.y+p.vy*DT,mx=(p.x+ex)/2,my=(p.y+ey)/2,travel=Math.hypot(ex-p.x,ey-p.y);
-      for(let t=0;t<pack.slots.length;t++){
-       const sl=pack.slots[t],o=sl.tgt;if(!o||o.alive===false)continue;
-       gpuImpacts.parityChecks++;
-       let tHit=2;
-       if(sl.rock){if(o.station&&o.id===p.siteSource)continue;tHit=segCircle(p.x,p.y,ex,ey,o.x,o.y,o.r+p.r);}
-       else if(sl.ship){if(p.sourceKind!=='wreck'&&o.id===p.source)continue;if(o.warp>0||o.transit)continue;if(Math.hypot(o.x-mx,o.y-my)>o.r*1.25+travel/2+p.r+8)continue;const sh=rayShield(o,p,ex,ey,0,1);const h=traceHullWide(o,p,ex,ey,0,1);tHit=(sh&&h)?Math.min(sh.t,h.t):sh?sh.t:h?h.t:2;if(tHit>1)continue;}
-       else{if(p.sourceKind==='wreck'&&o.id===p.source)continue;if(o.age<.10)continue;if(Math.hypot(o.x-mx,o.y-my)>o.r+travel/2+p.r+8)continue;const h=traceHullWide(o,p,ex,ey,0,1);tHit=h?h.t:2;if(tHit>1)continue;}
+      let swept=0;
+      for(const o of (gpuShadowExhaustiveSweep?gpuShadowShipList:gpuShadowShipGrid.near(mx,my,gpuShadowShipReach+travel/2+p.r,gpuShadowShipHits))){
+       gpuImpacts.parityChecks++;swept++;
+       if(p.sourceKind!=='wreck'&&o.id===p.source)continue;if(o.warp>0||o.transit)continue;
+       if(Math.hypot(o.x-mx,o.y-my)>o.r*1.25+travel/2+p.r+8)continue;
+       const sh=rayShield(o,p,ex,ey,0,1),h=traceHullWide(o,p,ex,ey,0,1);
+       if(((sh&&h)?Math.min(sh.t,h.t):sh?sh.t:h?h.t:2)<=1)gpuImpacts.validated++;
+      }
+      for(const o of (gpuShadowExhaustiveSweep?gpuShadowRockList:gpuShadowRockGrid.near(mx,my,gpuShadowRockReach+travel/2+p.r,gpuShadowRockHits))){
+       gpuImpacts.parityChecks++;swept++;
+       if(o.station&&o.id===p.siteSource)continue;
+       const tHit=segCircle(p.x,p.y,ex,ey,o.x,o.y,o.r+p.r);
        if(tHit<=1)gpuImpacts.validated++;else gpuImpacts.parityMismatches++;
       }
+      for(const o of (gpuShadowExhaustiveSweep?gpuShadowWreckList:gpuShadowWreckGrid.near(mx,my,gpuShadowWreckReach+travel/2+p.r,gpuShadowWreckHits))){
+       gpuImpacts.parityChecks++;swept++;
+       if(p.sourceKind==='wreck'&&o.id===p.source)continue;if(o.age<.10)continue;
+       if(Math.hypot(o.x-mx,o.y-my)>o.r+travel/2+p.r+8)continue;
+       const h=traceHullWide(o,p,ex,ey,0,1);
+       if((h?h.t:2)<=1)gpuImpacts.validated++;
+      }
+      gpuImpacts.paritySkipped+=Math.max(0,gpuShadowCensus-swept);
      }
     }
     gpuImpacts.kernelCalls++;
@@ -5178,7 +5239,7 @@ function escalationRange(s,m){const g=ESC_GUNS[m.weapon];return g.range*(s.type=
 function escalationValid(s,m,t=m.target){if(!t)return false;const range=escalationRange(s,m);if(m.targetType==='round')return m.targetGen===(t._gen||0)&&!t._gone&&!t._intercepted&&t.team!==s.team&&Math.hypot(t.x-s.x,t.y-s.y)<range+s.r+35;return t.alive&&!t.transit&&t.warp<=0&&t.team!==s.team&&Math.hypot(t.x-s.x,t.y-s.y)<range+t.r;}
 function chooseEscalationTarget(s,m){
  const g=ESC_GUNS[m.weapon],range=escalationRange(s,m),distances=escalationDistances(s),coordinates=distances?.coordinates,known=distances?.valid;let best=null,score=Infinity,kind='ship';
- if(g.role==='pd')for(const p of terranIncoming.near(s.x,s.y,range+s.r,[])){
+ if(g.role==='pd')for(const p of terranIncoming.near(s.x,s.y,range+s.r,escalationPdScratch)){
   if(p.team===s.team||p._gone||p._intercepted)continue;const dx=p.x-s.x,dy=p.y-s.y,vx=p.vx-s.vx,vy=p.vy-s.vy,t=-(dx*vx+dy*vy)/(vx*vx+vy*vy||1);
   if(t<0||t>4||Math.hypot(dx+vx*t,dy+vy*t)>s.r+250)continue;const q=Math.hypot(dx,dy)*.15+t*12+(escalationClaims.get(p)||0)*4;if(q<score){score=q;best=p;kind='round';}
  }
@@ -7833,7 +7894,7 @@ root.__sciFi={enabled:()=>sciFiEnabled,controller:()=>{ensureSciFiRuntime();retu
 root.__exotic={controller:()=>exotic,state:()=>exotic.snapshot(),snapshot:()=>exotic.snapshot(),diagnostic:()=>exotic.diagnostic(),fire:request=>exotic.fire(request),update:()=>exotic.update(),firstContact:expansionContact};
 root.__test.partPose=(body,index)=>componentMountPose(body,body.model.blueprint.parts[index]);root.__test.expansionContact=expansionContact;
 root.__test.impact={stats(){return {...impactStats,cap:impactBufferCap,tickOpen:impactTickOpen,tickEvents:impactTickEvents.length,applied:impactApplied.size,stragglers:impactStragglerTotal,violations:impactViolations.slice(-8)};},check:impactCheck,replay:replayImpactTick,setCapacity(n){const o=impactBufferCap;impactBufferCap=n;return o;},dropKey(){for(const ev of impactPrevTickEvents){const k=impactEventKey(ev);if(impactApplied.has(k)){impactApplied.delete(k);return k;}}return null;},journal(n){return impactPrevTickEvents.slice(0,n||20);},window(n){return impactInspect.slice(-(n||200));},stragglers(n){return impactStragglers.slice(-(n||200));}};
-root.__test.ballistic={sweep:ballisticSweep,families(){return {...familyCommits};},status(){return {...WEAPON_FAMILY_STATUS};},parity(){return {...ballisticParity};},setGpuCandidates:setGpuImpactsCandidates,setGpu:setGpuImpactsCandidates,gpuCandidates(){return gpuImpactsEnabled;},available:gpuImpactsAvailable,impacts(){return {...gpuImpacts};},shadow:()=>gpuImpactsShadow(),setGpuLifecycle,gpuLifecycle(){return gpuLifecycleEnabled;},lifecycleAvailable:gpuLifecycleAvailable,lifecycle(){return {enabled:gpuLifecycleEnabled,calls:gpuLifecycle.calls,synced:gpuLifecycle.synced,killed:gpuLifecycle.killed,dropped:gpuLifecycle.dropped,fallbacks:gpuLifecycle.fallbacks,mismatches:gpuLifecycle.mismatches|0,inFlight:gpuLifecycleInFlight};},poolSnapshot(){return rounds.map(p=>({id:p._impactId??-1,gen:p._gen||0,x:p.x,y:p.y,vx:p.vx,vy:p.vy,age:p.age,fuse:p.fuse,gone:!!p._gone,intercepted:!!p._intercepted}));},poolStats(){return {rounds:rounds.length,pool:roundPool.length,retired:roundsRetired.length,created:roundPoolCreated,reused:roundPoolReused,cap:roundPoolCap};}};
+root.__test.ballistic={sweep:ballisticSweep,families(){return {...familyCommits};},status(){return {...WEAPON_FAMILY_STATUS};},parity(){return {...ballisticParity};},shadowSweep(){return {...gpuImpacts,census:gpuShadowCensus};},setShadowExhaustive(v){gpuShadowExhaustiveSweep=!!v;return gpuShadowExhaustiveSweep;},shadowExhaustive(){return gpuShadowExhaustiveSweep;},resetShadowSweep(){const before={...gpuImpacts};for(const k of Object.keys(gpuImpacts))gpuImpacts[k]=0;return before;},setGpuCandidates:setGpuImpactsCandidates,setGpu:setGpuImpactsCandidates,gpuCandidates(){return gpuImpactsEnabled;},available:gpuImpactsAvailable,impacts(){return {...gpuImpacts};},shadow:()=>gpuImpactsShadow(),setGpuLifecycle,gpuLifecycle(){return gpuLifecycleEnabled;},lifecycleAvailable:gpuLifecycleAvailable,lifecycle(){return {enabled:gpuLifecycleEnabled,calls:gpuLifecycle.calls,synced:gpuLifecycle.synced,killed:gpuLifecycle.killed,dropped:gpuLifecycle.dropped,fallbacks:gpuLifecycle.fallbacks,mismatches:gpuLifecycle.mismatches|0,inFlight:gpuLifecycleInFlight};},poolSnapshot(){return rounds.map(p=>({id:p._impactId??-1,gen:p._gen||0,x:p.x,y:p.y,vx:p.vx,vy:p.vy,age:p.age,fuse:p.fuse,gone:!!p._gone,intercepted:!!p._intercepted}));},poolStats(){return {rounds:rounds.length,pool:roundPool.length,retired:roundsRetired.length,created:roundPoolCreated,reused:roundPoolReused,cap:roundPoolCap};}};
 root.__test.ballistic.poolPhysical=function(){return rounds.map(p=>[p.x,p.y,p.vx,p.vy,p.age,p.fuse,p._gone?1:0,p._intercepted?1:0]);};
 root.__test.ballistic.setGpuPd=setGpuPd;root.__test.ballistic.gpuPd=function(){return gpuPdEnabled;};root.__test.ballistic.pdAvailable=gpuPdAvailable;root.__test.ballistic.pdStats=function(){return {...gpuPd};};root.__test.ballistic.pdShadow=function(){return gpuPdShadow();};
 root.__test.ballistic.setGpuBlast=setGpuBlast;root.__test.ballistic.gpuBlast=function(){return gpuBlastEnabled;};root.__test.ballistic.blastAvailable=gpuBlastAvailable;root.__test.ballistic.blastStats=function(){return {...gpuBlast};};root.__test.ballistic.blastShadow=function(){return gpuBlastShadow();};root.__test.ballistic.setGpuBeam=setGpuBeam;root.__test.ballistic.gpuBeam=function(){return gpuBeamEnabled;};root.__test.ballistic.beamAvailable=gpuBeamAvailable;root.__test.ballistic.beamStats=function(){return {...gpuBeam};};root.__test.ballistic.beamShadow=function(){return gpuBeamShadow();};

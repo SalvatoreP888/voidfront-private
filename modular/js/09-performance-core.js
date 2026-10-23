@@ -10,13 +10,22 @@
   constructor(systemOf,options={}){this.systemOf=systemOf;this.disabled=!!options.disabled;this.clear();}
   clear(){
    this.active=false;this.grid=null;this.actors=new WeakMap();this.groups=new WeakMap();this.buckets=new WeakMap();this.used=[];this.nextGroup=1;this.frame=0;this.capacity=0;this.count=0;
-   this.counters={calls:0,candidates:0,jsCalls:0,invalidations:0,packed:0,appended:0,rebuilds:0};this.ready=false;this.reason='';this.instance=null;this.memory=null;this.records=this.indices=this.output=null;
+   this.counters={calls:0,candidates:0,jsCalls:0,invalidations:0,packed:0,appended:0,rebuilds:0};this.ready=false;this.reason='';this.instance=null;this.memory=null;this.records=this.indices=this.output=null;this._memoryViews=null;
    try{
     if(this.disabled||typeof WebAssembly==='undefined')throw Error('WebAssembly unavailable or disabled');
     if(!compiled)compiled=new WebAssembly.Module(STEERING_WASM);
     this.instance=new WebAssembly.Instance(compiled,{vf:{hypot:Math.hypot},env:{abort(){throw Error('Steering kernel rejected its input');}}});
     this.memory=this.instance.exports.memory;this.ready=true;
    }catch(error){this.reason=String(error.message||error);}
+  }
+  // Cached WASM-memory views. A view is rebuilt whenever the backing buffer
+  // identity changes (memory.grow detaches the old one) or the requested base or
+  // length differs, so the packed bytes are exactly what a fresh view would read
+  // or write; only the per-call TypedArray allocation is removed.
+  memoryView(Ctor,base,length,slot){
+   const buffer=this.memory.buffer,cache=this._memoryViews||(this._memoryViews=new Map());let entry=cache.get(slot);
+   if(!entry||entry.buffer!==buffer||entry.base!==base||entry.length!==length){const value=new Ctor(buffer,base,length);cache.set(slot,entry={buffer,base,length,value});}
+   return entry.value;
   }
   reserve(count){
    if(count<=this.capacity)return;const retained=this.active?this.records.slice(0,this.count*16):null;this.capacity=Math.max(512,2**Math.ceil(Math.log2(count)));
@@ -118,15 +127,17 @@
   ordinal(q){const index=super.ordinal(q);this.objects[index]=q;return index;}
   prepareAll(ships,W,H,maxR,statics,revision){
    if(!(W>0&&H>0&&W<1e6&&H<1e6&&maxR>=0&&maxR<10000))return false;
-   for(const q of ships)if(!Number.isFinite(q.x)||!Number.isFinite(q.y)||!Number.isFinite(q.vx)||!Number.isFinite(q.vy)||typeof q.alive!=='boolean'||q.alive&&!q.transit&&(!Number.isFinite(q.x)||!Number.isFinite(q.y)||!Number.isFinite(q.r)||q.x<0||q.x>W||q.y<0||q.y>H||q.r<0||q.r>=10000))return false;
+   // The bound clause re-tested q.x/q.y finiteness the outer clause had already
+   // proved for the same untouched operands; only q.r needs its own test there.
+   for(const q of ships){const x=q.x,y=q.y;if(!Number.isFinite(x)||!Number.isFinite(y)||!Number.isFinite(q.vx)||!Number.isFinite(q.vy)||typeof q.alive!=='boolean'||q.alive&&!q.transit&&(!Number.isFinite(q.r)||x<0||x>W||y<0||y>H||q.r<0||q.r>=10000))return false;}
    this.prepareStatics(statics,revision);this.stageRegions=new WeakMap();let localCount=0;
    for(const q of ships)if(!this.stageRegions.has(q)){const region=this.regionOf(q);this.stageRegions.set(q,region);localCount+=region.statics.length;}
-   this.reserve(ships.length,localCount);new Float64Array(this.memory.buffer,this.staticBase,this.staticWords).set(this.staticPacket);this.stageLength=ships.length;
+   this.reserve(ships.length,localCount);this.memoryView(Float64Array,this.staticBase,this.staticWords,'static').set(this.staticPacket);this.stageLength=ships.length;
    let at=0;for(let i=0;i<ships.length;i++){const q=ships[i],fresh=this.actors.get(q)?.frame!==this.frame,index=this.ordinal(q);this.indices[i]=index;if(fresh){const r=this.stageRegions.get(q),k=index*16;this.records[k+14]=this.localBase+at*4;this.records[k+15]=r.statics.length;for(const circle of r.statics)this.local[at++]=this.staticIndex.get(circle);}}
    for(let i=0;i<this.count;i++){const q=this.objects[i],k=i*4;this.snapshot[k]=q.x;this.snapshot[k+1]=q.y;this.snapshot[k+2]=q.vx;this.snapshot[k+3]=q.vy;}return true;
   }
   publishGrids(sg,fighter,ships){
-   const out=this.output,table=new Int32Array(this.memory.buffer,this.gridS,this.hashCapacity*3),next=new Int32Array(this.memory.buffer,this.nextS,this.capacity);
+   const out=this.output,table=this.memoryView(Int32Array,this.gridS,this.hashCapacity*3,'grid'),next=this.memoryView(Int32Array,this.nextS,this.capacity,'next');
    if(!this.fighterKeys||this.fighterKeys.length<this.stageLength)this.fighterKeys=new Int32Array(this.capacity);
    for(let slot=0;slot<this.hashCapacity;slot++)for(let entry=table[slot*3+1];entry>=0;entry=next[entry])this.fighterKeys[entry]=table[slot*3];
    for(const bucket of fighter.active)bucket.length=0;fighter.active.length=0;
