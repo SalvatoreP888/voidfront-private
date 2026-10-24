@@ -34,7 +34,7 @@
     "modular/js/18-input-controller.js": "3b83a912e95be68dd1b20d963a305e73c70962e259daae3b700d9510741a686e",
     "modular/js/19-hud-metrics.js": "92bbc28504de60023a887b7cd02101a60d36a467e1a6d4fa47969933a2adb9cf",
     "modular/js/20-custom-factions.js": "d66eb1822efc46377f596063e6c896f1123c07303d61e199a2c101f7d3642a7f",
-    "modular/js/21-combat-presentation.js": "39c148d558ea64352bf232b44ec5ed252bd6db08d6d19df7a30204be4f4a1984",
+    "modular/js/21-combat-presentation.js": "e35754ec1c24635910bb7b310289d1b78bef55ef1372b1adb475219c9017c28d",
     "modular/js/23-destruction-core.js": "bdb9300571afe4b0b4fb07fa536aaffb13ae92fea4fb09e22181e8bab12afa60",
     "modular/js/25-exotic-arsenal.js": "08b2034e65cea9fb6e3ea915b7ee5892ee728902b4490cd0927f0d92badbed31",
     "modular/js/26-catastrophe-presentation.js": "6b46bf45215643848e6bdd800b3aceeaa94910b27f676f3b7eeb09a95c587647",
@@ -51,7 +51,7 @@
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "0d051c543e3fade74e50e83851f97eb5c220835bdd52d4a640b6e5da49f4339d",
+    "sha256": "1a9061c72fb612475a6a43ff1fb56025070f6215cbc5b2b78eae91b3c624ff6f",
     "chars": 1901896
   }
 }

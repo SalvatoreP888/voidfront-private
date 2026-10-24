@@ -1,5 +1,24 @@
 # Voidfront — Changelog
 
+## Unreleased — asset recipe system (data-driven ships)
+
+- New recipe layer, zero game-behavior change: `22-asset-recipes.js`
+  (versioned piece catalog, pure `validateRecipe` + `assembleBlueprint`),
+  `22a-starter-recipes.js` (2 hand-authored Aegis recipes), and
+  `22b-faction-recipes.js` (full 218-ship roster generated from live
+  `Components.preset()` output — regenerate, never hand-edit). None are wired
+  into `index.html` or the build manifest, so the monolith is untouched.
+- New `docs/ASSET_RECIPES.md` instruction pack: required reads, recipe
+  formats, hard constraints, budgets, verification checklist, worked examples —
+  everything a future agent needs to author ships/weapons/effects.
+- New `tools/regress_asset_recipes.cjs` (3 contracts): all 218 roster recipes
+  round-trip through `normalize` + `analyze` valid; both starter recipes
+  validate with zero warnings; assembler accepts roster shapes and rejects
+  broken ones. Registered in the `core` profile.
+- Spectacle-only perf trim (no default-path change, frozen digest intact):
+  detonation light-wash radius and beam sheath width tightened — same look,
+  roughly half the additive fill on the two hottest passes.
+
 ## 2026-10-24 — cinematic effects turned up (presentation only)
 
 - Spectacle mode now paints a hot additive layer on every combat effect, drawn only from stored event data plus the sim clock (no RNG, no state writes, no new rule or save marker). Tracers get a feathered glow capsule, white-hot leading core, magenta/cyan fringe, tinted bloom head and white pit. Muzzles get an ignition bloom, flash lance and six-spark cone on the barrel axis. Contact flares get a bloom pop plus shield/shock rings and white-tipped hull spokes. Beams run full length with a jittering core, muzzle bloom and an endpoint flare when they stop short of range. World particles become streaked sparks and tinted blast/flash blooms.
