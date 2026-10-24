@@ -57,3 +57,10 @@ beam segs 2..26. Premium tracers capped at 200/frame. Full pool stays bounded.
 5. `node tools/run_tests.mjs core` — full gate.
 6. Projectile + `render_parity` on both builds for anything touching draw.
 7. Monolith via builder only, `--check` clean.
+8. Militia squadron hook: `spawnSquadron` present in `03-main.js`, guarded
+   (try/catch, fail-closed `null`, writes no options/sim state) — pinned by
+   `regress_asset_recipes.cjs`.
+9. Militia squadron book: all 14 `22d-militia-fighters.js` entries round-trip
+   `C.normalize` + `C.analyze` with `valid:true`, zero errors, zero warnings —
+   pinned by the same suite. Regenerate via `tools/militia_fighters.cjs`,
+   never hand-edit. Roster sidebar: `docs/MILITIA_SQUADRON.md`.

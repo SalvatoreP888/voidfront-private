@@ -71,4 +71,33 @@ check('militia squadron book is valid, warned-free and stable', () => {
   }
 });
 
+check('live militia fighter spawns rotate squadron variants by ship id', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'modular', 'js', '03-main.js'), 'utf8');
+  const i = src.indexOf('function spawn(team,type,x,y,warp');
+  assert(i > 0, 'spawn present');
+  const body = src.slice(i, i + 3000);
+  const guard = body.indexOf("if(type==='fighter'&&!customBlueprint");
+  assert(guard > 0, 'militia guard present in spawn');
+  const refitAt = body.indexOf('if(fighterBlastersEnabled', guard);
+  assert(refitAt > guard, 'substitution sits before the fighter refit');
+  const seg = body.slice(guard, refitAt);
+  assert(seg.includes("==='militia'"), 'guarded to the militia faction');
+  assert(/id\s*%\s*lib\.SHIPS\.length/.test(seg), 'variant index is ship-id modulo the book');
+  assert(!/Math\.random|\brng\s*\(|\brand\s*\(/.test(seg), 'rotation consumes no RNG');
+  assert(!/id\s*(\+\+|\+=)/.test(seg), 'rotation keeps no new mutable state');
+  assert(seg.includes('VFMilitiaFighters') && seg.includes('SHIPS['), 'reuses the squadron book lookup');
+  assert(seg.includes("faction:'militia'") && seg.includes("shipClass:'fighter'"), 'variant keeps the stock militia fighter identity');
+  assert(seg.includes('rotation:p.rotation||0'), 'variant parts reuse the hook mapping');
+  const sub = body.indexOf('VFMilitiaFighters'), refit = body.indexOf('fighterRefit(customBlueprint)');
+  assert(sub > 0 && refit > sub, 'refit still flows through the substituted blueprint');
+  assert(body.includes('componentDefinition(customBlueprint,team):shipDefinition(team,type)'), 'stock path preserved for non-militia');
+  const Sq = require('../modular/js/22d-militia-fighters.js');
+  assert.equal(Sq.SHIPS.length, 14);
+  const variant = k => Sq.SHIPS[k % Sq.SHIPS.length].id;
+  assert.equal(variant(3), variant(3 + 14), 'same id maps to same variant every cycle');
+  assert.equal(new Set(Array.from({ length: 14 }, (_, k) => variant(k))).size, 14, 'one full cycle covers every variant');
+  assert.notEqual(variant(0), variant(1), 'adjacent ids rotate variants');
+});
+
 console.log(JSON.stringify({ ok: true, checks }));

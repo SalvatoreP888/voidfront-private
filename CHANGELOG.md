@@ -1,5 +1,20 @@
 # Voidfront — Changelog
 
+## 2026-10-24 — militia squadron written record (sidebar + recipe checks)
+
+- New `docs/MILITIA_SQUADRON.md`: faction sidebar (ragtag civilian navy,
+  converted hulls, why they fly what they fly) plus a one-line roster for all
+  14 civilian conversions in `22d-militia-fighters.js`.
+- Squadron access is via the `__test.spawnSquadron(index, team, x, y)` hook
+  through the existing custom-blueprint spawn path (book included in the build
+  manifest + `modular/index.html`). [VERIFY — brief mentioned spawn rotation +
+  shipyard, but no such wiring was found in this tree; confirm or cut.]
+- `node tools/regress_asset_recipes.cjs` green 5/5 on this tree, including the
+  14/14 valid, warning-free squadron book check and the guarded-hook check.
+- [VERIFY — full gates (`test:core`, projectile goldens, render parity,
+  archive suites, `--check` clean) were not re-run in this docs-only pass;
+  carry over or re-verify before repeating release claims.]
+
 ## 2026-10-24 — militia fighter squadron flies (14 ships, in-game)
 
 - `22d-militia-fighters.js` (14 validated civilian-conversion fighters with
