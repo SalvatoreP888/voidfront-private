@@ -1,5 +1,18 @@
 # Voidfront — Changelog
 
+## 2026-10-24 — militia fighter squadron flies (14 ships, in-game)
+
+- `22d-militia-fighters.js` (14 validated civilian-conversion fighters with
+  backstories) is now **in the game**: build manifest + index.html include it,
+  and `root.__test.spawnSquadron(index, team, x, y)` spawns any of them through
+  the existing custom-blueprint spawn path — no core logic touched, default
+  sim untouched (hook is fail-closed and writes no state).
+- Proven in battle: 3 squadron ships spawned live, flew and fought 120 ticks
+  with zero page errors (see `_scratch/shots/squadron-proof.png`).
+- New `tools/regress_asset_recipes.cjs` check pins the hook (present,
+  guarded, fail-closed, sim-clean) alongside the 14/14 valid, warning-free
+  book check.
+
 ## 2026-10-24 — everything together: recipes live in-game
 
 - Recipes are wired into the game, all default-off: `24-recipe-loader.js`

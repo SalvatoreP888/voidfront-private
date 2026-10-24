@@ -76,6 +76,7 @@ INPUTS = [
     ("js", "js/22-asset-recipes.js", '<script src="{rel}"></script>'),
     ("js", "js/23-art-pipeline.js", '<script src="{rel}"></script>'),
     ("js", "js/24-recipe-loader.js", '<script src="{rel}"></script>'),
+    ("js", "js/22d-militia-fighters.js", '<script src="{rel}"></script>'),
     ("js", "js/23-destruction-core.js", '<script src="{rel}"></script>'),
     ("js", "js/25-exotic-arsenal.js", '<script src="{rel}"></script>'),
     ("js", "js/26-catastrophe-presentation.js", '<script src="{rel}"></script>'),

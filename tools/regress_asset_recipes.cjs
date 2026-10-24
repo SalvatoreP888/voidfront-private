@@ -46,5 +46,29 @@ check('assembler prototype accepts roster-shaped recipes and rejects broken ones
   assert.equal(R.validateRecipe(null).ok, false);
   assert.equal(R.validateRecipe({ version: 1, width: 20, height: 15, pieces: [{ kind: 'cannon', x: 0, y: 0, rotation: 0 }] }).ok, false, 'unpowered cannon must fail');
 });
+check('militia squadron hook is guarded and sim-defaults untouched', () => {
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'modular', 'js', '03-main.js'), 'utf8');
+  const i = src.indexOf('spawnSquadron(index,team,x,y)');
+  assert(i > 0, 'hook present');
+  const body = src.slice(i, i + 900);
+  assert(body.includes('try{') && body.includes('catch'), 'hook never throws');
+  assert(body.includes('return null'), 'hook fails closed');
+  assert(!/options\.\w+\s*=/.test(body), 'hook writes no options/sim state');
+});
+check('militia squadron book is valid, warned-free and stable', () => {
+  const Sq = require('../modular/js/22d-militia-fighters.js');
+  assert.equal(Sq.VERSION, 1);
+  assert(Sq.SHIPS.length >= 14, 'squadron has ' + Sq.SHIPS.length);
+  const ids = new Set();
+  for (const s of Sq.SHIPS) {
+    assert(!ids.has(s.id), 'duplicate ' + s.id); ids.add(s.id);
+    assert(s.lore && s.lore.length > 10, s.id + ' needs backstory');
+    const bp = C.normalize({ magic: 'VF-SHIP', version: 1, name: 'Militia ' + s.name, faction: 'militia', shipClass: 'fighter', width: s.grid.w, height: s.grid.h, parts: s.parts });
+    const a = C.analyze(bp);
+    assert.equal(a.valid, true, s.id);
+    assert.deepEqual(a.errors, []);
+    assert.deepEqual(a.warnings, [], s.id + ' must be warning-free');
+  }
+});
 
 console.log(JSON.stringify({ ok: true, checks }));
