@@ -1,5 +1,11 @@
 # Voidfront — Changelog
 
+## 2026-10-24 — repo structure cleanup
+
+- Root tidy: `bugs.md` → `docs/BUGS.md`, `PERF.md` → `docs/PERF.md`, with all references updated.
+- Historical evidence moved to Release v2026.10.24: the 558 `tools/perf_evidence` JSONs are now asset `perf-evidence-removed-2026-10-24.tar.gz` (per-file manifest `perf-evidence-removed-manifest.json`); the vf067/vf068 chunk bundles are now assets `vf067-evidence.tar.gz` (`cc673fb4…`) and `vf068-evidence.tar.gz` (`cbcf6507…`) plus 3 vf067 sidecars. `docs/evidence/vf067|vf068` keep `receipt.json` + `reconstruct.py` + `SHA256SUMS` so a downloaded asset can be re-verified.
+- Stale branch archived as a tag.
+
 ## 2026-10-23 — the single-file build now ships the impacts kernel
 
 - Playing the merged `Voidfront_Ancients_Ascendant.html` through the standalone armada gate found a real defect in the shipped artifact: since `648ad6e` (VF-069, 2026-10-20) the compute layer fetched `js/shaders/impact.wgsl` on first use, a path a single-file build cannot satisfy. The build never compiled the ballistic impacts pipeline, so the double-clicked game silently ran the CPU candidate path, and three console 404s were the only evidence. `tools/build_monolith.py` has never listed a `.wgsl` in `INPUTS`, and its own comment already said the monolith embeds the classic JS modules, so no shader is fetched at runtime - the claim had simply stopped being true.
