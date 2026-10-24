@@ -1,18 +1,20 @@
 // embed_wgsl.mjs — VF-012 WGSL source-of-truth build step.
 //
-// Canonical sources: modular/js/shaders/motion.wgsl + topology.wgsl (verbatim
-// WGSL, UTF-8, LF, trailing newline). Runtime source: the MOTION / TOPOLOGY
-// double-quoted literals in modular/js/01-compute.js (which only ever use the
-// escapes \\n, \\uXXXX, plus \\" / \\\\ when needed).
+// Canonical sources: modular/js/shaders/motion.wgsl + topology.wgsl +
+// impact.wgsl (verbatim WGSL, UTF-8, LF, trailing newline). Runtime source: the
+// MOTION / TOPOLOGY / IMPACT double-quoted literals in
+// modular/js/01-compute.js (which only ever use the escapes \\n, \\uXXXX, plus
+// \\" / \\\\ when needed).
 //
 //   node tools/embed_wgsl.mjs --check   # verify decoded literals == .wgsl files (exit 0/1)
-//   node tools/embed_wgsl.mjs --write   # regenerate the two const lines from .wgsl
+//   node tools/embed_wgsl.mjs --write   # regenerate the const lines from .wgsl
 //                                      # (rewrites ONLY on decoded-content drift)
 //
 // --write re-escapes canonically (\\n, \\", \\\\, \\uXXXX for non-ASCII /
-// control chars) and replaces exactly the two `const NAME="...";` lines, so a
+// control chars) and replaces exactly the `const NAME="...";` lines, so a
 // no-drift tree is left byte-identical. tools/regress_wgsl.mjs calls --check
-// logic via import; tools/build_monolith.py lists the .wgsl files as inputs.
+// logic via import; the .wgsl sources reach the single-file build through
+// 01-compute.js, whose hash the build manifest already records.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,6 +24,9 @@ const COMPUTE = path.join(ROOT, 'modular', 'js', '01-compute.js');
 const SHADERS = {
   MOTION: path.join(ROOT, 'modular', 'js', 'shaders', 'motion.wgsl'),
   TOPOLOGY: path.join(ROOT, 'modular', 'js', 'shaders', 'topology.wgsl'),
+  // VF-023 Step 5 impacts kernel. Embedded like the two above so the
+  // single-file build is self-contained; drift is gated by regress_wgsl W2.
+  IMPACT: path.join(ROOT, 'modular', 'js', 'shaders', 'impact.wgsl'),
 };
 
 const LITERAL_RE = name => new RegExp(`const ${name}="((?:[^"\\\\]|\\\\.)*)";`);
@@ -117,12 +122,14 @@ function write() {
     if (ok) continue;
     const re = LITERAL_RE(name);
     if (!re.test(src)) throw new Error(`const ${name} line vanished during rewrite`);
-    src = src.replace(re, `const ${name}="${encodeJsLiteral(files[name])}";`);
-    console.log(`embed_wgsl: regenerated const ${name} from shaders/${name === 'MOTION' ? 'motion' : 'topology'}.wgsl`);
+    // Function replacement: the encoded WGSL may contain '$' sequences, which
+    // String.replace would otherwise interpret as substitution patterns.
+    src = src.replace(re, () => `const ${name}="${encodeJsLiteral(files[name])}";`);
+    console.log(`embed_wgsl: regenerated const ${name} from shaders/${path.basename(SHADERS[name])}`);
   }
   fs.writeFileSync(COMPUTE, src);
   const again = check();
-  if (!again.every(r => r.ok)) throw new Error('rewrite did not converge; inspect const MOTION/TOPOLOGY lines');
+  if (!again.every(r => r.ok)) throw new Error('rewrite did not converge; inspect the embedded const shader lines');
   console.log('embed_wgsl: rewrite converged; decoded strings now match');
   return true;
 }

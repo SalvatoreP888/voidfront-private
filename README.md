@@ -259,13 +259,10 @@ The server resolves `modular/` relative to its own file; `VF_SERVE_ROOT` selects
 another root when needed. Run browser jobs in the foreground, serially, and stop
 manually started servers when done. The runner manages its own servers.
 
-Standalone gates add `VF_APP_PATH=Voidfront_Ancients_Ascendant.html`. The kernel
-fetches `js/shaders/impact.wgsl` relative to the page URL, so the monolith must
-be served from a root that also holds `js/shaders/`; stage a byte-identical copy
-in `modular/` and point at it (`VF_BASE_URL=http://127.0.0.1:8742/`), as
-`tools/regress_resident_recovery.mjs` does. Serving the bare repository root lets
-the page load but 404s the shader, and a wrong root in general only surfaces as a
-timeout waiting for `vf()`.
+Standalone gates add `VF_APP_PATH=Voidfront_Ancients_Ascendant.html`. Every
+shader, including the VF-023 impacts kernel, is embedded in that build, so it
+plays from any root, a `file://` double-click included; a wrong root still only
+surfaces as a timeout waiting for `vf()`.
 
 Historical golden datasets are preserved; do not regenerate them to make a
 comparison pass. The old `a80212f3…4ca4d0` rounds fingerprint describes its frozen

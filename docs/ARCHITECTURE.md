@@ -64,11 +64,14 @@ world and compatibility facade.
 | `modular/index.html` + `modular/css/` | Shell, accessible controls and six stylesheets |
 | `modular/launcher.py` + `Voidfront.cmd` | Loopback launcher, Chromium discovery, ports 8099–8110 and no-store serving |
 
-`modular/js/shaders/{motion,topology,bridge}.wgsl` contain the extracted shader
-sources. `01-compute.js` embeds their runtime strings; `tools/regress_wgsl.mjs`
-checks motion/topology source/string/layout consistency, while bridge contracts
-are covered by their compute suites. The monolith embeds the classic JS
-modules, so the browser does not fetch the WGSL or compiler toolchain at runtime.
+`modular/js/shaders/{motion,topology,bridge,impact}.wgsl` contain the extracted
+shader sources. `01-compute.js` embeds their runtime strings, with
+`tools/embed_wgsl.mjs --write` regenerating the MOTION/TOPOLOGY/IMPACT literals
+from those files; `tools/regress_wgsl.mjs` checks source/string/layout/entry
+consistency and that nothing fetches a shader at runtime, while bridge contracts
+are covered by their compute suites. The monolith therefore carries the impacts
+kernel inside `01-compute.js`, so a double-clicked build neither needs `js/shaders/`
+to be served nor fetches the WGSL or compiler toolchain at runtime.
 
 ## GPU and host boundaries
 

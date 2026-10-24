@@ -44,10 +44,11 @@ import {
 const BASE = resolveBaseUrl();
 const STANDALONE = !!process.env.VF_APP_PATH;
 const BUILD = STANDALONE ? 'standalone' : 'modular';
-// The monolith lazy-fetches js/shaders/impact.wgsl relative to the page URL, so
-// a standalone run must be served from a directory where that relative path
-// resolves (the modular root). Copy the byte-identical monolith there under a
-// scratch name; shader/kernel resolution is then identical to the modular run.
+// The single-file build lives at the repository root while the harness serves
+// `modular/`, so a standalone run stages a byte-identical copy under a scratch
+// name in that root. Every shader (including the VF-023 impacts kernel) is
+// embedded in the build, so nothing else about kernel resolution differs from
+// the modular run.
 let APP = BASE;
 if (STANDALONE) {
   const thisDir = path.dirname(fileURLToPath(import.meta.url));

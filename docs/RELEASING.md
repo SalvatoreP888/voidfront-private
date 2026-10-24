@@ -11,8 +11,10 @@ python tools/build_monolith.py --manifest tools/build_manifest.json
 - Default output is byte-identical on Windows and Unix (LF-normalized I/O,
   fixed input order from the builder's INPUTS table).
 - `tools/build_manifest.json` is the committed parity record: SHA-256 of the
-  28 inputs (shell, five CSS and 22 JS) + output hash. Regenerate it with every release commit; `--check`
-  in CI rejects a stale artifact or a stale claim.
+  47 inputs (shell, six stylesheets and the JS modules) + output hash. Regenerate
+  it with every release commit; `--check` in CI rejects a stale artifact or a
+  stale claim. The WGSL shaders are not separate inputs: they reach the artifact
+  inside `01-compute.js`, whose own hash is recorded.
 - Never hand-edit `Voidfront_Ancients_Ascendant.html`.
 
 ## Current validation entrypoints

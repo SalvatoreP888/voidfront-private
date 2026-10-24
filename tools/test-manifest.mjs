@@ -31,6 +31,9 @@ const pureMjs = new Set(['steering_kernel']);
 const core = [
   'standalone-build','steering-build',
   ...pureNames.map(name => node(`pure-${name}`, `tools/regress_${name}.${pureMjs.has(name) ? 'mjs' : 'cjs'}`)),
+  // Shader source of truth: canonical files vs embedded literals, layout/entry
+  // contracts, and W8 proving the single-file artifact carries the kernels.
+  node('wgsl','tools/regress_wgsl.mjs'),
   node('server'), node('harness','tools/regress_harness.cjs'), node('runner','tools/regress_test_runner.mjs'),
 ];
 steps.push({id:'standalone-build', executable:'python', args:['tools/build_monolith.py','--check'], browser:false, env:{}, reports:[]});

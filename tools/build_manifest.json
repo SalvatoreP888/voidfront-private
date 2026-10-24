@@ -8,7 +8,7 @@
     "modular/css/04-shipyard.css": "5085cb39108bde00770799384ef8e1fba8004eca7848ca8ab7cd3bda74c77823",
     "modular/css/05-fleet-studio.css": "4bc69cdc1401a2318f38652af53f1aca537208c41d4e2f4810a037b2844fabc7",
     "modular/css/06-catastrophe.css": "fade9f6a7ebda1ec5ae4f0f4765bd5c434dd7ed19e066546a75c597ce11969f8",
-    "modular/js/01-compute.js": "b8d43d68885ee9680f8e0121c977576bb75bfcf7f717875dadcdab30ad93e53a",
+    "modular/js/01-compute.js": "b7b6c38a2ad47aaa062c1bd63803d71125a418477b0691b07366f689de29b933",
     "modular/js/02-renderer.js": "1dc65fa4db96dc3c2265de924d9fe02f2b9e3c3e9f21f4b7f6423ed163ea57b4",
     "modular/js/04-engine-core.js": "cdaecf2e14a18c72e49423a652a89f14d2b33dc069b3962eefeac17bef452d9e",
     "modular/js/06-v2-core.js": "741520ef8e8c8dbee679713011ca9a497bf06c9c73dc124af515e88745fef7a7",
@@ -22,7 +22,7 @@
     "modular/js/33-sci-fi-fleets.js": "f7822081af44ded1c9d3f065e99e2ed37c9017397ae6642187d8d1cc60aa0c1c",
     "modular/js/05-save-codec.js": "5eafe5e470ad6dd4f8af53bf80cddb0832a04915a1a2dca64bbd3cc825e28801",
     "modular/js/07-v2-assets.js": "6edf5e9194ac1ded61b0e54dfd49d96a3cf705a38e772cfe2a637a7040208903",
-    "modular/js/09-performance-core.js": "526cc29afafaf0d94fe40ab21de79cd59a8805167d1de5c77ab407d28d119122",
+    "modular/js/09-performance-core.js": "cc94768b22f2fc6ee86f9878b54c1be6c894d193bfc41cd12cf0972374f82fe5",
     "modular/js/38-fleet-hulls.js": "70ced3f50d36a1e545f85b00bc56975ff642bd12e73e4dc98a5074a198fe311e",
     "modular/js/10-component-core.js": "920aedaa1a0e26f11a52df9842a247c53389798a69eaa0b7be8020d443f3c16f",
     "modular/js/12-battle-pacing.js": "28bfe34292185254904f60a1e7d991153b091db8ae4dac1846bfbde104f08ff7",
@@ -44,14 +44,14 @@
     "modular/js/37-sci-fi-inspector.js": "45c234bdb7bb5e003669e120eb7c6a353d3cfc21195fbe2b590702dc2948514e",
     "modular/js/39-capital-tactics.js": "fdcd3daf9002e9766321cafd8cf04789fcb77286e8e59dee00409448f1a174ce",
     "modular/js/40-arena-armadas.js": "b99c06d2823a29681e051f4792eccf1fb27c00f0426ff7076156105e6a4fdab2",
-    "modular/js/03-main.js": "db5bc049cf92da6411b83267e38ad21f7cb3af4b978fa4e540f093ebc4158cfa",
+    "modular/js/03-main.js": "bf5eb16f89db53c5c8c96847482c039eed812466546847adf2a453f905c32169",
     "modular/js/08-v2-ui.js": "d3d8fc493dcf43476451ad1360dc273c19815eab8f1fddbbcd8eda7a978fefb2",
     "modular/js/11-shipyard-ui.js": "51ed2a88f876ce6239c5236d20e333a1e7836c008f42ddf183934a72223bffed",
     "modular/js/22-fleet-studio-ui.js": "4e1fd01e8de6eaef5a046325fd8a368a1c0c20c0a5f7e39e624e69a93489e8ee"
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "ef90404e422a53025d5894f7b0c46138d355d2a68dcf39f319bc98a2db6e6674",
-    "chars": 1858667
+    "sha256": "67bd5fee542999b6b13d322d9f3560310d01b7816e5bb43f64d1da0e74fe4b04",
+    "chars": 1881749
   }
 }
