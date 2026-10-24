@@ -1,5 +1,22 @@
 # Voidfront — Changelog
 
+## Unreleased — pixelship engine vendored + art pipeline upgrade
+
+- Vendored `stmn/pixelship` lab/ verbatim under
+  `modular/js/vendor-pixelship/` with MIT license + `ATTRIBUTION.md`
+  (engine stays MIT-licensed; generated sprites are CC0).
+- New `tools/pixelship_bridge.cjs`: our blueprints enter their pipeline as
+  hand-drawn masks — mount detection, 2.5D shading (distance transform,
+  bevel/dome normals, lambert + rim + spec − AO, dithered ramps), faction
+  hue-rotated palettes, RGBA render. Pure data, game untouched.
+- New `tools/regress_pixelship_bridge.cjs` (4 contracts, in core profile):
+  license/attribution present, masks/materials sane, all 218 roster ships
+  compose deterministically with mounts detected, renders bounded.
+- Art pipeline (`23-art-pipeline.js`) upgraded from research: seeded
+  variants, shape-derived AO/rim/outline shading, per-faction trim motifs,
+  looping engine exhaust, mount readout (guns/thrusters/lights w/ facing),
+  eased timeline rings. 10 contracts green.
+
 ## Unreleased — asset recipe system (data-driven ships)
 
 - New recipe layer, zero game-behavior change: `22-asset-recipes.js`

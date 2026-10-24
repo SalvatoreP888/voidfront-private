@@ -51,7 +51,9 @@ beam segs 2..26. Premium tracers capped at 200/frame. Full pool stays bounded.
 ## 5. Verification before merge
 
 1. `node tools/regress_asset_recipes.cjs` — roster round-trips valid.
-2. `node tools/regress_spectacle_effects.cjs` — default digest unchanged.
-3. `node tools/run_tests.mjs core` — full gate.
-4. Projectile + `render_parity` on both builds for anything touching draw.
-5. Monolith via builder only, `--check` clean.
+2. `node tools/regress_pixelship_bridge.cjs` — license present, 218 ships compose, mounts detected.
+3. `node tools/regress_spectacle_effects.cjs` — default digest unchanged.
+4. `node tools/regress_art_pipeline.cjs` — pipeline deterministic, bounded, gated.
+5. `node tools/run_tests.mjs core` — full gate.
+6. Projectile + `render_parity` on both builds for anything touching draw.
+7. Monolith via builder only, `--check` clean.
