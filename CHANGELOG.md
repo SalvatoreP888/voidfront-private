@@ -1,6 +1,22 @@
 # Voidfront — Changelog
 
-## 2026-10-24 — custom art pipeline + pixelship engine + recipe fleet system
+## 2026-10-24 — everything together: recipes live in-game
+
+- Recipes are wired into the game, all default-off: `24-recipe-loader.js`
+  (runtime variants from live presets) is in the build; shipyard cards get
+  shaded previews + a variant cycler (seed 0..16) when spectacle is on;
+  in-battle `paintPart` gains deluxe detail (AO/rim/motif) gated by
+  `deluxeHull`, which now follows the spectacle flag
+  (`spectacle && !reducedMotion`).
+- New playable Ember test fleet (`22c-ember-fleet.js`, 3 shape-grown hulls)
+  as pure data through the existing custom-faction path — zero core edits.
+- Deterministic variant generator + shape-hull prototype shipped as tools
+  with passing suites.
+- Fidelity: `test:core` green (incl. all new suites), `projectile` green
+  with bit-identical goldens + broadphase order, `regress_render_parity`
+  0 fail modular + standalone, all 5 archive suites unchanged vs frozen
+  refs. Monolith rebuilt via builder only, `--check` clean. Software
+  CPU/Canvas checks only; no hardware-GPU claim.
 
 - New recipe layer, zero game-behavior change: `22-asset-recipes.js`
   (versioned piece catalog, pure `validateRecipe` + `assembleBlueprint`),

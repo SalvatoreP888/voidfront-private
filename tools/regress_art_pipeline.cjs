@@ -201,5 +201,25 @@ check('per-frame rect budget bounds dense battles in call order and resets per f
   assert.equal(fresh.rows.length, counts[0], 'reset restores detail for the next frame');
   C.configure({ deluxeHull: false }); C.resetDeluxeBudget(); A.enabled = false;
 });
+check('deluxeHull wiring follows spectacle && !reducedMotion in every Visual.configure site', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const src = fs.readFileSync(path.join(__dirname, '../modular/js/03-main.js'), 'utf8');
+  const visualSites = (src.match(/Visual\.configure\(\{spectacle:/g) || []).length;
+  const deluxeSites = (src.match(/Components\.configure\(\{deluxeHull:/g) || []).length;
+  assert.equal(visualSites, 5, 'expected 5 Visual.configure sites, found ' + visualSites);
+  assert(deluxeSites >= visualSites, 'every Visual.configure site must thread deluxeHull (' + deluxeSites + ' < ' + visualSites + ')');
+  assert(src.includes('options.spectacle&&!livingOptions.reduceMotion&&!catastrophePrefs.reducedFlash'), 'deluxeHull must be spectacle && !reduceMotion && !reducedFlash');
+  const wired = (spectacle, reduceMotion, reducedFlash) => !!(spectacle && !reduceMotion && !reducedFlash);
+  assert.equal(wired(true, false, false), true, 'spectacle on, no reduced motion => deluxe on');
+  assert.equal(wired(true, true, false), false, 'reduceMotion disables deluxe');
+  assert.equal(wired(true, false, true), false, 'reducedFlash disables deluxe');
+  assert.equal(wired(false, false, false), false, 'spectacle off => deluxe off');
+  C.configure({ deluxeHull: false }); C.resetDeluxeBudget();
+  C.configure({ deluxeHull: wired(true, false, false) });
+  assert.equal(C.deluxeHull, true);
+  C.configure({ deluxeHull: wired(true, true, false) });
+  assert.equal(C.deluxeHull, false, 'reduced motion disables deluxe via configure');
+  C.configure({ deluxeHull: false }); C.resetDeluxeBudget();
+});
 A.enabled = false;
 console.log(JSON.stringify({ ok: true, checks }));
