@@ -7,6 +7,20 @@ also supports custom rosters and repeatable matchups. Fixed-step simulation (`1/
 CPU reference path plus WebGPU-accelerated motion/contact paths, Canvas 2D
 fallback renderer, deterministic regression fixtures.
 
+## Play it
+
+The fastest way to play is the single file `Voidfront_Ancients_Ascendant.html`
+from the v2026.10.24 Release: download it and double-click. It plays from any
+folder, including `file://`, with no server needed.
+
+Or build it from source with `python tools/build_monolith.py`, then open the
+generated file in a browser (see Build below for the rebuild check).
+
+Root folder map: `Voidfront_Ancients_Ascendant.html` is the game; `modular/`
+is the source; `tools/` holds the builder, harness and gates; `docs/` holds
+reference docs and dated verification records. Historical evidence bundles now
+ship as Release assets instead of tracked files.
+
 > **Status (2026-10-13):** private pre-release. Performance evidence uses
 > **CPU/Canvas or software rendering (SwiftShader)**, and most suites still run
 > that way. Real hardware-GPU numbers now exist for one machine class
