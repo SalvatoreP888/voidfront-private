@@ -44,7 +44,16 @@ function makeContext(old=false){
  vm.createContext(ctx);
  const escDefs=[main.match(/const ESC_GUNS=\{[\s\S]*?\n\};/)[0],main.match(/const ESC_AMMO=\{[\s\S]*?\n\};/)[0],main.match(/const ESC_SIZE=\{[^;]*;/)[0],...main.split("\n").filter(line=>/^ ESC_(AMMO|GUNS)\.(lattice|clockwork|breach)=/.test(line)),"globalThis.ESC_GUNS=ESC_GUNS;globalThis.ESC_AMMO=ESC_AMMO;globalThis.ESC_SIZE=ESC_SIZE;"].join("\n");vm.runInContext(escDefs,ctx);
  const helpers=['physicalFloor','hullData','pristineComponents','componentHealth','componentMountPose','expansionAngularVelocity','expansionPointVelocity','projectileLaunchFrame','recordProjectileRecoil','applyProjectileRecoil','initRound','impactImpulse','aimVector','nearestSystem','systemOf','escalationRange','escalationValid','coolEscalation','launchEscalation','terranMountPose','mountIntegrity','terranHash'];
- vm.runInContext([extract(main,'blasterFighter'),old?(source?extract(source,'componentTargetBuckets',true):''):extract(main,'componentTargetBuckets',true),old?(source?extract(source,'escalationDistances',true):''):extract(main,'escalationDistances',true),old?(source?extract(source,'componentWeaponIndices',true):''):extract(main,'componentWeaponIndices',true),...helpers.map(n=>actual(n,old)),...Object.keys(reference).map(n=>actual(n,old))].join('\n'),ctx);
+ const extracted=[extract(main,'blasterFighter'),old?(source?extract(source,'componentTargetBuckets',true):''):extract(main,'componentTargetBuckets',true),old?(source?extract(source,'escalationDistances',true):''):extract(main,'escalationDistances',true),old?(source?extract(source,'componentWeaponIndices',true):''):extract(main,'componentWeaponIndices',true),...helpers.map(n=>actual(n,old)),...Object.keys(reference).map(n=>actual(n,old))].join('\n');
+  // VF-070 replaced per-call array literals with module-scope scratch buffers. An
+  // extracted function has no module scope, so declare exactly the scratch names
+  // its own source references. Those names come from the app source's empty-array
+  // declarations instead of a list kept here, so adding a buffer cannot silently
+  // break this suite again; a name the app never declares stays a real error.
+  const declared=new Set();
+  for(const line of main.split('\n'))if(/^(?:const|let)\s/.test(line))for(const m of line.matchAll(/([A-Za-z_$][\w$]*)=\[\]/g))declared.add(m[1]);
+  const scratch=[...declared].filter(n=>!(n in ctx)&&new RegExp(`\\b${n}\\b`).test(extracted));
+  vm.runInContext([extracted,...scratch.map(n=>`var ${n}=[];`)].join('\n'),ctx);
  const pose=ctx.componentMountPose;ctx.componentMountPose=(...args)=>{calls.poses++;return pose(...args);};const system=ctx.systemOf;ctx.systemOf=b=>{calls.systems++;if(b===ctx.sourceActor)calls.sourceSystems++;return system(b);};
  return{ctx,events,draw,calls};
 }
