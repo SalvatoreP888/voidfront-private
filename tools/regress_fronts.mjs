@@ -12,8 +12,9 @@ const evidence={label:'VF-056 fixed-tick CPU/Canvas broad-front qualification; s
 const check=(name,pass,detail)=>{reporter.check(name,pass,JSON.stringify(detail));evidence.checks.push({name,pass,detail});};
 const ready=async()=>{await waitAppReady(page);await selectComputeBackend(page,'cpu');await selectRenderBackend(page,'canvas');await page.evaluate(()=>vf().__test.pause(true));};
 const snapshot=()=>page.evaluate(async()=>{
+ // Frozen references predate the presentation-only spectacle pref (absent from their captures); strip only that key, keep everything else byte-pinned.
  for(let i=0;i<60;i++)vf().__test.render();
- const norm=o=>Array.isArray(o)?o.map(norm):o&&typeof o==='object'?Object.fromEntries(Object.keys(o).sort().filter(k=>k!=='_staticMark').map(k=>[k,norm(o[k])])):o;
+ const norm=(o,path='')=>Array.isArray(o)?o.map(v=>norm(v,path)):o&&typeof o==='object'?Object.fromEntries(Object.keys(o).sort().filter(k=>k!=='_staticMark'&&!(path==='globals.options'&&k==='spectacle')).map(k=>[k,norm(o[k],path?path+'.'+k:k)])):o;
  const hash=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(n=>n.toString(16).padStart(2,'0')).join('');
  const pixels=id=>{const c=document.getElementById(id);return hash(c.getContext('2d').getImageData(0,0,c.width,c.height).data);};
  return{state:await hash(new TextEncoder().encode(JSON.stringify(norm(await vf().__v3.capture())))),canvas:await pixels('space'),map:await pixels('map')};
@@ -166,7 +167,7 @@ try{
  const s=evidence.save;check('Mid-frame save preserves committed doctrine plans and exact portable continuation',s.tick%12!==0&&s.memory?.plans.length>0&&s.before===s.roundtrip&&s.uninterrupted===s.resumed&&s.finite&&s.roster.length===0,s);
  check('Invalid doctrine versions and decision plans reject atomically',s.rejects.every(r=>r.rejected&&r.atomic),s.rejects);
  if(process.env.VF_FRONTS_REFERENCE_URL){
-  const scene=async base=>{await gotoApp(page,base);await ready();const start=async()=>{const v=vf().__v3;await v.start({...v.configuration(),defender:'helios',attacker:'veyra',seed:56056,rules:{...v.defaultRules(),teamwork:'classic'},production:true,reinforceDefender:true,reinforceAttacker:true});vf().__test.pause(true);};await page.evaluate(start);await page.reload({waitUntil:'load'});await ready();await page.evaluate(start);};
+  const scene=async base=>{await gotoApp(page,base);await ready();const start=async()=>{const v=vf().__v3;await v.start({...v.configuration(),defender:'helios',attacker:'veyra',seed:56056,rules:{...v.defaultRules(),teamwork:'classic'},production:true,reinforceDefender:true,reinforceAttacker:true});vf().__test.pause(true);if(typeof vf().__test.setSpectacle==='function')vf().__test.setSpectacle(false);};await page.evaluate(start);await page.reload({waitUntil:'load'});await ready();await page.evaluate(start);};
   await scene(process.env.VF_FRONTS_REFERENCE_URL);await page.evaluate(()=>vf().__test.step(605));const archive=await page.evaluate(()=>vf().__v3.capture());await page.evaluate(()=>vf().__test.step(120));const before=await snapshot();
   await scene(url);await page.evaluate(async archive=>{await vf().__v3.load(archive);vf().__test.pause(true);vf().__test.step(120);},archive);const after=await snapshot();
   evidence.archive={reference:process.env.VF_FRONTS_REFERENCE_URL,before,after,legacyMode:await page.evaluate(()=>!vf().__test.doctrineMode()&&vf().__test.frontlineMode())};

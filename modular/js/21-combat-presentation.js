@@ -12,8 +12,17 @@
  function configure(prefs={}){if(typeof prefs.spectacle==='boolean')spectacle=prefs.spectacle;if(typeof prefs.reducedFlash==='boolean')flashDim=prefs.reducedFlash;return{enabled,spectacle,reducedFlash:flashDim};}
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),TAU=Math.PI*2;
  const palettes={rail:'#b7e2ff',gauss:'#b7e2ff',laser:'#ffada3',beam:'#ffada3',rocket:'#ffd08d',torpedo:'#ffb279',bioplasma:'#ffc478',disruptor:'#d3b2ff',corrosive:'#b6e885','veyra-disc':'#b9a1ff','veyra-pulse':'#b3fff0'};
- function note(kind,x,y,angle,size,color,time){if(!enabled||!Number.isFinite(x+y+angle+size+time))return;if(count===800){head=(head+1)%800;count--;}events[(head+count)%800]={kind,x,y,angle,size,color,time,serial:serial++};count++;}
- function shot(x,y,angle,size,kind,time){note('muzzle',x,y,angle,size,palettes[kind]||'#ffdd98',time);}
+ // Spectacle-only per-weapon identity. Default branches above and below never
+ // read this table, so the shipped look is pixel-identical with spectacle off.
+ // Every entry only scales the existing bounded passes (one halo arc, five
+ // sparks, one core fill; trail glow plus core) from stored kind/serial/age —
+ // no RNG, no state mutation, no new loops. Unknown kinds fall back to the
+ // exact legacy numbers (halo 1, haloAlpha .22, glow 2.4/.16, coreWidth .5).
+ const spectacleWeaponStyle=Object.freeze({autocannon:{halo:1,core:1,spark:1,haloAlpha:.22,glow:2.4,glowAlpha:.16,coreWidth:.5},canister:{halo:1.15,core:1.1,spark:1.2,haloAlpha:.20,glow:2.8,glowAlpha:.13,coreWidth:.42},disruptor:{halo:1.1,core:1.05,spark:1,haloAlpha:.26,glow:2.6,glowAlpha:.19,coreWidth:.5},bioplasma:{halo:1.25,core:1.25,spark:1.15,haloAlpha:.22,glow:3,glowAlpha:.17,coreWidth:.55},crystal:{halo:1,core:1,spark:1.35,haloAlpha:.22,glow:2.4,glowAlpha:.16,coreWidth:.5},laser:{halo:1,core:1.1,spark:.9,haloAlpha:.22,glow:2.2,glowAlpha:.16,coreWidth:.55},beam:{halo:1,core:1.1,spark:.9,haloAlpha:.22,glow:2.2,glowAlpha:.16,coreWidth:.55},rail:{halo:.9,core:.9,spark:.85,haloAlpha:.22,glow:2,glowAlpha:.14,coreWidth:.55},shell:{halo:1,core:1,spark:1,haloAlpha:.22,glow:2.3,glowAlpha:.15,coreWidth:.5},rocket:{halo:1.2,core:1.1,spark:1.2,haloAlpha:.22,glow:2.6,glowAlpha:.16,coreWidth:.5},torpedo:{halo:1.2,core:1.1,spark:1.2,haloAlpha:.22,glow:2.6,glowAlpha:.16,coreWidth:.5},flak:{halo:1.1,core:1,spark:1.1,haloAlpha:.22,glow:2.6,glowAlpha:.15,coreWidth:.45},corrosive:{halo:1.15,core:1.05,spark:1.1,haloAlpha:.20,glow:2.8,glowAlpha:.15,coreWidth:.45},'veyra-disc':{halo:1.3,core:1.2,spark:1.15,haloAlpha:.26,glow:3.2,glowAlpha:.20,coreWidth:.55},'veyra-pulse':{halo:1,core:1.1,spark:1,haloAlpha:.24,glow:2.4,glowAlpha:.18,coreWidth:.55},fort:{halo:1.4,core:1.3,spark:1.2,haloAlpha:.22,glow:2.6,glowAlpha:.16,coreWidth:.5}});
+ const spectacleDefaultStyle=Object.freeze({halo:1,core:1,spark:1,haloAlpha:.22,glow:2.4,glowAlpha:.16,coreWidth:.5});
+ function spectacleStyleFor(kind){return (typeof kind==='string'&&spectacleWeaponStyle[kind])||spectacleDefaultStyle;}
+ function note(kind,x,y,angle,size,color,time,weapon){if(!enabled||!Number.isFinite(x+y+angle+size+time))return;if(count===800){head=(head+1)%800;count--;}const row={kind,x,y,angle,size,color,time,serial:serial++};if(typeof weapon==='string'&&weapon)row.weapon=weapon;events[(head+count)%800]=row;count++;}
+ function shot(x,y,angle,size,kind,time){note('muzzle',x,y,angle,size,palettes[kind]||'#ffdd98',time,kind);}
  function impact(kind,x,y,size,color,angle,time){note(kind,x,y,angle,size,color,time);}
  function rememberDrive(s,drive){if(!enabled)return;let row=drives.get(s);if(!row||row.drive!==drive){row={drive,throttle:new Float64Array(drive.axes.length)};drives.set(s,row);}row.throttle.set(drive.throttles);}
  // A current-motion exhaust trace, not a stored trajectory or a larger hull.
@@ -38,11 +47,12 @@
    else if(e.kind==='shield'||e.kind==='shock'){g.lineWidth=Math.max(.8/scale,e.size*.035);g.beginPath();g.arc(0,0,e.size*(.15+age*1.2),e.kind==='shield'?-.8:0,e.kind==='shield'?.8:TAU);g.stroke();if(detail){g.globalAlpha=q*.10;g.beginPath();g.arc(0,0,e.size*(.12+age*.75),0,TAU);g.fill();}}
    else{const n=e.kind==='fighter-loss'?3:detail?7:3;g.lineWidth=Math.max(.7/scale,.8);for(let i=0;i<n;i++){const phase=(i*2.399+e.serial*.73),a=Math.sin(phase)*1.35,length=e.size*(.15+age*(.6+(i%3)*.2)),x=Math.cos(a)*length,y=Math.sin(a)*length;g.globalAlpha=q*q*(.5+(i%2)*.25);g.beginPath();g.moveTo(x*.65,y*.65);g.lineTo(x,y);g.stroke();}g.globalAlpha=q*q*.15;g.beginPath();g.arc(0,0,Math.max(2/scale,e.size*.12)*q,0,TAU);g.fill();}g.restore();
    // Spectacle layer: same event, three extra passes. All inputs (serial, age,
-   // size, color) are stored at note time; nothing here reads RNG or the clock.
-   if(spectacle){const dim=flashDim?.45:1,halo=e.kind==='fighter-loss'?1.7:1;g.save();g.translate(e.x,e.y);
-    if(!flashDim){g.globalAlpha=q*.8*dim;g.fillStyle='#fff6e6';g.beginPath();g.arc(0,0,Math.max(1.2/scale,e.size*.085*(muzzle?q:1)),0,TAU);g.fill();}
-    g.globalAlpha=q*.22*dim;g.strokeStyle=e.color;g.lineWidth=Math.max(.7/scale,.9);g.beginPath();g.arc(0,0,halo*e.size*(.3+age*1.7),0,TAU);g.stroke();
-    g.lineWidth=Math.max(.6/scale,.7);for(let k=0;k<5;k++){const phase=(k*2.39996+e.serial*1.31),a=Math.sin(phase)*1.5,length=halo*e.size*(.3+age*(1.1+(k%3)*.35)),x=Math.cos(a)*length,y=Math.sin(a)*length;g.globalAlpha=q*q*(.4+(k%2)*.2)*dim;g.beginPath();g.moveTo(x*.6,y*.6);g.lineTo(x,y);g.stroke();}
+   // size, color, and the stored muzzle weapon kind) are stored at note time;
+   // nothing here reads RNG or the clock.
+   if(spectacle){const dim=flashDim?.45:1,st=spectacleStyleFor(e.weapon),base=e.kind==='fighter-loss'?1.7:1,halo=base*st.halo;g.save();g.translate(e.x,e.y);
+    if(!flashDim){g.globalAlpha=q*.8*dim;g.fillStyle='#fff6e6';g.beginPath();g.arc(0,0,Math.max(1.2/scale,st.core*e.size*.085*(muzzle?q:1)),0,TAU);g.fill();}
+    g.globalAlpha=q*st.haloAlpha*dim;g.strokeStyle=e.color;g.lineWidth=Math.max(.7/scale,.9);g.beginPath();g.arc(0,0,halo*e.size*(.3+age*1.7),0,TAU);g.stroke();
+    g.lineWidth=Math.max(.6/scale,.7);for(let k=0;k<5;k++){const phase=(k*2.39996+e.serial*1.31),a=Math.sin(phase)*1.5,length=halo*e.size*(.3+age*(1.1*st.spark+(k%3)*.35)),x=Math.cos(a)*length,y=Math.sin(a)*length;g.globalAlpha=q*q*(.4+(k%2)*.2)*dim;g.beginPath();g.moveTo(x*.6,y*.6);g.lineTo(x,y);g.stroke();}
     g.restore();}
   }g.restore();
  }
@@ -61,7 +71,7 @@
  }
  function trail(g,p,scale){if(!enabled||p.pd||p.fragment||!Number.isFinite(p.vx+p.vy))return;const kind=p.kind,color=palettes[kind]||p.color;if(!color)return;const speed=Math.hypot(p.vx,p.vy);if(!speed)return;const length=Math.min(50,Math.max(6,speed*.055)),x=p.x-p.vx/speed*length,y=p.y-p.vy/speed*length;g.save();g.globalCompositeOperation='screen';g.strokeStyle=color;g.lineWidth=Math.max(.75/scale,(p.r||1)*1.2);g.globalAlpha=.28;g.beginPath();g.moveTo(x,y);g.lineTo(p.x,p.y);g.stroke();
   // Spectacle pass: soft wide under-glow plus a hot core, same endpoints.
-  if(spectacle){g.globalAlpha=flashDim?.08:.16;g.lineWidth=Math.max(.75/scale,(p.r||1)*1.2)*2.4;g.beginPath();g.moveTo(x,y);g.lineTo(p.x,p.y);g.stroke();if(!flashDim){g.globalAlpha=.5;g.strokeStyle='#fff3df';g.lineWidth=Math.max(.5/scale,(p.r||1)*.5);g.beginPath();g.moveTo(x,y);g.lineTo(p.x,p.y);g.stroke();}}
+  if(spectacle){const st=spectacleStyleFor(kind);g.globalAlpha=flashDim?st.glowAlpha*.5:st.glowAlpha;g.lineWidth=Math.max(.75/scale,(p.r||1)*1.2)*st.glow;g.beginPath();g.moveTo(x,y);g.lineTo(p.x,p.y);g.stroke();if(!flashDim){g.globalAlpha=.5;g.strokeStyle='#fff3df';g.lineWidth=Math.max(.5/scale,(p.r||1)*st.coreWidth);g.beginPath();g.moveTo(x,y);g.lineTo(p.x,p.y);g.stroke();}}
   g.restore();}
  function flight(angle,heading,omega,turn,inertia,torqueScale,heavy){const error=Math.atan2(Math.sin(heading-angle),Math.cos(heading-angle)),accel=Math.max(.01,torqueScale/inertia),target=Math.sign(error)*Math.min(turn,Math.sqrt(2*accel*Math.abs(error))*.72),gain=heavy?1.55:4;return clamp((target-omega)*gain*inertia,-torqueScale,torqueScale);}
  function pose(s,fraction,dt){if(fraction>=1||s.transit||s.warp>0||!Number.isFinite(s.px+s.py)||Math.hypot(s.x-s.px,s.y-s.py)>Math.max(500,s.r*6))return{x:s.x,y:s.y,angle:s.angle};const q=clamp(fraction,0,1);return{x:s.px+(s.x-s.px)*q,y:s.py+(s.y-s.py)*q,angle:s.angle-(s.omega||0)*dt*(1-q)};}

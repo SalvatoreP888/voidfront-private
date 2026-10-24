@@ -284,7 +284,7 @@ let seed=79321;function rng(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;retu
 let ships=[],rounds=[],rocks=[],statics=[],groups=[],particles=[],events=[],pending=[],shipsById=new Map(),id=1,sim=0,tick=0,owner=-1,capture=0,zone=[0,0],fortFired=0,kills=[0,0],collateralCounts=[0,0],launched=[0,0],warpCount=[0,0],nextWave=[18,26],selected=new Set(),followId=null,mode='observe',deployTeam=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,toastTimer=0,shake=0,directorTimer=7,directorTarget=null,serialGroup=1;
 let cw=1000,ch=660,dpr=1,base=.1,last=0,accum=0,fps=null,hudTimer=0,quality=true,camera={x:CX,y:CY,z:1.42,tx:CX,ty:CY,tz:1.42},mouse={x:0,y:0,in:false},keys=new Set(),lastLoad=1;
 const FULL_ENGINE_SPIN_DAMPING=Math.exp(-DT*.8);
-const options={speed:.75,production:true,reinforce:true,reinforceDefender:true,reinforceAttacker:true,interval:8,xray:false,director:false,shakes:!paused,sound:false,spectacle:false};
+const options={speed:.75,production:true,reinforce:true,reinforceDefender:true,reinforceAttacker:true,interval:8,xray:false,director:false,shakes:!paused,sound:false,spectacle:true};
 // Playback controls change the number of 1/60-second physics steps, NEVER DT.
 const SPEED_MIN=.25,SPEED_MAX=30,SPEED_STEP=.25;
 // Cover 30x even at the existing 0.1-second wall-time clamp. The CPU budget
