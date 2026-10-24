@@ -430,6 +430,21 @@
   for(const p of bp.parts){const s=size(p),x=p.x+s.w/2-cx,y=p.y+s.h/2-cy;if(p.kind==='thruster'&&p.rotation===0){thrust++;moment-=y;}if(p.kind==='maneuver'){jets++;lever+=Math.hypot(x,y);}}
   return{cx,cy,offset:thrust?moment/thrust:0,lever:jets?lever/jets:0,jets};
  }
+ // Deluxe in-battle hull pass, gated like combat spectacle. Visual.configure
+ // is the plumbing pattern: Components.configure({deluxeHull:true}) arms an
+ // extra art-pipeline detail + AO/rim pass per part rect. Default false, so
+ // the shipped look is byte-identical. Tiny parts (under 6px a side) and an
+ // exhausted per-frame rect budget skip the pass in call order; the host
+ // resets the budget each frame via resetDeluxeBudget().
+ let deluxeHull=false;
+ const DELUXE_MIN_PX=6,DELUXE_RECT_BUDGET=4096;let deluxeUsed=0;
+ function configure(prefs={}){if(prefs&&typeof prefs.deluxeHull==='boolean')deluxeHull=!!prefs.deluxeHull;return{deluxeHull};}
+ function resetDeluxeBudget(){deluxeUsed=0;return deluxeUsed;}
+ function deluxeBudgetUsed(){return deluxeUsed;}
+ function deluxeArt(){
+  try{if(typeof module==='object'&&module.exports)return require('./23-art-pipeline.js');}catch(error){}
+  const host=typeof globalThis==='object'?globalThis:null,Art=host&&host.VFArtPipeline;return Art||null;
+ }
  // Editor and physical sprites share the same part geometry and palette.
  // Exterior armor carries faction paint; Cutaway reveals system colors.
  // Geometry and all damage clipping still come from the physical grid.
@@ -477,9 +492,21 @@
    if(c.id==='thruster'||c.id==='maneuver'){g.save();g.translate(w/2,h/2);g.rotate(p.rotation*Math.PI/2);g.fillStyle=palette.engine;g.fillRect(-c.w*cell/2+inset,c.h*cell*-.28,Math.max(1,cell*.13),c.h*cell*.56);g.restore();}
    if(!cutaway&&['reactor','shield','warp','sensor'].includes(c.id)){g.fillStyle=palette.trim;g.fillRect(w*.42,h*.42,Math.max(1,cell*.12),Math.max(1,cell*.12));}
   }
+  // Deluxe hull detail (spectacle-gated). Runs ONLY when deluxeHull is on,
+  // the pipeline module is present and enabled, the part covers enough
+  // screen, and the per-frame rect budget still fits the worst-case cost
+  // (detail cap + 3 ops per part cell). Consumed in call order.
+  if(deluxeHull&&w>=DELUXE_MIN_PX&&h>=DELUXE_MIN_PX&&deluxeUsed+14+3*s.w*s.h<=DELUXE_RECT_BUDGET){
+   const Art=deluxeArt();
+   if(Art&&Art.enabled){
+    let ops=0;
+    try{ops=(Art.detail(g,p.kind,s.w,s.h,cell,color,Art.detailKind(p.kind))|0)+(Art.shade(g,s.w,s.h,cell,()=>true,palette)|0);}catch(error){ops=0;}
+    deluxeUsed+=ops;
+   }
+  }
   if(health<.8){g.fillStyle='#181d2670';g.fillRect(w*.25,h*.25,w*.5,h*.5);}g.restore();
  }
 
  function redesign(input){return hulls.rebuild(input,{normalize,size,weapons,analyze});}
- return{HULL_DESIGNS_VERSION:hulls.VERSION,redesign,VERSION,REFIT_VERSION,FIGHTER_BLASTERS_VERSION,fighterRefit,refitSpecs,factionRefits,refit,primaryWeapon,nativeWeapon,MAX_GRID,classes,groups,catalog,weapons,widths,copy,size,signature,normalize,analyze,blank,preset,compile,health,outputs,massGeometry,propulsion,solvePropulsion,propulsionCheck,setPalette,paletteFor,appearance,paintPart};
+ return{HULL_DESIGNS_VERSION:hulls.VERSION,redesign,VERSION,REFIT_VERSION,FIGHTER_BLASTERS_VERSION,fighterRefit,refitSpecs,factionRefits,refit,primaryWeapon,nativeWeapon,MAX_GRID,classes,groups,catalog,weapons,widths,copy,size,signature,normalize,analyze,blank,preset,compile,health,outputs,massGeometry,propulsion,solvePropulsion,propulsionCheck,setPalette,paletteFor,appearance,paintPart,configure,resetDeluxeBudget,deluxeBudgetUsed,DELUXE_MIN_PX,DELUXE_RECT_BUDGET,get deluxeHull(){return deluxeHull;},set deluxeHull(v){deluxeHull=!!v;}};
 });

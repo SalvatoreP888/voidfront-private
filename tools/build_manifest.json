@@ -24,7 +24,7 @@
     "modular/js/07-v2-assets.js": "6edf5e9194ac1ded61b0e54dfd49d96a3cf705a38e772cfe2a637a7040208903",
     "modular/js/09-performance-core.js": "cc94768b22f2fc6ee86f9878b54c1be6c894d193bfc41cd12cf0972374f82fe5",
     "modular/js/38-fleet-hulls.js": "70ced3f50d36a1e545f85b00bc56975ff642bd12e73e4dc98a5074a198fe311e",
-    "modular/js/10-component-core.js": "920aedaa1a0e26f11a52df9842a247c53389798a69eaa0b7be8020d443f3c16f",
+    "modular/js/10-component-core.js": "42b46117900bee7215c593690ce733c9e971b149bef8be6c9270d8fa41bd0a1a",
     "modular/js/12-battle-pacing.js": "28bfe34292185254904f60a1e7d991153b091db8ae4dac1846bfbde104f08ff7",
     "modular/js/13-combat-refinement.js": "99ec32553c79a1ddc8cd34fa28d1da3beba353cf6797a25d495757e89872b5f1",
     "modular/js/14-veyra.js": "3eb6fbef958b42377eb4a75775c0baa89370d29f4279ebca7ab69f25569e1bbc",
@@ -47,11 +47,11 @@
     "modular/js/03-main.js": "97f955b62b30f6a0d6496b9a3e0ae504b8ad21d7a4a053e4969435f895a8471b",
     "modular/js/08-v2-ui.js": "d3d8fc493dcf43476451ad1360dc273c19815eab8f1fddbbcd8eda7a978fefb2",
     "modular/js/11-shipyard-ui.js": "51ed2a88f876ce6239c5236d20e333a1e7836c008f42ddf183934a72223bffed",
-    "modular/js/22-fleet-studio-ui.js": "4e1fd01e8de6eaef5a046325fd8a368a1c0c20c0a5f7e39e624e69a93489e8ee"
+    "modular/js/22-fleet-studio-ui.js": "40dae2f567408426a1f1207a34109834a88f7a57f859c13f4cfbb87d1bfc972f"
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "1a9061c72fb612475a6a43ff1fb56025070f6215cbc5b2b78eae91b3c624ff6f",
-    "chars": 1901896
+    "sha256": "018b3a31dd2ce85ba6cb207c184369bec3ac4355b31d27693c24232bdff1db9e",
+    "chars": 1909062
   }
 }

@@ -1,30 +1,13 @@
 # Voidfront — Changelog
 
-## Unreleased — pixelship engine vendored + art pipeline upgrade
-
-- Vendored `stmn/pixelship` lab/ verbatim under
-  `modular/js/vendor-pixelship/` with MIT license + `ATTRIBUTION.md`
-  (engine stays MIT-licensed; generated sprites are CC0).
-- New `tools/pixelship_bridge.cjs`: our blueprints enter their pipeline as
-  hand-drawn masks — mount detection, 2.5D shading (distance transform,
-  bevel/dome normals, lambert + rim + spec − AO, dithered ramps), faction
-  hue-rotated palettes, RGBA render. Pure data, game untouched.
-- New `tools/regress_pixelship_bridge.cjs` (4 contracts, in core profile):
-  license/attribution present, masks/materials sane, all 218 roster ships
-  compose deterministically with mounts detected, renders bounded.
-- Art pipeline (`23-art-pipeline.js`) upgraded from research: seeded
-  variants, shape-derived AO/rim/outline shading, per-faction trim motifs,
-  looping engine exhaust, mount readout (guns/thrusters/lights w/ facing),
-  eased timeline rings. 10 contracts green.
-
-## Unreleased — asset recipe system (data-driven ships)
+## 2026-10-24 — custom art pipeline + pixelship engine + recipe fleet system
 
 - New recipe layer, zero game-behavior change: `22-asset-recipes.js`
   (versioned piece catalog, pure `validateRecipe` + `assembleBlueprint`),
   `22a-starter-recipes.js` (2 hand-authored Aegis recipes), and
   `22b-faction-recipes.js` (full 218-ship roster generated from live
-  `Components.preset()` output — regenerate, never hand-edit). None are wired
-  into `index.html` or the build manifest, so the monolith is untouched.
+  `Components.preset()` output — regenerate, never hand-edit). None are
+  wired into `index.html` or the build manifest, so the monolith is untouched.
 - New `docs/ASSET_RECIPES.md` instruction pack: required reads, recipe
   formats, hard constraints, budgets, verification checklist, worked examples —
   everything a future agent needs to author ships/weapons/effects.
@@ -32,9 +15,37 @@
   round-trip through `normalize` + `analyze` valid; both starter recipes
   validate with zero warnings; assembler accepts roster shapes and rejects
   broken ones. Registered in the `core` profile.
+- Deterministic variant generator `tools/variant_recipes.cjs` (12 self-checks,
+  in core): cosmetic reskins that preserve validity by construction.
+- Shape-grown hull prototype `tools/shape_hull_prototype.cjs`: 3/3 fixed seeds
+  yield valid warning-free hulls through the vendored shape engine.
+- Vendored `stmn/pixelship` lab/ verbatim under
+  `modular/js/vendor-pixelship/` with MIT license + `ATTRIBUTION.md`
+  (engine stays MIT-licensed; generated sprites are CC0).
+- New `tools/pixelship_bridge.cjs`: our blueprints enter their pipeline as
+  hand-drawn masks — mount detection, 2.5D shading (distance transform,
+  bevel/dome normals, lambert + rim + spec − AO, dithered ramps), faction
+  hue-rotated palettes, RGBA render. `tools/regress_pixelship_bridge.cjs`
+  (4 contracts, in core).
+- Art pipeline (`23-art-pipeline.js`, default-off, game untouched): seeded
+  variants, shape-derived AO/rim/outline shading, per-faction trim motifs,
+  looping engine exhaust, mount readout with facing, eased timeline rings —
+  10 contracts in `tools/regress_art_pipeline.cjs` (in core).
+- In-battle deluxe hull detail wired into `paintPart`, strictly gated
+  (`deluxeHull`, default off, budget-capped, <6px skip): default draw stream
+  digest-identical, verified. Shaded shipyard previews likewise opt-in.
 - Spectacle-only perf trim (no default-path change, frozen digest intact):
   detonation light-wash radius and beam sheath width tightened — same look,
   roughly half the additive fill on the two hottest passes.
+- Fidelity: `test:core` green (incl. all new suites), `projectile` green
+  with bit-identical goldens + broadphase order, `regress_render_parity`
+  0 fail modular + standalone, all 5 archive suites unchanged vs frozen
+  refs. Monolith rebuilt via builder only, `--check` clean. Software
+  CPU/Canvas checks only; no hardware-GPU claim. Measured: spectacle
+  +2.2ms median on a 1000-ship scene; hottest passes are detonation
+  blooms and tracer streaks, both budget-capped.
+
+## 2026-10-24 — cinematic effects turned up (presentation only)
 
 ## 2026-10-24 — cinematic effects turned up (presentation only)
 

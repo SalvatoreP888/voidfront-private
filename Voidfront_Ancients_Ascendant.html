@@ -5479,6 +5479,21 @@ window.VoidfrontGPU={GPUCanvas2D,shader:SHADER,version:'1.0.0'};
   for(const p of bp.parts){const s=size(p),x=p.x+s.w/2-cx,y=p.y+s.h/2-cy;if(p.kind==='thruster'&&p.rotation===0){thrust++;moment-=y;}if(p.kind==='maneuver'){jets++;lever+=Math.hypot(x,y);}}
   return{cx,cy,offset:thrust?moment/thrust:0,lever:jets?lever/jets:0,jets};
  }
+ // Deluxe in-battle hull pass, gated like combat spectacle. Visual.configure
+ // is the plumbing pattern: Components.configure({deluxeHull:true}) arms an
+ // extra art-pipeline detail + AO/rim pass per part rect. Default false, so
+ // the shipped look is byte-identical. Tiny parts (under 6px a side) and an
+ // exhausted per-frame rect budget skip the pass in call order; the host
+ // resets the budget each frame via resetDeluxeBudget().
+ let deluxeHull=false;
+ const DELUXE_MIN_PX=6,DELUXE_RECT_BUDGET=4096;let deluxeUsed=0;
+ function configure(prefs={}){if(prefs&&typeof prefs.deluxeHull==='boolean')deluxeHull=!!prefs.deluxeHull;return{deluxeHull};}
+ function resetDeluxeBudget(){deluxeUsed=0;return deluxeUsed;}
+ function deluxeBudgetUsed(){return deluxeUsed;}
+ function deluxeArt(){
+  try{if(typeof module==='object'&&module.exports)return require('./23-art-pipeline.js');}catch(error){}
+  const host=typeof globalThis==='object'?globalThis:null,Art=host&&host.VFArtPipeline;return Art||null;
+ }
  // Editor and physical sprites share the same part geometry and palette.
  // Exterior armor carries faction paint; Cutaway reveals system colors.
  // Geometry and all damage clipping still come from the physical grid.
@@ -5526,11 +5541,23 @@ window.VoidfrontGPU={GPUCanvas2D,shader:SHADER,version:'1.0.0'};
    if(c.id==='thruster'||c.id==='maneuver'){g.save();g.translate(w/2,h/2);g.rotate(p.rotation*Math.PI/2);g.fillStyle=palette.engine;g.fillRect(-c.w*cell/2+inset,c.h*cell*-.28,Math.max(1,cell*.13),c.h*cell*.56);g.restore();}
    if(!cutaway&&['reactor','shield','warp','sensor'].includes(c.id)){g.fillStyle=palette.trim;g.fillRect(w*.42,h*.42,Math.max(1,cell*.12),Math.max(1,cell*.12));}
   }
+  // Deluxe hull detail (spectacle-gated). Runs ONLY when deluxeHull is on,
+  // the pipeline module is present and enabled, the part covers enough
+  // screen, and the per-frame rect budget still fits the worst-case cost
+  // (detail cap + 3 ops per part cell). Consumed in call order.
+  if(deluxeHull&&w>=DELUXE_MIN_PX&&h>=DELUXE_MIN_PX&&deluxeUsed+14+3*s.w*s.h<=DELUXE_RECT_BUDGET){
+   const Art=deluxeArt();
+   if(Art&&Art.enabled){
+    let ops=0;
+    try{ops=(Art.detail(g,p.kind,s.w,s.h,cell,color,Art.detailKind(p.kind))|0)+(Art.shade(g,s.w,s.h,cell,()=>true,palette)|0);}catch(error){ops=0;}
+    deluxeUsed+=ops;
+   }
+  }
   if(health<.8){g.fillStyle='#181d2670';g.fillRect(w*.25,h*.25,w*.5,h*.5);}g.restore();
  }
 
  function redesign(input){return hulls.rebuild(input,{normalize,size,weapons,analyze});}
- return{HULL_DESIGNS_VERSION:hulls.VERSION,redesign,VERSION,REFIT_VERSION,FIGHTER_BLASTERS_VERSION,fighterRefit,refitSpecs,factionRefits,refit,primaryWeapon,nativeWeapon,MAX_GRID,classes,groups,catalog,weapons,widths,copy,size,signature,normalize,analyze,blank,preset,compile,health,outputs,massGeometry,propulsion,solvePropulsion,propulsionCheck,setPalette,paletteFor,appearance,paintPart};
+ return{HULL_DESIGNS_VERSION:hulls.VERSION,redesign,VERSION,REFIT_VERSION,FIGHTER_BLASTERS_VERSION,fighterRefit,refitSpecs,factionRefits,refit,primaryWeapon,nativeWeapon,MAX_GRID,classes,groups,catalog,weapons,widths,copy,size,signature,normalize,analyze,blank,preset,compile,health,outputs,massGeometry,propulsion,solvePropulsion,propulsionCheck,setPalette,paletteFor,appearance,paintPart,configure,resetDeluxeBudget,deluxeBudgetUsed,DELUXE_MIN_PX,DELUXE_RECT_BUDGET,get deluxeHull(){return deluxeHull;},set deluxeHull(v){deluxeHull=!!v;}};
 });
 
 </script>
@@ -16045,6 +16072,18 @@ root.__shipyard={
 (()=>{'use strict';
  const root=document.getElementById('vf'),F=window.VFCustomFactions,C=window.VFComponents,api=root?.__factions;if(!api)return;
  const abort=new AbortController(),on=(el,event,fn)=>el.addEventListener(event,fn,{signal:abort.signal}),el=(tag,text,cls)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node;};
+ let deluxePreview=false;const deluxeCache=new Map();
+ function deluxeHash(n){n|=0;n=Math.imul(n^(n>>>16),2246822507);n=Math.imul(n^(n>>>13),3266489909);return(n^(n>>>16))>>>0;}
+ function deluxeSeed(bp){const s=String((bp&&bp.id)||(bp&&bp.name)||'ship');let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+ function deluxeAccentHex(bp){try{if(bp&&current&&bp.faction===current.id&&current.colors&&/^#[0-9a-f]{6}$/i.test(current.colors.hull))return current.colors.hull;}catch(e){}try{const pal=C.paletteFor(bp.faction);if(pal&&/^#[0-9a-f]{6}$/i.test(pal.hull))return pal.hull;}catch(e){}return '#d29b57';}
+ function deluxeHexToRgb(hex){const n=parseInt(hex.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255];}
+ function deluxeRgbToHsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0,s=0;const l=(mx+mn)/2;if(mx!==mn){const d=mx-mn;s=l>0.5?d/(2-mx-mn):d/(mx+mn);if(mx===r)h=(g-b)/d+(g<b?6:0);else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;}return[h,s,l];}
+ function deluxeHslToRgb(h,s,l){h=((h%360)+360)%360/360;let r,g,b;if(!s){r=g=b=l;}else{const q=l<0.5?l*(1+s):l+s-l*s,p=2*l-q,ff=(t)=>{if(t<0)t+=1;if(t>1)t-=1;if(t<1/6)return p+(q-p)*6*t;if(t<1/2)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p;};r=ff(h+1/3);g=ff(h);b=ff(h-1/3);}return[Math.round(r*255),Math.round(g*255),Math.round(b*255)];}
+ function deluxeRamp(accentHex){const rgb=deluxeHexToRgb(accentHex),hsl=deluxeRgbToHsl(rgb[0],rgb[1],rgb[2]),h=hsl[0];let s=hsl[1];s=Math.max(0.25,Math.min(0.85,s));let l=hsl[2];l=Math.max(0.3,Math.min(0.6,l));const offs=[[-25,-0.04,-0.24],[-12,-0.01,-0.12],[0,0,0],[10,-0.05,0.13],[22,-0.26,0.3]];return offs.map(o=>deluxeHslToRgb(h+o[0],Math.max(0,Math.min(1,s+o[1])),Math.max(0,Math.min(1,l+o[2]))));}
+ function deluxeMaterial(kind){if(C.weapons&&C.weapons[kind])return 8;if(kind==='thruster')return 7;if(kind==='bridge')return 5;if(kind==='shield'||kind==='warp'||kind==='hangar')return 6;if(kind==='reactor'||kind==='sensor'||kind==='ammo')return 9;return 1;}
+ function deluxeStep(seed,cx,cy,solid,W,H){const at=(x,y)=>x<0||y<0||x>=W||y>=H?false:!!solid[y*W+x];const open=(at(cx,cy-1)?0:1)+(at(cx-1,cy)?0:1)+(at(cx+1,cy)?0:1)+(at(cx,cy+1)?0:1);let v=2;if(!at(cx,cy-1))v+=1.2;else if(!at(cx,cy+1))v-=1.0;if(!at(cx-1,cy))v+=0.35;else if(!at(cx+1,cy))v-=0.3;if(open>=2)v-=0.7;if(open===0)v-=0.25;const hh=deluxeHash(((seed^Math.imul(cx+1,73856093)^Math.imul(cy+1,19349663))|0));v+=(hh%1000)/1000*0.9-0.45;v=Math.round(v);return v<0?0:v>4?4:v;}
+ function deluxePaint(g,bp,W,H){if(!bp||!bp.width||!bp.height||!Array.isArray(bp.parts))return;const cell=Math.min(198/bp.width,118/bp.height),x0=(W-bp.width*cell)/2,y0=(H-bp.height*cell)/2;const occ=new Uint8Array(bp.width*bp.height),mat=new Uint8Array(bp.width*bp.height),own=new Array(bp.width*bp.height).fill(null);for(const p of bp.parts){let s=null;try{s=C.size(p);}catch(e){continue;}if(!s)continue;const m=deluxeMaterial(p.kind);for(let yy=0;yy<s.h;yy++)for(let xx=0;xx<s.w;xx++){const cx=p.x+xx,cy=p.y+yy;if(cx<0||cy<0||cx>=bp.width||cy>=bp.height)continue;const k=cy*bp.width+cx;occ[k]=1;mat[k]=m;own[k]=p.kind;}}const accent=deluxeAccentHex(bp),rgb0=deluxeHexToRgb(accent),hsl0=deluxeRgbToHsl(rgb0[0],rgb0[1],rgb0[2]),ramp=deluxeRamp(accent),outline=deluxeHslToRgb(hsl0[0],0.3,0.07);for(let cy=0;cy<bp.height;cy++)for(let cx=0;cx<bp.width;cx++){const k=cy*bp.width+cx;if(!occ[k])continue;const step=deluxeStep(deluxeSeed(bp),cx,cy,occ,bp.width,bp.height);let rgb;if(mat[k]===1){rgb=ramp[step];}else{let base=[170,184,193];try{const hex=C.catalog[own[k]]&&C.catalog[own[k]].color;if(/^#[0-9a-f]{6}$/i.test(hex))base=deluxeHexToRgb(hex);}catch(e){}const f=0.62+0.76*(step/4);rgb=[Math.max(0,Math.min(255,Math.round(base[0]*f))),Math.max(0,Math.min(255,Math.round(base[1]*f))),Math.max(0,Math.min(255,Math.round(base[2]*f)))];}g.fillStyle='rgb('+rgb[0]+','+rgb[1]+','+rgb[2]+')';g.fillRect(x0+cx*cell,y0+cy*cell,cell+0.01,cell+0.01);}g.fillStyle='rgb('+outline[0]+','+outline[1]+','+outline[2]+')';for(let cy=0;cy<bp.height;cy++)for(let cx=0;cx<bp.width;cx++){const k=cy*bp.width+cx;if(occ[k])continue;const n=(cx>0&&occ[k-1])||(cx+1<bp.width&&occ[k+1])||(cy>0&&occ[k-bp.width])||(cy+1<bp.height&&occ[k+bp.width]);if(n)g.fillRect(x0+cx*cell,y0+cy*cell,cell+0.01,cell+0.01);}}
+ function deluxeThumb(bp){const W=220,H=140,key=bp&&bp.id;if(key&&deluxeCache.has(key)){const src=deluxeCache.get(key),canvas=el('canvas');canvas.width=W;canvas.height=H;canvas.setAttribute('aria-label',bp.name+' ship preview');const g=canvas.getContext('2d');g.clearRect(0,0,W,H);g.drawImage(src,0,0);return canvas;}const off=el('canvas');off.width=W;off.height=H;const og=off.getContext('2d');og.clearRect(0,0,W,H);deluxePaint(og,bp,W,H);if(key){deluxeCache.set(key,off);if(deluxeCache.size>64){const first=deluxeCache.keys().next().value;deluxeCache.delete(first);}const canvas=el('canvas');canvas.width=W;canvas.height=H;canvas.setAttribute('aria-label',bp.name+' ship preview');canvas.getContext('2d').drawImage(off,0,0);return canvas;}off.setAttribute('aria-label',bp.name+' ship preview');return off;}
  const opener=el('button','Fleet Studio');opener.id='studioOpen';opener.type='button';opener.setAttribute('aria-haspopup','dialog');root.querySelector('.atlas-nav').append(opener);
  const dialog=el('dialog');dialog.id='studioDialog';dialog.className='studio-dialog';dialog.setAttribute('aria-labelledby','studioTitle');
  dialog.innerHTML=`<header><div><small>CREATE · TEST · WATCH · REFINE</small><h2 id="studioTitle">Fleet Studio</h2></div><button type="button" id="studioClose">Close ×</button></header><nav class="studio-tabs" aria-label="Studio sections"><button type="button" data-studio-tab="factions">My factions</button><button type="button" data-studio-tab="battle">Battle builder</button><button type="button" data-studio-tab="trials">Ship trials</button></nav>
@@ -16059,7 +16098,7 @@ root.__shipyard={
  async function action(fn){try{await fn();}catch(error){notice(error.message,true);}}
  function button(text,fn){const b=el('button',text);b.type='button';on(b,'click',()=>attempt(fn));return b;}
  function selectOptions(select,rows,value){select.replaceChildren();for(const [key,name]of rows){const o=el('option',name);o.value=key;select.append(o);}if(rows.some(r=>r[0]===value))select.value=value;}
- function thumb(bp){const canvas=el('canvas');canvas.width=220;canvas.height=140;canvas.setAttribute('aria-label',bp.name+' ship preview');const g=canvas.getContext('2d'),cell=Math.min(198/bp.width,118/bp.height),x=(220-bp.width*cell)/2,y=(140-bp.height*cell)/2;for(const p of bp.parts)C.paintPart(g,p,x+p.x*cell,y+p.y*cell,cell,1,false,bp.faction,false,bp);return canvas;}
+ function thumb(bp){if(deluxePreview){try{const shaded=deluxeThumb(bp);if(shaded)return shaded;}catch(e){}}const canvas=el('canvas');canvas.width=220;canvas.height=140;canvas.setAttribute('aria-label',bp.name+' ship preview');const g=canvas.getContext('2d'),cell=Math.min(198/bp.width,118/bp.height),x=(220-bp.width*cell)/2,y=(140-bp.height*cell)/2;for(const p of bp.parts)C.paintPart(g,p,x+p.x*cell,y+p.y*cell,cell,1,false,bp.faction,false,bp);return canvas;}
  function selectedFaction(){return api.get($('studioFaction').value);}
  function save(f){f.revision++;current=api.save(f);refreshFactions(f.id);return current;}
  function refreshFactions(selected=$('studioFaction').value){$('studioBackup').hidden=!api.error();$('studioRecover').hidden=!api.error();const rows=api.list();selectOptions($('studioFaction'),rows.map(f=>[f.id,f.name]),selected);current=selectedFaction();$('studioIdentity').hidden=!current;for(const id of ['studioExport','studioAdd','studioCopy'])$(id).disabled=!current;
@@ -16136,7 +16175,7 @@ root.__shipyard={
  function renderResults(){const list=$('studioResults'),content=dialog.querySelector('.studio-content'),contentScroll=content.scrollTop,timelines=new Map([...list.querySelectorAll('.studio-causal-timeline')].map(node=>[node.dataset.ship,{open:node.open,scroll:node.querySelector('ol')?.scrollTop||0,focused:node.querySelector('summary')===document.activeElement}]));list.replaceChildren();const status=root.__studio.status();refreshHazardControls(status);$('studioReturn').disabled=!root.__studio.hasReturn();$('studioRetry').disabled=!root.__studio.last();if(!status){list.append(el('p','Run a trial to inspect its results.'));return;}list.append(el('p',(status.finished?'Trial complete':'Trial in progress')+' · '+status.elapsed.toFixed(1)+' s'));for(const row of status.rows){const card=el('article',undefined,'studio-card');card.append(el('h4',row.name),el('p',row.alive?'Surviving':'Destroyed'),el('p','Hull '+Math.round(row.hull*100)+'% · Power '+Math.round(row.power*100)+'%'),el('p','Thrust '+Math.round(row.thrust*100)+'% · Weapons online '+Math.round(row.firepower*100)+'%'),el('p',row.firstFailure?row.firstFailure.kind+' disabled at '+row.firstFailure.at.toFixed(1)+' s':'No system disabled yet.'));const events=trialEvents(row.id);if(events.length){const details=el('details',undefined,'studio-causal-timeline'),summary=el('summary','Observed failure timeline ('+events.length+')'),sequence=el('ol');details.dataset.ship=String(row.id);details.open=timelines.get(String(row.id))?.open||false;details.append(summary);if(events.length>24)details.append(el('p','Showing the latest 24 observed events.','studio-muted'));for(const event of events.slice(-24))sequence.append(el('li',readableEvent(event)));details.append(sequence);card.append(details);}card.append(button('Follow',()=>{root.__studio.pin(row.id);dialog.close();}));if(row.team===0&&events.some(e=>Number.isInteger(e.part)))card.append(button('Inspect damaged layout',()=>{const last=root.__studio.last();if(last)openEditor(last.blueprint,failureDetails());}));list.append(card);const timeline=card.querySelector('.studio-causal-timeline'),prior=timelines.get(String(row.id));if(timeline&&prior){timeline.querySelector('ol').scrollTop=prior.scroll;if(prior.focused)timeline.querySelector('summary').focus({preventScroll:true});}}content.scrollTop=contentScroll;}
  on(root,'vf-trial-complete',()=>open('trials'));on(root,'vf-factions-change',()=>{if(dialog.open)refreshFactions();});
  const trialButton=button('Test ship',()=>{const restorePaused=root.__shipyardUI.close({handoff:true});open('trials',restorePaused);});trialButton.id='yardTest';root.querySelector('.yard-deploy-actions').prepend(trialButton);
- root.__studioUI={open,prepareShowcase,showcases:()=>Object.keys(showcaseHints),rematch:async()=>{if(lastScene)await root.__studio.scene(lastScene);},dispose(){clearInterval(poll);abort.abort();dialog.remove();opener.remove();trialButton.remove();}};refreshFactions();
+ root.__studioUI={open,prepareShowcase,get deluxePreview(){return deluxePreview;},set deluxePreview(v){deluxePreview=!!v;if(!deluxePreview)deluxeCache.clear();},_deluxeCache:deluxeCache,_deluxeSeed:deluxeSeed,showcases:()=>Object.keys(showcaseHints),rematch:async()=>{if(lastScene)await root.__studio.scene(lastScene);},dispose(){clearInterval(poll);abort.abort();dialog.remove();opener.remove();trialButton.remove();}};refreshFactions();
 })();
 
 </script>
