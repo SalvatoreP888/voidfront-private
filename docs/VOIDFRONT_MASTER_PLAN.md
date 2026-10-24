@@ -486,7 +486,7 @@ If exact committed-state recovery is not established, the resident path remains 
 | `modular/launcher.py`, `Voidfront.cmd` | Preserve loopback launcher; improve discoverability/errors; test clean-machine use. | Starts reliably without developer environment assumptions. |
 | `tools/regress_alpha.mjs`, `tools/longrun_alpha.mjs` | Portable configuration; explicit GPU/backend assertions; fixture runner. | Repeatable cross-platform functional results. |
 | `tools/build_monolith.py` | Preserve generated artifact; add reproducibility/check mode and later bundled-module inputs. | Both entrypoints pass the same functional fixtures. |
-| `CHANGELOG.md`, `bugs.md` | Separate historical fixed issues, current risks, and new verified results. | No stale bug claims or unsupported benchmark claims. |
+| `CHANGELOG.md`, `docs/BUGS.md` | Separate historical fixed issues, current risks, and new verified results. | No stale bug claims or unsupported benchmark claims. |
 
 Symbols are the durable navigation anchors. Any later agent must resolve their current definitions and call sites rather than blindly editing line numbers from this snapshot.
 

@@ -233,7 +233,7 @@
   `--enable-unsafe-swiftshader` — `tools/regress_alpha.mjs:6`,
   `tools/longrun_alpha.mjs:2`, `tools/perf_bench.mjs:28`,
   `tools/ab_perf.mjs:18`; such runs must be labeled software WebGPU, never
-  hardware performance (PERF.md:38-40).
+  hardware performance (docs/PERF.md:38-40).
 
 ## 4. Fixture manifest (exact setup via existing hooks)
 
@@ -252,7 +252,7 @@ hard-reset the sector, so set factions *before* stepping. Default seed is
 (`03-main.js:1108`); `reset()` also rebuilds the opening fleets
 (`03-main.js:1111-1125`).
 
-1. **Opening fixture** (baseline load; cf. PERF.md pause→reset→720 ticks = 367 ships).
+1. **Opening fixture** (baseline load; cf. docs/PERF.md pause→reset→720 ticks = 367 ships).
    1. Fresh page load (defaults: aegis vs xenohive, `03-main.js:87`; seed 79321).
    2. `vf().__test.pause(true)`; click `#reset`.
    3. `vf().__test.step(720)` (fixed `DT=1/60`, `03-main.js:1136-1142`).
@@ -288,19 +288,19 @@ hard-reset the sector, so set factions *before* stepping. Default seed is
 
 ## 5. Known-issues pointer
 
-- `bugs.md`: 27-item table (all `file:line` located, severity + confirmed/
-  suspected confidence, `bugs.md:20-48`) with details from `bugs.md:52`.
-  GPU-relevant: flagship nukes never run on WebGPU compute (`bugs.md:30`,
-  item 9), Concord shield surge never runs on WebGPU compute (`bugs.md:31`,
+- `docs/BUGS.md`: 27-item table (all `file:line` located, severity + confirmed/
+  suspected confidence, `docs/BUGS.md:20-48`) with details from `docs/BUGS.md:52`.
+  GPU-relevant: flagship nukes never run on WebGPU compute (`docs/BUGS.md:30`,
+  item 9), Concord shield surge never runs on WebGPU compute (`docs/BUGS.md:31`,
   item 10), WGSL steer/topology/contact-count divergences from the CPU
   reference (items 17–19). Do not reopen historically fixed bugs solely because
-  their descriptions remain in `bugs.md` (handoff §First assignment).
-- `PERF.md`: committed pre-optimization baseline `simMsPerTick 1.0443`,
-  `renderMsPerFrame 0.7745`, `hudMsPerCall 0.3200` (`PERF.md:25-30`); min-of-7
-  estimator, 367 deterministic ships (`PERF.md:20-23`); host declared too noisy
-  to trust the gate — use `tools/ab_perf.mjs` A/B instead (`PERF.md:42-58`);
+  their descriptions remain in `docs/BUGS.md` (handoff §First assignment).
+- `docs/PERF.md`: committed pre-optimization baseline `simMsPerTick 1.0443`,
+  `renderMsPerFrame 0.7745`, `hudMsPerCall 0.3200` (`docs/PERF.md:25-30`); min-of-7
+  estimator, 367 deterministic ships (`docs/PERF.md:20-23`); host declared too noisy
+  to trust the gate — use `tools/ab_perf.mjs` A/B instead (`docs/PERF.md:42-58`);
   two harness defects (query-string 404, ±1 triad-contest drift,
-  `PERF.md:60-66`); landed vs admitted findings table (`PERF.md:70-84`).
+  `docs/PERF.md:60-66`); landed vs admitted findings table (`docs/PERF.md:70-84`).
 - Fidelity contract: master-plan §2 (preserve timestep, factions, weapons,
   shields, voxel breakup, wrecks, production, warp, manual controls;
   500/1,000 caps are governors, `_scratch/inbox/VOIDFRONT_MASTER_PLAN.md:48-60`)
@@ -311,8 +311,8 @@ hard-reset the sector, so set factions *before* stepping. Default seed is
 ## 6. HEAD-deltas note (repair pass 2026-10-03; §1 pinned baseline untouched)
 
 60+ `file:line` spot-checks were re-run against committed HEAD `9a48df5`
-(`03-main.js`, `01-compute.js`, `02-renderer.js`, `tools/`, `bugs.md`,
-`PERF.md`, `CHANGELOG.md`). Citations stay pinned to committed HEAD, NOT to
+(`03-main.js`, `01-compute.js`, `02-renderer.js`, `tools/`, `docs/BUGS.md`,
+`docs/PERF.md`, `CHANGELOG.md`). Citations stay pinned to committed HEAD, NOT to
 the shifting working tree (`03-main.js` is 4729 lines working vs 4716
 committed, +13 from uncommitted sibling work — re-pin before trusting any
 perf gate).
@@ -322,11 +322,11 @@ perf gate).
   span `03-main.js:3380-3381`; `computeTick` is `03-main.js:1941`
   (`prepareComputeRecord` stays `03-main.js:1769`); `loadArsenalTrial`
   `03-main.js:2637-2646`, `loadHumanTrial` `03-main.js:2298-2310`;
-  `bugs.md` item-9 row is `bugs.md:30`, item-10 row is `bugs.md:31`
-  (details section still `bugs.md:52`). Everything else checked out
+  `docs/BUGS.md` item-9 row is `docs/BUGS.md:30`, item-10 row is `docs/BUGS.md:31`
+  (details section still `docs/BUGS.md:52`). Everything else checked out
   unchanged (faction ranges, 12-key `WEAPONS`, 10-entry `IMPERIUM_WEAPONS`,
   25-gun `ESC_GUNS`, shield/shatter/production/travel/manual/save-backend
-  lines, `01-compute.js`/`02-renderer.js` blocks, `PERF.md` ranges,
+  lines, `01-compute.js`/`02-renderer.js` blocks, `docs/PERF.md` ranges,
   committed SwiftShader flag lines `regress_alpha.mjs:6`,
   `longrun_alpha.mjs:2`, `perf_bench.mjs:28`, `ab_perf.mjs:18`).
 - Probe-isolation hooks `runReprobe` / `setTrialDecision` / `autoTrial` /
@@ -360,7 +360,7 @@ perf gate).
   `build_monolith.py` / `package.json` / `perf_baseline.json`). In the
   working tree the regress suites were refactored onto `harness.mjs` and
   `serve.mjs` gained `VF_PORT` env + `cache-control: no-store` (which also
-  resolves the PERF.md §60-66 query-string 404 class of defect).
+  resolves the docs/PERF.md §60-66 query-string 404 class of defect).
 - Fixture manifest (§4): no repair needed — every cited hook exists in HEAD
   `__test` (`03-main.js:4713`): `step`, `state`, `spawn`, `deployAt`,
   `orderAt`, `select`, `pause`, `setControl`, `bench`, `invariants`,

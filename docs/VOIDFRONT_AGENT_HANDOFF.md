@@ -21,9 +21,9 @@ Read the master plan and relevant call sites. Start from:
 - `modular/js/03-main.js`: `frame`, `step`, `computeTick`, `computePump`, `prepareComputeRecord`, `benchmarkReferenceMotion`, `maybeReprobeGPU`, `finishAutoTrial`, and diagnostics/test hooks.
 - `modular/js/01-compute.js`: `ComputeEngine.motion`, `read`, metrics, and readiness/fallback paths.
 - `tools/regress_alpha.mjs`, `tools/longrun_alpha.mjs`, `tools/build_monolith.py`, and `modular/launcher.py`.
-- `CHANGELOG.md` and the fix-status material in `bugs.md`.
+- `CHANGELOG.md` and the fix-status material in `docs/BUGS.md`.
 
-Do not reopen historical fixed bugs solely because their original descriptions remain in `bugs.md`.
+Do not reopen historical fixed bugs solely because their original descriptions remain in `docs/BUGS.md`.
 
 ### 1. Baseline and fidelity inventory
 

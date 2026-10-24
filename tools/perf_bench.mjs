@@ -17,7 +17,7 @@ const BASE = new URL('./perf_baseline.json', import.meta.url);
 const argv = process.argv.slice(2);
 const UPDATE = argv.includes('--update');
 const REPEAT = Number(argv[argv.indexOf('--repeat') + 1]) || 7;
-// Tolerances are derived from the measured run-to-run spread recorded in PERF.md
+// Tolerances are derived from the measured run-to-run spread recorded in docs/PERF.md
 // ("Noise floor"): each sits comfortably above the spread for its metric. A metric may
 // not get worse than this fraction.
 const TOL = { simMsPerTick: 0.06, renderMsPerFrame: 0.08, hudMsPerCall: 0.12 };

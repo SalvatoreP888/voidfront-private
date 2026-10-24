@@ -13,7 +13,7 @@
 
 ## 2026-10-23 — VF-070 physics throughput: bounded impact shadow, honest ordnance census, physics guards
 
-- Audit an external "Physics & Performance Improvement Plan" against the actual repository: its readback framing targets roughly 4% of a measured tick whose cost is ~96% host JS, its WASM-ify-thrusters item is already recorded as a regression in `PERF.md:44-48`, and its contact-iteration, swap-remove and cap suggestions are forbidden by `docs/FIDELITY.md`. Verdict table plus the executed corrected priority list are in `docs/VF070_PHYSICS_THROUGHPUT.md`.
+- Audit an external "Physics & Performance Improvement Plan" against the actual repository: its readback framing targets roughly 4% of a measured tick whose cost is ~96% host JS, its WASM-ify-thrusters item is already recorded as a regression in `docs/PERF.md:44-48`, and its contact-iteration, swap-remove and cap suggestions are forbidden by `docs/FIDELITY.md`. Verdict table plus the executed corrected priority list are in `docs/VF070_PHYSICS_THROUGHPUT.md`.
 - Profile the Large tier per stage (5,000 ships, software SwiftShader, 120 ticks): movement 39.65 ms/tick (57.9%), arsenals 12.58 (18.4%), shipContacts 10.32 (15.1%), `updateRounds` 0.48 (0.7%), `step` 68.52 total. Movement and AI are the bottleneck, not the GPU transport. `tools/profile_massive_battle.mjs` now prints `tickStages`.
 - Bound the quadratic GPU-impact parity shadow: three per-family grids queried at a provably containing radius replace the per-shot walk of the whole slot list, with every bound and exact test unchanged. `tools/ab_shadow_sweep.mjs` proves it inside one build using a default-off switch (`__test.ballistic.setShadowExhaustive`): 33,612,489 exhaustive pair tests against 210,610 examined (159.6x fewer), `validated` 140 = 140, identical fingerprints, `parityChecks + paritySkipped` exactly equal to the old total, and 40.3%/55.3% cheaper in two interleaved same-process runs. The sweep only runs while GPU impact candidates are live, so the shipped default path is unaffected either way.
 - Replace the unverified "25,000 live ordnance" Large-tier claim with measurement: `tools/resident_step10_battery.mjs` now censuses every committed large-battle evidence file (19 legs across 11 files), prints a `warn:` per leg and gates on `VF_REQUIRE_ORDNANCE` (default 0, which cannot flip a historical verdict). Highest live ordnance ever sampled is 957, 14 of 16 gate-matrix legs carried zero rounds, no leg reached 25,000. Corrected `docs/LARGE_BATTLE_GATES.md`, `docs/VF069_RESIDENT_VERIFICATION.md` and the stale digest in `docs/FIDELITY.md`.
@@ -1382,7 +1382,7 @@ First assignment from the master plan / agent handoff (`65d0735` reviewed baseli
   (which is a static fact) and for code clarity, NOT on a measured speedup.
 - Correctness: ship count after 720 ticks is byte-identical between old and new (367 = 367)
   in the same paired run; regression 23/23, zero console errors, both backends.
-- Measurement caveat recorded in `PERF.md`: `tools/perf_bench.mjs`'s committed baseline is
+- Measurement caveat recorded in `docs/PERF.md`: `tools/perf_bench.mjs`'s committed baseline is
   currently unusable — the same code measures 1.04 ms and 2.74 ms depending on host load.
 
 ## 2026-10-02 — Debris clears in 3 seconds
@@ -1419,7 +1419,7 @@ First assignment from the master plan / agent handoff (`65d0735` reviewed baseli
   the Concord flips both ways through sim ~200.
 
 ## 2026-10-02 — Full bug-fix pass (27/27)
-- All 27 defects from the six-round audit fixed and logged in `bugs.md`
+- All 27 defects from the six-round audit fixed and logged in `docs/BUGS.md`
   (fix table with per-item verification). Highlights: flagship nukes and the
   Starfleet shield surge now run on the WebGPU compute backend (#9/#10),
   drone-trial Ancients crash guarded (#6), generation-stamped GPU spatial grid

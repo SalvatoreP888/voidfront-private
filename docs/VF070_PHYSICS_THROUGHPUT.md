@@ -19,7 +19,7 @@ measurements, rollback plan.
 | Plan claim | Verdict | Evidence |
 | --- | --- | --- |
 | Readback stalls the tick; delete the readbacks | **Wrong tier.** On the measured tier the host JS is ~96% of the tick and readback ~4%; `FIDELITY.md:71-74` already forbids removing a readback before its consumers are migrated | P0 stage table below; `updateRounds` (the stage that owns the impacts readback) is 0.7% of the tick |
-| WASM-ify thruster integration | **Already tried and rejected.** `PERF.md:44-48` records the port as slower than the JS it replaced | `PERF.md:44-48` |
+| WASM-ify thruster integration | **Already tried and rejected.** `docs/PERF.md:44-48` records the port as slower than the JS it replaced | `docs/PERF.md:44-48` |
 | "25,000 live ordnance" large tier is the operating point | **Never observed.** Census of every committed large-battle evidence file: highest live ordnance ever sampled is **957** | §3, `node tools/resident_step10_battery.mjs --census-only` |
 | Bound the quadratic shadow sweep | **Correct — shipped here** (§4). It is O(shots x census) and was measured at 33.6M pair tests in 900 ticks | §4 |
 | Reduce contact solver iterations; swap-remove projectiles; cap or drop shield passes | **Out of scope by rule.** `FIDELITY.md` fixes the 1/60 timestep, subsystem cadences, ordered iteration, contact-iteration count, and forbids projectile swap-remove and silent caps | `FIDELITY.md:40-100` |
