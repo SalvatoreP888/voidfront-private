@@ -1018,7 +1018,7 @@ function updateComponentWeapons(){
    if(part.kind==='laser'||kit.beam)mount.beam=traceComponentBeam(s,x,y,mount.angle,kit.range,energy,kit.refit?kit:undefined);
    else{const launch=projectileLaunchFrame(s,x,y),weapon={kind:kit.kind,color:Components.catalog[part.kind].color,shield:kit.shield||1,penetration:kit.penetration,ricochet:part.kind==='cannon',shards:kit.shards??(part.kind==='missile'?4:0),splash:kit.splash||0,...(kit.refit?{jam:kit.jam||0,burn:kit.burn||0,corrode:kit.corrode||0}:{})};
     for(let k=0;k<(kit.pellets||1);k++){const angle=mount.angle+(k-((kit.pellets||1)-1)/2)*(kit.spread||0),vx=Math.cos(angle)*speed+(launch?launch.vx:s.vx),vy=Math.sin(angle)*speed+(launch?launch.vy:s.vy);
-    const p=pooledRound({x,y,px:x,py:y,vx,vy,ivx:vx,ivy:vy,team:s.team,source:s.id,factionKey:s.factionKey,damage:energy/(kit.pellets||1),r:part.kind==='railgun'?1.5:.8,kind:kit.kind,color:weapon.color,weapon,blastRadius:kit.splash||0,age:0,fuse:part.kind==='flak'?Math.max(.1,aim.time):Infinity,maxAge:kit.boundedRange?kit.range/speed:Math.max(3,kit.range/speed*2),...(kit.mass?{mass:kit.mass}:{})});initRound(p);rounds.push(p);recordProjectileRecoil(launch,p);if(k)state.shots++;}if(!applyProjectileRecoil(s,launch))impactImpulse(s,pose.x,pose.y,-nx*energy*.12,-ny*energy*.12);
+    const p=pooledRound({x,y,px:x,py:y,vx,vy,ivx:vx,ivy:vy,team:s.team,source:s.id,factionKey:s.factionKey,damage:energy/(kit.pellets||1),r:part.kind==='railgun'?1.5:.8,kind:kit.kind,color:weapon.color,weapon,blastRadius:kit.splash||0,age:0,fuse:part.kind==='flak'?Math.max(.1,aim.time):Infinity,maxAge:kit.boundedRange?kit.range/speed:Math.max(3,kit.range/speed*2),...(kit.mass?{mass:kit.mass}:{}),...(blasterFighter(s)?{fighterRound:true}:{})});initRound(p);rounds.push(p);recordProjectileRecoil(launch,p);if(k)state.shots++;}if(!applyProjectileRecoil(s,launch))impactImpulse(s,pose.x,pose.y,-nx*energy*.12,-ny*energy*.12);
    }
   }
  }
@@ -2841,7 +2841,7 @@ function updateHullEffects(s){if(probeIsolation)return;if(!s.dotHits?.length)ret
 const roundPool=[];let roundPoolCreated=0,roundPoolReused=0,roundPoolCap=4096,roundsRetired=[];
 // VF-008: fields any round kind can write lazily, or that only some creation
 // sites write (computed as union-minus-intersection of the 13 factory literals).
-const ROUND_POOL_SCRUB=["px","py","ivx","ivy","color","weapon","blastRadius","pd","hardpoint","extraWeapon","bioPrimer","bioRupture","cluster","children","bomblet","fragment","trail","guided","improvedSeeker","seekerTarget","targetId","seekerAngle","systemId","path","pathTick","thrustSpeed","relocks","relockAt","ramDrone","biter","ancientSpear","siteSource","noWarp","warp","transit","complement","originSystemId","directHit","factionKey","fuzed","released","ruptureTriggered","lastVelocityReason","shardCount","hitIds","penLeft","velocityEvents","initialVx","initialVy","baseDamage","_gone","_intercepted","_goneTick","_pdHP","_pdX","_pdY","_pdVx","_pdVy","_pdTick","_ramTick","_ramX","_ramY","_ramVx","_ramVy","_biterTick","_biterX","_biterY","_biterVx","_biterVy","_biterCos","_biterSin","_biterOrder","_biterCellX","_biterCellY","veyraDisc","orbitSide","discTurn","discFanLife","discGuideLife","exotic","friendlyFire","by","sourceId","sourceKind","cause","eventId","energy","life","sciFi","sciFiPayload","sciFiGuide","sporehost","conclave"];
+const ROUND_POOL_SCRUB=["px","py","ivx","ivy","color","weapon","blastRadius","pd","hardpoint","extraWeapon","bioPrimer","bioRupture","cluster","children","bomblet","fragment","trail","guided","improvedSeeker","seekerTarget","targetId","seekerAngle","systemId","path","pathTick","thrustSpeed","relocks","relockAt","ramDrone","biter","ancientSpear","siteSource","noWarp","warp","transit","complement","originSystemId","directHit","factionKey","fuzed","released","ruptureTriggered","lastVelocityReason","shardCount","hitIds","penLeft","velocityEvents","initialVx","initialVy","baseDamage","fighterRound","_gone","_intercepted","_goneTick","_pdHP","_pdX","_pdY","_pdVx","_pdVy","_pdTick","_ramTick","_ramX","_ramY","_ramVx","_ramVy","_biterTick","_biterX","_biterY","_biterVx","_biterVy","_biterCos","_biterSin","_biterOrder","_biterCellX","_biterCellY","veyraDisc","orbitSide","discTurn","discFanLife","discGuideLife","exotic","friendlyFire","by","sourceId","sourceKind","cause","eventId","energy","life","sciFi","sciFiPayload","sciFiGuide","sporehost","conclave"];
 function scrubPooledRound(q){for(let i=0;i<ROUND_POOL_SCRUB.length;i++)q[ROUND_POOL_SCRUB[i]]=undefined;q.physical=false;q.mass=0;q.bounces=0;return q;}
 function pooledRound(fields){if(!roundPool.length){roundPoolCreated++;return fields;}roundPoolReused++;const q=scrubPooledRound(roundPool.pop());q._gen=(q._gen||0)+1;for(const k in fields)q[k]=fields[k];return q;}
 function initRound(p){
@@ -3779,7 +3779,7 @@ function drawOrdnanceInstanced(sc){
   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(a);
   if(p.kind==='rocket'){ctx.fillStyle='#9eabb6';ctx.fillRect(-10,-w,14,w*2);ctx.fillStyle='#e8ba78';ctx.fillRect(-16,-w*.5,6,w);}
   else if(p.kind==='corrosive'){ctx.fillStyle='#446947';ctx.fillRect(-5,-w,w*3,w*2);ctx.fillStyle=p.color;ctx.fillRect(0,-w*.6,w,w*1.2);}
-  else{ctx.fillStyle=p.color||'#e4cb9f';ctx.fillRect(-len,-w*.50,len,w);ctx.fillStyle='#fff2d3';ctx.fillRect(-3,-w*.37,3,w*.74);}
+  else{ctx.fillStyle=p.color||'#e4cb9f';ctx.fillRect(-len,-w*.50,len,w);ctx.fillStyle='#fff2d3';{const cl=p.fighterRound?1.5:3;ctx.fillRect(-cl,-w*.37,cl,w*.74);}}
   ctx.restore();
  };
  for(const p of rounds){
@@ -3792,7 +3792,7 @@ function drawOrdnanceInstanced(sc){
   if(longTrail){if(!visible(p.x,p.y,45))continue;}
   else if(!extentVisible(p.x,p.y,60))continue;
   if(drawSaucerRound(p,sc)||drawBiter(p,sc)||drawRamDrone(p,sc)||drawSeeker(p,sc)||drawEscalationRound(p,sc)||drawAncientProjectile(p,sc))continue;
-  const a=Math.atan2(p.vy,p.vx),ca=Math.cos(a),sa=Math.sin(a),len=p.fragment?5:HEAVY_KINDS.has(p.kind)?24:p.kind==='fort'?30:12,w=Math.max(p.r||1,.65/sc);
+  const a=Math.atan2(p.vy,p.vx),ca=Math.cos(a),sa=Math.sin(a),fs=!!p.fighterRound,len=p.fragment?5:HEAVY_KINDS.has(p.kind)?24:p.kind==='fort'?30:fs?5:12,w=fs?Math.max((p.r||1)*.55,.4/sc):Math.max(p.r||1,.65/sc),coreLen=fs?1.5:3;
   if(p.kind==='crystal'){
    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(a);
    ctx.fillStyle=p.color||'#9feced';ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-5,-w*1.5);ctx.lineTo(-10,0);ctx.lineTo(-5,w*1.5);ctx.closePath();ctx.fill();
@@ -3806,7 +3806,7 @@ function drawOrdnanceInstanced(sc){
   if(useBlit){
    if(p.kind==='rocket'){emit('#9eabb6',-10,-w,4,w,p,ca,sa);emit('#e8ba78',-16,-w*.5,-10,w*.5,p,ca,sa);}
    else if(p.kind==='corrosive'){emit('#446947',-5,-w,-5+w*3,w,p,ca,sa);emit(typeof p.color==='string'?p.color:'#bdea82',0,-w*.6,w,w*.6,p,ca,sa);}
-   else{emit(typeof p.color==='string'?p.color||'#e4cb9f':'#e4cb9f',-len,-w*.50,0,w*.50,p,ca,sa);emit('#fff2d3',-3,-w*.37,0,w*.37,p,ca,sa);}
+   else{emit(typeof p.color==='string'?p.color||'#e4cb9f':'#e4cb9f',-len,-w*.50,0,w*.50,p,ca,sa);emit('#fff2d3',-coreLen,-w*.37,0,w*.37,p,ca,sa);}
    st.saveAvoided+=1;
   }else emitRef(p,a,len,w);
   n++;
@@ -3833,11 +3833,11 @@ function drawOrdnance(sc){if(sciFiEnabled)sciFiArt?.draw(ctx,{time:sim,scale:sc,
 // honestly). renderFraction<1 and Canvas2D never reach here.
 const RESIDENT_QUAD=12;
 function residentRoundQuads(p,sc,out,at){
- const a=Math.atan2(p.vy,p.vx),ca=Math.cos(a),sa=Math.sin(a),len=p.fragment?5:HEAVY_KINDS.has(p.kind)?24:p.kind==='fort'?30:12,w=Math.max(p.r||1,.65/sc);
+ const a=Math.atan2(p.vy,p.vx),ca=Math.cos(a),sa=Math.sin(a),fs=!!p.fighterRound,len=p.fragment?5:HEAVY_KINDS.has(p.kind)?24:p.kind==='fort'?30:fs?5:12,w=fs?Math.max((p.r||1)*.55,.4/sc):Math.max(p.r||1,.65/sc),coreLen=fs?1.5:3;
  let c0,c1,c2,c3;
  if(p.kind==='rocket'){c0=['#9eabb6',-10,-w,4,w];c1=['#e8ba78',-16,-w*.5,-10,w*.5];}
  else if(p.kind==='corrosive'){c0=['#446947',-5,-w,-5+w*3,w];c1=[typeof p.color==='string'?p.color:'#bdea82',0,-w*.6,w,w*.6];}
- else{c0=[typeof p.color==='string'?p.color||'#e4cb9f':'#e4cb9f',-len,-w*.50,0,w*.50];c1=['#fff2d3',-3,-w*.37,0,w*.37];}
+ else{c0=[typeof p.color==='string'?p.color||'#e4cb9f':'#e4cb9f',-len,-w*.50,0,w*.50];c1=['#fff2d3',-coreLen,-w*.37,0,w*.37];}
  for(const q of[c0,c1]){
   const[r,g,b,al]=parseResidentColor(q[0]);
   out[at]=p.x;out[at+1]=p.y;out[at+2]=ca;out[at+3]=sa;out[at+4]=q[1];out[at+5]=q[2];out[at+6]=q[3];out[at+7]=q[4];out[at+8]=r;out[at+9]=g;out[at+10]=b;out[at+11]=al;at+=RESIDENT_QUAD;
@@ -3873,11 +3873,11 @@ function drawOrdnanceResident(sc){
 }
 function drawOrdnanceReference(sc){
  drawInterceptorWeapons(sc);drawTerranBeams(sc);drawEscalationBeams(sc);drawAncientBeams(sc);drawGodArsenal(sc);ctx.lineCap='round';
- for(const p of rounds){if(!visible(p.x,p.y,45))continue;Visual.trail(ctx,p,sc);if(drawSaucerRound(p,sc)||drawBiter(p,sc)||drawRamDrone(p,sc)||drawSeeker(p,sc)||drawEscalationRound(p,sc)||drawAncientProjectile(p,sc))continue;const a=Math.atan2(p.vy,p.vx),nx=Math.cos(a),ny=Math.sin(a),len=p.fragment?5:HEAVY_KINDS.has(p.kind)?24:p.kind==='fort'?30:12,w=Math.max(p.r||1,.65/sc);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(a);
+ for(const p of rounds){if(!visible(p.x,p.y,45))continue;Visual.trail(ctx,p,sc);if(drawSaucerRound(p,sc)||drawBiter(p,sc)||drawRamDrone(p,sc)||drawSeeker(p,sc)||drawEscalationRound(p,sc)||drawAncientProjectile(p,sc))continue;const a=Math.atan2(p.vy,p.vx),nx=Math.cos(a),ny=Math.sin(a),fs=!!p.fighterRound,len=p.fragment?5:HEAVY_KINDS.has(p.kind)?24:p.kind==='fort'?30:fs?5:12,w=fs?Math.max((p.r||1)*.55,.4/sc):Math.max(p.r||1,.65/sc);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(a);
   if(p.kind==='rocket'){ctx.fillStyle='#9eabb6';ctx.fillRect(-10,-w,14,w*2);ctx.fillStyle='#e8ba78';ctx.fillRect(-16,-w*.5,6,w);}
   else if(p.kind==='crystal'){ctx.fillStyle=p.color||'#9feced';ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-5,-w*1.5);ctx.lineTo(-10,0);ctx.lineTo(-5,w*1.5);ctx.closePath();ctx.fill();}
   else if(p.kind==='corrosive'){ctx.fillStyle='#446947';ctx.fillRect(-5,-w,w*3,w*2);ctx.fillStyle=p.color;ctx.fillRect(0,-w*.6,w,w*1.2);}
-  else{ctx.fillStyle=p.color||'#e4cb9f';ctx.fillRect(-len,-w*.50,len,w);ctx.fillStyle='#fff2d3';ctx.fillRect(-3,-w*.37,3,w*.74);}
+  else{ctx.fillStyle=p.color||'#e4cb9f';ctx.fillRect(-len,-w*.50,len,w);ctx.fillStyle='#fff2d3';{const cl=p.fighterRound?1.5:3;ctx.fillRect(-cl,-w*.37,cl,w*.74);}}
   ctx.restore();
  }
  drawOrdnanceEffectsReference(sc);
@@ -3904,7 +3904,7 @@ function fire(s,target){if(blasterFighter(s))return false;if(hasComponentShips&&
  const launch=projectileLaunchFrame(s,x,y);
  for(let k=0;k<count;k++){
   const spread=w.refit?w.spread:small?.015:w.kind==='canister'?.06:.004,a=aim.angle+(k-(count-1)/2)*spread+rand(-spread*.25,spread*.25),vx=Math.cos(a)*velocity+(launch?launch.vx:s.vx),vy=Math.sin(a)*velocity+(launch?launch.vy:s.vy);
-  const p=pooledRound({x,y,px:x,py:y,vx,vy,ivx:vx,ivy:vy,team:s.team,factionKey:s.factionKey,source:s.id,damage:totalDamage/count,r:small?1:s.type==='flagship'?4:s.type==='bastion'?4:2.1,kind:flak?'flak':w.kind,color:w.color,weapon:flak?{...w,shards:4,penetration:0}:w,blastRadius:flak?58:small?0:w.splash,age:0,fuse:flak?Math.max(.15,aim.time):Infinity,maxAge:Math.max(5,s.d.range/velocity*2.3)});initRound(p);rounds.push(p);recordProjectileRecoil(launch,p);
+  const p=pooledRound({x,y,px:x,py:y,vx,vy,ivx:vx,ivy:vy,team:s.team,factionKey:s.factionKey,source:s.id,damage:totalDamage/count,r:small?1:s.type==='flagship'?4:s.type==='bastion'?4:2.1,kind:flak?'flak':w.kind,color:w.color,weapon:flak?{...w,shards:4,penetration:0}:w,blastRadius:flak?58:small?0:w.splash,age:0,fuse:flak?Math.max(.15,aim.time):Infinity,maxAge:Math.max(5,s.d.range/velocity*2.3),...(s.type==='fighter'?{fighterRound:true}:{})});initRound(p);rounds.push(p);recordProjectileRecoil(launch,p);
  }
  s.gun=gun+1;s.recoil=1;s.lastShot=sim;
  if(!applyProjectileRecoil(s,launch)){const impulse=totalDamage*.30;impactImpulse(s,mx,my,-bx*impulse,-by*impulse);}flash(x,y,small?6:16+s.r*.07);audioGun(s);return true;
@@ -5543,7 +5543,7 @@ function refitInterceptorEnergy(s,energy){
  if(dist(pose,target)>range+target.r||Math.abs(angdiff(aim.angle,s.angle))>.30||!terranClearLane(s,pose.x,pose.y,target.x+target.vx*aim.time,target.y+target.vy*aim.time,1))return energy;
  const weapon=armamentFor(s),count=kit.pellets||1,launch=projectileLaunchFrame(s,pose.x,pose.y);
  for(let i=0;i<count;i++){const angle=aim.angle+(i-(count-1)/2)*(kit.spread||0),vx=Math.cos(angle)*speed+(launch?launch.vx:s.vx),vy=Math.sin(angle)*speed+(launch?launch.vy:s.vy);
-  const p=pooledRound({x:pose.x,y:pose.y,px:pose.x,py:pose.y,vx,vy,ivx:vx,ivy:vy,team:s.team,source:s.id,factionKey:s.factionKey,damage:cost/count,r:.65,kind:kit.kind,color:weapon.color,weapon,blastRadius:0,age:0,fuse:Infinity,maxAge:Math.max(.5,range/speed*1.7),extraWeapon:'component-refit'});initRound(p);rounds.push(p);recordProjectileRecoil(launch,p);
+  const p=pooledRound({x:pose.x,y:pose.y,px:pose.x,py:pose.y,vx,vy,ivx:vx,ivy:vy,team:s.team,source:s.id,factionKey:s.factionKey,damage:cost/count,r:.65,kind:kit.kind,color:weapon.color,weapon,blastRadius:0,age:0,fuse:Infinity,maxAge:Math.max(.5,range/speed*1.7),extraWeapon:'component-refit',...(s.type==='fighter'?{fighterRound:true}:{})});initRound(p);rounds.push(p);recordProjectileRecoil(launch,p);
  }
  a.refitBudget-=cost;a.refitAt=sim+kit.cd*pacedCycle(s,kit.kind);if(!applyProjectileRecoil(s,launch))impactImpulse(s,pose.x,pose.y,-Math.cos(aim.angle)*cost*.12,-Math.sin(aim.angle)*cost*.12);s.componentState.shots+=count;return energy;
 }

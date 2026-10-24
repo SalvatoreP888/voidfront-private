@@ -59,7 +59,7 @@
  // Hyper tracer: feathered glow capsule, white-hot leading core, magenta/cyan
  // fringe, tinted bloom head and a white pit. Bounded by TRAIL_BUDGET.
  function hotTrail(g,p,x,y,color,st,scale,length){
-   const r=Math.max(.75/scale,(p.r||1)*1.2),dx=p.x-x,dy=p.y-y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,off=Math.max(.8/scale,r*.8),tail=length*1.5;
+   const r=Math.max(.75/scale,(p.r||1)*(p.fighterRound?.7:1.2)),dx=p.x-x,dy=p.y-y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,off=Math.max(.8/scale,r*.8),tail=length*(p.fighterRound?1:1.5);
    g.globalCompositeOperation='lighter';
    streak(g,p.x-ux*tail,p.y-uy*tail,p.x,p.y,Math.max(3.2/scale,r*st.glow*1.9),color,.9);
    g.strokeStyle='#fffaf0';g.globalAlpha=.9;g.lineWidth=Math.max(.6/scale,r*.55);g.beginPath();g.moveTo(p.x-ux*length*.55,p.y-uy*length*.55);g.lineTo(p.x,p.y);g.stroke();
@@ -187,9 +187,9 @@
    g.restore();
   }g.restore();return true;
  }
- function trail(g,p,scale){if(!enabled||p.pd||p.fragment||!Number.isFinite(p.vx+p.vy))return;const kind=p.kind,color=palettes[kind]||p.color;if(!color)return;const speed=Math.hypot(p.vx,p.vy);if(!speed)return;const length=Math.min(50,Math.max(6,speed*.055)),x=p.x-p.vx/speed*length,y=p.y-p.vy/speed*length;g.save();g.globalCompositeOperation='screen';g.strokeStyle=color;g.lineWidth=Math.max(.75/scale,(p.r||1)*1.2);g.globalAlpha=.28;g.beginPath();g.moveTo(x,y);g.lineTo(p.x,p.y);g.stroke();
+ function trail(g,p,scale){if(!enabled||p.pd||p.fragment||!Number.isFinite(p.vx+p.vy))return;const kind=p.kind,color=palettes[kind]||p.color;if(!color)return;const speed=Math.hypot(p.vx,p.vy);if(!speed)return;const fs=!!p.fighterRound,fr=(p.r||1)*(fs?.6:1),length=fs?Math.min(16,Math.max(5,speed*.02)):Math.min(50,Math.max(6,speed*.055)),x=p.x-p.vx/speed*length,y=p.y-p.vy/speed*length;g.save();g.globalCompositeOperation='screen';g.strokeStyle=color;g.lineWidth=fs?Math.max(.5/scale,fr*1.2):Math.max(.75/scale,fr*1.2);g.globalAlpha=fs?.22:.28;g.beginPath();g.moveTo(x,y);g.lineTo(p.x,p.y);g.stroke();
   // Spectacle pass: soft wide under-glow plus a hot core, same endpoints.
-  if(spectacle){const st=spectacleStyleFor(kind);g.globalAlpha=flashDim?st.glowAlpha*.5:st.glowAlpha;g.lineWidth=Math.max(.75/scale,(p.r||1)*1.2)*st.glow;g.beginPath();g.moveTo(x,y);g.lineTo(p.x,p.y);g.stroke();if(!flashDim){g.globalAlpha=.5;g.strokeStyle='#fff3df';g.lineWidth=Math.max(.5/scale,(p.r||1)*st.coreWidth);g.beginPath();g.moveTo(x,y);g.lineTo(p.x,p.y);g.stroke();if(scale>=.08&&length*scale>=3&&trailUsed<TRAIL_BUDGET){trailUsed++;hotTrail(g,p,x,y,color,st,scale,length);}}}
+  if(spectacle){const st=spectacleStyleFor(kind);g.globalAlpha=(flashDim?st.glowAlpha*.5:st.glowAlpha)*(fs?.8:1);g.lineWidth=(fs?Math.max(.5/scale,fr*1.2):Math.max(.75/scale,fr*1.2))*st.glow;g.beginPath();g.moveTo(x,y);g.lineTo(p.x,p.y);g.stroke();if(!flashDim){g.globalAlpha=.5;g.strokeStyle='#fff3df';g.lineWidth=Math.max(.5/scale,fr*st.coreWidth);g.beginPath();g.moveTo(x,y);g.lineTo(p.x,p.y);g.stroke();if(scale>=.08&&length*scale>=3&&trailUsed<TRAIL_BUDGET){trailUsed++;hotTrail(g,p,x,y,color,st,scale,length);}}}
   g.restore();}
  function flight(angle,heading,omega,turn,inertia,torqueScale,heavy){const error=Math.atan2(Math.sin(heading-angle),Math.cos(heading-angle)),accel=Math.max(.01,torqueScale/inertia),target=Math.sign(error)*Math.min(turn,Math.sqrt(2*accel*Math.abs(error))*.72),gain=heavy?1.55:4;return clamp((target-omega)*gain*inertia,-torqueScale,torqueScale);}
  function pose(s,fraction,dt){if(fraction>=1||s.transit||s.warp>0||!Number.isFinite(s.px+s.py)||Math.hypot(s.x-s.px,s.y-s.py)>Math.max(500,s.r*6))return{x:s.x,y:s.y,angle:s.angle};const q=clamp(fraction,0,1);return{x:s.px+(s.x-s.px)*q,y:s.py+(s.y-s.py)*q,angle:s.angle-(s.omega||0)*dt*(1-q)};}
