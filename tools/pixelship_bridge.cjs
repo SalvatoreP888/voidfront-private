@@ -54,11 +54,14 @@ function hexHue(hex) {
 }
 // Compose one of OUR ships through THEIR pipeline. seed pins every stage;
 // accentHex (our faction accent) hue-rotates their ramp to our faction.
-function composeBlueprint(bp, seed, accentHex) {
+function composeBlueprint(bp, seed, accentHex, rampName) {
   const mask = blueprintToMask(bp);
   const hue = hexHue(accentHex);
-  const ship = compose.composeShip(seed | 0, Math.max(bp.width, bp.height), {
-    mask, palette: hue == null ? {} : { hueRotation: (hue - 210 + 360) % 360 },
+  const palOpts = {};
+  if (rampName) palOpts.rampName = rampName;
+  if (hue != null) palOpts.hueRotation = (hue - 210 + 360) % 360;
+  const ship = compose.composeShip(seed | 0, 64, {
+    mask, palette: palOpts,
   });
   return ship;
 }
