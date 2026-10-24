@@ -38,7 +38,7 @@
     "modular/js/22-asset-recipes.js": "00f52d0755469d9c3d2121dba7c962d713ddf01eb8ba31a36481c0d536f1c11a",
     "modular/js/23-art-pipeline.js": "376f892e290a4968ba8353c4a2fc4611e201982469179e2a69a904855fcda7c5",
     "modular/js/24-recipe-loader.js": "389a2741bbbfcfd38f9a5dd5aada804202123e8dd5d495f21087ff1ec1599b71",
-    "modular/js/22d-militia-fighters.js": "a61dbe01e92ab8c7dd4c981c72344b89bd03e2fcbd3f82a3d6bc55c186ef17ea",
+    "modular/js/22d-militia-fighters.js": "bc8f1fe345676d61dbf2b6d67f0300c03d31c3e35885c09f30edcd2f034b8ca2",
     "modular/js/23-destruction-core.js": "bdb9300571afe4b0b4fb07fa536aaffb13ae92fea4fb09e22181e8bab12afa60",
     "modular/js/25-exotic-arsenal.js": "08b2034e65cea9fb6e3ea915b7ee5892ee728902b4490cd0927f0d92badbed31",
     "modular/js/26-catastrophe-presentation.js": "6b46bf45215643848e6bdd800b3aceeaa94910b27f676f3b7eeb09a95c587647",
@@ -55,7 +55,7 @@
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "d7efe0a68e2dc86dd0dc4e281ec036f0029a6c68bc48b43268c97d03ec8ef725",
-    "chars": 1979362
+    "sha256": "93509591c6d08fda2946c7f562d494a6661f0ac67942b59477783e06e80859c5",
+    "chars": 1980130
   }
 }
