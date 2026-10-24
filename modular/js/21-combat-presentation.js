@@ -3,6 +3,13 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.VFCombatPresentation=api;})(typeof globalThis==='object'?globalThis:this,function(){
  'use strict';
  const VERSION='flight-v2',events=new Array(800),drives=new WeakMap();let enabled=true,head=0,count=0,serial=0;
+ // Spectacle mode: layered detonation rendering (white-hot core, outer halo,
+ // extended spark fan), beam bloom and hotter tracers. Draw-phase only: every
+ // extra pass derives from the stored event (serial, age, size, color) and the
+ // sim clock, so it consumes no world RNG, mutates no state, and is bit-exact
+ // across runs. Default false, so the shipped look is pixel-identical.
+ let spectacle=false,flashDim=false;
+ function configure(prefs={}){if(typeof prefs.spectacle==='boolean')spectacle=prefs.spectacle;if(typeof prefs.reducedFlash==='boolean')flashDim=prefs.reducedFlash;return{enabled,spectacle,reducedFlash:flashDim};}
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),TAU=Math.PI*2;
  const palettes={rail:'#b7e2ff',gauss:'#b7e2ff',laser:'#ffada3',beam:'#ffada3',rocket:'#ffd08d',torpedo:'#ffb279',bioplasma:'#ffc478',disruptor:'#d3b2ff',corrosive:'#b6e885','veyra-disc':'#b9a1ff','veyra-pulse':'#b3fff0'};
  function note(kind,x,y,angle,size,color,time){if(!enabled||!Number.isFinite(x+y+angle+size+time))return;if(count===800){head=(head+1)%800;count--;}events[(head+count)%800]={kind,x,y,angle,size,color,time,serial:serial++};count++;}
@@ -30,6 +37,13 @@
    if(muzzle){const radius=Math.max(2/scale,e.size*.34);g.beginPath();g.moveTo(-radius*.2,-radius*.45);g.lineTo(radius*(1+age*9),0);g.lineTo(-radius*.2,radius*.45);g.closePath();g.fill();g.globalAlpha=q*.95;g.fillStyle='#fff5dc';g.fillRect(-radius*.15,-radius*.15,radius*.5,radius*.3);}
    else if(e.kind==='shield'||e.kind==='shock'){g.lineWidth=Math.max(.8/scale,e.size*.035);g.beginPath();g.arc(0,0,e.size*(.15+age*1.2),e.kind==='shield'?-.8:0,e.kind==='shield'?.8:TAU);g.stroke();if(detail){g.globalAlpha=q*.10;g.beginPath();g.arc(0,0,e.size*(.12+age*.75),0,TAU);g.fill();}}
    else{const n=e.kind==='fighter-loss'?3:detail?7:3;g.lineWidth=Math.max(.7/scale,.8);for(let i=0;i<n;i++){const phase=(i*2.399+e.serial*.73),a=Math.sin(phase)*1.35,length=e.size*(.15+age*(.6+(i%3)*.2)),x=Math.cos(a)*length,y=Math.sin(a)*length;g.globalAlpha=q*q*(.5+(i%2)*.25);g.beginPath();g.moveTo(x*.65,y*.65);g.lineTo(x,y);g.stroke();}g.globalAlpha=q*q*.15;g.beginPath();g.arc(0,0,Math.max(2/scale,e.size*.12)*q,0,TAU);g.fill();}g.restore();
+   // Spectacle layer: same event, three extra passes. All inputs (serial, age,
+   // size, color) are stored at note time; nothing here reads RNG or the clock.
+   if(spectacle){const dim=flashDim?.45:1,halo=e.kind==='fighter-loss'?1.7:1;g.save();g.translate(e.x,e.y);
+    if(!flashDim){g.globalAlpha=q*.8*dim;g.fillStyle='#fff6e6';g.beginPath();g.arc(0,0,Math.max(1.2/scale,e.size*.085*(muzzle?q:1)),0,TAU);g.fill();}
+    g.globalAlpha=q*.22*dim;g.strokeStyle=e.color;g.lineWidth=Math.max(.7/scale,.9);g.beginPath();g.arc(0,0,halo*e.size*(.3+age*1.7),0,TAU);g.stroke();
+    g.lineWidth=Math.max(.6/scale,.7);for(let k=0;k<5;k++){const phase=(k*2.39996+e.serial*1.31),a=Math.sin(phase)*1.5,length=halo*e.size*(.3+age*(1.1+(k%3)*.35)),x=Math.cos(a)*length,y=Math.sin(a)*length;g.globalAlpha=q*q*(.4+(k%2)*.2)*dim;g.beginPath();g.moveTo(x*.6,y*.6);g.lineTo(x,y);g.stroke();}
+    g.restore();}
   }g.restore();
  }
  // Contact effects have one owner: the existing bounded hitEffects records.
@@ -41,12 +55,16 @@
    if(e.kind==='shield'){g.lineWidth=Math.max(.8/scale,e.size*.035);g.beginPath();g.arc(0,0,e.size*(.12+progress*.36),-.8,.8);g.stroke();}
    else if(e.kind==='shock'){g.lineWidth=Math.max(.8/scale,e.size*.035);g.beginPath();g.arc(0,0,e.size*(.15+progress*.85),0,TAU);g.stroke();}
    else{const n=detail?5:3;g.lineWidth=Math.max(.7/scale,.8);for(let j=0;j<n;j++){const a=Math.sin(j*2.399+i*.73)*1.35,length=e.size*(.12+progress*(.6+(j%3)*.2)),x=Math.cos(a)*length,y=Math.sin(a)*length;g.globalAlpha=q*q*(.5+(j%2)*.25)*alpha;g.beginPath();g.moveTo(x*.65,y*.65);g.lineTo(x,y);g.stroke();}}
+   if(spectacle){const dim=reducedFlash?.2:.45;g.globalAlpha=q*.2*alpha;g.strokeStyle=e.color;g.lineWidth=Math.max(.7/scale,.9);g.beginPath();g.arc(0,0,e.size*(.3+progress*1.4),0,TAU);g.stroke();if(!reducedFlash){g.globalAlpha=q*q*.5;g.fillStyle='#fff6e6';g.beginPath();g.arc(0,0,Math.max(1/scale,e.size*.07)*q,0,TAU);g.fill();}}
    g.restore();
   }g.restore();return true;
  }
- function trail(g,p,scale){if(!enabled||p.pd||p.fragment||!Number.isFinite(p.vx+p.vy))return;const kind=p.kind,color=palettes[kind]||p.color;if(!color)return;const speed=Math.hypot(p.vx,p.vy);if(!speed)return;const length=Math.min(50,Math.max(6,speed*.055)),x=p.x-p.vx/speed*length,y=p.y-p.vy/speed*length;g.save();g.globalCompositeOperation='screen';g.strokeStyle=color;g.lineWidth=Math.max(.75/scale,(p.r||1)*1.2);g.globalAlpha=.28;g.beginPath();g.moveTo(x,y);g.lineTo(p.x,p.y);g.stroke();g.restore();}
+ function trail(g,p,scale){if(!enabled||p.pd||p.fragment||!Number.isFinite(p.vx+p.vy))return;const kind=p.kind,color=palettes[kind]||p.color;if(!color)return;const speed=Math.hypot(p.vx,p.vy);if(!speed)return;const length=Math.min(50,Math.max(6,speed*.055)),x=p.x-p.vx/speed*length,y=p.y-p.vy/speed*length;g.save();g.globalCompositeOperation='screen';g.strokeStyle=color;g.lineWidth=Math.max(.75/scale,(p.r||1)*1.2);g.globalAlpha=.28;g.beginPath();g.moveTo(x,y);g.lineTo(p.x,p.y);g.stroke();
+  // Spectacle pass: soft wide under-glow plus a hot core, same endpoints.
+  if(spectacle){g.globalAlpha=flashDim?.08:.16;g.lineWidth=Math.max(.75/scale,(p.r||1)*1.2)*2.4;g.beginPath();g.moveTo(x,y);g.lineTo(p.x,p.y);g.stroke();if(!flashDim){g.globalAlpha=.5;g.strokeStyle='#fff3df';g.lineWidth=Math.max(.5/scale,(p.r||1)*.5);g.beginPath();g.moveTo(x,y);g.lineTo(p.x,p.y);g.stroke();}}
+  g.restore();}
  function flight(angle,heading,omega,turn,inertia,torqueScale,heavy){const error=Math.atan2(Math.sin(heading-angle),Math.cos(heading-angle)),accel=Math.max(.01,torqueScale/inertia),target=Math.sign(error)*Math.min(turn,Math.sqrt(2*accel*Math.abs(error))*.72),gain=heavy?1.55:4;return clamp((target-omega)*gain*inertia,-torqueScale,torqueScale);}
  function pose(s,fraction,dt){if(fraction>=1||s.transit||s.warp>0||!Number.isFinite(s.px+s.py)||Math.hypot(s.x-s.px,s.y-s.py)>Math.max(500,s.r*6))return{x:s.x,y:s.y,angle:s.angle};const q=clamp(fraction,0,1);return{x:s.px+(s.x-s.px)*q,y:s.py+(s.y-s.py)*q,angle:s.angle-(s.omega||0)*dt*(1-q)};}
  function clear(){events.fill(undefined);head=count=serial=0;}
- return{VERSION,shot,impact,rememberDrive,engine,draw,drawHits,trail,flight,pose,clear,get enabled(){return enabled;},set enabled(v){enabled=!!v;},eventCount:()=>count};
+ return{VERSION,shot,impact,rememberDrive,engine,draw,drawHits,trail,flight,pose,clear,configure,get enabled(){return enabled;},set enabled(v){enabled=!!v;},get spectacle(){return spectacle;},set spectacle(v){spectacle=!!v;},eventCount:()=>count};
 });

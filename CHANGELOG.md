@@ -1,5 +1,12 @@
 # Voidfront — Changelog
 
+## 2026-10-24 — cinematic battle effects (opt-in spectacle mode)
+
+- New **Cinematic battle effects** toggle (`PRESENTATION` section, persisted in `voidfront.prefs.v1`, default off): layered detonations (white-hot core, outer halo ring, extended spark fan with 1.7x death halo for fighter losses), beam bloom passes on both component beam draws, hotter projectile tracers (wide under-glow + white core), and deterministic golden-angle ember + wide-ring extras in `blast()`.
+- Presentation-only and deterministic: every extra pass derives from stored event data (serial, age, size, color) and the sim clock — no world-RNG calls, no state mutation. Verified: default path pixel-deterministic, spectacle path pixel-deterministic, spectacle changes pixels with live ordnance, save stable across render, RNG state and live-round counts identical with the toggle on/off over 600 ticks.
+- Reduced-flash respected: white cores are skipped and layer alphas dimmed when reduced-flash is active. Beam checks read `Visual.spectacle` (not host `options`) so the `regress_mount_target` VM extraction keeps its 3,106 contracts green.
+- Fidelity holds: `test:core` passes (61 steps; one self-caught `options`-in-sandbox breakage in the beam draws fixed before finishing), `regress_render_parity` 0 fail / 0 skip on repeat runs (one transient single fail, green twice after), `regress_rounds` goldens untouched, monolith rebuilt (`355f6b61…` → `d3cdffb4…`) with `--check` clean. No behaviour change, so no save-rule version was needed.
+
 ## 2026-10-24 — repo structure cleanup
 
 - Root tidy: `bugs.md` → `docs/BUGS.md`, `PERF.md` → `docs/PERF.md`, with all references updated.
