@@ -6,3 +6,8 @@ node_modules/
 _scratch/
 .hermes/
 .opencode/
+
+# Generated evidence media and reconstruction outputs (kept in Release assets, not in git).
+tools/perf_evidence/*.png
+tools/perf_evidence/*.webm
+docs/evidence/*/out/
