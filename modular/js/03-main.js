@@ -3779,7 +3779,7 @@ function drawOrdnanceInstanced(sc){
   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(a);
   if(p.kind==='rocket'){ctx.fillStyle='#9eabb6';ctx.fillRect(-10,-w,14,w*2);ctx.fillStyle='#e8ba78';ctx.fillRect(-16,-w*.5,6,w);}
   else if(p.kind==='corrosive'){ctx.fillStyle='#446947';ctx.fillRect(-5,-w,w*3,w*2);ctx.fillStyle=p.color;ctx.fillRect(0,-w*.6,w,w*1.2);}
-  else{ctx.fillStyle=p.color||'#e4cb9f';ctx.fillRect(-len,-w*.50,len,w);ctx.fillStyle='#fff2d3';{const cl=p.fighterRound?1.5:3;ctx.fillRect(-cl,-w*.37,cl,w*.74);}}
+  else{ctx.fillStyle=p.color||'#e4cb9f';ctx.fillRect(-len,-w*.50,len,w);ctx.fillStyle='#fff2d3';{const cl=p.fighterRound?1.25:2;ctx.fillRect(-cl,-w*.37,cl,w*.74);}}
   ctx.restore();
  };
  for(const p of rounds){
@@ -3792,7 +3792,7 @@ function drawOrdnanceInstanced(sc){
   if(longTrail){if(!visible(p.x,p.y,45))continue;}
   else if(!extentVisible(p.x,p.y,60))continue;
   if(drawSaucerRound(p,sc)||drawBiter(p,sc)||drawRamDrone(p,sc)||drawSeeker(p,sc)||drawEscalationRound(p,sc)||drawAncientProjectile(p,sc))continue;
-  const a=Math.atan2(p.vy,p.vx),ca=Math.cos(a),sa=Math.sin(a),fs=!!p.fighterRound,len=p.fragment?5:HEAVY_KINDS.has(p.kind)?24:p.kind==='fort'?30:fs?5:12,w=fs?Math.max((p.r||1)*.55,.4/sc):Math.max(p.r||1,.65/sc),coreLen=fs?1.5:3;
+  const a=Math.atan2(p.vy,p.vx),ca=Math.cos(a),sa=Math.sin(a),fs=!!p.fighterRound,len=p.fragment?5:HEAVY_KINDS.has(p.kind)?16:p.kind==='fort'?20:fs?5:8,w=fs?Math.max((p.r||1)*.45,.35/sc):Math.max((p.r||1)*.7,.5/sc),coreLen=fs?1.25:2;
   if(p.kind==='crystal'){
    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(a);
    ctx.fillStyle=p.color||'#9feced';ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-5,-w*1.5);ctx.lineTo(-10,0);ctx.lineTo(-5,w*1.5);ctx.closePath();ctx.fill();
@@ -3833,7 +3833,7 @@ function drawOrdnance(sc){if(sciFiEnabled)sciFiArt?.draw(ctx,{time:sim,scale:sc,
 // honestly). renderFraction<1 and Canvas2D never reach here.
 const RESIDENT_QUAD=12;
 function residentRoundQuads(p,sc,out,at){
- const a=Math.atan2(p.vy,p.vx),ca=Math.cos(a),sa=Math.sin(a),fs=!!p.fighterRound,len=p.fragment?5:HEAVY_KINDS.has(p.kind)?24:p.kind==='fort'?30:fs?5:12,w=fs?Math.max((p.r||1)*.55,.4/sc):Math.max(p.r||1,.65/sc),coreLen=fs?1.5:3;
+ const a=Math.atan2(p.vy,p.vx),ca=Math.cos(a),sa=Math.sin(a),fs=!!p.fighterRound,len=p.fragment?5:HEAVY_KINDS.has(p.kind)?16:p.kind==='fort'?20:fs?5:8,w=fs?Math.max((p.r||1)*.45,.35/sc):Math.max((p.r||1)*.7,.5/sc),coreLen=fs?1.25:2;
  let c0,c1,c2,c3;
  if(p.kind==='rocket'){c0=['#9eabb6',-10,-w,4,w];c1=['#e8ba78',-16,-w*.5,-10,w*.5];}
  else if(p.kind==='corrosive'){c0=['#446947',-5,-w,-5+w*3,w];c1=[typeof p.color==='string'?p.color:'#bdea82',0,-w*.6,w,w*.6];}
@@ -3873,11 +3873,11 @@ function drawOrdnanceResident(sc){
 }
 function drawOrdnanceReference(sc){
  drawInterceptorWeapons(sc);drawTerranBeams(sc);drawEscalationBeams(sc);drawAncientBeams(sc);drawGodArsenal(sc);ctx.lineCap='round';
- for(const p of rounds){if(!visible(p.x,p.y,45))continue;Visual.trail(ctx,p,sc);if(drawSaucerRound(p,sc)||drawBiter(p,sc)||drawRamDrone(p,sc)||drawSeeker(p,sc)||drawEscalationRound(p,sc)||drawAncientProjectile(p,sc))continue;const a=Math.atan2(p.vy,p.vx),nx=Math.cos(a),ny=Math.sin(a),fs=!!p.fighterRound,len=p.fragment?5:HEAVY_KINDS.has(p.kind)?24:p.kind==='fort'?30:fs?5:12,w=fs?Math.max((p.r||1)*.55,.4/sc):Math.max(p.r||1,.65/sc);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(a);
+ for(const p of rounds){if(!visible(p.x,p.y,45))continue;Visual.trail(ctx,p,sc);if(drawSaucerRound(p,sc)||drawBiter(p,sc)||drawRamDrone(p,sc)||drawSeeker(p,sc)||drawEscalationRound(p,sc)||drawAncientProjectile(p,sc))continue;const a=Math.atan2(p.vy,p.vx),nx=Math.cos(a),ny=Math.sin(a),fs=!!p.fighterRound,len=p.fragment?5:HEAVY_KINDS.has(p.kind)?16:p.kind==='fort'?20:fs?5:8,w=fs?Math.max((p.r||1)*.45,.35/sc):Math.max((p.r||1)*.7,.5/sc);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(a);
   if(p.kind==='rocket'){ctx.fillStyle='#9eabb6';ctx.fillRect(-10,-w,14,w*2);ctx.fillStyle='#e8ba78';ctx.fillRect(-16,-w*.5,6,w);}
   else if(p.kind==='crystal'){ctx.fillStyle=p.color||'#9feced';ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-5,-w*1.5);ctx.lineTo(-10,0);ctx.lineTo(-5,w*1.5);ctx.closePath();ctx.fill();}
   else if(p.kind==='corrosive'){ctx.fillStyle='#446947';ctx.fillRect(-5,-w,w*3,w*2);ctx.fillStyle=p.color;ctx.fillRect(0,-w*.6,w,w*1.2);}
-  else{ctx.fillStyle=p.color||'#e4cb9f';ctx.fillRect(-len,-w*.50,len,w);ctx.fillStyle='#fff2d3';{const cl=p.fighterRound?1.5:3;ctx.fillRect(-cl,-w*.37,cl,w*.74);}}
+  else{ctx.fillStyle=p.color||'#e4cb9f';ctx.fillRect(-len,-w*.50,len,w);ctx.fillStyle='#fff2d3';{const cl=p.fighterRound?1.25:2;ctx.fillRect(-cl,-w*.37,cl,w*.74);}}
   ctx.restore();
  }
  drawOrdnanceEffectsReference(sc);

@@ -59,21 +59,21 @@
  // Hyper tracer: feathered glow capsule, white-hot leading core, magenta/cyan
  // fringe, tinted bloom head and a white pit. Bounded by TRAIL_BUDGET.
  function hotTrail(g,p,x,y,color,st,scale,length){
-   const r=Math.max(.75/scale,(p.r||1)*(p.fighterRound?.7:1.2)),dx=p.x-x,dy=p.y-y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,off=Math.max(.8/scale,r*.8),tail=length*(p.fighterRound?1:1.5);
+   const r=Math.max(.6/scale,(p.r||1)*(p.fighterRound?.5:.8)),dx=p.x-x,dy=p.y-y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,off=Math.max(.8/scale,r*.8),tail=length*(p.fighterRound?.8:1.2);
    g.globalCompositeOperation='lighter';
-   streak(g,p.x-ux*tail,p.y-uy*tail,p.x,p.y,Math.max(3.2/scale,r*st.glow*1.9),color,.9);
-   g.strokeStyle='#fffaf0';g.globalAlpha=.9;g.lineWidth=Math.max(.6/scale,r*.55);g.beginPath();g.moveTo(p.x-ux*length*.55,p.y-uy*length*.55);g.lineTo(p.x,p.y);g.stroke();
+   streak(g,p.x-ux*tail,p.y-uy*tail,p.x,p.y,Math.max(2.4/scale,r*st.glow*1.5),color,.8);
+   g.strokeStyle='#fffaf0';g.globalAlpha=.8;g.lineWidth=Math.max(.45/scale,r*.4);g.beginPath();g.moveTo(p.x-ux*length*.55,p.y-uy*length*.55);g.lineTo(p.x,p.y);g.stroke();
    g.lineWidth=Math.max(.45/scale,r*.4);g.globalAlpha=.3;g.strokeStyle='#ff3cb4';g.beginPath();g.moveTo(x-uy*off,y+ux*off);g.lineTo(p.x-uy*off,p.y+ux*off);g.stroke();g.strokeStyle='#3cdcff';g.beginPath();g.moveTo(x+uy*off,y-ux*off);g.lineTo(p.x+uy*off,p.y-ux*off);g.stroke();
-   blit(g,p.x,p.y,Math.max(6/scale,r*8*st.halo),color,.8);blit(g,p.x,p.y,Math.max(2.6/scale,r*2.8),'#ffffff',1);
+   blit(g,p.x,p.y,Math.max(4/scale,r*5*st.halo),color,.7);blit(g,p.x,p.y,Math.max(2/scale,r*2),'#ffffff',.9);
  }
  // Muzzle: ignition bloom, white pit, flash lance and a six-spark cone on the barrel axis.
  function hotMuzzle(g,e,q,scale){
    const ph=1-q,R=Math.max(e.size,3.5/scale),sd=e.serial;g.save();g.translate(e.x,e.y);g.rotate(e.angle);g.globalCompositeOperation='lighter';
-   bloom(g,R*1.1,0,R*(3+ph*1.8),e.color,q*q);bloom(g,0,0,R*(1.3-ph*.5),'#ffffff',q);
-   g.strokeStyle='#fff7e0';g.globalAlpha=q*q*.9;g.lineWidth=Math.max(.9/scale,R*.22);g.beginPath();g.moveTo(R*.3,0);g.lineTo(R*(3+ph*10),0);g.stroke();
-   g.strokeStyle=e.color;g.globalAlpha=q*.5;g.lineWidth=Math.max(1.6/scale,R*.55);g.beginPath();g.moveTo(R*.3,0);g.lineTo(R*(2.2+ph*7),0);g.stroke();
-   g.strokeStyle='#ffe9b8';g.lineWidth=Math.max(.7/scale,R*.11);g.globalAlpha=q*q*.9;g.beginPath();
-   for(let k=0;k<6;k++){const a=(mix(sd*7+k)-.5)*1.1,l0=R*(.9+ph*(2+mix(k+sd)*3)),l1=l0+R*(.8+mix(k*3+sd)*1.3);g.moveTo(Math.cos(a)*l0,Math.sin(a)*l0);g.lineTo(Math.cos(a)*l1,Math.sin(a)*l1);}g.stroke();
+   bloom(g,R*.9,0,R*(2.4+ph*1.4),e.color,q*q*.85);bloom(g,0,0,R*(1.1-ph*.4),'#ffffff',q*.9);
+   g.strokeStyle='#fff7e0';g.globalAlpha=q*q*.85;g.lineWidth=Math.max(.8/scale,R*.18);g.beginPath();g.moveTo(R*.3,0);g.lineTo(R*(2.4+ph*8),0);g.stroke();
+   g.strokeStyle=e.color;g.globalAlpha=q*.45;g.lineWidth=Math.max(1.3/scale,R*.45);g.beginPath();g.moveTo(R*.3,0);g.lineTo(R*(1.8+ph*5.5),0);g.stroke();
+   g.strokeStyle='#ffe9b8';g.lineWidth=Math.max(.6/scale,R*.09);g.globalAlpha=q*q*.85;g.beginPath();
+   for(let k=0;k<6;k++){const a=(mix(sd*7+k)-.5)*1.1,l0=R*(.7+ph*(1.6+mix(k+sd)*2.4)),l1=l0+R*(.6+mix(k*3+sd)*1);g.moveTo(Math.cos(a)*l0,Math.sin(a)*l0);g.lineTo(Math.cos(a)*l1,Math.sin(a)*l1);}g.stroke();
    g.restore();
  }
  // Detonation. Additive throughout: a light burst that washes the scene, a
@@ -161,16 +161,16 @@
  }
  function draw(g,scale,time,visible,detail=true){if(!enabled)return;bloomUsed=trailUsed=sparkUsed=0;while(count&&time-events[head].time>1.2){events[head]=undefined;head=(head+1)%800;count--;}g.save();g.globalCompositeOperation='screen';
   for(let i=0;i<count;i++){const e=events[(head+i)%800],age=time-e.time;if(age<0||age>1.2||!visible(e.x,e.y,e.kind==='blast-hot'?e.size*4.5+20:e.size*2+20))continue;const muzzle=e.kind==='muzzle',life=muzzle?.18:e.kind==='fighter-loss'?.3:e.kind==='blast-hot'?(e.weapon==='compact'?.45:1.0):1.0,q=1-age/life;if(q<=0)continue;if(e.kind==='blast-hot'){if(spectacle)blastHot(g,e,age,scale,detail);continue;}g.save();g.translate(e.x,e.y);g.rotate(e.angle);g.fillStyle=e.color;g.strokeStyle=e.color;g.globalAlpha=q*q*.65;
-   if(muzzle){const radius=Math.max(2/scale,e.size*.34);g.beginPath();g.moveTo(-radius*.2,-radius*.45);g.lineTo(radius*(1+age*9),0);g.lineTo(-radius*.2,radius*.45);g.closePath();g.fill();g.globalAlpha=q*.95;g.fillStyle='#fff5dc';g.fillRect(-radius*.15,-radius*.15,radius*.5,radius*.3);}
+   if(muzzle){const radius=Math.max(1.5/scale,e.size*.26);g.beginPath();g.moveTo(-radius*.2,-radius*.45);g.lineTo(radius*(1+age*7),0);g.lineTo(-radius*.2,radius*.45);g.closePath();g.fill();g.globalAlpha=q*.95;g.fillStyle='#fff5dc';g.fillRect(-radius*.15,-radius*.15,radius*.4,radius*.24);}
    else if(e.kind==='shield'||e.kind==='shock'){g.lineWidth=Math.max(.8/scale,e.size*.035);g.beginPath();g.arc(0,0,e.size*(.15+age*1.2),e.kind==='shield'?-.8:0,e.kind==='shield'?.8:TAU);g.stroke();if(detail){g.globalAlpha=q*.10;g.beginPath();g.arc(0,0,e.size*(.12+age*.75),0,TAU);g.fill();}}
    else{const n=e.kind==='fighter-loss'?3:detail?7:3;g.lineWidth=Math.max(.7/scale,.8);for(let i=0;i<n;i++){const phase=(i*2.399+e.serial*.73),a=Math.sin(phase)*1.35,length=e.size*(.15+age*(.6+(i%3)*.2)),x=Math.cos(a)*length,y=Math.sin(a)*length;g.globalAlpha=q*q*(.5+(i%2)*.25);g.beginPath();g.moveTo(x*.65,y*.65);g.lineTo(x,y);g.stroke();}g.globalAlpha=q*q*.15;g.beginPath();g.arc(0,0,Math.max(2/scale,e.size*.12)*q,0,TAU);g.fill();}g.restore();
    // Spectacle layer: same event, three extra passes. All inputs (serial, age,
    // size, color, and the stored muzzle weapon kind) are stored at note time;
    // nothing here reads RNG or the clock.
    if(spectacle){const dim=flashDim?.45:1,st=spectacleStyleFor(e.weapon),base=e.kind==='fighter-loss'?1.7:1,halo=base*st.halo;g.save();g.translate(e.x,e.y);
-    if(!flashDim){g.globalAlpha=q*.8*dim;g.fillStyle='#fff6e6';g.beginPath();g.arc(0,0,Math.max(1.2/scale,st.core*e.size*.085*(muzzle?q:1)),0,TAU);g.fill();}
-    g.globalAlpha=q*st.haloAlpha*dim;g.strokeStyle=e.color;g.lineWidth=Math.max(.7/scale,.9);g.beginPath();g.arc(0,0,halo*e.size*(.3+age*1.7),0,TAU);g.stroke();
-    g.lineWidth=Math.max(.6/scale,.7);for(let k=0;k<5;k++){const phase=(k*2.39996+e.serial*1.31),a=Math.sin(phase)*1.5,length=halo*e.size*(.3+age*(1.1*st.spark+(k%3)*.35)),x=Math.cos(a)*length,y=Math.sin(a)*length;g.globalAlpha=q*q*(.4+(k%2)*.2)*dim;g.beginPath();g.moveTo(x*.6,y*.6);g.lineTo(x,y);g.stroke();}
+    if(!flashDim){g.globalAlpha=q*.7*dim;g.fillStyle='#fff6e6';g.beginPath();g.arc(0,0,Math.max(1/scale,st.core*e.size*.065*(muzzle?q:1)),0,TAU);g.fill();}
+    g.globalAlpha=q*st.haloAlpha*dim;g.strokeStyle=e.color;g.lineWidth=Math.max(.6/scale,.8);g.beginPath();g.arc(0,0,halo*e.size*(.25+age*1.35),0,TAU);g.stroke();
+    g.lineWidth=Math.max(.6/scale,.7);for(let k=0;k<5;k++){const phase=(k*2.39996+e.serial*1.31),a=Math.sin(phase)*1.5,length=halo*e.size*(.25+age*(.9*st.spark+(k%3)*.3)),x=Math.cos(a)*length,y=Math.sin(a)*length;g.globalAlpha=q*q*(.4+(k%2)*.2)*dim;g.beginPath();g.moveTo(x*.6,y*.6);g.lineTo(x,y);g.stroke();}
     g.restore();if(muzzle&&!flashDim&&e.size*scale>=.6)hotMuzzle(g,e,q,scale);}
   }g.restore();
  }
@@ -187,9 +187,9 @@
    g.restore();
   }g.restore();return true;
  }
- function trail(g,p,scale){if(!enabled||p.pd||p.fragment||!Number.isFinite(p.vx+p.vy))return;const kind=p.kind,color=palettes[kind]||p.color;if(!color)return;const speed=Math.hypot(p.vx,p.vy);if(!speed)return;const fs=!!p.fighterRound,fr=(p.r||1)*(fs?.6:1),length=fs?Math.min(16,Math.max(5,speed*.02)):Math.min(50,Math.max(6,speed*.055)),x=p.x-p.vx/speed*length,y=p.y-p.vy/speed*length;g.save();g.globalCompositeOperation='screen';g.strokeStyle=color;g.lineWidth=fs?Math.max(.5/scale,fr*1.2):Math.max(.75/scale,fr*1.2);g.globalAlpha=fs?.22:.28;g.beginPath();g.moveTo(x,y);g.lineTo(p.x,p.y);g.stroke();
+ function trail(g,p,scale){if(!enabled||p.pd||p.fragment||!Number.isFinite(p.vx+p.vy))return;const kind=p.kind,color=palettes[kind]||p.color;if(!color)return;const speed=Math.hypot(p.vx,p.vy);if(!speed)return;const fs=!!p.fighterRound,fr=(p.r||1)*(fs?.55:1),length=fs?Math.min(12,Math.max(4,speed*.016)):Math.min(32,Math.max(4,speed*.035)),x=p.x-p.vx/speed*length,y=p.y-p.vy/speed*length;g.save();g.globalCompositeOperation='screen';g.strokeStyle=color;g.lineWidth=fs?Math.max(.45/scale,fr*.8):Math.max(.6/scale,fr*.8);g.globalAlpha=fs?.22:.28;g.beginPath();g.moveTo(x,y);g.lineTo(p.x,p.y);g.stroke();
   // Spectacle pass: soft wide under-glow plus a hot core, same endpoints.
-  if(spectacle){const st=spectacleStyleFor(kind);g.globalAlpha=(flashDim?st.glowAlpha*.5:st.glowAlpha)*(fs?.8:1);g.lineWidth=(fs?Math.max(.5/scale,fr*1.2):Math.max(.75/scale,fr*1.2))*st.glow;g.beginPath();g.moveTo(x,y);g.lineTo(p.x,p.y);g.stroke();if(!flashDim){g.globalAlpha=.5;g.strokeStyle='#fff3df';g.lineWidth=Math.max(.5/scale,fr*st.coreWidth);g.beginPath();g.moveTo(x,y);g.lineTo(p.x,p.y);g.stroke();if(scale>=.08&&length*scale>=3&&trailUsed<TRAIL_BUDGET){trailUsed++;hotTrail(g,p,x,y,color,st,scale,length);}}}
+  if(spectacle){const st=spectacleStyleFor(kind);g.globalAlpha=(flashDim?st.glowAlpha*.5:st.glowAlpha)*(fs?.8:1);g.lineWidth=(fs?Math.max(.45/scale,fr*.8):Math.max(.6/scale,fr*.8))*st.glow*.8;g.beginPath();g.moveTo(x,y);g.lineTo(p.x,p.y);g.stroke();if(!flashDim){g.globalAlpha=.5;g.strokeStyle='#fff3df';g.lineWidth=Math.max(.4/scale,fr*st.coreWidth*.8);g.beginPath();g.moveTo(x,y);g.lineTo(p.x,p.y);g.stroke();if(scale>=.08&&length*scale>=3&&trailUsed<TRAIL_BUDGET){trailUsed++;hotTrail(g,p,x,y,color,st,scale,length);}}}
   g.restore();}
  function flight(angle,heading,omega,turn,inertia,torqueScale,heavy){const error=Math.atan2(Math.sin(heading-angle),Math.cos(heading-angle)),accel=Math.max(.01,torqueScale/inertia),target=Math.sign(error)*Math.min(turn,Math.sqrt(2*accel*Math.abs(error))*.72),gain=heavy?1.55:4;return clamp((target-omega)*gain*inertia,-torqueScale,torqueScale);}
  function pose(s,fraction,dt){if(fraction>=1||s.transit||s.warp>0||!Number.isFinite(s.px+s.py)||Math.hypot(s.x-s.px,s.y-s.py)>Math.max(500,s.r*6))return{x:s.x,y:s.y,angle:s.angle};const q=clamp(fraction,0,1);return{x:s.px+(s.x-s.px)*q,y:s.py+(s.y-s.py)*q,angle:s.angle-(s.omega||0)*dt*(1-q)};}
