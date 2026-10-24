@@ -229,7 +229,8 @@ breakup, ordnance, shields, actor budgets and 1/60 time are unchanged. See
 1. Fixed `1/60` timestep and current subsystem cadences. Render
    interpolation may change presentation, never authoritative combat state.
 2. Preserve factions, weapon behavior, directional shields, shield surges,
-   nuclear strikes, voxel-supported mounts, connected-component breakup,
+   nuclear strikes (disabled for new battles under the versioned `no-nukes-v1`
+   rule; legacy archives retain their recorded strikes), voxel-supported mounts, connected-component breakup,
    wreck interactions, crew accounting, production, refitting, legal warp
    travel, and manual/sandbox controls.
 3. Preserve off-screen battles. Camera/zoom must not change damage,

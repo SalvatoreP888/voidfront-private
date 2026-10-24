@@ -681,6 +681,8 @@
     var fighterBlasters=extras.v2 && extras.v2.fighterBlasters;
     if(fighterBlasters!==rules.fighterBlasters || fighterBlasters!==undefined && fighterBlasters!=='fighter-blasters-v1')fail('VF_SAVE_FIGHTER_BLASTERS','incompatible fighter blaster rules');
     if(fighterBlasters!==undefined && (extras.v2.edition!=='v3' || rules.components!==true))fail('VF_SAVE_FIGHTER_BLASTERS','fighter blasters require V3 physical component ships');
+    var nukes=extras.v2 && extras.v2.nukes;
+    if(nukes!==rules.nukes || nukes!==undefined && nukes!=='nukes-v1' && nukes!=='no-nukes-v1')fail('VF_SAVE_NUKES','incompatible nuclear strike rules');
     var fighterSafety=extras.v2 && extras.v2.fighterSafety;
     if(fighterSafety!==rules.fighterSafety || fighterSafety!==undefined && fighterSafety!=='fighter-safety-v1')fail('VF_SAVE_FIGHTER_SAFETY','incompatible compact fighter ammunition safety');
     if(fighterSafety!==undefined && (extras.v2.edition!=='v3' || extras.v2.compactFighters!=='compact-fighters-v1' || rules.compactFighters!=='compact-fighters-v1' || rules.components!==true || extras.catastrophe!=='catastrophe-v1' || rules.catastrophe!=='catastrophe-v1'))fail('VF_SAVE_FIGHTER_SAFETY','fighter ammunition safety requires V3 physical compact craft');
