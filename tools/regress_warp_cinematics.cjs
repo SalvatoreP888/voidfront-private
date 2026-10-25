@@ -36,4 +36,20 @@ check('Following a real warp preserves the player chosen simulation speed',()=>{
 check('Arena arrivals draw the real frozen hull without consuming simulation state or RNG',()=>{const a=freeze(actor(1,'emerging',{transit:null,warp:2,x:70000,arrivalFx:{x:70000,y:42000,heading:0,at:9.5,duration:2.5}})),g=scene([a],{arenaState:{version:3}}),before=JSON.stringify(a);g.box.drawSystemTransfers(.8);assert.equal(g.hulls.length,1);assert.equal(g.calls.filter(c=>c.kind==='drawImage').length,1);assert.equal(g.hulls[0][1],a.x);assert.equal(g.hulls[0][2],a.y);assert(g.hulls[0][6]>1);assert.equal(JSON.stringify(a),before);g.balanced();});
 check('Reduced-motion arena arrivals retain the portal and omit hull stretch',()=>{const a=freeze(actor(1,'emerging',{transit:null,warp:2,x:70000,arrivalFx:{x:70000,y:42000,heading:0,at:9.5,duration:2.5}})),g=scene([a],{arenaState:{version:3},livingOptions:{reduceMotion:true}});g.box.drawSystemTransfers(.8);assert.equal(g.hulls[0][6],1);assert(g.portals.length>0);assert(!g.calls.some(c=>c.kind==='lineTo'));g.balanced();});
 check('An older arena retains the prior settling presentation without new entry hulls',()=>{const a=freeze(actor(1,'emerging',{transit:null,warp:0,x:70000,arrivalFx:{x:70000,y:42000,heading:0,at:9.5,duration:2.5}})),g=scene([a],{arenaState:{version:2}});g.box.drawSystemTransfers(.8);assert.equal(g.hulls.length,0);assert(g.portals.length>0);g.balanced();});
+function blastBox(){
+ const particles=[],box={shake:0,sim:10,particles,TAU:Math.PI*2,options:{shakes:true,spectacle:false},livingOptions:{reduceMotion:false},catastrophePrefs:{reducedFlash:false},factionChoice:{0:'aegis',1:'machine'},Visual:{impact(){}},audioHit(){},rand:(a,b)=>a,addParticle:p=>particles.push(p)};
+ const at=source.indexOf('function blast('),end=source.indexOf('\nfunction newGroup(',at);assert(at>=0&&end>at);
+ vm.runInNewContext(source.slice(at,end),box);return box;
+}
+check('Large deaths kick the camera while ordinary blasts stay calm',()=>{
+ const small=blastBox();small.blast(0,0,2.3);
+ const death=blastBox();death.blast(0,0,93.8,-1,false,true);
+ const plain=blastBox();plain.blast(0,0,93.8);
+ assert(death.shake>small.shake,'death kick must exceed a fighter pop');
+ assert(death.shake>=Math.min(9,93.8*.09)-1e-9,'death kick floor');
+ assert(plain.shake<2,'same-size ordinary blasts keep the old formula');
+ const running=scene([freeze(actor())]);running.box.shake=death.shake;running.box.updatedCamera(1/60);
+ assert(running.box.shake<death.shake&&running.box.shake>0,'kick cools while running');
+ const frozen=scene([freeze(actor())],{paused:true});frozen.box.shake=running.box.shake;frozen.box.updatedCamera(1/60);assert.equal(frozen.box.shake,running.box.shake,'paused battle keeps the kick');
+});
 process.stdout.write(JSON.stringify({ok:true,checks})+'\n');

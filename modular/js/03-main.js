@@ -432,11 +432,11 @@ function updateFeed(){const el=$('feed');el.replaceChildren();for(const e of eve
 function formatTime(t){const n=Math.floor(t);return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');}
 function addParticle(p){if(particles.length<2000)particles.push(p);}
 function flash(x,y,size,kind='flash',team=-1){addParticle({x,y,vx:0,vy:0,life:kind==='marker'?1.8:.18,max:kind==='marker'?1.8:.18,size,kind,team});}
-function blast(x,y,size,team=-1,compact=false){Visual.impact(compact?'fighter-loss':'shock',x,y,size,'#ffb66d',0,sim);const life=compact?.3:.75;addParticle({x,y,vx:0,vy:0,life,max:life,size,kind:'blast',team});const n=Math.min(26,Math.ceil(size*.3)+5);for(let i=0;i<n;i++){const a=rand(0,TAU),v=rand(7,size*1.1),sparkLife=rand(.45,2.2);addParticle({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:compact?Math.min(.35,sparkLife):sparkLife,max:compact?.35:2.2,size:rand(1.5,4.2),kind:'spark',team});}
+function blast(x,y,size,team=-1,compact=false,death=false){Visual.impact(compact?'fighter-loss':'shock',x,y,size,'#ffb66d',0,sim);const life=compact?.3:.75;addParticle({x,y,vx:0,vy:0,life,max:life,size,kind:'blast',team});const n=Math.min(26,Math.ceil(size*.3)+5);for(let i=0;i<n;i++){const a=rand(0,TAU),v=rand(7,size*1.1),sparkLife=rand(.45,2.2);addParticle({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:compact?Math.min(.35,sparkLife):sparkLife,max:compact?.35:2.2,size:rand(1.5,4.2),kind:'spark',team});}
  // Spectacle extras are draw-phase fuel only: fixed golden-angle embers and a
  // wider ring note. No rand() calls, so the world RNG stream is untouched.
  if(options.spectacle){Visual.impact('blast-hot',x,y,size,'#ffd9a0',0,sim,compact?'compact':undefined);const m=compact?6:12;for(let k=0;k<m;k++){const a=k*2.39996,v=size*(.9+(k%4)*.35),emberLife=.6+(k%5)*.22;addParticle({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:emberLife,max:emberLife*1.4,size:2+(k%3),kind:'spark',team});}}
- if(options.shakes)shake=Math.max(shake,options.spectacle&&!livingOptions.reduceMotion&&!catastrophePrefs.reducedFlash?Math.min(6,size*.04):Math.min(2.4,size*.02));audioHit(size,x,y,team>=0?factionChoice[team]:null);}
+ if(options.shakes){const deathKick=death&&!livingOptions.reduceMotion?Math.min(9,size*.09):0;shake=Math.max(shake,options.spectacle&&!livingOptions.reduceMotion&&!catastrophePrefs.reducedFlash?Math.max(deathKick,Math.min(6,size*.04)):Math.max(deathKick,Math.min(2.4,size*.02)));}audioHit(size,x,y,team>=0?factionChoice[team]:null);}
 function newGroup(team,type){const gr={id:serialGroup++,team,type,members:[],x:0,y:0,vx:0,vy:0,alert:0,phase:rand(0,TAU),lane:rand(-.4,.4)};groups.push(gr);return gr;}
 // FRACTURE ENGINE — original implementation. 3D voxel hulls, 2D flight dynamics.
 // The geometry used for rendering, ray tests, subsystem health and connectivity is shared.
@@ -1152,7 +1152,7 @@ function explodeWreck(s,by=-1){
   for(const i of cells){const p=localCenter(v,i);let best=Infinity,k=0;for(let j=0;j<seeds.length;j++){const q=seeds[j],d=(p.x-q.x)**2+(p.y-q.y)**2+(p.z-q.z)**2*.4;if(d<best){best=d;k=j;}}regions[k].push(i);}
   for(const ids of regions){if(!ids.length)continue;const fm=new Uint8Array(v.mat.length);for(const i of ids)fm[i]=v.mat[i];for(const component of gridComponents(fm,v.nx,v.ny,v.nz))makeFragment(s,component,s.x,s.y,1.6,motion);}
  }
- const compact=gameEdition==='v3'&&compactFighters&&s.type==='fighter';blast(s.x,s.y,compact?Math.max(.5,s.r*.75):Math.min(100,s.r*.62+12),s.team,compact);
+ const compact=gameEdition==='v3'&&compactFighters&&s.type==='fighter';blast(s.x,s.y,compact?Math.max(.5,s.r*.75):Math.min(100,s.r*.62+12),s.team,compact,true);
  if(s.r>50){log(`${FACTIONS[s.team]} ${hullName(s).toLowerCase()} · reactor lost`,s.team);}
 }
 
