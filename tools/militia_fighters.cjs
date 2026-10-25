@@ -1,6 +1,8 @@
 'use strict';
 // Militia fighter squadron book: civilian/commercial conversions, grown from
 // pixelship shape masks with role kits, validated through the real analyzer.
+// Grown masks come out nose-up from vendor shape.js and are rotated 90°
+// clockwise so the finished blueprint follows the game's rule: nose = +x.
 // Output: modular/js/22d-militia-fighters.js (pure data, NOT wired into the
 // game or build manifest) + _scratch/shots/militia-squadron.png preview.
 // Deterministic: fixed seeds, same file every run.
@@ -14,8 +16,9 @@ function footprint(kind, rotation) {
   const s = C.catalog[kind]; if (!s) return null;
   return (rotation % 2) ? { w: s.h, h: s.w } : { w: s.w, h: s.h };
 }
-// Role kit: [kind, rotation, targetX, targetY, required]. Targets resolved
-// against the mask bbox at grow time (nose = low-y).
+// Role kit: [kind, rotation, targetX, targetY, required]. Targets are authored
+// nose-up (nose = low-y, matching the vendor mask) and rotated a quarter-turn
+// clockwise at placement time into the game's convention (nose = high-x).
 const ROLES = [
   { id: 'tug', name: 'Tug', lore: 'Harbor tow rig; kept her grapples, gained a cannon.', kit: [['reactor', 0, .5, .55, 1], ['bridge', 0, .5, .3, 1], ['thruster', 0, .42, .9, 1], ['thruster', 0, .58, .9, 1], ['cannon', 0, .5, .08, 1], ['ammo', 0, .5, .2, 0], ['maneuver', 0, .2, .5, 0], ['maneuver', 0, .8, .5, 0], ['sensor', 0, .5, .15, 0], ['warp', 0, .5, .75, 0], ['crew', 0, .35, .45, 0]] },
   { id: 'duster', name: 'Crop Duster', lore: 'Agri sprayer; the chem tanks now feed the gun.', kit: [['reactor', 0, .5, .6, 1], ['bridge', 0, .5, .3, 1], ['thruster', 0, .42, .92, 1], ['thruster', 0, .58, .92, 1], ['cannon', 0, .5, .06, 1], ['ammo', 0, .35, .2, 0], ['ammo', 0, .65, .2, 0], ['maneuver', 0, .2, .55, 0], ['maneuver', 0, .8, .55, 0], ['sensor', 0, .5, .15, 0], ['warp', 0, .5, .75, 0], ['crew', 0, .5, .45, 0]] },
@@ -65,7 +68,8 @@ function growHull(mask, W, H, role) {
   };
   try {
     for (const [kind, rot, fx, fy, req] of role.kit) {
-      const tx = x0 + fx * (x1 - x0 + 1), ty = y0 + fy * (y1 - y0 + 1);
+      // Rotate the authored nose-up target 90° clockwise into the game frame.
+      const tx = x0 + (1 - fy) * (x1 - x0 + 1), ty = y0 + fx * (y1 - y0 + 1);
       claim(kind, rot, tx, ty, req);
     }
   } catch (e) { return { error: e.message, parts, skipped }; }
@@ -84,9 +88,13 @@ ROLES.forEach((role, i) => {
   const seeds = [7000 + i * 131, 7100 + i * 131, 7200 + i * 131, 7300 + i * 131, 7400 + i * 131, 7500 + i * 131, 7600 + i * 131, 7700 + i * 131];
   let best = null; const errs = [];
   for (const seed of seeds) {
-    const res = shape.generateMask(shape.makeShapeRng(1), { width: W, height: H, seed });
+    const res0 = shape.generateMask(shape.makeShapeRng(1), { width: H, height: W, seed });
+    if (res0.W !== H || res0.H !== W) { errs.push(seed + ':mask-dims:' + res0.W + 'x' + res0.H); continue; }
+    // Rotate the grown portrait mask 90° clockwise: nose (old y=0) to +x.
+    const mask = new Uint8Array(W * H);
+    for (let y = 0; y < res0.H; y++) for (let x = 0; x < res0.W; x++) mask[x * W + (W - 1 - y)] = res0.mask[y * res0.W + x];
     let grown;
-    try { grown = growHull(res.mask, res.W, res.H, role); }
+    try { grown = growHull(mask, W, H, role); }
     catch (e) { errs.push(seed + ':grow:' + (e && e.message)); continue; }
     if (grown.error) { errs.push(seed + ':placer:' + grown.error); continue; }
     let report;

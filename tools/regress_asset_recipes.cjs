@@ -100,4 +100,21 @@ check('live militia fighter spawns rotate squadron variants by ship id', () => {
   assert.notEqual(variant(0), variant(1), 'adjacent ids rotate variants');
 });
 
+check('militia squadron blueprints face the game\'s +x forward', () => {
+  const Sq = require('../modular/js/22d-militia-fighters.js');
+  const BOW = new Set(['bridge', 'cannon', 'laser', 'railgun', 'flak']);
+  for (const s of Sq.SHIPS) {
+    assert.equal(s.grid.w, 14, s.id + ' keeps the 14-wide footprint');
+    assert.equal(s.grid.h, 12, s.id + ' keeps the 12-tall footprint');
+    const mean = kinds => {
+      const ps = s.parts.filter(p => kinds.has(p.kind));
+      return [ps.reduce((a, p) => a + p.x + .5, 0) / ps.length, ps.reduce((a, p) => a + p.y + .5, 0) / ps.length];
+    };
+    const [tx, ty] = mean(new Set(['thruster']));
+    const [bx, by] = mean(BOW);
+    const dx = bx - tx, dy = by - ty;
+    assert(dx > 2 * Math.abs(dy) && dx > 2, s.id + ' bow must sit right of the thrusters along +x (dx=' + dx + ', dy=' + dy + ')');
+  }
+});
+
 console.log(JSON.stringify({ ok: true, checks }));
