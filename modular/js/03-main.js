@@ -1120,8 +1120,27 @@ function splitHull(s,ix,iy){
  for(let k=0;k<comps.length;k++)if(k!==main){makeFragment(s,comps[k],ix,iy,1,motion);for(const i of comps[k]){v.mat[i]=0;v.hp[i]=0;}}
 }
 
+// Staged capital death: secondary bursts walk real failing mounts, then the
+// breakup fireball, shockwave and debris arrive late. Presentation only:
+// positions come from live Destruction status (or deterministic hull offsets),
+// timing from the sim clock. Future timestamps render when due. Kinds are
+// chosen to avoid director/slow-motion side effects ('reactor-breach' and the
+// new 'hull-breakup' trigger neither).
+function stageCapitalDeath(s){
+ if(!s||s.r<95)return false;
+ const cap=(typeof catastrophe!=='undefined'&&catastropheEnabled&&catastrophe&&s.catastrophe)?catastrophe.status(s):null;
+ const live=cap&&Array.isArray(cap.active)?cap.active.filter(r=>r&&r.status==='failing'&&Number.isFinite(r.x+r.y)):null;
+ const spots=live&&live.length?live.slice(0,4).map(r=>({x:r.x,y:r.y,uid:r.uid,part:r.part})):null;
+ const n=spots?spots.length:3,at=sim;
+ for(let i=0;i<n;i++){
+  const a=i*2.39996,d=s.r*(.3+.25*i);
+  expansionEffect({kind:'reactor-breach',x:spots?spots[i].x:s.x+Math.cos(a)*d,y:spots?spots[i].y:s.y+Math.sin(a)*d,radius:Math.max(14,Math.min(90,s.r*.3)),time:at+i*.18,body:'s:'+s.id,component:spots?spots[i].uid:'fallback:'+i,part:spots?spots[i].part:-1,by:s.damageBy??-1,sourceId:s.id,cause:'staged death'});
+ }
+ if(catastropheArt)catastropheArt.note({kind:'hull-breakup',x:s.x,y:s.y,radius:Math.min(300,s.r*1.4),time:at+n*.18+.15,duration:2.2,body:'s:'+s.id,sourceId:s.id});
+ return true;
+}
 function explodeWreck(s,by=-1){
- if(!s.alive)return;if(catastropheEnabled&&catastrophe)catastrophe.commitDeath(s,{by,cause:'structural loss'});recordCasualty(s,by);const v=editableHull(s),motion=catastropheEnabled||exoticsEnabled?expansionMotion(s):null;s.alive=false;if(s.type==='fighter')unitRoster.fighters[s.team]--;else if(s.type==='bastion')unitRoster.bastions[s.team].delete(s);selected.delete(s.id);if(by>=0){if((catastropheEnabled||exoticsEnabled)&&by===s.team)collateralCounts[by]++;else kills[by]++;}
+ if(!s.alive)return;stageCapitalDeath(s);if(catastropheEnabled&&catastrophe)catastrophe.commitDeath(s,{by,cause:'structural loss'});recordCasualty(s,by);const v=editableHull(s),motion=catastropheEnabled||exoticsEnabled?expansionMotion(s):null;s.alive=false;if(s.type==='fighter')unitRoster.fighters[s.team]--;else if(s.type==='bastion')unitRoster.bastions[s.team].delete(s);selected.delete(s.id);if(by>=0){if((catastropheEnabled||exoticsEnabled)&&by===s.team)collateralCounts[by]++;else kills[by]++;}
  if(s.transit?.holdCounted){s.transit.holdCounted=false;interstellar.arrivalsWaiting=Math.max(0,interstellar.arrivalsWaiting-1);}
  const cells=[];for(let i=0;i<v.mat.length;i++)if(v.mat[i])cells.push(i);
  if(cells.length){

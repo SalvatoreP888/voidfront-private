@@ -3,11 +3,11 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.VFCatastrophePresentation=api;})(typeof globalThis==='object'?globalThis:this,function(){
  'use strict';
  const CAPACITY=512,MAX_POINTS=24,TAU=Math.PI*2,finite=Number.isFinite;
- const colors={electric:'#91ddff',filament:'#ffc1a3',inertial:'#ffe3a1',magazine:'#ffc486',reactor:'#adf5ed',fracture:'#c4d3db'};
+ const colors={electric:'#91ddff',filament:'#ffc1a3',inertial:'#ffe3a1',magazine:'#ffc486',reactor:'#adf5ed',fracture:'#c4d3db',breakup:'#ffb37a'};
  const clamp=(value,low,high)=>Math.max(low,Math.min(high,value));
  const hashMemo=new Map();
  function hash(value){const key=String(value),cached=hashMemo.get(key);if(cached!==undefined)return cached;let result=2166136261;for(const char of key){result^=char.charCodeAt(0);result=Math.imul(result,16777619);}const seed=result>>>0;if(hashMemo.size===CAPACITY)hashMemo.delete(hashMemo.keys().next().value);hashMemo.set(key,seed);return seed;}
- function family(kind){return /arc|storm|corona|seed|brownout|electric/i.test(kind)?'electric':/hook|stitch|ripcord|tether|cable|filament|tension/i.test(kind)?'filament':/vector|tidal|periapsis|cradle|brake|wreck.?launch|mass.?tag/i.test(kind)?'inertial':/magazine|cook|ammo|vent/i.test(kind)?'magazine':/reactor|meltdown|breach|scram|blackout/i.test(kind)?'reactor':'fracture';}
+ function family(kind){return /breakup/i.test(kind)?'breakup':/arc|storm|corona|seed|brownout|electric/i.test(kind)?'electric':/hook|stitch|ripcord|tether|cable|filament|tension/i.test(kind)?'filament':/vector|tidal|periapsis|cradle|brake|wreck.?launch|mass.?tag/i.test(kind)?'inertial':/magazine|cook|ammo|vent/i.test(kind)?'magazine':/reactor|meltdown|breach|scram|blackout/i.test(kind)?'reactor':'fracture';}
  function copyPoint(point){return point&&finite(point.x)&&finite(point.y)?{x:point.x,y:point.y}:null;}
  function shieldStatus(ship,time=0){
   if(!Array.isArray(ship?.shieldBanks)||ship.shieldBanks.length!==4||!finite(ship.shieldRx)||!finite(ship.shieldRy)||ship.shieldRx<=0||ship.shieldRy<=0||!finite(time))return null;
@@ -93,6 +93,15 @@
      if(!e.points.length){const r=e.radius*(.2+age*.5);for(let k=0;k<3;k++){const a=k*TAU/3+hash(e.id)%20;g.beginPath();g.moveTo(Math.cos(a)*r*.15,Math.sin(a)*r*.15);g.lineTo(Math.cos(a+.25)*r*.6,Math.sin(a+.25)*r*.6);g.lineTo(Math.cos(a)*r,Math.sin(a)*r);g.stroke();}}g.beginPath();g.arc(0,0,Math.max(2/scale,e.radius*.08),0,TAU);g.stroke();
     }else if(e.family==='fracture'){
      for(let k=0;k<4;k++){const a=k*2.399+hash(e.id)%31,r=e.radius*(e.compact?.15+age*.35:.3+age*.4);g.save();g.translate(Math.cos(a)*r,Math.sin(a)*r);g.rotate(a+age);g.strokeRect(-e.radius*.05,-e.radius*.04,e.radius*.1,e.radius*.08);g.restore();}
+    }else if(e.family==='breakup'){
+     // Staged capital finale: an expanding shockwave, a cooling fireball and
+     // deterministic debris chunks on golden-angle spokes. Sizes only scale
+     // with age; all scatter derives from the event hash, never RNG.
+     const R=e.radius,shock=R*(.15+age*1.05),fade=1-age/e.life;
+     g.globalAlpha=q*q*.75*gain;g.lineWidth=Math.max(1.2/scale,R*.022);g.beginPath();g.arc(0,0,Math.max(.1,shock),0,TAU);g.stroke();
+     g.globalAlpha=fade*fade*.5*gain;g.fillStyle='#ffd9a0';g.beginPath();g.arc(0,0,Math.max(.1,R*(.55-age*.2)),0,TAU);g.fill();
+     const chunks=prefs.reducedFlash?4:8;g.globalAlpha=fade*.8*gain;g.strokeStyle=color;g.lineWidth=Math.max(.8/scale,R*.008);
+     for(let k=0;k<chunks;k++){const a=(hash(e.id)+k*2.39996)%TAU,d=R*(.25+age*.55),sz=Math.max(.6/scale,R*.02*(1-age/e.life));g.beginPath();g.moveTo(Math.cos(a)*(d-sz),Math.sin(a)*(d-sz));g.lineTo(Math.cos(a)*(d+sz),Math.sin(a)*(d+sz));g.stroke();}
     }
     g.restore();
    }

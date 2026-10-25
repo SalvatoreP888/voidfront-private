@@ -83,6 +83,26 @@ check('GPU glyph placement and saved state preserve the requested middle baselin
 check('Selected directional shield labels emit finite GPU geometry without fallback or physical mutation',()=>{
  const {g,glyphs}=gpuCanvas(),ship=shieldFixture(),before=JSON.stringify(ship);assert(P.create().drawShield(g,ship,{enabled:true,time:10.2,scale:2,selected:true}));assert.equal(glyphs.length,4);assert(glyphs.every(row=>row.baseline==='middle'));assert(glyphs.some(row=>row.text.includes('FWD 80%')));assert(glyphs.some(row=>row.text.includes('REBOOT')));assert(g.used>0);assert([...g.vertices.subarray(0,g.used)].every(Number.isFinite));assert.equal(g.stack.length,0);assert.equal(g.textBaseline,'alphabetic');assert.equal(JSON.stringify(ship),before);
 });
+check('Capital hull-loss stages secondaries then breakup',()=>{
+ const main=fs.readFileSync(require.resolve('../modular/js/03-main.js'),'utf8'),source=main.match(/^function stageCapitalDeath\(s\)\{[\s\S]*?\n\}/m)?.[0];assert.ok(source,'stageCapitalDeath helper present in 03-main.js');
+ const notes=[],cat={status:()=>({active:[{part:3,uid:'s:9:3',kind:'reactor',status:'failing',x:120,y:80,fuse:.2},{part:7,uid:'s:9:7',kind:'ammo',status:'failing',x:60,y:140,fuse:.5}]})};
+ const run=Function('catastropheEnabled','catastrophe','expansionEffect','catastropheArt','sim','s',source+'\nreturn stageCapitalDeath(s);');
+ run(true,cat,e=>notes.push(e),{note:e=>notes.push(e)},10,{id:9,x:100,y:100,r:132,damageBy:4,catastrophe:{}});
+ const secondaries=notes.filter(e=>e.kind==='reactor-breach');assert.equal(secondaries.length,2);
+ assert.deepEqual(secondaries.map(e=>[e.x,e.y]),[[120,80],[60,140]]);
+ assert(secondaries[1].time>secondaries[0].time,'secondaries stagger across the hull');
+ const breakup=notes.filter(e=>e.kind==='hull-breakup');assert.equal(breakup.length,1);assert(breakup[0].time>secondaries[1].time,'breakup follows the last secondary');
+ const p=P.create();for(const e of notes)p.note(e);p.note({kind:'hull-loss',x:100,y:100,time:10,radius:80});
+ const early=canvas();p.draw(early.g,{time:10.1});early.balanced();assert(early.calls.some(row=>row[0]==='arc'),'secondaries draw first');
+ const late=canvas();p.draw(late.g,{time:11.6});late.balanced();
+ assert(Math.max(...late.calls.filter(row=>row[0]==='arc').map(row=>row[3]))>150,'breakup shockwave dominates the late frame');
+ const off=P.create();off.configure({enabled:false});for(const e of notes)off.note(e);const c0=canvas();assert.equal(off.draw(c0.g,{time:10.5}),0);c0.balanced();
+ const a=canvas(),b=canvas();p.draw(a.g,{time:10.4});p.draw(b.g,{time:10.4});a.balanced();b.balanced();assert.deepEqual(a.calls,b.calls);
+ const flood=P.create();for(let i=0;i<600;i++)flood.note({id:i,kind:'hull-breakup',x:i,y:0,time:0,radius:50});assert(flood.eventCount()<=P.CAPACITY);
+ const fallback=[];run(true,cat,e=>fallback.push(e),{note:e=>fallback.push(e)},20,{id:11,x:50,y:60,r:100,damageBy:-1});
+ const fallbackSeconds=fallback.filter(e=>e.kind==='reactor-breach');assert.equal(fallbackSeconds.length,3);
+ assert(fallbackSeconds.every(e=>Math.hypot(e.x-50,e.y-60)>10),'stateless fallback spreads secondaries around the hull');
+});
 (async()=>{
  const {deriveReference}=await import('./performance_reference.mjs'),source=fs.readFileSync(require.resolve('../modular/js/26-catastrophe-presentation.js')),box={module:{exports:{}}};vm.runInNewContext(deriveReference('js/26-catastrophe-presentation.js',source).toString('utf8'),box);
  check('Cached event extents and bounded electric hashes preserve every drawing command',()=>{
