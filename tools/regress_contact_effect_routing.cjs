@@ -53,4 +53,22 @@ check('Compact fighter losses show a brief three-spoke flare and finish within .
 check('Invalid or expired contact decoration cannot submit nonfinite canvas geometry',()=>{
  const c=recorder(),hits=[{kind:'shield',x:Infinity,y:0,size:20,a:0,life:.5,max:.75},{kind:'shield',x:0,y:0,size:20,a:0,life:0,max:.75}];assert.equal(V.drawHits(c.g,hits,2,()=>true),true);c.balanced();assert.equal(c.rows.filter(row=>row[0]==='arc').length,0);
 });
+check('Shock rings expand and sparks reach further',()=>{
+ const arcRadius=life=>{const f=fixture();f.emit('shock');f.ctx.hitEffects[0].life=life;const rows=f.draw();const arcs=rows.filter(row=>row[0]==='arc');assert.equal(arcs.length,1);return arcs[0][3];};
+ const calm=arcRadius(.85),late=arcRadius(.085);
+ assert(late>calm,'shock ring must grow as it fades');
+ assert(late>30,'shock ring at progress .9 must exceed its record size (got '+late+')');
+ const reach=()=>{const f=fixture();f.emit('spark');f.ctx.hitEffects[0].life=.04;const rows=f.draw();const tips=rows.filter(row=>row[0]==='lineTo').map(row=>Math.hypot(row[1],row[2]));assert(tips.length>0,'spark must draw spokes');return Math.max(...tips);};
+ assert(reach()>40,'spark spokes at progress .9 must reach past 40 (record size 30)');
+ const peak=reduced=>{const f=fixture();f.emit('shock');f.ctx.catastrophePrefs.reducedFlash=reduced;const rows=f.draw();return Math.max(...rows.filter(row=>row[0]==='globalAlpha').map(row=>row[1]));};
+ assert(peak(true)<peak(false),'reduced flash must stay dimmer than normal');
+});
+check('Fighter losses flash harder but still end by .30s',()=>{
+ const flashAt=age=>{const f=fixture();V.impact('fighter-loss',60,70,8,'#ffc070',0,10);const c=recorder();V.draw(c.g,2,10+age,()=>true,true);c.balanced();return c.rows;};
+ const early=flashAt(.1),arcs=early.filter(row=>row[0]==='arc');
+ assert.equal(arcs.length,1);assert(arcs[0][3]>1,'fighter-loss flash must exceed radius 1 at age .1 (got '+arcs[0][3]+')');
+ const tips=early.filter(row=>row[0]==='lineTo').map(row=>Math.hypot(row[1],row[2]));
+ assert(Math.max(...tips)>2.3,'fighter-loss spokes must reach past 2.3 at age .1');
+ assert.equal(flashAt(.31).filter(row=>row[0]==='stroke'||row[0]==='fill').length,0);
+});
 V.enabled=true;V.clear();console.log(JSON.stringify({ok:true,checks}));

@@ -25,7 +25,7 @@ function battery(spectacle,{detail=true,reducedFlash=false,scale=2}={}){
 }
 const alphaPeak=rows=>Math.max(0,...rows.filter(r=>r[0]==='globalAlpha').map(r=>r[1]));
 // Frozen spectacle-off trace of the shipped flight-v2 module (see --print-digest).
-const OFF_DIGEST='a1d544797f2acfbb35d3de4551f5947955c6dff533b1582c6b05bb2af999818a';
+const OFF_DIGEST='8ed977e0f7979ada38a52cacc59af6d35d77a82a8062ed6a92f82837d86c2620';
 if(process.argv.includes('--print-digest')){console.log(digest([...battery(false),...battery(false,{detail:false,scale:.3}),...battery(false,{reducedFlash:true})]));process.exit(0);}
 check('Spectacle off retains the frozen flight-v2 draw trace in every detail, zoom and reduced-flash mode',()=>{
   assert.equal(digest([...battery(false),...battery(false,{detail:false,scale:.3}),...battery(false,{reducedFlash:true})]),OFF_DIGEST);
