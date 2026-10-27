@@ -219,6 +219,55 @@ try{
    fade.faded=gt().counters.faded>=1&&gt().counters.surge===0&&!t.state().ships.some(s=>s.gravetidePuppet===true&&s.alive);
    return{flare,tether,bell:bellR,surge,fade};
   });
+  const saves=await page.evaluate(async()=>{
+   const g=vf(),t=g.__test,v=g.__v3;
+   const norm=x=>Array.isArray(x)?x.map(norm):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().filter(k=>k!=='_staticMark').map(k=>[k,norm(x[k])])):x;
+   const hash=async x=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(norm(x)))))).map(n=>n.toString(16).padStart(2,'0')).join('');
+   const rig=(st,type,x,y,team)=>{const s=t.spawn(team,type,x,y,false);s.systemId=1;s.px=s.x;s.py=s.y;s.vx=s.vy=s.omega=s.driveOmega=s.impactSpin=0;s.warp=0;s.scan=s.reload=s.aiNext=s.launch=9999;s.angle=s.turret=0;for(const m of s.componentState.mounts)if(m)m.angle=0;s.order={kind:'hold',x:s.x,y:s.y};return s;};
+   const allCells=b=>{const h=b.model,indices=[];for(let i=0;i<h.mat.length;i++)if(h.mat[i])indices.push(i);return indices;};
+   const cool=w=>{if(w){if(w.componentState)for(const m of w.componentState.mounts)if(m)m.cooldown=1e9;if(w.catastrophe)for(const r of w.catastrophe.engines){r.charge=0;r.status='spent';}}return w;};
+   const disarm=s=>{for(const m of s.componentState.mounts)if(m)m.cooldown=1e9;s.arsenal=null;s.extraArsenal=null;return s;};
+   const scene=async seed=>{await v.start({...v.configuration(),defender:'aegis',attacker:'gravetide',seed,production:false,reinforceDefender:false,reinforceAttacker:false,customFactions:[],scene:undefined,rules:v.defaultRules()});t.pause(true);const st=t.state();st.debrisCleanup.seconds=30;for(const s of st.ships)s.alive=false;for(const k of ['rounds','wrecks','chips','pending','rocks','statics'])st[k].length=0;t.__save.syncRoster(st.ships);t.refreshSpatialIndex();return st;};
+   const gt=()=>g.__sciFi.state().gravetide;
+   // (a) capture/restore with live puppet + channel + tether and a bell in the world
+   const st=await scene(260051);
+   const casterH=rig(st,'cruiser',70400,42000,1),casterT=rig(st,'cruiser',71000,42600,1),casterG=rig(st,'cruiser',71000,40800,1),bell=rig(st,'battleship',70000,43800,1);
+   const foeG=disarm(rig(st,'cruiser',71850,42400,0)),preyH=disarm(rig(st,'cruiser',71300,42000,0)),preyG=disarm(rig(st,'frigate',71800,40800,1));
+   t.refreshSpatialIndex();
+   const wreckH=cool(t.makeFragment(preyH,allCells(preyH),preyH.x,preyH.y,1));preyH.x+=1400;preyH.px=preyH.x;preyH.y-=600;preyH.py=preyH.y;
+   const wreckG=cool(t.makeFragment(preyG,allCells(preyG),preyG.x,preyG.y,1));preyG.x+=600;preyG.px=preyG.x;preyG.y+=1400;preyG.py=preyG.y;
+   wreckH.vx=wreckH.vy=0;wreckG.vx=wreckG.vy=0;
+   let rows=false;for(let i=0;i<1800&&!rows;i++){t.step(1);const s=gt();rows=s.puppets.length>0&&s.channels.length>0&&s.tethers.length>0;}
+   for(const s of t.state().ships)if(s.gravetidePuppet===true&&s.alive)for(const m of s.componentState.mounts)if(m)m.cooldown=1e9;
+   const live=()=>{const s=gt();return{puppets:s.puppets.length,channels:s.channels.length,tethers:s.tethers.length,flares:s.flares.length};};
+   const save=await v.capture();const liveRows=live();
+   t.step(120);const control=await hash(await v.capture());
+   const expires=save.ships.find(s=>s.gravetidePuppet===true)?.sciFiExpires;
+   await scene(260051);await v.load(save);t.step(120);const replay=await hash(await v.capture());
+   const expiresAfter=(await v.capture()).ships.find(s=>s.gravetidePuppet===true)?.sciFiExpires;
+   // (b) legacy document without the gravetide key loads with the empty-state default
+   let quiet=null;for(let i=0;i<3600&&!quiet;i++){t.step(1);const s=gt();if(!s.puppets.length&&!s.channels.length&&!s.tethers.length&&!s.flares.length&&!t.state().ships.some(x=>x.gravetidePuppet===true&&x.alive))quiet=await v.capture();}
+   const legacy={loadOk:false,defaultEmpty:false,replays:false};
+   if(quiet){
+    const bad=JSON.parse(JSON.stringify(quiet));delete bad.globals.extras.sciFiState.gravetide;
+    try{
+     await v.load(bad);legacy.loadOk=true;
+     const s=gt();legacy.defaultEmpty=s.counters.raised===0&&s.serial===0&&s.puppets.length===0;
+     await scene(260051);await v.load(bad);t.step(60);legacy.replays=t.state().ships.length>0&&t.invariants().finite;
+    }catch(e){legacy.error=String(e&&e.message).slice(0,160);}
+   }
+   // (c) tamper matrix on the live document: every mutation rejects and the pre-load digest survives
+   const before=await hash(await v.capture());const rejects=[];
+   const mutators=[
+    doc=>{const s=doc.ships.find(x=>x.gravetidePuppet===true);delete s.gravetidePuppet;},
+    doc=>{doc.globals.extras.sciFiState.gravetide.puppets.length=0;},
+    doc=>{doc.globals.extras.sciFiState.gravetide.channels[0].bodyKind='ship';},
+    doc=>{const s=doc.globals.extras.sciFiState.gravetide;s.channels.push({...s.tethers[0]});},
+    doc=>{doc.globals.extras.sciFiState.gravetide.counters.raised=-1;}
+   ];
+   for(const f of mutators){const bad=JSON.parse(JSON.stringify(save));try{f(bad);}catch{rejects.push(true);continue;}let rejected=false;try{await v.load(bad);}catch{rejected=true;}rejects.push(rejected&&before===await hash(await v.capture()));}
+   return{rows,liveRows,roundTrip:{ok:!!rows&&control===replay&&expires!==undefined&&expires===expiresAfter,expires,preserved:expires===expiresAfter,control:control.slice(0,12),replay:replay.slice(0,12)},legacy,rejects};
+  });
  record('A requiem lash channels a real wreck and raises its puppet with clean rows and counters',lash.raised.sawChannel&&lash.raised.hauled&&lash.raised.flags&&lash.raised.row&&lash.raised.counter&&lash.raised.channelClean&&lash.raised.wreckGone,lash.raised);
  record('A wreck removed mid-channel cancels the rite cleanly and raises nothing later',lash.cancel.ch&&lash.cancel.gone&&lash.cancel.cancelled&&lash.cancel.raised&&lash.cancel.noLatePuppet,lash.cancel);
  record('One wreck accepts exactly one channel; a rival cast is blocked',lash.contested.raised&&lash.contested.blocked&&lash.contested.puppets&&lash.contested.rows,lash.contested);
@@ -229,6 +278,9 @@ try{
  record('A soulthief bell drinks a nearby death for hull and shields; distant deaths and bell rounds: none',sig.bell.heard&&sig.bell.farIgnored&&sig.bell.noRound,sig.bell);
  record('A slain puppet bursts in a soulsurge, credits the killer, and costs zero crew',sig.surge.found&&sig.surge.counter&&sig.surge.foeDrop>0&&sig.surge.ledgerClean&&sig.surge.killCredit&&sig.surge.audit,sig.surge);
  record('A TTL-faded puppet fades quietly without a soulsurge',sig.fade.found&&sig.fade.faded,sig.fade);
+record('A live grave tide battle captures and restores bit-identical with puppet, channel and tether rows',saves.rows&&saves.roundTrip.ok&&saves.roundTrip.preserved,{rows:saves.liveRows,...saves.roundTrip});
+record('A legacy save without the gravetide key loads with the empty-state default and replays',saves.legacy.loadOk&&saves.legacy.defaultEmpty&&saves.legacy.replays,saves.legacy);
+record('Tampered grave tide rows are rejected and leave the archive untouched',saves.rejects.length===5&&saves.rejects.every(Boolean),saves.rejects);
  record('Zero browser/console errors',errors.length===0,errors);
  summary('Grave Tide faction');
 }finally{evidence.result={fails:reporter.fails,skips:reporter.skips};fs.writeFileSync(output,JSON.stringify(evidence,null,2)+'\n');await browser.close();}

@@ -6,6 +6,7 @@
  const VERSION='sci-fi-resources-v1';
  const finite=(n,min=0)=>Number.isFinite(n)&&n>=min;
  function decoyDefinition(base){return{...base,hp:12,mass:.08,r:4,damage:0,v:0,a:0,turn:0};}
+ function puppetDefinition(base){return{...base,v:(base?.v||0)*.85,a:(base?.a||0)*.85,turn:(base?.turn||0)*.85};}
  function create(h){
   if(!h||typeof h.world!=='function'||!h.components||typeof h.hull!=='function')throw Error('Sci-fi resources require a physical authoritative host.');
   const C=h.components,world=()=>h.world(),now=()=>world().sim||0,live=b=>!!b&&b.alive===true&&!b.transit&&!(b.warp>0);
@@ -117,7 +118,7 @@
    b.gravetidePuppet=true;b.factionKey='gravetide';b.sciFiSourceId=source.id;b.sciFiExpires=now()+15;
    b.vx=finite(wreck.vx,-1e7)?wreck.vx:0;b.vy=finite(wreck.vy,-1e7)?wreck.vy:0;b.pvx=b.vx;b.pvy=b.vy;
    if(finite(wreck.angle))b.angle=wreck.angle;b.w=0;b.target=null;b.order=null;b.group=null;
-   b.d={...b.d,v:(b.d?.v||0)*.85,a:(b.d?.a||0)*.85,turn:(b.d?.turn||0)*.85};
+   b.d=puppetDefinition(b.d);
    if(!retire(wreck,'consumed by the rite')){retire(b,'puppet-rite-failed');return null;}
    h.mass?.(b);h.refresh?.(b,true);return b;
   }
@@ -172,5 +173,5 @@
   }
   return Object.freeze({VERSION,power,ammo,drainShield,integrity,convert,spawnDecoy,removeDecoy:b=>retire(b,'decoy-expired'),spawnDrone,spawnPuppet,retireBody:(b,reason)=>retire(b,reason),removeDrone:(b,opts)=>retire(b,'drone-expired',opts),salvage,repairSurviving});
  }
- return Object.freeze({VERSION,create,decoyDefinition});
+ return Object.freeze({VERSION,create,decoyDefinition,puppetDefinition});
 });
