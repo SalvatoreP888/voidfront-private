@@ -57,6 +57,7 @@ INPUTS = [
     ("js", "js/30-free-worlds.js", '<script src="{rel}"></script>'),
     ("js", "js/31-sporehost-communion.js", '<script src="{rel}"></script>'),
     ("js", "js/32-assimilation-conclave.js", '<script src="{rel}"></script>'),
+    ("js", "js/41-grave-tide.js", '<script src="{rel}"></script>'),
     ("js", "js/33-sci-fi-fleets.js", '<script src="{rel}"></script>'),
     ("js", "js/05-save-codec.js", '<script src="{rel}"></script>'),
     ("js", "js/07-v2-assets.js", '<script src="{rel}"></script>'),

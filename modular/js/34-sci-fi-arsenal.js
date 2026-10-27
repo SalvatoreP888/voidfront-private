@@ -3,8 +3,8 @@
 (function(root,factory){const fleets=typeof module==='object'&&module.exports?require('./33-sci-fi-fleets.js'):root.VFSciFiFleets;const api=factory(fleets);if(typeof module==='object'&&module.exports)module.exports=api;else root.VFSciFiArsenal=api;})(typeof globalThis==='object'?globalThis:this,function(Fleets){
  'use strict';
  function create(host){
-  const controllers=Object.freeze(Object.fromEntries(['freeworlds','sporehost','conclave'].map(key=>[key,Fleets.modules[key].create(host)])));
-  function capture(){return{version:Fleets.VERSION,freeworlds:controllers.freeworlds.capture(),sporehost:controllers.sporehost.capture(),conclave:controllers.conclave.capture()};}
+  const controllers=Object.freeze(Object.fromEntries(['freeworlds','sporehost','conclave','gravetide'].map(key=>[key,Fleets.modules[key].create(host)])));
+  function capture(){return{version:Fleets.VERSION,freeworlds:controllers.freeworlds.capture(),sporehost:controllers.sporehost.capture(),conclave:controllers.conclave.capture(),gravetide:controllers.gravetide.capture()};}
   function restore(input){const next=Fleets.validateSnapshot(input);for(const key of Object.keys(controllers))controllers[key].restore(next[key]);}
   function clear(options={}){for(const c of Object.values(controllers))c.clear(options);}
   function update(){for(const c of Object.values(controllers))c.update();}

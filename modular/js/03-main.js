@@ -7724,7 +7724,7 @@ function drawCombatGuides(sc){
  }ctx.restore();
 }
 const sandboxThreatScratch=[];
-const FACTION_SOUND={aegis:[150,.18,'triangle'],martian:[98,.15,'sawtooth'],helios:[74,.34,'sine'],nomad:[205,.12,'triangle'],imperium:[45,.38,'sawtooth'],aurora:[290,.24,'sine'],militia:[115,.09,'square'],federation:[380,.22,'sine'],xenohive:[61,.28,'sawtooth'],machine:[245,.11,'square'],reavers:[82,.12,'square'],choir:[220,.45,'sine'],crystal:[430,.26,'triangle'],pirates:[54,.22,'square'],ancients:[520,.48,'sine'],veyra:[325,.28,'sine'],frontier:[138,.20,'triangle'],synod:[345,.25,'sine'],sporehost:[67,.30,'sawtooth'],dominion:[42,.40,'square'],freeworlds:[184,.11,'triangle'],conclave:[174,.17,'square']};
+const FACTION_SOUND={aegis:[150,.18,'triangle'],martian:[98,.15,'sawtooth'],helios:[74,.34,'sine'],nomad:[205,.12,'triangle'],imperium:[45,.38,'sawtooth'],aurora:[290,.24,'sine'],militia:[115,.09,'square'],federation:[380,.22,'sine'],xenohive:[61,.28,'sawtooth'],machine:[245,.11,'square'],reavers:[82,.12,'square'],choir:[220,.45,'sine'],crystal:[430,.26,'triangle'],pirates:[54,.22,'square'],ancients:[520,.48,'sine'],veyra:[325,.28,'sine'],frontier:[138,.20,'triangle'],synod:[345,.25,'sine'],sporehost:[67,.30,'sawtooth'],dominion:[42,.40,'square'],freeworlds:[184,.11,'triangle'],conclave:[174,.17,'square'],gravetide:[58,.42,'sine']};
 // Original oscillator cues are emitted only after a real mounted activation.
 // The existing spatial gate, sound setting and 24-voice budget still apply;
 // tones do not consume the simulation RNG or affect physical firing cadence.
