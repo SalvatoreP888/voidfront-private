@@ -100,6 +100,27 @@
    b.sciFiDrone=true;b.sciFiSourceId=s.id;b.sciFiExpires=now()+30;b.factionKey='conclave';b.vx=Number.isFinite(motion?.x)?motion.x:s.vx||0;b.vy=Number.isFinite(motion?.y)?motion.y:s.vy||0;b.pvx=b.vx;b.pvy=b.vy;
    capPayload(b,ammoCost,energyCost);h.mass?.(b);h.refresh?.(b,true);launchRecoil(s,b);return b;
   }
+  const puppetClasses=['fighter','bomber','frigate','destroyer','cruiser','battleship','carrier','flagship'],presetMassCache=new Map();
+  function presetRawMass(cls){if(!presetMassCache.has(cls)){const bp=C.preset('gravetide',cls);presetMassCache.set(cls,bp.parts.reduce((n,p)=>n+(Number.isFinite(C.catalog[p.kind]?.mass)?C.catalog[p.kind].mass:0),0));}return presetMassCache.get(cls);}
+  function spawnPuppet(wreck,source,mountPart,options={}){
+   if(!supported(source,mountPart)||typeof h.spawn!=='function')return null;
+   if(!wreck||wreck.isWreck!==true||wreck.alive===false||typeof h.wreckEligible!=='function'||!h.wreckEligible(wreck))return null;
+   let idx=puppetClasses.indexOf(wreck.type);if(idx<0)return null;
+   const raw=wreck.model&&wreck.model.componentRawMass;
+   while(idx>0&&finite(raw)&&raw<.35*presetRawMass(puppetClasses[idx]))idx--;
+   const cls=puppetClasses[idx];
+   if(cls==='fighter'){const count=h.fighterCount?.(source.team);if(!Number.isSafeInteger(count)||count<0||count>=(source.team===0?500:1000))return null;}
+   // The rite claims the wreck's own ground; payment belongs to the casting channel.
+   const bp=C.preset('gravetide',cls),radius=launchRadius(bp,source.team,4);
+   if(radius===null||!h.clearAt?.(wreck.x,wreck.y,radius)||h.insideSystem&&h.insideSystem(source,wreck.x,wreck.y,radius)!==true)return null;
+   const b=h.spawn(source.team,cls,wreck.x,wreck.y,false,null,bp);if(!b?.alive)return null;
+   b.gravetidePuppet=true;b.factionKey='gravetide';b.sciFiSourceId=source.id;b.sciFiExpires=now()+15;
+   b.vx=finite(wreck.vx,-1e7)?wreck.vx:0;b.vy=finite(wreck.vy,-1e7)?wreck.vy:0;b.pvx=b.vx;b.pvy=b.vy;
+   if(finite(wreck.angle))b.angle=wreck.angle;b.w=0;b.target=null;b.order=null;b.group=null;
+   b.d={...b.d,v:(b.d?.v||0)*.85,a:(b.d?.a||0)*.85,turn:(b.d?.turn||0)*.85};
+   if(!retire(wreck,'consumed by the rite')){retire(b,'puppet-rite-failed');return null;}
+   h.mass?.(b);h.refresh?.(b,true);return b;
+  }
   function editable(b){if(h.editable)return h.editable(b);if(b.vox)return b.vox;const original=h.hull(b);if(!original)return null;return b.vox={...original,mat:original.mat.slice(),hp:original.hp.slice(),top:original.top?.slice(),sprite:null,dirty:true,version:original.version||0};}
   function density(b,v,i){const n=v.componentDensity?.[i]??b.model?.componentDensity?.[i];return finite(n)&&n>0?n:0;}
   function writableDensity(b,v){if(!v.componentDensity||v.componentDensity===b.model?.componentDensity)v.componentDensity=Float64Array.from(v.componentDensity||b.model.componentDensity);}
@@ -149,7 +170,7 @@
    }
    if(v&&gain)changed(b,v,0,-gain);return Math.min(budget,used);
   }
-  return Object.freeze({VERSION,power,ammo,drainShield,integrity,convert,spawnDecoy,removeDecoy:b=>retire(b,'decoy-expired'),spawnDrone,removeDrone:(b,opts)=>retire(b,'drone-expired',opts),salvage,repairSurviving});
+  return Object.freeze({VERSION,power,ammo,drainShield,integrity,convert,spawnDecoy,removeDecoy:b=>retire(b,'decoy-expired'),spawnDrone,spawnPuppet,removeDrone:(b,opts)=>retire(b,'drone-expired',opts),salvage,repairSurviving});
  }
  return Object.freeze({VERSION,create,decoyDefinition});
 });
