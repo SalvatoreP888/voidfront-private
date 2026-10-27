@@ -85,12 +85,12 @@ try{
   const rig=(st,type,x,y,team)=>{const s=t.spawn(team,type,x,y,false);s.systemId=1;s.px=s.x;s.py=s.y;s.vx=s.vy=s.omega=s.driveOmega=s.impactSpin=0;s.warp=0;s.scan=s.reload=s.aiNext=s.launch=9999;s.angle=s.turret=0;for(const m of s.componentState.mounts)if(m)m.angle=0;s.order={kind:'hold',x:s.x,y:s.y};return s;};
   const allCells=b=>{const h=b.model,indices=[];for(let i=0;i<h.mat.length;i++)if(h.mat[i])indices.push(i);return indices;};
   const cool=w=>{if(w&&w.catastrophe)for(const r of w.catastrophe.engines){r.charge=0;r.status='spent';}return w;};
-  const disarm=s=>{for(const m of s.componentState.mounts)if(m)m.cooldown=1e9;return s;};
+  const disarm=s=>{for(const m of s.componentState.mounts)if(m)m.cooldown=1e9;s.arsenal=null;s.extraArsenal=null;return s;};
   const scene=async seed=>{await v.start({...v.configuration(),defender:'aegis',attacker:'gravetide',seed,production:false,reinforceDefender:false,reinforceAttacker:false,customFactions:[],scene:undefined,rules:v.defaultRules()});t.pause(true);const st=t.state();st.debrisCleanup.seconds=30;for(const s of st.ships)s.alive=false;for(const k of ['rounds','wrecks','chips','pending','rocks','statics'])st[k].length=0;t.__save.syncRoster(st.ships);t.refreshSpatialIndex();return st;};
   const gt=()=>g.__sciFi.state().gravetide;
   // (a) raise end to end
   let st=await scene(260031);
-  const casterA=rig(st,'frigate',70000,42000,1),prey=disarm(rig(st,'cruiser',71200,42000,0));
+  const casterA=rig(st,'cruiser',70000,42000,1),prey=disarm(rig(st,'cruiser',71200,42000,0));
   t.refreshSpatialIndex();
   let wreck=cool(t.makeFragment(prey,allCells(prey),prey.x,prey.y,1));prey.x+=1400;prey.px=prey.x;prey.y-=500;prey.py=prey.y;
   let sawChannel=false,puppet=null;
@@ -100,7 +100,7 @@ try{
   const raised={sawChannel,hauled:!!puppet&&puppet.alive===true,flags:!!puppet&&puppet.factionKey==='gravetide'&&puppet.sciFiSourceId===casterA.id&&puppet.team===1,row:!!puppet&&gs.puppets.length===1&&gs.puppets[0].bodyId===puppet.id,counter:gs.counters.raised===1,channelClean:gs.channels.length===0,wreckGone:wreck.alive===false};
   // (b) wreck lost mid-channel cancels cleanly
   st=await scene(260032);
-  rig(st,'frigate',70000,42000,1);const preyB=disarm(rig(st,'cruiser',71200,42000,0));
+  rig(st,'cruiser',70000,42000,1);const preyB=disarm(rig(st,'cruiser',71200,42000,0));
   t.refreshSpatialIndex();
   let wreckB=cool(t.makeFragment(preyB,allCells(preyB),preyB.x,preyB.y,1));preyB.x+=1400;preyB.px=preyB.x;preyB.y-=500;preyB.py=preyB.y;
   let ch=false;for(let i=0;i<600&&!ch;i++){t.step(1);ch=gt().channels.length>0;}
@@ -111,7 +111,7 @@ try{
   cancel.noLatePuppet=!t.state().ships.some(s=>s.gravetidePuppet===true)&&gt().counters.raised===0;
   // (c) one wreck accepts one channel; the second cast is blocked
   st=await scene(260033);
-  rig(st,'frigate',70000,41900,1);rig(st,'frigate',70000,42400,1);const preyC=disarm(rig(st,'cruiser',71200,42000,0));
+  rig(st,'cruiser',70000,41900,1);rig(st,'cruiser',70000,42400,1);const preyC=disarm(rig(st,'cruiser',71200,42000,0));
   t.refreshSpatialIndex();
   let wreckC=cool(t.makeFragment(preyC,allCells(preyC),preyC.x,preyC.y,1));preyC.x+=1400;preyC.px=preyC.x;preyC.y-=500;preyC.py=preyC.y;
   for(let i=0;i<1300&&!(gt().counters.raised>=1&&gt().counters.blocked>=1);i++)t.step(1);
@@ -119,7 +119,7 @@ try{
   const contested={raised:gs.counters.raised===1,blocked:gs.counters.blocked>=1,puppets:gs.puppets.length<=1,rows:gs.puppets.length===1};
   // (d) caster killed mid-channel prunes; no late puppet
   st=await scene(260034);
-  const casterD=rig(st,'frigate',70000,42000,1);const preyD=disarm(rig(st,'cruiser',71200,42000,0));
+  const casterD=rig(st,'cruiser',70000,42000,1);const preyD=disarm(rig(st,'cruiser',71200,42000,0));
   t.refreshSpatialIndex();
   let wreckD=cool(t.makeFragment(preyD,allCells(preyD),preyD.x,preyD.y,1));preyD.x+=1400;preyD.px=preyD.x;preyD.y-=500;preyD.py=preyD.y;
   let chD=false;for(let i=0;i<600&&!chD;i++){t.step(1);chD=gt().channels.length>0;}
@@ -130,7 +130,7 @@ try{
   death.noLatePuppet=!t.state().ships.some(s=>s.gravetidePuppet===true)&&gt().counters.raised===0;
   // (e) the risen puppet fights
   st=await scene(260035);
-  rig(st,'frigate',70000,42000,1);const preyE=disarm(rig(st,'cruiser',71200,42000,0));const foe=rig(st,'destroyer',72100,42000,0);
+  rig(st,'cruiser',70000,42000,1);const preyE=disarm(rig(st,'cruiser',71200,42000,0));const foe=rig(st,'destroyer',72100,42000,0);
   t.refreshSpatialIndex();
   let wreckE=cool(t.makeFragment(preyE,allCells(preyE),preyE.x,preyE.y,1));preyE.x+=600;preyE.px=preyE.x;preyE.y+=1400;preyE.py=preyE.y;
   let shooter=null;for(let i=0;i<1100&&!shooter;i++){t.step(1);shooter=t.state().ships.find(s=>s.gravetidePuppet===true&&s.alive)||null;}
@@ -139,11 +139,96 @@ try{
   const fighting={ok:!!shooter&&fired,shots:shooter?shooter.componentState.shots:-1,foeAlive:foe.alive};
   return{raised,cancel,contested,death,fighting};
  });
+  const sig=await page.evaluate(async()=>{
+   const g=vf(),t=g.__test,v=g.__v3;
+   const rig=(st,type,x,y,team)=>{const s=t.spawn(team,type,x,y,false);s.systemId=1;s.px=s.x;s.py=s.y;s.vx=s.vy=s.omega=s.driveOmega=s.impactSpin=0;s.warp=0;s.scan=s.reload=s.aiNext=s.launch=9999;s.angle=s.turret=0;for(const m of s.componentState.mounts)if(m)m.angle=0;s.order={kind:'hold',x:s.x,y:s.y};return s;};
+   const allCells=b=>{const h=b.model,indices=[];for(let i=0;i<h.mat.length;i++)if(h.mat[i])indices.push(i);return indices;};
+   const cool=w=>{if(w&&w.catastrophe)for(const r of w.catastrophe.engines){r.charge=0;r.status='spent';}return w;};
+   const disarm=s=>{for(const m of s.componentState.mounts)if(m)m.cooldown=1e9;s.arsenal=null;s.extraArsenal=null;return s;};
+   const hullSum=s=>{const h=t.hullData(s);let n=0;for(let i=0;i<h.mat.length;i++)if(h.mat[i])n+=h.hp[i];return n;};
+   const shieldSum=s=>s.shieldBanks?s.shieldBanks.reduce((n,b)=>n+b.energy,0):0;
+   const gt=()=>g.__sciFi.state().gravetide;
+   const scene=async seed=>{await v.start({...v.configuration(),defender:'aegis',attacker:'gravetide',seed,production:false,reinforceDefender:false,reinforceAttacker:false,customFactions:[],scene:undefined,rules:v.defaultRules()});t.pause(true);const st=t.state();st.debrisCleanup.seconds=30;for(const s of st.ships)s.alive=false;for(const k of ['rounds','wrecks','chips','pending','rocks','statics'])st[k].length=0;t.__save.syncRoster(st.ships);t.refreshSpatialIndex();return st;};
+   // (a) graveflare detonates a wreck near an enemy; allies and nothing else burn
+   let st=await scene(260041);
+   const bomber=rig(st,'bomber',70900,42000,1),foeA=disarm(rig(st,'destroyer',71350,42150,0)),allyA=disarm(rig(st,'frigate',71150,41860,1));
+   const preyA=disarm(rig(st,'cruiser',71250,42300,0));
+   t.refreshSpatialIndex();
+   const wreckA=cool(t.makeFragment(preyA,allCells(preyA),preyA.x,preyA.y,1));
+   preyA.alive=false;t.__save.syncRoster(t.state().ships);t.refreshSpatialIndex();
+   let sawFlare=false,foeBase=0,allyBase=0;
+   for(let i=0;i<900;i++){t.step(1);
+    if(!sawFlare){const f=t.state().rounds.find(p=>p.sciFiPayload==='graveflare'&&p.sciFi&&p.sciFi.fleet==='gravetide'&&Math.hypot(p.x-wreckA.x,p.y-wreckA.y)<300);
+     if(f){sawFlare=true;foeBase=hullSum(foeA);allyBase=hullSum(allyA);}}
+    else if(wreckA.alive===false)break;
+   }
+   const flare={sawFlare,wreckGone:wreckA.alive===false,foeDrop:sawFlare?foeBase-hullSum(foeA):-1,allyDrop:sawFlare?allyBase-hullSum(allyA):-1};
+   // (b) censer tether bleeds shields into hull repair
+   st=await scene(260042);
+   const casterB=rig(st,'cruiser',71000,42000,1),foeB=disarm(rig(st,'cruiser',71900,42000,0));
+   t.refreshSpatialIndex();
+   for(const q of [[0,-20],[-50,0],[50,0]])t.damageHull(casterB,casterB.x+q[0],casterB.y+q[1],60,0,-1,'internal',-1,{bypassShield:true,defer:true});t.flushDamage();t.refreshComponentShip(casterB,true);
+   const hullB0=hullSum(casterB),shieldB0=shieldSum(foeB);let maxHull=hullB0,minShield=shieldB0;
+   for(let i=0;i<600;i++){t.step(1);minShield=Math.min(minShield,shieldSum(foeB));maxHull=Math.max(maxHull,hullSum(casterB));}
+   const drainedB=gt().counters.drained;const creditB=gt().tethers.length?gt().tethers[0].repairCredit:0;
+   const tether={started:drainedB>0,shieldDrop:shieldB0-minShield,heal:maxHull-hullB0,within:drainedB>0&&maxHull-hullB0>0&&creditB>=0&&drainedB*0.6+1e-9>=creditB};
+   foeB.shieldBanks.forEach(bk=>{bk.energy=0;bk.online=false;});
+   const hullB1=hullSum(casterB),drainedB1=gt().counters.drained;
+   for(let i=0;i<90;i++)t.step(1);
+   tether.shieldDeadNoHull=gt().counters.drained<=drainedB1+1e-9&&hullSum(casterB)<=hullB1+1e-9&&foeB.alive===true;
+   // (c) soulthief bell drinks a nearby death; distant death and bell rounds: none
+   st=await scene(260043);
+   const bell=rig(st,'battleship',71000,42000,1);bell.shieldBanks.forEach(bk=>{bk.energy=0;});
+   const victim1=rig(st,'cruiser',71700,42000,0);
+   t.refreshSpatialIndex();
+   let bellRound=false;
+   for(let i=0;i<300;i++){t.step(1);if(t.state().rounds.some(p=>p.sciFiPayload==='soulthiefBell'))bellRound=true;}
+   t.damageHull(bell,bell.x-140,bell.y-60,100,0,1,'internal',-1,{bypassShield:true});
+   const h0=hullSum(bell),s0=shieldSum(bell),heal0=gt().counters.healed;
+   g.__living.destroyShip(victim1,1);t.step(2);
+   const heal1=gt().counters.healed,h1=hullSum(bell),s1=shieldSum(bell);
+   const victim2=rig(st,'cruiser',72200,42000,0);t.refreshSpatialIndex();t.step(2);
+   g.__living.destroyShip(victim2,1);t.step(2);
+   const bellR={heard:heal1>heal0&&h1>h0&&s1>s0,farIgnored:gt().counters.healed===heal1,noRound:!bellRound};
+   // (d) a slain puppet bursts in a soulsurge, credits the killer, costs zero crew
+   st=await scene(260044);
+   rig(st,'cruiser',70000,42000,1);const preyD=disarm(rig(st,'cruiser',71200,42000,0)),foeD=disarm(rig(st,'destroyer',71400,42000,0));
+   t.refreshSpatialIndex();
+   const wreckD=cool(t.makeFragment(preyD,allCells(preyD),preyD.x,preyD.y,1));preyD.x+=1400;preyD.px=preyD.x;preyD.y-=600;preyD.py=preyD.y;
+   let puppetD=null;for(let i=0;i<1100&&!puppetD;i++){t.step(1);puppetD=t.state().ships.find(s=>s.gravetidePuppet===true&&s.alive)||null;}
+   const surge={found:!!puppetD};
+   if(puppetD){
+    const led=vf().__living.ledger(),lost0=led.teams[1].lost,ships0=led.teams[1].ships,ev0=led.events.length;
+    const kills0=t.state().kills[0],foeH0=hullSum(foeD);
+    g.__living.destroyShip(puppetD,0);t.step(2);
+    const gs=gt();surge.counter=gs.counters.surge===1&&gs.puppets.length===0;
+    surge.foeDrop=foeH0-hullSum(foeD);
+    surge.ledgerClean=led.teams[1].lost===lost0&&led.teams[1].ships===ships0&&led.events.length===ev0;
+    surge.killCredit=t.state().kills[0]>kills0;
+    for(let i=0;i<120;i++)t.step(1);
+    surge.audit=(t.rosterAudit().mismatches||[]).length===0;
+   }
+   // (e) a TTL-faded puppet never detonates
+   st=await scene(260045);
+   rig(st,'cruiser',70000,42000,1);const preyF=disarm(rig(st,'cruiser',71200,42000,0));
+   t.refreshSpatialIndex();
+   const wreckF=cool(t.makeFragment(preyF,allCells(preyF),preyF.x,preyF.y,1));preyF.x+=1400;preyF.px=preyF.x;preyF.y-=600;preyF.py=preyF.y;
+   let puppetF=null;for(let i=0;i<1100&&!puppetF;i++){t.step(1);puppetF=t.state().ships.find(s=>s.gravetidePuppet===true&&s.alive)||null;}
+   const fade={found:!!puppetF};
+   for(let i=0;i<1400&&gt().counters.faded<1;i++)t.step(1);
+   fade.faded=gt().counters.faded>=1&&gt().counters.surge===0&&!t.state().ships.some(s=>s.gravetidePuppet===true&&s.alive);
+   return{flare,tether,bell:bellR,surge,fade};
+  });
  record('A requiem lash channels a real wreck and raises its puppet with clean rows and counters',lash.raised.sawChannel&&lash.raised.hauled&&lash.raised.flags&&lash.raised.row&&lash.raised.counter&&lash.raised.channelClean&&lash.raised.wreckGone,lash.raised);
  record('A wreck removed mid-channel cancels the rite cleanly and raises nothing later',lash.cancel.ch&&lash.cancel.gone&&lash.cancel.cancelled&&lash.cancel.raised&&lash.cancel.noLatePuppet,lash.cancel);
  record('One wreck accepts exactly one channel; a rival cast is blocked',lash.contested.raised&&lash.contested.blocked&&lash.contested.puppets&&lash.contested.rows,lash.contested);
  record('A caster killed mid-channel leaves no dangling channel and no late puppet',lash.death.chD&&lash.death.gone&&lash.death.cancelled&&lash.death.raised&&lash.death.noLatePuppet,lash.death);
  record('The risen puppet fights with its own weapons',lash.fighting.ok,lash.fighting);
+ record('A graveflare detonates a wreck: nearby enemies burn, allies and the blast point stay honest',sig.flare.sawFlare&&sig.flare.wreckGone&&sig.flare.foeDrop>=60&&sig.flare.allyDrop===0,sig.flare);
+ record('A censer tether bleeds shields into hull repair, and stops when the shields die',sig.tether.started&&sig.tether.shieldDrop>=50&&sig.tether.heal>0&&sig.tether.within&&sig.tether.shieldDeadNoHull,sig.tether);
+ record('A soulthief bell drinks a nearby death for hull and shields; distant deaths and bell rounds: none',sig.bell.heard&&sig.bell.farIgnored&&sig.bell.noRound,sig.bell);
+ record('A slain puppet bursts in a soulsurge, credits the killer, and costs zero crew',sig.surge.found&&sig.surge.counter&&sig.surge.foeDrop>0&&sig.surge.ledgerClean&&sig.surge.killCredit&&sig.surge.audit,sig.surge);
+ record('A TTL-faded puppet fades quietly without a soulsurge',sig.fade.found&&sig.fade.faded,sig.fade);
  record('Zero browser/console errors',errors.length===0,errors);
  summary('Grave Tide faction');
 }finally{evidence.result={fails:reporter.fails,skips:reporter.skips};fs.writeFileSync(output,JSON.stringify(evidence,null,2)+'\n');await browser.close();}

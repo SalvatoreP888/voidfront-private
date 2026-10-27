@@ -14,10 +14,11 @@
    if(!event.skipLearning||fleet==='conclave'&&['tractorConduit','naniteBreachPod'].includes(event.kind))controllers.conclave.onHit(event);
   }
   function mitigate(target,category,amount,point){return controllers.conclave.mitigate(target,category,amount,point);}
+  function onDeath(body,by){for(const c of Object.values(controllers))if(c.onDeath)c.onDeath(body,by);}
   function renderData(){return Object.fromEntries(Object.entries(controllers).map(([key,c])=>[key,c.renderData()]));}
   function powerScale(body,partIndex){return controllers.freeworlds.powerScale(body,partIndex);}
   function status(body){return Object.fromEntries(Object.entries(controllers).map(([key,c])=>[key,typeof c.status==='function'?c.status(body):null]));}
-  return Object.freeze({controllers,capture,snapshot:capture,restore,clear,update,onHit,mitigate,powerScale,status,renderData,validateSnapshot:Fleets.validateSnapshot});
+  return Object.freeze({controllers,capture,snapshot:capture,restore,clear,update,onHit,onDeath,mitigate,powerScale,status,renderData,validateSnapshot:Fleets.validateSnapshot});
  }
  return Object.freeze({VERSION:Fleets.VERSION,create,validateSnapshot:Fleets.validateSnapshot});
 });

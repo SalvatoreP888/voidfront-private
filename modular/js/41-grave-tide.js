@@ -16,7 +16,7 @@
  ];
  const weapons={
   requiemLash:{expansion:true,fleet:'gravetide',kind:'rocket',mechanic:'requiemLash',damage:10,range:1250,speed:380,cd:9,energy:12,ammoCost:2,penetration:0,arc:Math.PI*2,tracking:1.2,mass:.03,wreckTargeting:true,gravetide:true},
-  graveflare:{expansion:true,fleet:'gravetide',kind:'rocket',mechanic:'graveflare',damage:12,range:1150,speed:420,cd:7,energy:10,ammoCost:2,penetration:0,arc:Math.PI*2,tracking:1.2,mass:.03,gravetide:true},
+  graveflare:{expansion:true,fleet:'gravetide',kind:'rocket',mechanic:'graveflare',damage:12,range:1150,speed:420,cd:7,energy:10,ammoCost:2,penetration:0,arc:Math.PI*2,tracking:1.2,mass:.03,wreckTargeting:true,wreckFallback:true,gravetide:true},
   censerTether:{expansion:true,fleet:'gravetide',kind:'rocket',mechanic:'censerTether',damage:6,range:1050,speed:400,cd:6,energy:8,ammoCost:2,penetration:0,arc:Math.PI*2,tracking:1.3,mass:.03,gravetide:true},
   soulthiefBell:{expansion:true,fleet:'gravetide',kind:'laser',mechanic:'soulthiefBell',damage:0,range:900,speed:0,cd:999,energy:0,ammoCost:0,penetration:0,arc:Math.PI*2,noRound:true,gravetide:true}
  };
@@ -64,6 +64,8 @@
   const ids=new Set();
   for(const r of input.channels){exact(r,['id','ownerId','ownerGen','mountPart','bodyId','bodyGen','bodyKind','expires','progress'],'channel');if(!int(r.id,1)||r.id>input.serial||ids.has(r.id)||!int(r.ownerId,1)||!int(r.ownerGen)||!int(r.mountPart)||!int(r.bodyId,1)||!int(r.bodyGen)||r.bodyKind!=='wreck'||!num(r.expires)||!num(r.progress,0,LIMITS.channelSeconds))throw Error('Invalid Grave Tide channel.');ids.add(r.id);}
   for(const r of input.puppets){exact(r,['id','ownerId','ownerGen','mountPart','bodyId','bodyGen','bodyKind','expires'],'puppet');if(!int(r.id,1)||r.id>input.serial||ids.has(r.id)||!int(r.ownerId,1)||!int(r.ownerGen)||!int(r.mountPart)||!int(r.bodyId,1)||!int(r.bodyGen)||r.bodyKind!=='ship'||!num(r.expires))throw Error('Invalid Grave Tide puppet.');ids.add(r.id);}
+  for(const r of input.tethers){exact(r,['id','ownerId','ownerGen','mountPart','bodyId','bodyGen','bodyKind','cell','repairCredit','expires'],'tether');if(!int(r.id,1)||r.id>input.serial||ids.has(r.id)||!int(r.ownerId,1)||!int(r.ownerGen)||!int(r.mountPart)||!int(r.bodyId,1)||!int(r.bodyGen)||r.bodyKind!=='ship'||!int(r.cell,-1)||!num(r.repairCredit)||!num(r.expires))throw Error('Invalid Grave Tide tether.');ids.add(r.id);}
+  for(const r of input.flares){exact(r,['id','ownerId','ownerGen','mountPart','bodyId','bodyGen','bodyKind','x','y','team','expires'],'flare');if(!int(r.id,1)||r.id>input.serial||ids.has(r.id)||!int(r.ownerId,1)||!int(r.ownerGen)||!int(r.mountPart)||!int(r.bodyId,1)||!int(r.bodyGen)||r.bodyKind!=='wreck'||!num(r.x,-1e7)||!num(r.y,-1e7)||![0,1].includes(r.team)||!num(r.expires))throw Error('Invalid Grave Tide flare.');ids.add(r.id);}
   if(!input.counters||typeof input.counters!=='object'||Object.keys(input.counters).some(k=>!Object.keys(empty().counters).includes(k)))throw Error('Invalid Grave Tide counters.');
   for(const k of Object.keys(empty().counters))if(!num(input.counters[k]))throw Error('Invalid Grave Tide counter.');
   return clone(input);
@@ -80,26 +82,89 @@
   function line(a,b,ends){if(!host.firstContact)return false;return !host.firstContact(a.x,a.y,b.x,b.y,{ignoreIds:ends.map(bodyKey)});}
   function effect(kind,s,p,points,amount){host.effect?.({kind,time:now(),tick:world().tick||0,shipId:s.id,part:p,points:points.map(q=>({x:q.x,y:q.y})),x:points[0].x,y:points[0].y,radius:amount||8});}
   function teamPuppets(team){let n=0;for(const r of state.puppets)if(body(r)?.team===team)n++;return n;}
+  function surge(x,y,radius,damage,team,by,sourceId,fx){
+   const w=world();
+   host.effect?.({kind:fx||'soulsurge',time:now(),tick:w.tick||0,x,y,radius});
+   for(const b of[...w.ships||[],...w.wrecks||[]]){
+    if(!b||b.alive===false||!Number.isFinite(b.x)||!Number.isFinite(b.y))continue;
+    const d=Math.hypot(b.x-x,b.y-y);if(d>radius)continue;
+    if(!b.isWreck&&b.team!==team)host.damage?.(b,{x:b.x,y:b.y,amount:damage,kind:fx||'soulsurge',by,sourceId});
+    const mass=b.bodyMass||b.d?.mass||0;
+    if(mass>0&&host.impulse){
+     const j=Math.min(9000,(1-d/radius)*mass*120);
+     if(j>0){const nx=d>1e-6?(b.x-x)/d:1,ny=d>1e-6?(b.y-y)/d:0;host.impulse(b,{x:b.x,y:b.y,jx:nx*j,jy:ny*j});}
+    }
+   }
+  }
+  function onDeath(body,by){
+   if(!body||body.isWreck||body.sciFiDecoy||body.sciFiDrone)return;
+   refresh(true);
+   if(body.gravetidePuppet){
+    state.puppets=state.puppets.filter(r=>!(r.bodyId===body.id&&r.bodyGen===gen(body)));
+    surge(body.x,body.y,LIMITS.surgeRadius,LIMITS.surgeDamage,body.team,by,body.id,'soulsurge');
+    state.counters.surge++;
+    return;
+   }
+   const x=body.x,y=body.y,fee=(body.d?.hp||body.model?.totalHP||0)*.06;
+   if(!(fee>0))return;
+   for(const s of world().ships||[]){
+    if(!s||s===body||s.alive===false||s.isWreck)continue;
+    const parts=s.model?.blueprint?.parts;
+    if(!Array.isArray(parts))continue;
+    for(let p=0;p<parts.length;p++){
+     if(parts[p].kind!=='soulthiefBell'||!supported(s,p))continue;
+     const q=pose(s,p);
+     if(Math.hypot(q.x-x,q.y-y)>LIMITS.bellRadius)continue;
+     const repaired=host.repairSurviving?.(s,fee)||0;
+     let restored=0;
+     if(Array.isArray(s.shieldBanks)&&s.shieldBanks.length&&Number.isFinite(s.shieldCap)&&s.shieldCap>0){
+      const share=s.shieldCap*.05/s.shieldBanks.length;
+      for(const bank of s.shieldBanks){if(!bank||!bank.online||!Number.isFinite(bank.energy))continue;const cap=Number.isFinite(bank.cap)?bank.cap:s.shieldCap/4,room=Math.max(0,cap-bank.energy),add=Math.min(room,share);if(add>0){bank.energy+=add;restored+=add;}}
+      if(restored>0)s.shield=s.shieldBanks.reduce((n,bank)=>n+(Number.isFinite(bank.energy)?bank.energy:0),0);
+     }
+     if(repaired>0||restored>0)state.counters.healed++;
+    }
+   }
+  }
   function onHit(e){
    const round=e?.round,meta=round?.gravetide;
    if(!meta)return false;
-   if(meta.kind!=='requiemLash')return true;
-   if(!int(meta.ownerId,1)||!int(meta.ownerGen)||!int(meta.mountPart)||!num(meta.budget,0,weapons.requiemLash.ammoCost))return false;
-   // A launched lash is a one-shot rite. Consume its paid payload before any
+   if(!['requiemLash','graveflare','censerTether'].includes(meta.kind))return true;
+   const kit=weapons[meta.kind];
+   // A launched rite round is one-shot. Consume its paid payload before any
    // contact check so shield, penetration or repeat notices cannot cast twice.
+   if(!int(meta.ownerId,1)||!int(meta.ownerGen)||!int(meta.mountPart)||!num(meta.budget,0,kit.ammoCost))return false;
    if(!(meta.budget>0))return true;
    round.gravetide={...meta,budget:0};
    refresh();
    const source=ships.get(meta.ownerId+':'+meta.ownerGen),target=e.target||e.body;
-   if(e.contactKind!=='wreck'||e.shieldBlocked||Number.isInteger(e.shieldIndex)||!source||!target||target.isWreck!==true||e.mountPart!==meta.mountPart||![0,1].includes(round.team)||round.team!==source.team||source.model?.blueprint?.parts?.[meta.mountPart]?.kind!=='requiemLash'||!supported(source,meta.mountPart)||target.transit||target.warp>0||target.alive===false||bodies.get(bodyKey(target))!==target||state.channels.length>=LIMITS.rows){state.counters.blocked++;return true;}
+   if(!source||!target||![0,1].includes(round.team)||round.team!==source.team||source.model?.blueprint?.parts?.[meta.mountPart]?.kind!==meta.kind||!supported(source,meta.mountPart)||target.transit||target.warp>0||target.alive===false||bodies.get(bodyKey(target))!==target)return true;
    const start=pose(source,meta.mountPart);
-   if(Math.hypot(start.x-target.x,start.y-target.y)>weapons.requiemLash.range+50||state.channels.some(r=>r.bodyId===target.id&&r.bodyGen===gen(target))||!line(start,{x:target.x,y:target.y},[source,target])){state.counters.blocked++;return true;}
-   state.channels.push({id:++state.serial,ownerId:source.id,ownerGen:gen(source),mountPart:meta.mountPart,bodyId:target.id,bodyGen:gen(target),bodyKind:'wreck',expires:now()+LIMITS.channelGuard,progress:0});
-   effect('requiemLash',source,meta.mountPart,[start,{x:target.x,y:target.y}],10);
+   if(meta.kind==='requiemLash'){
+    if(e.contactKind!=='wreck'||e.shieldBlocked||Number.isInteger(e.shieldIndex)||target.isWreck!==true||e.mountPart!==meta.mountPart||state.channels.length>=LIMITS.rows){state.counters.blocked++;return true;}
+    if(Math.hypot(start.x-target.x,start.y-target.y)>kit.range+50||state.channels.some(r=>r.bodyId===target.id&&r.bodyGen===gen(target))||!line(start,{x:target.x,y:target.y},[source,target])){state.counters.blocked++;return true;}
+    state.channels.push({id:++state.serial,ownerId:source.id,ownerGen:gen(source),mountPart:meta.mountPart,bodyId:target.id,bodyGen:gen(target),bodyKind:'wreck',expires:now()+LIMITS.channelGuard,progress:0});
+    effect('requiemLash',source,meta.mountPart,[start,{x:target.x,y:target.y}],10);
+    return true;
+   }
+   if(meta.kind==='graveflare'){
+    if(e.contactKind!=='wreck')return true; // an ordinary impact still strikes like a shell
+    if(target.isWreck!==true||e.shieldBlocked||e.mountPart!==meta.mountPart||state.flares.length>=LIMITS.rows){state.counters.blocked++;return true;}
+    const at=Number.isFinite(e.point?.x)&&Number.isFinite(e.point?.y)?e.point:{x:target.x,y:target.y};
+    if(Math.hypot(start.x-target.x,start.y-target.y)>kit.range+50||state.flares.some(r=>r.bodyId===target.id&&r.bodyGen===gen(target))||host.wreckEligible&&!host.wreckEligible(target)){state.counters.blocked++;return true;}
+    state.flares.push({id:++state.serial,ownerId:source.id,ownerGen:gen(source),mountPart:meta.mountPart,bodyId:target.id,bodyGen:gen(target),bodyKind:'wreck',x:at.x,y:at.y,team:source.team,expires:now()+LIMITS.flareFuse});
+    effect('graveflare',source,meta.mountPart,[start,at],8);
+    return true;
+   }
+   // A censer anchor bites on hull or shield contact and stays bound there.
+   if(e.contactKind==='wreck'||target.isWreck===true||e.mountPart!==meta.mountPart||target.team===source.team||state.tethers.length>=LIMITS.rows){state.counters.blocked++;return true;}
+   if(Math.hypot(start.x-target.x,start.y-target.y)>kit.range+50||state.tethers.some(r=>r.ownerId===source.id&&r.ownerGen===gen(source)&&r.mountPart===meta.mountPart)||!line(start,{x:target.x,y:target.y},[source,target])){state.counters.blocked++;return true;}
+   state.tethers.push({id:++state.serial,ownerId:source.id,ownerGen:gen(source),mountPart:meta.mountPart,bodyId:target.id,bodyGen:gen(target),bodyKind:'ship',cell:Number.isInteger(e.cell)?e.cell:-1,repairCredit:0,expires:now()+LIMITS.tetherSeconds});
+   effect('censerTether',source,meta.mountPart,[start,{x:target.x,y:target.y}],9);
    return true;
   }
   function update(){
-   if(!state.channels.length&&!state.puppets.length)return;
+   if(!state.channels.length&&!state.puppets.length&&!state.tethers.length&&!state.flares.length)return;
    refresh(true);const step=dt(),time=now();
    state.channels=state.channels.filter(r=>{
     const s=owner(r),w=body(r),start=s&&pose(s,r.mountPart);
@@ -117,18 +182,38 @@
     return false;
    });
    state.puppets=state.puppets.filter(r=>{const b=body(r);if(!b)return false;if(r.expires<=time){host.retireBody?.(b,'grave tide puppet faded');state.counters.faded++;return false;}return true;});
+   state.tethers=state.tethers.filter(r=>{
+    const s=owner(r),t=body(r),start=s&&pose(s,r.mountPart);
+    if(!s||!t||t.alive===false||!start||!supported(s,r.mountPart)||t.team===s.team||r.expires<=time||Math.hypot(start.x-t.x,start.y-t.y)>weapons.censerTether.range+50||!line(start,{x:t.x,y:t.y},[s,t]))return false;
+    const where=(r.cell>=0&&host.point&&host.point(t,r.cell))||{x:t.x,y:t.y};
+    const drained=host.drainShield&&host.drainShield(t,where,step*LIMITS.tetherDrainPerSecond)||0;
+    if(drained<=0)return false; // the shield ended the tithe
+    state.counters.drained+=drained;
+    r.repairCredit+=drained*LIMITS.repairRatio;
+    const whole=Math.floor(r.repairCredit);
+    if(whole>=1)r.repairCredit-=host.repairSurviving&&host.repairSurviving(s,whole)||0;
+    return true;
+   });
+   state.flares=state.flares.filter(r=>{
+    if(r.expires>time)return true;
+    const w=body(r);
+    surge(w?w.x:r.x,w?w.y:r.y,LIMITS.flareRadius,LIMITS.flareDamage,r.team,r.team,r.ownerId,'graveflare');
+    if(w&&w.alive!==false)host.retireBody&&host.retireBody(w,'grave flare detonation');
+    return false;
+   });
   }
   function renderData(){
-   if(!state.channels.length&&!state.puppets.length)return{channels:[],tethers:[],flares:[],puppets:[]};
+   if(!state.channels.length&&!state.puppets.length&&!state.tethers.length&&!state.flares.length)return{channels:[],tethers:[],flares:[],puppets:[]};
    refresh();
    return{channels:state.channels.map(r=>{const s=owner(r),w=body(r),start=s&&pose(s,r.mountPart);return w&&start?{x0:start.x,y0:start.y,x1:w.x,y1:w.y,progress:Math.min(1,r.progress/LIMITS.channelSeconds)}:null;}).filter(Boolean),
-    tethers:[],flares:[],
+    tethers:state.tethers.map(r=>{const s=owner(r),t=body(r),start=s&&pose(s,r.mountPart);return t&&start?{x0:start.x,y0:start.y,x1:t.x,y1:t.y}:null;}).filter(Boolean),
+    flares:state.flares.map(r=>{const w=body(r);return{x:w?w.x:r.x,y:w?w.y:r.y};}),
     puppets:state.puppets.map(r=>{const b=body(r);return b?{x:b.x,y:b.y,r:b.r}:null;}).filter(Boolean)};
   }
   function status(b){return{version:VERSION,channels:state.channels.filter(r=>r.ownerId===b.id&&r.ownerGen===gen(b)).length,puppets:state.puppets.filter(r=>r.ownerId===b.id&&r.ownerGen===gen(b)).length};}
   function clear(){state=empty();indexTick=null;bodies.clear();ships.clear();}
   function restore(input){const next=validate(input);state=next;indexTick=null;bodies.clear();ships.clear();}
-  return Object.freeze({update,onHit,validate,snapshot:()=>clone(state),capture:()=>clone(state),restore,clear,renderData,status,diagnostic:()=>({...clone(state.counters),channels:state.channels.length,puppets:state.puppets.length,version:VERSION})});
+  return Object.freeze({update,onHit,onDeath,validate,snapshot:()=>clone(state),capture:()=>clone(state),restore,clear,renderData,status,diagnostic:()=>({...clone(state.counters),channels:state.channels.length,puppets:state.puppets.length,tethers:state.tethers.length,flares:state.flares.length,version:VERSION})});
  }
  for(const s of specs)Object.freeze(s);Object.freeze(specs);Object.freeze(weapons);for(const kit of Object.values(weapons))Object.freeze(kit);
  Object.freeze(names);Object.freeze(faction);Object.freeze(profile);Object.freeze(doctrine);Object.freeze(LIMITS);Object.freeze(colors);Object.freeze(assemblies);

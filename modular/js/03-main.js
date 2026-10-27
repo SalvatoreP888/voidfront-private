@@ -462,7 +462,7 @@ function debrisReservations(){
  return kept;
 }
 function spentHulkEligible(s){
- if(!spentHulksEnabled||gameEdition!=='v3'||!s.alive||s.isWreck||s.sciFiDecoy||s.sciFiDrone||!s.vox||!s.componentState||s.transit||s.warp>0||s.nukeInbound||catastropheEnabled&&catastrophe.activeHazard(s))return false;
+ if(!spentHulksEnabled||gameEdition!=='v3'||!s.alive||s.isWreck||s.gravetidePuppet||s.sciFiDecoy||s.sciFiDrone||!s.vox||!s.componentState||s.transit||s.warp>0||s.nukeInbound||catastropheEnabled&&catastrophe.activeHazard(s))return false;
  const bp=s.model.blueprint,health=s.componentState.health;
  // A scrammed reactor, disabled engine, empty magazine, or damaged command
  // room may recover. Require both command and generation material to be gone.
@@ -481,7 +481,7 @@ function retireSpentHulks(){
   const v=hullData(s),cells=[];for(let i=0;i<v.mat.length;i++)if(v.mat[i])cells.push(i);
   // Retire once, without a new explosion, impulse, or fabricated enemy kill.
   if(catastropheEnabled)catastrophe.commitDeath(s,{by:-1,cause:'spent hull retirement'});
-  recordCasualty(s,-1);s.alive=false;s.spentHulkRetiredAt=sim;delete s.spentHulkSince;selected.delete(s.id);
+  recordCasualty(s,-1);s.alive=false;s.spentHulkRetiredAt=sim;delete s.spentHulkSince;selected.delete(s.id);if(sciFiEnabled&&sciFi)sciFi.onDeath(s,-1);
   if(s.type==='fighter')unitRoster.fighters[s.team]--;else if(s.type==='bastion')unitRoster.bastions[s.team].delete(s);
   if(followId===s.id)followId=null;componentActors.delete(s);damageBatch.delete(s);steeringKernel.observe(s);
   if(cells.length){const motion=expansionMotion(s),fragment=makeFragment(s,cells,s.x,s.y,0,motion);if(fragment&&!catastropheEnabled&&!exoticsEnabled)inheritExpansionMotion(fragment,motion);}
@@ -982,7 +982,7 @@ function updateSciFiMount(s,m,part,index,kit){
    if(kit.kind==='pd'){
     let score=Infinity;for(const q of terranIncoming.near(pose.x,pose.y,kit.range,componentPdScratch)){if(q.team===s.team||q._gone||q._intercepted)continue;const distance=dist(pose,q),dx=q.x-pose.x,dy=q.y-pose.y,vx=q.vx-s.vx,vy=q.vy-s.vy,approach=-(dx*vx+dy*vy)/(vx*vx+vy*vy||1);if(distance>kit.range||approach<0||approach>3||Math.hypot(dx+vx*approach,dy+vy*approach)>s.r+180)continue;if(distance<score){target=q;score=distance;}}
     if(!target){target=s.target;if(!target?.alive||target.team===s.team||!['fighter','bomber'].includes(target.type)||dist(pose,target)>kit.range+target.r)target=null;}
-   }else if(kit.wreckTargeting){target=gravetideWreckTarget(s,m,kit,pose);}else{const previous=m.targetId;target=s.order?.kind==='attack'?s.target:saucerMountTarget(s,m,kit);m.targetId=previous;}
+   }else if(kit.wreckTargeting){target=gravetideWreckTarget(s,m,kit,pose);if(!target&&kit.wreckFallback){const previous=m.targetId;target=s.order?.kind==='attack'?s.target:saucerMountTarget(s,m,kit);m.targetId=previous;}}else{const previous=m.targetId;target=s.order?.kind==='attack'?s.target:saucerMountTarget(s,m,kit);m.targetId=previous;}
    if(!target||!target.isWreck&&target.team===s.team||target.transit||target.warp>0||target.alive===false)return null;
    aim=aimVector(s,target,speed,pose.x,pose.y);if(kit.arc<Math.PI&&Math.abs(angdiff(aim.angle,heading))>kit.arc)return null;m.angle+=clamp(angdiff(aim.angle,m.angle),-(kit.tracking||2)*DT,(kit.tracking||2)*DT);if(kit.arc<Math.PI)m.angle=heading+clamp(angdiff(m.angle,heading),-kit.arc,kit.arc);
    if(Math.abs(angdiff(aim.angle,m.angle))>componentAimTolerance(target,pose)||dist(pose,target)>kit.range+(target.r||0)||!target.isWreck&&!terranClearLane(s,pose.x,pose.y,target.x+(target.vx||0)*aim.time,target.y+(target.vy||0)*aim.time,.6))return null;
@@ -1154,7 +1154,7 @@ function stageCapitalDeath(s){
  return true;
 }
 function explodeWreck(s,by=-1){
- if(!s.alive)return;stageCapitalDeath(s);if(catastropheEnabled&&catastrophe)catastrophe.commitDeath(s,{by,cause:'structural loss'});recordCasualty(s,by);const v=editableHull(s),motion=catastropheEnabled||exoticsEnabled?expansionMotion(s):null;s.alive=false;if(s.type==='fighter')unitRoster.fighters[s.team]--;else if(s.type==='bastion')unitRoster.bastions[s.team].delete(s);selected.delete(s.id);if(by>=0){if((catastropheEnabled||exoticsEnabled)&&by===s.team)collateralCounts[by]++;else kills[by]++;}
+ if(!s.alive)return;stageCapitalDeath(s);if(catastropheEnabled&&catastrophe)catastrophe.commitDeath(s,{by,cause:'structural loss'});if(s.gravetidePuppet)delete s.spentHulkSince;else recordCasualty(s,by);if(sciFiEnabled&&sciFi)sciFi.onDeath(s,by);const v=editableHull(s),motion=catastropheEnabled||exoticsEnabled?expansionMotion(s):null;s.alive=false;if(s.type==='fighter')unitRoster.fighters[s.team]--;else if(s.type==='bastion')unitRoster.bastions[s.team].delete(s);selected.delete(s.id);if(by>=0){if((catastropheEnabled||exoticsEnabled)&&by===s.team)collateralCounts[by]++;else kills[by]++;}
  if(s.transit?.holdCounted){s.transit.holdCounted=false;interstellar.arrivalsWaiting=Math.max(0,interstellar.arrivalsWaiting-1);}
  const cells=[];for(let i=0;i<v.mat.length;i++)if(v.mat[i])cells.push(i);
  if(cells.length){
