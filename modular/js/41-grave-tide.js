@@ -54,10 +54,82 @@
   if(s.type==='fighter'||s.type==='bomber'){if(Math.hypot(t.x-s.x,t.y-s.y)<t.r+170){p.phase='Mantle sweep';p.reason='A thin pass across the mark, then back behind the line.';return{x:t.x-Math.cos(a)*400-Math.sin(a)*side*260,y:t.y-Math.sin(a)*400+Math.cos(a)*side*260};}p.phase='Approach the mark';return{x:t.x-Math.cos(a)*460-Math.sin(a)*side*180,y:t.y-Math.sin(a)*460+Math.cos(a)*side*180};}
   const range=Math.max(t.r+s.r+140,d.range*(s.type==='carrier'?.72:.58));p.holding=Math.abs(Math.hypot(t.x-s.x,t.y-s.y)-range)<range*.14;p.phase=p.holding?'Casters hold the line':'Advance to casting ground';p.reason='Casters stay behind cover marking dead; the risen spend themselves first.';let offset=side*(s.id%3)*95;if(s.type==='frigate'){let leader=null;for(const ally of nearby||[])if(ally.alive&&ally.team===s.team&&['carrier','battleship','flagship'].includes(ally.type)&&!ally.transit&&ally.warp<=0){leader=ally;break;}if(leader)offset+=side*(leader.r+130);}return{x:t.x-Math.cos(a)*range-Math.sin(a)*offset,y:t.y-Math.sin(a)*range+Math.cos(a)*offset,stop:true};
  }
- const LIMITS={rows:4096,channelSeconds:4,channelGuard:20,puppetSeconds:15,tetherSeconds:8,flareFuse:.6,maxPuppetsPerTeam:8,surgeRadius:220,surgeDamage:150,flareRadius:240,flareDamage:180,tetherDrainPerSecond:14,repairRatio:.6,bellRadius:900,titheEnergy:120};
+ const LIMITS={rows:4096,channelSeconds:4,channelGuard:20,puppetSeconds:15,tetherSeconds:8,flareFuse:.6,maxPuppetsPerTeam:8,surgeRadius:220,surgeDamage:150,flareRadius:240,flareDamage:180,tetherDrainPerSecond:14,repairRatio:.6,bellRadius:900,titheEnergy:120,channelPowerPerSecond:6};
+ const clone=v=>JSON.parse(JSON.stringify(v)),gen=b=>b?b._gen||0:0,bkind=b=>b?.isWreck?'wreck':'ship',bodyKey=b=>bkind(b)+':'+b.id+':'+gen(b),int=(v,min=0)=>Number.isSafeInteger(v)&&v>=min,num=(v,min=0,max=1e9)=>Number.isFinite(v)&&v>=min&&v<=max;
  function empty(){return{version:VERSION,serial:0,channels:[],puppets:[],tethers:[],flares:[],bells:[],counters:{raised:0,surge:0,blocked:0,faded:0,cancelled:0,drained:0,healed:0}};}
- function validate(input){if(!input||typeof input!=='object'||Array.isArray(input)||input.version!==VERSION)throw Error('Unsupported Grave Tide state.');return JSON.parse(JSON.stringify(input));}
- function create(host){if(!host||typeof host.world!=='function')throw Error('The Grave Tide needs an authoritative world.');return{capture:()=>empty(),restore:()=>{},clear:()=>{},update:()=>{},onHit:()=>false,renderData:()=>({channels:[],tethers:[],flares:[],puppets:[]}),status:()=>null,diagnostic:()=>({})};}
+ function exact(r,keys,label){if(!r||typeof r!=='object'||Array.isArray(r)||Object.keys(r).some(k=>!keys.includes(k)))throw Error('Invalid Grave Tide '+label+'.');}
+ function validate(input){
+  if(!input||typeof input!=='object'||Array.isArray(input)||input.version!==VERSION||!int(input.serial))throw Error('Unsupported Grave Tide state.');
+  for(const key of ['channels','puppets','tethers','flares','bells'])if(!Array.isArray(input[key])||input[key].length>LIMITS.rows)throw Error('Grave Tide '+key+' limit exceeded.');
+  const ids=new Set();
+  for(const r of input.channels){exact(r,['id','ownerId','ownerGen','mountPart','bodyId','bodyGen','bodyKind','expires','progress'],'channel');if(!int(r.id,1)||r.id>input.serial||ids.has(r.id)||!int(r.ownerId,1)||!int(r.ownerGen)||!int(r.mountPart)||!int(r.bodyId,1)||!int(r.bodyGen)||r.bodyKind!=='wreck'||!num(r.expires)||!num(r.progress,0,LIMITS.channelSeconds))throw Error('Invalid Grave Tide channel.');ids.add(r.id);}
+  for(const r of input.puppets){exact(r,['id','ownerId','ownerGen','mountPart','bodyId','bodyGen','bodyKind','expires'],'puppet');if(!int(r.id,1)||r.id>input.serial||ids.has(r.id)||!int(r.ownerId,1)||!int(r.ownerGen)||!int(r.mountPart)||!int(r.bodyId,1)||!int(r.bodyGen)||r.bodyKind!=='ship'||!num(r.expires))throw Error('Invalid Grave Tide puppet.');ids.add(r.id);}
+  if(!input.counters||typeof input.counters!=='object'||Object.keys(input.counters).some(k=>!Object.keys(empty().counters).includes(k)))throw Error('Invalid Grave Tide counters.');
+  for(const k of Object.keys(empty().counters))if(!num(input.counters[k]))throw Error('Invalid Grave Tide counter.');
+  return clone(input);
+ }
+ function create(host){
+  if(!host||typeof host.world!=='function')throw Error('The Grave Tide needs an authoritative world.');
+  let state=empty(),indexTick=null,bodies=new Map(),ships=new Map();
+  const world=()=>host.world(),now=()=>world().sim||0,dt=()=>typeof host.dt==='function'?host.dt():1/60;
+  const supported=(b,p)=>!!b&&b.alive!==false&&!b.isWreck&&!b.transit&&!(b.warp>0)&&(host.supported?host.supported(b,p):b.componentState?.health?.[p]>=.25&&b.componentState?.output?.power>0&&b.componentState?.output?.bridge>0&&b.componentState?.output?.core>0);
+  const pose=(b,p)=>host.pose?host.pose(b,p):{x:b.x,y:b.y};
+  const power=(b,p,n)=>supported(b,p)&&!!host.power?.(b,p,n);
+  function refresh(force=false){const w=world(),tick=w.tick??w.sim;if(!force&&indexTick===tick)return;indexTick=tick;bodies=new Map();ships=new Map();for(const b of [...w.ships||[],...w.wrecks||[]])if(b&&b.alive!==false){bodies.set(bodyKey(b),b);if(!b.isWreck)ships.set(b.id+':'+gen(b),b);}}
+  const owner=r=>ships.get(r.ownerId+':'+r.ownerGen),body=r=>bodies.get(r.bodyKind+':'+r.bodyId+':'+r.bodyGen);
+  function line(a,b,ends){if(!host.firstContact)return false;return !host.firstContact(a.x,a.y,b.x,b.y,{ignoreIds:ends.map(bodyKey)});}
+  function effect(kind,s,p,points,amount){host.effect?.({kind,time:now(),tick:world().tick||0,shipId:s.id,part:p,points:points.map(q=>({x:q.x,y:q.y})),x:points[0].x,y:points[0].y,radius:amount||8});}
+  function teamPuppets(team){let n=0;for(const r of state.puppets)if(body(r)?.team===team)n++;return n;}
+  function onHit(e){
+   const round=e?.round,meta=round?.gravetide;
+   if(!meta)return false;
+   if(meta.kind!=='requiemLash')return true;
+   if(!int(meta.ownerId,1)||!int(meta.ownerGen)||!int(meta.mountPart)||!num(meta.budget,0,weapons.requiemLash.ammoCost))return false;
+   // A launched lash is a one-shot rite. Consume its paid payload before any
+   // contact check so shield, penetration or repeat notices cannot cast twice.
+   if(!(meta.budget>0))return true;
+   round.gravetide={...meta,budget:0};
+   refresh();
+   const source=ships.get(meta.ownerId+':'+meta.ownerGen),target=e.target||e.body;
+   if(e.contactKind!=='wreck'||e.shieldBlocked||Number.isInteger(e.shieldIndex)||!source||!target||target.isWreck!==true||e.mountPart!==meta.mountPart||![0,1].includes(round.team)||round.team!==source.team||source.model?.blueprint?.parts?.[meta.mountPart]?.kind!=='requiemLash'||!supported(source,meta.mountPart)||target.transit||target.warp>0||target.alive===false||bodies.get(bodyKey(target))!==target||state.channels.length>=LIMITS.rows){state.counters.blocked++;return true;}
+   const start=pose(source,meta.mountPart);
+   if(Math.hypot(start.x-target.x,start.y-target.y)>weapons.requiemLash.range+50||state.channels.some(r=>r.bodyId===target.id&&r.bodyGen===gen(target))||!line(start,{x:target.x,y:target.y},[source,target])){state.counters.blocked++;return true;}
+   state.channels.push({id:++state.serial,ownerId:source.id,ownerGen:gen(source),mountPart:meta.mountPart,bodyId:target.id,bodyGen:gen(target),bodyKind:'wreck',expires:now()+LIMITS.channelGuard,progress:0});
+   effect('requiemLash',source,meta.mountPart,[start,{x:target.x,y:target.y}],10);
+   return true;
+  }
+  function update(){
+   if(!state.channels.length&&!state.puppets.length)return;
+   refresh(true);const step=dt(),time=now();
+   state.channels=state.channels.filter(r=>{
+    const s=owner(r),w=body(r),start=s&&pose(s,r.mountPart);
+    if(!s||!w||!start||!supported(s,r.mountPart)||r.expires<=time||Math.hypot(start.x-w.x,start.y-w.y)>weapons.requiemLash.range+50||!line(start,{x:w.x,y:w.y},[s,w])||host.wreckEligible&&!host.wreckEligible(w)){state.counters.cancelled++;return false;}
+    if(!power(s,r.mountPart,step*LIMITS.channelPowerPerSecond))return true;
+    r.progress=Math.min(LIMITS.channelSeconds,r.progress+step);
+    if(r.progress<LIMITS.channelSeconds)return true;
+    if(teamPuppets(s.team)>=LIMITS.maxPuppetsPerTeam||!power(s,r.mountPart,LIMITS.titheEnergy))return true;
+    const puppet=host.spawnPuppet?.(w,s,r.mountPart);
+    if(!puppet||puppet.alive!==true){state.counters.blocked++;return false;}
+    state.puppets.push({id:++state.serial,ownerId:s.id,ownerGen:gen(s),mountPart:r.mountPart,bodyId:puppet.id,bodyGen:gen(puppet),bodyKind:'ship',expires:time+LIMITS.puppetSeconds});
+    refresh(true);
+    if(ships.get(puppet.id+':'+gen(puppet))!==puppet)throw Error('Grave Tide puppet host returned an unregistered physical ship.');
+    state.counters.raised++;effect('requiemLash-raise',s,r.mountPart,[start,{x:puppet.x,y:puppet.y}],14);
+    return false;
+   });
+   state.puppets=state.puppets.filter(r=>{const b=body(r);if(!b)return false;if(r.expires<=time){host.retireBody?.(b,'grave tide puppet faded');state.counters.faded++;return false;}return true;});
+  }
+  function renderData(){
+   if(!state.channels.length&&!state.puppets.length)return{channels:[],tethers:[],flares:[],puppets:[]};
+   refresh();
+   return{channels:state.channels.map(r=>{const s=owner(r),w=body(r),start=s&&pose(s,r.mountPart);return w&&start?{x0:start.x,y0:start.y,x1:w.x,y1:w.y,progress:Math.min(1,r.progress/LIMITS.channelSeconds)}:null;}).filter(Boolean),
+    tethers:[],flares:[],
+    puppets:state.puppets.map(r=>{const b=body(r);return b?{x:b.x,y:b.y,r:b.r}:null;}).filter(Boolean)};
+  }
+  function status(b){return{version:VERSION,channels:state.channels.filter(r=>r.ownerId===b.id&&r.ownerGen===gen(b)).length,puppets:state.puppets.filter(r=>r.ownerId===b.id&&r.ownerGen===gen(b)).length};}
+  function clear(){state=empty();indexTick=null;bodies.clear();ships.clear();}
+  function restore(input){const next=validate(input);state=next;indexTick=null;bodies.clear();ships.clear();}
+  return Object.freeze({update,onHit,validate,snapshot:()=>clone(state),capture:()=>clone(state),restore,clear,renderData,status,diagnostic:()=>({...clone(state.counters),channels:state.channels.length,puppets:state.puppets.length,version:VERSION})});
+ }
  for(const s of specs)Object.freeze(s);Object.freeze(specs);Object.freeze(weapons);for(const kit of Object.values(weapons))Object.freeze(kit);
  Object.freeze(names);Object.freeze(faction);Object.freeze(profile);Object.freeze(doctrine);Object.freeze(LIMITS);Object.freeze(colors);Object.freeze(assemblies);
  return{VERSION,faction,profile,doctrine,classes,colors,names,specs,weapons,goal,definition,nativeScale,preset,initMount,validateMount,updateMount,LIMITS,empty,validate,create};

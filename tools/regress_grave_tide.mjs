@@ -80,6 +80,70 @@ try{
  record('A cooled battleship wreck of another class also rises (control)',rite.control,rite.control);
  record('A claimed wreck resists the rite and survives',rite.held,{held:rite.held,refused:rite.refused});
  record('Living hulls are not raisable and remain untouched',rite.shipSafe,rite.shipSafe);
+ const lash=await page.evaluate(async()=>{
+  const g=vf(),t=g.__test,v=g.__v3,host=g.__sciFi.host();
+  const rig=(st,type,x,y,team)=>{const s=t.spawn(team,type,x,y,false);s.systemId=1;s.px=s.x;s.py=s.y;s.vx=s.vy=s.omega=s.driveOmega=s.impactSpin=0;s.warp=0;s.scan=s.reload=s.aiNext=s.launch=9999;s.angle=s.turret=0;for(const m of s.componentState.mounts)if(m)m.angle=0;s.order={kind:'hold',x:s.x,y:s.y};return s;};
+  const allCells=b=>{const h=b.model,indices=[];for(let i=0;i<h.mat.length;i++)if(h.mat[i])indices.push(i);return indices;};
+  const cool=w=>{if(w&&w.catastrophe)for(const r of w.catastrophe.engines){r.charge=0;r.status='spent';}return w;};
+  const disarm=s=>{for(const m of s.componentState.mounts)if(m)m.cooldown=1e9;return s;};
+  const scene=async seed=>{await v.start({...v.configuration(),defender:'aegis',attacker:'gravetide',seed,production:false,reinforceDefender:false,reinforceAttacker:false,customFactions:[],scene:undefined,rules:v.defaultRules()});t.pause(true);const st=t.state();st.debrisCleanup.seconds=30;for(const s of st.ships)s.alive=false;for(const k of ['rounds','wrecks','chips','pending','rocks','statics'])st[k].length=0;t.__save.syncRoster(st.ships);t.refreshSpatialIndex();return st;};
+  const gt=()=>g.__sciFi.state().gravetide;
+  // (a) raise end to end
+  let st=await scene(260031);
+  const casterA=rig(st,'frigate',70000,42000,1),prey=disarm(rig(st,'cruiser',71200,42000,0));
+  t.refreshSpatialIndex();
+  let wreck=cool(t.makeFragment(prey,allCells(prey),prey.x,prey.y,1));prey.x+=1400;prey.px=prey.x;prey.y-=500;prey.py=prey.y;
+  let sawChannel=false,puppet=null;
+  for(let i=0;i<600&&!sawChannel;i++){t.step(1);if(gt().channels.length)sawChannel=true;}
+  for(let i=0;i<1100&&!puppet;i++){t.step(1);puppet=t.state().ships.find(s=>s.gravetidePuppet===true)||null;}
+  let gs=gt();
+  const raised={sawChannel,hauled:!!puppet&&puppet.alive===true,flags:!!puppet&&puppet.factionKey==='gravetide'&&puppet.sciFiSourceId===casterA.id&&puppet.team===1,row:!!puppet&&gs.puppets.length===1&&gs.puppets[0].bodyId===puppet.id,counter:gs.counters.raised===1,channelClean:gs.channels.length===0,wreckGone:wreck.alive===false};
+  // (b) wreck lost mid-channel cancels cleanly
+  st=await scene(260032);
+  rig(st,'frigate',70000,42000,1);const preyB=disarm(rig(st,'cruiser',71200,42000,0));
+  t.refreshSpatialIndex();
+  let wreckB=cool(t.makeFragment(preyB,allCells(preyB),preyB.x,preyB.y,1));preyB.x+=1400;preyB.px=preyB.x;preyB.y-=500;preyB.py=preyB.y;
+  let ch=false;for(let i=0;i<600&&!ch;i++){t.step(1);ch=gt().channels.length>0;}
+  if(ch){wreckB.alive=false;t.step(2);}
+  gs=gt();
+  const cancel={ch,gone:gs.channels.length===0,cancelled:gs.counters.cancelled===1,raised:gs.counters.raised===0};
+  for(let i=0;i<320;i++)t.step(1);
+  cancel.noLatePuppet=!t.state().ships.some(s=>s.gravetidePuppet===true)&&gt().counters.raised===0;
+  // (c) one wreck accepts one channel; the second cast is blocked
+  st=await scene(260033);
+  rig(st,'frigate',70000,41900,1);rig(st,'frigate',70000,42400,1);const preyC=disarm(rig(st,'cruiser',71200,42000,0));
+  t.refreshSpatialIndex();
+  let wreckC=cool(t.makeFragment(preyC,allCells(preyC),preyC.x,preyC.y,1));preyC.x+=1400;preyC.px=preyC.x;preyC.y-=500;preyC.py=preyC.y;
+  for(let i=0;i<1300&&!(gt().counters.raised>=1&&gt().counters.blocked>=1);i++)t.step(1);
+  gs=gt();
+  const contested={raised:gs.counters.raised===1,blocked:gs.counters.blocked>=1,puppets:gs.puppets.length<=1,rows:gs.puppets.length===1};
+  // (d) caster killed mid-channel prunes; no late puppet
+  st=await scene(260034);
+  const casterD=rig(st,'frigate',70000,42000,1);const preyD=disarm(rig(st,'cruiser',71200,42000,0));
+  t.refreshSpatialIndex();
+  let wreckD=cool(t.makeFragment(preyD,allCells(preyD),preyD.x,preyD.y,1));preyD.x+=1400;preyD.px=preyD.x;preyD.y-=500;preyD.py=preyD.y;
+  let chD=false;for(let i=0;i<600&&!chD;i++){t.step(1);chD=gt().channels.length>0;}
+  if(chD){casterD.alive=false;t.__save.syncRoster(st.ships);t.refreshSpatialIndex();t.step(2);}
+  gs=gt();
+  const death={chD,gone:gs.channels.length===0,cancelled:gs.counters.cancelled===1,raised:gs.counters.raised===0};
+  for(let i=0;i<320;i++)t.step(1);
+  death.noLatePuppet=!t.state().ships.some(s=>s.gravetidePuppet===true)&&gt().counters.raised===0;
+  // (e) the risen puppet fights
+  st=await scene(260035);
+  rig(st,'frigate',70000,42000,1);const preyE=disarm(rig(st,'cruiser',71200,42000,0));const foe=rig(st,'destroyer',72100,42000,0);
+  t.refreshSpatialIndex();
+  let wreckE=cool(t.makeFragment(preyE,allCells(preyE),preyE.x,preyE.y,1));preyE.x+=600;preyE.px=preyE.x;preyE.y+=1400;preyE.py=preyE.y;
+  let shooter=null;for(let i=0;i<1100&&!shooter;i++){t.step(1);shooter=t.state().ships.find(s=>s.gravetidePuppet===true&&s.alive)||null;}
+  let fired=false;
+  if(shooter){shooter.order={kind:'attack',id:foe.id};shooter.target=foe;for(let i=0;i<1200;i++){t.step(1);if(shooter.componentState.shots>0){fired=true;break;}}}
+  const fighting={ok:!!shooter&&fired,shots:shooter?shooter.componentState.shots:-1,foeAlive:foe.alive};
+  return{raised,cancel,contested,death,fighting};
+ });
+ record('A requiem lash channels a real wreck and raises its puppet with clean rows and counters',lash.raised.sawChannel&&lash.raised.hauled&&lash.raised.flags&&lash.raised.row&&lash.raised.counter&&lash.raised.channelClean&&lash.raised.wreckGone,lash.raised);
+ record('A wreck removed mid-channel cancels the rite cleanly and raises nothing later',lash.cancel.ch&&lash.cancel.gone&&lash.cancel.cancelled&&lash.cancel.raised&&lash.cancel.noLatePuppet,lash.cancel);
+ record('One wreck accepts exactly one channel; a rival cast is blocked',lash.contested.raised&&lash.contested.blocked&&lash.contested.puppets&&lash.contested.rows,lash.contested);
+ record('A caster killed mid-channel leaves no dangling channel and no late puppet',lash.death.chD&&lash.death.gone&&lash.death.cancelled&&lash.death.raised&&lash.death.noLatePuppet,lash.death);
+ record('The risen puppet fights with its own weapons',lash.fighting.ok,lash.fighting);
  record('Zero browser/console errors',errors.length===0,errors);
  summary('Grave Tide faction');
 }finally{evidence.result={fails:reporter.fails,skips:reporter.skips};fs.writeFileSync(output,JSON.stringify(evidence,null,2)+'\n');await browser.close();}

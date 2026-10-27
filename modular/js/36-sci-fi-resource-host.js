@@ -170,7 +170,7 @@
    }
    if(v&&gain)changed(b,v,0,-gain);return Math.min(budget,used);
   }
-  return Object.freeze({VERSION,power,ammo,drainShield,integrity,convert,spawnDecoy,removeDecoy:b=>retire(b,'decoy-expired'),spawnDrone,spawnPuppet,removeDrone:(b,opts)=>retire(b,'drone-expired',opts),salvage,repairSurviving});
+  return Object.freeze({VERSION,power,ammo,drainShield,integrity,convert,spawnDecoy,removeDecoy:b=>retire(b,'decoy-expired'),spawnDrone,spawnPuppet,retireBody:(b,reason)=>retire(b,reason),removeDrone:(b,opts)=>retire(b,'drone-expired',opts),salvage,repairSurviving});
  }
  return Object.freeze({VERSION,create,decoyDefinition});
 });

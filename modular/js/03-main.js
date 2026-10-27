@@ -841,6 +841,19 @@ function saucerMountTarget(s,m,kit){
   if(m.targetId!==best?.id){m.charging=false;m.charge=0;}m.targetId=best?.id||0;m.scanTick=tick+12;return best;
  }return (targetDistance===undefined?distance(target):targetDistance)>=0?target:null;
 }
+// The Grave Tide casts only on real wrecks: alive, cooled, unclaimed, and
+// reachable by a clear soul lane from the mount. Any side's dead may rise.
+function gravetideWreckReady(w){return w?.isWreck===true&&w.alive!==false&&!catastrophe.activeHazard(w)&&!(w.debrisHoldUntil!==undefined&&w.debrisHoldUntil>sim)&&!debrisReservations().has(debrisBodyKey(w));}
+const gravetideWreckScratch=[];
+function gravetideWreckTarget(s,m,kit,pose){
+ const range=kit.range+s.r,self=debrisBodyKey(s);let best=null,score=Infinity;
+ for(const w of debrisGrid.near(pose.x,pose.y,range+MAX_R+80,gravetideWreckScratch)){
+  if(!gravetideWreckReady(w))continue;const d=dist(pose,w);if(d>range+w.r)continue;
+  const contact=expansionContact(pose.x,pose.y,w.x,w.y,{ignoreIds:[self,debrisBodyKey(w)]});
+  if(contact&&contact.body!==w)continue;
+  const value=d*(w.id===m.targetId?.85:1);if(value<score){score=value;best=w;}
+ }return best;
+}
 function updateSaucerMount(s,m,part,index,kit){
  const state=s.componentState,out=state.output;m.cooldown=Math.max(0,m.cooldown-DT);m.heat=Math.max(0,m.heat-DT*(.4+out.cooling*.3));
  if(state.health[index]<.25||out.core<=0||out.bridge<=0||out.power<=0){m.charging=false;m.charge=0;return;}
@@ -923,7 +936,7 @@ function sciFiEditable(b){const v=editableHull(b);V2Core.writableMaterial(v);ret
 function ensureSciFiRuntime(){
  if(sciFi)return;ensureExpansionRuntime();
  sciFiArt=SciFiPresentation.create({enabled:()=>combatPresentation,reducedMotion:()=>warpCalm(),reducedFlash:()=>catastrophePrefs.reducedFlash,time:()=>sim});
- const resources=SciFiResources.create({world:expansionWorld,components:Components,hull:hullData,pose:(b,i)=>componentMountPose(b,b.model.blueprint.parts[i]),point:sciFiPoint,supported:sciFiSupported,spawn,clearAt,insideSystem:(b,x,y,r)=>{if(arenaActive()){const q=arenaBounds();return x>=q.x+r&&x<=q.x+q.w-r&&y>=q.y+r&&y<=q.y+q.h-r;}const g=SYSTEMS[systemOf(b)];return labMode||!!g&&Math.hypot(x-g.x,y-g.y)<=g.r-r-80;},radius:(bp,team)=>componentDefinition(bp,team).r,mass:updateMassProperties,refresh:refreshComponentShip,editable:sciFiEditable,retire:sciFiRetire,syncRoster:sciFiSyncRoster,pristineHP:b=>b.model.hp,ammoReserve:frontierMagazineReserve,consumeAmmo:(b,family,n)=>catastrophe.consumeAmmo(b,family,n),productionEnabled:()=>arenaActive()||options.production===true,fighterCount:team=>unitRoster.fighters[team],shieldSector:(b,q)=>shieldSector(b,q.x,q.y),wreckEligible:w=>w?.isWreck===true&&w.alive!==false&&!catastrophe.activeHazard(w)&&!(w.debrisHoldUntil!==undefined&&w.debrisHoldUntil>sim)&&!debrisReservations().has(debrisBodyKey(w)),
+ const resources=SciFiResources.create({world:expansionWorld,components:Components,hull:hullData,pose:(b,i)=>componentMountPose(b,b.model.blueprint.parts[i]),point:sciFiPoint,supported:sciFiSupported,spawn,clearAt,insideSystem:(b,x,y,r)=>{if(arenaActive()){const q=arenaBounds();return x>=q.x+r&&x<=q.x+q.w-r&&y>=q.y+r&&y<=q.y+q.h-r;}const g=SYSTEMS[systemOf(b)];return labMode||!!g&&Math.hypot(x-g.x,y-g.y)<=g.r-r-80;},radius:(bp,team)=>componentDefinition(bp,team).r,mass:updateMassProperties,refresh:refreshComponentShip,editable:sciFiEditable,retire:sciFiRetire,syncRoster:sciFiSyncRoster,pristineHP:b=>b.model.hp,ammoReserve:frontierMagazineReserve,consumeAmmo:(b,family,n)=>catastrophe.consumeAmmo(b,family,n),productionEnabled:()=>arenaActive()||options.production===true,fighterCount:team=>unitRoster.fighters[team],shieldSector:(b,q)=>shieldSector(b,q.x,q.y),wreckEligible:gravetideWreckReady,
   pointVelocity:expansionPointVelocity,
   impulse(b,h){impactImpulse(b,h.x,h.y,h.jx,h.jy);},
   damageCell(b,i,loss){const v=sciFiEditable(b),before=v.hp[i];v.hp[i]=Math.max(0,before-loss);if(v.hp[i]===0)v.mat[i]=0;return before-v.hp[i];},
@@ -969,10 +982,10 @@ function updateSciFiMount(s,m,part,index,kit){
    if(kit.kind==='pd'){
     let score=Infinity;for(const q of terranIncoming.near(pose.x,pose.y,kit.range,componentPdScratch)){if(q.team===s.team||q._gone||q._intercepted)continue;const distance=dist(pose,q),dx=q.x-pose.x,dy=q.y-pose.y,vx=q.vx-s.vx,vy=q.vy-s.vy,approach=-(dx*vx+dy*vy)/(vx*vx+vy*vy||1);if(distance>kit.range||approach<0||approach>3||Math.hypot(dx+vx*approach,dy+vy*approach)>s.r+180)continue;if(distance<score){target=q;score=distance;}}
     if(!target){target=s.target;if(!target?.alive||target.team===s.team||!['fighter','bomber'].includes(target.type)||dist(pose,target)>kit.range+target.r)target=null;}
-   }else{const previous=m.targetId;target=s.order?.kind==='attack'?s.target:saucerMountTarget(s,m,kit);m.targetId=previous;}
-   if(!target||target.team===s.team||target.transit||target.warp>0||target.alive===false)return null;
+   }else if(kit.wreckTargeting){target=gravetideWreckTarget(s,m,kit,pose);}else{const previous=m.targetId;target=s.order?.kind==='attack'?s.target:saucerMountTarget(s,m,kit);m.targetId=previous;}
+   if(!target||!target.isWreck&&target.team===s.team||target.transit||target.warp>0||target.alive===false)return null;
    aim=aimVector(s,target,speed,pose.x,pose.y);if(kit.arc<Math.PI&&Math.abs(angdiff(aim.angle,heading))>kit.arc)return null;m.angle+=clamp(angdiff(aim.angle,m.angle),-(kit.tracking||2)*DT,(kit.tracking||2)*DT);if(kit.arc<Math.PI)m.angle=heading+clamp(angdiff(m.angle,heading),-kit.arc,kit.arc);
-   if(Math.abs(angdiff(aim.angle,m.angle))>componentAimTolerance(target,pose)||dist(pose,target)>kit.range+(target.r||0)||!terranClearLane(s,pose.x,pose.y,target.x+(target.vx||0)*aim.time,target.y+(target.vy||0)*aim.time,.6))return null;
+   if(Math.abs(angdiff(aim.angle,m.angle))>componentAimTolerance(target,pose)||dist(pose,target)>kit.range+(target.r||0)||!target.isWreck&&!terranClearLane(s,pose.x,pose.y,target.x+(target.vx||0)*aim.time,target.y+(target.vy||0)*aim.time,.6))return null;
    return{id:target.id||target._impactId||1};
   },
   fire(solution,options={}){
@@ -990,6 +1003,7 @@ function updateSciFiMount(s,m,part,index,kit){
      const p=pooledRound({x,y,px:x,py:y,vx,vy,ivx:vx,ivy:vy,team:s.team,source:s.id,factionKey:s.factionKey,damage:damage/pellets,mass:kit.mass||.002,r:kit.kind==='rocket'?1.5:.8,kind:kit.kind,color,weapon,pd:kit.kind==='pd',blastRadius:kit.splash||0,age:0,fuse:Infinity,maxAge:kit.range/speed*1.25,sciFi:meta,sciFiPayload:kit.payload||kit.mechanic||part.kind});
      if(kit.fleet==='sporehost')p.sporehost={kind:part.kind,ownerId:s.id,ownerGen:s._gen||0,mountPart:index,budget};
      if(kit.fleet==='conclave')p.conclave={kind:part.kind,ownerId:s.id,ownerGen:s._gen||0,mountPart:index,budget};
+     if(kit.fleet==='gravetide')p.gravetide={kind:part.kind,ownerId:s.id,ownerGen:s._gen||0,mountPart:index,budget};
      if(kit.guidance)p.sciFiGuide={targetId:target.id,turn:kit.guideTurn||1,speed,remainingRange:kit.range};initRound(p);rounds.push(p);recordProjectileRecoil(launch,p);
     }applyProjectileRecoil(s,launch);
    }
