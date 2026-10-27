@@ -281,6 +281,68 @@ try{
 record('A live grave tide battle captures and restores bit-identical with puppet, channel and tether rows',saves.rows&&saves.roundTrip.ok&&saves.roundTrip.preserved,{rows:saves.liveRows,...saves.roundTrip});
 record('A legacy save without the gravetide key loads with the empty-state default and replays',saves.legacy.loadOk&&saves.legacy.defaultEmpty&&saves.legacy.replays,saves.legacy);
 record('Tampered grave tide rows are rejected and leave the archive untouched',saves.rejects.length===5&&saves.rejects.every(Boolean),saves.rejects);
+ const present=await page.evaluate(async()=>{
+  const g=vf(),t=g.__test,v=g.__v3;
+  const norm=x=>Array.isArray(x)?x.map(norm):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().filter(k=>k!=='_staticMark').map(k=>[k,norm(x[k])])):x;
+  const hash=async x=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(norm(x)))))).map(n=>n.toString(16).padStart(2,'0')).join('');
+  const rig=(st,type,x,y,team)=>{const s=t.spawn(team,type,x,y,false);s.systemId=1;s.px=s.x;s.py=s.y;s.vx=s.vy=s.omega=s.driveOmega=s.impactSpin=0;s.warp=0;s.scan=s.reload=s.aiNext=s.launch=9999;s.angle=s.turret=0;for(const m of s.componentState.mounts)if(m)m.angle=0;s.order={kind:'hold',x:s.x,y:s.y};return s;};
+  const allCells=b=>{const h=b.model,indices=[];for(let i=0;i<h.mat.length;i++)if(h.mat[i])indices.push(i);return indices;};
+  const cool=w=>{if(w&&w.catastrophe)for(const r of w.catastrophe.engines){r.charge=0;r.status='spent';}return w;};
+  const disarm=s=>{for(const m of s.componentState.mounts)if(m)m.cooldown=1e9;s.arsenal=null;s.extraArsenal=null;return s;};
+  const scene=async seed=>{await v.start({...v.configuration(),defender:'aegis',attacker:'gravetide',seed,production:false,reinforceDefender:false,reinforceAttacker:false,customFactions:[],scene:undefined,rules:v.defaultRules()});t.pause(true);const st=t.state();st.debrisCleanup.seconds=30;for(const s of st.ships)s.alive=false;for(const k of ['rounds','wrecks','chips','pending','rocks','statics'])st[k].length=0;t.__save.syncRoster(st.ships);t.refreshSpatialIndex();return st;};
+  const gt=()=>g.__sciFi.state().gravetide;
+  const simDigest=async()=>{const st=t.state();return hash({ships:st.ships.map(s=>[s.id,s.type,s.x,s.y,s.vx,s.vy,s.angle,s.hp,s.componentState?.shots??0]),rounds:st.rounds.length,gravetide:gt()});};
+  // (a) presentation module: gravetide colors, kind routing, state strokes
+  const P=globalThis.VFSciFiPresentation;
+  const palette=P.colors.gravetide==='#5fe6a6'&&P.colors.gravetide===VFGraveTide.colors[4];
+  const recorder=()=>{const target={globalAlpha:1,strokeStyle:'#000000',fillStyle:'#000000',lineWidth:1,globalCompositeOperation:'source-over'},calls=[];const ctx=new Proxy(target,{get:(o,k)=>k in o?o[k]:(...a)=>calls.push({op:k,alpha:o.globalAlpha,style:o.strokeStyle}),set:(o,k,val)=>{o[k]=val;return true;}});return{g:ctx,calls};};
+  const kinds=['requiemLash','graveflare','censerTether','soulthiefBell','soulsurge','requiemLash-raise'];
+  const states={gravetide:{channels:[{x0:-120,y0:0,x1:110,y1:40,progress:.5}],tethers:[{x0:-90,y0:10,x1:95,y1:-25}],flares:[{x:12,y:6}],puppets:[{x:0,y:0,r:60}]}};
+  const bright=recorder(),dimmed=recorder(),art=P.create({enabled:true,time:()=>0}),calmArt=P.create({enabled:true,reducedFlash:true,time:()=>0});
+  const routed=kinds.map(kind=>art.note({kind,x:0,y:0,time:0,radius:6,phase:'hit'}));
+  const shot=recorder();for(const kind of kinds){shot.calls.length=0;art.draw(shot.g,{time:.05,scale:1,states:{}});}
+  const drawnShot=routed.every(Boolean)&&shot.calls.some(c=>c.style==='#5fe6a6'&&c.op==='stroke');
+  const painted=recorder();art.draw(painted.g,{time:.1,scale:1,states});
+  const green=painted.calls.filter(c=>c.style==='#5fe6a6');
+  const drawn=green.length>0&&painted.calls.filter(c=>c.op==='lineTo').length>=4&&green.some(c=>c.op==='stroke');
+  for(const kind of kinds)calmArt.note({kind,x:0,y:0,time:0,radius:6,phase:'hit'});
+  calmArt.draw(dimmed.g,{time:.1,scale:1,states});
+  const peak=calls=>Math.max(...calls.filter(c=>c.op==='stroke').map(c=>c.alpha));
+  const quieter=peak(dimmed.calls)<peak(painted.calls)&&peak(dimmed.calls)>0;
+  const unit={palette,routed:routed.every(Boolean),drawnShot,drawn,quieter};
+  // (b) render-only guarantee: the same battle captures identically with presentation on and off
+  const runDigest=async(effects,seed)=>{await scene(seed);t.setEffectsPresentation(effects);for(let i=0;i<900;i+=45){t.step(45);t.render();}const digest=await simDigest();t.setEffectsPresentation(true);return digest;};
+  const parity={on:await runDigest(true,260061),off:await runDigest(false,260061)};
+  parity.equal=parity.on===parity.off;
+  // (c) a full 30 s canvas battle with live drawing ends finite and clean
+  const st=await scene(260062);Object.assign(st.options,{director:false,shakes:false,speed:2});
+  rig(st,'cruiser',70400,42000,1);const preyC=disarm(rig(st,'cruiser',71300,42000,0));t.refreshSpatialIndex();
+  const wreckC=cool(t.makeFragment(preyC,allCells(preyC),preyC.x,preyC.y,1));preyC.x+=1400;preyC.px=preyC.x;preyC.y-=500;preyC.py=preyC.y;
+  let sawChannel=false;
+  for(let i=0;i<1800;i+=60){t.step(60);t.render();if(!sawChannel&&gt().channels.length)sawChannel=true;}
+  const fight={finite:t.invariants().finite,roster:(t.rosterAudit().mismatches||[]).length,raised:gt().counters.raised,faded:gt().counters.faded};
+  // (d) reduced-flash toggled mid-channel renders cleanly and never touches sim state
+  let channelArt={saw:false};
+  if(sawChannel){
+   let stable=true;let probe=await simDigest();t.render();stable=probe===await simDigest();
+   g.__catastrophe.configure({reducedFlash:true});
+   for(let i=0;i<120;i++){t.step(1);if(i%30===0){probe=await simDigest();t.render();if(probe!==await simDigest())stable=false;}}
+   g.__catastrophe.configure({reducedFlash:false});probe=await simDigest();t.render();if(probe!==await simDigest())stable=false;
+   channelArt={saw:true,untouched:stable};
+  }
+  return{unit,parity,fight,channelArt};
+ });
+ record('The presentation module routes every grave tide kind in soulfire green and dims under reduced flash',present.unit.palette&&present.unit.routed&&present.unit.drawnShot&&present.unit.drawn&&present.unit.quieter,present.unit);
+ record('Captures are identical with presentation enabled and disabled across the same battle',present.parity.equal,{on:present.parity.on.slice(0,12),off:present.parity.off.slice(0,12)});
+ record('Thirty seconds of canvas-drawn grave tide battle stay finite with a clean roster',present.fight.finite&&!present.fight.roster,present.fight);
+ record('Reduced flash toggled over a live channel renders cleanly and never touches the sim',present.channelArt.saw&&present.channelArt.untouched,present.channelArt);
+ const studio=await page.evaluate(()=>{
+  const ui=vf().__studioUI;
+  const keys=ui.showcases();
+  const cfg=ui.prepareShowcase('graveyard');
+  return{has:keys.includes('graveyard'),option:[...document.getElementById('studioShowcase').options].some(o=>o.value==='graveyard'),hint:document.getElementById('studioShowcaseHint').textContent,defender:cfg.defender,attacker:cfg.attacker,rows:cfg.scene.teams.map(rows=>rows.reduce((n,r)=>n+r.count,0))};
+ });
+ record('The fleet studio offers the Graveyard Rite showcase pairing Grave Tide with the Conclave',studio.has&&studio.option&&studio.defender==='gravetide'&&studio.attacker==='conclave'&&studio.rows.every(n=>n>0)&&/Grave Tide/.test(studio.hint),studio);
  record('Zero browser/console errors',errors.length===0,errors);
  summary('Grave Tide faction');
 }finally{evidence.result={fails:reporter.fails,skips:reporter.skips};fs.writeFileSync(output,JSON.stringify(evidence,null,2)+'\n');await browser.close();}

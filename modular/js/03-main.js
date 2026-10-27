@@ -454,11 +454,14 @@ const debrisCleanup={seconds:3,fadeSeconds:2};
 const SPENT_HULK_GRACE=15;
 function debrisBodyKey(b){return(b.isWreck?'wreck':'ship')+':'+b.id+':'+(b._gen||0);}
 // Preserve only actual, finite reservations; an old owner ID is not a claim.
-function debrisReservations(){
+// skipGravetide lets the Grave Tide eligibility gate ignore its own rites:
+// a channeled wreck stays raisable for its own controller while reserved.
+function debrisReservations(skipGravetide){
  const kept=new Set(),add=rows=>{for(const r of rows||[]){const owner=shipsById.get(r.ownerId);if(owner?.alive&&(owner._gen||0)===(r.ownerGen||0)&&r.expires>sim&&(r.health===undefined||r.health>0))kept.add(r.bodyKind+':'+r.bodyId+':'+(r.bodyGen||0));}};
  if(exoticsEnabled&&exotic){const d=exotic.diagnostic();if(d.anchors||d.claims){const state=exotic.snapshot();add(state.anchors);add(state.claims);}}
  if(sciFiEnabled&&sciFi){const controller=sciFi.controllers.conclave,d=controller.diagnostic();if(d.links||d.boarding){const state=controller.capture();add(state.links);add(state.boarding);}}
  if(sciFiEnabled&&sciFi){const controller=sciFi.controllers.sporehost,d=controller.diagnostic();if(d.tendons||d.residues||d.colonies){const state=controller.capture();add(state.tendons);add(state.residues);add(state.colonies);}}
+ if(sciFiEnabled&&sciFi&&!skipGravetide){const controller=sciFi.controllers.gravetide,d=controller.diagnostic();if(d.channels||d.tethers||d.flares){const state=controller.capture();add(state.channels);add(state.tethers);add(state.flares);}}
  return kept;
 }
 function spentHulkEligible(s){
@@ -843,7 +846,7 @@ function saucerMountTarget(s,m,kit){
 }
 // The Grave Tide casts only on real wrecks: alive, cooled, unclaimed, and
 // reachable by a clear soul lane from the mount. Any side's dead may rise.
-function gravetideWreckReady(w){return w?.isWreck===true&&w.alive!==false&&!catastrophe.activeHazard(w)&&!(w.debrisHoldUntil!==undefined&&w.debrisHoldUntil>sim)&&!debrisReservations().has(debrisBodyKey(w));}
+function gravetideWreckReady(w){return w?.isWreck===true&&w.alive!==false&&!catastrophe.activeHazard(w)&&!(w.debrisHoldUntil!==undefined&&w.debrisHoldUntil>sim)&&!debrisReservations(true).has(debrisBodyKey(w));}
 const gravetideWreckScratch=[];
 function gravetideWreckTarget(s,m,kit,pose){
  const range=kit.range+s.r,self=debrisBodyKey(s);let best=null,score=Infinity;
