@@ -8,11 +8,11 @@ function archived(name){if(cache.has(name))return cache.get(name);const box={mod
 check('All 19 prior factions and 170 authored blueprints, voxels, mass and outputs remain byte-exact',()=>{
  const oldC=archived('10-component-core.js'),oldA=archived('07-v2-assets.js');assert.equal(Object.keys(oldA.designs).length,19);let count=0;
  for(const [key,identity]of Object.entries(oldA.designs)){assert.deepEqual(plain(A.designs[key]),plain(identity));for(const type of identity.allowed){const old=oldC.preset(key,type,oldA),next=C.preset(key,type,A);assert.deepEqual(plain(next),plain(old),key+'/'+type);for(const refit of [false,true]){const a=refit?oldC.refit(old):old,b=refit?C.refit(next):next;assert.deepEqual(plain(C.compile(b)),plain(oldC.compile(a)),key+'/'+type+' physical model');assert.deepEqual(plain(C.outputs(b)),plain(oldC.outputs(a)));}count++;}}
- assert.equal(count,170);assert.equal(Object.keys(A.designs).length,25);
+ assert.equal(count,170);assert.equal(Object.keys(A.designs).length,26);
 });
 const designs=F.classes.map(type=>C.preset('frontier',type,A));
 check('Eight independently authored silhouettes are distinct from every previous physical hull',()=>{
- const seen=new Set();for(const[key,identity]of Object.entries(A.designs))for(const type of identity.allowed){const bp=C.preset(key,type,A),a=C.analyze(bp),shape=JSON.stringify([bp.width,bp.height,Array.from(a.cells,i=>+(i>=0))]);assert.ok(!seen.has(shape),key+'/'+type);seen.add(shape);}assert.equal(seen.size,218);assert.equal(new Set(designs.map(b=>b.id)).size,8);assert.equal(new Set(designs.map(b=>b.name)).size,8);
+ const seen=new Set();for(const[key,identity]of Object.entries(A.designs))for(const type of identity.allowed){const bp=C.preset(key,type,A),a=C.analyze(bp),shape=JSON.stringify([bp.width,bp.height,Array.from(a.cells,i=>+(i>=0))]);assert.ok(!seen.has(shape),key+'/'+type);seen.add(shape);}assert.equal(seen.size,226);assert.equal(new Set(designs.map(b=>b.id)).size,8);assert.equal(new Set(designs.map(b=>b.name)).size,8);
 });
 check('Every Frontier hull has connected material, full power, finite magazines and mounted propulsion',()=>{
  for(const bp of designs){const a=C.analyze(bp),m=C.compile(bp),o=C.outputs(bp),drive=C.propulsion(m,bp.parts.map(()=>1),{mass:a.mass,acceleration:10,turn:.5});assert.ok(a.valid&&a.components===1,bp.shipClass);assert.equal(o.power,1);for(const k of ['core','bridge','warp','ammo','thrust','turn','battery'])assert.ok(o[k]>0,bp.shipClass+'/'+k);assert.ok(drive.axes.length>=6);assert.ok(C.solvePropulsion(drive,drive.forceScale,0,0,1).x>0);assert.ok(m.componentDensity.every((v,i)=>m.mat[i]?v>0:v===0));assert.equal(m.count,a.occupied*3);}

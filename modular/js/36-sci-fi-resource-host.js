@@ -102,7 +102,10 @@
    capPayload(b,ammoCost,energyCost);h.mass?.(b);h.refresh?.(b,true);launchRecoil(s,b);return b;
   }
   const puppetClasses=['fighter','bomber','frigate','destroyer','cruiser','battleship','carrier','flagship'],presetMassCache=new Map();
-  function presetRawMass(cls){if(!presetMassCache.has(cls)){const bp=C.preset('gravetide',cls);presetMassCache.set(cls,bp.parts.reduce((n,p)=>n+(Number.isFinite(C.catalog[p.kind]?.mass)?C.catalog[p.kind].mass:0),0));}return presetMassCache.get(cls);}
+  // Raised crews wear the faction's current hull, the same cached blueprint
+  // the live fleet flies (deluxe redesign included), never a stale authored copy.
+  function presetHull(cls){return typeof h.presetHull==='function'?h.presetHull('gravetide',cls):C.preset('gravetide',cls);}
+  function presetRawMass(cls){const bp=presetHull(cls);if(!presetMassCache.has(bp.id))presetMassCache.set(bp.id,bp.parts.reduce((n,p)=>n+(Number.isFinite(C.catalog[p.kind]?.mass)?C.catalog[p.kind].mass:0),0));return presetMassCache.get(bp.id);}
   function spawnPuppet(wreck,source,mountPart,options={}){
    if(!supported(source,mountPart)||typeof h.spawn!=='function')return null;
    if(!wreck||wreck.isWreck!==true||wreck.alive===false||typeof h.wreckEligible!=='function'||!h.wreckEligible(wreck))return null;
@@ -112,7 +115,7 @@
    const cls=puppetClasses[idx];
    if(cls==='fighter'){const count=h.fighterCount?.(source.team);if(!Number.isSafeInteger(count)||count<0||count>=(source.team===0?500:1000))return null;}
    // The rite claims the wreck's own ground; payment belongs to the casting channel.
-   const bp=C.preset('gravetide',cls),radius=launchRadius(bp,source.team,4);
+   const bp=presetHull(cls),radius=launchRadius(bp,source.team,4);
    if(radius===null||!h.clearAt?.(wreck.x,wreck.y,radius)||h.insideSystem&&h.insideSystem(source,wreck.x,wreck.y,radius)!==true)return null;
    const b=h.spawn(source.team,cls,wreck.x,wreck.y,false,null,bp);if(!b?.alive)return null;
    b.gravetidePuppet=true;b.factionKey='gravetide';b.sciFiSourceId=source.id;b.sciFiExpires=now()+15;

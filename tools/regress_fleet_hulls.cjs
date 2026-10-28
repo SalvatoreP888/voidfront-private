@@ -14,7 +14,7 @@ for(const[key,f]of Object.entries(A.designs))for(const type of f.allowed){
  const armed=C.fighterRefit(C.refit(bp));if(type==='fighter'){assert.deepEqual(armed.parts.filter(p=>C.weapons[p.kind]).map(p=>p.kind),['fighterBlaster']);assert(C.outputs(armed).ammo>0&&C.outputs(armed).power===1);}
  checks+=10;ships++;
 }
-assert.equal(ships,218);assert.equal(Object.keys(H.descriptions).length,25);assert.equal(C.MAX_GRID,128);assert.equal(C.blank().width,48);assert.equal(C.blank().height,32);
+assert.equal(ships,226);assert.equal(Object.keys(H.descriptions).length,26);assert.equal(C.MAX_GRID,128);assert.equal(C.blank().width,48);assert.equal(C.blank().height,32);
 const huge=C.normalize({magic:'VF-SHIP',version:1,name:'Maximum grid index',faction:'aegis',shipClass:'fighter',width:128,height:128,parts:[{kind:'armor',x:127,y:127,rotation:0},{kind:'armor',x:126,y:127,rotation:0},{kind:'bridge',x:125,y:125,rotation:0},{kind:'reactor',x:123,y:125,rotation:0},{kind:'thruster',x:122,y:126,rotation:0}]});
 const volume=C.compile(huge);assert.equal(volume.mat.length,49152);assert.equal(volume.partAt[16383],0);assert(volume.mat[49151]>0);
 assert.throws(()=>C.normalize({...huge,width:129}),/128/);assert.throws(()=>C.normalize({...huge,parts:[{kind:'reactor',x:127,y:127,rotation:0}]}),/outside/);
@@ -28,4 +28,4 @@ for(const codec of [Codec,vm.runInNewContext(Codec.workerSource())]){
  for(const modern of [true,false]){const doc=document();if(!modern){delete doc.globals.extras.v2.hullDesigns;delete doc.globals.extras.player.rules.hullDesigns;}const encoded=codec.encode(doc);assert.equal(codec.encode(codec.decode(encoded)),encoded);checks++;}
  for(const mutate of [d=>delete d.globals.extras.v2.hullDesigns,d=>delete d.globals.extras.player.rules.hullDesigns,d=>{d.globals.extras.v2.hullDesigns='future';d.globals.extras.player.rules.hullDesigns='future';},d=>d.globals.extras.v2.edition='v2',d=>delete d.globals.extras.player.rules.components]){const doc=document();mutate(doc);assert.throws(()=>codec.decode(doc),e=>e.code==='VF_SAVE_HULL_DESIGNS');checks++;}
 }
-console.log(JSON.stringify({checks,ships,factions:25,grid:C.MAX_GRID,stockVoxelAllocation:'unchanged',result:'PASS'}));
+console.log(JSON.stringify({checks,ships,factions:26,grid:C.MAX_GRID,stockVoxelAllocation:'unchanged',result:'PASS'}));

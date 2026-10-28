@@ -36,7 +36,8 @@
   dominion:'Broad angular siege shoulders tapering into an extended armored prow.',
   freeworlds:'Small winged interceptors; modular oval capital hulls with asymmetric service pods.',
   sporehost:'Irregular parasitic lobes, grafted ribs and branching infection tendrils.',
-  conclave:'Dense faceted modular citadels, distributed nodes and physical recessed wells.'
+  conclave:'Dense faceted modular citadels, distributed nodes and physical recessed wells.',
+  gravetide:'Bone-white reliquary barges with lancet prows, paired mantle ribs and open aft soul-voids.'
  };
  function geometry(faction,type,u,v){
   const [beam,bow,aft,pods]=roles[type];u/=u>0?bow:aft;v/=beam;
@@ -73,6 +74,7 @@
    case 'freeworlds':return tiny?ell(-.05,0,.64,.18)||poly([[-.68,-.35],[-.19,-.48],[.38,-.20],[.63,-.09],[-.19,-.09]])||poly([[-.66,.35],[-.17,.45],[.43,.19],[.67,.09],[-.17,.09]]):ell(-.04,0,.83,.26)||ell(-.51,-.25,.25,.18)||ell(.18,.26,.30,.17)||rect(.38,.80,-.11,.11)||heavy&&ell(-.17,0,.56,.36)||carrier&&rect(-.53,.31,-.31,.31);
    case 'sporehost':return ell(-.27,0,.51,.27)||ell(.12,.05,.45,.22)||ell(-.39,-.26,.3,.19)||ell(-.53,.24,.28,.20)||line(.05,-.08,.77,-.32,.075)||line(.2,.09,.85,.25,.085)||ell(.72,-.31,.15,.10)||ell(.77,.27,.15,.13)||heavy&&ell(-.20,.28,.37,.20)||carrier&&ell(.22,-.20,.28,.22);
    case 'conclave':return poly([[-.76,-.38],[-.41,-.48],[.52,-.43],[.83,-.24],[.86,.29],[.44,.43],[-.66,.40],[-.84,.15]])&&!(u>-.21&&u<.11&&av>.12&&av<.29)||heavy&&rect(-.49,.42,-.47,.47)&&!(u>-.21&&u<.11&&av>.12&&av<.29)||carrier&&rect(-.62,-.36,-.44,.44);
+   case 'gravetide':return poly([[-.80,-.24],[-.40,-.36],[.34,-.30],[.90,-.11],[.90,.11],[.34,.30],[-.40,.36],[-.80,.24]])&&!(u>-.62&&u<-.30&&av>.09&&av<.24)||heavy&&rect(-.46,.30,-.42,.42)&&!(u>-.62&&u<-.30&&av>.09&&av<.24)||carrier&&rect(-.66,-.28,-.44,.44)||line(-.74,-.31,-.10,-.47,.05)||line(-.74,.31,-.10,.47,.05);
    default:throw Error('No original fleet architecture for '+faction);
   }
  }

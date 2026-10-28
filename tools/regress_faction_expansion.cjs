@@ -61,7 +61,7 @@ check('Building all new presets does not consume randomness, mutate metadata or 
  assert.equal(hash([E.factions,E.specs,E.weapons,E.assemblies]),before);
 });
 check('UMD browser construction matches Node geometry and catalogue exactly',()=>{
- const context=vm.createContext({});for(const file of ['24-faction-expansion.js','27-frontier-fleet.js','28-prismatic-synod.js','29-obsidian-dominion.js','30-free-worlds.js','31-sporehost-communion.js','32-assimilation-conclave.js','33-sci-fi-fleets.js','38-fleet-hulls.js','10-component-core.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../modular/js',file),'utf8'),context);
+ const context=vm.createContext({});for(const file of ['24-faction-expansion.js','27-frontier-fleet.js','28-prismatic-synod.js','29-obsidian-dominion.js','30-free-worlds.js','31-sporehost-communion.js','32-assimilation-conclave.js','41-grave-tide.js','33-sci-fi-fleets.js','38-fleet-hulls.js','10-component-core.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../modular/js',file),'utf8'),context);
  const B=context.VFComponents;assert.deepEqual(JSON.parse(JSON.stringify(B.catalog)),C.catalog);for(const b of blueprints)assert.deepEqual(JSON.parse(JSON.stringify(B.preset(b.faction,b.shipClass))),b);
 });
 console.log(`Faction expansion: ${checks} contracts passed; 24 authored designs and 146 preserved baselines.`);
