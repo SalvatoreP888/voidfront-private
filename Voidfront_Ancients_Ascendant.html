@@ -8689,7 +8689,7 @@ function retireSpentHulks(){
 }
 function debrisFadeSeconds(){return Math.min(debrisCleanup.fadeSeconds,debrisCleanup.seconds*.5);}
 function inheritedDebrisAge(s){return s.isWreck?Math.max(0,s.debrisAge??s.age??0):0;}
-function debrisTimeRemaining(f){return Math.max(0,debrisCleanup.seconds-(f.debrisAge??f.age??0),wreckSafetyEnabled()?(f.debrisHoldUntil??0)-sim:0);}
+function debrisTimeRemaining(f){return Math.max(0,debrisLifeSeconds(f.isWreck===true)-(f.debrisAge??f.age??0),wreckSafetyEnabled()?(f.debrisHoldUntil??0)-sim:0);}
 function debrisOpacity(f){if(catastropheEnabled&&catastrophe.activeHazard(f))return 1;return clamp(Math.min(f.life,debrisTimeRemaining(f))/debrisFadeSeconds(),0,1);}
 function discardWreckAt(index){
  const f=wrecks[index];if(!f)return;
@@ -9043,6 +9043,14 @@ function saucerMountTarget(s,m,kit){
 }
 // The Grave Tide casts only on real wrecks: alive, cooled, unclaimed, and
 // reachable by a clear soul lane from the mount. Any side's dead may rise.
+// The Grave Tide keeps its dead warm: while any live tide hull holds the field, true wrecks
+// persist long enough for a lash to reach a corpse and complete its four-second rite.
+// Chips and fragments still follow the configured slider, and battles without the tide use
+// it byte for byte.
+const GRAVE_TIDE_DEBRIS_SECONDS=9;
+let gravetidePresenceTick=-1,gravetidePresent=false;
+function gravetideOnField(){if(gravetidePresenceTick!==tick){gravetidePresenceTick=tick;gravetidePresent=false;if(sciFiEnabled&&sciFi)for(const s of ships)if(s.alive&&!s.isWreck&&s.factionKey==='gravetide'){gravetidePresent=true;break;}}return gravetidePresent;}
+function debrisLifeSeconds(isWreck){return isWreck&&gravetideOnField()?Math.max(debrisCleanup.seconds,GRAVE_TIDE_DEBRIS_SECONDS):debrisCleanup.seconds;}
 function gravetideWreckReady(w){return w?.isWreck===true&&w.alive!==false&&!catastrophe.activeHazard(w)&&!(w.debrisHoldUntil!==undefined&&w.debrisHoldUntil>sim)&&!debrisReservations(true).has(debrisBodyKey(w));}
 const gravetideWreckScratch=[];
 function gravetideWreckTarget(s,m,kit,pose){
@@ -9316,7 +9324,7 @@ function makeFragment(s,indices,ix=s.x,iy=s.y,impulse=1,motion=null){
  if(v.componentDensity){model.componentDensity=new Float64Array(mat.length);for(const i of indices){const z=Math.floor(i/v.plane),p=i-z*v.plane,y=Math.floor(p/v.nx),x=p-y*v.nx,j=x-xmin+(y-ymin)*nx+(z-zmin)*plane;model.componentDensity[j]=v.componentDensity[i];}model.componentRawMass=model.componentDensity.reduce((n,m)=>n+m,0);}
  if(physical&&!model.componentDensity){model.componentDensity=Float64Array.from(mat,m=>m?MAT_DENSITY[m]||1:0);model.componentRawMass=model.componentDensity.reduce((n,m)=>n+m,0);}
  const cx=thrusterPhysics&&s.componentState?s.x+c*(s.comX||0)-a*(s.comY||0):s.x,cy=thrusterPhysics&&s.componentState?s.y+a*(s.comX||0)+c*(s.comY||0):s.y;
- const f={id:++fractureSerial,x,y,px:x,py:y,vx:s.vx-(s.omega||0)*(y-cy)+Math.cos(dir)*vel,vy:s.vy+(s.omega||0)*(x-cx)+Math.sin(dir)*vel,angle:s.angle,w:clamp((lx*Math.sin(dir)-ly*Math.cos(dir))/(r+1)*.33,-.45,.45)+(prand(fractureSerial)-.5)*.12,r,team:s.team,model,vox:model,alive:true,life:Math.max(0,debrisCleanup.seconds-inheritedDebrisAge(s)),age:0,debrisAge:inheritedDebrisAge(s),source:s.id,type:s.type,isWreck:true,hot:1,d:{hp:(s.d?.hp||1000)*indices.length/Math.max(1,s.model.count)},damageSites:[]};
+ const f={id:++fractureSerial,x,y,px:x,py:y,vx:s.vx-(s.omega||0)*(y-cy)+Math.cos(dir)*vel,vy:s.vy+(s.omega||0)*(x-cx)+Math.sin(dir)*vel,angle:s.angle,w:clamp((lx*Math.sin(dir)-ly*Math.cos(dir))/(r+1)*.33,-.45,.45)+(prand(fractureSerial)-.5)*.12,r,team:s.team,model,vox:model,alive:true,life:Math.max(0,debrisLifeSeconds(true)-inheritedDebrisAge(s)),age:0,debrisAge:inheritedDebrisAge(s),source:s.id,type:s.type,isWreck:true,hot:1,d:{hp:(s.d?.hp||1000)*indices.length/Math.max(1,s.model.count)},damageSites:[]};
  if(wreckSafetyEnabled()&&s.isWreck&&s.debrisHoldUntil!==undefined){f.debrisHoldUntil=s.debrisHoldUntil;f.life=Math.max(f.life,f.debrisHoldUntil-sim);}
  // Expansion fractures partition the existing rigid-body motion without adding unpaired energy.
  // Markerless battles retain their original separation kicks.
