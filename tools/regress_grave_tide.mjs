@@ -139,6 +139,30 @@ try{
   const fighting={ok:!!shooter&&fired,shots:shooter?shooter.componentState.shots:-1,foeAlive:foe.alive};
   return{raised,cancel,contested,death,fighting};
  });
+  const linger=await page.evaluate(async()=>{
+   const g=vf(),t=g.__test,v=g.__v3;
+   const rig=(st,type,x,y,team)=>{const s=t.spawn(team,type,x,y,false);s.systemId=1;s.px=s.x;s.py=s.y;s.vx=s.vy=s.omega=s.driveOmega=s.impactSpin=0;s.warp=0;s.scan=s.reload=s.aiNext=s.launch=9999;s.angle=s.turret=0;for(const m of s.componentState.mounts)if(m)m.angle=0;s.order={kind:'hold',x:s.x,y:s.y};return s;};
+   const allCells=b=>{const h=b.model,indices=[];for(let i=0;i<h.mat.length;i++)if(h.mat[i])indices.push(i);return indices;};
+   const cool=w=>{if(w&&w.catastrophe)for(const r of w.catastrophe.engines){r.charge=0;r.status='spent';}return w;};
+   const scene=async(faction,seed)=>{await v.start({...v.configuration(),defender:'aegis',attacker:faction,seed,production:false,reinforceDefender:false,reinforceAttacker:false,customFactions:[],scene:undefined,rules:v.defaultRules()});t.pause(true);const st=t.state();st.debrisCleanup.seconds=3;for(const s of st.ships)s.alive=false;for(const k of ['rounds','wrecks','chips','pending','rocks','statics'])st[k].length=0;t.__save.syncRoster(st.ships);t.refreshSpatialIndex();return st;};
+   // A living Grave Tide and a corpse far beyond lash range: no channel can open, so the
+   // only thing keeping the wreck on the field is the tide itself. It must outlive the
+   // configured 3 s fade (lash flight + 4 s rite), yet still depart after the 9 s floor.
+   let st=await scene('gravetide',260051);
+   rig(st,'cruiser',70000,42000,1);const preyL=rig(st,'frigate',73600,42000,0);
+   t.refreshSpatialIndex();
+   const wreckL=cool(t.makeFragment(preyL,allCells(preyL),preyL.x,preyL.y,1));preyL.x+=900;preyL.px=preyL.x;preyL.y+=900;preyL.py=preyL.y;
+   t.step(330);const lingered=wreckL.alive===true;
+   for(let i=0;i<900&&wreckL.alive;i++)t.step(10);
+   const gone=wreckL.alive===false;
+   // The same default battlefield without any tide present honours the exact 3 s setting.
+   st=await scene('aegis',260052);
+   const preyM=rig(st,'frigate',73600,42000,0);
+   t.refreshSpatialIndex();
+   const wreckM=cool(t.makeFragment(preyM,allCells(preyM),preyM.x,preyM.y,1));preyM.x+=900;preyM.px=preyM.x;preyM.y+=900;preyM.py=preyM.y;
+   t.step(330);const tidelessCleaned=wreckM.alive===false;
+   return{lingered,gone,tidelessCleaned};
+  });
   const sig=await page.evaluate(async()=>{
    const g=vf(),t=g.__test,v=g.__v3;
    const rig=(st,type,x,y,team)=>{const s=t.spawn(team,type,x,y,false);s.systemId=1;s.px=s.x;s.py=s.y;s.vx=s.vy=s.omega=s.driveOmega=s.impactSpin=0;s.warp=0;s.scan=s.reload=s.aiNext=s.launch=9999;s.angle=s.turret=0;for(const m of s.componentState.mounts)if(m)m.angle=0;s.order={kind:'hold',x:s.x,y:s.y};return s;};
@@ -273,6 +297,7 @@ try{
  record('One wreck accepts exactly one channel; a rival cast is blocked',lash.contested.raised&&lash.contested.blocked&&lash.contested.puppets&&lash.contested.rows,lash.contested);
  record('A caster killed mid-channel leaves no dangling channel and no late puppet',lash.death.chD&&lash.death.gone&&lash.death.cancelled&&lash.death.raised&&lash.death.noLatePuppet,lash.death);
  record('The risen puppet fights with its own weapons',lash.fighting.ok,lash.fighting);
+ record('Where the Grave Tide fights the dead linger: wrecks outlive the default fade near the tide, still depart after the rite window, and tideless battles keep their exact setting',linger.lingered&&linger.gone&&linger.tidelessCleaned,linger);
  record('A graveflare detonates a wreck: nearby enemies burn, allies and the blast point stay honest',sig.flare.sawFlare&&sig.flare.wreckGone&&sig.flare.foeDrop>=60&&sig.flare.allyDrop===0,sig.flare);
  record('A censer tether bleeds shields into hull repair, and stops when the shields die',sig.tether.started&&sig.tether.shieldDrop>=50&&sig.tether.heal>0&&sig.tether.within&&sig.tether.shieldDeadNoHull,sig.tether);
  record('A soulthief bell drinks a nearby death for hull and shields; distant deaths and bell rounds: none',sig.bell.heard&&sig.bell.farIgnored&&sig.bell.noRound,sig.bell);
