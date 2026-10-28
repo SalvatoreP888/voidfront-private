@@ -149,6 +149,10 @@ short balance diagnostics. Hardware 60 FPS and broader balancing remain pending.
 
 ## Implemented source capabilities
 
+- The Grave Tide necromancer faction: eight reliquary hulls, the Requiem Lash
+  wreck-raising rite with ghost puppets, Graveflare Mortar, Censer Tether and
+  the passive Soulthief Bell, save-coded state and the Graveyard Rite studio
+  showcase. See [GRAVE_TIDE](GRAVE_TIDE.md).
 - VF068 adds full legal opening armadas, real saved warp arrivals, manual
   reinforcement placement and sustained powered carrier launches. Older arenas
   retain their original fleet, production and placement rules; explicit scenes
@@ -158,7 +162,7 @@ short balance diagnostics. Hardware 60 FPS and broader balancing remain pending.
   Current archives preserve their marked rules; old battles can explicitly enable
   lifecycle cleanup. Required software qualification is complete. See
   [battle lifecycle](VF067_BATTLE_LIFECYCLE.md) for behavior and measured limits.
-- V3 component fleets: 25 factions and 218 legal stock designs, original physical
+- V3 component fleets: 26 factions and 226 legal stock designs, original physical
   weapons, mounted thrusters and component/voxel damage. Existing archives retain
   their stored geometry/loadouts and versioned behavior.
 - Five additional source fleets join the reviewed Frontier slice: Prismatic

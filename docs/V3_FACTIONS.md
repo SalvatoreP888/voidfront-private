@@ -2,7 +2,7 @@
 
 V3 starts immediately. Every new stock ship, reinforcement and carrier-built
 fighter is a connected component blueprint you can open in Shipyard. The source
-registry contains **25 factions and 218 legal stock designs**. Their empty
+registry contains **26 factions and 226 legal stock designs**. Their empty
 channels, struts, engine pods, weapons and systems are actual grid geometry.
 
 **VF065 has completed required software qualification and remains in draft review.**
@@ -84,6 +84,8 @@ authored eight-ship rosters and 20 mounted systems. Together, those six factions
 provide the master specification's **48 ships and 24 signature systems**. The
 prior 20 factions and 178 designs remain the explicit preservation reference;
 new mechanics do not rewrite their physical blueprints or archived loadouts.
+The Grave Tide joins as the twenty-sixth faction with eight reliquary hulls
+and four soul-rite systems; see [The Grave Tide](GRAVE_TIDE.md).
 
 | Fleet guide | Doctrine | Practical counterplay |
 | --- | --- | --- |
@@ -92,6 +94,7 @@ new mechanics do not rewrite their physical blueprints or archived loadouts.
 | [Free Worlds Coalition](FREE_WORLDS_COALITION.md) | Flank, strike, evade and regroup using local contacts. | Break the committed pass, destroy its decoys and exhaust finite ordnance. |
 | [Sporehost Communion](SPOREHOST_COMMUNION.md) | Disable, breach and cultivate a surviving physical hull. | Keep shields intact; cut contact anchors, repair, scram or withdraw. |
 | [Assimilation Conclave](ASSIMILATION_CONCLAVE.md) | Grapple, disable and adapt through bounded paid category memory. | Alternate weapon categories, cut conduits, deny power/cooling and exhaust material supply. |
+| [The Grave Tide](GRAVE_TIDE.md) | Trade the line to feed the rite: raise green-flamed puppets from fresh wrecks and tithe enemy shields into real repair. | Kill casters early, spend or deny wrecks before the four-second channel completes, break line of sight, and outlast the fifteen-second puppets. |
 
 Conversion changes the surviving ship's allegiance, preserving its actual
 geometry, missing material, damage, mass, components and ammunition. Pods must
@@ -108,7 +111,7 @@ separate saved change, with its own compatibility and targeted evidence.
 
 ## VF066 physical fleet rebuild
 
-Fresh V3 battles use the rebuilt architecture for all 25 factions and 218 stock designs. Fitted systems retain their existing mechanics while hull shapes, room positions and support paths change. Historical saves retain their original designs and future production presets. See [the complete fleet gallery and compatibility record](VF066_FLEET_REBUILD.md).
+Fresh V3 battles use the rebuilt architecture for all 26 factions and 226 stock designs. Fitted systems retain their existing mechanics while hull shapes, room positions and support paths change. Historical saves retain their original designs and future production presets. See [the complete fleet gallery and compatibility record](VF066_FLEET_REBUILD.md).
 
 ## Open-space armadas
 

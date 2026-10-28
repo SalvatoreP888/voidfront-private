@@ -1,5 +1,39 @@
 # Voidfront — Changelog
 
+## 2026-10-28 — The Grave Tide joins the war (playable necromancer faction)
+
+- New playable faction `gravetide` (`41-grave-tide.js`): eight bone-white
+  reliquary hulls (Grave Wisp through Requiem Throne) and four signature
+  systems — Requiem Lash (a four-second powered channel that consumes an
+  eligible wreck and raises a green-flamed puppet of its remembered class),
+  Graveflare Mortar (detonates a wreck early in a bounded soul-burst; still
+  fires like a shell at living targets), Censer Tether (drains a bound
+  ship's live shields and reweaves them as real repair mass), and the
+  passive Soulthief Bell (nearby deaths partially restore hull and shields
+  while powered).
+- Puppets are Grave Tide presets of the wreck's class riding the faction's
+  live fleet hull (new host `presetHull` hook keeps deluxe redesigns
+  aligned), inherit the wreck's drift, move at 0.85 drive, downgrade a class
+  below 35 percent preset raw mass, and fade after fifteen seconds.
+- Full simulation-host integration: finite soul ammunition and tithe energy,
+  deterministic 1/60 state with saved rows (puppets, channels, tethers,
+  flares, bells), legacy saves load unchanged, and the save codec validates
+  every Grave Tide row.
+- Presentation: soulfire color `#5fe6a6`, six new kind families, the rite
+  channel renderer, tether/flare/puppet markers — all honoring reduced-flash
+  and reduced-motion. The Fleet Studio gained the Graveyard Rite showcase
+  (Grave Tide vs Assimilation Conclave).
+- New relic geometry in `38-fleet-hulls.js`; the 26th faction across the
+  catalog (226 unique stock silhouettes).
+- The Grave Tide keeps its dead warm: while a live tide hull holds the
+  battlefield, true wrecks persist at least nine seconds (lash flight plus
+  the four-second rite) regardless of the debris slider; tideless battles
+  keep their configured cleanup exactly. Chips and fragments never linger.
+- Proof: `node tools/regress_grave_tide.mjs` (30 contracts),
+  `regress_new_factions`, the monolith Grave Tide run, and
+  `test:core` all green; `docs/GRAVE_TIDE.md` is the sidebar with a live
+  puppet capture in `docs/images/grave_tide_puppet.png`.
+
 ## 2026-10-24 — militia squadron written record (sidebar + recipe checks)
 
 - New `docs/MILITIA_SQUADRON.md`: faction sidebar (ragtag civilian navy,
