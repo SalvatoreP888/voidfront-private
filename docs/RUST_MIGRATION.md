@@ -31,7 +31,7 @@ throughput, how to rebuild it, and the honest list of what is still JavaScript.
 
 ## The shipped artifacts
 
-Three `cdylib` modules are built from one cargo workspace and embedded in the
+Four `cdylib` modules are built from one cargo workspace and embedded in the
 shipped JavaScript between `BEGIN/END GENERATED … WASM` markers, each with a
 provenance line naming the source SHA-256 and toolchain.
 
@@ -65,8 +65,18 @@ provenance line naming the source SHA-256 and toolchain.
 | exports | `memory`, `part_health` (609 B of code), `part_outputs` (1,142 B), `drive_build` (3,514 B), `drive_solve` (1,643 B), `mass_geometry` (416 B), `vf_drive_abi` (returns 1), `vf_reserved_below` (returns 16,384) |
 | embed | between the `BEGIN/END GENERATED DRIVE WASM` markers in `modular/js/10-component-core.js` |
 
-`tools/build_rust_wasm.mjs --check` rebuilds all three and refuses a stale embed
-for any of them; the provenance hashes the twenty `.rs`/`.toml`/`build.rs` files
+### `vf-wasm-doctrine` — fleet pacing steering and capital line tactics
+
+| | |
+|---|---|
+| bytes | 3,274 |
+| SHA-256 | `5be6b45a5c176a64f1120b56387e719928fd80f96441633a1748fb96a65cd3f0` |
+| imports | `vf.exactHypot`, `vf.exactAtan2`, `vf.exactSin`, `vf.exactCos`, `env.abort` — nothing else |
+| exports | `memory`, `angular_control` (951 B of code), `capital_spacing` (499 B), `capital_tighten` (700 B), `capital_facing` (169 B), `vf_doctrine_abi` (returns 1), `vf_reserved_below` (returns 16,384) |
+| embed | the same bytes twice: between the `BEGIN/END GENERATED PACING WASM` markers in `modular/js/12-battle-pacing.js` and the `BEGIN/END GENERATED CAPITAL WASM` markers in `modular/js/39-capital-tactics.js`, so each module loads its own standalone instance |
+
+`tools/build_rust_wasm.mjs --check` rebuilds all four and refuses a stale embed
+for any of them; the provenance hashes the twenty-four `.rs`/`.toml`/`build.rs` files
 under `rust/` that produce these bytes.
 
 ## Port map
@@ -88,12 +98,17 @@ under `rust/` that produce these bytes.
 | `propulsion` — actuator axes and the ridge-regularised 3×3 least-squares inverse | `rust/crates/vf-kernels/src/drive.rs` (`drive_build`) | `drive_build` | `VFComponents.propulsion` |
 | `solvePropulsion` — the bounded four-pass throttle allocation, run per ship per tick | `rust/crates/vf-kernels/src/drive.rs` (`drive_solve`) | `drive_solve` | `VFComponents.solvePropulsion` |
 | drive boundary: argument validation, arena contract, ABI generation, panic sink | `rust/crates/vf-wasm-drive/src/lib.rs` | the exports above | the drive host bridge |
+| `angularControl` — the heavy-hull pacing steering law (hold heading, chase speed, turn-limited heading rate) | `rust/crates/vf-kernels/src/doctrine.rs` (`angular_control`) | `angular_control` | `VFBattlePacing.angularControl` in `modular/js/12-battle-pacing.js` |
+| `spacing`, `tighten` and `facing` — the capital line range, escort-aware station nudge and broadside bearing | `rust/crates/vf-kernels/src/doctrine.rs` (`capital_spacing`, `capital_tighten`, `capital_facing`) | the three exports | `VFCapitalTactics` in `modular/js/39-capital-tactics.js` |
+| doctrine boundary: numeric-fact validation, scratch slot, ABI generation, panic sink | `rust/crates/vf-wasm-doctrine/src/lib.rs` | the exports above | the pacing and capital host bridges |
 
 `vf-kernels` has no dependencies at all, so host tests compile the identical
-algorithms natively. `vf-wasm`, `vf-wasm-v2` and `vf-wasm-drive` are the only
-crates that touch WebAssembly — separate `cdylib`s because the three browser
-modules import different function sets (the drive module imports no
-transcendentals at all, so its only import is the host trap) — and the
+algorithms natively. `vf-wasm`, `vf-wasm-v2`, `vf-wasm-drive` and
+`vf-wasm-doctrine` are the only crates that touch WebAssembly — separate
+`cdylib`s because the browser modules import different function sets (the
+drive module imports no transcendentals at all, so its only import is the
+host trap) and because each shipped JavaScript module loads its own standalone
+instance — and the
 workspace's `default-members` keeps host `cargo build`/`cargo test` off them.
 `rust/Cargo.lock` pins no third-party crate.
 
@@ -160,21 +175,23 @@ Each of these exists because breaking it changed or would change behaviour:
 
 ## Gates, with their recorded results
 
-`node tools/run_tests.mjs core` now contains four Rust steps
-(`rust-kernel-build`, `rust-kernels`, `rust-v2-kernels`, `rust-drive-kernels`).
-Raw logs for a completed 66-step run of the current tree are under
-`_scratch/vf059/test-runs/2026-10-29T13-12-46-551Z-81340/` (every step
-`code=0`, profile `passed`). The port #1 run of 65 steps is under
+`node tools/run_tests.mjs core` now contains five Rust steps
+(`rust-kernel-build`, `rust-kernels`, `rust-v2-kernels`, `rust-drive-kernels`,
+`rust-doctrine-kernels`).
+Raw logs for a completed run of the current tree (port #4a, all steps
+`code=0`, `core: passed`) are under
+`_scratch/vf059/test-runs/2026-10-29T22-14-29-857Z-87952/`. The port #1 run of 65 steps is under
 `_scratch/vf059/test-runs/2026-10-29T10-11-49-569Z-74236/` (recorded against
 that change set with `HEAD` at `8e98631` and a dirty worktree).
 
 | Gate | What it proves | Recorded result |
 |---|---|---|
-| `cargo test` (run by the build script) | JavaScript arithmetic rules, the record layouts and all three kernel families, natively, with debug integer checks on | 19 passed (3 `js_semantics`, 1 `steering_smoke`, 10 `v2_semantics`, 5 `drive_semantics`) |
-| `rust-kernel-build` — `tools/build_rust_wasm.mjs --check` | All three artifacts rebuild from cargo; each module's imports are exactly its declared set (the drive module's is `env.abort` alone); each export carries a real code body (steering ≥512 B, V2 and drive ≥128 B); smoke calls separate two ships through the hypot import, split a solid 4×3×2 voxel volume into its BFS groups in visit order, round-trip base64 and all eight typed widths against the shipped JavaScript, force a fighter step through every imported transcendental, pin the base64 rejection statuses, and drive three hulls' health/outputs/geometry/build/solve bit-for-bit against the shipped component JavaScript with its own bridge disabled; the embedded bytes plus their source provenance are current | `vf-wasm {bytes 11053, reservedBelow 16384}`, `vf-wasm-v2 {bytes 6760, reservedBelow 16736}`, `vf-wasm-drive {bytes 8211, reservedBelow 16384}`, `sources 20` |
+| `cargo test` (run by the build script) | JavaScript arithmetic rules, the record layouts and all four kernel families, natively, with debug integer checks on | 23 passed (3 `js_semantics`, 1 `steering_smoke`, 10 `v2_semantics`, 5 `drive_semantics`, 4 `doctrine_semantics`) |
+| `rust-kernel-build` — `tools/build_rust_wasm.mjs --check` | All four artifacts rebuild from cargo; each module's imports are exactly its declared set (the drive module's is `env.abort` alone, the doctrine module's is the four transcendentals plus `env.abort`); each export carries a real code body (steering ≥512 B, V2, drive and doctrine ≥128 B); smoke calls separate two ships through the hypot import, split a solid 4×3×2 voxel volume into its BFS groups in visit order, round-trip base64 and all eight typed widths against the shipped JavaScript, force a fighter step through every imported transcendental, pin the base64 rejection statuses, drive three hulls' health/outputs/geometry/build/solve bit-for-bit against the shipped component JavaScript with its own bridge disabled, and drive the four doctrine kernels (hold heading, spacing, tighten, facing) bit-for-bit against the shipped pacing and capital JavaScript through all four trig imports; the embedded bytes plus their source provenance are current | `vf-wasm {bytes 11053, reservedBelow 16384}`, `vf-wasm-v2 {bytes 6760, reservedBelow 16736}`, `vf-wasm-drive {bytes 8211, reservedBelow 16384}`, `vf-wasm-doctrine {bytes 3274, reservedBelow 16384}`, `sources 24` |
 | `rust-kernels` — `tools/regress_rust_kernels.mjs` | Steering output equals the ordered JavaScript oracle value for value; contacts and motion equal the frozen reference module word for word, step by step through the resumable stage, with and without statics; and 288 pathological steering comparisons (NaN radii and positions, signed zeros, zero and infinite goal distance, NaN life flags, coordinates at 2^52) match the reference module exactly | `steeringComparisons 25600`, `specialCases 20`, `contactComparisons 10160`, `motionComparisons 1224`, `pathologicalComparisons 288` |
 | `rust-v2-kernels` — `tools/regress_rust_v2_kernels.mjs` | The whole exported V2 API is driven twice — once through the embedded Rust, once with `setEngine('js')` forcing the original JavaScript — and every value compared with `Object.is`: `components` over 608 random and deliberate volumes, 2,014 `interceptTime` cases through NaN, infinities and signed zeros, 10,004 fighter-step sequence values including pilot mutation order and hostile pilot states, 365 encodes and 525 decodes over a corpus of mutated hostile base64, 19 identical thrown messages, and a pinned-engine mixed-width codec sequence. The gate fails unless the kernel answered for real (`calls > 1000`) and nothing passed by quietly falling back (`fallbacks === 0`) | `groups 608`, `cells 76895`, `intercepts 2014`, `fighterSteps 10004`, `encodes 365`, `decodes 525`, `throws 19`, 0 fail |
 | `rust-drive-kernels` — `tools/regress_rust_drive_kernels.mjs` | `health`, `outputs`, `massGeometry`, `propulsion` and `solvePropulsion` are each driven twice — once through the embedded Rust, once with `setEngine('js')` forcing the original JavaScript — with models rebuilt inside each engine's run so the geometry WeakMap cannot hand one engine's answer to the other, and every value compared with `Object.is`: 120 health models over seven volume variants (including truncated volumes whose out-of-range reads poison a sum with NaN identically in both engines), 160 doctrine passes plus rotation/weapon/unknown-kind/coercible-health corners, 120 geometry models, 140 drive samples under hostile rotations (`0.5`, `-1`, `4`, NaN, ±∞) and hostile options (NaN and `1e308` masses, NaN and `-0` centres) with seven solve demands each, all 36 faction/class preset hulls, and a pinned-engine interleaving over three arena sizes. The gate fails unless the kernel answered for real (`calls > 2000`) and nothing passed by quietly falling back (`fallbacks === 0`) | `healthChecks 14960`, `outputChecks 14246`, `geometryChecks 628`, `driveBuilds 2520`, `axisValues 55584`, `solves 17748`, `throttleValues 47772`, `throws 2`, 0 fail |
+| `rust-doctrine-kernels` — `tools/regress_rust_doctrine_kernels.mjs` | `angularControl`, `spacing`, `tighten` and `facing` are each driven twice — once through the embedded Rust (each module instantiates its own copy of the shared artifact), once with `setEngine('js')` forcing the original JavaScript — and every value compared with `Object.is`, including the object identity `tighten` returns (copied station vs the caller's own base, chosen by the kernel's changed bit): hold-heading and chase cases at the 0.3 speed ratio, NaN and infinite records, the escort chain short-circuited behind the guardian flag, rotation sentinels for `facing`, and the reference's mirrored clamp argument order. The gate fails unless the kernels answered for real and nothing passed by quietly falling back (`fallbacks === 0`), and it refuses a build whose two embeds differ | `angularChecks 4109`, `spacingChecks 2048`, `tightenChecks 2059`, `identityChecks 2059`, `facingChecks 2054`, `sequenceChecks 40`, `throws 1`, `pacingCalls 4115`, `capitalCalls 5175`, 0 fail |
 | `pure-steering_kernel` | The host bridge's own 101,616 accumulated steering values against the oracle, with `jsCalls: 0` on the native path | passed |
 | `pure-grid_parity` | Grid broadphase against a sort-based logic model, 2,076 checks over 6,049 actors | passed |
 | `regress_neighbor_boundaries.mjs` | 41,472 ordered cases at separation/prediction/cohesion/avoidance/hypot/culling boundaries at ±1 Float64 ULP | passed |
@@ -185,7 +202,7 @@ that change set with `HEAD` at `8e98631` and a dirty worktree).
 | `steering_cache`, `physics_parity` | Cached broadphase lifecycle (4,817 comparisons); the 12 quantities that exist in both JS and WGSL | passed |
 
 Continuous integration installs the wasm target
-(`rustup target add wasm32-unknown-unknown`) and runs the same four Rust steps.
+(`rustup target add wasm32-unknown-unknown`) and runs the same five Rust steps.
 The parity step runs with `VF_REQUIRE_KERNEL_REFERENCE=1`, so a gate cannot turn
 green while skipping the reference cross-check.
 
@@ -247,6 +264,50 @@ count.
   one byte and silently corrupts health folds on hulls with more than 255
   parts. Staging now converts through an `Int32Array` view, and the gate's
   preset-hull matrix covers part counts past 255.
+
+### Defects the doctrine porting gates caught
+
+* **A parameter silently shadowed by the wrapper.** The first bridge for
+  `tighten` reused the reference's own local name for the escort flag inside
+  the kernel wrapper, so the caller's escort was replaced by a truthiness test
+  of itself before the kernel ever saw it — invisible on escort-free cases.
+  The local is now `escortBit` and the gate covers the guardian/escort chain,
+  including the short-circuit the reference performs.
+* **A module the build script forgot to rebuild.** Wiring the doctrine module
+  into `tools/build_rust_wasm.mjs` exposed that the drive artifact had no
+  `cargo build -p vf-wasm-drive` line of its own: it only rebuilt because the
+  workspace build happened to cover it, and `--check` could have compared
+  against a stale `target/` artifact. Each of the four modules now has an
+  explicit build line, so the provenance check always compares fresh bytes.
+* **A pacing suite running with its hooks dead.** `regress_battle_pacing.mjs`
+  reached for `vf().__test.__origins`, a surface deleted in `648ad6e`, so two
+  of its checks had been throwing before the doctrine bridge existed. The
+  hooks (`launchSeeker`, `updateGuidedMissiles`) are restored on `__test`, the
+  suite rewired, and the whole pacing suite now genuinely runs with the
+  wrapped API active.
+* **The frozen VF-051 record is a stale contract, and it was stale before
+  this port.** Its "retains its original physics" check compares a VF-051-era
+  save resumed on the current engine against the VF-051 build's own
+  continuation. A three-way probe (VF-051 archive, this candidate, and a
+  clean worktree of the pre-doctrine baseline `bfc563a`) showed the baseline
+  and the candidate agreeing bit-for-bit (`fe30ba97…`) while both differ from
+  the VF-051 control (`f6791b09…`): the physics contract drifted in the
+  VF-069 era, not here. The check now verifies what is true and testable —
+  the save loads on the legacy (non-paced) path, the doctrine kernels stay
+  untouched on legacy battles (both counters read zero), and the continuation
+  is deterministic across reloads — with the historical digest divergence
+  recorded in the evidence and named here rather than silently dropped.
+* **Two heavy-scenario tools drifted on this host, and the pairing moved to
+  the one that is still sound.** `regress_busy_battle.mjs`'s live checkpoint
+  is not reproducible as shipped (the app's autoplay loop advances the world
+  while the snapshot is built: two identical baseline recipes produced
+  different save bytes, tick-dependent ship counts, and one 24 MB snapshot
+  that exceeded the debug protocol timeout). Its content assertion also
+  failed identically on the untouched baseline. The paired battle evidence
+  therefore comes from `regress_battle_perf.mjs`, which drives the fixed
+  manual tick and has been the pairing gate since port #1; the scratch
+  doctrine pairing (next section) additionally disables autoplay explicitly
+  and proved side-to-side determinism by repeating each side.
 
 ## Throughput
 
@@ -358,6 +419,33 @@ Three honest notes:
   tick that also runs targeting, weapons, ordnance and the fixed bookkeeping;
   they were ported for correctness and to retire the last component maths from
   JavaScript, not for a headline ratio.
+
+### Doctrine kernels
+
+Same method as the V2 module — the same representative battle record driven
+through `setEngine('wasm')` and `setEngine('js')` in one process (Node 22,
+median of 7×20,000 calls; the kernel call counters confirm 140,400 real kernel
+calls per workload and zero fallbacks).
+
+| Workload (same input, both engines, one process) | Rust vs JavaScript |
+|---|---|
+| `angularControl`, heavy-hull steering law | **2.254× slower** |
+| `spacing`, capital standoff range | **1.733× slower** |
+| `tighten`, escort-aware station nudge | **1.60× faster** |
+| `facing`, broadside bearing | **2.011× slower** |
+
+The pattern is the one the V2 and drive sections describe, with an extra
+twist: `angularControl` and `facing` reach out through the imported host
+`atan2`/`hypot`/`sin`/`cos` several times per call — by design, because
+bit-exactness demands the browser's own values — and a scalar call that small
+pays the boundary several times over. `tighten` is the one workload with enough
+pure arithmetic per call to win outright. In battle these run once per heavy
+ship per tick at most (and the line controller only while capitals are
+engaged); the paired whole-battle runs below show the net effect inside the
+host's noise band. None of this was a reason to switch anything off: the Rust
+engine is the default for all four, and `?pacing-kernel=js` /
+`?capital-kernel=js` (or `VF_DISABLE_PACING_KERNEL_WASM=1` /
+`VF_DISABLE_CAPITAL_KERNEL_WASM=1`) force the reference for diagnosis.
 
 ## Whole battle: paired against the previous build
 
@@ -473,6 +561,44 @@ side, alternating order, software rendering
   percent is recorded as noise, not measured penalty — and the honest per-call
   table above is why no battle win was expected.
 
+### Fourth pairing: the doctrine kernels against the drive-kernels build
+
+The same paired harness ran a fourth time, the baseline served from a clean
+worktree of `bfc563a` (drive kernels in Rust, the pacing and capital modules
+still pure JavaScript) against this tree (doctrine kernels in Rust,
+default-on). Same swarm fixture, seed `79321`, fixed 1/60 tick, five samples
+per side, alternating order, software rendering
+(`tools/perf_evidence/port4-battle-paired.json`).
+
+* **0 fails, 0 skips, no console or page errors; all ten samples again
+  produced the identical complete saved-state fingerprint
+  `3f134c6b37a3b3ac3a04b5439b2fafe036017fcfb35e3ad85e68236abb5a4b26`** — the
+  golden battle held for the fourth consecutive port.
+* Simulation median 7.927 ms/tick baseline against 8.409 candidate (−6.1%),
+  with per-sample spreads (6.8–11.4 on both sides) far wider than the delta;
+  recorded as noise on this host, not measured penalty. The doctrine per-call
+  table above is where the boundary cost actually shows.
+
+Because this battle (like the three before it) runs the CPU compute backend,
+where the heavy-hull angular path is host-integrated only on the WebGPU tick
+and the line controller runs while capital fleets are engaged under tactical
+pilots, the pairing was supplemented with a dedicated doctrine battle probe
+(`_scratch/port4_battle_pair.mjs`, evidence
+`_scratch/evidence/port4-doctrine-paired.json`): an engaged ~1,100-ship mixed
+battle restored from an identical snapshot on both sides and benched 240
+manual ticks with autoplay explicitly off. Its results:
+
+* the candidate answered 77,646 capital line calls (spacing, tighten, facing)
+  from the Rust module with zero fallbacks, and
+* baseline and candidate produced bit-identical complete saved-state
+  fingerprints in both phases (engaged sustained battle `70ba14a3…`,
+  default-rules battle `582ae17b…`), reproduced identically when each side
+  was run twice — which also confirms these scenarios are deterministic once
+  autoplay is pinned off;
+* and the legacy-route probe showed a VF-051-era save resuming with both
+  doctrine counters at zero on the candidate — the legacy path provably never
+  touches the kernels.
+
 ## Build and run
 
 Prerequisites: Node.js 22+, Python 3 for the single-file builder, and Rust with
@@ -486,16 +612,18 @@ node tools/build_rust_wasm.mjs --check     # CI gate: exit 1 if any embed is sta
 node tools/regress_rust_kernels.mjs        # steering/contact bit-exact parity gate
 node tools/regress_rust_v2_kernels.mjs     # V2 bit-exact parity gate
 node tools/regress_rust_drive_kernels.mjs  # component/drive bit-exact parity gate
+node tools/regress_rust_doctrine_kernels.mjs  # pacing/capital bit-exact parity gate
 node tools/perf_kernels.mjs --runs 5       # matched-throughput comparison
 python tools/build_monolith.py             # regenerate the single-file build
 python tools/build_monolith.py --manifest tools/build_manifest.json
-npm --prefix tools run test:core           # everything, including all four Rust steps
+npm --prefix tools run test:core           # everything, including all five Rust steps
 ```
 
 `tools/build_rust_wasm.mjs` is the only supported way to change the embedded
 bytes. Never hand-edit between any pair of generated markers (`STEERING
-WASM`, `V2 WASM` and `DRIVE WASM`): each embed is a decimal byte list whose
-provenance line is what makes a stale artifact detectable.
+WASM`, `V2 WASM`, `DRIVE WASM`, `PACING WASM` and `CAPITAL WASM`): each
+embed is a decimal byte list whose provenance line is what makes a stale
+artifact detectable.
 
 To build only the wasm modules directly:
 
@@ -509,6 +637,9 @@ cargo build --manifest-path rust/Cargo.toml -p vf-wasm-v2 \
 cargo build --manifest-path rust/Cargo.toml -p vf-wasm-drive \
   --target wasm32-unknown-unknown --release
 # rust/target/wasm32-unknown-unknown/release/vf_kernels_drive_wasm.wasm
+cargo build --manifest-path rust/Cargo.toml -p vf-wasm-doctrine \
+  --target wasm32-unknown-unknown --release
+# rust/target/wasm32-unknown-unknown/release/vf_kernels_doctrine_wasm.wasm
 cargo test  --manifest-path rust/Cargo.toml              # host tests only
 ```
 
@@ -554,18 +685,34 @@ one:
       drift. The bridge reports itself through `VFComponents.kernels()` and
       `VFComponents.setEngine('js')`, `?drive-kernel=js` or
       `VF_DISABLE_DRIVE_KERNEL_WASM=1` force the reference for diagnosis.
-- [ ] doctrine modules `12-battle-pacing.js`, `13-combat-refinement.js`,
-      `15-frontline.js`, `17-faction-tactics.js`, `39-capital-tactics.js`
+- [x] doctrine kernels `12-battle-pacing.js` + `39-capital-tactics.js` —
+      ported, shipped, gated: the heavy-hull pacing steering law
+      (`angularControl`), the capital line range (`spacing`), the escort-aware
+      station nudge (`tighten`) and the broadside bearing (`facing`) run in
+      Rust by default, one shared artifact embedded in both modules so each
+      loads its own instance. What stayed JavaScript is what cannot execute
+      bit-exactly inside WebAssembly: the string/flag predicates and data
+      tables (`definition`, `shotFactor`, `shotSpeed`, `cycle`, `eligible`,
+      `guardian`, `adjustable` and `tighten`'s guard clauses) remain in the
+      bridge, which hands the kernel only numeric facts and resolved bits.
+      The bridges report themselves through `VFBattlePacing.kernels()` /
+      `VFCapitalTactics.kernels()` and `setEngine('js')`,
+      `?pacing-kernel=js` / `?capital-kernel=js` or
+      `VF_DISABLE_PACING_KERNEL_WASM=1` / `VF_DISABLE_CAPITAL_KERNEL_WASM=1`
+      force the reference for diagnosis.
+- [ ] remaining doctrine modules `13-combat-refinement.js`,
+      `15-frontline.js`, `17-fleet-teamwork.js`
 - [ ] the tick core in `modular/js/03-main.js`: `Grid`, `moveShip`,
       `integrateThrusters`, `updateRounds`, `separateShips`
 - [ ] renderer/presentation, UI, input, audio and the HTML/CSS shell stay
       JavaScript by design; the browser target is Rust → WebAssembly for the
       simulation, with the existing shell kept
 
-Steps one and two of that order — the `06-v2-core.js` numeric kernels, then the
-`10-component-core.js` drive kernels — are done. The live next step is the
-doctrine modules (`12-battle-pacing.js`, `13-combat-refinement.js`,
-`15-frontline.js`, `17-faction-tactics.js`, `39-capital-tactics.js`), and the
+Steps one, two and the first half of three of that order — the
+`06-v2-core.js` numeric kernels, the `10-component-core.js` drive kernels, and
+the doctrine kernels of `12-battle-pacing.js` plus `39-capital-tactics.js` —
+are done. The live next step is the rest of the doctrine layer
+(`13-combat-refinement.js`, `15-frontline.js`, `17-fleet-teamwork.js`), and the
 `03-main.js` tick core comes last, because that is where the fixed tick order,
 RNG consumption and the golden-round fingerprints have the most to say.
 `05-save-codec.js` stays deliberately open as ABI-only, per its checklist note.

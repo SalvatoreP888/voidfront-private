@@ -1,5 +1,50 @@
 # Voidfront — Changelog
 
+## 2026-10-29 — Fleet doctrine now runs on Rust too (heavy-hull pacing steering, capital line tactics)
+
+- A fourth Rust `cdylib` (`rust/crates/vf-wasm-doctrine` over a new `doctrine`
+  module in `vf-kernels`) now answers the numeric kernels of
+  `12-battle-pacing.js` and `39-capital-tactics.js`: the heavy-hull angular
+  steering law (hold heading, chase speed, turn-limited heading rate), the
+  capital line standoff range, the escort-aware station nudge, and the
+  broadside bearing. The 3,274-byte artifact — importing only the host's own
+  `hypot`/`atan2`/`sin`/`cos` and trap, because bit-exactness demands the
+  browser's transcendentals — is embedded twice, between new `BEGIN/END
+  GENERATED PACING WASM` markers in the pacing module and `BEGIN/END GENERATED
+  CAPITAL WASM` markers in the capital module, so each still loads its own
+  standalone instance; it is the default engine there too. String/flag
+  predicates and data tables (`definition`, `shotFactor`, `shotSpeed`, `cycle`,
+  `eligible`, `guardian`, `adjustable`, and `tighten`'s guard clauses) stay in
+  the JavaScript bridge, which hands the kernel only numeric facts and
+  resolved bits. Reference quirks are mirrored, not "fixed": the mirrored
+  clamp argument order, the spacing min-then-max, the facing operand order,
+  and the escort chain short-circuited behind the guardian flag.
+- Parity is bit-exact (`Object.is`, no tolerance, object identity included)
+  and gated by `node tools/regress_rust_doctrine_kernels.mjs`, wired into
+  `test:core` and CI as `rust-doctrine-kernels`: 4,109 angular checks, 2,048
+  spacing, 2,059 tighten plus 2,059 return-identity checks, 2,054 facing, 40
+  sequence checks and a throwing case — with `fallbacks === 0` required, a
+  check that the two embeds are byte-identical, and a refusal to pass if the
+  kernels never actually answered. `cargo test` is up to 23 tests, including
+  four that transcribe the four JavaScript references statement for statement.
+- The gates caught three real defects: a bridge local that shadowed the
+  escort argument, a missing per-module `cargo build` line that could have
+  let `--check` compare stale bytes, and a pacing suite calling deleted
+  `__test` hooks (restored). The frozen VF-051 record's byte-equality check
+  was proven stale before this port — a three-way probe showed the current
+  baseline and candidate agreeing bit-for-bit while both differ from the
+  VF-051-era control — and now verifies what is true: legacy load, zero
+  kernel calls on legacy battles, deterministic continuation.
+- Measured per call (same process, engine switch, medians of 7×20,000):
+  `tighten` **1.60× faster**; `spacing` **1.733× slower**, `facing` **2.011×
+  slower**, `angularControl` **2.254× slower** — the scalar-call boundary cost
+  the earlier ports documented, reported honestly.
+- Whole battle paired against `bfc563a`: all ten samples the identical
+  saved-state fingerprint (`3f134c6b…4b26`), 0 fails, 0 skips; a supplemental
+  engaged ~1,100-ship doctrine battle (autoplay pinned off) answered 77,646
+  capital line calls from the Rust module with zero fallbacks and bit-identical
+  fingerprints on both sides, reproduced when each side ran twice.
+
 ## 2026-10-29 — Ship drives now run on Rust too (component health, doctrine, geometry, propulsion)
 
 - A third Rust `cdylib` (`rust/crates/vf-wasm-drive` over a new `drive` module
