@@ -4,10 +4,14 @@ Plain words first: the arithmetic that runs most often in a battle — how a shi
 steers around its neighbours, and how two hulls that have touched push apart and
 slide along obstacles — used to be a small WebAssembly blob compiled from a
 TypeScript file by the AssemblyScript compiler. It is now the same algorithms
-written in Rust and compiled with `cargo`. Nothing else changed for a player:
-same battles, same saves, same rules, same pixels. The 1/60-second fixed tick,
-the order candidates are examined in, and the random-number consumption are all
-preserved, so a saved battle continues identically.
+written in Rust and compiled with `cargo`. A second Rust module does the same
+for the voxel-hull jobs: which solid cells of a hull touch each other, when a
+shot at a fixed speed can reach a moving target, the fighter's turn step, and
+the compact byte/base64 helpers the save codec leans on. Nothing else changed
+for a player: same battles, same saves, same rules, same pixels. The
+1/60-second fixed tick, the order candidates are examined in, and the
+random-number consumption are all preserved, so a saved battle continues
+identically.
 
 This document is the port map, the exact gates that prove the port, the measured
 throughput, how to rebuild it, and the honest list of what is still JavaScript.
@@ -25,16 +29,35 @@ throughput, how to rebuild it, and the honest list of what is still JavaScript.
 * A subsystem is only called ported once it compiles and passes its own gate.
   Nothing below is claimed on inspection alone.
 
-## The shipped artifact
+## The shipped artifacts
+
+Two `cdylib` modules are built from one cargo workspace and embedded in the
+shipped JavaScript between `BEGIN/END GENERATED … WASM` markers, each with a
+provenance line naming the source SHA-256 and toolchain.
+
+### `vf-wasm` — steering and contacts
 
 | | |
 |---|---|
-| bytes | 11,043 (the AssemblyScript blob it replaced was 4,925) |
-| SHA-256 | `94bb28b4304788f030868e39c0e6461358a5f32b214be643cfbf6901a733a85e` |
+| bytes | 11,053 (the AssemblyScript blob it replaced was 4,925) |
+| SHA-256 | `577390e0aef9dfa623aedd991f54ccb94121604ec394160e683c299233666b1a` |
 | imports | `vf.exactHypot`, `env.abort` — nothing else |
 | exports | `memory`, `neighbors` (1,735 B of code), `contacts` (3,279 B), `motion` (2,357 B), `vf_kernel_abi` (returns 1), `vf_reserved_below` (returns 16,384) |
-| embed | between the `BEGIN/END GENERATED STEERING WASM` markers in `modular/js/09-performance-core.js`, with a provenance line naming the source SHA-256 and toolchain |
-| provenance | the eight `.rs`/`.toml`/`build.rs` files under `rust/` that produce these bytes; `tools/build_rust_wasm.mjs --check` rebuilds and refuses a stale embed |
+| embed | between the `BEGIN/END GENERATED STEERING WASM` markers in `modular/js/09-performance-core.js` |
+
+### `vf-wasm-v2` — voxel topology, leading, fighter turn, codecs
+
+| | |
+|---|---|
+| bytes | 6,760 |
+| SHA-256 | `7f0c01f12427b88e4ea8da8c1a703945a8e3760162eb45e1ca37243e8050a427` |
+| imports | `vf.exactHypot`, `vf.exactAtan2`, `vf.exactSin`, `vf.exactCos`, `env.abort` — nothing else |
+| exports | `memory`, `components` (1,203 B of code), `intercept_time` (696 B), `fighter_step` (769 B), `b64_encode_at` (456 B), `b64_decode_at` (612 B), `typed_le_at` (1,331 B), `vf_v2_abi` (returns 1), `vf_reserved_below` (returns 16,736) |
+| embed | between the `BEGIN/END GENERATED V2 WASM` markers in `modular/js/06-v2-core.js` |
+
+`tools/build_rust_wasm.mjs --check` rebuilds both and refuses a stale embed for
+either; the provenance hashes the sixteen `.rs`/`.toml`/`build.rs` files under
+`rust/` that produce these bytes.
 
 ## Port map
 
@@ -43,13 +66,19 @@ throughput, how to rebuild it, and the honest list of what is still JavaScript.
 | `neighbors` — ordered separation, evasion, hostile-hull avoidance, cohesion | `rust/crates/vf-kernels/src/steering.rs` | `neighbors` | `SteeringKernel` in `modular/js/09-performance-core.js` |
 | `contactMotion`, `contactPair`, `buildContactGrid` and the resumable three-pass solver | `rust/crates/vf-kernels/src/contacts.rs` | `contacts`, `motion` | `ContactKernel` in the same module |
 | boundary: argument validation, arena contract, ABI generation, panic sink | `rust/crates/vf-wasm/src/lib.rs` | the exports above | the browser host bridge |
-| JavaScript arithmetic rules (`Math.max`/`min`/`sqrt`/`floor`/`abs`, `hypot` injection) | `rust/crates/vf-kernels/src/js.rs` | — | both kernels |
-| record/table addressing at absolute host addresses | `rust/crates/vf-kernels/src/mem.rs` | — | both kernels |
+| JavaScript arithmetic rules (`Math.max`/`min`/`sqrt`/`floor`/`abs`/`sign`, the `Trig` seam: host `hypot`/`atan2`/`sin`/`cos` on wasm, native on the host) | `rust/crates/vf-kernels/src/js.rs` | — | all kernels |
+| record/table addressing at absolute host addresses | `rust/crates/vf-kernels/src/mem.rs` | — | all kernels |
+| `components` — six-neighbour BFS grouping of solid voxel cells in visit order | `rust/crates/vf-kernels/src/topology.rs` | `components` | `VF2Core.components` in `modular/js/06-v2-core.js` |
+| `interceptTime` (earliest lead time for a shot at fixed speed) and the fighter turn step (bearing clamp, homing, pilot state) | `rust/crates/vf-kernels/src/lead.rs` | `intercept_time`, `fighter_step` | `VF2Core.interceptTime`, `VF2Core.fighterVelocity` |
+| base64 encode/decode and the little-endian byte paths behind `encodeTyped`/`decodeTyped` (DataView wrap and truncation rules included) | `rust/crates/vf-kernels/src/codec.rs` | `b64_encode_at`, `b64_decode_at`, `typed_le_at` | `modular/js/06-v2-core.js` |
+| v2 boundary: arena contract, ABI generation, panic sink | `rust/crates/vf-wasm-v2/src/lib.rs` | the exports above | the v2 host bridge |
 
 `vf-kernels` has no dependencies at all, so host tests compile the identical
-algorithms natively. `vf-wasm` is the only crate that touches WebAssembly, and
-the workspace's `default-members` keeps host `cargo build`/`cargo test` off the
-`cdylib`. `rust/Cargo.lock` pins no third-party crate.
+algorithms natively. `vf-wasm` and `vf-wasm-v2` are the only crates that touch
+WebAssembly — separate `cdylib`s because the two browser modules import
+different function sets — and the workspace's `default-members` keeps host
+`cargo build`/`cargo test` off them. `rust/Cargo.lock` pins no third-party
+crate.
 
 ## Rules this port must never break
 
@@ -68,11 +97,15 @@ Each of these exists because breaking it changed or would change behaviour:
   `rust/crates/vf-kernels/tests/js_semantics.rs` pins them and
   `tools/regress_rust_kernels.mjs` compares them against the reference module on
   NaN, signed-zero and infinite records.
-* **`Math.hypot` stays an import.** It is not a wasm instruction and the browser's
-  own implementation is what the game has always used. The import is named
-  `exactHypot`, because LLVM expands a symbol literally named `hypot` into its
-  own formula. The build gate asserts the import set *and* that the import was
-  actually called during a smoke query.
+* **The browser transcendentals stay imports.** `Math.hypot`, `Math.atan2`,
+  `Math.sin` and `Math.cos` are not wasm instructions, and the browser's own
+  implementations are what the game has always used. The imports are named
+  `exactHypot`, `exactAtan2`, `exactSin` and `exactCos`, because LLVM expands a
+  symbol literally named `hypot`/`atan2`/`sin`/`cos` into its own formula. They
+  are explicitly attached to the `vf` import module — rustc links wasm with
+  `--no-implicit-imports`, so a bare declaration fails the link instead of
+  silently landing elsewhere. The build gate asserts each module's import set
+  *and* that every import was actually called during the smoke calls.
 * **`sqrt` and `floor` are declared as libm names on wasm** so the backend lowers
   them to the single `f64.sqrt`/`f64.floor` instructions. If a future toolchain
   emitted a call instead, the import-set assertion fails the build rather than
@@ -99,17 +132,20 @@ Each of these exists because breaking it changed or would change behaviour:
 
 ## Gates, with their recorded results
 
-`node tools/run_tests.mjs core` now contains two Rust steps. Raw logs for a
-completed 65-step run are under
-`_scratch/vf059/test-runs/2026-10-29T10-11-49-569Z-74236/` (every step
-`code=0`, profile `passed`; recorded against this change set with `HEAD` at
-`8e98631` and a dirty worktree).
+`node tools/run_tests.mjs core` now contains three Rust steps
+(`rust-kernel-build`, `rust-kernels`, `rust-v2-kernels`). Raw logs for a
+completed 66-step run of the current tree are under
+`_scratch/vf059/test-runs/2026-10-29T13-12-46-551Z-81340/` (every step
+`code=0`, profile `passed`). The port #1 run of 65 steps is under
+`_scratch/vf059/test-runs/2026-10-29T10-11-49-569Z-74236/` (recorded against
+that change set with `HEAD` at `8e98631` and a dirty worktree).
 
 | Gate | What it proves | Recorded result |
 |---|---|---|
-| `cargo test` (run by the build script) | JavaScript arithmetic rules and the record layout, natively, with debug integer checks on | 4 passed |
-| `rust-kernel-build` — `tools/build_rust_wasm.mjs --check` | The artifact rebuilds, its imports are exactly the two expected ones, each export carries a real code body (≥512 B), a smoke query separates two ships and really calls the hypot import, and the embedded bytes plus their source provenance are current | `bytes 11043`, `reservedBelow 16384`, `codeBytes {contacts 3279, motion 2357, neighbors 1735}`, `sources 8` |
+| `cargo test` (run by the build script) | JavaScript arithmetic rules, the record layouts and both kernel families, natively, with debug integer checks on | 14 passed (3 `js_semantics`, 1 `steering_smoke`, 10 `v2_semantics`) |
+| `rust-kernel-build` — `tools/build_rust_wasm.mjs --check` | Both artifacts rebuild from cargo; each module's imports are exactly its declared set; each export carries a real code body (steering ≥512 B, V2 ≥128 B); smoke calls separate two ships through the hypot import, split a solid 4×3×2 voxel volume into its BFS groups in visit order, round-trip base64 and all eight typed widths against the shipped JavaScript, force a fighter step through every imported transcendental, and pin the base64 rejection statuses; the embedded bytes plus their source provenance are current | `vf-wasm {bytes 11053, reservedBelow 16384}`, `vf-wasm-v2 {bytes 6760, reservedBelow 16736}`, `sources 16` |
 | `rust-kernels` — `tools/regress_rust_kernels.mjs` | Steering output equals the ordered JavaScript oracle value for value; contacts and motion equal the frozen reference module word for word, step by step through the resumable stage, with and without statics; and 288 pathological steering comparisons (NaN radii and positions, signed zeros, zero and infinite goal distance, NaN life flags, coordinates at 2^52) match the reference module exactly | `steeringComparisons 25600`, `specialCases 20`, `contactComparisons 10160`, `motionComparisons 1224`, `pathologicalComparisons 288` |
+| `rust-v2-kernels` — `tools/regress_rust_v2_kernels.mjs` | The whole exported V2 API is driven twice — once through the embedded Rust, once with `setEngine('js')` forcing the original JavaScript — and every value compared with `Object.is`: `components` over 608 random and deliberate volumes, 2,014 `interceptTime` cases through NaN, infinities and signed zeros, 10,004 fighter-step sequence values including pilot mutation order and hostile pilot states, 365 encodes and 525 decodes over a corpus of mutated hostile base64, 19 identical thrown messages, and a pinned-engine mixed-width codec sequence. The gate fails unless the kernel answered for real (`calls > 1000`) and nothing passed by quietly falling back (`fallbacks === 0`) | `groups 608`, `cells 76895`, `intercepts 2014`, `fighterSteps 10004`, `encodes 365`, `decodes 525`, `throws 19`, 0 fail |
 | `pure-steering_kernel` | The host bridge's own 101,616 accumulated steering values against the oracle, with `jsCalls: 0` on the native path | passed |
 | `pure-grid_parity` | Grid broadphase against a sort-based logic model, 2,076 checks over 6,049 actors | passed |
 | `regress_neighbor_boundaries.mjs` | 41,472 ordered cases at separation/prediction/cohesion/avoidance/hypot/culling boundaries at ±1 Float64 ULP | passed |
@@ -120,7 +156,7 @@ completed 65-step run are under
 | `steering_cache`, `physics_parity` | Cached broadphase lifecycle (4,817 comparisons); the 12 quantities that exist in both JS and WGSL | passed |
 
 Continuous integration installs the wasm target
-(`rustup target add wasm32-unknown-unknown`) and runs the same two Rust steps.
+(`rustup target add wasm32-unknown-unknown`) and runs the same three Rust steps.
 The parity step runs with `VF_REQUIRE_KERNEL_REFERENCE=1`, so a gate cannot turn
 green while skipping the reference cross-check.
 
@@ -131,7 +167,29 @@ construction, so it still tests the guarantee people care about — no peak
 allocation is retained after reset — without depending on one module's page
 count.
 
+### Defects the V2 porting gates caught
+
+* **A mirrored clamp.** The first Rust turn step read the reference's
+  `Math.max(-t, Math.min(t, d))` with the two calls swapped — an error invisible
+  on the ordinary numbers a hand check uses, and one that turns the fighter the
+  wrong way. The wasm smoke probe compared one step against the shipped
+  JavaScript, saw the sign of the turn flip, and
+  `rust/crates/vf-kernels/tests/v2_semantics.rs` now pins both a bounded turn
+  (never turning away from the desired course) and an unclamped one-step
+  landing exactly on that course.
+* **A stale view cache in the host bridge.** The bridge caches TypedArray views
+  of linear memory per call region, keyed `base:length`. A `Uint8Array` gather
+  of the decode arena (raw base64 text) was therefore handed to a later
+  `Uint16Array` gather of the same span, and `decodeTyped` read bytes back
+  where it should have read u16s. The switching parity gate did not see it —
+  switching engines rebuilds the module and flushes the cache every time — but
+  `regress_v2_core.cjs` did. The key now includes the constructor name, and the
+  parity gate carries a pinned-engine mixed-width sequence over both codec APIs
+  that was verified to catch a deliberately re-injected copy of the collision.
+
 ## Throughput
+
+### Steering and contacts
 
 `node tools/perf_kernels.mjs --repeat 11 --runs 5` gives both modules the same
 workload over the same memory image in the same process. Inside a run the fastest
@@ -164,6 +222,46 @@ Two honest notes about this table:
 
 The whole-battle effect is measured separately below rather than inferred from
 these per-call numbers.
+
+### V2 kernels
+
+This module ships a real switch, so the comparison needs no dedicated bench
+script: `setEngine('wasm')` and `setEngine('js')` run the identical exported
+function through the Rust kernel and through the original JavaScript in one
+process. Below is the same input, each engine warmed then timed (Node 22, V8,
+median of hundreds of calls).
+
+| Workload (same input, both engines, one process) | Rust vs JavaScript |
+|---|---|
+| `components`, 48×24×16 volume, 18,432 cells (0.375 ms reference) | **1.101×** |
+| `bytesToBase64`, 12 KiB | **1.588×** |
+| `base64ToBytes`, 12 KiB text | **2.586×** |
+| `encodeTyped` f32, 12 KiB payload | **1.144×** |
+| `decodeTyped` f32, 12 KiB payload | **4.067×** |
+| `interceptTime` | **0.794×** |
+| `fighterVelocity` | **0.216×** |
+
+Three honest notes:
+
+* **The batch paths win; the scalar per-call paths lose, and the cause is
+  known.** `interceptTime` and `fighterVelocity` are a handful of arithmetic
+  operations per call, while the turn step reaches out to the imported host
+  `Math.atan2`/`hypot`/`sin`/`cos` several times — by design, because
+  bit-exactness demands the browser's own values (the Rules above). For a call
+  this small, the JavaScript↔wasm boundary *is* the cost, so Rust cannot beat
+  V8's inline JavaScript there. In battle these run a bounded number of times
+  per fighter per tick; the paired whole-battle runs below show the net effect
+  within noise.
+* **`components` measured 0.577× before the bridge was fixed, and the fix is
+  instructive.** Materialising the returned groups with
+  `Array.prototype.slice.call` on the memory view cost 0.30 ms per call at
+  18k cells, where a preallocated loop costs 0.01 ms. The kernel was never the
+  bottleneck there; the JavaScript glue around it was.
+* **None of this was a reason to switch anything off.** The Rust engine is the
+  default for every wrapped function, so all existing suites exercise it
+  automatically; the reference bodies stay in the file as fallback and parity
+  oracle, and `?v2-kernel=js` or `VF_DISABLE_V2_KERNEL_WASM=1` forces the
+  reference for diagnosis.
 
 ## Whole battle: paired against the previous build
 
@@ -223,6 +321,39 @@ a fresh renderer, per sample, with page errors still accumulated by the caller) 
 flat at 22–46 MB. Other suites are unaffected — `openAppPage` keeps its previous
 behaviour.
 
+### Second pairing: the V2 kernels against the steering-Rust build
+
+The same paired harness ran again with the baseline served from a clean worktree
+of `901444a` (the steering-Rust build, its V2 module in pure JavaScript)
+against this tree (V2 kernels in Rust, default-on). Same fixture, seed, 1/60
+tick, five samples per side, software rendering.
+
+* **Default settings** (`_scratch/evidence/port2-battle-paired-symmetric.json`):
+  0 fails; all ten samples — five per side — again produced the identical
+  complete saved-state fingerprint
+  `3f134c6b37a3b3ac3a04b5439b2fafe036017fcfb35e3ad85e68236abb5a4b26` while the
+  candidate answered voxel grouping, leading, fighter turns and codec bytes
+  from the Rust module throughout.
+* **Engine-experiment flags on** (`_scratch/evidence/port2-battle-kernel-on.json`):
+  0 fails; simulation median 4.013 ms/tick baseline against 4.098 candidate
+  (−2.1%), render and HUD inside each other's ranges. A −2.1% reading on a
+  metric whose run-to-run spread on this host is several percent is recorded as
+  noise, not measured penalty; the per-call table above is where any real
+  scalar overhead shows up first.
+
+Two test corrections came out of this pairing and are part of the change:
+
+* `regress_battle_perf.mjs` applied `VF_V2_KERNELS` to the candidate only, so
+  the saved-state comparison dutifully reported the saved engine-flag field
+  itself (`…v2.engine.lazyMaterial false vs true`) as a battle divergence. The
+  flags are comparison settings — each side runs its own implementation behind
+  them — so both variants now receive them.
+* `regress_v2.mjs` still expected 25 selectable factions; the game gained a
+  26th (`gravetide`) in `e5415b0` and the suite was never updated. It fails
+  identically at unmodified `HEAD` — verified against a clean probe worktree —
+  so it was a stale test, not a port regression, and the expectation now
+  includes `gravetide`.
+
 ## Build and run
 
 Prerequisites: Node.js 22+, Python 3 for the single-file builder, and Rust with
@@ -231,25 +362,30 @@ the WebAssembly target. On Windows `cargo` installs into
 
 ```bash
 rustup target add wasm32-unknown-unknown   # once
-node tools/build_rust_wasm.mjs             # host tests, rebuild, verify, embed
-node tools/build_rust_wasm.mjs --check     # CI gate: exit 1 if the embed is stale
-node tools/regress_rust_kernels.mjs        # bit-exact parity gate (see above)
+node tools/build_rust_wasm.mjs             # host tests, rebuild, verify, embed both
+node tools/build_rust_wasm.mjs --check     # CI gate: exit 1 if either embed is stale
+node tools/regress_rust_kernels.mjs        # steering/contact bit-exact parity gate
+node tools/regress_rust_v2_kernels.mjs     # V2 bit-exact parity gate
 node tools/perf_kernels.mjs --runs 5       # matched-throughput comparison
 python tools/build_monolith.py             # regenerate the single-file build
-npm --prefix tools run test:core           # everything, including both Rust steps
+python tools/build_monolith.py --manifest tools/build_manifest.json
+npm --prefix tools run test:core           # everything, including all three Rust steps
 ```
 
 `tools/build_rust_wasm.mjs` is the only supported way to change the embedded
-bytes. Never hand-edit between the `BEGIN/END GENERATED STEERING WASM` markers:
-the embed is a decimal byte list whose provenance line is what makes a stale
-artifact detectable.
+bytes. Never hand-edit between either pair of generated markers (`STEERING
+WASM` and `V2 WASM`): each embed is a decimal byte list whose provenance line
+is what makes a stale artifact detectable.
 
-To build only the wasm module directly:
+To build only the wasm modules directly:
 
 ```bash
 cargo build --manifest-path rust/Cargo.toml -p vf-wasm \
   --target wasm32-unknown-unknown --release
 # rust/target/wasm32-unknown-unknown/release/vf_kernels_wasm.wasm
+cargo build --manifest-path rust/Cargo.toml -p vf-wasm-v2 \
+  --target wasm32-unknown-unknown --release
+# rust/target/wasm32-unknown-unknown/release/vf_kernels_v2_wasm.wasm
 cargo test  --manifest-path rust/Cargo.toml              # host tests only
 ```
 
@@ -265,8 +401,19 @@ one:
 - [ ] the host bridge in `modular/js/09-performance-core.js` (packing actors into
       records and reading the eight output slots). It stays JavaScript while the
       simulation core is JavaScript; it is the ABI, not the maths
-- [ ] `modular/js/06-v2-core.js` pure kernels (target buckets, threat queries,
-      team buckets)
+- [x] `modular/js/06-v2-core.js` numeric kernels — ported, shipped, gated:
+      six-neighbour hull grouping (`components`), target leading
+      (`interceptTime`), the fighter turn step (`fighterVelocity`) and the byte
+      paths behind `bytesToBase64`, `base64ToBytes`, `encodeTyped` and
+      `decodeTyped`. What cannot execute inside WebAssembly was not wrapped:
+      `gridNear` (caller object arrays), `forkHull`/`writableMaterial`
+      (object-sharing semantics), `readBounded`/`compressionWorker` (streams
+      and a Worker) and `memoryOf` remain verbatim original JavaScript. The
+      bridge routes to the kernel where one exists and falls back to the
+      untouched reference bodies otherwise, reports itself through
+      `VF2Core.kernels()` (engine, reason, call and fallback counters), and
+      `VF2Core.setEngine('js')`, `?v2-kernel=js` or
+      `VF_DISABLE_V2_KERNEL_WASM=1` force the reference for diagnosis
 - [ ] `modular/js/05-save-codec.js` (capture/apply codecs; the golden-save gates
       are the parity oracle here)
 - [ ] `modular/js/10-component-core.js` (component, thruster and mount maths)
@@ -278,17 +425,19 @@ one:
       JavaScript by design; the browser target is Rust → WebAssembly for the
       simulation, with the existing shell kept
 
-Suggested next order, cheapest parity first: `06-v2-core.js` pure kernels (they
-already have pure Node suites that can serve as oracles), then
-`05-save-codec.js`, then `10-component-core.js`, then the doctrine modules, and
-the `03-main.js` tick core last, because that is where the fixed tick order, RNG
+Step one of that order — the `06-v2-core.js` numeric kernels — is done. The
+live next step is `05-save-codec.js` (the golden-save gates are its parity
+oracle), then `10-component-core.js`, then the doctrine modules, and the
+`03-main.js` tick core last, because that is where the fixed tick order, RNG
 consumption and the golden-round fingerprints have the most to say.
 
 For each further kernel the recipe is the same one used here: copy the frozen
-reference into the port notes, port it into `vf-kernels`, export it in `vf-wasm`
-under the same calling convention, extend `regress_rust_kernels.mjs` with a
-value-for-value comparison *before* claiming the port, rebuild the embed, then
-run the affected browser suites.
+reference into the port notes, port it into `vf-kernels`, export it under the
+same calling convention, extend the module's parity gate
+(`regress_rust_kernels.mjs` for steering and contacts,
+`regress_rust_v2_kernels.mjs` for the V2 module) with a value-for-value
+comparison *before* claiming the port, rebuild the embed, then run the affected
+browser suites.
 
 ## Historical documents
 

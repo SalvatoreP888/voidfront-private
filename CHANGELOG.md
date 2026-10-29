@@ -1,5 +1,49 @@
 # Voidfront — Changelog
 
+## 2026-10-29 — The V2 core kernels are now Rust too (voxel grouping, leading, fighter turns, codecs)
+
+- A second Rust `cdylib` (`rust/crates/vf-wasm-v2` over new `topology`, `lead`
+  and `codec` modules in `vf-kernels`) now answers the numeric kernels of
+  `06-v2-core.js`: six-neighbour voxel hull grouping, target-leading intercept
+  time, the fighter turn step, and the compact base64/little-endian byte paths
+  behind `encodeTyped`/`decodeTyped`. The 6,760-byte artifact is embedded
+  between new `BEGIN/END GENERATED V2 WASM` markers in `modular/js/06-v2-core.js`
+  with its source SHA-256 and toolchain, and it is the default engine; the
+  untouched JavaScript bodies stay in the file as fallback and parity oracle.
+  Functions that pass host objects around (`gridNear`, `forkHull`/
+  `writableMaterial`, `readBounded`/`compressionWorker`, `memoryOf`) cannot run
+  inside WebAssembly and were not wrapped.
+- Parity is bit-exact (`Object.is`, no tolerance) and gated by
+  `node tools/regress_rust_v2_kernels.mjs`, wired into `test:core` and CI as
+  `rust-v2-kernels`: 608 volumes / 76,895 cells of `components` order, 2,014
+  intercept cases through NaN and infinities, 10,004 fighter-step sequence
+  values with pilot mutation order, 365 encodes and 525 decodes over a corpus
+  of hostile base64, 19 identical thrown messages, and a pinned-engine mixed
+  codec sequence; the gate fails unless the kernel answered (`calls > 1000`)
+  and nothing fell back (`fallbacks === 0`). `cargo test` is up to 14 tests,
+  including the turn-clamp orientation the wasm smoke probe caught mirrored.
+- The gates also caught a real host-bridge defect: the linear-memory view cache
+  was keyed per region without the element type, so a byte gather could be
+  served where a u16 gather was requested. Fixed with a constructor-qualified
+  key, and the pinned-engine section of the gate was verified to catch a
+  deliberately re-injected copy of the bug.
+- Measured per call (same process, engine switch, warm medians): hull grouping
+  **1.101×** (0.577× until the bridge's group materialisation — 0.30 ms of
+  `slice.call` per call at 18k cells — became a preallocated loop), base64
+  encode **1.588×** / decode **2.586×**, typed-array decode **4.067×**; the two
+  scalar kernels are slower per call (**0.794×** and **0.216×**) because
+  bit-exactness forces their maths through host imports and a few nanoseconds
+  of arithmetic cannot pay for the boundary — reported honestly, with a
+  whole-battle effect inside noise.
+- Whole battle paired against `901444a`: all ten samples again the identical
+  saved-state fingerprint (`3f134c6b…4b26`) with the Rust V2 kernels answering,
+  0 fails both with default settings and with the v2 engine-experiment flags —
+  which the A/B harness now applies to both variants, after candidate-only
+  application made the saved flag field itself read as a battle divergence.
+  The core profile is 66/66, and the browser V2 suite is green after a stale
+  25-faction expectation (the game has had 26 factions since `e5415b0`) was
+  corrected — verified stale at unmodified `HEAD` first.
+
 ## 2026-10-29 — The simulation kernels are now Rust (same battles, bit for bit)
 
 - The steering/contact WebAssembly is compiled from a first-party Rust workspace

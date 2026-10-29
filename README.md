@@ -223,16 +223,19 @@ The builder normalizes line endings (LF) so Windows and Unix checkouts produce
 identical bytes. See `docs/RELEASING.md`.
 
 The simulation kernels are Rust compiled to WebAssembly and embedded in
-`modular/js/09-performance-core.js`, so rebuilding them is a separate step that
-must run **before** the single-file build:
+`modular/js/09-performance-core.js` (steering and contacts) and
+`modular/js/06-v2-core.js` (voxel topology, target leading, fighter turns,
+compact codecs), so rebuilding them is a separate step that must run **before**
+the single-file build:
 
 ```bash
 rustup target add wasm32-unknown-unknown   # once, needs Rust with the wasm target
-node tools/build_rust_wasm.mjs             # host tests, rebuild, verify, embed
-node tools/build_rust_wasm.mjs --check     # CI gate: exit 1 if the embed is stale
+node tools/build_rust_wasm.mjs             # host tests, rebuild, verify, embed both
+node tools/build_rust_wasm.mjs --check     # CI gate: exit 1 if either embed is stale
 ```
 
-Never hand-edit between the `BEGIN/END GENERATED STEERING WASM` markers.
+Never hand-edit between the `BEGIN/END GENERATED STEERING WASM` or
+`BEGIN/END GENERATED V2 WASM` markers.
 [Rust migration](docs/RUST_MIGRATION.md) documents the port map, parity gates,
 measured throughput and the remaining non-Rust modules.
 
@@ -282,12 +285,14 @@ node tools/serve.mjs 8742
 # In a second terminal, with CHROME_BIN set when needed:
 VF_BASE_URL=http://127.0.0.1:8742/ node tools/regress_alpha.mjs
 VF_REQUIRE_KERNEL_REFERENCE=1 node tools/regress_rust_kernels.mjs  # Rust kernel bit-parity
+node tools/regress_rust_v2_kernels.mjs                             # Rust V2 kernel bit-parity
 node tools/perf_kernels.mjs --repeat 11 --runs 5                   # Rust vs frozen reference
 ```
 
-`regress_rust_kernels.mjs` needs no server or browser; with
-`VF_REQUIRE_KERNEL_REFERENCE=1` it refuses to pass while skipping the frozen
-reference cross-check.
+`regress_rust_kernels.mjs` and `regress_rust_v2_kernels.mjs` need no server or
+browser; with `VF_REQUIRE_KERNEL_REFERENCE=1` the former refuses to pass while
+skipping the frozen reference cross-check, and the latter compares the embedded
+Rust against the shipped JavaScript reference in one process.
 
 The server resolves `modular/` relative to its own file; `VF_SERVE_ROOT` selects
 another root when needed. Run browser jobs in the foreground, serially, and stop
