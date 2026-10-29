@@ -2,11 +2,12 @@
 //!
 //! This crate is the native implementation of the ordered Float64 steering and
 //! contact kernels that previously shipped as an AssemblyScript-compiled blob,
-//! and of the deterministic voxel/save kernels of `modular/js/06-v2-core.js`
-//! ([`topology`], [`lead`], [`codec`]). Behaviour is a 1:1 port of the frozen
-//! references (`tools/fixtures/vf056-steering-kernel.ts` and the shipped
-//! JavaScript itself); the parity gate is the repository's own bit-exact oracle
-//! (`Object.is` on every value), not a tolerance.
+//! of the deterministic voxel/save kernels of `modular/js/06-v2-core.js`
+//! ([`topology`], [`lead`], [`codec`]), and of the component-drive kernels of
+//! `modular/js/10-component-core.js` ([`drive`]). Behaviour is a 1:1 port of
+//! the frozen references (`tools/fixtures/vf056-steering-kernel.ts` and the
+//! shipped JavaScript itself); the parity gate is the repository's own
+//! bit-exact oracle (`Object.is` on every value), not a tolerance.
 //!
 //! Design constraints that the port must never violate:
 //!
@@ -38,6 +39,7 @@
 
 pub mod codec;
 pub mod contacts;
+pub mod drive;
 pub mod js;
 pub mod lead;
 pub mod mem;
@@ -46,6 +48,11 @@ pub mod topology;
 
 pub use codec::{b64_decode, b64_encode, le, le_size, typed_le, DECODE_INVALID, DECODE_LENGTH, DECODE_OK};
 pub use contacts::{contacts, motion};
+pub use drive::{
+    drive_build, drive_solve, mass_geometry, part_health, part_outputs, output_slot,
+    DRIVE_AXIS_STRIDE, DRIVE_BLOCK_HEADER, DRIVE_BLOCK_RESULT, DRIVE_MIRROR_STRIDE,
+    DRIVE_PART_SLOTS, OUTPUT_COUNT, OUTPUT_PART_SLOTS,
+};
 pub use js::{EuclideanHypot, HostJsMath, Hypot, Trig};
 pub use lead::{fighter_slot, fighter_step, intercept_time, FIGHTER_OUTPUT_SLOTS};
 pub use mem::{record, Mem};

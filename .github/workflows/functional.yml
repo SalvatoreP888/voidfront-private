@@ -425,6 +425,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node tools/regress_rust_v2_kernels.mjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/regress_rust_drive_kernels.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node tools/regress_steering_kernel.mjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node tools/regress_v2_core.cjs

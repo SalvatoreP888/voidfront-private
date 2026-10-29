@@ -1,0 +1,13 @@
+[package]
+name = "vf-wasm-drive"
+version = "0.1.0"
+edition = "2021"
+description = "WebAssembly shell exposing Voidfront's Rust component-drive kernels to 10-component-core.js."
+license = "MIT"
+
+[dependencies]
+vf-kernels = { path = "../vf-kernels" }
+
+[lib]
+name = "vf_kernels_drive_wasm"
+crate-type = ["cdylib"]

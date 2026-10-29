@@ -1,6 +1,6 @@
 // Builds the Rust simulation kernels and embeds them for offline/standalone play.
 //
-// Two artifacts are produced from one workspace, both Rust `cdylib`s for
+// Three artifacts are produced from one workspace, all Rust `cdylib`s for
 // wasm32-unknown-unknown:
 //
 //   * `vf-wasm` — the ordered steering/contact/motion kernels, embedded between
@@ -9,22 +9,28 @@
 //   * `vf-wasm-v2` — the voxel topology, target-leading, fighter-turn and
 //     compact-codec kernels, embedded between the markers in
 //     `modular/js/06-v2-core.js`.
+//   * `vf-wasm-drive` — the component health fold, doctrine outputs, mass
+//     geometry and the drive build/solve kernels, embedded between the markers
+//     in `modular/js/10-component-core.js`.
 //
 // Two ways to fail produce a module that still compiles and still exports the
 // right names, so both are checked here rather than trusted:
 //
 //   * The module's own data or stack growing into the arenas the host addresses
-//     at fixed offsets from address 0 (both hosts start their arenas at 65536).
+//     at fixed offsets from address 0 (all three hosts start their arenas at
+//     65536).
 //     The kernel would then read its own frames as input data.
 //     `vf_reserved_below` reports the reservation and it must stay below the
 //     first arena.
 //   * An export folding into an abort stub because one of its entry conditions
 //     became provably false. The exports are therefore required to carry real
 //     code bodies, and smoke calls have to push a ship apart, split a voxel
-//     volume and round-trip bytes bit-exactly against the shipped JavaScript
-//     reference — a stub cannot do any of those. The browser maths imports must
+//     volume, round-trip bytes bit-exactly against the shipped JavaScript
+//     reference and drive a hull's actuators bit-exactly against it — a stub
+//     cannot do any of those. The browser maths imports must
 //     also be observed in use, so the distance and turn maths cannot be quietly
-//     replaced by different formulas.
+//     replaced by different formulas (the drive module imports no transcenden-
+//     tals at all, and its gate asserts exactly that).
 //
 // Run with `--check` to fail on a stale embed without rewriting it.
 import assert from 'node:assert/strict';
@@ -309,13 +315,187 @@ const v2Instance = new WebAssembly.Instance(new WebAssembly.Module(v2Bytes), {
     codeBytes: Object.fromEntries(v2.codeBytes)});
 }
 
+// ---------------------------------------------------------- module 3: drive ---
+// The component-drive kernels: the oracle is the shipped component module with
+// its own bridge disabled, exactly as the V2 smoke disables the V2 bridge.
+process.env.VF_DISABLE_DRIVE_KERNEL_WASM = '1';
+const driveRef = createRequire(import.meta.url)('../modular/js/10-component-core.js');
+assert.equal(driveRef.kernels().engine, 'js-reference', 'the drive reference oracle must run pure JavaScript');
+const driveAssets = createRequire(import.meta.url)('../modular/js/07-v2-assets.js');
+
+const driveBytes = fs.readFileSync(path.join(root, ARTIFACTS, 'vf_kernels_drive_wasm.wasm'));
+const drive = structure(driveBytes);
+assert.deepEqual(drive.imports.map(entry => `${entry.module}.${entry.field}`).sort(), ['env.abort'],
+  'the drive kernel must import only the host trap (sqrt is a wasm instruction; no transcendentals are used)');
+assert.deepEqual(drive.shape, ['function:drive_build', 'function:drive_solve', 'function:mass_geometry',
+  'function:part_health', 'function:part_outputs', 'function:vf_drive_abi', 'function:vf_reserved_below',
+  'memory:memory'], 'the drive kernel export surface changed shape');
+for (const kernel of ['drive_build', 'drive_solve', 'part_health', 'part_outputs', 'mass_geometry']) {
+  const size = drive.codeBytes.get(kernel);
+  assert.ok(size >= 128, `${kernel} has a ${size}-byte code body; it folded away instead of computing`);
+}
+
+let driveAborted = null;
+const driveInstance = new WebAssembly.Instance(new WebAssembly.Module(driveBytes), {
+  env: {abort() { driveAborted = Error('drive kernel aborted its own input'); throw driveAborted; }},
+});
+{
+  const ex = driveInstance.exports;
+  assert.equal(ex.vf_drive_abi(), 1, 'drive kernel ABI generation changed');
+  const reserved = ex.vf_reserved_below();
+  assert.ok(reserved <= 65536, `drive module reserves ${reserved} bytes and overlaps the host arena at 65536`);
+  ex.memory.grow(16);
+
+  // The reference's own outputs kind coding (the exclusive name tests of
+  // `outputs` in 10-component-core.js, folded into one number).
+  const outKind = p => p.kind === 'thruster' && p.rotation === 0 ? 1 : p.kind === 'maneuver' ? 2
+    : p.kind === 'shield' ? 3 : p.kind === 'bridge' ? 4 : p.kind === 'reactor' ? 5 : p.kind === 'hangar' ? 6
+    : p.kind === 'ammo' ? 7 : p.kind === 'warp' ? 8 : p.kind === 'sensor' ? 9 : p.kind === 'crew' ? 10
+    : p.kind === 'battery' ? 11 : p.kind === 'cooler' ? 12 : p.kind === 'repair' ? 13 : 0;
+  const same = (a, b) => Object.is(a, b) || (Number.isNaN(a) && Number.isNaN(b));
+
+  // A fixture hull with an offset engine and two jets (the regress_thrusters
+  // shape) plus two preset hulls for catalog breadth.
+  const fixture = () => {
+    const bp = driveRef.blank('aegis', 'frigate');
+    bp.width = 12; bp.height = 12;
+    const parts = [{kind: 'reactor', x: 5, y: 4, rotation: 0}, {kind: 'bridge', x: 8, y: 4, rotation: 0},
+      {kind: 'thruster', x: 1, y: 2, rotation: 0}, {kind: 'maneuver', x: 2, y: 1, rotation: 0},
+      {kind: 'maneuver', x: 2, y: 10, rotation: 2}];
+    const used = new Set();
+    for (const p of parts) {
+      const s = driveRef.size(p);
+      for (let y = p.y; y < p.y + s.h; y++) for (let x = p.x; x < p.x + s.w; x++) used.add(x + 12 * y);
+    }
+    for (let y = 0; y < 12; y++) for (let x = 0; x < 12; x++) if (!used.has(x + 12 * y)) parts.push({kind: 'frame', x, y, rotation: 0});
+    bp.parts = parts;
+    return driveRef.compile(bp, {team: 0, radius: 30});
+  };
+  const models = [fixture(),
+    driveRef.compile(driveRef.preset('aegis', 'frigate', driveAssets), {team: 0, radius: 12}),
+    driveRef.compile(driveRef.preset('martian', 'destroyer', driveAssets), {team: 1, radius: 18})];
+
+  for (const [tag, model] of models.entries()) {
+    const bp = model.blueprint, n = bp.parts.length, plane = model.plane, cells = plane * model.nz;
+    let at = 0;
+    const take = (bytes, align = 8) => { at = (at + align - 1) & -align; const start = at; at += bytes; return start; };
+    const base = 65536;
+    const matAt = take(cells), hpAt = take(cells), densityAt = take(cells * 8), cellAt = take(plane * 4),
+      hpOfPartAt = take(n * 8), sumsAt = take(n * 8), capAt = take(n * 8),
+      outPackAt = take(n * 40 + 64), outValsAt = take(144), drivePackAt = take(n * 56 + 64),
+      mirrorAt = take(n * 128 + 64), axisAt = take(n * 64 + 64), tailAt = take(128), geomAt = take(64),
+      solveAt = take((12 + 10 * n) * 8 + 64);
+    assert.ok(base + at <= ex.memory.buffer.byteLength, `smoke arena needs grow() past ${base + at}`);
+
+    // mass_geometry, bit for bit against the reference's WeakMap entry.
+    new Float64Array(ex.memory.buffer, base + densityAt, cells).set(model.componentDensity);
+    new Uint8Array(ex.memory.buffer, base + matAt, cells).set(model.mat);
+    ex.mass_geometry(base + matAt, cells, base + densityAt, model.nx, model.ny, plane, model.cs, base + geomAt);
+    const geometry = driveRef.massGeometry(model);
+    const got = new Float64Array(ex.memory.buffer, base + geomAt, 4);
+    ['mass', 'cx', 'cy', 'polar'].forEach((field, i) =>
+      assert.ok(same(got[i], geometry[field]), `${tag} mass_geometry.${field}: ${got[i]} vs ${geometry[field]}`));
+
+    // part_outputs: pristine, and with a hostile health vector.
+    const outvecs = [bp.parts.map(() => 1),
+      bp.parts.map((_, i) => [1, 0.5, 0.25, 0.24999999999999997, 0, -0, NaN, -1, Infinity][i % 9])];
+    for (const [vi, healths] of outvecs.entries()) {
+      const pack = new Float64Array(ex.memory.buffer, base + outPackAt, n * 5);
+      for (let i = 0; i < n; i++) {
+        const c = driveRef.catalog[bp.parts[i].kind], b = i * 5;
+        pack[b] = c.generation; pack[b + 1] = c.power; pack[b + 2] = healths[i];
+        pack[b + 3] = outKind(bp.parts[i]); pack[b + 4] = driveRef.weapons[bp.parts[i].kind] ? 1 : 0;
+      }
+      ex.part_outputs(base + outPackAt, n, base + outValsAt);
+      const want = driveRef.outputs(bp, healths);
+      const v = new Float64Array(ex.memory.buffer, base + outValsAt, 17);
+      ['generation', 'demand', 'power', 'thrust', 'turn', 'shield', 'bridge', 'core', 'hangar', 'ammo',
+        'warp', 'sensor', 'crew', 'battery', 'cooling', 'weaponsAlive', 'repair']
+        .forEach((field, i) => assert.ok(same(v[i], want[field]), `${tag}/${vi} outputs.${field}: ${v[i]} vs ${want[field]}`));
+    }
+
+    // part_health: intact volume, a damaged volume, and a truncated volume
+    // (out-of-range hp reads poison the sum with NaN in both engines).
+    const healthy = bp.parts.map(() => 1);
+    new Int32Array(ex.memory.buffer, base + cellAt, plane).set(model.partAt);
+    const hpOfPart = new Float64Array(ex.memory.buffer, base + hpOfPartAt, n);
+    for (let k = 0; k < n; k++) hpOfPart[k] = driveRef.catalog[bp.parts[k].kind].hp;
+    const checkHealth = (vi, matView, hpView) => {
+      new Uint8Array(ex.memory.buffer, base + matAt, matView.length).set(matView);
+      new Uint8Array(ex.memory.buffer, base + hpAt, hpView.length).set(hpView);
+      ex.part_health(base + cellAt, plane, model.nz, plane, base + hpOfPartAt, n,
+        base + matAt, matView.length, base + hpAt, hpView.length, base + sumsAt, base + capAt);
+      const want = driveRef.health(model, {mat: matView, hp: hpView});
+      const sums = new Float64Array(ex.memory.buffer, base + sumsAt, n);
+      for (let k = 0; k < n; k++)
+        assert.ok(same(sums[k], want[k]), `${tag} health/${vi} part ${k}: ${sums[k]} vs ${want[k]}`);
+    };
+    checkHealth('full', model.mat, model.hp);
+    const hurt = Uint8Array.from(model.hp);
+    for (let i = 0; i < hurt.length; i += 3) hurt[i] = (hurt[i] >> 1) & 0xff;
+    checkHealth('hurt', model.mat, hurt);
+    checkHealth('short', model.mat.subarray(0, cells - 7), model.hp.subarray(0, cells - 3));
+
+    // drive_build against the reference propulsion, then drive_solve for
+    // several demands, results and throttles compared with Object.is.
+    for (const [mult, hx, hy, power] of [[1, 80, 5, 1], [0, 0, 0, 0], [2, -100, 50, 0.5]]) {
+      const healths = healthy;
+      const pack = new Float64Array(ex.memory.buffer, base + drivePackAt, n * 7);
+      for (let i = 0; i < n; i++) {
+        const p = bp.parts[i], s = driveRef.size(p), b = i * 7;
+        pack[b] = p.x; pack[b + 1] = p.y; pack[b + 2] = s.w; pack[b + 3] = s.h; pack[b + 4] = p.rotation;
+        pack[b + 5] = p.kind === 'thruster' ? 1 : p.kind === 'maneuver' ? 2 : 0;
+        pack[b + 6] = healths[i];
+      }
+      const normal = driveRef.outputs(bp);
+      const cx = geometry.cx, cy = geometry.cy;
+      const axes = ex.drive_build(base + drivePackAt, n, model.nx, model.ny, model.cs,
+        100, 10, 1, geometry.mass, geometry.polar, cx, cy, normal.thrust, normal.turn,
+        base + mirrorAt, base + axisAt, base + tailAt);
+      const wantDrive = driveRef.propulsion(model, healths, {mass: 100, acceleration: 10, turn: 1, cx, cy});
+      assert.equal(axes, wantDrive.axes.length, `${tag} drive axis count ${axes} vs ${wantDrive.axes.length}`);
+      const tail = new Float64Array(ex.memory.buffer, base + tailAt, 9);
+      assert.ok(same(tail[1], wantDrive.forceScale), `${tag} forceScale`);
+      assert.ok(same(tail[2], wantDrive.torqueScale), `${tag} torqueScale`);
+      for (let j = 0; j < 6; j++)
+        assert.ok(same(tail[3 + j], wantDrive.inverse[j]), `${tag} inverse[${j}]: ${tail[3 + j]} vs ${wantDrive.inverse[j]}`);
+      const mirror = new Float64Array(ex.memory.buffer, base + mirrorAt, axes * 8);
+      for (let q = 0; q < axes; q++) {
+        const w = wantDrive.axes[q], m = q * 8;
+        assert.ok(mirror[m] === w.part && same(mirror[m + 1], w.x) && same(mirror[m + 2], w.y)
+          && same(mirror[m + 3], w.torque) && same(mirror[m + 4], w.a) && same(mirror[m + 5], w.b)
+          && same(mirror[m + 6], w.c) && (mirror[m + 7] !== 0) === w.positive, `${tag} axis ${q} disagrees`);
+      }
+      // Solve block: header, packed axes, throttles and result in one region.
+      const block = new Float64Array(ex.memory.buffer, base + solveAt, 8 + 5 * axes + 4);
+      block[0] = tail[1]; block[1] = tail[2];
+      block.set(tail.subarray(3, 9), 2);
+      block.set(new Float64Array(ex.memory.buffer, base + axisAt, axes * 4), 8);
+      ex.drive_solve(base + solveAt, axes, hx * mult, hy, 20 * mult, power);
+      const out = driveRef.solvePropulsion(wantDrive, hx * mult, hy, 20 * mult, power);
+      const gotOut = [block[8 + 5 * axes], block[9 + 5 * axes], block[10 + 5 * axes], block[11 + 5 * axes]];
+      [out.x, out.y, out.torque, out.effort].forEach((w, j) =>
+        assert.ok(same(gotOut[j], w), `${tag} solve result ${j}: ${gotOut[j]} vs ${w}`));
+      const u = new Float64Array(ex.memory.buffer, base + solveAt + (8 + 4 * axes) * 8, axes);
+      for (let i = 0; i < axes; i++)
+        assert.ok(same(u[i], wantDrive.throttles[i]), `${tag} solve throttle ${i}: ${u[i]} vs ${wantDrive.throttles[i]}`);
+    }
+  }
+  assert.equal(driveAborted, null, String(driveAborted && driveAborted.message));
+  reports.push({module: 'vf-wasm-drive', bytes: driveBytes.length, reservedBelow: reserved,
+    codeBytes: Object.fromEntries(drive.codeBytes)});
+}
+
 // ------------------------------------------------------------- provenance ----
 // Hashes everything that produces these bytes, so a source edit cannot ship an
 // artifact that still matches a stale recorded hash.
 const readLF = file => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
 const sourceFiles = new Set(['rust/crates/vf-wasm/build.rs', 'rust/crates/vf-wasm/Cargo.toml',
-  'rust/crates/vf-wasm-v2/build.rs', 'rust/crates/vf-wasm-v2/Cargo.toml', 'rust/crates/vf-kernels/Cargo.toml']);
-for (const dir of ['rust', 'rust/crates/vf-kernels/src', 'rust/crates/vf-wasm/src', 'rust/crates/vf-wasm-v2/src']) {
+  'rust/crates/vf-wasm-v2/build.rs', 'rust/crates/vf-wasm-v2/Cargo.toml',
+  'rust/crates/vf-wasm-drive/build.rs', 'rust/crates/vf-wasm-drive/Cargo.toml',
+  'rust/crates/vf-kernels/Cargo.toml']);
+for (const dir of ['rust', 'rust/crates/vf-kernels/src', 'rust/crates/vf-wasm/src',
+  'rust/crates/vf-wasm-v2/src', 'rust/crates/vf-wasm-drive/src']) {
   for (const entry of fs.readdirSync(path.join(root, dir), {withFileTypes: true})) {
     if (entry.isFile() && /\.(rs|toml)$/.test(entry.name)) sourceFiles.add(path.join(dir, entry.name));
   }
@@ -331,6 +511,7 @@ const provenance = `Source SHA-256: ${digest.digest('hex')}; ${toolchain}; `
 const embeds = [
   {target: 'modular/js/09-performance-core.js', marker: 'STEERING WASM', name: 'STEERING_WASM', bytes: steeringBytes},
   {target: 'modular/js/06-v2-core.js', marker: 'V2 WASM', name: 'V2_WASM', bytes: v2Bytes},
+  {target: 'modular/js/10-component-core.js', marker: 'DRIVE WASM', name: 'DRIVE_WASM', bytes: driveBytes},
 ];
 for (const {target, marker, name, bytes} of embeds) {
   const block = `// BEGIN GENERATED ${marker}\n // ${provenance}\n`
