@@ -11,7 +11,7 @@
     "modular/js/01-compute.js": "b7b6c38a2ad47aaa062c1bd63803d71125a418477b0691b07366f689de29b933",
     "modular/js/02-renderer.js": "1dc65fa4db96dc3c2265de924d9fe02f2b9e3c3e9f21f4b7f6423ed163ea57b4",
     "modular/js/04-engine-core.js": "cdaecf2e14a18c72e49423a652a89f14d2b33dc069b3962eefeac17bef452d9e",
-    "modular/js/06-v2-core.js": "a3f7426244f781c92f8e4e0e6a135cecd8e9c10c584c6e6b99100b2301c3dfcf",
+    "modular/js/06-v2-core.js": "4a664425606b3b9e6274f7fc3815c0235729bc1248070a4cc98b10814172b06e",
     "modular/js/24-faction-expansion.js": "a93df7a6446e38393532f77e9b7e1223c7fc1e2b01356d46afe2809753d2165a",
     "modular/js/27-frontier-fleet.js": "f80849846d43a2c0772da7e0f9c3d3082dc99e2f671ba789459bd8b3d8a294be",
     "modular/js/28-prismatic-synod.js": "3a3059d36e9d559ca25b0c1bb65c37ecf056de6bc0836a3651ed1b1606228ebd",
@@ -23,9 +23,9 @@
     "modular/js/33-sci-fi-fleets.js": "450ecf6908afc3edbfc4ee0025e6839f81988537de9214db45f975b1aede356f",
     "modular/js/05-save-codec.js": "354a3a5c2b384a9332234c90e9aed88639f1994b5e8018ade5c297b1b2e1745b",
     "modular/js/07-v2-assets.js": "6edf5e9194ac1ded61b0e54dfd49d96a3cf705a38e772cfe2a637a7040208903",
-    "modular/js/09-performance-core.js": "9b5d912f3450aee12207b84b90c4ba7e61ee2eca75c371e1887337bae46f1c58",
+    "modular/js/09-performance-core.js": "a7a453ff6c4ad4d93bf24cbfe458f330f4d77126f24c71e914d8a29042bcda6d",
     "modular/js/38-fleet-hulls.js": "554c2d29bf5752a0d9c93a1101356534d49fbb0d44dc892d6123f354ef6a343c",
-    "modular/js/10-component-core.js": "ed70f646cc2d7247ab7b7a748db1fcc68f0ff1ae67e1bfab7b8987aad95d9a50",
+    "modular/js/10-component-core.js": "ee324133943c665bdda79da24b302b97a38f7604f6da49eeded08f57d4f561d5",
     "modular/js/12-battle-pacing.js": "28bfe34292185254904f60a1e7d991153b091db8ae4dac1846bfbde104f08ff7",
     "modular/js/13-combat-refinement.js": "99ec32553c79a1ddc8cd34fa28d1da3beba353cf6797a25d495757e89872b5f1",
     "modular/js/14-veyra.js": "3eb6fbef958b42377eb4a75775c0baa89370d29f4279ebca7ab69f25569e1bbc",
@@ -56,7 +56,7 @@
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "109e757c206bacb702fc9b8cc1d7a9dbf3cb74a021a253aaf421fe34114b6f99",
-    "chars": 2070203
+    "sha256": "1f7fd4983015e6cda0a16091fe1648694d0df14daecb6e07b7b765de8049bee4",
+    "chars": 2113667
   }
 }
