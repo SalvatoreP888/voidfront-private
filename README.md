@@ -223,19 +223,21 @@ The builder normalizes line endings (LF) so Windows and Unix checkouts produce
 identical bytes. See `docs/RELEASING.md`.
 
 The simulation kernels are Rust compiled to WebAssembly and embedded in
-`modular/js/09-performance-core.js` (steering and contacts) and
+`modular/js/09-performance-core.js` (steering and contacts),
 `modular/js/06-v2-core.js` (voxel topology, target leading, fighter turns,
-compact codecs), so rebuilding them is a separate step that must run **before**
-the single-file build:
+compact codecs) and `modular/js/10-component-core.js` (component health,
+doctrine outputs, mass geometry, drive build and the per-tick throttle solve),
+so rebuilding them is a separate step that must run **before** the single-file
+build:
 
 ```bash
 rustup target add wasm32-unknown-unknown   # once, needs Rust with the wasm target
-node tools/build_rust_wasm.mjs             # host tests, rebuild, verify, embed both
-node tools/build_rust_wasm.mjs --check     # CI gate: exit 1 if either embed is stale
+node tools/build_rust_wasm.mjs             # host tests, rebuild, verify, embed all three
+node tools/build_rust_wasm.mjs --check     # CI gate: exit 1 if any embed is stale
 ```
 
-Never hand-edit between the `BEGIN/END GENERATED STEERING WASM` or
-`BEGIN/END GENERATED V2 WASM` markers.
+Never hand-edit between the `BEGIN/END GENERATED STEERING WASM`,
+`BEGIN/END GENERATED V2 WASM` or `BEGIN/END GENERATED DRIVE WASM` markers.
 [Rust migration](docs/RUST_MIGRATION.md) documents the port map, parity gates,
 measured throughput and the remaining non-Rust modules.
 
@@ -286,13 +288,15 @@ node tools/serve.mjs 8742
 VF_BASE_URL=http://127.0.0.1:8742/ node tools/regress_alpha.mjs
 VF_REQUIRE_KERNEL_REFERENCE=1 node tools/regress_rust_kernels.mjs  # Rust kernel bit-parity
 node tools/regress_rust_v2_kernels.mjs                             # Rust V2 kernel bit-parity
+node tools/regress_rust_drive_kernels.mjs                          # Rust drive kernel bit-parity
 node tools/perf_kernels.mjs --repeat 11 --runs 5                   # Rust vs frozen reference
 ```
 
-`regress_rust_kernels.mjs` and `regress_rust_v2_kernels.mjs` need no server or
-browser; with `VF_REQUIRE_KERNEL_REFERENCE=1` the former refuses to pass while
-skipping the frozen reference cross-check, and the latter compares the embedded
-Rust against the shipped JavaScript reference in one process.
+`regress_rust_kernels.mjs`, `regress_rust_v2_kernels.mjs` and
+`regress_rust_drive_kernels.mjs` need no server or browser; with
+`VF_REQUIRE_KERNEL_REFERENCE=1` the first refuses to pass while skipping the
+frozen reference cross-check, and the other two compare the embedded Rust
+against the shipped JavaScript reference in one process.
 
 The server resolves `modular/` relative to its own file; `VF_SERVE_ROOT` selects
 another root when needed. Run browser jobs in the foreground, serially, and stop

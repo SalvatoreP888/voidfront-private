@@ -1,5 +1,41 @@
 # Voidfront — Changelog
 
+## 2026-10-29 — Ship drives now run on Rust too (component health, doctrine, geometry, propulsion)
+
+- A third Rust `cdylib` (`rust/crates/vf-wasm-drive` over a new `drive` module
+  in `vf-kernels`) now answers the numeric kernels of `10-component-core.js`:
+  the per-part health fold, the seventeen doctrine scalars, the mass/centre/
+  polar sums, the actuator build with its ridge-regularised 3×3 least-squares
+  inverse, and the bounded four-pass throttle allocation that runs once per
+  ship per tick. The 8,211-byte artifact — whose only import is the host trap,
+  because `sqrt` is a wasm instruction and nothing else transcendentals is
+  used — is embedded between new `BEGIN/END GENERATED DRIVE WASM` markers with
+  its source SHA-256 and toolchain, and it is the default engine; the
+  untouched JavaScript bodies stay in the file as fallback and parity oracle.
+  The component catalog deliberately stays JavaScript: the kernel receives
+  only numeric facts the bridge packs from the catalog, blueprints and
+  volumes, so expansion modules keep adding part specs with nothing to drift.
+  Reference quirks are mirrored, not "fixed": axis objects carry their force
+  components in `x`/`y`, and the solve divides `dy` by `forceScale`.
+- Parity is bit-exact (`Object.is`, no tolerance) and gated by
+  `node tools/regress_rust_drive_kernels.mjs`, wired into `test:core` and CI as
+  `rust-drive-kernels`: 120 health models × 7 volume variants, 160 doctrine
+  passes plus rotation/weapon/unknown-kind corners, 120 geometry models, 140
+  drive samples under hostile rotations and options with seven solves each,
+  all 36 faction/class preset hulls and a pinned-engine interleaving — 55,584
+  axis values, 17,748 solves and 47,772 throttle values compared; the gate
+  fails unless the kernel answered (`calls > 2000`) and nothing fell back
+  (`fallbacks === 0`). `cargo test` is up to 19 tests, including five that
+  transcribe the five JavaScript references statement for statement.
+- Measured per call (same process, engine switch, warm medians): the batch
+  health fold **1.43×**; the small kernels slower per call — solve **0.590×**
+  (up from 0.229× once the bridge caches its arena views on the drive instead
+  of re-deriving them per call), outputs **0.668×**, drive build **0.250×** —
+  the JS↔wasm boundary costs more than a scalar loop, reported honestly.
+- Whole battle paired against `4cfec01`: all ten samples — 457 ships with the
+  component maths fully in WebAssembly — the identical saved-state fingerprint
+  (`3f134c6b…4b26`), 0 fails, simulation inside each side's run-to-run range.
+
 ## 2026-10-29 — The V2 core kernels are now Rust too (voxel grouping, leading, fighter turns, codecs)
 
 - A second Rust `cdylib` (`rust/crates/vf-wasm-v2` over new `topology`, `lead`

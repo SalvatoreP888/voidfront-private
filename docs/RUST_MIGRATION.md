@@ -31,7 +31,7 @@ throughput, how to rebuild it, and the honest list of what is still JavaScript.
 
 ## The shipped artifacts
 
-Two `cdylib` modules are built from one cargo workspace and embedded in the
+Three `cdylib` modules are built from one cargo workspace and embedded in the
 shipped JavaScript between `BEGIN/END GENERATED … WASM` markers, each with a
 provenance line naming the source SHA-256 and toolchain.
 
@@ -55,9 +55,19 @@ provenance line naming the source SHA-256 and toolchain.
 | exports | `memory`, `components` (1,203 B of code), `intercept_time` (696 B), `fighter_step` (769 B), `b64_encode_at` (456 B), `b64_decode_at` (612 B), `typed_le_at` (1,331 B), `vf_v2_abi` (returns 1), `vf_reserved_below` (returns 16,736) |
 | embed | between the `BEGIN/END GENERATED V2 WASM` markers in `modular/js/06-v2-core.js` |
 
-`tools/build_rust_wasm.mjs --check` rebuilds both and refuses a stale embed for
-either; the provenance hashes the sixteen `.rs`/`.toml`/`build.rs` files under
-`rust/` that produce these bytes.
+### `vf-wasm-drive` — component health, doctrine outputs, mass geometry, drive build and solve
+
+| | |
+|---|---|
+| bytes | 8,211 |
+| SHA-256 | `1a4dd5f8d808c2919e611c7757aa23b703671bb07aa8f4e7b511defa2c8d1b8d` |
+| imports | `env.abort` — nothing else. `propulsion` needs only `sqrt`, which is an exact wasm instruction, so this module imports no transcendentals at all |
+| exports | `memory`, `part_health` (609 B of code), `part_outputs` (1,142 B), `drive_build` (3,514 B), `drive_solve` (1,643 B), `mass_geometry` (416 B), `vf_drive_abi` (returns 1), `vf_reserved_below` (returns 16,384) |
+| embed | between the `BEGIN/END GENERATED DRIVE WASM` markers in `modular/js/10-component-core.js` |
+
+`tools/build_rust_wasm.mjs --check` rebuilds all three and refuses a stale embed
+for any of them; the provenance hashes the twenty `.rs`/`.toml`/`build.rs` files
+under `rust/` that produce these bytes.
 
 ## Port map
 
@@ -72,13 +82,20 @@ either; the provenance hashes the sixteen `.rs`/`.toml`/`build.rs` files under
 | `interceptTime` (earliest lead time for a shot at fixed speed) and the fighter turn step (bearing clamp, homing, pilot state) | `rust/crates/vf-kernels/src/lead.rs` | `intercept_time`, `fighter_step` | `VF2Core.interceptTime`, `VF2Core.fighterVelocity` |
 | base64 encode/decode and the little-endian byte paths behind `encodeTyped`/`decodeTyped` (DataView wrap and truncation rules included) | `rust/crates/vf-kernels/src/codec.rs` | `b64_encode_at`, `b64_decode_at`, `typed_le_at` | `modular/js/06-v2-core.js` |
 | v2 boundary: arena contract, ABI generation, panic sink | `rust/crates/vf-wasm-v2/src/lib.rs` | the exports above | the v2 host bridge |
+| `health` — per-part surviving HP fold over a model's cells and volume | `rust/crates/vf-kernels/src/drive.rs` (`part_health`) | `part_health` | `VFComponents.health` in `modular/js/10-component-core.js` |
+| `outputs` — the seventeen doctrine scalars over a blueprint's parts | `rust/crates/vf-kernels/src/drive.rs` (`part_outputs`) | `part_outputs` | `VFComponents.outputs` |
+| `massGeometry` — mass, centre and polar inertia sums over the built volume | `rust/crates/vf-kernels/src/drive.rs` (`mass_geometry`) | `mass_geometry` | `VFComponents.massGeometry` |
+| `propulsion` — actuator axes and the ridge-regularised 3×3 least-squares inverse | `rust/crates/vf-kernels/src/drive.rs` (`drive_build`) | `drive_build` | `VFComponents.propulsion` |
+| `solvePropulsion` — the bounded four-pass throttle allocation, run per ship per tick | `rust/crates/vf-kernels/src/drive.rs` (`drive_solve`) | `drive_solve` | `VFComponents.solvePropulsion` |
+| drive boundary: argument validation, arena contract, ABI generation, panic sink | `rust/crates/vf-wasm-drive/src/lib.rs` | the exports above | the drive host bridge |
 
 `vf-kernels` has no dependencies at all, so host tests compile the identical
-algorithms natively. `vf-wasm` and `vf-wasm-v2` are the only crates that touch
-WebAssembly — separate `cdylib`s because the two browser modules import
-different function sets — and the workspace's `default-members` keeps host
-`cargo build`/`cargo test` off them. `rust/Cargo.lock` pins no third-party
-crate.
+algorithms natively. `vf-wasm`, `vf-wasm-v2` and `vf-wasm-drive` are the only
+crates that touch WebAssembly — separate `cdylib`s because the three browser
+modules import different function sets (the drive module imports no
+transcendentals at all, so its only import is the host trap) — and the
+workspace's `default-members` keeps host `cargo build`/`cargo test` off them.
+`rust/Cargo.lock` pins no third-party crate.
 
 ## Rules this port must never break
 
@@ -129,12 +146,23 @@ Each of these exists because breaking it changed or would change behaviour:
 * **`no_std`, no allocator, no threads, no I/O.** A panic reaches `env.abort`,
   which the host bridge treats as "this kernel rejected its input" and replays
   the ordered JavaScript passes.
+* **The component catalog stays the single source of truth in JavaScript.**
+  Expansion modules add part specs at load time, so a Rust copy of the catalog
+  could drift from it. The drive kernel therefore receives only the numeric
+  facts the bridge packs from it (per-part hp, generation, power, kind code,
+  weapon flag, footprint and rotation), never the catalog itself; and the two
+  reference quirks the port had to preserve are mirrored, not "fixed": the
+  axis object's `x`/`y` fields carry the *force* components rather than the
+  mounting position, and `solvePropulsion` divides `dy` by `forceScale`, not by
+  `torqueScale`. A part kind the catalog has never seen is routed back to the
+  untouched reference through a private sentinel, so its identical `TypeError`
+  surfaces without masquerading as a kernel fallback.
 
 ## Gates, with their recorded results
 
-`node tools/run_tests.mjs core` now contains three Rust steps
-(`rust-kernel-build`, `rust-kernels`, `rust-v2-kernels`). Raw logs for a
-completed 66-step run of the current tree are under
+`node tools/run_tests.mjs core` now contains four Rust steps
+(`rust-kernel-build`, `rust-kernels`, `rust-v2-kernels`, `rust-drive-kernels`).
+Raw logs for a completed 66-step run of the current tree are under
 `_scratch/vf059/test-runs/2026-10-29T13-12-46-551Z-81340/` (every step
 `code=0`, profile `passed`). The port #1 run of 65 steps is under
 `_scratch/vf059/test-runs/2026-10-29T10-11-49-569Z-74236/` (recorded against
@@ -142,10 +170,11 @@ that change set with `HEAD` at `8e98631` and a dirty worktree).
 
 | Gate | What it proves | Recorded result |
 |---|---|---|
-| `cargo test` (run by the build script) | JavaScript arithmetic rules, the record layouts and both kernel families, natively, with debug integer checks on | 14 passed (3 `js_semantics`, 1 `steering_smoke`, 10 `v2_semantics`) |
-| `rust-kernel-build` — `tools/build_rust_wasm.mjs --check` | Both artifacts rebuild from cargo; each module's imports are exactly its declared set; each export carries a real code body (steering ≥512 B, V2 ≥128 B); smoke calls separate two ships through the hypot import, split a solid 4×3×2 voxel volume into its BFS groups in visit order, round-trip base64 and all eight typed widths against the shipped JavaScript, force a fighter step through every imported transcendental, and pin the base64 rejection statuses; the embedded bytes plus their source provenance are current | `vf-wasm {bytes 11053, reservedBelow 16384}`, `vf-wasm-v2 {bytes 6760, reservedBelow 16736}`, `sources 16` |
+| `cargo test` (run by the build script) | JavaScript arithmetic rules, the record layouts and all three kernel families, natively, with debug integer checks on | 19 passed (3 `js_semantics`, 1 `steering_smoke`, 10 `v2_semantics`, 5 `drive_semantics`) |
+| `rust-kernel-build` — `tools/build_rust_wasm.mjs --check` | All three artifacts rebuild from cargo; each module's imports are exactly its declared set (the drive module's is `env.abort` alone); each export carries a real code body (steering ≥512 B, V2 and drive ≥128 B); smoke calls separate two ships through the hypot import, split a solid 4×3×2 voxel volume into its BFS groups in visit order, round-trip base64 and all eight typed widths against the shipped JavaScript, force a fighter step through every imported transcendental, pin the base64 rejection statuses, and drive three hulls' health/outputs/geometry/build/solve bit-for-bit against the shipped component JavaScript with its own bridge disabled; the embedded bytes plus their source provenance are current | `vf-wasm {bytes 11053, reservedBelow 16384}`, `vf-wasm-v2 {bytes 6760, reservedBelow 16736}`, `vf-wasm-drive {bytes 8211, reservedBelow 16384}`, `sources 20` |
 | `rust-kernels` — `tools/regress_rust_kernels.mjs` | Steering output equals the ordered JavaScript oracle value for value; contacts and motion equal the frozen reference module word for word, step by step through the resumable stage, with and without statics; and 288 pathological steering comparisons (NaN radii and positions, signed zeros, zero and infinite goal distance, NaN life flags, coordinates at 2^52) match the reference module exactly | `steeringComparisons 25600`, `specialCases 20`, `contactComparisons 10160`, `motionComparisons 1224`, `pathologicalComparisons 288` |
 | `rust-v2-kernels` — `tools/regress_rust_v2_kernels.mjs` | The whole exported V2 API is driven twice — once through the embedded Rust, once with `setEngine('js')` forcing the original JavaScript — and every value compared with `Object.is`: `components` over 608 random and deliberate volumes, 2,014 `interceptTime` cases through NaN, infinities and signed zeros, 10,004 fighter-step sequence values including pilot mutation order and hostile pilot states, 365 encodes and 525 decodes over a corpus of mutated hostile base64, 19 identical thrown messages, and a pinned-engine mixed-width codec sequence. The gate fails unless the kernel answered for real (`calls > 1000`) and nothing passed by quietly falling back (`fallbacks === 0`) | `groups 608`, `cells 76895`, `intercepts 2014`, `fighterSteps 10004`, `encodes 365`, `decodes 525`, `throws 19`, 0 fail |
+| `rust-drive-kernels` — `tools/regress_rust_drive_kernels.mjs` | `health`, `outputs`, `massGeometry`, `propulsion` and `solvePropulsion` are each driven twice — once through the embedded Rust, once with `setEngine('js')` forcing the original JavaScript — with models rebuilt inside each engine's run so the geometry WeakMap cannot hand one engine's answer to the other, and every value compared with `Object.is`: 120 health models over seven volume variants (including truncated volumes whose out-of-range reads poison a sum with NaN identically in both engines), 160 doctrine passes plus rotation/weapon/unknown-kind/coercible-health corners, 120 geometry models, 140 drive samples under hostile rotations (`0.5`, `-1`, `4`, NaN, ±∞) and hostile options (NaN and `1e308` masses, NaN and `-0` centres) with seven solve demands each, all 36 faction/class preset hulls, and a pinned-engine interleaving over three arena sizes. The gate fails unless the kernel answered for real (`calls > 2000`) and nothing passed by quietly falling back (`fallbacks === 0`) | `healthChecks 14960`, `outputChecks 14246`, `geometryChecks 628`, `driveBuilds 2520`, `axisValues 55584`, `solves 17748`, `throttleValues 47772`, `throws 2`, 0 fail |
 | `pure-steering_kernel` | The host bridge's own 101,616 accumulated steering values against the oracle, with `jsCalls: 0` on the native path | passed |
 | `pure-grid_parity` | Grid broadphase against a sort-based logic model, 2,076 checks over 6,049 actors | passed |
 | `regress_neighbor_boundaries.mjs` | 41,472 ordered cases at separation/prediction/cohesion/avoidance/hypot/culling boundaries at ±1 Float64 ULP | passed |
@@ -156,7 +185,7 @@ that change set with `HEAD` at `8e98631` and a dirty worktree).
 | `steering_cache`, `physics_parity` | Cached broadphase lifecycle (4,817 comparisons); the 12 quantities that exist in both JS and WGSL | passed |
 
 Continuous integration installs the wasm target
-(`rustup target add wasm32-unknown-unknown`) and runs the same three Rust steps.
+(`rustup target add wasm32-unknown-unknown`) and runs the same four Rust steps.
 The parity step runs with `VF_REQUIRE_KERNEL_REFERENCE=1`, so a gate cannot turn
 green while skipping the reference cross-check.
 
@@ -186,6 +215,38 @@ count.
   `regress_v2_core.cjs` did. The key now includes the constructor name, and the
   parity gate carries a pinned-engine mixed-width sequence over both codec APIs
   that was verified to catch a deliberately re-injected copy of the collision.
+
+### Defects the drive porting gates caught
+
+* **Axis fields that are not what their names say.** The reference's `add()`
+  pushes `{part, x: fx, y: fy, …}` — the `x`/`y` fields carry the force
+  components, and the mounting position is never stored; and `solvePropulsion`
+  divides `dy` by `forceScale`, not `torqueScale`. A "tidy" port that stored
+  positions or divided by the scale its name suggests produces drives whose
+  throttles diverge within a few ticks. Both quirks are transcribed verbatim
+  into `drive.rs` (and into the host-test transcriptions in
+  `drive_semantics.rs`) with comments naming them.
+* **A shared arena region handed two shapes at once.** The mass-geometry
+  wrapper first packed the density array into the outputs pack region to save
+  arena; a large hull then computed geometry from — and wrote NaN into — the
+  same span a `part_outputs` call was reading, and the parity gate logged a
+  fallback. Geometry got its own density region, and the drive gate's
+  pinned-engine interleaving (health over byte spans, geometry over Float64
+  density spans, outputs packs and solves, all on shared arenas at three
+  sizes) is the regression cover.
+* **A legitimate reference error counted as a kernel decline.** A blueprint
+  part whose kind the catalog has never seen must throw the reference's own
+  `TypeError`. The first bridge delegated by calling the reference from inside
+  its `try`, so the reference's throw was caught as a kernel failure, disabled
+  the kernel for the session and — in the gate — showed up as a fallback that
+  must be zero. The packing loops now throw a private module-local sentinel
+  past the `catch`, which recognises it and runs the reference without
+  touching any counter; a real kernel failure still declines loudly.
+* **`Int16Array` cells written through a byte view.** `partAt` is an
+  `Int16Array`; staging it through a `Uint8Array` truncates every part index to
+  one byte and silently corrupts health folds on hulls with more than 255
+  parts. Staging now converts through an `Int32Array` view, and the gate's
+  preset-hull matrix covers part counts past 255.
 
 ## Throughput
 
@@ -262,6 +323,41 @@ Three honest notes:
   automatically; the reference bodies stay in the file as fallback and parity
   oracle, and `?v2-kernel=js` or `VF_DISABLE_V2_KERNEL_WASM=1` forces the
   reference for diagnosis.
+
+### Drive kernels
+
+Like the V2 module, this one ships a real `setEngine` switch, so the comparison
+runs both engines over the same `aegis` cruiser drive (6 axes, 178 parts, 1,764
+cells) in one process — the same warm-then-time method as above. The solve
+number is the one that matters in battle: `solvePropulsion` is called once per
+ship per 1/60 tick.
+
+| Workload (same input, both engines, one process) | Rust vs JavaScript |
+|---|---|
+| `health`, full model volume (0.017 ms reference) | **1.43×** |
+| `solvePropulsion`, 6-axis cruiser drive | **0.590×** |
+| `outputs`, 178-part blueprint | **0.668×** |
+| `propulsion` build, 178-part blueprint | **0.250×** |
+
+Three honest notes:
+
+* **The one batch kernel wins; the three small ones lose, and the cause is the
+  same boundary cost the V2 section describes.** `health` folds 1,764 cells
+  times up to three layers, so the arena copy and single wasm call amortise;
+  `solvePropulsion`, `outputs` and the `propulsion` build do a handful to a few
+  hundred arithmetic operations per call, where the JS↔wasm boundary and the
+  per-part packing loop dominate. V8's inline JavaScript is hard to beat for a
+  scalar loop this small.
+* **The solve number is the reason the block is staged once and cached.** The
+  first bridge re-derived its memory views and re-copied the packed axes on
+  every solve and measured **0.229×**; caching the block and throttle views on
+  the drive (revalidated against `memory.grow` and layout changes) brought it
+  to **0.590×**. It is still not a win in isolation, and the paired whole-battle
+  runs below show the net effect inside noise.
+* **No whole-battle speed-up is claimed.** These kernels are a fraction of a
+  tick that also runs targeting, weapons, ordnance and the fixed bookkeeping;
+  they were ported for correctness and to retire the last component maths from
+  JavaScript, not for a headline ratio.
 
 ## Whole battle: paired against the previous build
 
@@ -354,6 +450,29 @@ Two test corrections came out of this pairing and are part of the change:
   so it was a stale test, not a port regression, and the expectation now
   includes `gravetide`.
 
+### Third pairing: the drive kernels against the V2-kernels build
+
+The same paired harness ran a third time, the baseline served from a clean
+worktree of `4cfec01` (V2 kernels in Rust, the component module still pure
+JavaScript) against this tree (drive kernels in Rust, default-on, with the
+cached-block solve bridge). Same fixture, seed, 1/60 tick, five samples per
+side, alternating order, software rendering
+(`_scratch/evidence/port3-battle-paired.json`).
+
+* **0 fails, 0 skips, no console or page errors; all ten samples again produced
+  the identical complete saved-state fingerprint
+  `3f134c6b37a3b3ac3a04b5439b2fafe036017fcfb35e3ad85e68236abb5a4b26`** while the
+  candidate answered part health, doctrine outputs, mass geometry, every drive
+  build and every per-ship-per-tick throttle solve from the Rust module
+  throughout. This is the strongest parity claim the migration has made:
+  457 ships flying, firing and docking through the fixed tick with the
+  component maths in WebAssembly, saving bit-identically.
+* Simulation median 4.366 ms/tick baseline against 4.410 candidate (−1.0%),
+  render and HUD inside each other's ranges. As with the second pairing, a
+  ±1–3% reading on a metric whose run-to-run spread on this host is several
+  percent is recorded as noise, not measured penalty — and the honest per-call
+  table above is why no battle win was expected.
+
 ## Build and run
 
 Prerequisites: Node.js 22+, Python 3 for the single-file builder, and Rust with
@@ -362,20 +481,21 @@ the WebAssembly target. On Windows `cargo` installs into
 
 ```bash
 rustup target add wasm32-unknown-unknown   # once
-node tools/build_rust_wasm.mjs             # host tests, rebuild, verify, embed both
-node tools/build_rust_wasm.mjs --check     # CI gate: exit 1 if either embed is stale
+node tools/build_rust_wasm.mjs             # host tests, rebuild, verify, embed all three
+node tools/build_rust_wasm.mjs --check     # CI gate: exit 1 if any embed is stale
 node tools/regress_rust_kernels.mjs        # steering/contact bit-exact parity gate
 node tools/regress_rust_v2_kernels.mjs     # V2 bit-exact parity gate
+node tools/regress_rust_drive_kernels.mjs  # component/drive bit-exact parity gate
 node tools/perf_kernels.mjs --runs 5       # matched-throughput comparison
 python tools/build_monolith.py             # regenerate the single-file build
 python tools/build_monolith.py --manifest tools/build_manifest.json
-npm --prefix tools run test:core           # everything, including all three Rust steps
+npm --prefix tools run test:core           # everything, including all four Rust steps
 ```
 
 `tools/build_rust_wasm.mjs` is the only supported way to change the embedded
-bytes. Never hand-edit between either pair of generated markers (`STEERING
-WASM` and `V2 WASM`): each embed is a decimal byte list whose provenance line
-is what makes a stale artifact detectable.
+bytes. Never hand-edit between any pair of generated markers (`STEERING
+WASM`, `V2 WASM` and `DRIVE WASM`): each embed is a decimal byte list whose
+provenance line is what makes a stale artifact detectable.
 
 To build only the wasm modules directly:
 
@@ -386,6 +506,9 @@ cargo build --manifest-path rust/Cargo.toml -p vf-wasm \
 cargo build --manifest-path rust/Cargo.toml -p vf-wasm-v2 \
   --target wasm32-unknown-unknown --release
 # rust/target/wasm32-unknown-unknown/release/vf_kernels_v2_wasm.wasm
+cargo build --manifest-path rust/Cargo.toml -p vf-wasm-drive \
+  --target wasm32-unknown-unknown --release
+# rust/target/wasm32-unknown-unknown/release/vf_kernels_drive_wasm.wasm
 cargo test  --manifest-path rust/Cargo.toml              # host tests only
 ```
 
@@ -414,9 +537,23 @@ one:
       `VF2Core.kernels()` (engine, reason, call and fallback counters), and
       `VF2Core.setEngine('js')`, `?v2-kernel=js` or
       `VF_DISABLE_V2_KERNEL_WASM=1` force the reference for diagnosis
-- [ ] `modular/js/05-save-codec.js` (capture/apply codecs; the golden-save gates
-      are the parity oracle here)
-- [ ] `modular/js/10-component-core.js` (component, thruster and mount maths)
+- [ ] `modular/js/05-save-codec.js` — ABI-only by decision: its binary and
+      numeric paths already execute inside `vf-wasm-v2` (`encodeTyped`,
+      `decodeTyped`, base64), and the golden-save gates remain its parity
+      oracle. Its object-graph walking, JSON plumbing and locale-message code
+      cannot execute bit-exactly inside WebAssembly, so it is documented here
+      rather than falsely checked off.
+- [x] `modular/js/10-component-core.js` numeric kernels — ported, shipped,
+      gated: the part-health fold (`health`), the seventeen doctrine scalars
+      (`outputs`), the mass/centre/polar sums (`massGeometry`), the actuator
+      build with its ridge-regularised least-squares inverse (`propulsion`) and
+      the bounded per-tick throttle allocation (`solvePropulsion`). The catalog,
+      blueprint grammar, `compile`/`analyze`/presets and all presentation code
+      stay JavaScript — the kernel receives only numeric facts the bridge packs
+      from them, so expansion modules keep adding specs with no kernel copy to
+      drift. The bridge reports itself through `VFComponents.kernels()` and
+      `VFComponents.setEngine('js')`, `?drive-kernel=js` or
+      `VF_DISABLE_DRIVE_KERNEL_WASM=1` force the reference for diagnosis.
 - [ ] doctrine modules `12-battle-pacing.js`, `13-combat-refinement.js`,
       `15-frontline.js`, `17-faction-tactics.js`, `39-capital-tactics.js`
 - [ ] the tick core in `modular/js/03-main.js`: `Grid`, `moveShip`,
@@ -425,11 +562,13 @@ one:
       JavaScript by design; the browser target is Rust → WebAssembly for the
       simulation, with the existing shell kept
 
-Step one of that order — the `06-v2-core.js` numeric kernels — is done. The
-live next step is `05-save-codec.js` (the golden-save gates are its parity
-oracle), then `10-component-core.js`, then the doctrine modules, and the
-`03-main.js` tick core last, because that is where the fixed tick order, RNG
-consumption and the golden-round fingerprints have the most to say.
+Steps one and two of that order — the `06-v2-core.js` numeric kernels, then the
+`10-component-core.js` drive kernels — are done. The live next step is the
+doctrine modules (`12-battle-pacing.js`, `13-combat-refinement.js`,
+`15-frontline.js`, `17-faction-tactics.js`, `39-capital-tactics.js`), and the
+`03-main.js` tick core comes last, because that is where the fixed tick order,
+RNG consumption and the golden-round fingerprints have the most to say.
+`05-save-codec.js` stays deliberately open as ABI-only, per its checklist note.
 
 For each further kernel the recipe is the same one used here: copy the frozen
 reference into the port notes, port it into `vf-kernels`, export it under the
