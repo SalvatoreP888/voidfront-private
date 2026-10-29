@@ -1,6 +1,6 @@
 // Builds the Rust simulation kernels and embeds them for offline/standalone play.
 //
-// Three artifacts are produced from one workspace, all Rust `cdylib`s for
+// Four artifacts are produced from one workspace, all Rust `cdylib`s for
 // wasm32-unknown-unknown:
 //
 //   * `vf-wasm` — the ordered steering/contact/motion kernels, embedded between
@@ -12,6 +12,12 @@
 //   * `vf-wasm-drive` — the component health fold, doctrine outputs, mass
 //     geometry and the drive build/solve kernels, embedded between the markers
 //     in `modular/js/10-component-core.js`.
+//   * `vf-wasm-doctrine` — the pacing angular controller and the capital line
+//     spacing/tighten/facing kernels. The one artifact is embedded twice, in
+//     `modular/js/12-battle-pacing.js` (PACING WASM) and in
+//     `modular/js/39-capital-tactics.js` (CAPITAL WASM); each module loads its
+//     own instance, so a page shipping only one of the two still gets its
+//     kernel.
 //
 // Two ways to fail produce a module that still compiles and still exports the
 // right names, so both are checked here rather than trusted:
@@ -64,6 +70,10 @@ execFileSync(cargo, ['test', '--manifest-path', path.join(root, 'rust/Cargo.toml
 execFileSync(cargo, ['build', '--manifest-path', path.join(root, 'rust/Cargo.toml'), '-p', 'vf-wasm',
   '--target', 'wasm32-unknown-unknown', '--release'], {stdio: 'inherit'});
 execFileSync(cargo, ['build', '--manifest-path', path.join(root, 'rust/Cargo.toml'), '-p', 'vf-wasm-v2',
+  '--target', 'wasm32-unknown-unknown', '--release'], {stdio: 'inherit'});
+execFileSync(cargo, ['build', '--manifest-path', path.join(root, 'rust/Cargo.toml'), '-p', 'vf-wasm-drive',
+  '--target', 'wasm32-unknown-unknown', '--release'], {stdio: 'inherit'});
+execFileSync(cargo, ['build', '--manifest-path', path.join(root, 'rust/Cargo.toml'), '-p', 'vf-wasm-doctrine',
   '--target', 'wasm32-unknown-unknown', '--release'], {stdio: 'inherit'});
 
 // --------------------------------------------------------------- structure ---
@@ -486,6 +496,143 @@ const driveInstance = new WebAssembly.Instance(new WebAssembly.Module(driveBytes
     codeBytes: Object.fromEntries(drive.codeBytes)});
 }
 
+// ------------------------------------------------------- module 4: doctrine ---
+// The doctrine kernels: one artifact for both `12-battle-pacing.js` and
+// `39-capital-tactics.js`. The oracle is those two shipped modules with their
+// own bridges disabled, exactly as the V2 and drive smokes do.
+process.env.VF_DISABLE_PACING_KERNEL_WASM = '1';
+process.env.VF_DISABLE_CAPITAL_KERNEL_WASM = '1';
+const pacingRef = createRequire(import.meta.url)('../modular/js/12-battle-pacing.js');
+const capitalRef = createRequire(import.meta.url)('../modular/js/39-capital-tactics.js');
+assert.equal(pacingRef.kernels().engine, 'js-reference', 'the pacing reference oracle must run pure JavaScript');
+assert.equal(capitalRef.kernels().engine, 'js-reference', 'the capital tactics reference oracle must run pure JavaScript');
+
+const doctrineBytes = fs.readFileSync(path.join(root, ARTIFACTS, 'vf_kernels_doctrine_wasm.wasm'));
+const doctrine = structure(doctrineBytes);
+assert.deepEqual(doctrine.imports.map(entry => `${entry.module}.${entry.field}`).sort(),
+  ['env.abort', 'vf.exactAtan2', 'vf.exactCos', 'vf.exactHypot', 'vf.exactSin'],
+  'the doctrine kernel must import exactly the browser transcendentals and the host trap');
+assert.deepEqual(doctrine.shape, ['function:angular_control', 'function:capital_facing',
+  'function:capital_spacing', 'function:capital_tighten', 'function:vf_doctrine_abi',
+  'function:vf_reserved_below', 'memory:memory'], 'the doctrine kernel export surface changed shape');
+for (const kernel of ['angular_control', 'capital_spacing', 'capital_tighten', 'capital_facing']) {
+  const size = doctrine.codeBytes.get(kernel);
+  assert.ok(size >= 128, `${kernel} has a ${size}-byte code body; it folded away instead of computing`);
+}
+
+const DOCTRINE_SCRATCH = 65536;
+let doctrineAborted = null;
+const doctrineMath = {exactHypot: 0, exactAtan2: 0, exactSin: 0, exactCos: 0};
+const doctrineInstance = new WebAssembly.Instance(new WebAssembly.Module(doctrineBytes), {
+  vf: {
+    exactHypot(x, y) { doctrineMath.exactHypot++; return Math.hypot(x, y); },
+    exactAtan2(y, x) { doctrineMath.exactAtan2++; return Math.atan2(y, x); },
+    exactSin(x) { doctrineMath.exactSin++; return Math.sin(x); },
+    exactCos(x) { doctrineMath.exactCos++; return Math.cos(x); }
+  },
+  env: {abort() { doctrineAborted = Error('doctrine kernel aborted its own input'); throw doctrineAborted; }},
+});
+{
+  const ex = doctrineInstance.exports;
+  assert.equal(ex.vf_doctrine_abi(), 1, 'doctrine kernel ABI generation changed');
+  const reserved = ex.vf_reserved_below();
+  assert.ok(reserved <= DOCTRINE_SCRATCH, `doctrine module reserves ${reserved} bytes and overlaps the host scratch at ${DOCTRINE_SCRATCH}`);
+  ex.memory.grow(2);
+  const out = new Float64Array(ex.memory.buffer, DOCTRINE_SCRATCH, 2);
+  const same = (a, b) => Object.is(a, b) || (Number.isNaN(a) && Number.isNaN(b));
+
+  // angular_control against the shipped reference across the hold branch, the
+  // velocity-heading branch, both damping profiles and the clamp — the first
+  // call runs hypot, atan2, sin and cos through the imports in one pass.
+  const heavyBit = type => pacingRef.profiles[type] && pacingRef.profiles[type].hull >= 1.8 ? 1 : 0;
+  const controlCases = [
+    [1.0, 0.05, 0.05, NaN, 0.5, 0.4, 'cruiser', false], // heavy hold
+    [1.0, 300, -120, NaN, 0.5, 0.4, 'battleship', false], // heading from velocity
+    [2.0, 0.01, 0.0, NaN, 0.9, 0.3, 'flagship', true], // |error| < .025 pin
+    [0.4, 12, 40, 1.25, 0.72, 0.85, 'fighter', true], // finite facing, light agile
+    [NaN, Infinity, -Infinity, NaN, NaN, NaN, 'bastion', true], // corner soup
+    [3.0, 0, 0, NaN, 0.44, 0.32, 'spear', false],
+    [0.7, -40, 90, NaN, 0.62, 0.55, 'no-such-type', true], // missing profile
+  ];
+  for (const [angle, vx, vy, facing, maxSpeed, maxTurn, type, agile] of controlCases) {
+    ex.angular_control(angle, vx, vy, facing, maxSpeed, maxTurn, heavyBit(type), agile ? 1 : 0, DOCTRINE_SCRATCH);
+    const want = pacingRef.angularControl(angle, vx, vy, facing, maxSpeed, maxTurn, type, agile);
+    assert.ok(same(out[0], want.omega) && same(out[1], want.damping),
+      `angular_control(${[angle, vx, vy, facing, maxSpeed, maxTurn, type, agile]}) = ${out[0]},${out[1]} vs ${want.omega},${want.damping}`);
+  }
+
+  // capital_spacing against the shipped reference, including NaN hulls.
+  for (const [s, t, d, doctrineTable] of [
+    [{r: 34, type: 'destroyer'}, {r: 30, type: 'cruiser'}, {range: 2400}, undefined],
+    [{r: 34, type: 'carrier', droneTender: true}, {r: 30, type: 'frigate'}, {range: 2400}, {range: 0.3}],
+    [{r: 22, type: 'bastion'}, {r: 12, type: 'bomber'}, {range: 120}, {range: NaN}],
+    [{r: NaN, type: 'spear'}, {r: 30, type: 'spear'}, {range: Infinity}, {range: null}],
+  ]) {
+    const got = ex.capital_spacing(s.r, t.r, d.range, doctrineTable?.range ?? 0.58,
+      s.type === 'carrier' || s.droneTender || s.biterBroodship ? 1 : 0);
+    const want = capitalRef.spacing(s, t, d, doctrineTable);
+    assert.ok(same(got, want), `capital_spacing vs reference: ${got} vs ${want}`);
+  }
+
+  // capital_tighten: the untouched `base` branch, the pulled-in branch and the
+  // guardian/escort stand-off, all bit-compared against the reference.
+  const ships = {
+    line: {r: 34, type: 'destroyer', team: 0},
+    guardian: {r: 40, type: 'carrier', droneTender: true, team: 0},
+    contact: {alive: true, r: 30, x: 0, y: 0},
+    escort: {alive: true, r: 30, x: 100, y: 0, team: 0, transit: false, warp: 0},
+  };
+  const tightenCases = [
+    [ships.line, 1800, 10, null], // extent 1800 > reach: pulled in
+    [ships.line, 400, 0, null], // untouched branch
+    [ships.guardian, 1800, 0, ships.escort], // escort stand-off
+    [ships.guardian, 1800, 0, null], // guardian without escort
+    [ships.line, NaN, 0, null], // NaN base coordinate poisons identically
+  ];
+  for (const [s, bx, by, esc] of tightenCases) {
+    const base = {x: bx, y: by};
+    const d = {range: 2400};
+    const guardian = s.type === 'carrier' || s.droneTender || s.biterBroodship ? 1 : 0;
+    const escortBit = guardian && esc?.alive && esc !== s && esc.team === s.team && !esc.transit
+      && esc.warp <= 0 && esc.r >= 20 ? 1 : 0;
+    const changed = ex.capital_tighten(s.r, ships.contact.r, d.range, 0.58, bx, by,
+      ships.contact.x, ships.contact.y, guardian, escortBit,
+      esc ? esc.x : 0, esc ? esc.y : 0, esc ? esc.r : 0, DOCTRINE_SCRATCH);
+    const want = capitalRef.tighten(s, ships.contact, d, undefined, 'Approach', base, esc);
+    if (changed) {
+      assert.ok(want !== base, 'kernel pulled a station the reference left alone');
+      assert.ok(same(out[0], want.x) && same(out[1], want.y),
+        `capital_tighten coordinates ${out[0]},${out[1]} vs ${want.x},${want.y}`);
+    } else {
+      assert.ok(want === base, `kernel left a station the reference pulled in: ${want.x},${want.y}`);
+    }
+  }
+
+  // capital_facing: the rotation branch wins over broadside, broadside adds
+  // side * PI/2, a far target reports the reference's null.
+  const facingCases = [
+    [0, 0, 100, 0, 1000, 1, true, false, 1],
+    [0, 0, 100, 0, 1000, 0, false, true, 1],
+    [0, 0, 100, 0, 1000, 0, false, true, -1],
+    [0, 0, 5000, 0, 1000, 0, false, true, 1], // out of broadside reach -> null
+    [NaN, 0, Infinity, 0, 1000, 0, false, true, 1],
+  ];
+  for (const [sx, sy, tx, ty, range, rotation, hasRot, broadside, side] of facingCases) {
+    const valid = ex.capital_facing(sx, sy, tx, ty, range, hasRot ? rotation : 0, hasRot ? 1 : 0,
+      broadside ? 1 : 0, side, DOCTRINE_SCRATCH);
+    const want = capitalRef.facing({x: sx, y: sy}, {x: tx, y: ty}, range, hasRot ? rotation : null, broadside, side);
+    if (valid) assert.ok(same(out[0], want), `capital_facing ${out[0]} vs ${want}`);
+    else assert.ok(want === null, `kernel reported null where the reference returned ${want}`);
+  }
+
+  assert.equal(doctrineAborted, null, String(doctrineAborted && doctrineAborted.message));
+  assert.ok(doctrineMath.exactHypot > 0 && doctrineMath.exactAtan2 > 0
+    && doctrineMath.exactSin > 0 && doctrineMath.exactCos > 0,
+    `the browser transcendental imports must be in use, saw ${JSON.stringify(doctrineMath)}`);
+  reports.push({module: 'vf-wasm-doctrine', bytes: doctrineBytes.length, reservedBelow: reserved,
+    codeBytes: Object.fromEntries(doctrine.codeBytes)});
+}
+
 // ------------------------------------------------------------- provenance ----
 // Hashes everything that produces these bytes, so a source edit cannot ship an
 // artifact that still matches a stale recorded hash.
@@ -493,9 +640,10 @@ const readLF = file => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
 const sourceFiles = new Set(['rust/crates/vf-wasm/build.rs', 'rust/crates/vf-wasm/Cargo.toml',
   'rust/crates/vf-wasm-v2/build.rs', 'rust/crates/vf-wasm-v2/Cargo.toml',
   'rust/crates/vf-wasm-drive/build.rs', 'rust/crates/vf-wasm-drive/Cargo.toml',
+  'rust/crates/vf-wasm-doctrine/build.rs', 'rust/crates/vf-wasm-doctrine/Cargo.toml',
   'rust/crates/vf-kernels/Cargo.toml']);
 for (const dir of ['rust', 'rust/crates/vf-kernels/src', 'rust/crates/vf-wasm/src',
-  'rust/crates/vf-wasm-v2/src', 'rust/crates/vf-wasm-drive/src']) {
+  'rust/crates/vf-wasm-v2/src', 'rust/crates/vf-wasm-drive/src', 'rust/crates/vf-wasm-doctrine/src']) {
   for (const entry of fs.readdirSync(path.join(root, dir), {withFileTypes: true})) {
     if (entry.isFile() && /\.(rs|toml)$/.test(entry.name)) sourceFiles.add(path.join(dir, entry.name));
   }
@@ -512,6 +660,9 @@ const embeds = [
   {target: 'modular/js/09-performance-core.js', marker: 'STEERING WASM', name: 'STEERING_WASM', bytes: steeringBytes},
   {target: 'modular/js/06-v2-core.js', marker: 'V2 WASM', name: 'V2_WASM', bytes: v2Bytes},
   {target: 'modular/js/10-component-core.js', marker: 'DRIVE WASM', name: 'DRIVE_WASM', bytes: driveBytes},
+  // One doctrine artifact, two homes: each module loads its own instance.
+  {target: 'modular/js/12-battle-pacing.js', marker: 'PACING WASM', name: 'PACING_WASM', bytes: doctrineBytes},
+  {target: 'modular/js/39-capital-tactics.js', marker: 'CAPITAL WASM', name: 'CAPITAL_WASM', bytes: doctrineBytes},
 ];
 for (const {target, marker, name, bytes} of embeds) {
   const block = `// BEGIN GENERATED ${marker}\n // ${provenance}\n`

@@ -1,0 +1,13 @@
+[package]
+name = "vf-wasm-doctrine"
+version = "0.1.0"
+edition = "2021"
+description = "WebAssembly shell exposing Voidfront's Rust doctrine kernels to 12-battle-pacing.js and 39-capital-tactics.js."
+license = "MIT"
+
+[dependencies]
+vf-kernels = { path = "../vf-kernels" }
+
+[lib]
+name = "vf_kernels_doctrine_wasm"
+crate-type = ["cdylib"]
