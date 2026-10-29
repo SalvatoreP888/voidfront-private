@@ -18,6 +18,12 @@ try{
    s.x=clamp(s.x,s.r+1,W-s.r-1);s.y=clamp(s.y,s.r+1,H-s.r-1);
   }
   const kernel=new globalThis.VFPerformanceCore.ContactKernel(q=>({r:q.r,x0:q.x-1024,x1:q.x+1024,y0:q.y-1024,y1:q.y+1024,statics:grid.near(q.x,q.y,q.r+1026,[]),empty:false}));
+  // The size a kernel holds before it has packed any actor. Reset is only allowed
+  // to return to this reservation, never to keep the grown arena. The Rust kernel
+  // ships its own data and stack, so this is its one initial page rather than the
+  // zero pages the previous module started with; the guarantee being tested is
+  // "no peak allocation is retained", not the absolute number.
+  const initialBytes=kernel.memory.buffer.byteLength;
   const q={id:1,x:50000,y:40000,vx:0,vy:0,r:12,d:{mass:1},structure:1,alive:true,transit:null},fake={builds:0,inserts:0,active:[Array(512).fill(q)]};
   for(let scene=0;scene<3;scene++){
    if(scene===1){circles=circles.map(o=>({...o,x:o.x+31,r:o.r*1.03}));grid.build(circles);}if(scene===2){circles=[];grid.build(circles);}
@@ -36,7 +42,7 @@ try{
     kernel.end();
    }
   }
-  kernel.clear();const released=kernel.snapshot===null&&kernel.local===null&&kernel.staticPacket===null&&kernel.objects.length===0&&kernel.memory.buffer.byteLength===0;
+  kernel.clear();const released=kernel.snapshot===null&&kernel.local===null&&kernel.staticPacket===null&&kernel.objects.length===0&&kernel.memory.buffer.byteLength===initialBytes;
   return{values,native,fallback,changed,queries,released,issues};
  });
  check('30,000 exact native coordinates or atomic fallback values',evidence.oracle.values===30000&&evidence.oracle.issues.length===0,JSON.stringify(evidence.oracle));

@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = ["crates/vf-kernels", "crates/vf-wasm"]
+# vf-wasm uses wasm32 intrinsics, so host `cargo build`/`cargo test` target the
+# kernel crate only; the wasm artifact is built explicitly for its target.
+default-members = ["crates/vf-kernels"]
+
+# The shipped artifact is the vf-wasm cdylib. Parity with the frozen JS/
+# AssemblyScript reference is bit-exact, so nothing here may reassociate
+# floating-point work: no fast-math, no fused multiply-add contraction.
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+debug = false
+overflow-checks = false

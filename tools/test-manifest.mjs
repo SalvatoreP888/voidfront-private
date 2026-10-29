@@ -29,7 +29,7 @@ const pureNames = ['steering_kernel','v2_core','v2_save','specialist_registry','
   'compact_fighter_scale','compact_fighter_tactics','compact_fighter_art','warp_cinematics','contact_effect_routing','spectacle_effects','asset_recipes','pixelship_bridge','fighter_reactors','fighter_fragment_conservation','fighter_combat_safety','fighter_blasters','fleet_hulls','arena_armadas','capital_tactics','escort_pushdown','frontier','frontier_save','sci_fi_fleets','sci_fi_save','synod','dominion','freeworlds','sporehost','conclave','sci_fi_resources','sci_fi_inspector'];
 const pureMjs = new Set(['steering_kernel']);
 const core = [
-  'standalone-build','steering-build',
+  'standalone-build','rust-kernel-build','rust-kernels',
   ...pureNames.map(name => node(`pure-${name}`, `tools/regress_${name}.${pureMjs.has(name) ? 'mjs' : 'cjs'}`)),
   // Shader source of truth: canonical files vs embedded literals, layout/entry
   // contracts, and W8 proving the single-file artifact carries the kernels.
@@ -37,7 +37,14 @@ const core = [
   node('server'), node('harness','tools/regress_harness.cjs'), node('runner','tools/regress_test_runner.mjs'),
 ];
 steps.push({id:'standalone-build', executable:'python', args:['tools/build_monolith.py','--check'], browser:false, env:{}, reports:[]});
-steps.push({id:'steering-build', executable:'node', args:['tools/build_steering_wasm.mjs','--check'], browser:false, env:{}, reports:[]});
+// Rust kernel toolchain gate: rebuilds the wasm artifact from rust/, proves the
+// bytes embedded in 09-performance-core.js are current, and refuses a module
+// whose exports folded away or whose reservation overlaps the host arenas.
+steps.push({id:'rust-kernel-build', executable:'node', args:['tools/build_rust_wasm.mjs','--check'], browser:false, env:{}, reports:[]});
+// Bit-exact parity gate for the same artifact: every accumulated steering value
+// against the ordered JS oracle, and contacts/motion compared word for word
+// against the frozen vf056 reference module, including its resumable stages.
+node('rust-kernels','tools/regress_rust_kernels.mjs',{env:{VF_REQUIRE_KERNEL_REFERENCE:'1'}});
 const browser = (id, file = `tools/regress_${id}.mjs`, options = {}) => node(id, file, {browser:true, ...options});
 const smoke = [...core,
   ...['input_ui','blueprint_storage','import_ui','stock_model_cache','alpha','v2','shipyard','save','fleet_studio','dramatic_destruction','new_factions','expansion_hardening','fighter_cinematics','render_parity','frontier'].map(name => browser(name, `tools/regress_${name}.mjs`,

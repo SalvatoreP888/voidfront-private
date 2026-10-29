@@ -1,6 +1,7 @@
 // Portable sequential entrypoint. No shell interpolation and no GPU claim from
 // software flags. Reference archives and evidence stay under ignored _scratch/.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawn, spawnSync} from 'node:child_process';
@@ -28,6 +29,18 @@ function checked(executable, args, cwd = ROOT) {
   if (result.error || result.status !== 0) throw new PrerequisiteError(`${executable} ${args.join(' ')}: ${result.error?.message || result.stderr?.trim() || `exit ${result.status}`}`);
   return result.stdout.trim();
 }
+// cargo installs into ~/.cargo/bin (or $CARGO_HOME/bin), which a service shell
+// does not always carry on PATH. Probing candidates is cheaper than shipping a
+// half-run workflow.
+function resolveCargo(env, root) {
+  const exe = process.platform === 'win32' ? 'cargo.exe' : 'cargo';
+  const candidates = [env.CARGO, env.CARGO_HOME && path.join(env.CARGO_HOME, 'bin', exe),
+    path.join(os.homedir(), '.cargo', 'bin', exe), 'cargo'].filter(Boolean);
+  for (const candidate of candidates) {
+    try { return {cargo: candidate, version: checked(candidate, ['--version'], root)}; } catch {}
+  }
+  throw new PrerequisiteError('cargo is required to build the Rust kernels; install Rust before the rust-kernel-build step.');
+}
 export function checkPrerequisites(selected, {env = process.env, root = ROOT} = {}) {
   const python = env.PYTHON_BIN || (process.platform === 'win32' ? 'python' : 'python3');
   for (const step of selected) {
@@ -47,7 +60,16 @@ export function checkPrerequisites(selected, {env = process.env, root = ROOT} = 
     try {require.resolve('puppeteer-core');} catch {throw new PrerequisiteError('Browser harness is missing; run npm ci --prefix tools from the repository root.');}
   }
   if (selected.some(step => step.browser)) chrome = resolveChrome(env);
-  if (selected.some(step => step.id === 'steering-build')) {
+  if (selected.some(step => step.id === 'rust-kernel-build')) {
+    resolveCargo(env, root);
+    // A cargo-only install has no rustup to ask; then the build itself is the
+    // place where a missing wasm32 target is reported.
+    let installed = '';
+    try { installed = checked('rustup', ['target','list','--installed'], root); } catch {}
+    if (installed && !installed.split(/\r?\n/).map(line => line.trim()).includes('wasm32-unknown-unknown'))
+      throw new PrerequisiteError('The wasm32-unknown-unknown target is missing; run rustup target add wasm32-unknown-unknown.');
+  }
+  if (selected.some(step => step.id === 'rust-kernels' || step.id === 'contact_packets')) {
     try {require.resolve('assemblyscript/bin/asc.js');} catch {throw new PrerequisiteError('Pinned AssemblyScript compiler is missing; run npm ci --prefix tools.');}
   }
   return {python, chrome, usedReferences};

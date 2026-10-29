@@ -1,5 +1,6 @@
 // Independent frozen VF-056 WASM packet oracle. Compare every live actor word,
-// every resumable header word and ordered grids, not just final positions.
+// every resumable header word and ordered grids, not just final positions. The
+// candidate is the kernel bytes the standalone core actually ships.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -9,15 +10,28 @@ import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
 const require=createRequire(import.meta.url),temp=fs.mkdtempSync(path.join(os.tmpdir(),'vf-contact-packet-'));
-const reference=new URL('./fixtures/vf056-steering-kernel.ts',import.meta.url),candidate=new URL('./steering-kernel.ts',import.meta.url);
+// The reference stays the frozen vf056 AssemblyScript module; the candidate is the
+// kernel that actually ships, read out of the standalone core rather than a build
+// directory, so this suite cannot pass on bytes nobody downloads.
+const reference=new URL('./fixtures/vf056-steering-kernel.ts',import.meta.url),candidate=new URL('../modular/js/09-performance-core.js',import.meta.url);
 assert.equal(crypto.createHash('sha256').update(fs.readFileSync(reference)).digest('hex'),'c478ae55594451a3a20980754d8d8e1be570614694f08b553e981dc160bc7e8e','Frozen oracle source changed');
+// Both modules get one import object: the reference asks for the browser hypot as
+// `hypot`, the Rust kernel as `exactHypot` (so LLVM cannot substitute its own
+// expansion), and only the Rust kernel declares the host trap. Undeclared
+// properties are ignored by instantiation.
+const imports={vf:{hypot:Math.hypot,exactHypot:Math.hypot},env:{abort(){throw Error('Rust kernel rejected its input');}}};
 let checks=0,resumes=0,values=0,seed=79321;
 const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
 try{
  const modules=[];
- for(const [name,source]of [['reference',reference],['candidate',candidate]]){const out=path.join(temp,name+'.wasm');execFileSync(process.execPath,[require.resolve('assemblyscript/bin/asc.js'),fileURLToPath(source),'--runtime','stub','--optimize','--noAssert','--outFile',out],{stdio:'pipe'});modules.push(new WebAssembly.Module(fs.readFileSync(out)));}
+ const referenceOut=path.join(temp,'reference.wasm');
+ execFileSync(process.execPath,[require.resolve('assemblyscript/bin/asc.js'),fileURLToPath(reference),'--runtime','stub','--optimize','--noAssert','--outFile',referenceOut],{stdio:'pipe'});
+ modules.push(new WebAssembly.Module(fs.readFileSync(referenceOut)));
+ const embedded=/const STEERING_WASM=new Uint8Array\(\[([\d,]+)\]\)/.exec(fs.readFileSync(candidate,'utf8'));
+ if(!embedded)throw Error('Shipped Rust kernel bytes not found in modular/js/09-performance-core.js');
+ modules.push(new WebAssembly.Module(Uint8Array.from(embedded[1].split(',').map(Number))));
  const capacity=512,hashCapacity=capacity*4,base=65792,indices=base+capacity*128,nextN=indices+capacity*4,nextS=nextN+capacity*4,gridN=nextS+capacity*4,gridS=gridN+hashCapacity*12,statics=gridS+hashCapacity*12,local=statics+64*8,output=65536;
- const create=()=>{const instance=new WebAssembly.Instance(modules.shift(),{vf:{hypot:Math.hypot}}),memory=instance.exports.memory;memory.grow(Math.ceil((local+capacity*4)/65536)-memory.buffer.byteLength/65536);return{instance,memory,actors:new Float64Array(memory.buffer,base,capacity*16),header:new Float64Array(memory.buffer,output,24),list:new Int32Array(memory.buffer,indices,capacity),grid:new Int32Array(memory.buffer,nextN,(statics-nextN)/4)};};
+ const create=()=>{const instance=new WebAssembly.Instance(modules.shift(),imports),memory=instance.exports.memory;memory.grow(Math.ceil((local+capacity*4)/65536)-memory.buffer.byteLength/65536);return{instance,memory,actors:new Float64Array(memory.buffer,base,capacity*16),header:new Float64Array(memory.buffer,output,24),list:new Int32Array(memory.buffer,indices,capacity),grid:new Int32Array(memory.buffer,nextN,(statics-nextN)/4)};};
  const a=create(),b=create();
  const equal=(scene,phase)=>{for(const [field,left,right]of [['actors',a.actors,b.actors],['header',a.header,b.header],['grid',a.grid,b.grid]])for(let i=0;i<left.length;i++){values++;assert.ok(Object.is(left[i],right[i]),JSON.stringify({scene,phase,field,i,reference:left[i],candidate:right[i]}));}};
  const call=(packet,count,resume)=>packet.instance.exports.contacts(base,indices,count,nextN,nextS,gridN,gridS,hashCapacity,144000,84000,420,output,resume,statics);

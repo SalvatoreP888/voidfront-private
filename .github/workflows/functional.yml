@@ -26,6 +26,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
+      - name: WebAssembly target for the Rust simulation kernels
+        run: |
+          rustup target add wasm32-unknown-unknown
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo --version
       - name: Reproducible standalone build
         run: |
           python tools/build_monolith.py --check --manifest tools/build_manifest.json
@@ -409,9 +414,14 @@ jobs:
           VF_PACING_REPORT: _scratch/vf052-pacing-ci.json
           VF_PACING_ARCHIVE_URL: http://127.0.0.1:8746/
         run: node tools/regress_battle_pacing.mjs
-      - name: Reproducible steering arithmetic and pure component/codec contracts
+      - name: Reproducible Rust kernels, steering arithmetic and pure component/codec contracts
         run: |
-          node tools/build_steering_wasm.mjs --check
+          node tools/build_rust_wasm.mjs --check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # The reference cross-check is the point of this step, so a skipped
+          # comparison must fail the job rather than report green.
+          $env:VF_REQUIRE_KERNEL_REFERENCE = '1'
+          node tools/regress_rust_kernels.mjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node tools/regress_steering_kernel.mjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

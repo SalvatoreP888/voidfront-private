@@ -2,6 +2,7 @@ __pycache__/
 *.pyc
 *.bak.html
 node_modules/
+rust/target/
 .audit/
 _scratch/
 .hermes/

@@ -1,0 +1,12 @@
+[package]
+name = "vf-kernels"
+version = "0.1.0"
+edition = "2021"
+description = "Bit-exact Rust port of Voidfront's ordered Float64 steering and contact kernels."
+license = "MIT"
+
+[dependencies]
+
+[lib]
+name = "vf_kernels"
+crate-type = ["rlib"]
