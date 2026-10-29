@@ -1,10 +1,12 @@
 //! Voidfront simulation kernels in Rust.
 //!
 //! This crate is the native implementation of the ordered Float64 steering and
-//! contact kernels that previously shipped as an AssemblyScript-compiled blob.
-//! Behaviour is a 1:1 port of the frozen reference
-//! `tools/fixtures/vf056-steering-kernel.ts`; the parity gate is the repository's
-//! own bit-exact oracle (`Object.is` on every accumulated value), not a tolerance.
+//! contact kernels that previously shipped as an AssemblyScript-compiled blob,
+//! and of the deterministic voxel/save kernels of `modular/js/06-v2-core.js`
+//! ([`topology`], [`lead`], [`codec`]). Behaviour is a 1:1 port of the frozen
+//! references (`tools/fixtures/vf056-steering-kernel.ts` and the shipped
+//! JavaScript itself); the parity gate is the repository's own bit-exact oracle
+//! (`Object.is` on every value), not a tolerance.
 //!
 //! Design constraints that the port must never violate:
 //!
@@ -34,12 +36,18 @@
 // statement by statement. The public boundary validates before calling.
 #![allow(unsafe_op_in_unsafe_fn)]
 
+pub mod codec;
 pub mod contacts;
 pub mod js;
+pub mod lead;
 pub mod mem;
 pub mod steering;
+pub mod topology;
 
+pub use codec::{b64_decode, b64_encode, le, le_size, typed_le, DECODE_INVALID, DECODE_LENGTH, DECODE_OK};
 pub use contacts::{contacts, motion};
-pub use js::{EuclideanHypot, Hypot};
+pub use js::{EuclideanHypot, HostJsMath, Hypot, Trig};
+pub use lead::{fighter_slot, fighter_step, intercept_time, FIGHTER_OUTPUT_SLOTS};
 pub use mem::{record, Mem};
 pub use steering::neighbors;
+pub use topology::components;

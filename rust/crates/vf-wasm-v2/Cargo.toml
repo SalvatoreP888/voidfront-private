@@ -1,0 +1,13 @@
+[package]
+name = "vf-wasm-v2"
+version = "0.1.0"
+edition = "2021"
+description = "WebAssembly shell exposing Voidfront's Rust voxel, lead and codec kernels to 06-v2-core.js."
+license = "MIT"
+
+[dependencies]
+vf-kernels = { path = "../vf-kernels" }
+
+[lib]
+name = "vf_kernels_v2_wasm"
+crate-type = ["cdylib"]

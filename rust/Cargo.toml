@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/vf-kernels", "crates/vf-wasm"]
+members = ["crates/vf-kernels", "crates/vf-wasm", "crates/vf-wasm-v2"]
 # vf-wasm uses wasm32 intrinsics, so host `cargo build`/`cargo test` target the
 # kernel crate only; the wasm artifact is built explicitly for its target.
 default-members = ["crates/vf-kernels"]

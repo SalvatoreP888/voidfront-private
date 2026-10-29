@@ -80,6 +80,30 @@ extern "C" {
     fn libm_floor(x: f64) -> f64;
 }
 
+// The transcendental operations `Math.atan2`, `Math.sin` and `Math.cos` are not
+// wasm instructions, and no Rust implementation is guaranteed to return the
+// value this browser returns. Like `Math.hypot`, they are therefore imported
+// under deliberate names: LLVM recognises a declaration called `atan2`, `sin`
+// or `cos` as the corresponding libc libcall and expands it into its own
+// formula, which is not the value the browser computes. The `exact*` names keep
+// them opaque imports, and `tools/build_rust_wasm.mjs` asserts the import set,
+// so the shipped kernel and the JavaScript fallback agree by computing through
+// the identical host function rather than by approximating it. The import
+// module is explicit because rustc links wasm with `--no-implicit-imports`: a
+// bare declaration would fail the link instead of silently landing in `env`.
+#[cfg(target_arch = "wasm32")]
+#[link(wasm_import_module = "vf")]
+extern "C" {
+    #[link_name = "exactHypot"]
+    fn imported_hypot(x: f64, y: f64) -> f64;
+    #[link_name = "exactAtan2"]
+    fn imported_atan2(y: f64, x: f64) -> f64;
+    #[link_name = "exactSin"]
+    fn imported_sin(x: f64) -> f64;
+    #[link_name = "exactCos"]
+    fn imported_cos(x: f64) -> f64;
+}
+
 /// `Math.sqrt`, one-for-one with the wasm `f64.sqrt` instruction.
 #[cfg(target_arch = "wasm32")]
 #[inline(always)]
@@ -152,5 +176,117 @@ impl Hypot for EuclideanHypot {
             let (sx, sy) = (ax / m, ay / m);
             m * sqrt(sx * sx + sy * sy)
         }
+    }
+}
+
+/// The transcendental host maths the fighter-turn kernel needs. Identical in
+/// rule to [`Hypot`]: the shipped WebAssembly supplies the browser's own
+/// `Math.atan2`/`Math.sin`/`Math.cos` through the `vf.exact*` imports, so the
+/// kernel and the JavaScript fallback path call the same host implementation.
+pub trait Trig: Hypot {
+    /// `Math.atan2(y, x)` as the host computes it.
+    fn atan2(&self, y: f64, x: f64) -> f64;
+    /// `Math.sin(x)` as the host computes it.
+    fn sin(&self, x: f64) -> f64;
+    /// `Math.cos(x)` as the host computes it.
+    fn cos(&self, x: f64) -> f64;
+}
+
+/// Borrowed and mutable borrows of a `Trig` are themselves `Trig`, mirroring the
+/// `Hypot` impls.
+impl<T: Trig + ?Sized> Trig for &T {
+    #[inline(always)]
+    fn atan2(&self, y: f64, x: f64) -> f64 {
+        (*self).atan2(y, x)
+    }
+    #[inline(always)]
+    fn sin(&self, x: f64) -> f64 {
+        (*self).sin(x)
+    }
+    #[inline(always)]
+    fn cos(&self, x: f64) -> f64 {
+        (*self).cos(x)
+    }
+}
+
+/// The shipped boundary: every transcendental is the host's own function.
+#[cfg(target_arch = "wasm32")]
+pub struct HostJsMath;
+
+#[cfg(target_arch = "wasm32")]
+impl Hypot for HostJsMath {
+    #[inline(always)]
+    fn hypot(&self, x: f64, y: f64) -> f64 {
+        // SAFETY: `exactHypot` is the imported `Math.hypot`, callable from any
+        // state with two plain doubles and no memory access of its own.
+        unsafe { imported_hypot(x, y) }
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+impl Trig for HostJsMath {
+    #[inline(always)]
+    fn atan2(&self, y: f64, x: f64) -> f64 {
+        // SAFETY: imported `Math.atan2`; see `HostJsMath::hypot`.
+        unsafe { imported_atan2(y, x) }
+    }
+    #[inline(always)]
+    fn sin(&self, x: f64) -> f64 {
+        // SAFETY: imported `Math.sin`; see `HostJsMath::hypot`.
+        unsafe { imported_sin(x) }
+    }
+    #[inline(always)]
+    fn cos(&self, x: f64) -> f64 {
+        // SAFETY: imported `Math.cos`; see `HostJsMath::hypot`.
+        unsafe { imported_cos(x) }
+    }
+}
+
+/// Host-test stand-in for the whole transcendental set. Standard-library
+/// `atan2`/`sin`/`cos` round differently from V8's fdlibm port in rare cases,
+/// so host tests exercise control flow and invariants with these; the shipped
+/// wasm build imports the browser functions and is held to bit-exact parity by
+/// `tools/regress_rust_v2_kernels.mjs`.
+#[cfg(not(target_arch = "wasm32"))]
+pub struct HostJsMath;
+
+#[cfg(not(target_arch = "wasm32"))]
+impl Hypot for HostJsMath {
+    #[inline(always)]
+    fn hypot(&self, x: f64, y: f64) -> f64 {
+        x.hypot(y)
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+impl Trig for HostJsMath {
+    #[inline(always)]
+    fn atan2(&self, y: f64, x: f64) -> f64 {
+        y.atan2(x)
+    }
+    #[inline(always)]
+    fn sin(&self, x: f64) -> f64 {
+        x.sin()
+    }
+    #[inline(always)]
+    fn cos(&self, x: f64) -> f64 {
+        x.cos()
+    }
+}
+
+/// `Math.sign`: `NaN` for NaN, `+0`/`-0` preserved with their sign, `1`/`-1`
+/// otherwise. The `+0` and `-0` cases are why this is spelled out: the spec
+/// returns the *argument* for signed zero, so `Math.sign(-0)` is `-0`, and the
+/// fighter-turn kernel compares that value against a stored turn sign.
+#[inline(always)]
+pub fn sign(x: f64) -> f64 {
+    if x.is_nan() {
+        f64::NAN
+    } else if x == 0.0 {
+        x
+    } else if x > 0.0 {
+        1.0
+    } else {
+        -1.0
     }
 }

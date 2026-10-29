@@ -27,36 +27,20 @@
 #![allow(unused_unsafe)]
 
 use core::panic::PanicInfo;
-use vf_kernels::{contacts as kernel_contacts, steering, Mem};
+use vf_kernels::{contacts as kernel_contacts, steering, HostJsMath, Mem};
 
-// The browser's `Math.hypot`, imported so distances agree with the JS fallback
-// bit-for-bit. The import is deliberately *not* called `hypot`: LLVM recognises
-// a declaration named `hypot` as the `llvm.hypot` libcall and expands it into
-// its own scaled expression, which is not the value the browser computes. The
-// build asserts the import survives compilation, so this cannot regress
-// silently. See `tools/build_rust_wasm.mjs`.
-#[link(wasm_import_module = "vf")]
-extern "C" {
-    #[link_name = "exactHypot"]
-    fn exact_hypot(x: f64, y: f64) -> f64;
-}
+// The transcendental and hypot imports live with their trait in
+// `vf_kernels::js`. They are deliberately named `exactHypot`, `exactAtan2`,
+// `exactSin` and `exactCos`: LLVM recognises declarations named `hypot`,
+// `atan2`, `sin` or `cos` as libc calls and expands them into its own formulas,
+// which are not the values the browser computes. The build asserts the import
+// set, so this cannot regress silently. See `tools/build_rust_wasm.mjs`.
 
 // Host-provided trap. Reaching it means the kernel was handed input it will not
 // process; the bridge catches the throw and disables acceleration.
 #[link(wasm_import_module = "env")]
 extern "C" {
     fn abort() -> !;
-}
-
-struct HostHypot;
-
-impl vf_kernels::Hypot for HostHypot {
-    #[inline(always)]
-    fn hypot(&self, x: f64, y: f64) -> f64 {
-        // SAFETY: `exactHypot` is the imported `Math.hypot`, callable from any
-        // state with two plain doubles and no memory access of its own.
-        unsafe { exact_hypot(x, y) }
-    }
 }
 
 // Linker-provided end of the module's own reserved region (data, bss and
@@ -187,7 +171,7 @@ pub extern "C" fn neighbors(
             goal_y,
             goal_distance,
             output,
-            HostHypot,
+            HostJsMath,
         )
     }
 }
@@ -244,7 +228,7 @@ pub extern "C" fn contacts(
             output,
             resume != 0,
             statics,
-            HostHypot,
+            HostJsMath,
         )
     }
 }
@@ -255,6 +239,6 @@ pub extern "C" fn motion(q: i32, dx: f64, dy: f64, w: f64, h: f64, statics: i32)
     require(fits(q, 1, RECORD) && statics >= 0);
     // SAFETY: the record and static packet bounds were checked above.
     i32::from(unsafe {
-        kernel_contacts::motion(memory(), q as usize, dx, dy, w, h, statics as usize, HostHypot)
+        kernel_contacts::motion(memory(), q as usize, dx, dy, w, h, statics as usize, HostJsMath)
     })
 }
