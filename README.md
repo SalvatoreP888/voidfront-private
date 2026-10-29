@@ -222,6 +222,20 @@ python tools/build_monolith.py --manifest tools/build_manifest.json
 The builder normalizes line endings (LF) so Windows and Unix checkouts produce
 identical bytes. See `docs/RELEASING.md`.
 
+The simulation kernels are Rust compiled to WebAssembly and embedded in
+`modular/js/09-performance-core.js`, so rebuilding them is a separate step that
+must run **before** the single-file build:
+
+```bash
+rustup target add wasm32-unknown-unknown   # once, needs Rust with the wasm target
+node tools/build_rust_wasm.mjs             # host tests, rebuild, verify, embed
+node tools/build_rust_wasm.mjs --check     # CI gate: exit 1 if the embed is stale
+```
+
+Never hand-edit between the `BEGIN/END GENERATED STEERING WASM` markers.
+[Rust migration](docs/RUST_MIGRATION.md) documents the port map, parity gates,
+measured throughput and the remaining non-Rust modules.
+
 ## Test
 
 Install the committed harness/toolchain lockfile, then use the named profiles:
@@ -267,7 +281,13 @@ Individual suites remain available for diagnosis:
 node tools/serve.mjs 8742
 # In a second terminal, with CHROME_BIN set when needed:
 VF_BASE_URL=http://127.0.0.1:8742/ node tools/regress_alpha.mjs
+VF_REQUIRE_KERNEL_REFERENCE=1 node tools/regress_rust_kernels.mjs  # Rust kernel bit-parity
+node tools/perf_kernels.mjs --repeat 11 --runs 5                   # Rust vs frozen reference
 ```
+
+`regress_rust_kernels.mjs` needs no server or browser; with
+`VF_REQUIRE_KERNEL_REFERENCE=1` it refuses to pass while skipping the frozen
+reference cross-check.
 
 The server resolves `modular/` relative to its own file; `VF_SERVE_ROOT` selects
 another root when needed. Run browser jobs in the foreground, serially, and stop
@@ -304,6 +324,7 @@ an unsigned desktop archive, signing, distribution or packaged performance.
 | `modular/launcher.py`, `Voidfront.cmd` | Player-facing launcher |
 | `Voidfront_Ancients_Ascendant.html` | Generated single-file artifact |
 | `tools/` | Builder, harness, regression + perf fixtures |
+| `rust/` | Rust simulation kernels (compiled to WebAssembly) and host tests |
 | `docs/` | Architecture, performance, fidelity, release docs |
 | `electron/` | Thin desktop-packaging scaffold (packaging only) |
 | `CHANGELOG.md` | Per-change history (updated with every change) |
@@ -322,6 +343,7 @@ an unsigned desktop archive, signing, distribution or packaged performance.
 - [VF-061 code review](docs/VF061_CODE_REVIEW.md) — confirmed bugs and coverage
 - [VF-059 verification](docs/VF059_VERIFICATION.md) — earlier review fixes and regression evidence
 - [Architecture](docs/ARCHITECTURE.md) — current modules, shared GPU ownership and compact bridge
+- [Rust migration](docs/RUST_MIGRATION.md) — Rust simulation kernels: port map, bit-exact gates, measured throughput, what is still JavaScript
 - [Dependency inventory](docs/DEPENDENCY_AUDIT.md) — build inputs, embedded WASM and both lockfiles
 - [Historical remaining-work handoff](docs/VOIDFRONT_REMAINING_WORK_HANDOFF.md) — archived 2026-10-03 planning snapshot
 - [VF-050 verification](docs/VF050_VERIFICATION.md) — mounted thrusters, archive compatibility and sustained performance measurements

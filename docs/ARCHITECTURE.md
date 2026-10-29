@@ -27,7 +27,7 @@ world and compatibility facade.
 | `modular/js/06-v2-core.js` | Deterministic topology/query/typed-data kernels and compression-worker source |
 | `modular/js/05-save-codec.js` | Versioned full/compact snapshots, validation, migration and restore contracts |
 | `modular/js/07-v2-assets.js` | Faction/class identity and historical-save asset identifiers |
-| `modular/js/09-performance-core.js` | Ordered query/contact/steering acceleration; embedded Float64 WebAssembly and JS fallback |
+| `modular/js/09-performance-core.js` | Ordered query/contact/steering acceleration; embedded Rust Float64 WebAssembly and JS fallback |
 | `modular/js/10-component-core.js` | Blueprints, connected stock assemblies, physical support/output, mounted thruster analysis and arsenal definitions |
 | `modular/js/12-battle-pacing.js` | Versioned speed, acceleration and durability calibration |
 | `modular/js/13-combat-refinement.js` | Warship durability and ordered physical projectile-threat navigation |
@@ -164,11 +164,18 @@ Presentation reads committed controller `renderData()` and body-local `status()`
 Transient cues may be culled or reduced for drawing; physical actors, ordnance,
 contacts, lifetime, damage and resource work are never dropped for performance.
 
-The steering/contact WebAssembly is compiled from first-party
-`tools/steering-kernel.ts` with pinned AssemblyScript; `--check` in
-`tools/build_steering_wasm.mjs` verifies the embedded bytes. Compilation keeps
-Float64 arithmetic and disables fast math. The corresponding JS path is retained
+The steering/contact WebAssembly is Rust. `rust/crates/vf-kernels` holds the
+ordered Float64 algorithms and `rust/crates/vf-wasm` the exported boundary;
+`--check` in `tools/build_rust_wasm.mjs` rebuilds the `wasm32-unknown-unknown`
+`cdylib` and verifies the bytes embedded in the performance module
+(`modular/js/09-performance-core.js`). Parity with the frozen reference kernel
+is bit-exact: candidate order, every arithmetic operation and the JavaScript
+`Math.max`/`Math.min`/`Math.hypot` semantics are reproduced, with no fast math,
+no reassociation and no fused multiply-add contraction. AssemblyScript now
+compiles test oracles only, and the corresponding ordered JS path is retained
 for exact parity and fallback checks.
+[Rust migration](RUST_MIGRATION.md) records the port map, the gates and the
+measured throughput.
 
 ## Extension and validation boundaries
 

@@ -15,25 +15,32 @@ input allowlist currently contains **five CSS and 22 JS files**, plus
 the standalone output checksum are generated in `tools/build_manifest.json`.
 The current module map is [Architecture](ARCHITECTURE.md).
 
-`modular/js/09-performance-core.js` also embeds a WebAssembly kernel compiled
-from first-party `tools/steering-kernel.ts`. It is part of the shipped runtime,
-although the AssemblyScript/Binaryen compiler packages are not shipped with the
-browser game. Keep applicable generated-runtime/upstream license and notice
-obligations in distribution review; a first-party source input does not by itself
-resolve every compiler/runtime obligation. No additional compiler download is
-needed by players, including standalone/offline play.
+`modular/js/09-performance-core.js` also embeds a WebAssembly kernel built from
+the first-party Rust workspace in `rust/`: `cargo` compiles the `vf-wasm` crate
+for `wasm32-unknown-unknown`, and `rust/Cargo.lock` pins no third-party crate.
+The kernel is part of the shipped runtime, although the Rust toolchain is not
+shipped with the browser game. Keep applicable generated-runtime/upstream
+license and notice obligations in distribution review; a first-party source input
+does not by itself resolve every compiler/runtime obligation. No additional
+compiler download is needed by players, including standalone/offline play.
+
+Pinned AssemblyScript no longer builds any shipped bytes. It compiles the frozen
+reference kernel that the parity gates
+(`tools/regress_rust_kernels.mjs`, `tools/regress_contact_packets.mjs`) compare
+the Rust artifact against, so it remains a development-only dependency.
 
 `modular/launcher.py` and `tools/build_monolith.py` use Python standard-library
 APIs. Chrome/Edge, Python and Node.js are prerequisites on the developer/player
-machine as applicable; this repository does not redistribute them with the
-browser source/standalone artifact.
+machine as applicable; rebuilding the embedded kernel additionally needs Rust
+with the `wasm32-unknown-unknown` target. This repository does not redistribute
+them with the browser source/standalone artifact.
 
 ## Direct npm requirements
 
 | Package | Declared requirement | Locked version | Metadata license | Role |
 |---|---|---|---|---|
 | `puppeteer-core` | `^25.12.0` | 25.12.0 | Apache-2.0 | Browser test driver; uses an installed Chromium/Chrome |
-| `assemblyscript` | `0.28.20` | 0.28.20 | Apache-2.0 | Reproducible embedded Float64 WASM build |
+| `assemblyscript` | `0.28.20` | 0.28.20 | Apache-2.0 | Builds the frozen parity oracle; ships no bytes |
 | `electron` | `44.7.0` | 44.7.0 | MIT | Optional desktop runtime; includes upstream Chromium/Node notices |
 | `electron-builder` | `26.15.3` | 26.15.3 | MIT | Optional local desktop packaging tool |
 
@@ -119,7 +126,7 @@ third-party vulnerability status or gameplay performance. See
 ```bash
 npm ls --prefix tools --all
 npm ls --prefix electron --all            # optional installed desktop workflow
-node tools/build_steering_wasm.mjs --check
+node tools/build_rust_wasm.mjs --check    # rebuilds the Rust kernel, proves the embed is current
 python tools/build_monolith.py --check
 python tools/build_monolith.py --manifest tools/build_manifest.json
 ```

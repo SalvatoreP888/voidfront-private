@@ -1,5 +1,61 @@
 # Voidfront — Changelog
 
+## 2026-10-29 — The simulation kernels are now Rust (same battles, bit for bit)
+
+- The steering/contact WebAssembly is compiled from a first-party Rust workspace
+  instead of AssemblyScript: `rust/crates/vf-kernels` holds the ordered Float64
+  algorithms and `rust/crates/vf-wasm` the exported boundary. The shipped artifact
+  is 11,043 bytes of `cargo 1.99.1` output, embedded between the existing markers in
+  `modular/js/09-performance-core.js` with its source SHA-256 and toolchain. Nothing
+  player-visible changed: same 1/60 fixed tick, same candidate order, same RNG
+  consumption, same saves, same pixels.
+- Parity is bit-exact with no tolerance anywhere: steering compared value for value
+  against the repository's ordered JavaScript oracle (25,600 comparisons), contacts
+  and motion compared word for word against the frozen `vf056` reference module
+  through its resumable stages, with and without statics (10,160 + 1,224), plus 288
+  pathological steering cases (NaN radii, positions, relative velocities and life
+  flags, signed zeros, negative radii, zero and infinite goal distance, infinite
+  position, coordinates at 2^52).
+- Two gates are wired into `test:core` and CI: `rust-kernel-build`
+  (`node tools/build_rust_wasm.mjs --check`, which runs `cargo test` first and then
+  refuses a module whose exports folded into abort stubs, whose imports drifted from
+  `vf.exactHypot` + `env.abort`, or whose stack reservation overlaps the host
+  arenas) and `rust-kernels` (`node tools/regress_rust_kernels.mjs`, gated with
+  `VF_REQUIRE_KERNEL_REFERENCE=1` so a skipped cross-check cannot report green).
+  `tools/build_steering_wasm.mjs` is removed and AssemblyScript now builds test
+  oracles only; `tools/steering-kernel.ts` is kept byte-identical because dated
+  records cite it.
+- Measured kernel throughput (same process, same memory image, median of 5 runs,
+  each the fastest of 11 repeats): contact solve **1.122×**, static sweep
+  **1.122×**, steering query **0.889×**. The steering deficit is measured rather
+  than assumed — both modules make the same 1,293 `Math.hypot` host calls for the
+  same 320,000 candidates — and is caused by stable Rust being unable to emit the
+  bare wasm `f64.max` instruction, so `js.rs` spells out JavaScript's
+  `Math.max`/`Math.min` rules (NaN propagation and signed-zero resolution) and
+  `tests/js_semantics.rs` pins them.
+- Whole battle paired against `HEAD`: swarm fixture, seed 79321, 300 steps after 120
+  warm-up, five samples per build, software rendering. **All ten samples produced
+  the same complete saved-state fingerprint**
+  (`3f134c6b…4b26`) and simulation time is unchanged within noise (4.099 vs 4.121 ms
+  per tick, 0.995×). Render and HUD medians came out adverse and are reported as
+  measured, not smoothed: the renderer path and `js/03-main.js` hash identically on
+  both sides and the sample ranges overlap.
+- A real harness defect surfaced while running that gate: it replayed every sample in
+  one page, and Chrome 156 runs out of renderer resources part-way through a sweep
+  (`net::ERR_INSUFFICIENT_RESOURCES`, page nodes climbing 5,883 → 32,408), which
+  looks exactly like the app failing to boot. Each sample now gets its own browser
+  context via `openIsolatedSample`; the failure followed the sample order and hit the
+  AssemblyScript baseline too, which is what cleared the Rust build.
+- Docs: new [Rust migration](docs/RUST_MIGRATION.md) — port map, the rules the port
+  must never break, every gate with its recorded result, the measured throughput and
+  an honest list of what is still JavaScript. `docs/ARCHITECTURE.md`,
+  `docs/DEPENDENCY_AUDIT.md` and the README now describe the Rust kernel and its
+  build commands; `regress_contact_motion.mjs`'s reset check compares against the
+  module's own initial reservation instead of zero pages.
+- Not claimed: no GPU, hardware-throughput or battery claim, and this is only the
+  first Rust subsystem — the tick core, save codec, component and doctrine modules
+  are still JavaScript, listed in the migration document.
+
 ## 2026-10-28 — The Grave Tide joins the war (playable necromancer faction)
 
 - New playable faction `gravetide` (`41-grave-tide.js`): eight bone-white
