@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import {execFileSync} from 'node:child_process';
-import {evidencePath,launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,readBackendStatus,createReporter,resolveBaseUrl} from './harness.mjs';
+import {evidencePath,launchBrowser,openIsolatedSample,gotoApp,waitAppReady,selectComputeBackend,readBackendStatus,createReporter,resolveBaseUrl} from './harness.mjs';
 import {setupSwarmBattle} from './swarm_fixture.mjs';
 const baseline=process.env.VF_BASELINE_URL;
 if(!baseline)throw new Error('VF_BASELINE_URL must point to the unmodified baseline app');
@@ -11,7 +11,7 @@ const repeats=Number(process.env.VF_REPEAT||5), candidate=resolveBaseUrl();
 const kernelFlags=process.env.VF_V2_KERNELS?(process.env.VF_V2_KERNELS==='1'?{queryCache:true,topology:true,lazyMaterial:true}:JSON.parse(process.env.VF_V2_KERNELS)):null;
 const evidenceName=process.env.VF_EVIDENCE_NAME||'vf036-swarm-paired.json';
 if(!/^[\w-]+\.json$/.test(evidenceName))throw Error('Invalid evidence filename');
-const {browser,args}=await launchBrowser(),{page,errors}=await openAppPage(browser),{check,summary,applyExit}=createReporter();
+const {browser,args}=await launchBrowser(),errors=[],{check,summary,applyExit}=createReporter();
 const codec=fs.readFileSync(new URL('../modular/js/05-save-codec.js',import.meta.url),'utf8');
 const variants={baseline:{url:baseline,samples:[]},candidate:{url:candidate,samples:[]}};
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
@@ -27,28 +27,34 @@ const diff=(a,b,path='')=>{
 };
 let reference;
 try {
-  await page.setViewport({width:1280,height:800});
   for(let run=0;run<repeats;run++)for(const key of run%2?['candidate','baseline']:['baseline','candidate']){
-    const v=variants[key];await gotoApp(page,v.url);await waitAppReady(page);await selectComputeBackend(page,'cpu');
-    await page.evaluate(()=>{const t=vf().__test;t.pause(true);t.setPilotMode('tactical');});
-    if(key==='candidate'&&kernelFlags)await page.evaluate(flags=>vf().__v2.kernels({queryCache:false,topology:false,lazyMaterial:false,...flags}),kernelFlags);
-    await page.evaluate(codec);
-    v.setup=await page.evaluate(setupSwarmBattle);
-    // Same independent warm-up, followed by a fresh fixture in every sample.
-    await page.evaluate(()=>vf().__test.bench(60,2));await page.evaluate(setupSwarmBattle);
-    await page.evaluate(()=>vf().__test.perf(true));
-    const bench=await page.evaluate(()=>vf().__test.bench(300,120));
-    v.samples.push(bench);v.stages=await page.evaluate(()=>vf().__test.perf());
-    const state=normalize(await page.evaluate(()=>{const t=vf().__test;return VFSaveCodec.capture(t.state(),{rng:t.rngState(),extras:t.__save.getExtra(),wing:vf().__wingSupport.stats});}));
-    const fingerprint=hash(JSON.stringify(state));v.fingerprint=fingerprint;
-    if(!reference)reference=state;
-    const mismatch=diff(reference,state);
-    check(`${key} sample ${run+1} preserves the complete baseline battle state`,!mismatch,mismatch?JSON.stringify(mismatch).slice(0,500):fingerprint);
-    const iv=await page.evaluate(()=>vf().__test.invariants());
-    check(`${key} sample ${run+1} has live ordnance and finite physics`,bench.rounds>100&&iv.finite,JSON.stringify(bench));
-    v.backends=await readBackendStatus(page);
-    v.mainSHA256=hash(await(await fetch(new URL('js/03-main.js',v.url))).text());
-    if(key==='candidate'&&kernelFlags)v.kernelExperiment=await page.evaluate(()=>({flags:vf().__v2.status().engine,counters:{...VF2Core.metrics}}));
+    // One isolated renderer per sample: identical seed, settings and viewport, and no
+    // carry-over of the previous battle's GPU or network handles. Reusing one page for
+    // every sample made Chrome run out of renderer resources part-way through the
+    // sweep, which surfaced as a readiness timeout rather than a measurement.
+    const v=variants[key];const {context,page}=await openIsolatedSample(browser,errors);
+    try{
+      await gotoApp(page,v.url);await waitAppReady(page);await selectComputeBackend(page,'cpu');
+      await page.evaluate(()=>{const t=vf().__test;t.pause(true);t.setPilotMode('tactical');});
+      if(key==='candidate'&&kernelFlags)await page.evaluate(flags=>vf().__v2.kernels({queryCache:false,topology:false,lazyMaterial:false,...flags}),kernelFlags);
+      await page.evaluate(codec);
+      v.setup=await page.evaluate(setupSwarmBattle);
+      // Same independent warm-up, followed by a fresh fixture in every sample.
+      await page.evaluate(()=>vf().__test.bench(60,2));await page.evaluate(setupSwarmBattle);
+      await page.evaluate(()=>vf().__test.perf(true));
+      const bench=await page.evaluate(()=>vf().__test.bench(300,120));
+      v.samples.push(bench);v.stages=await page.evaluate(()=>vf().__test.perf());
+      const state=normalize(await page.evaluate(()=>{const t=vf().__test;return VFSaveCodec.capture(t.state(),{rng:t.rngState(),extras:t.__save.getExtra(),wing:vf().__wingSupport.stats});}));
+      const fingerprint=hash(JSON.stringify(state));v.fingerprint=fingerprint;
+      if(!reference)reference=state;
+      const mismatch=diff(reference,state);
+      check(`${key} sample ${run+1} preserves the complete baseline battle state`,!mismatch,mismatch?JSON.stringify(mismatch).slice(0,500):fingerprint);
+      const iv=await page.evaluate(()=>vf().__test.invariants());
+      check(`${key} sample ${run+1} has live ordnance and finite physics`,bench.rounds>100&&iv.finite,JSON.stringify(bench));
+      v.backends=await readBackendStatus(page);
+      v.mainSHA256=hash(await(await fetch(new URL('js/03-main.js',v.url))).text());
+      if(key==='candidate'&&kernelFlags)v.kernelExperiment=await page.evaluate(()=>({flags:vf().__v2.status().engine,counters:{...VF2Core.metrics}}));
+    }finally{await context.close();}
   }
   check('No console or page errors',errors.length===0,errors.join(' | '));
   const median=a=>a.slice().sort((a,b)=>a-b)[Math.floor(a.length/2)];

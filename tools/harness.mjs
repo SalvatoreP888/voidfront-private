@@ -91,10 +91,15 @@ export async function launchBrowser(extraArgs = []) {
   return { browser, executablePath, args, swiftShader };
 }
 
-export async function openAppPage(browser) {
-  const page = await browser.newPage();
+// Opens a page for the app under test. `target` may be a Browser or a
+// BrowserContext; a context gets its own renderer process, which is what a suite
+// wants when it replays heavy scenes (see tools/regress_battle_perf.mjs). Pass an
+// existing `errors` array to keep collecting page errors from several pages into
+// one list instead of starting a fresh list per page.
+export async function openAppPage(target, sharedErrors) {
+  const page = await target.newPage();
   await page.evaluateOnNewDocument(() => { globalThis.vf = () => document.getElementById('vf'); });
-  const errors = [];
+  const errors = sharedErrors || [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   return { page, errors };
@@ -102,6 +107,19 @@ export async function openAppPage(browser) {
 
 export async function gotoApp(page, base) {
   await page.goto(base, { waitUntil: 'load', timeout: 90000 });
+}
+
+// One isolated page for one measurement. A fresh context owns its own renderer
+// process, so heavy scenes cannot accumulate handles across samples: measured on
+// Chrome 156, replaying the 450-ship swarm battle in a single page exhausts the
+// renderer after a few samples and module requests start failing with
+// net::ERR_INSUFFICIENT_RESOURCES, which then looks like the app never booted.
+// Close the returned context when the sample is finished.
+export async function openIsolatedSample(browser, sharedErrors) {
+  const context = await browser.createBrowserContext();
+  const {page} = await openAppPage(context, sharedErrors);
+  await page.setViewport({width: 1280, height: 800});
+  return {context, page};
 }
 
 // Readiness predicate: wait for the app's own hooks, never a fixed sleep.
