@@ -36,7 +36,12 @@ try {
     try{
       await gotoApp(page,v.url);await waitAppReady(page);await selectComputeBackend(page,'cpu');
       await page.evaluate(()=>{const t=vf().__test;t.pause(true);t.setPilotMode('tactical');});
-      if(key==='candidate'&&kernelFlags)await page.evaluate(flags=>vf().__v2.kernels({queryCache:false,topology:false,lazyMaterial:false,...flags}),kernelFlags);
+      // The kernel-experiment flags are part of the comparison settings, so both
+      // variants must carry them: they select which engines answer, and each
+      // variant has its own answer implementation (baseline JavaScript, candidate
+      // Rust WebAssembly). Recorded state includes these flags, so applying them
+      // to the candidate only would report the saved flag itself as a divergence.
+      if(kernelFlags)await page.evaluate(flags=>vf().__v2.kernels({queryCache:false,topology:false,lazyMaterial:false,...flags}),kernelFlags);
       await page.evaluate(codec);
       v.setup=await page.evaluate(setupSwarmBattle);
       // Same independent warm-up, followed by a fresh fixture in every sample.
