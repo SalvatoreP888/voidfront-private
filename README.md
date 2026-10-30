@@ -229,12 +229,14 @@ compact codecs), `modular/js/10-component-core.js` (component health,
 doctrine outputs, mass geometry, drive build and the per-tick throttle solve)
 and — as one shared artifact embedded twice — `modular/js/12-battle-pacing.js`
 plus `modular/js/39-capital-tactics.js` (heavy-hull pacing steering and the
-capital line tactics), so rebuilding them is a separate step that must run
+capital line tactics), and — again as one shared artifact embedded twice —
+`modular/js/15-frontline.js` plus `modular/js/17-fleet-teamwork.js`
+(frontline navigation and fleet teamwork), so rebuilding them is a separate step that must run
 **before** the single-file build:
 
 ```bash
 rustup target add wasm32-unknown-unknown   # once, needs Rust with the wasm target
-node tools/build_rust_wasm.mjs             # host tests, rebuild, verify, embed all four
+node tools/build_rust_wasm.mjs             # host tests, rebuild, verify, embed all five
 node tools/build_rust_wasm.mjs --check     # CI gate: exit 1 if any embed is stale
 ```
 
@@ -293,11 +295,13 @@ VF_REQUIRE_KERNEL_REFERENCE=1 node tools/regress_rust_kernels.mjs  # Rust kernel
 node tools/regress_rust_v2_kernels.mjs                             # Rust V2 kernel bit-parity
 node tools/regress_rust_drive_kernels.mjs                          # Rust drive kernel bit-parity
 node tools/regress_rust_doctrine_kernels.mjs                       # Rust doctrine kernel bit-parity
+node tools/regress_rust_frontline_kernels.mjs                      # Rust frontline/teamwork bit-parity
 node tools/perf_kernels.mjs --repeat 11 --runs 5                   # Rust vs frozen reference
 ```
 
 `regress_rust_kernels.mjs`, `regress_rust_v2_kernels.mjs`,
-`regress_rust_drive_kernels.mjs` and `regress_rust_doctrine_kernels.mjs` need
+`regress_rust_drive_kernels.mjs`, `regress_rust_doctrine_kernels.mjs` and
+`regress_rust_frontline_kernels.mjs` need
 no server or browser; with `VF_REQUIRE_KERNEL_REFERENCE=1` the first refuses to
 pass while skipping the frozen reference cross-check, and the other three
 compare the embedded Rust against the shipped JavaScript reference in one

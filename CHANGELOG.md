@@ -1,5 +1,69 @@
 # Voidfront — Changelog
 
+## 2026-10-29 — Fleets navigate and fight on Rust now too (frontline navigation, fleet teamwork)
+
+- A fifth Rust `cdylib` (`rust/crates/vf-wasm-frontline` over a new `frontline`
+  module in `vf-kernels`) now answers the numeric kernels of
+  `15-frontline.js` and `17-fleet-teamwork.js`: the frontline approach lanes,
+  patrol orbits and capture slots, the four doctrine wing-lane shapes with
+  the engagement-fade approach and broadside combat station, the contact
+  weight and assignment pick, the bulk `select`/`plan` contact passes, and
+  on the teamwork side the sensor-observed planning pass with its lane
+  pressure, friendly sums, lane lists and three-part support tie rule, the
+  breach/reserve lane weights, the support-or-attack decision and the
+  lane-offset approach. The 16,841-byte artifact — importing only the host's
+  own `hypot`/`sin`/`cos` and trap — is embedded twice, between new
+  `BEGIN/END GENERATED FRONTLINE WASM` markers in the frontline module and
+  `BEGIN/END GENERATED TEAMWORK WASM` markers in the teamwork module, each
+  loading its own standalone instance; it is the default engine there too.
+  What cannot execute bit-exactly inside WebAssembly stays JavaScript: the
+  profile and doctrine data tables, the string/flag predicates (`doctrine`,
+  `profile`, `cell`, `wing`, `available`), the validators, the identity-keyed
+  `derived`/`weights` caches and the threat `targetWeight`; the bridges hand
+  the kernel only numeric facts and resolved bits, and every contract breach
+  replays the untouched reference without counting as a kernel fallback.
+  Reference quirks are mirrored, not "fixed": `Math.hypot(dx,dy)||1`,
+  the `(pressure[i±1]||0)` NaN-to-zero neighbour sums, JS truthiness on
+  `id%2`/`s.team`/`focus`, `s.d?.mass||72` versus `structure??1`, and the
+  exact `-0` rule of `Math.round`.
+- Parity is bit-exact (`Object.is`, object identity, key-ordered
+  NaN-and-negative-zero-tagged serialization for the plan/decision objects)
+  and gated by `node tools/regress_rust_frontline_kernels.mjs`, wired into
+  `test:core` and CI as `rust-frontline-kernels`: 3,415 advance, 3,412 patrol,
+  3,404 capture, 3,400 approach, 3,400 combat-position, 6,800 contact-weight,
+  3,400 assignment, 765 select and 765 plan, 564 teamwork plan and 9,381
+  decision comparisons, 902 approach checks and 8 throwing cases — with
+  `calls > 2000` and `fallbacks === 0` required per module, zero arena growth,
+  and a check that the two embeds are byte-identical. `cargo test` is up to
+  33 tests, including ten that transcribe the JavaScript references statement
+  for statement.
+- The gates caught five real defects during porting: a candidate record
+  stride that made the bomber flag read the next ship's identity, stale
+  observed-contact marks surviving a reused arena across plans, nullish
+  candidates being swallowed as kernel declines instead of replaying the
+  reference's own `TypeError`, a smoke harness that weighted every profile
+  with one gap, and random draws inside the comparison body handing the two
+  engines different inputs.
+- Measured per call (same process, engine switch, medians of seven batches;
+  742,000 frontline and 332,066 teamwork kernel calls, zero fallbacks):
+  every path pays the scalar boundary or the bridge packing cost in
+  isolation (`advance` **0.330×**, `tw_plan` over 150 ships **0.613×**, the
+  200-candidate bulk paths **0.07–0.085×**), and the call frequencies are
+  what keep it inside the noise: the bulk plans run once per `(team, site)`
+  per 12-tick frame and the per-ship-per-tick paths cost ~0.2 µs of a
+  ~4.5 ms tick.
+- The fifth paired whole-battle run (clean `7868b98` baseline, five samples
+  per side): the golden saved-state fingerprint
+  `3f134c6b…5a4b26` held in all ten samples for the fifth consecutive port
+  (`tools/perf_evidence/port4b-battle-paired.json`). Because the golden
+  swarm pins every ship with an order — and the doctrine paths require none
+  — engagement is proven separately by `tools/probe_rust_frontline_battle.mjs`:
+  the same swarm stripped of orders answers 329,706 frontline and 63,234
+  teamwork calls from the Rust module with zero fallbacks, and baseline and
+  candidate save the identical autonomous battle
+  `1b3d947b…c8c91c0`, reproduced on repeat
+  (`tools/perf_evidence/port4b-autonomous-probe.json`).
+
 ## 2026-10-29 — Fleet doctrine now runs on Rust too (heavy-hull pacing steering, capital line tactics)
 
 - A fourth Rust `cdylib` (`rust/crates/vf-wasm-doctrine` over a new `doctrine`
