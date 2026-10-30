@@ -25,7 +25,7 @@ const diff=(a,b,path='')=>{
   if(a&&b&&typeof a==='object'&&typeof b==='object')for(const key of new Set([...Object.keys(a),...Object.keys(b)])){const d=diff(a[key],b[key],path+'.'+key);if(d)return d;}
   return {path,baseline:a,candidate:b};
 };
-let reference;
+let reference,referenceFingerprint;
 try {
   for(let run=0;run<repeats;run++)for(const key of run%2?['candidate','baseline']:['baseline','candidate']){
     // One isolated renderer per sample: identical seed, settings and viewport, and no
@@ -49,10 +49,24 @@ try {
       await page.evaluate(()=>vf().__test.perf(true));
       const bench=await page.evaluate(()=>vf().__test.bench(300,120));
       v.samples.push(bench);v.stages=await page.evaluate(()=>vf().__test.perf());
-      const state=normalize(await page.evaluate(()=>{const t=vf().__test;return VFSaveCodec.capture(t.state(),{rng:t.rngState(),extras:t.__save.getExtra(),wing:vf().__wingSupport.stats});}));
+      // The captured state crosses the CDP boundary as one JSON string, not as
+      // an object graph: puppeteer's recursive deserializer turned a ~4.5 MB
+      // live-battle state into a graph big enough to intermittently fast-fail
+      // the host Node process (exit 0xC0000409) after a sample or two. The save
+      // codec already defines a JSON representation, so the string is exactly
+      // the artifact the fingerprint is taken over; `normalize` then parses it
+      // back for the structural diff. Key-normalized hashing is unchanged.
+      const stateText=await page.evaluate(()=>{const t=vf().__test;return JSON.stringify(VFSaveCodec.capture(t.state(),{rng:t.rngState(),extras:t.__save.getExtra(),wing:vf().__wingSupport.stats}));});
+      const state=normalize(JSON.parse(stateText));
       const fingerprint=hash(JSON.stringify(state));v.fingerprint=fingerprint;
-      if(!reference)reference=state;
-      const mismatch=diff(reference,state);
+      if(!reference){reference=state;referenceFingerprint=fingerprint;}
+      // Compare the pinned fingerprint first: identical normalized save text
+      // means an identical battle, so walking two multi-megabyte graphs just to
+      // confirm it buys nothing and (as the sixth pairing found) re-serializing
+      // both inside the recursive differ is enough to intermittently fast-fail
+      // the host process. A differing fingerprint still gets the structural
+      // diff, because that is where its diagnostic value is.
+      const mismatch=fingerprint===referenceFingerprint?null:diff(reference,state);
       check(`${key} sample ${run+1} preserves the complete baseline battle state`,!mismatch,mismatch?JSON.stringify(mismatch).slice(0,500):fingerprint);
       const iv=await page.evaluate(()=>vf().__test.invariants());
       check(`${key} sample ${run+1} has live ordnance and finite physics`,bench.rounds>100&&iv.finite,JSON.stringify(bench));
