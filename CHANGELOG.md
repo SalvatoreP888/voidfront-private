@@ -1,5 +1,74 @@
 # Voidfront — Changelog
 
+## 2026-10-30 — Fighters dodge and capitals double-bridge on Rust now too (threat field, evasion, bridge redundancy)
+
+- A sixth Rust `cdylib` (`rust/crates/vf-wasm-combat` over a new `combat`
+  module in `vf-kernels`) now answers the numeric kernels of
+  `13-combat-refinement.js`: the closest-approach threat forecast of a shot
+  (`ct_time`), the threat field's best-threat evaluation over packed candidate
+  rows in the host's traversal order (`ct_scan`), the evasion turn's
+  perpendicular vector and committed/offset/drift/parity side rule
+  (`ce_evade`), and the bridge-redundancy scanline search that relocates a
+  second bridge through the cheapest four-structural-cell window (`cr_scan`).
+  The 2,669-byte artifact — importing only the host's own `Math.hypot` and the
+  trap — is embedded between new `BEGIN/END GENERATED COMBAT WASM` markers and
+  is the default engine there. What cannot execute bit-exactly inside
+  WebAssembly stays JavaScript: the identity-keyed definition WeakMap caches
+  and `hullFactors` tables, the `ThreatField` Map-of-buckets with its serial
+  dedup, per-rectangle query cache and counters, the guard skips (same team,
+  own shot, `_gone`, `_intercepted` — resolved host-side, and skipped rounds
+  are never packed into the scan), every pilot write `evade` performs, and
+  `reinforceBlueprint`'s `C.analyze`/`C.size`/`C.normalize` callbacks.
+  Reference quirks are mirrored, not "fixed": JavaScript's coercion chain for
+  lifetimes, pads and damage/HP ratios, `Math.hypot(p.vx,p.vy)||1`, the exact
+  `-Math.sign(offset)` → drift → `s.id%2` side cascade, and zero-bridge hulls
+  where `Math.min(...[])` is Infinity so the separation test skips nothing.
+  `VFCombatRefinement.kernels()` now also reports per-entry counters
+  (`time`/`scan`/`evade`/`reinforce`) alongside the totals.
+- Parity is bit-exact (`Object.is` triples, winning projectile by object
+  identity, every field counter snapshotted after every query, the full pilot
+  mutation trail, blueprint decline-by-identity vs normalized part list) and
+  gated by `node tools/regress_rust_combat_kernels.mjs`, wired into
+  `test:core` and CI as `rust-combat-kernels`: 2,414 threat-time, 1,431
+  nearest-threat, 1,508 evade and 198 redundancy comparisons over 261 threat
+  fields in both traversal representations (sparse and dense with cache hits,
+  rectangle misses and rebuild invalidation) — with `calls > 2500`,
+  `fallbacks === 0`, zero arena growth, and per-entry counters that must sum
+  to the total with all four entry points nonzero. `cargo test` is up to 39
+  tests, including six that transcribe the JavaScript references statement for
+  statement.
+- The gates caught three real defects during porting: a first scan bridge that
+  packed guarded rounds the reference never evaluates (the two pure oracles
+  caught the wrong best threat first — guard resolution now stays host-side),
+  a fuzz that could hand the reference's swept-lane walk a non-finite endpoint
+  and hang both engines identically (the generator now keeps field inputs in
+  the finite live-game range), and a pairing-harness transport fast-fail on
+  this host while diffing the multi-megabyte saved state as an object graph —
+  the state now crosses the debug protocol as one key-normalized JSON string
+  with the pinned fingerprint compared before any recursive diff.
+- Measured per call (same process, engine switch, fastest of 15 per run,
+  median of 5 runs, `tools/perf_evidence/port5-kernel-throughput.json`):
+  `reinforceBlueprint` — the one path with enough arithmetic per call —
+  is **1.212×** faster in Rust, `threatTime` sits at parity (**1.081×**),
+  while `evade` (**0.708×**) and the cold-cache `ThreatField.nearest` batch
+  (**0.565×**) pay the scalar boundary and the bridge's packing loop; across
+  four independent processes `evade` was consistently slower (0.45–0.78×) and
+  `reinforceBlueprint` consistently faster (1.12–2.96×). The field scan is
+  measured in the battle rhythm (one rebuild plus sixty queries per batch).
+- The sixth paired whole-battle run (clean `19dbbb1` baseline, five samples
+  per side, 20 checks, 0 fails): the golden saved-state fingerprint
+  `3f134c6b…5a4b26` held in all ten samples for the sixth consecutive port,
+  simulation and render medians inside each other's ranges with no speed-up
+  claimed (`tools/perf_evidence/port5-battle-paired.json`). Unlike the
+  doctrine paths, these kernels engage in that battle by design — the threat
+  field and evasion run for every agile fighter pilot regardless of orders —
+  and `tools/probe_rust_combat_battle.mjs` makes the engagement explicit:
+  **34,326 field-scan and 3,609 evasion calls answered from the Rust module
+  over the 360-tick window plus 12 bridge-redundancy searches from shipyard
+  staging, zero fallbacks, zero arena growth**, with the engaged battle's
+  complete saved state fingerprinted identically on both sides
+  (`tools/perf_evidence/port5-engaged-combat.json`).
+
 ## 2026-10-29 — Fleets navigate and fight on Rust now too (frontline navigation, fleet teamwork)
 
 - A fifth Rust `cdylib` (`rust/crates/vf-wasm-frontline` over a new `frontline`

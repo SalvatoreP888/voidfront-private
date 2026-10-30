@@ -226,23 +226,27 @@ The simulation kernels are Rust compiled to WebAssembly and embedded in
 `modular/js/09-performance-core.js` (steering and contacts),
 `modular/js/06-v2-core.js` (voxel topology, target leading, fighter turns,
 compact codecs), `modular/js/10-component-core.js` (component health,
-doctrine outputs, mass geometry, drive build and the per-tick throttle solve)
-and — as one shared artifact embedded twice — `modular/js/12-battle-pacing.js`
+doctrine outputs, mass geometry, drive build and the per-tick throttle solve),
+as one shared artifact embedded twice in `modular/js/12-battle-pacing.js`
 plus `modular/js/39-capital-tactics.js` (heavy-hull pacing steering and the
-capital line tactics), and — again as one shared artifact embedded twice —
+capital line tactics), again as one shared artifact embedded twice in
 `modular/js/15-frontline.js` plus `modular/js/17-fleet-teamwork.js`
-(frontline navigation and fleet teamwork), so rebuilding them is a separate step that must run
+(frontline navigation and fleet teamwork), and in
+`modular/js/13-combat-refinement.js` (threat forecast, threat-field scan,
+evasion turn and bridge-redundancy search), so rebuilding them is a separate step that must run
 **before** the single-file build:
 
 ```bash
 rustup target add wasm32-unknown-unknown   # once, needs Rust with the wasm target
-node tools/build_rust_wasm.mjs             # host tests, rebuild, verify, embed all five
+node tools/build_rust_wasm.mjs             # host tests, rebuild, verify, embed all six
 node tools/build_rust_wasm.mjs --check     # CI gate: exit 1 if any embed is stale
 ```
 
 Never hand-edit between the `BEGIN/END GENERATED STEERING WASM`,
 `BEGIN/END GENERATED V2 WASM`, `BEGIN/END GENERATED DRIVE WASM`,
-`BEGIN/END GENERATED PACING WASM` or `BEGIN/END GENERATED CAPITAL WASM` markers.
+`BEGIN/END GENERATED PACING WASM`, `BEGIN/END GENERATED CAPITAL WASM`,
+`BEGIN/END GENERATED FRONTLINE WASM`, `BEGIN/END GENERATED TEAMWORK WASM` or
+`BEGIN/END GENERATED COMBAT WASM` markers.
 [Rust migration](docs/RUST_MIGRATION.md) documents the port map, parity gates,
 measured throughput and the remaining non-Rust modules.
 
@@ -296,14 +300,16 @@ node tools/regress_rust_v2_kernels.mjs                             # Rust V2 ker
 node tools/regress_rust_drive_kernels.mjs                          # Rust drive kernel bit-parity
 node tools/regress_rust_doctrine_kernels.mjs                       # Rust doctrine kernel bit-parity
 node tools/regress_rust_frontline_kernels.mjs                      # Rust frontline/teamwork bit-parity
+node tools/regress_rust_combat_kernels.mjs                         # Rust combat (threat/evasion/redundancy) bit-parity
 node tools/perf_kernels.mjs --repeat 11 --runs 5                   # Rust vs frozen reference
 ```
 
 `regress_rust_kernels.mjs`, `regress_rust_v2_kernels.mjs`,
-`regress_rust_drive_kernels.mjs`, `regress_rust_doctrine_kernels.mjs` and
-`regress_rust_frontline_kernels.mjs` need
+`regress_rust_drive_kernels.mjs`, `regress_rust_doctrine_kernels.mjs`,
+`regress_rust_frontline_kernels.mjs` and
+`regress_rust_combat_kernels.mjs` need
 no server or browser; with `VF_REQUIRE_KERNEL_REFERENCE=1` the first refuses to
-pass while skipping the frozen reference cross-check, and the other three
+pass while skipping the frozen reference cross-check, and the other five
 compare the embedded Rust against the shipped JavaScript reference in one
 process.
 
