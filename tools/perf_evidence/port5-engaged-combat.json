@@ -1,0 +1,62 @@
+{
+  "capturedAt": "2026-10-30T18:51:12.505Z",
+  "variants": {
+    "candidate": "http://127.0.0.1:8742/",
+    "baseline": "http://127.0.0.1:8747/"
+  },
+  "candidate": {
+    "url": "http://127.0.0.1:8742/",
+    "fingerprint": "3f134c6b37a3b3ac3a04b5439b2fafe036017fcfb35e3ad85e68236abb5a4b26",
+    "ships": 457,
+    "wrecks": 7,
+    "rounds": 423,
+    "finite": true,
+    "kernelCalls": 37935,
+    "entries": {
+      "time": 0,
+      "scan": 34326,
+      "evade": 3609,
+      "reinforce": 0
+    },
+    "entriesSinceLoad": {
+      "time": 0,
+      "scan": 34326,
+      "evade": 3609,
+      "reinforce": 12
+    },
+    "after": {
+      "engine": "rust-wasm",
+      "wanted": true,
+      "abi": 1,
+      "reason": "",
+      "calls": 37947,
+      "fallbacks": 0,
+      "arenaGrows": 0,
+      "entries": {
+        "time": 0,
+        "scan": 34326,
+        "evade": 3609,
+        "reinforce": 12
+      }
+    }
+  },
+  "baseline": {
+    "url": "http://127.0.0.1:8747/",
+    "fingerprint": "3f134c6b37a3b3ac3a04b5439b2fafe036017fcfb35e3ad85e68236abb5a4b26",
+    "ships": 457,
+    "wrecks": 7,
+    "rounds": 423,
+    "finite": true,
+    "kernelCalls": 0,
+    "entries": {
+      "time": 0,
+      "scan": 0,
+      "evade": 0,
+      "reinforce": 0
+    },
+    "entriesSinceLoad": null,
+    "after": null
+  },
+  "checksFailed": 0,
+  "fail": []
+}

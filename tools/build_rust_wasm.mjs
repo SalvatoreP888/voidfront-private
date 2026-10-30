@@ -1,6 +1,6 @@
 // Builds the Rust simulation kernels and embeds them for offline/standalone play.
 //
-// Five artifacts are produced from one workspace, all Rust `cdylib`s for
+// Six artifacts are produced from one workspace, all Rust `cdylib`s for
 // wasm32-unknown-unknown://
 //   * `vf-wasm` — the ordered steering/contact/motion kernels, embedded between
 //     the markers in `modular/js/09-performance-core.js` (it replaced the
@@ -80,6 +80,8 @@ execFileSync(cargo, ['build', '--manifest-path', path.join(root, 'rust/Cargo.tom
 execFileSync(cargo, ['build', '--manifest-path', path.join(root, 'rust/Cargo.toml'), '-p', 'vf-wasm-doctrine',
   '--target', 'wasm32-unknown-unknown', '--release'], {stdio: 'inherit'});
 execFileSync(cargo, ['build', '--manifest-path', path.join(root, 'rust/Cargo.toml'), '-p', 'vf-wasm-frontline',
+  '--target', 'wasm32-unknown-unknown', '--release'], {stdio: 'inherit'});
+execFileSync(cargo, ['build', '--manifest-path', path.join(root, 'rust/Cargo.toml'), '-p', 'vf-wasm-combat',
   '--target', 'wasm32-unknown-unknown', '--release'], {stdio: 'inherit'});
 
 // --------------------------------------------------------------- structure ---
@@ -913,6 +915,157 @@ const flInstance = new WebAssembly.Instance(new WebAssembly.Module(frontlineByte
     codeBytes: Object.fromEntries(frontline.codeBytes)});
 }
 
+// -------------------------------------------------------- module 6: combat ----
+// The warship-combat kernels: the threat forecast, the threat-field
+// evaluation pass, the evasion turn and the bridge-redundancy search. The
+// oracle is the shipped module with its own bridge disabled, exactly as the
+// other smokes do.
+process.env.VF_DISABLE_COMBAT_KERNEL_WASM = '1';
+const combatRef = createRequire(import.meta.url)('../modular/js/13-combat-refinement.js');
+assert.equal(combatRef.kernels().engine, 'js-reference', 'the combat reference oracle must run pure JavaScript');
+
+const combatBytes = fs.readFileSync(path.join(root, ARTIFACTS, 'vf_kernels_combat_wasm.wasm'));
+const combat = structure(combatBytes);
+assert.deepEqual(combat.imports.map(entry => `${entry.module}.${entry.field}`).sort(),
+  ['env.abort', 'vf.exactHypot'],
+  'the combat kernel must import exactly the browser Math.hypot and the host trap');
+assert.deepEqual(combat.shape, ['function:ce_evade', 'function:cr_scan', 'function:ct_scan',
+  'function:ct_time', 'function:vf_combat_abi', 'function:vf_reserved_below', 'memory:memory'],
+  'the combat kernel export surface changed shape');
+for (const kernel of ['ct_scan', 'cr_scan']) {
+  const size = combat.codeBytes.get(kernel);
+  assert.ok(size >= 128, `${kernel} has a ${size}-byte code body; it folded away instead of computing`);
+}
+for (const kernel of ['ct_time', 'ce_evade']) {
+  const size = combat.codeBytes.get(kernel);
+  assert.ok(size >= 48, `${kernel} has a ${size}-byte code body; it folded away instead of computing`);
+}
+
+const CT_SCRATCH = 65536, CT_ARENA = 69632, CT_STRIDE = 56;
+let combatAborted = null;
+const combatMath = {exactHypot: 0};
+const ctInstance = new WebAssembly.Instance(new WebAssembly.Module(combatBytes), {
+  vf: {exactHypot(x, y) { combatMath.exactHypot++; return Math.hypot(x, y); }},
+  env: {abort() { combatAborted = Error('combat kernel aborted its own input'); throw combatAborted; }},
+});
+{
+  const ex = ctInstance.exports;
+  assert.equal(ex.vf_combat_abi(), 1, 'combat kernel ABI generation changed');
+  const reserved = ex.vf_reserved_below();
+  assert.ok(reserved <= CT_SCRATCH, `combat module reserves ${reserved} bytes and overlaps the host scratch at ${CT_SCRATCH}`);
+  ex.memory.grow(4); // the smokes below address the arena the bridge uses
+  const F = new Float64Array(ex.memory.buffer), I = new Int32Array(ex.memory.buffer);
+  const same = (a, b) => Object.is(a, b) || (Number.isNaN(a) && Number.isNaN(b));
+  const tripleOk = (hit, want, label) => {
+    if (want === null) {
+      assert.equal(hit, 0, `${label}: kernel hit where the reference returned null`);
+      return;
+    }
+    assert.equal(hit, 1, `${label}: kernel missed where the reference hit`);
+    assert.ok(same(F[CT_SCRATCH / 8], want.time) && same(F[CT_SCRATCH / 8 + 1], want.x)
+      && same(F[CT_SCRATCH / 8 + 2], want.y), `${label}: triple changed`);
+  };
+
+  // ct_time across guards and body branches.
+  const ships = [{id: 4211, team: 0, x: 0, y: 0, vx: 10, vy: 10, r: 34, d: {hp: 200}},
+    {id: 907, team: 1, x: 350, y: -1100, vx: -40, vy: 25, r: 8, d: {hp: 20}}];
+  const shots = [{x: 100, y: 0, vx: -400, vy: 0, r: 4, damage: 12, maxAge: 1, age: .1},
+    {x: 900, y: -1100, vx: -600, vy: 0, r: 6, blastRadius: 40, damage: 30},
+    {x: 100, y: 0, vx: 0.3, vy: 0.4}, {x: 100, y: 0, vx: -400, vy: 0, maxAge: .2},
+    {x: 100, y: 0, vx: -400, vy: 0, r: '4', damage: '9'}];
+  for (const s of ships) for (const p of shots) {
+    if (p.team === s.team || p.source === s.id || p._gone || p._intercepted) continue;
+    const want = combatRef.threatTime(s, p);
+    const life = (p.maxAge ?? Infinity) - (p.age || 0);
+    const pad = s.r + (p.r || 0) + 6 + (p.blastRadius || 0) * .25;
+    const hit = ex.ct_time(s.x, s.y, s.vx, s.vy, p.x, p.y, p.vx, p.vy, life, pad, CT_SCRATCH);
+    tripleOk(hit, want, `ct_time ${s.id}/${p.x}`);
+  }
+
+  // ct_scan over packed rows in list order against the reference evaluation.
+  const rounds = [];
+  for (let i = 0; i < 180; i++) rounds.push({
+    x: ((i * 7919) % 24000) - 12000, y: ((i * 4099) % 18000) - 9000,
+    vx: ((i * 131) % 900) - 450, vy: ((i * 257) % 700) - 350,
+    r: i % 11 === 0 ? 9 : 4 + (i % 8), blastRadius: i % 7 === 0 ? 30 : 0,
+    damage: (i * 13) % 40, maxAge: i % 9 === 0 ? 1 : undefined, age: (i % 5) * .05});
+  const s2 = {id: 31, team: 0, x: 250, y: -180, vx: -90, vy: 55, r: 40, d: {hp: 300}};
+  for (let k = 0; k < 60; k++) {
+    const p = rounds[k], r = CT_ARENA + k * CT_STRIDE;
+    F[r / 8] = p.x; F[(r + 8) / 8] = p.y; F[(r + 16) / 8] = p.vx; F[(r + 24) / 8] = p.vy;
+    F[(r + 32) / 8] = (p.maxAge ?? Infinity) - (p.age || 0);
+    F[(r + 40) / 8] = s2.r + (p.r || 0) + 6 + (p.blastRadius || 0) * .25;
+    F[(r + 48) / 8] = (p.damage || 0) / Math.max(1, s2.d.hp);
+  }
+  let wantBest = null, score = Infinity;
+  for (let k = 0; k < 60; k++) {
+    const hit = combatRef.threatTime(s2, rounds[k]);
+    if (!hit) continue;
+    const value = hit.time / (1 + Math.min(3, (rounds[k].damage || 0) / Math.max(1, s2.d.hp)) * .15);
+    if (value < score) { score = value; wantBest = {k, ...hit}; }
+  }
+  const best = ex.ct_scan(CT_ARENA, 60, s2.x, s2.y, s2.vx, s2.vy, CT_SCRATCH);
+  assert.equal(best, wantBest === null ? -1 : wantBest.k, 'ct_scan winner index changed');
+  if (wantBest) tripleOk(1, wantBest, 'ct_scan triple');
+
+  // ce_evade across the commit window, the offset/drift/parity branches and
+  // the NaN-speed fallback.
+  for (const [p, s, pilotInit, tx, ty, now] of [
+    [{vx: 300, vy: 400}, {id: 3, vx: 0, vy: 0}, {evadeUntil: 0}, 60, 80, 10],
+    [{vx: 0, vy: 0}, {id: 4, vx: 30, vy: 40}, {evadeUntil: 0}, 60, 80, 10],
+    [{vx: NaN, vy: NaN}, {id: 4, vx: 30, vy: 40}, {evadeUntil: 0}, 60, 80, 10],
+    [{vx: 100, vy: 0}, {id: 5, vx: 0, vy: 0}, {evadeUntil: 20, evadeX: 0, evadeY: 1}, 0, 0, 10],
+    [{vx: 0, vy: -200}, {id: NaN, vx: 0, vy: 0}, {evadeUntil: 0}, 5, -60, 10],
+  ]) {
+    const pilot = {...pilotInit};
+    const wantOut = combatRef.evade(s, pilot, {p, x: tx, y: ty}, 100, -50, 700, now);
+    const pilot2 = {...pilotInit};
+    const side = ex.ce_evade(p.vx, p.vy, tx, ty, s.vx, s.vy, pilot2.evadeX, pilot2.evadeY,
+      now < (pilot2.evadeUntil || 0) ? 1 : 0, s.id % 2 ? 1 : 0, CT_SCRATCH);
+    const nx = F[CT_SCRATCH / 8], ny = F[CT_SCRATCH / 8 + 1];
+    assert.ok(same(nx * side, pilot.evadeX) && same(ny * side, pilot.evadeY),
+      `ce_evade vector ${p.vx},${p.vy} vs reference`);
+    assert.ok(same(wantOut.vx, 100 * .45 + nx * side * 700)
+      && same(wantOut.vy, -50 * .45 + ny * side * 700), 'ce_evade returned velocity changed');
+  }
+
+  // cr_scan on a dense hull with one bridge against the reference rebuild.
+  const W = 30, H = 22, parts = [], cells = new Int32Array(W * H).fill(-1);
+  const add = (x, y, kind) => {
+    const index = parts.length;
+    parts.push({kind, x, y, rotation: 0, w: 1, h: 1});
+    if (x >= 0 && y >= 0 && x < W && y < H) cells[x + y * W] = index;
+  };
+  for (let y = 3; y < 17; y++) for (let x = 4; x < 24; x++) add(x, y, (x * 7 + y * 13) % 11 === 0 ? 'armor' : 'frame');
+  add(14, 9, 'bridge');
+  const bp = {shipClass: 'cruiser', width: W, height: H, parts};
+  const C = {analyze: () => ({cells}), size: p => ({w: p.w, h: p.h}), normalize: b => b};
+  const before = bp.parts.slice();
+  const rebuilt = combatRef.reinforceBlueprint(bp, C);
+  assert.notEqual(rebuilt, bp, 'the reference must find a second bridge on this hull');
+  const removed = new Set(before.filter(part => !rebuilt.parts.includes(part)));
+  const added = rebuilt.parts[rebuilt.parts.length - 1];
+  for (let i = 0; i < W * H; i++) I[(CT_ARENA >> 2) + i] = cells[i];
+  const bitsAt = CT_ARENA + W * H * 4;
+  const structure = new Set(['frame', 'armor', 'heavyArmor', 'corridor']);
+  for (let i = 0; i < parts.length; i++) I[(bitsAt >> 2) + i] = structure.has(parts[i].kind) ? 3 : 0;
+  const found = ex.cr_scan(CT_ARENA, W * H, bitsAt, parts.length, W, H, 1, 14, 9, CT_SCRATCH);
+  assert.equal(found, 1, 'cr_scan must find the reference slot');
+  const o = CT_SCRATCH >> 2;
+  assert.ok(same(I[o], added.x) && same(I[o + 1], added.y), 'cr_scan slot coordinates changed');
+  assert.deepEqual(new Set([I[o + 2], I[o + 3], I[o + 4], I[o + 5]].map(i => before[i])), removed,
+    'cr_scan must replace the reference parts');
+  // An empty hull answers no slot, like the reference returning the input.
+  for (let i = 0; i < W * H; i++) I[(CT_ARENA >> 2) + i] = -1;
+  assert.equal(ex.cr_scan(CT_ARENA, W * H, bitsAt, parts.length, W, H, 0, 0, 0, CT_SCRATCH), 0,
+    'cr_scan must report no slot on an empty hull');
+
+  assert.equal(combatAborted, null, String(combatAborted && combatAborted.message));
+  assert.ok(combatMath.exactHypot > 0, `the browser Math.hypot import must be in use, saw ${combatMath.exactHypot}`);
+  reports.push({module: 'vf-wasm-combat', bytes: combatBytes.length, reservedBelow: reserved,
+    codeBytes: Object.fromEntries(combat.codeBytes)});
+}
+
 // ------------------------------------------------------------- provenance ----
 // Hashes everything that produces these bytes, so a source edit cannot ship an
 // artifact that still matches a stale recorded hash.
@@ -922,10 +1075,11 @@ const sourceFiles = new Set(['rust/crates/vf-wasm/build.rs', 'rust/crates/vf-was
   'rust/crates/vf-wasm-drive/build.rs', 'rust/crates/vf-wasm-drive/Cargo.toml',
   'rust/crates/vf-wasm-doctrine/build.rs', 'rust/crates/vf-wasm-doctrine/Cargo.toml',
   'rust/crates/vf-wasm-frontline/build.rs', 'rust/crates/vf-wasm-frontline/Cargo.toml',
+  'rust/crates/vf-wasm-combat/build.rs', 'rust/crates/vf-wasm-combat/Cargo.toml',
   'rust/crates/vf-kernels/Cargo.toml']);
 for (const dir of ['rust', 'rust/crates/vf-kernels/src', 'rust/crates/vf-wasm/src',
   'rust/crates/vf-wasm-v2/src', 'rust/crates/vf-wasm-drive/src', 'rust/crates/vf-wasm-doctrine/src',
-  'rust/crates/vf-wasm-frontline/src']) {
+  'rust/crates/vf-wasm-frontline/src', 'rust/crates/vf-wasm-combat/src']) {
   for (const entry of fs.readdirSync(path.join(root, dir), {withFileTypes: true})) {
     if (entry.isFile() && /\.(rs|toml)$/.test(entry.name)) sourceFiles.add(path.join(dir, entry.name));
   }
@@ -948,6 +1102,7 @@ const embeds = [
   // One frontline artifact, two homes: each module loads its own instance.
   {target: 'modular/js/15-frontline.js', marker: 'FRONTLINE WASM', name: 'FRONTLINE_WASM', bytes: frontlineBytes},
   {target: 'modular/js/17-fleet-teamwork.js', marker: 'TEAMWORK WASM', name: 'TEAMWORK_WASM', bytes: frontlineBytes},
+  {target: 'modular/js/13-combat-refinement.js', marker: 'COMBAT WASM', name: 'COMBAT_WASM', bytes: combatBytes},
 ];
 for (const {target, marker, name, bytes} of embeds) {
   const block = `// BEGIN GENERATED ${marker}\n // ${provenance}\n`

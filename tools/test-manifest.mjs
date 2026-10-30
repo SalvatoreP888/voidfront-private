@@ -29,7 +29,7 @@ const pureNames = ['steering_kernel','v2_core','v2_save','specialist_registry','
   'compact_fighter_scale','compact_fighter_tactics','compact_fighter_art','warp_cinematics','contact_effect_routing','spectacle_effects','asset_recipes','pixelship_bridge','fighter_reactors','fighter_fragment_conservation','fighter_combat_safety','fighter_blasters','fleet_hulls','arena_armadas','capital_tactics','escort_pushdown','frontier','frontier_save','sci_fi_fleets','sci_fi_save','synod','dominion','freeworlds','sporehost','conclave','sci_fi_resources','sci_fi_inspector'];
 const pureMjs = new Set(['steering_kernel']);
 const core = [
-  'standalone-build','rust-kernel-build','rust-kernels','rust-v2-kernels','rust-drive-kernels','rust-doctrine-kernels','rust-frontline-kernels',
+  'standalone-build','rust-kernel-build','rust-kernels','rust-v2-kernels','rust-drive-kernels','rust-doctrine-kernels','rust-frontline-kernels','rust-combat-kernels',
   ...pureNames.map(name => node(`pure-${name}`, `tools/regress_${name}.${pureMjs.has(name) ? 'mjs' : 'cjs'}`)),
   // Shader source of truth: canonical files vs embedded literals, layout/entry
   // contracts, and W8 proving the single-file artifact carries the kernels.
@@ -75,6 +75,16 @@ node('rust-doctrine-kernels','tools/regress_rust_doctrine_kernels.mjs');
 // the combatPosition null sentinel and thrown messages must agree, and both
 // fallback counters must stay at zero.
 node('rust-frontline-kernels','tools/regress_rust_frontline_kernels.mjs');
+// Bit-exact parity for the sixth kernel module: the threat forecast, the
+// threat-field evaluation pass, the evasion turn and the bridge-redundancy
+// search of 13-combat-refinement.js, driven twice — through the embedded Rust
+// WebAssembly and through `setEngine('js')` — over branch-named cases,
+// sparse and dense field representations (including query-cache hits, misses
+// and rebuild invalidation) and hostile-number fuzz; every hit triple, the
+// winning projectile by object identity, every ThreatField counter, every
+// pilot mutation, the blueprint identity/normalized parts and thrown messages
+// must agree, and the fallback counter must stay at zero.
+node('rust-combat-kernels','tools/regress_rust_combat_kernels.mjs');
 const browser = (id, file = `tools/regress_${id}.mjs`, options = {}) => node(id, file, {browser:true, ...options});
 const smoke = [...core,
   ...['input_ui','blueprint_storage','import_ui','stock_model_cache','alpha','v2','shipyard','save','fleet_studio','dramatic_destruction','new_factions','expansion_hardening','fighter_cinematics','render_parity','frontier'].map(name => browser(name, `tools/regress_${name}.mjs`,

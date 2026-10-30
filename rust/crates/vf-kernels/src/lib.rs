@@ -6,9 +6,11 @@
 //! ([`topology`], [`lead`], [`codec`]), of the component-drive kernels of
 //! `modular/js/10-component-core.js` ([`drive`]), of the doctrine kernels
 //! of `modular/js/12-battle-pacing.js` and `modular/js/39-capital-tactics.js`
-//! ([`doctrine`]), and of the frontline and fleet-teamwork kernels of
+//! ([`doctrine`]), of the frontline and fleet-teamwork kernels of
 //! `modular/js/15-frontline.js` and `modular/js/17-fleet-teamwork.js`
-//! ([`frontline`]). Behaviour is a 1:1 port of the frozen references
+//! ([`frontline`]), and of the warship-combat kernels of
+//! `modular/js/13-combat-refinement.js` ([`combat`]).
+//! Behaviour is a 1:1 port of the frozen references
 //! (`tools/fixtures/vf056-steering-kernel.ts` and the
 //! shipped JavaScript itself); the parity gate is the repository's own
 //! bit-exact oracle (`Object.is` on every value), not a tolerance.
@@ -42,6 +44,7 @@
 #![allow(unsafe_op_in_unsafe_fn)]
 
 pub mod codec;
+pub mod combat;
 pub mod contacts;
 pub mod doctrine;
 pub mod drive;

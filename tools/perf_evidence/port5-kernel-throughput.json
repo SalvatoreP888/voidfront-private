@@ -1,0 +1,90 @@
+{
+  "capturedAt": "2026-10-30T19:04:58.849Z",
+  "repeats": 15,
+  "runs": 5,
+  "engine": "rust-wasm",
+  "fallbacks": 0,
+  "workload": "shared inputs, alternating engines, fastest-of-N in run, median of runs; threatTime batches 120 shot pairs; threatFieldNearest batches one build() plus 60 queries (256 rounds, cache cold every batch) divided by 60; evade batches 60 pilots; reinforceBlueprint is one 30x22 cruiser blueprint",
+  "results": {
+    "threatTime": {
+      "callsPerAttempt": 120,
+      "jsNsPerCall": 227,
+      "wasmNsPerCall": 210,
+      "ratio": 0.926,
+      "jsRuns": [
+        32700,
+        27200,
+        36100,
+        11400,
+        13900
+      ],
+      "wasmRuns": [
+        31500,
+        25200,
+        37600,
+        13700,
+        18000
+      ]
+    },
+    "threatFieldNearest": {
+      "callsPerAttempt": 60,
+      "jsNsPerCall": 1452,
+      "wasmNsPerCall": 2568,
+      "ratio": 1.769,
+      "jsRuns": [
+        333400,
+        87100,
+        72800,
+        116700,
+        71300
+      ],
+      "wasmRuns": [
+        311000,
+        114500,
+        166700,
+        94200,
+        154100
+      ]
+    },
+    "evade": {
+      "callsPerAttempt": 60,
+      "jsNsPerCall": 230,
+      "wasmNsPerCall": 325,
+      "ratio": 1.413,
+      "jsRuns": [
+        13100,
+        13800,
+        24100,
+        20000,
+        12000
+      ],
+      "wasmRuns": [
+        19500,
+        15800,
+        29300,
+        28900,
+        10900
+      ]
+    },
+    "reinforceBlueprint": {
+      "callsPerAttempt": 1,
+      "jsNsPerCall": 50400,
+      "wasmNsPerCall": 41600,
+      "ratio": 0.825,
+      "jsRuns": [
+        159700,
+        83800,
+        50400,
+        49200,
+        49600
+      ],
+      "wasmRuns": [
+        91500,
+        41600,
+        72900,
+        16600,
+        16200
+      ]
+    }
+  }
+}

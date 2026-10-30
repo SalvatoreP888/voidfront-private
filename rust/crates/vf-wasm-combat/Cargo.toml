@@ -1,0 +1,13 @@
+[package]
+name = "vf-wasm-combat"
+version = "0.1.0"
+edition = "2021"
+description = "WebAssembly shell exposing Voidfront's Rust warship-combat kernels to 13-combat-refinement.js."
+license = "MIT"
+
+[dependencies]
+vf-kernels = { path = "../vf-kernels" }
+
+[lib]
+name = "vf_kernels_combat_wasm"
+crate-type = ["cdylib"]

@@ -14,6 +14,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "vf-wasm-combat"
+version = "0.1.0"
+dependencies = [
+ "vf-kernels",
+]
+
+[[package]]
 name = "vf-wasm-doctrine"
 version = "0.1.0"
 dependencies = [
