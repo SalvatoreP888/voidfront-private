@@ -11,7 +11,7 @@
     "modular/js/01-compute.js": "b7b6c38a2ad47aaa062c1bd63803d71125a418477b0691b07366f689de29b933",
     "modular/js/02-renderer.js": "1dc65fa4db96dc3c2265de924d9fe02f2b9e3c3e9f21f4b7f6423ed163ea57b4",
     "modular/js/04-engine-core.js": "cdaecf2e14a18c72e49423a652a89f14d2b33dc069b3962eefeac17bef452d9e",
-    "modular/js/06-v2-core.js": "875345c8a424db7100e5e392101f06bf87dac2caa7c876c28eb226459075faf8",
+    "modular/js/06-v2-core.js": "99305d611a85b20bd8065c5e3d234238d5938944a005d93b590627357c20dce3",
     "modular/js/24-faction-expansion.js": "a93df7a6446e38393532f77e9b7e1223c7fc1e2b01356d46afe2809753d2165a",
     "modular/js/27-frontier-fleet.js": "f80849846d43a2c0772da7e0f9c3d3082dc99e2f671ba789459bd8b3d8a294be",
     "modular/js/28-prismatic-synod.js": "3a3059d36e9d559ca25b0c1bb65c37ecf056de6bc0836a3651ed1b1606228ebd",
@@ -23,15 +23,15 @@
     "modular/js/33-sci-fi-fleets.js": "450ecf6908afc3edbfc4ee0025e6839f81988537de9214db45f975b1aede356f",
     "modular/js/05-save-codec.js": "354a3a5c2b384a9332234c90e9aed88639f1994b5e8018ade5c297b1b2e1745b",
     "modular/js/07-v2-assets.js": "6edf5e9194ac1ded61b0e54dfd49d96a3cf705a38e772cfe2a637a7040208903",
-    "modular/js/09-performance-core.js": "3048bd7e8214e9baf0cb1f1b00672ef3514f1c05792ed0d7f12213cc49fee4ef",
+    "modular/js/09-performance-core.js": "eb3fd58a66bbb2ab0e68fb57b223b3651ac83c173e75f13d36a2fb34e6c94157",
     "modular/js/38-fleet-hulls.js": "554c2d29bf5752a0d9c93a1101356534d49fbb0d44dc892d6123f354ef6a343c",
-    "modular/js/10-component-core.js": "0b6b7331a28fa45ce756a5d236f8f1f488dcac73ce06860a030fdc5e0a92934d",
-    "modular/js/12-battle-pacing.js": "704c2713833c4e13197c7f93f215a1a5b8311388c1d17886cac9035259605d33",
+    "modular/js/10-component-core.js": "084c9e2391ad89b5b10a49308da6c4be2f77462ba4730a93a7ed47ae94e19e48",
+    "modular/js/12-battle-pacing.js": "2eb70ce6ac3e1fb810511f054491191a20b63f0bf8d15ad7e3cd89cd4c0bf2f0",
     "modular/js/13-combat-refinement.js": "99ec32553c79a1ddc8cd34fa28d1da3beba353cf6797a25d495757e89872b5f1",
     "modular/js/14-veyra.js": "3eb6fbef958b42377eb4a75775c0baa89370d29f4279ebca7ab69f25569e1bbc",
-    "modular/js/15-frontline.js": "1c8f41fa618e74912e01ba929bcc53c136dab7fe62ab91d8589c4dd87a8e6287",
+    "modular/js/15-frontline.js": "1386747b4c4fa6a7f45bca56ba27bbc934fd12effbdf5f08381385ef4788f55f",
     "modular/js/16-damage-presentation.js": "543a0eb73bb8d971de6138409970dab0e5cbcfbb61691e4afb4f8362b52a7bba",
-    "modular/js/17-fleet-teamwork.js": "146e41c6641558a843a08e50528350baa395dcf992aa7e75976f5b63fb578d77",
+    "modular/js/17-fleet-teamwork.js": "42ec200091e3fd2d3c87cde2ab35a256dd837ee61d070da9a9eb5f4a05179952",
     "modular/js/18-input-controller.js": "3b83a912e95be68dd1b20d963a305e73c70962e259daae3b700d9510741a686e",
     "modular/js/19-hud-metrics.js": "92bbc28504de60023a887b7cd02101a60d36a467e1a6d4fa47969933a2adb9cf",
     "modular/js/20-custom-factions.js": "d66eb1822efc46377f596063e6c896f1123c07303d61e199a2c101f7d3642a7f",
@@ -47,7 +47,7 @@
     "modular/js/35-sci-fi-presentation.js": "d6d7dfb6e7ac72b9bf5d845cebaef3a384f062f65d7c72a8432565a9b48bd576",
     "modular/js/36-sci-fi-resource-host.js": "5868701ca2cbab5493656ed57fb000e2e1c3ace42f8a6ce2e72bbdb902ab80c9",
     "modular/js/37-sci-fi-inspector.js": "45c234bdb7bb5e003669e120eb7c6a353d3cfc21195fbe2b590702dc2948514e",
-    "modular/js/39-capital-tactics.js": "92b071eca4d71bb273ef31ea8ecfd4773e81a8128eee02374eab3159654b7454",
+    "modular/js/39-capital-tactics.js": "b11456fc55c06cbaeb6a57f1805ed96b919c9303e4df21424438f10e327f3dc4",
     "modular/js/40-arena-armadas.js": "b99c06d2823a29681e051f4792eccf1fb27c00f0426ff7076156105e6a4fdab2",
     "modular/js/03-main.js": "4fb558728876914661725d9fa4ba216a225be7492e9a51358980db3dcce4d7fc",
     "modular/js/08-v2-ui.js": "d3d8fc493dcf43476451ad1360dc273c19815eab8f1fddbbcd8eda7a978fefb2",
@@ -56,7 +56,7 @@
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "2f97e26bf59161047ae9e2fbaea5680e89aaa4de0e1a2261758545d310e61f21",
-    "chars": 2148783
+    "sha256": "5d61be3b7d52a2c8882433150b5a9a7dcf2f9283bed105e8ad6ab1c373a31c32",
+    "chars": 2266655
   }
 }
