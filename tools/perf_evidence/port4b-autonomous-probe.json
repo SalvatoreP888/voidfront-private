@@ -1,0 +1,53 @@
+{
+  "capturedAt": "2026-10-30T00:48:35.026Z",
+  "variants": {
+    "candidate": "http://127.0.0.1:8742/",
+    "baseline": "http://127.0.0.1:8747/"
+  },
+  "candidate": {
+    "url": "http://127.0.0.1:8742/",
+    "fingerprint": "1b3d947b6e41e7ba5726b1760f6797cbcf4c1abef0dc24c94481b6e61c8c91c0",
+    "ships": 434,
+    "wrecks": 50,
+    "rounds": 664,
+    "finite": true,
+    "frontlineCalls": 329706,
+    "teamworkCalls": 63234,
+    "after": {
+      "frontline": {
+        "engine": "rust-wasm",
+        "wanted": true,
+        "abi": 1,
+        "reason": "",
+        "calls": 329706,
+        "fallbacks": 0,
+        "arenaGrows": 0
+      },
+      "teamwork": {
+        "engine": "rust-wasm",
+        "wanted": true,
+        "abi": 1,
+        "reason": "",
+        "calls": 63234,
+        "fallbacks": 0,
+        "arenaGrows": 0
+      }
+    }
+  },
+  "baseline": {
+    "url": "http://127.0.0.1:8747/",
+    "fingerprint": "1b3d947b6e41e7ba5726b1760f6797cbcf4c1abef0dc24c94481b6e61c8c91c0",
+    "ships": 434,
+    "wrecks": 50,
+    "rounds": 664,
+    "finite": true,
+    "frontlineCalls": 0,
+    "teamworkCalls": 0,
+    "after": {
+      "frontline": null,
+      "teamwork": null
+    }
+  },
+  "checksFailed": 0,
+  "fail": []
+}

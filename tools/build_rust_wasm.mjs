@@ -1,8 +1,7 @@
 // Builds the Rust simulation kernels and embeds them for offline/standalone play.
 //
-// Four artifacts are produced from one workspace, all Rust `cdylib`s for
-// wasm32-unknown-unknown:
-//
+// Five artifacts are produced from one workspace, all Rust `cdylib`s for
+// wasm32-unknown-unknown://
 //   * `vf-wasm` — the ordered steering/contact/motion kernels, embedded between
 //     the markers in `modular/js/09-performance-core.js` (it replaced the
 //     AssemblyScript blob that used to sit there).
@@ -18,6 +17,11 @@
 //     `modular/js/39-capital-tactics.js` (CAPITAL WASM); each module loads its
 //     own instance, so a page shipping only one of the two still gets its
 //     kernel.
+//   * `vf-wasm-frontline` — the frontline navigation kernels of
+//     `modular/js/15-frontline.js` and the fleet planning, lane weighting,
+//     decision and approach kernels of `modular/js/17-fleet-teamwork.js`.
+//     Like the doctrine artifact it is embedded twice (FRONTLINE WASM and
+//     TEAMWORK WASM) and each module loads its own instance.
 //
 // Two ways to fail produce a module that still compiles and still exports the
 // right names, so both are checked here rather than trusted:
@@ -74,6 +78,8 @@ execFileSync(cargo, ['build', '--manifest-path', path.join(root, 'rust/Cargo.tom
 execFileSync(cargo, ['build', '--manifest-path', path.join(root, 'rust/Cargo.toml'), '-p', 'vf-wasm-drive',
   '--target', 'wasm32-unknown-unknown', '--release'], {stdio: 'inherit'});
 execFileSync(cargo, ['build', '--manifest-path', path.join(root, 'rust/Cargo.toml'), '-p', 'vf-wasm-doctrine',
+  '--target', 'wasm32-unknown-unknown', '--release'], {stdio: 'inherit'});
+execFileSync(cargo, ['build', '--manifest-path', path.join(root, 'rust/Cargo.toml'), '-p', 'vf-wasm-frontline',
   '--target', 'wasm32-unknown-unknown', '--release'], {stdio: 'inherit'});
 
 // --------------------------------------------------------------- structure ---
@@ -633,6 +639,280 @@ const doctrineInstance = new WebAssembly.Instance(new WebAssembly.Module(doctrin
     codeBytes: Object.fromEntries(doctrine.codeBytes)});
 }
 
+// ----------------------------------------------------- module 5: frontline ----
+// The frontline and fleet-teamwork kernels: one artifact for both
+// `15-frontline.js` and `17-fleet-teamwork.js`. The oracle is those two
+// shipped modules with their own bridges disabled, exactly as the doctrine
+// smoke does.
+process.env.VF_DISABLE_FRONTLINE_KERNEL_WASM = '1';
+process.env.VF_DISABLE_TEAMWORK_KERNEL_WASM = '1';
+const frontlineRef = createRequire(import.meta.url)('../modular/js/15-frontline.js');
+const teamworkRef = createRequire(import.meta.url)('../modular/js/17-fleet-teamwork.js');
+assert.equal(frontlineRef.kernels().engine, 'js-reference', 'the frontline reference oracle must run pure JavaScript');
+assert.equal(teamworkRef.kernels().engine, 'js-reference', 'the teamwork reference oracle must run pure JavaScript');
+
+const frontlineBytes = fs.readFileSync(path.join(root, ARTIFACTS, 'vf_kernels_frontline_wasm.wasm'));
+const frontline = structure(frontlineBytes);
+assert.deepEqual(frontline.imports.map(entry => `${entry.module}.${entry.field}`).sort(),
+  ['env.abort', 'vf.exactCos', 'vf.exactHypot', 'vf.exactSin'],
+  'the frontline kernel must import exactly the browser transcendentals it uses and the host trap');
+assert.deepEqual(frontline.shape, ['function:fl_advance', 'function:fl_approach',
+  'function:fl_assignment_index', 'function:fl_capture', 'function:fl_combat_position',
+  'function:fl_contact_weight', 'function:fl_patrol', 'function:fl_plan', 'function:fl_select',
+  'function:fl_wing_lane', 'function:tw_approach', 'function:tw_decision', 'function:tw_plan',
+  'function:tw_weights', 'function:vf_frontline_abi', 'function:vf_reserved_below', 'memory:memory'],
+  'the frontline kernel export surface changed shape');
+for (const kernel of ['fl_select', 'fl_plan', 'tw_plan', 'tw_weights', 'tw_decision']) {
+  const size = frontline.codeBytes.get(kernel);
+  assert.ok(size >= 128, `${kernel} has a ${size}-byte code body; it folded away instead of computing`);
+}
+for (const kernel of ['fl_advance', 'fl_patrol', 'fl_capture', 'fl_wing_lane', 'fl_approach',
+  'fl_combat_position', 'fl_contact_weight', 'fl_assignment_index', 'tw_approach']) {
+  const size = frontline.codeBytes.get(kernel);
+  assert.ok(size >= 32, `${kernel} has a ${size}-byte code body; it folded away instead of computing`);
+}
+
+const FL_SCRATCH = 65536, TW_DECISION = 65552, FL_ARENA = 69632;
+let frontlineAborted = null;
+const frontlineMath = {exactHypot: 0, exactSin: 0, exactCos: 0};
+const flInstance = new WebAssembly.Instance(new WebAssembly.Module(frontlineBytes), {
+  vf: {
+    exactHypot(x, y) { frontlineMath.exactHypot++; return Math.hypot(x, y); },
+    exactSin(x) { frontlineMath.exactSin++; return Math.sin(x); },
+    exactCos(x) { frontlineMath.exactCos++; return Math.cos(x); }
+  },
+  env: {abort() { frontlineAborted = Error('frontline kernel aborted its own input'); throw frontlineAborted; }},
+});
+{
+  const ex = flInstance.exports;
+  assert.equal(ex.vf_frontline_abi(), 1, 'frontline kernel ABI generation changed');
+  const reserved = ex.vf_reserved_below();
+  assert.ok(reserved <= FL_SCRATCH, `frontline module reserves ${reserved} bytes and overlaps the host scratch at ${FL_SCRATCH}`);
+  ex.memory.grow(4); // the smokes below address the arena the bridges use
+  const F = new Float64Array(ex.memory.buffer);
+  const same = (a, b) => Object.is(a, b) || (Number.isNaN(a) && Number.isNaN(b));
+  const pairOk = (want, label) => assert.ok(
+    same(F[FL_SCRATCH / 8], want.x) && same(F[FL_SCRATCH / 8 + 1], want.y),
+    `${label}: ${F[FL_SCRATCH / 8]},${F[FL_SCRATCH / 8 + 1]} vs ${want.x},${want.y}`);
+
+  // Scalars against the shipped frontline reference, across doctrine kinds.
+  const ship = {id: 4211, r: 34, x: -1200, y: 900, team: 1, group: {id: 77}};
+  const tiny = {id: 907, r: 8, x: 350, y: -1100, team: 0};
+  const target = {id: 5150, x: 400, y: -600};
+  const anchor = {id: 9, x: 300, y: 250, r: 1400};
+  for (const s of [ship, tiny]) {
+    ex.fl_advance(s.id, s.r, s.x, s.y, target.x, target.y, FL_SCRATCH);
+    pairOk(frontlineRef.advance(s, target), `fl_advance ${s.id}`);
+    ex.fl_patrol(s.id, anchor.x, anchor.y, anchor.r, 987654.25, FL_SCRATCH);
+    pairOk(frontlineRef.patrol(s, anchor, 987654.25), `fl_patrol ${s.id}`);
+    ex.fl_capture(s.team ? 1 : 0, s.id, s.r, anchor.x, anchor.y, anchor.r, FL_SCRATCH);
+    pairOk(frontlineRef.capture(s, anchor), `fl_capture ${s.id}`);
+  }
+  const kindCode = kind => kind === 'pair' ? 1 : kind === 'flank' ? 2 : kind === 'focus' ? 3 : 0;
+  const wingOf = s => Number.isSafeInteger(s.group?.id) ? s.group.id : Math.floor(s.id / 12);
+  for (const key of ['generic', 'stormglass', 'loom', 'inertial', 'imperium', 'xenohive']) {
+    const p = frontlineRef.doctrine(key);
+    const wl = ex.fl_wing_lane(wingOf(ship), kindCode(p.kind));
+    ex.fl_approach(ship.x, ship.y, target.x, target.y, wl, p.width, ship.id, FL_SCRATCH);
+    pairOk(frontlineRef.approach(ship, target, anchor, key), `fl_approach ${key}`);
+    const wantC = frontlineRef.combatPosition(ship, target, 900, key);
+    if (p.kind === 'broadside') { assert.ok(wantC === null, `${key} must keep the reference's broadside null`); continue; }
+    ex.fl_combat_position(ship.team ? 1 : 0, target.x, target.y, wl, p.angle, 900, FL_SCRATCH);
+    pairOk(wantC, `fl_combat_position ${key}`);
+  }
+  for (const key of ['generic', 'inertial', 'machine', 'veyra']) {
+    const ctx = frontlineRef.targetContext(ship, key);
+    assert.ok(same(ex.fl_contact_weight(ctx.cell, target.id, ctx.focus ? 1 : 0),
+      frontlineRef.contactWeight(ctx, target)), `fl_contact_weight ${key}`);
+    const kind = frontlineRef.doctrine(key).kind, wing = wingOf(ship);
+    const cell = kind === 'focus' ? Math.floor(wing / 3) : kind === 'pair' ? Math.floor(wing / 2) : wing;
+    const ids = [11, 22, 33, 44, 55, 66, 77];
+    assert.equal(ids[ex.fl_assignment_index(cell, ids.length)],
+      frontlineRef.assignment(ship, ids, key), `fl_assignment_index ${key}`);
+  }
+
+  // Bulk select/plan over a candidate field, compared with the reference.
+  const team = 0, system = 0;
+  const anchor2 = {id: 3, x: 500, y: -400, r: 1800};
+  const candidates = [];
+  for (let i = 1; i <= 240; i++) candidates.push({
+    id: i, team: i % 3 === 0 ? 1 : 0, alive: i % 17 !== 0, transit: i % 23 === 0,
+    warp: i % 29 === 0 ? 1.5 : 0, systemId: i % 5, r: i % 7 === 0 ? 8 : 20 + (i % 40),
+    x: ((i * 7919) % 26000) - 13000, y: ((i * 104729) % 26001) - 13000,
+  });
+  {
+    const n = candidates.length;
+    for (let i = 0; i < n; i++) {
+      const s = candidates[i], r = FL_ARENA + i * 40;
+      F[r / 8] = s.x; F[(r + 8) / 8] = s.y; F[(r + 16) / 8] = s.r; F[(r + 24) / 8] = s.id;
+      F[(r + 32) / 8] = s.alive && s.team !== team && !s.transit && !(s.warp > 0) && s.systemId === system ? 1 : 0;
+    }
+    const index = ex.fl_select(FL_ARENA, n, anchor2.x, anchor2.y);
+    const wantSel = frontlineRef.select(candidates, team, system, anchor2);
+    assert.ok(index < 0 ? wantSel === null : candidates[index] === wantSel,
+      `fl_select: ${index} vs ${wantSel && wantSel.id}`);
+    let m = 0;
+    for (const s of candidates) {
+      if (!(s.alive && s.team !== team && !s.transit && !(s.warp > 0) && s.systemId === system)) continue;
+      const r = FL_ARENA + m * 32;
+      F[r / 8] = s.x; F[(r + 8) / 8] = s.y; F[(r + 16) / 8] = s.r; F[(r + 24) / 8] = s.id; m++;
+    }
+    const tmp = FL_ARENA + m * 32, out = tmp + m * 48;
+    const count = ex.fl_plan(FL_ARENA, m, anchor2.x, anchor2.y, tmp, out);
+    const wantPlan = frontlineRef.plan(candidates, team, system, anchor2);
+    assert.equal(count, wantPlan.length, 'fl_plan contact count changed');
+    for (let i = 0; i < count; i++) {
+      assert.ok(same(F[(out + i * 8) / 8], wantPlan[i]), `fl_plan order ${i}`);
+    }
+  }
+
+  // Fleet planning, weights, decision and approach against the teamwork
+  // reference. Ships carry component masses, structures, weapon states,
+  // bomber types, retreat flags and locks, including off-list lock targets.
+  const anchor3 = {id: 5, x: 900, y: -250, r: 1500};
+  const sensorRange = s => 600 + (s.id % 5) * 120;
+  const tCandidates = [];
+  for (let i = 1; i <= 150; i++) tCandidates.push({
+    id: i, team: i % 2, alive: i % 13 !== 0, transit: i % 31 === 0, warp: i % 37 === 0 ? 2 : 0,
+    systemId: 0, r: i % 6 === 0 ? 9 : 20 + (i % 50), d: {mass: 24 + (i * 53) % 576},
+    structure: i % 11 === 0 ? Math.max(0.2, (i % 10) / 10) : 1,
+    systems: {weapons: (i % 9) / 8}, type: i % 19 === 0 ? 'bomber' : 'cruiser',
+    retreating: i % 23 === 0 ? true : i % 29 === 0 ? 1 : false,
+    x: ((i * 6151) % 24000) - 12000, y: ((i * 8629) % 9000) - 4500,
+  });
+  for (const s of tCandidates) {
+    if (s.id % 4 === 0) s.target = tCandidates[(s.id * 7) % tCandidates.length];
+    else if (s.id % 9 === 0) s.target = {id: 90000 + s.id, team: 1 - s.team, alive: true, x: s.x + 300, y: s.y + 300};
+  }
+  let twWant;
+  {
+    const n = tCandidates.length;
+    const availOf = s => s?.alive && !s.transit && !(s.warp > 0) && s.systemId === system
+      && Number.isFinite(s.x) && Number.isFinite(s.y)
+      && Math.hypot(s.x - anchor3.x, s.y - anchor3.y) <= teamworkRef.SEARCH_RADIUS;
+    for (let i = 0; i < n; i++) {
+      const s = tCandidates[i], t = s.target ?? null, r = FL_ARENA + i * 152;
+      let sensor = 0, targetId = 0, tx = 0, ty = 0, tavail = 0, tours = 0;
+      if (t != null) {
+        tours = t.team === team ? 1 : 0;
+        tavail = availOf(t) ? 1 : 0;
+        if (!tours && tavail) sensor = sensorRange(s);
+        targetId = t.id; tx = t.x; ty = t.y;
+      }
+      F[r / 8] = s.id; F[(r + 8) / 8] = s.x; F[(r + 16) / 8] = s.y; F[(r + 24) / 8] = s.r;
+      F[(r + 32) / 8] = s.d?.mass || 72; F[(r + 40) / 8] = s.structure ?? 1; F[(r + 48) / 8] = s.systems?.weapons ?? 1;
+      F[(r + 56) / 8] = sensor;
+      F[(r + 72) / 8] = targetId; F[(r + 80) / 8] = tx; F[(r + 88) / 8] = ty;
+      F[(r + 96) / 8] = availOf(s) ? 1 : 0; F[(r + 104) / 8] = s.team === team ? 1 : 0;
+      F[(r + 112) / 8] = tavail; F[(r + 120) / 8] = tours;
+      F[(r + 128) / 8] = s.retreating ? 1 : 0; F[(r + 136) / 8] = s.retreating === true ? 1 : 0;
+      F[(r + 144) / 8] = s.type === 'bomber' ? 1 : 0;
+    }
+    const tmp = FL_ARENA + n * 152, out = tmp + n * 80 + 216;
+    const count = ex.tw_plan(FL_ARENA, n, anchor3.y, tmp, out);
+    twWant = teamworkRef.plan(tCandidates, team, system, anchor3, sensorRange);
+    assert.equal(count, twWant.contacts.length, 'tw_plan enemy count changed');
+    for (let i = 0; i < 9; i++) {
+      assert.ok(same(F[(out + 8 + i * 8) / 8], twWant.pressure[i]), `tw_plan pressure ${i}`);
+      assert.ok(same(F[(out + 80 + i * 8) / 8], twWant.friendly[i]), `tw_plan friendly ${i}`);
+      assert.equal(F[(out + 152 + i * 8) / 8], twWant.lanes[i].length, `tw_plan lane count ${i}`);
+      const a = F[(out + 224 + i * 16) / 8], e = F[(out + 224 + i * 16 + 8) / 8];
+      const got = a === 0 ? null : [a, e], want = twWant.supports[i];
+      assert.ok((got === null) === (want === null)
+        && (got === null || (same(got[0], want[0]) && same(got[1], want[1]))),
+      `tw_plan supports ${i}: ${got} vs ${want}`);
+    }
+    let base = (out + 368) / 8;
+    for (let i = 0; i < 9; i++) for (const id of twWant.lanes[i]) {
+      assert.ok(same(F[base], id), `tw_plan lane id lane ${i}`); base++;
+    }
+    for (let i = 0; i < count; i++) {
+      assert.ok(same(F[(out + 368 + n * 8) / 8 + i], twWant.contacts[i]), `tw_plan contacts ${i}`);
+    }
+
+    // tw_weights: the reference laneWeight transcription across gaps.
+    const occupied = i => i >= 0 && i < 9 && twWant.lanes[i].length > 0;
+    const laneW = (i, gap, reserve) => {
+      if (!occupied(i) && !occupied(i - 1) && !occupied(i + 1)) return 0;
+      if (reserve) return (1 + twWant.pressure[i]) / (1 + twWant.friendly[i]);
+      const pressure = twWant.pressure[i] + .3 * ((twWant.pressure[i - 1] || 0) + (twWant.pressure[i + 1] || 0));
+      return 1 / (1 + pressure * gap);
+    };
+    const W = FL_ARENA, res = W + 216;
+    for (let i = 0; i < 9; i++) {
+      F[(W + i * 8) / 8] = twWant.pressure[i];
+      F[(W + 72 + i * 8) / 8] = twWant.friendly[i];
+      F[(W + 144 + i * 8) / 8] = twWant.lanes[i].length;
+    }
+    for (const gap of [1, 2.4, .65, 1.05]) {
+      ex.tw_weights(W, W + 72, W + 144, gap, res);
+      let breachTotal = 0, reserveTotal = 0;
+      for (let i = 0; i < 9; i++) {
+        const b = laneW(i, gap, false), r = laneW(i, gap, true);
+        assert.ok(same(F[res / 8 + i], b), `tw_weights breach ${i} gap ${gap}`);
+        assert.ok(same(F[(res + 72) / 8 + i], r), `tw_weights reserve ${i} gap ${gap}`);
+        breachTotal += b; reserveTotal += r;
+      }
+      assert.ok(same(F[(res + 144) / 8], breachTotal) && same(F[(res + 152) / 8], reserveTotal),
+        `tw_weights totals gap ${gap} changed`);
+    }
+
+    // tw_decision: the same packing the bridge performs, over ships on both
+    // sides of the reserve line and several profiles (each profile's own
+    // gap re-weights the lanes, exactly as the reference's weights() does),
+    // versus the reference.
+    const requests = [];
+    twWant.supports.forEach((pair, i) => { if (pair) requests.push([i, pair[0], pair[1]]); });
+    for (const key of ['generic', 'loom', 'inertial', 'xenohive', 'federation']) {
+      const p = teamworkRef.profile(key);
+      const breach = [], reserveW = [];
+      let breachTotal = 0, reserveTotal = 0;
+      for (let i = 0; i < 9; i++) {
+        breach.push(laneW(i, p.gap, false)); reserveW.push(laneW(i, p.gap, true));
+        breachTotal += breach[i]; reserveTotal += reserveW[i];
+      }
+      for (const s of tCandidates.filter((_, i) => i % 7 === 0)) {
+        const reserveBit = (anchor3.x - s.x) * (s.team ? -1 : 1) > 2500;
+        const wing = wingOf(s), cell = Math.floor(wing / p.cell);
+        const w = reserveBit ? reserveW : breach;
+        for (let i = 0; i < 9; i++) {
+          F[(W + i * 8) / 8] = w[i];
+          F[(W + 72 + i * 8) / 8] = twWant.lanes[i].length;
+        }
+        for (let i = 0; i < requests.length; i++) {
+          const q = W + 144 + i * 24;
+          F[q / 8] = requests[i][0]; F[(q + 8) / 8] = requests[i][1]; F[(q + 16) / 8] = requests[i][2];
+        }
+        const kind = ex.tw_decision(cell, p.support, s.r < 20 ? 1 : 0, twWant.site,
+          reserveBit ? reserveTotal : breachTotal, W, W + 72, W + 144, requests.length, TW_DECISION);
+        const o = TW_DECISION / 8;
+        const want = teamworkRef.decision(s, twWant, key, anchor3);
+        if (want === null) { assert.equal(kind, 0, `tw_decision ${key}/${s.id} should be null`); continue; }
+        assert.notEqual(kind, 0, `tw_decision ${key}/${s.id} nulled a reference decision`);
+        if (want.kind === 'support') {
+          assert.equal(kind, 1, `tw_decision ${key}/${s.id} support kind`);
+          assert.ok(same(F[o], want.lane) && same(F[o + 1], want.sourceLane)
+            && same(F[o + 2], want.allyId) && same(F[o + 3], want.targetId),
+          `tw_decision ${key}/${s.id} support payload`);
+        } else {
+          assert.equal(kind, 2, `tw_decision ${key}/${s.id} attack kind`);
+          assert.ok(same(F[o], want.lane) && same(F[o + 1], want.sourceLane)
+            && same(twWant.lanes[F[o + 1]][F[o + 3]], want.targetId),
+          `tw_decision ${key}/${s.id} attack payload`);
+        }
+      }
+    }
+  }
+  ex.tw_approach(ship.x, ship.y, target.x, target.y, anchor.x, anchor.y, 7, 2, FL_SCRATCH);
+  pairOk(teamworkRef.approach(ship, target, anchor, {lane: 7, sourceLane: 2}), 'tw_approach');
+
+  assert.equal(frontlineAborted, null, String(frontlineAborted && frontlineAborted.message));
+  assert.ok(frontlineMath.exactHypot > 0 && frontlineMath.exactSin > 0 && frontlineMath.exactCos > 0,
+    `the browser transcendental imports must be in use, saw ${JSON.stringify(frontlineMath)}`);
+  reports.push({module: 'vf-wasm-frontline', bytes: frontlineBytes.length, reservedBelow: reserved,
+    codeBytes: Object.fromEntries(frontline.codeBytes)});
+}
+
 // ------------------------------------------------------------- provenance ----
 // Hashes everything that produces these bytes, so a source edit cannot ship an
 // artifact that still matches a stale recorded hash.
@@ -641,9 +921,11 @@ const sourceFiles = new Set(['rust/crates/vf-wasm/build.rs', 'rust/crates/vf-was
   'rust/crates/vf-wasm-v2/build.rs', 'rust/crates/vf-wasm-v2/Cargo.toml',
   'rust/crates/vf-wasm-drive/build.rs', 'rust/crates/vf-wasm-drive/Cargo.toml',
   'rust/crates/vf-wasm-doctrine/build.rs', 'rust/crates/vf-wasm-doctrine/Cargo.toml',
+  'rust/crates/vf-wasm-frontline/build.rs', 'rust/crates/vf-wasm-frontline/Cargo.toml',
   'rust/crates/vf-kernels/Cargo.toml']);
 for (const dir of ['rust', 'rust/crates/vf-kernels/src', 'rust/crates/vf-wasm/src',
-  'rust/crates/vf-wasm-v2/src', 'rust/crates/vf-wasm-drive/src', 'rust/crates/vf-wasm-doctrine/src']) {
+  'rust/crates/vf-wasm-v2/src', 'rust/crates/vf-wasm-drive/src', 'rust/crates/vf-wasm-doctrine/src',
+  'rust/crates/vf-wasm-frontline/src']) {
   for (const entry of fs.readdirSync(path.join(root, dir), {withFileTypes: true})) {
     if (entry.isFile() && /\.(rs|toml)$/.test(entry.name)) sourceFiles.add(path.join(dir, entry.name));
   }
@@ -663,6 +945,9 @@ const embeds = [
   // One doctrine artifact, two homes: each module loads its own instance.
   {target: 'modular/js/12-battle-pacing.js', marker: 'PACING WASM', name: 'PACING_WASM', bytes: doctrineBytes},
   {target: 'modular/js/39-capital-tactics.js', marker: 'CAPITAL WASM', name: 'CAPITAL_WASM', bytes: doctrineBytes},
+  // One frontline artifact, two homes: each module loads its own instance.
+  {target: 'modular/js/15-frontline.js', marker: 'FRONTLINE WASM', name: 'FRONTLINE_WASM', bytes: frontlineBytes},
+  {target: 'modular/js/17-fleet-teamwork.js', marker: 'TEAMWORK WASM', name: 'TEAMWORK_WASM', bytes: frontlineBytes},
 ];
 for (const {target, marker, name, bytes} of embeds) {
   const block = `// BEGIN GENERATED ${marker}\n // ${provenance}\n`

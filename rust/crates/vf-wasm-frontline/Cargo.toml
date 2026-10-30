@@ -1,0 +1,13 @@
+[package]
+name = "vf-wasm-frontline"
+version = "0.1.0"
+edition = "2021"
+description = "WebAssembly shell exposing Voidfront's Rust frontline and fleet-teamwork kernels to 15-frontline.js and 17-fleet-teamwork.js."
+license = "MIT"
+
+[dependencies]
+vf-kernels = { path = "../vf-kernels" }
+
+[lib]
+name = "vf_kernels_frontline_wasm"
+crate-type = ["cdylib"]
