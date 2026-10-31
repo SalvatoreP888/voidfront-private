@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-10-30T23:37:16.561Z",
+  "capturedAt": "2026-10-31T20:32:37.853Z",
   "repeats": 15,
   "runs": 5,
   "engine": "rust-wasm",
@@ -9,102 +9,102 @@
     "rockBest": {
       "callsPerAttempt": 50000,
       "jsRuns": [
-        72,
-        66,
         64,
-        68,
-        64
+        66,
+        62,
+        62,
+        62
       ],
       "wasmRuns": [
-        182,
-        156,
-        154,
-        162,
-        150
+        142,
+        146,
+        150,
+        144,
+        146
       ],
-      "jsNsPerCall": 66,
-      "wasmNsPerCall": 156,
-      "ratio": 2.364
+      "jsNsPerCall": 62,
+      "wasmNsPerCall": 146,
+      "ratio": 2.355
     },
     "rayShield": {
       "callsPerAttempt": 50000,
       "jsRuns": [
-        92,
-        98,
-        94,
-        90,
-        94
+        86,
+        88,
+        86,
+        88,
+        88
       ],
       "wasmRuns": [
         166,
-        178,
-        178,
-        178,
-        182
+        166,
+        164,
+        166,
+        166
       ],
-      "jsNsPerCall": 94,
-      "wasmNsPerCall": 178,
-      "ratio": 1.894
+      "jsNsPerCall": 88,
+      "wasmNsPerCall": 166,
+      "ratio": 1.886
     },
     "traceHullWide": {
       "callsPerAttempt": 10000,
       "jsRuns": [
-        580,
-        570,
-        570,
-        610,
-        570
+        520,
+        520,
+        510,
+        530,
+        510
       ],
       "wasmRuns": [
-        920,
-        860,
-        880,
-        900,
-        870
+        580,
+        580,
+        580,
+        580,
+        580
       ],
-      "jsNsPerCall": 570,
-      "wasmNsPerCall": 880,
-      "ratio": 1.544
+      "jsNsPerCall": 520,
+      "wasmNsPerCall": 580,
+      "ratio": 1.115
     },
     "thrustNumbers": {
       "callsPerAttempt": 10000,
       "jsRuns": [
-        500,
-        520,
         510,
-        520,
-        520
-      ],
-      "wasmRuns": [
-        520,
-        520,
-        540,
-        530,
+        490,
+        490,
+        500,
         490
       ],
-      "jsNsPerCall": 520,
-      "wasmNsPerCall": 520,
+      "wasmRuns": [
+        500,
+        490,
+        490,
+        500,
+        490
+      ],
+      "jsNsPerCall": 490,
+      "wasmNsPerCall": 490,
       "ratio": 1
     },
     "inertialNumbers": {
       "callsPerAttempt": 20000,
       "jsRuns": [
-        665,
-        650,
-        665,
-        665,
-        660
+        615,
+        605,
+        600,
+        620,
+        605
       ],
       "wasmRuns": [
-        680,
-        675,
-        695,
-        645,
-        695
+        630,
+        615,
+        620,
+        620,
+        615
       ],
-      "jsNsPerCall": 665,
-      "wasmNsPerCall": 680,
-      "ratio": 1.023
+      "jsNsPerCall": 605,
+      "wasmNsPerCall": 620,
+      "ratio": 1.025
     }
   }
 }

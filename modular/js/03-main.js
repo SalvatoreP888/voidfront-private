@@ -2946,8 +2946,12 @@ function traceVoxelRows(v,ax,ay,bx,by,r,x0,x1,y0,y1){
  }
  return best;
 }
-// `traceHullWide` over the hull's `Int8Array` top map re-staged on every
-// call (damage mutates it in place with no revision counter). Grids the
+// `traceHullWide` over the hull's `Int8Array` top map, block-copied into the
+// stage on every call with a single typed-array `set`. A resident per-ship
+// grid was investigated and rejected: damage carves `top` in place at write
+// sites that only set `v.dirty` — the game's own `v.version` stamp is bumped
+// on the rebuild path but not by every carve — so a cached copy would go
+// stale against at least one writer. Grids the
 // kernel cannot represent — not an `Int8Array`, a non-integer or empty
 // extent, shorter than `nx * ny` — run the reference verbatim, error
 // included. The kernel writes `[t, exit, nx, ny, i, x, y, z]` with the face
@@ -2962,7 +2966,7 @@ function traceHullWide(s,p,ex,ey,t0=0,t1=1){
   const cells=v.nx*v.ny;
   tkEnsure(TK_STAGE,cells);
   const g=tkU8(),top=v.top;
-  for(let i=0;i<cells;i++)g[TK_STAGE+i]=top[i];
+  g.set(cells===top.length?top:top.subarray(0,cells),TK_STAGE);
   const hit=tickKernel.exports.tk_hulltrace(TK_STAGE,v.nx,v.ny,v.plane,v.cs,
    s.px??s.x,s.py??s.y,s.x,s.y,p.x,p.y,ex,ey,p.r||0,s.angle,t0,t1,TK_OUT);
   const F=tkViews(),o=TK_OUT/8;tickCount('hulltrace');
