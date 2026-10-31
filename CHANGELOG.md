@@ -1,5 +1,89 @@
 # Voidfront — Changelog
 
+## 2026-10-30 — The tick core's numbers are Rust now too (rock scan, shield ellipse, hull trace, flight integration)
+
+- A seventh Rust `cdylib` (`rust/crates/vf-wasm-tick` over a new `tick` module
+  in `vf-kernels`) now answers the numeric kernels of the tick core itself,
+  `modular/js/03-main.js`: the rock-family scan of the `updateRounds` sweep
+  over packed candidate rows in the host's traversal order (`tk_rocks`), the
+  elliptical shield test `rayShield` with its four-bank arc, ward and emitter
+  gates (`tk_shield`), the wide voxel hull trace `traceHullWide` with its slab
+  entry/exit, small-grid and row-walk passes and both facing-check variants
+  (`tk_hulltrace`), the legacy-branch numerics of `integrateThrusters` split
+  into a drive-input pre-pass and a force-integration post-pass around the
+  untouched `Components.solvePropulsion` and `Pacing.angularControl`
+  (`tk_thrust_pre`/`tk_thrust_post`), and the legacy inertial flight tail
+  (`tk_inertial`). The 10,313-byte artifact is embedded between new
+  `BEGIN/END GENERATED TICK WASM` markers and is the default engine there;
+  this port adds `Math.exp` to the shared arithmetic-rules seam (`vf.exactExp`)
+  because the engine spin damping reads it. What cannot execute bit-exactly
+  inside WebAssembly stays JavaScript: `Grid` and the `rg`/`sg`/`tactical`
+  spatial indices, `moveSafe`'s live-collision resolution, `separateShips`,
+  the refined-flight torque controller (a presentation-module call), the AI
+  and pilot layer, the round lifetime and impact state machine wrapped around
+  the scans, and every field-write tail — the bridge hands the kernel only
+  numbers, resolved bits and staged grids, and the hull's signed voxel grid
+  copies per call because a damaged hull mutates it mid-battle.
+  `vf().__test.tickKernels` reports engine, reason, per-entry counters and
+  fallbacks, and `setEngine('js')` or `?tick-kernel=js` force the reference
+  for diagnosis.
+- Parity is bit-exact and gated by `node tools/regress_rust_tick_kernels.mjs`,
+  wired into `test:core` and CI as `rust-tick-kernels`. Unlike the earlier
+  kernel gates this one drives the shipped page (the tick core is a browser
+  module): 260 rock scans over hand-built candidate lists and the live
+  rocks/statics arrays (station-site guard, `1.000001` sentinel, first-wins
+  ties), 264 shield sweeps including ancient ward ships and the NaN-bank
+  corner where the reference itself throws (the abort path is pinned by host
+  tests instead), 220 hull traces over synthetic signed grids and freshly
+  spawned real hull grids with declined grids staying on the reference, 156
+  thrust integrations on real fixture ships across both facing checks and the
+  pacing-control branch, and 196 inertial tails — with `tickCalls > 1000`,
+  `fallbacks === 0`, zero arena growth, per-entry counters summing exactly to
+  the total with all six entries nonzero, and a second page booted with
+  `?tick-kernel=js` answering identical values. `cargo test` is up to 49
+  tests, including ten `tick_semantics` transcriptions of the JavaScript
+  references statement for statement.
+- Engaged proof: `tools/probe_rust_tick_battle.mjs` reads the counters around
+  the golden swarm battle — **574,413 kernel calls in the measured window
+  (275,896 thrust pre and 275,896 thrust post, 22,235 hull traces, 386 shield
+  tests), zero fallbacks, zero arena growth** — and drives the two entry
+  points the golden battlefield cannot reach through their own windows: 28
+  fixed-position rocks injected across the firing corridor answer 1,362 rock
+  scans, and a stock battle relaunched with `rules.thrusters = false` (the
+  flight model old saves load under) has 323 ships answering 116,280 inertial
+  calls with its own saved-state fingerprint identical on both sides
+  (`tools/perf_evidence/port6-engaged-tick.json`).
+- Measured per call (same page, engine switch, fastest of 15 per run, median
+  of 5 runs, `tools/perf_evidence/port6-kernel-throughput.json`):
+  `thrustNumbers` is at parity (**1.000×**) and `inertialNumbers` at
+  **0.978×** — both include the identical drive solve, which cancels out —
+  while the three scan-class kernels pay the scalar boundary and the per-call
+  staging: `rockBest` **0.423×**, `rayShield` **0.528×**, `traceHullWide`
+  **0.648×**, the same lesson the V2 `components`, frontline `select` and
+  combat `evade` sections already record. The page's `performance.now()`
+  ticks at ~100 µs, so the timing batches span several milliseconds
+  (20,000–50,000 calls) instead of hundreds.
+- The seventh paired whole-battle run (the same clean `19dbbb1` archive as the
+  sixth pairing's baseline, verified for this run to carry neither the
+  `COMBAT` nor the `TICK` embed; five samples per side, 20 checks, 0 fails):
+  the golden saved-state fingerprint `3f134c6b…5a4b26` held in all ten samples
+  for the seventh consecutive port, and simulation, render and HUD medians
+  sit inside each other's ranges with no speed-up claimed
+  (`tools/perf_evidence/port6-battle-paired.json`). Because that baseline
+  predates the combat port and the sixth pairing pinned the combat build to
+  the same fingerprint, the parity chain across all seven ports closes.
+- Real catches during the port: `tools/regress_movement_perf.cjs` evals the
+  actual `integrateThrusters` from source in a sandbox, and the new
+  readiness-predicate call failed there — fixed by extracting the real
+  `tickEngineReady` into the sandbox with the bridge's pre-load state stubbed
+  exactly as the page has it before `instantiate()`; the golden battle turns
+  out never to cross a rock (the fixture places rocks only 6,500–17,500 px
+  around star systems) and every v3 fleet ship flies the thruster path, which
+  is why the engaged probe carries its dedicated rock and legacy-flight
+  windows rather than claiming reachability from the golden run alone; and a
+  first throughput sweep timed four of five families at exactly zero until
+  the batches were sized against the page timer's ~100 µs granularity.
+
 ## 2026-10-30 — Fighters dodge and capitals double-bridge on Rust now too (threat field, evasion, bridge redundancy)
 
 - A sixth Rust `cdylib` (`rust/crates/vf-wasm-combat` over a new `combat`

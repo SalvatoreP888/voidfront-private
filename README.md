@@ -233,20 +233,22 @@ capital line tactics), again as one shared artifact embedded twice in
 `modular/js/15-frontline.js` plus `modular/js/17-fleet-teamwork.js`
 (frontline navigation and fleet teamwork), and in
 `modular/js/13-combat-refinement.js` (threat forecast, threat-field scan,
-evasion turn and bridge-redundancy search), so rebuilding them is a separate step that must run
+evasion turn and bridge-redundancy search), and in
+`modular/js/03-main.js` (the tick core's rock scan, shield ellipse, voxel
+hull trace and flight-integration numerics), so rebuilding them is a separate step that must run
 **before** the single-file build:
 
 ```bash
 rustup target add wasm32-unknown-unknown   # once, needs Rust with the wasm target
-node tools/build_rust_wasm.mjs             # host tests, rebuild, verify, embed all six
+node tools/build_rust_wasm.mjs             # host tests, rebuild, verify, embed all seven
 node tools/build_rust_wasm.mjs --check     # CI gate: exit 1 if any embed is stale
 ```
 
 Never hand-edit between the `BEGIN/END GENERATED STEERING WASM`,
 `BEGIN/END GENERATED V2 WASM`, `BEGIN/END GENERATED DRIVE WASM`,
 `BEGIN/END GENERATED PACING WASM`, `BEGIN/END GENERATED CAPITAL WASM`,
-`BEGIN/END GENERATED FRONTLINE WASM`, `BEGIN/END GENERATED TEAMWORK WASM` or
-`BEGIN/END GENERATED COMBAT WASM` markers.
+`BEGIN/END GENERATED FRONTLINE WASM`, `BEGIN/END GENERATED TEAMWORK WASM`,
+`BEGIN/END GENERATED COMBAT WASM` or `BEGIN/END GENERATED TICK WASM` markers.
 [Rust migration](docs/RUST_MIGRATION.md) documents the port map, parity gates,
 measured throughput and the remaining non-Rust modules.
 

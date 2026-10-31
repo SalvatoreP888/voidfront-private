@@ -31,7 +31,7 @@ throughput, how to rebuild it, and the honest list of what is still JavaScript.
 
 ## The shipped artifacts
 
-Six `cdylib` modules are built from one cargo workspace and embedded in the
+Seven `cdylib` modules are built from one cargo workspace and embedded in the
 shipped JavaScript between `BEGIN/END GENERATED … WASM` markers, each with a
 provenance line naming the source SHA-256 and toolchain.
 
@@ -95,8 +95,18 @@ provenance line naming the source SHA-256 and toolchain.
 | exports | `memory`, `ct_time` (247 B of code), `ct_scan` (529 B), `ce_evade` (304 B), `cr_scan` (904 B), `vf_combat_abi` (returns 1), `vf_reserved_below` (returns 16,384) |
 | embed | between the `BEGIN/END GENERATED COMBAT WASM` markers in `modular/js/13-combat-refinement.js` |
 
-`tools/build_rust_wasm.mjs --check` rebuilds all six and refuses a stale embed
-for any of them; the provenance hashes the thirty-two `.rs`/`.toml`/`build.rs`
+### `vf-wasm-tick` — rock scan, shield ellipse, hull trace, flight integration
+
+| | |
+|---|---|
+| bytes | 10,313 |
+| SHA-256 | `6caba1f06833f57338e46286888a580a3e77be473915563ffab9b9226690de21` |
+| imports | `vf.exactHypot`, `vf.exactAtan2`, `vf.exactSin`, `vf.exactCos`, `vf.exactExp`, `env.abort` — nothing else. `vf.exactExp` is new with this port: the engine spin damping reads `Math.exp`, which the arithmetic-rules seam did not carry until now |
+| exports | `memory`, `tk_rocks` (594 B of code), `tk_shield` (704 B), `tk_hulltrace` (3,393 B), `tk_thrust_pre` (562 B), `tk_thrust_post` (271 B), `tk_inertial` (1,134 B), `vf_tick_abi` (returns 1), `vf_reserved_below` (returns 16,384) |
+| embed | between the `BEGIN/END GENERATED TICK WASM` markers in `modular/js/03-main.js` |
+
+`tools/build_rust_wasm.mjs --check` rebuilds all seven and refuses a stale embed
+for any of them; the provenance hashes the thirty-six `.rs`/`.toml`/`build.rs`
 files under `rust/` that produce these bytes.
 
 ## Port map
@@ -132,11 +142,18 @@ files under `rust/` that produce these bytes.
 | `evade`'s turn — perpendicular unit of the shot's velocity (host `hypot`), the committed-window side rule and the `s.id % 2` parity fallback | `rust/crates/vf-kernels/src/combat.rs` (`evade_core`) | `ce_evade` | `VFCombatRefinement.evade`; every pilot write stays in the bridge |
 | `reinforceBlueprint`'s scanline search — the cheapest four-structural-cell window for a second bridge, with the separation and neighbour-cost scoring | `rust/crates/vf-kernels/src/combat.rs` (`reinforce_scan`) | `cr_scan` | `VFCombatRefinement.reinforceBlueprint`, fed by the untouched `C.analyze`/`C.size`; the rebuild and `C.normalize` stay JavaScript |
 | combat boundary: packed-row validation, scratch slot, arena contract, ABI generation, panic sink | `rust/crates/vf-wasm-combat/src/lib.rs` | the exports above | the combat host bridge |
+| the rock-family scan of the `updateRounds` sweep — nearest swept-circle hit over packed candidate rows in the host's traversal order, the `1.000001` no-hit sentinel, strict first-wins ties and the station-site guard | `rust/crates/vf-kernels/src/tick.rs` (`seg_circle`, `rock_scan`) | `tk_rocks` | `rockBest` in `modular/js/03-main.js` (the original stays verbatim as `rockBestJS`); candidates are staged as packed `x, y, r` rows |
+| the elliptical shield test — four-bank arc resolution, ward and emitter gates, the two-root sweep and the hit-time window | `rust/crates/vf-kernels/src/tick.rs` (`bank_index`, `shield`) | `tk_shield` | `rayShield` in `03-main.js` (original `rayShieldJS`); the banks are staged per call and the cheap guards (`!s.shieldBanks`, `s.shield <= 0`, team, friendly fire, `core < .09`) resolve in the bridge |
+| the wide voxel hull trace — slab entry/exit, the small-grid pass and the row-walk pass, both facing-check variants | `rust/crates/vf-kernels/src/tick.rs` (`slab_trace`, `trace_voxel_rows`, `hulltrace`) | `tk_hulltrace` | `traceHullWide` in `03-main.js` (original `traceHullWideJS`); the hull's signed `Int8Array` grid is staged into the arena for every call and grids the kernel declines (plain-array tops, fractional extents) stay on the reference |
+| `integrateThrusters`' legacy-branch numerics — pre: heading resolution, the pacing-vs-clamp torque demand and the body-frame drive inputs; post: the force integration, both spin laws and the centre-of-mass and flame numbers | `rust/crates/vf-kernels/src/tick.rs` (`thrust_pre`, `thrust_post`) | `tk_thrust_pre`, `tk_thrust_post` | `thrustNumbers` in `03-main.js` with `Components.solvePropulsion` (Rust since port #3) and `Pacing.angularControl` called unchanged in between; the original stays as `thrustNumbersJS`; the refined-flight torque controller lives in the presentation module and stays verbatim JavaScript |
+| the legacy inertial tail — engine-scaled acceleration clamp, flame ratio, the impact-spin damping law and the facing turn | `rust/crates/vf-kernels/src/tick.rs` (`inertial`) | `tk_inertial` | `integrateInertial`→`inertialNumbers` in `03-main.js` (original `inertialTailJS`); `moveSafe` stays in the wrapper so the fallback cannot move a ship twice |
+| tick boundary: candidate-row, bank and hull-grid staging contract, output slots, scratch slot, ABI generation, panic sink | `rust/crates/vf-wasm-tick/src/lib.rs` | the exports above | the tick host bridge |
+| `Math.exp` added to the arithmetic-rules seam (the `Trig::exp` method, the `vf.exactExp` import and the native-side `exactExp`) | `rust/crates/vf-kernels/src/js.rs` | — | the tick kernels (engine spin damping); every earlier kernel's import set is unchanged |
 
 `vf-kernels` has no dependencies at all, so host tests compile the identical
 algorithms natively. `vf-wasm`, `vf-wasm-v2`, `vf-wasm-drive`,
-`vf-wasm-doctrine`, `vf-wasm-frontline` and `vf-wasm-combat` are the only
-crates that touch
+`vf-wasm-doctrine`, `vf-wasm-frontline`, `vf-wasm-combat` and `vf-wasm-tick`
+are the only crates that touch
 WebAssembly — separate
 `cdylib`s because the browser modules import different function sets (the
 drive module imports no transcendentals at all, so its only import is the
@@ -208,25 +225,28 @@ Each of these exists because breaking it changed or would change behaviour:
 
 ## Gates, with their recorded results
 
-`node tools/run_tests.mjs core` now contains seven Rust steps
+`node tools/run_tests.mjs core` now contains eight Rust steps
 (`rust-kernel-build`, `rust-kernels`, `rust-v2-kernels`, `rust-drive-kernels`,
-`rust-doctrine-kernels`, `rust-frontline-kernels`, `rust-combat-kernels`).
-Raw logs for a completed run of the current tree (port #5, all steps
+`rust-doctrine-kernels`, `rust-frontline-kernels`, `rust-combat-kernels`,
+`rust-tick-kernels`).
+Raw logs for a completed run of the current tree (port #6, all steps
 `code=0`, `core: passed`) are under
-`_scratch/vf059/test-runs/2026-10-30T19-08-25-879Z-82476/`. The port #1 run of 65 steps is under
+`_scratch/vf059/test-runs/2026-10-30T23-48-22-860Z-58852/`. The port #5 run is
+under `_scratch/vf059/test-runs/2026-10-30T19-08-25-879Z-82476/`. The port #1 run of 65 steps is under
 `_scratch/vf059/test-runs/2026-10-29T10-11-49-569Z-74236/` (recorded against
 that change set with `HEAD` at `8e98631` and a dirty worktree).
 
 | Gate | What it proves | Recorded result |
 |---|---|---|
-| `cargo test` (run by the build script) | JavaScript arithmetic rules, the record layouts and all six kernel families, natively, with debug integer checks on | 39 passed (3 `js_semantics`, 1 `steering_smoke`, 10 `v2_semantics`, 5 `drive_semantics`, 4 `doctrine_semantics`, 10 `frontline_semantics`, 6 `combat_semantics`) |
-| `rust-kernel-build` — `tools/build_rust_wasm.mjs --check` | All six artifacts rebuild from cargo; each module's imports are exactly its declared set (the drive module's is `env.abort` alone, the doctrine module's is the four transcendentals plus `env.abort`, the frontline module's is `hypot`/`sin`/`cos` plus `env.abort`, the combat module's is `hypot` plus `env.abort`); each export carries a real code body (steering ≥512 B, V2, drive and doctrine ≥128 B, frontline bulk ≥128 B and scalar ≥32 B, combat bulk ≥128 B and scalar ≥48 B); smoke calls separate two ships through the hypot import, split a solid 4×3×2 voxel volume into its BFS groups in visit order, round-trip base64 and all eight typed widths against the shipped JavaScript, force a fighter step through every imported transcendental, pin the base64 rejection statuses, drive three hulls' health/outputs/geometry/build/solve bit-for-bit against the shipped component JavaScript with its own bridge disabled, drive the four doctrine kernels (hold heading, spacing, tighten, facing) bit-for-bit against the shipped pacing and capital JavaScript through all four trig imports, drive the fourteen frontline/teamwork kernels bit-for-bit against the shipped frontline and teamwork JavaScript (each with its own bridge disabled) across all doctrine kinds, a 240-ship select/plan field and a 150-ship teamwork plan/weights/decision matrix where every profile re-weights the lanes with its own gap, and drive the four combat kernels (threat forecast across guards and coercible fields, best-threat scan over packed rows, evasion turn across the commit/offset/drift/parity branches, bridge-redundancy search reproducing the reference's own second-bridge rebuild on a 30×22 cruiser and its no-slot answer on an empty hull) bit-for-bit against the shipped combat JavaScript with its own bridge disabled; the embedded bytes plus their source provenance are current | `vf-wasm {bytes 11053, reservedBelow 16384}`, `vf-wasm-v2 {bytes 6760, reservedBelow 16736}`, `vf-wasm-drive {bytes 8211, reservedBelow 16384}`, `vf-wasm-doctrine {bytes 3274, reservedBelow 16384}`, `vf-wasm-frontline {bytes 16841, reservedBelow 16384}`, `vf-wasm-combat {bytes 2669, reservedBelow 16384}`, `sources 32` |
+| `cargo test` (run by the build script) | JavaScript arithmetic rules, the record layouts and all seven kernel families, natively, with debug integer checks on | 49 passed (3 `js_semantics`, 1 `steering_smoke`, 10 `v2_semantics`, 5 `drive_semantics`, 4 `doctrine_semantics`, 10 `frontline_semantics`, 6 `combat_semantics`, 10 `tick_semantics`) |
+| `rust-kernel-build` — `tools/build_rust_wasm.mjs --check` | All seven artifacts rebuild from cargo; each module's imports are exactly its declared set (the drive module's is `env.abort` alone, the doctrine module's is the four transcendentals plus `env.abort`, the frontline module's is `hypot`/`sin`/`cos` plus `env.abort`, the combat module's is `hypot` plus `env.abort`, the tick module's is the four transcendentals plus `exp` and `env.abort`); each export carries a real code body (steering ≥512 B, V2, drive and doctrine ≥128 B, frontline bulk ≥128 B and scalar ≥32 B, combat bulk ≥128 B and scalar ≥48 B, tick bulk ≥256 B with the thrust pair ≥128 B and the hull trace ≥2,048 B); smoke calls separate two ships through the hypot import, split a solid 4×3×2 voxel volume into its BFS groups in visit order, round-trip base64 and all eight typed widths against the shipped JavaScript, force a fighter step through every imported transcendental, pin the base64 rejection statuses, drive three hulls' health/outputs/geometry/build/solve bit-for-bit against the shipped component JavaScript with its own bridge disabled, drive the four doctrine kernels (hold heading, spacing, tighten, facing) bit-for-bit against the shipped pacing and capital JavaScript through all four trig imports, drive the fourteen frontline/teamwork kernels bit-for-bit against the shipped frontline and teamwork JavaScript (each with its own bridge disabled) across all doctrine kinds, a 240-ship select/plan field and a 150-ship teamwork plan/weights/decision matrix where every profile re-weights the lanes with its own gap, and drive the four combat kernels (threat forecast across guards and coercible fields, best-threat scan over packed rows, evasion turn across the commit/offset/drift/parity branches, bridge-redundancy search reproducing the reference's own second-bridge rebuild on a 30×22 cruiser and its no-slot answer on an empty hull) bit-for-bit against the shipped combat JavaScript with its own bridge disabled, and drive the six tick kernels (rock scan over packed rows across the station guard, the no-hit sentinel and first-wins ties; the four-bank shield ellipse across ward, emitter and offline-bank corners; the voxel hull trace on both grid passes with the signed grid re-staged per call; and the thrust pre/post pair plus the inertial tail across both facing checks, the pacing-control branch and both engine damping laws) bit-for-bit against inline reference transcriptions with every browser-math import exercised; the embedded bytes plus their source provenance are current | `vf-wasm {bytes 11053, reservedBelow 16384}`, `vf-wasm-v2 {bytes 6760, reservedBelow 16736}`, `vf-wasm-drive {bytes 8211, reservedBelow 16384}`, `vf-wasm-doctrine {bytes 3274, reservedBelow 16384}`, `vf-wasm-frontline {bytes 16841, reservedBelow 16384}`, `vf-wasm-combat {bytes 2669, reservedBelow 16384}`, `vf-wasm-tick {bytes 10313, reservedBelow 16384}`, `sources 36` |
 | `rust-kernels` — `tools/regress_rust_kernels.mjs` | Steering output equals the ordered JavaScript oracle value for value; contacts and motion equal the frozen reference module word for word, step by step through the resumable stage, with and without statics; and 288 pathological steering comparisons (NaN radii and positions, signed zeros, zero and infinite goal distance, NaN life flags, coordinates at 2^52) match the reference module exactly | `steeringComparisons 25600`, `specialCases 20`, `contactComparisons 10160`, `motionComparisons 1224`, `pathologicalComparisons 288` |
 | `rust-v2-kernels` — `tools/regress_rust_v2_kernels.mjs` | The whole exported V2 API is driven twice — once through the embedded Rust, once with `setEngine('js')` forcing the original JavaScript — and every value compared with `Object.is`: `components` over 608 random and deliberate volumes, 2,014 `interceptTime` cases through NaN, infinities and signed zeros, 10,004 fighter-step sequence values including pilot mutation order and hostile pilot states, 365 encodes and 525 decodes over a corpus of mutated hostile base64, 19 identical thrown messages, and a pinned-engine mixed-width codec sequence. The gate fails unless the kernel answered for real (`calls > 1000`) and nothing passed by quietly falling back (`fallbacks === 0`) | `groups 608`, `cells 76895`, `intercepts 2014`, `fighterSteps 10004`, `encodes 365`, `decodes 525`, `throws 19`, 0 fail |
 | `rust-drive-kernels` — `tools/regress_rust_drive_kernels.mjs` | `health`, `outputs`, `massGeometry`, `propulsion` and `solvePropulsion` are each driven twice — once through the embedded Rust, once with `setEngine('js')` forcing the original JavaScript — with models rebuilt inside each engine's run so the geometry WeakMap cannot hand one engine's answer to the other, and every value compared with `Object.is`: 120 health models over seven volume variants (including truncated volumes whose out-of-range reads poison a sum with NaN identically in both engines), 160 doctrine passes plus rotation/weapon/unknown-kind/coercible-health corners, 120 geometry models, 140 drive samples under hostile rotations (`0.5`, `-1`, `4`, NaN, ±∞) and hostile options (NaN and `1e308` masses, NaN and `-0` centres) with seven solve demands each, all 36 faction/class preset hulls, and a pinned-engine interleaving over three arena sizes. The gate fails unless the kernel answered for real (`calls > 2000`) and nothing passed by quietly falling back (`fallbacks === 0`) | `healthChecks 14960`, `outputChecks 14246`, `geometryChecks 628`, `driveBuilds 2520`, `axisValues 55584`, `solves 17748`, `throttleValues 47772`, `throws 2`, 0 fail |
 | `rust-doctrine-kernels` — `tools/regress_rust_doctrine_kernels.mjs` | `angularControl`, `spacing`, `tighten` and `facing` are each driven twice — once through the embedded Rust (each module instantiates its own copy of the shared artifact), once with `setEngine('js')` forcing the original JavaScript — and every value compared with `Object.is`, including the object identity `tighten` returns (copied station vs the caller's own base, chosen by the kernel's changed bit): hold-heading and chase cases at the 0.3 speed ratio, NaN and infinite records, the escort chain short-circuited behind the guardian flag, rotation sentinels for `facing`, and the reference's mirrored clamp argument order. The gate fails unless the kernels answered for real and nothing passed by quietly falling back (`fallbacks === 0`), and it refuses a build whose two embeds differ | `angularChecks 4109`, `spacingChecks 2048`, `tightenChecks 2059`, `identityChecks 2059`, `facingChecks 2054`, `sequenceChecks 40`, `throws 1`, `pacingCalls 4115`, `capitalCalls 5175`, 0 fail |
 | `rust-frontline-kernels` — `tools/regress_rust_frontline_kernels.mjs` | The frontline and teamwork APIs are each driven twice — once through the embedded Rust (each module instantiates its own copy of the shared artifact), once with `setEngine('js')` forcing the original JavaScript — and every value compared: the navigation triples and the `combatPosition` null sentinel under `Object.is`, the `select` winner and `assignment` element by object identity, and the teamwork plan and decision objects by key-ordered, NaN-and-negative-zero-tagged serialization (which also locks the key order the saves serialize). Every teamwork plan object is built *inside* the run that consumes it, so the profile-weight WeakMap caches cannot hand one engine's answer to the other; fuzz covers every doctrine/faction key (including the unknown-key fallback), corner numbers (NaN, ±∞, ±0, denormals, ±12000 search-radius edges), duplicate ids through the tie-break, self-locks, off-list locks and sensor-range edges. Reference delegation (non-array candidates, nullish candidates where the reference loop itself throws, null anchors, a non-function `sensorRange`, a plan without contacts) must produce the identical result or thrown message at both engines without counting as a kernel fallback. The gate fails unless both kernels answered for real (`calls > 2000` each), nothing passed by quietly falling back (`fallbacks === 0`), the candidate arena never grew mid-gate, and it refuses a build whose two embeds differ | `advanceChecks 3415`, `patrolChecks 3412`, `captureChecks 3404`, `approachChecks 3400`, `combatChecks 3400`, `contactChecks 6800`, `assignmentChecks 3400`, `selectChecks 765`, `planChecks 765`, `twPlanChecks 564`, `decisionChecks 9381`, `twApproachChecks 902`, `throws 8`, `sequenceChecks 40`, `frontlineCalls 27857`, `teamworkCalls 10479`, 0 fail |
 | `rust-combat-kernels` — `tools/regress_rust_combat_kernels.mjs` | `threatTime`, `ThreatField.nearest`, `evade` and `reinforceBlueprint` are each driven twice — once through the embedded Rust, once with `setEngine('js')` forcing the original JavaScript — and every value compared: the threat triples (or the null sentinel) under `Object.is`, the winning projectile by object identity, every `ThreatField` counter (`serial`, `candidates`, `queryHits`, `queryMisses`, `builds`) and the derived `radius` snapshotted after every query, `evade`'s `{vx,vy,active}` plus every pilot mutation (`evadeX`, `evadeY`, `evadeUntil`, `evasions`, `reason`), and `reinforceBlueprint`'s answer — the caller's own blueprint object when it declines, the normalized part list when it relocates. Both field representations run (sparse `<64` rounds and the dense per-rectangle cache), with cache hits, moved-rectangle misses and rebuild invalidation; fuzz rounds carry hostile `damage`/`hp` corners and `_gone`/`_intercepted` marks, while positions and velocities stay in the finite range the swept-lane walk can terminate on. Guard skips are host-resolved and must vanish from the packed rows without disturbing the counters or the survivors' order; empty fields, two-bridge blueprints and light hulls must take the reference path at both engines with identical results and no fallback credit. The gate fails unless the kernel answered for real (`calls > 2500`), nothing passed by quietly falling back (`fallbacks === 0`), the arena never grew, and the per-entry counters account for every call with all four entry points nonzero | `threatChecks 2414`, `fields 261`, `nearestChecks 1431`, `evadeChecks 1508`, `reinforceChecks 198`, `throws 0`, `engineChecks 1`, `combatCalls 3363`, `combatEntries {time 1104, scan 1060, evade 1182, reinforce 17}`, `wasmBytes 2669` |
+| `rust-tick-kernels` — `tools/regress_rust_tick_kernels.mjs` | `rockBest`, `rayShield`, `traceHullWide`, `thrustNumbers` and `inertialNumbers` are each driven twice — once through the embedded Rust, once with `setEngine('js')` forcing the original JavaScript — and every value compared: scan winners by object identity against the live rocks/statics arrays plus the sweep's `t`, the shield kind/`t`/bank-index triple and the null sentinel (hit objects compared with NaN-and-negative-zero-significant serialization, the ward hit keeping its `innerWard` tag), the hull trace's hit flag and all eight hit fields over synthetic signed grids (small pass and row pass) and freshly spawned real hull grids, and the thrust/inertial number vectors on real fixture ships — where the drive-cache `WeakMap`, `Components.propulsion`/`solvePropulsion` and `Visual.rememberDrive` run on both paths — across both facing checks, the pacing-control branch and both engine damping laws. Unlike the earlier kernel gates this one drives the shipped page itself: `03-main.js` is a browser module, so the fixture is the game's own 126-ship seeded battle and the seam is `vf().__test.tickKernels`. Grids the kernel declines (plain-array tops, fractional extents) and the one input class where the reference itself throws (NaN bank geometry dereferencing `s.shieldBanks[NaN]`) must produce the identical result or thrown message at both engines without counting as a kernel fallback. The gate fails unless the kernel answered for real (`tickCalls > 1000`), nothing passed by quietly falling back (`fallbacks === 0`), the arena never grew, the per-entry counters account for every call with all six entries nonzero, and a second page loaded with `?tick-kernel=js` reports the reference engine and still answers identical values; the recorded result carries the embedded artifact's sha256 so the row can be tied to a build | `rocks 260`, `shield 264`, `hulltrace 220`, `thrust 156`, `inertial 196`, `declined 3`, `throws 0`, `tickCalls 1548`, `tickEntries {rocks 248, shield 260, hulltrace 220, thrustPre 312, thrustPost 312, inertial 196}`, `wasmBytes 10313` |
 | `pure-steering_kernel` | The host bridge's own 101,616 accumulated steering values against the oracle, with `jsCalls: 0` on the native path | passed |
 | `pure-grid_parity` | Grid broadphase against a sort-based logic model, 2,076 checks over 6,049 actors | passed |
 | `regress_neighbor_boundaries.mjs` | 41,472 ordered cases at separation/prediction/cohesion/avoidance/hypot/culling boundaries at ±1 Float64 ULP | passed |
@@ -237,7 +257,7 @@ that change set with `HEAD` at `8e98631` and a dirty worktree).
 | `steering_cache`, `physics_parity` | Cached broadphase lifecycle (4,817 comparisons); the 12 quantities that exist in both JS and WGSL | passed |
 
 Continuous integration installs the wasm target
-(`rustup target add wasm32-unknown-unknown`) and runs the same seven Rust steps.
+(`rustup target add wasm32-unknown-unknown`) and runs the same eight Rust steps.
 The parity step runs with `VF_REQUIRE_KERNEL_REFERENCE=1`, so a gate cannot turn
 green while skipping the reference cross-check.
 
@@ -650,6 +670,51 @@ Three honest notes:
   per tick at all. The paired whole-battle run below shows the net effect
   inside the host's noise band.
 
+### Tick kernels
+
+Same convention — the same inputs driven through `setEngine('wasm')` and
+`setEngine('js')` in one page (the shipped page itself, since `03-main.js`
+only runs in a browser; Node 22 driving Chrome, both engines warmed,
+fifteen timed attempts per run in alternating engines, fastest attempt per
+run, median of five runs, `rust-wasm` and zero fallbacks on the closing
+counters; `tools/perf_evidence/port6-kernel-throughput.json`). Inputs come
+from a staged 126-ship fixture battle: real component ships, a real voxel
+hull grid, and a twenty-four-rock candidate list built with the fixture's
+own arithmetic. Batch sizes (20,000–50,000 calls) span several milliseconds
+because the page's `performance.now()` ticks at roughly 100 µs without
+cross-origin isolation; a batch of a few hundred calls would be all timer
+granularity.
+
+| Workload (same input, both engines, one page) | JavaScript | Rust | Rust vs JavaScript |
+|---|---|---|---|
+| `rockBest`, 24-candidate row scan | 66 ns/call | 156 ns/call | **0.423×** |
+| `rayShield`, four-bank ellipse sweep through a hit | 94 ns/call | 178 ns/call | **0.528×** |
+| `traceHullWide`, wide trace through a real voxel hull | 570 ns/call | 880 ns/call | **0.648×** |
+| `thrustNumbers`, full legacy-branch integration on a real component ship | 520 ns/call | 520 ns/call | **1.000×** |
+| `inertialNumbers`, legacy-tail integration | 665 ns/call | 680 ns/call | **0.978×** |
+
+Three honest notes:
+
+* **The three scan-class kernels lose, and the causes are the ones the earlier
+  sections already identified.** `rockBest` and `rayShield` are a handful of
+  arithmetic operations per call — the JS↔wasm boundary and the per-call
+  staging of candidates and banks *is* the cost at that size, exactly the
+  lesson the V2 `components`, frontline `select` and combat `evade` sections
+  record. `traceHullWide` copies its signed grid into the arena per call, the
+  cost a per-tick grid staging cannot amortize away at single-hull sizes.
+* **`thrustNumbers` at parity and `inertialNumbers` at 0.978× bound the story
+  from the other side.** Both call `Components.solvePropulsion` (the drive
+  kernel, identical on both engines) so the solve cancels out; what remains
+  is pre/post glue plus a dozen argument crossings, and it lands at parity —
+  the biggest per-tick call sites neither win nor lose materially.
+* **What these numbers do not claim.** They are not the battle's tick cost:
+  the engaged golden battle answers 574,413 kernel calls in the measured
+  window (below), and the paired whole-battle runs have shown every port,
+  this one included, sit inside the host's noise band on wall-clock. The
+  port's case is bit-exactness under one implementation of the arithmetic
+  rules, engine reporting and forced-reference diagnosis — the throughput
+  table documents what the boundary costs, in both directions.
+
 ## Whole battle: paired against the previous build
 
 `node tools/regress_battle_perf.mjs` was run paired — the candidate (this working
@@ -877,6 +942,55 @@ engaged battle's complete saved state fingerprinted identically on both sides
 counters exist because the gate's totals alone cannot show *which* paths a
 live world drove; the gate now asserts they sum exactly to the total.
 
+### Seventh pairing: the tick kernels against the frontline-kernels build
+
+The paired harness ran a seventh time, the candidate this tree (tick kernels
+in Rust on top of the combat kernels, default-on) against the same served
+archive the sixth pairing used as its baseline — steering, V2, drive,
+doctrine and frontline embeds present, **no `COMBAT WASM` and no `TICK WASM`
+embed in the served files (both re-verified for this run)**. Same swarm
+fixture, seed `79321`, fixed 1/60 tick, five samples per side, alternating
+order, software rendering, `Chrome/156.0.8078.74`
+(`tools/perf_evidence/port6-battle-paired.json`).
+
+* **20 checks, 0 fails, 0 skips, no console or page errors; all ten samples
+  again produced the identical complete saved-state fingerprint
+  `3f134c6b37a3b3ac3a04b5439b2fafe036017fcfb35e3ad85e68236abb5a4b26`** — the
+  golden battle held for the seventh consecutive port.
+* Simulation medians 8.065 ms/tick baseline against 6.970 candidate, render
+  medians 7.209 against 4.805 and HUD medians 0.980 against 0.870 — with the
+  per-sample ranges overlapping (5.940–9.232 against 6.367–10.320 on
+  simulation, one 10.3 ms *candidate* outlier) and the same host that showed
+  several percent of run-to-run spread in both directions in every earlier
+  pairing. No speed-up is claimed from it.
+
+Because the baseline predates the combat port too, the chain across all seven
+ports closes through the golden fingerprint: the sixth pairing showed the
+combat-kernels build (the immediate predecessor of this tree) producing the
+identical fingerprint at both positions, and this run shows the same
+fingerprint with the tick kernels Rust-on-combat-Rust against it
+JavaScript-on-JavaScript. Removing or adding either bridge changes nothing
+observable about the battle.
+
+`tools/probe_rust_tick_battle.mjs` proves the tick kernels actually answered
+inside that battle rather than merely riding it: the golden battlefield
+reaches **574,413 kernel calls in the measured window — 275,896 `tk_thrust_pre`
+and 275,896 `tk_thrust_post` (every component ship flies the thruster path),
+22,235 `tk_hulltrace`, 386 `tk_shield` — engine `rust-wasm`, zero fallbacks,
+zero arena growth** (`tools/perf_evidence/port6-engaged-tick.json`). Two
+entry points need their own windows because the golden battle cannot reach
+them: the fixture places rocks only 6,500–17,500 px around star systems, so
+after the golden state is hashed the probe injects 28 game-shaped rocks at
+fixed positions across the corridor the fleets shoot through (no RNG
+consumed, so both variants inject an identical field) and the next bench
+answers **1,362 `tk_rocks` calls**; and the inertial tail runs only for ships
+without a component state — the flight model old saves load under — so the
+probe relaunches a stock battle through `__v2.start` with
+`rules.thrusters = false`, where **323 ships answer 116,280 `tk_inertial`
+calls** and that window's complete saved-state fingerprint
+(`2f8ef73a5855ac8c2eb55f956dfb5f4ad41e12d302f9ea0a1eea5b3f7a31ee05`) is
+itself identical candidate against baseline.
+
 ## Build and run
 
 Prerequisites: Node.js 22+, Python 3 for the single-file builder, and Rust with
@@ -885,7 +999,7 @@ the WebAssembly target. On Windows `cargo` installs into
 
 ```bash
 rustup target add wasm32-unknown-unknown   # once
-node tools/build_rust_wasm.mjs             # host tests, rebuild, verify, embed all six
+node tools/build_rust_wasm.mjs             # host tests, rebuild, verify, embed all seven
 node tools/build_rust_wasm.mjs --check     # CI gate: exit 1 if any embed is stale
 node tools/regress_rust_kernels.mjs        # steering/contact bit-exact parity gate
 node tools/regress_rust_v2_kernels.mjs     # V2 bit-exact parity gate
@@ -893,16 +1007,17 @@ node tools/regress_rust_drive_kernels.mjs  # component/drive bit-exact parity ga
 node tools/regress_rust_doctrine_kernels.mjs  # pacing/capital bit-exact parity gate
 node tools/regress_rust_frontline_kernels.mjs  # frontline/teamwork bit-exact parity gate
 node tools/regress_rust_combat_kernels.mjs  # threat/evasion/redundancy bit-exact parity gate
+node tools/regress_rust_tick_kernels.mjs   # rock/shield/hull/flight bit-exact parity gate (drives the shipped page)
 node tools/perf_kernels.mjs --runs 5       # matched-throughput comparison
 python tools/build_monolith.py             # regenerate the single-file build
 python tools/build_monolith.py --manifest tools/build_manifest.json
-npm --prefix tools run test:core           # everything, including all seven Rust steps
+npm --prefix tools run test:core           # everything, including all eight Rust steps
 ```
 
 `tools/build_rust_wasm.mjs` is the only supported way to change the embedded
 bytes. Never hand-edit between any pair of generated markers (`STEERING
 WASM`, `V2 WASM`, `DRIVE WASM`, `PACING WASM`, `CAPITAL WASM`, `FRONTLINE
-WASM`, `TEAMWORK WASM` and `COMBAT WASM`): each
+WASM`, `TEAMWORK WASM`, `COMBAT WASM` and `TICK WASM`): each
 embed is a decimal byte list whose provenance line is what makes a stale
 artifact detectable.
 
@@ -927,6 +1042,9 @@ cargo build --manifest-path rust/Cargo.toml -p vf-wasm-frontline \
 cargo build --manifest-path rust/Cargo.toml -p vf-wasm-combat \
   --target wasm32-unknown-unknown --release
 # rust/target/wasm32-unknown-unknown/release/vf_kernels_combat_wasm.wasm
+cargo build --manifest-path rust/Cargo.toml -p vf-wasm-tick \
+  --target wasm32-unknown-unknown --release
+# rust/target/wasm32-unknown-unknown/release/vf_kernels_tick_wasm.wasm
 cargo test  --manifest-path rust/Cargo.toml              # host tests only
 ```
 
@@ -1025,19 +1143,40 @@ one:
       reason, call and fallback counters, per-entry accounting) and
       `setEngine('js')`, `?combat-kernel=js` or
       `VF_DISABLE_COMBAT_KERNEL_WASM=1` force the reference for diagnosis.
-- [ ] the tick core in `modular/js/03-main.js`: `Grid`, `moveShip`,
-      `integrateThrusters`, `updateRounds`, `separateShips`
+- [x] the tick core's numeric kernels in `modular/js/03-main.js` — ported,
+      shipped, gated: the swept rock scan of `updateRounds` (`tk_rocks`), the
+      elliptical shield test (`rayShield` → `tk_shield`), the wide voxel hull
+      trace (`traceHullWide` → `tk_hulltrace`), the legacy-branch numerics of
+      `integrateThrusters` (`tk_thrust_pre`/`tk_thrust_post`, with
+      `Components.solvePropulsion` and `Pacing.angularControl` called
+      unchanged in between) and the legacy inertial flight tail
+      (`integrateInertial` → `tk_inertial`). What stayed JavaScript is what
+      cannot execute bit-exactly inside WebAssembly: `Grid` and the
+      `rg`/`sg`/`tactical` spatial indices (object buckets with their own
+      insertion order), `moveSafe`'s live-collision resolution,
+      `separateShips` (reads and writes live ship objects pairwise), the
+      refined-flight torque controller (a presentation-module call), the AI
+      and pilot layer, the round lifetime and impact state machine wrapped
+      around the scans, and every field-write tail — the bridge hands the
+      kernel only numbers, resolved bits and staged grids (the hull's signed
+      `Int8Array` grid copies per call because a damaged hull mutates it
+      mid-battle). The bridge reports itself through
+      `vf().__test.tickKernels` (engine, reason, call and fallback counters,
+      per-entry accounting) and `setEngine('js')` or `?tick-kernel=js` force
+      the reference for diagnosis.
 - [ ] renderer/presentation, UI, input, audio and the HTML/CSS shell stay
       JavaScript by design; the browser target is Rust → WebAssembly for the
       simulation, with the existing shell kept
 
-Steps one, two and most of three of that order — the
+Steps one, two and three of that order — the
 `06-v2-core.js` numeric kernels, the `10-component-core.js` drive kernels, and
 the doctrine kernels of `12-battle-pacing.js`, `39-capital-tactics.js`,
-`15-frontline.js`, `17-fleet-teamwork.js` and `13-combat-refinement.js` —
-are done. The
-`03-main.js` tick core comes last, because that is where the fixed tick order,
-RNG consumption and the golden-round fingerprints have the most to say.
+`15-frontline.js`, `17-fleet-teamwork.js` and `13-combat-refinement.js` — are
+done, and the `03-main.js` tick core followed them: its per-tick numeric
+kernels are the checked item above. What remains of the tick core is the
+bridge and shell work that cannot move — the spatial indices, the
+collision-resolution callbacks and the field-write tails — the same ABI-only
+category the steering bridge sits in.
 `05-save-codec.js` stays deliberately open as ABI-only, per its checklist note.
 
 For each further kernel the recipe is the same one used here: copy the frozen
