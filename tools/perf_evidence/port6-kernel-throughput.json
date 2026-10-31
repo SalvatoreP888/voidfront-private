@@ -1,0 +1,110 @@
+{
+  "capturedAt": "2026-10-30T23:37:16.561Z",
+  "repeats": 15,
+  "runs": 5,
+  "engine": "rust-wasm",
+  "fallbacks": 0,
+  "workload": "shared inputs from a staged 126-ship fixture battle, alternating engines, fastest-of-15 in run, median of 5 runs (batches span several ms against the page timer resolution); rockBest batches 5000 scans over a 24-rock candidate list; rayShield batches 5000 ellipse sweeps through a four-bank shield hit; traceHullWide batches 2000 wide traces through a real voxel hull; thrustNumbers batches 2000 full drive-solve integrations on a real component ship; inertialNumbers batches 5000 legacy-tail integrations (7 fields snapshot-restored per call for the reference engine)",
+  "results": {
+    "rockBest": {
+      "callsPerAttempt": 50000,
+      "jsRuns": [
+        72,
+        66,
+        64,
+        68,
+        64
+      ],
+      "wasmRuns": [
+        182,
+        156,
+        154,
+        162,
+        150
+      ],
+      "jsNsPerCall": 66,
+      "wasmNsPerCall": 156,
+      "ratio": 2.364
+    },
+    "rayShield": {
+      "callsPerAttempt": 50000,
+      "jsRuns": [
+        92,
+        98,
+        94,
+        90,
+        94
+      ],
+      "wasmRuns": [
+        166,
+        178,
+        178,
+        178,
+        182
+      ],
+      "jsNsPerCall": 94,
+      "wasmNsPerCall": 178,
+      "ratio": 1.894
+    },
+    "traceHullWide": {
+      "callsPerAttempt": 10000,
+      "jsRuns": [
+        580,
+        570,
+        570,
+        610,
+        570
+      ],
+      "wasmRuns": [
+        920,
+        860,
+        880,
+        900,
+        870
+      ],
+      "jsNsPerCall": 570,
+      "wasmNsPerCall": 880,
+      "ratio": 1.544
+    },
+    "thrustNumbers": {
+      "callsPerAttempt": 10000,
+      "jsRuns": [
+        500,
+        520,
+        510,
+        520,
+        520
+      ],
+      "wasmRuns": [
+        520,
+        520,
+        540,
+        530,
+        490
+      ],
+      "jsNsPerCall": 520,
+      "wasmNsPerCall": 520,
+      "ratio": 1
+    },
+    "inertialNumbers": {
+      "callsPerAttempt": 20000,
+      "jsRuns": [
+        665,
+        650,
+        665,
+        665,
+        660
+      ],
+      "wasmRuns": [
+        680,
+        675,
+        695,
+        645,
+        695
+      ],
+      "jsNsPerCall": 665,
+      "wasmNsPerCall": 680,
+      "ratio": 1.023
+    }
+  }
+}

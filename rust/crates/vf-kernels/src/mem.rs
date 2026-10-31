@@ -59,6 +59,12 @@ impl Mem {
     pub unsafe fn set_i32(self, at: usize, value: i32) {
         ((self.base + at) as *mut i32).write_unaligned(value);
     }
+
+    /// Reads a signed byte at a byte offset (a staged `Int8Array` cell).
+    #[inline(always)]
+    pub unsafe fn i8(self, at: usize) -> i8 {
+        ((self.base + at) as *const i8).read_unaligned()
+    }
 }
 
 /// One packed actor record. The host writes these fields; the kernels only

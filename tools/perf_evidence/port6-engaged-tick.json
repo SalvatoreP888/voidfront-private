@@ -1,0 +1,84 @@
+{
+  "capturedAt": "2026-10-30T23:31:58.180Z",
+  "variants": {
+    "candidate": "http://127.0.0.1:8742/",
+    "baseline": "http://127.0.0.1:8747/"
+  },
+  "candidate": {
+    "url": "http://127.0.0.1:8742/",
+    "fingerprint": "3f134c6b37a3b3ac3a04b5439b2fafe036017fcfb35e3ad85e68236abb5a4b26",
+    "ships": 457,
+    "wrecks": 7,
+    "rounds": 423,
+    "finite": true,
+    "kernelCalls": 574413,
+    "entries": {
+      "shield": 386,
+      "hulltrace": 22235,
+      "thrustPre": 275896,
+      "thrustPost": 275896
+    },
+    "rockWindow": {
+      "injected": 468,
+      "calls": 1362
+    },
+    "legacyWindow": {
+      "ships": 323,
+      "calls": 116280,
+      "fingerprint": "2f8ef73a5855ac8c2eb55f956dfb5f4ad41e12d302f9ea0a1eea5b3f7a31ee05"
+    },
+    "entriesSinceLoad": {
+      "rocks": 1362,
+      "shield": 1455,
+      "hulltrace": 46657,
+      "thrustPre": 384193,
+      "thrustPost": 384193,
+      "inertial": 116280
+    },
+    "after": {
+      "engine": "rust-wasm",
+      "wanted": true,
+      "abi": 1,
+      "reason": "",
+      "calls": 934140,
+      "fallbacks": 0,
+      "arenaGrows": 0,
+      "entries": {
+        "rocks": 1362,
+        "shield": 1455,
+        "hulltrace": 46657,
+        "thrustPre": 384193,
+        "thrustPost": 384193,
+        "inertial": 116280
+      }
+    }
+  },
+  "baseline": {
+    "url": "http://127.0.0.1:8747/",
+    "fingerprint": "3f134c6b37a3b3ac3a04b5439b2fafe036017fcfb35e3ad85e68236abb5a4b26",
+    "ships": 457,
+    "wrecks": 7,
+    "rounds": 423,
+    "finite": true,
+    "kernelCalls": 0,
+    "entries": {
+      "shield": 0,
+      "hulltrace": 0,
+      "thrustPre": 0,
+      "thrustPost": 0
+    },
+    "rockWindow": {
+      "injected": 468,
+      "calls": 0
+    },
+    "legacyWindow": {
+      "ships": 323,
+      "calls": 0,
+      "fingerprint": "2f8ef73a5855ac8c2eb55f956dfb5f4ad41e12d302f9ea0a1eea5b3f7a31ee05"
+    },
+    "entriesSinceLoad": null,
+    "after": null
+  },
+  "checksFailed": 0,
+  "fail": []
+}

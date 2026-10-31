@@ -1,6 +1,6 @@
 // Builds the Rust simulation kernels and embeds them for offline/standalone play.
 //
-// Six artifacts are produced from one workspace, all Rust `cdylib`s for
+// Seven artifacts are produced from one workspace, all Rust `cdylib`s for
 // wasm32-unknown-unknown://
 //   * `vf-wasm` — the ordered steering/contact/motion kernels, embedded between
 //     the markers in `modular/js/09-performance-core.js` (it replaced the
@@ -22,6 +22,16 @@
 //     decision and approach kernels of `modular/js/17-fleet-teamwork.js`.
 //     Like the doctrine artifact it is embedded twice (FRONTLINE WASM and
 //     TEAMWORK WASM) and each module loads its own instance.
+//   * `vf-wasm-combat` — the threat forecast, threat-field scan, evasion turn
+//     and bridge-redundancy search, embedded between the markers in
+//     `modular/js/13-combat-refinement.js`.
+//   * `vf-wasm-tick` — the tick-core kernels of `modular/js/03-main.js`: the
+//     swept rock scan of `updateRounds`, the elliptical shield test
+//     `rayShield`, the voxel hull trace `traceHullWide`, and the scalar glue
+//     of `integrateThrusters` and the legacy inertial tail (TICK WASM).
+//     `03-main.js` is a browser module, so the smoke below carries its own
+//     inline transcription of the shipped references instead of requiring
+//     the module.
 //
 // Two ways to fail produce a module that still compiles and still exports the
 // right names, so both are checked here rather than trusted:
@@ -82,6 +92,8 @@ execFileSync(cargo, ['build', '--manifest-path', path.join(root, 'rust/Cargo.tom
 execFileSync(cargo, ['build', '--manifest-path', path.join(root, 'rust/Cargo.toml'), '-p', 'vf-wasm-frontline',
   '--target', 'wasm32-unknown-unknown', '--release'], {stdio: 'inherit'});
 execFileSync(cargo, ['build', '--manifest-path', path.join(root, 'rust/Cargo.toml'), '-p', 'vf-wasm-combat',
+  '--target', 'wasm32-unknown-unknown', '--release'], {stdio: 'inherit'});
+execFileSync(cargo, ['build', '--manifest-path', path.join(root, 'rust/Cargo.toml'), '-p', 'vf-wasm-tick',
   '--target', 'wasm32-unknown-unknown', '--release'], {stdio: 'inherit'});
 
 // --------------------------------------------------------------- structure ---
@@ -1066,6 +1078,347 @@ const ctInstance = new WebAssembly.Instance(new WebAssembly.Module(combatBytes),
     codeBytes: Object.fromEntries(combat.codeBytes)});
 }
 
+// ---------------------------------------------------------- module 7: tick ----
+// The tick-core kernels: the swept rock scan, the elliptical shield test, the
+// voxel hull trace, and the two integration kernels. `03-main.js` is a
+// browser module (it touches `document`), so this smoke cannot require it
+// the way the combat smoke does. The oracle below is instead a verbatim
+// transcription of the shipped reference bodies — `segCircle`, the rock
+// loop of `updateRounds`, the numeric body of `rayShield`, `slabTrace`,
+// `traceVoxelRows`, `traceHullWide`, and the scalar glue of
+// `integrateThrusters` and the legacy inertial tail — evaluated with the
+// same browser Math the kernel imports.
+const segCircleRef = (x, y, ex, ey, cx, cy, r) => {
+  const dx = ex - x, dy = ey - y, ox = x - cx, oy = y - cy, A = dx * dx + dy * dy, C = ox * ox + oy * oy - r * r;
+  if (C < -.001) return 0;
+  if (A < 1e-14) return Infinity;
+  const B = ox * dx + oy * dy;
+  if (B >= 0) return Infinity;
+  const det = B * B - A * C;
+  if (det < 0) return Infinity;
+  const t = (-B - Math.sqrt(det)) / A;
+  return t >= -1e-7 && t <= 1 ? Math.max(0, t) : Infinity;
+};
+const clampJ = (v, a, b) => Math.max(a, Math.min(b, v));
+const angdiffJ = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
+const rockScanRef = (rows, p, ex, ey) => {
+  let best = 1.000001, index = -1;
+  for (const a of rows) {
+    if (a.station && a.id === p.siteSource) continue;
+    const t = segCircleRef(p.x, p.y, ex, ey, a.x, a.y, a.r + p.r);
+    if (t < best) { best = t; index = rows.indexOf(a); }
+  }
+  return index < 0 ? null : {index, t: best};
+};
+const shieldRef = (s, banks, ward, p, ex, ey, t0, t1) => {
+  const ca = Math.cos(s.angle), sa = Math.sin(s.angle),
+    x0 = s.px + (s.x - s.px) * t0, y0 = s.py + (s.y - s.py) * t0,
+    x1 = s.px + (s.x - s.px) * t1, y1 = s.py + (s.y - s.py) * t1,
+    rx = s.shieldRx + p.r, ry = s.shieldRy + p.r,
+    u = ((p.x - x0) * ca + (p.y - y0) * sa) / rx, v = (-(p.x - x0) * sa + (p.y - y0) * ca) / ry,
+    ue = ((ex - x1) * ca + (ey - y1) * sa) / rx, ve = (-(ex - x1) * sa + (ey - y1) * ca) / ry,
+    dx = ue - u, dy = ve - v, C = u * u + v * v - 1;
+  if (C < -.00001) {
+    if (ward) {
+      const index = (Math.floor((Math.atan2(v, u) + Math.PI / 4 + Math.PI * 2) / (Math.PI / 2))) % 4, b = banks[index];
+      if (b.online && b.energy > 0 && b.emitter >= .18) return {kind: 2, t: 0, index};
+    }
+    return null;
+  }
+  const A = dx * dx + dy * dy, B = u * dx + v * dy, D = B * B - A * C;
+  if (A < 1e-16 || B >= 0 || D < 0) return null;
+  const t = (-B - Math.sqrt(D)) / A;
+  if (t < 0 || t > 1) return null;
+  const index = (Math.floor((Math.atan2(v + dy * t, u + dx * t) + Math.PI / 4 + Math.PI * 2) / (Math.PI / 2))) % 4, b = banks[index];
+  return b.online && b.energy > 0 ? {kind: 1, t, index} : null;
+};
+const slabTraceRef = (ax, ay, bx, by, left, top, right, bottom) => {
+  const dx = bx - ax, dy = by - ay;
+  let lo = 0, hi = 1, nx = 0, ny = 0;
+  if (Math.abs(dx) < 1e-12) { if (ax < left || ax > right) return null; } else {
+    let a = (left - ax) / dx, b = (right - ax) / dx, n = -1;
+    if (a > b) { [a, b] = [b, a]; n = 1; }
+    if (a > lo) { lo = a; nx = n; ny = 0; }
+    hi = Math.min(hi, b);
+  }
+  if (Math.abs(dy) < 1e-12) { if (ay < top || ay > bottom) return null; } else {
+    let a = (top - ay) / dy, b = (bottom - ay) / dy, n = -1;
+    if (a > b) { [a, b] = [b, a]; n = 1; }
+    if (a > lo) { lo = a; nx = 0; ny = n; }
+    hi = Math.min(hi, b);
+  }
+  if (lo > hi || hi < 0 || lo > 1) return null;
+  if (!nx && !ny) { const d = Math.hypot(dx, dy) || 1; nx = -dx / d; ny = -dy / d; }
+  return {t: Math.max(0, lo), exit: Math.min(1, hi), nx, ny};
+};
+const traceVoxelRowsRef = (v, ax, ay, bx, by, r, x0, x1, y0, y1) => {
+  const dx = bx - ax, dy = by - ay, flatX = Math.abs(dx) < 1e-12, flatY = Math.abs(dy) < 1e-12,
+    clip = Math.max(Math.abs(ax), Math.abs(ay), Math.abs(bx), Math.abs(by), Math.abs(r)) < 2 ** 40;
+  let best = null;
+  for (let y = y0; y <= y1; y++) {
+    let enter = 0, exit = 1, normal = 0;
+    if (flatY) { if (ay < y - r || ay > y + 1 + r) continue; } else {
+      enter = (y - r - ay) / dy; exit = (y + 1 + r - ay) / dy; normal = -1;
+      if (enter > exit) { const tmp = enter; enter = exit; exit = tmp; normal = 1; }
+    }
+    if (enter > 1 || exit < 0 || enter > exit || best && Math.max(0, enter) >= best.t) continue;
+    let left = x0, right = x1;
+    if (clip) {
+      const at = ax + dx * Math.max(0, enter), bt = ax + dx * Math.min(1, exit);
+      left = Math.max(left, Math.floor(Math.min(at, bt) - r) - 1);
+      right = Math.min(right, Math.floor(Math.max(at, bt) + r) + 1);
+    }
+    for (let x = left; x <= right; x++) {
+      const z = v.top[x + y * v.nx];
+      if (z < 0) continue;
+      let lo = 0, hi = 1, nx = 0, ny = 0;
+      if (flatX) { if (ax < x - r || ax > x + 1 + r) continue; } else {
+        let a = (x - r - ax) / dx, b = (x + 1 + r - ax) / dx, n = -1;
+        if (a > b) { const tmp = a; a = b; b = tmp; n = 1; }
+        if (a > lo) { lo = a; nx = n; }
+        hi = Math.min(hi, b);
+      }
+      if (enter > lo) { lo = enter; nx = 0; ny = normal; }
+      hi = Math.min(hi, exit);
+      if (lo > hi || hi < 0 || lo > 1) continue;
+      const t = Math.max(0, lo);
+      if (best && !(t < best.t)) continue;
+      if (!nx && !ny) { const d = Math.hypot(dx, dy) || 1; nx = -dx / d; ny = -dy / d; }
+      best = {t, exit: Math.min(1, hi), nx, ny, i: x + y * v.nx + z * v.plane, x, y, z};
+    }
+  }
+  return best;
+};
+const hullTraceRef = (v, s, p, ex, ey, t0, t1) => {
+  const ca = Math.cos(s.angle), sa = Math.sin(s.angle),
+    px0 = (s.px ?? s.x), py0 = (s.py ?? s.y),
+    px = px0 + (s.x - px0) * t0, py = py0 + (s.y - py0) * t0,
+    qx = px0 + (s.x - px0) * t1, qy = py0 + (s.y - py0) * t1,
+    ax = ((p.x - px) * ca + (p.y - py) * sa) / v.cs + v.nx / 2, ay = (-(p.x - px) * sa + (p.y - py) * ca) / v.cs + v.ny / 2,
+    bx = ((ex - qx) * ca + (ey - qy) * sa) / v.cs + v.nx / 2, by = (-(ex - qx) * sa + (ey - qy) * ca) / v.cs + v.ny / 2,
+    r = (p.r || 0) / v.cs;
+  if (Math.max(ax, bx) + r < 0 || Math.min(ax, bx) - r > v.nx || Math.max(ay, by) + r < 0 || Math.min(ay, by) - r > v.ny) return null;
+  const x0 = clampJ(Math.floor(Math.min(ax, bx) - r), 0, v.nx - 1), x1 = clampJ(Math.floor(Math.max(ax, bx) + r), 0, v.nx - 1),
+    y0 = clampJ(Math.floor(Math.min(ay, by) - r), 0, v.ny - 1), y1 = clampJ(Math.floor(Math.max(ay, by) + r), 0, v.ny - 1);
+  let best = null;
+  if ((x1 - x0 + 1) * (y1 - y0 + 1) < 64) {
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const z = v.top[x + y * v.nx];
+      if (z < 0) continue;
+      const h = slabTraceRef(ax, ay, bx, by, x - r, y - r, x + 1 + r, y + 1 + r);
+      if (h && (!best || h.t < best.t)) best = {...h, i: x + y * v.nx + z * v.plane, x, y, z};
+    }
+  } else best = traceVoxelRowsRef(v, ax, ay, bx, by, r, x0, x1, y0, y1);
+  if (best) { const nx = best.nx, ny = best.ny; best.nx = nx * ca - ny * sa; best.ny = nx * sa + ny * ca; }
+  return best;
+};
+const thrustPreRef = (s, velocity, acceleration, turn, mass, inertia, agile, facing, control) => {
+  let ax = (velocity.vx - s.vx) / DT_REF, ay = (velocity.vy - s.vy) / DT_REF;
+  const length = Math.hypot(ax, ay);
+  if (length > acceleration) { ax *= acceleration / length; ay *= acceleration / length; }
+  const heading = Number.isFinite(facing) ? facing
+    : Math.hypot(velocity.vx, velocity.vy) > .3 ? Math.atan2(velocity.vy, velocity.vx) : s.angle;
+  const driveOmega = s.driveOmega || 0;
+  const wantedOmega = control ? control.omega : clampJ(angdiffJ(heading, s.angle) * (agile ? 5 : 3), -turn, turn);
+  const torque = (wantedOmega - driveOmega) * (control ? control.damping : 4) * inertia;
+  const ca = Math.cos(s.angle), sa = Math.sin(s.angle);
+  return [(ax * ca + ay * sa) * mass, (-ax * sa + ay * ca) * mass, torque];
+};
+const thrustPostRef = (s, force, mass, inertia, driveOmega, comX, comY) => {
+  const ca = Math.cos(s.angle), sa = Math.sin(s.angle);
+  const vx = s.vx + (force.x * ca - force.y * sa) / mass * DT_REF, vy = s.vy + (force.x * sa + force.y * ca) / mass * DT_REF;
+  const spin = driveOmega + force.torque / inertia * DT_REF;
+  const impactSpin = (s.impactSpin || 0) * (s.systems.engine === 1 ? FULL_REF : Math.exp(-DT_REF * .8 * s.systems.engine));
+  const angle = s.angle + (spin + impactSpin) * DT_REF, omega = angdiffJ(angle, s.angle) / DT_REF;
+  const nc = Math.cos(angle), ns = Math.sin(angle), cx = s.comX || 0, cy = s.comY || 0;
+  return [vx, vy, spin, impactSpin, angle, omega, (ca - nc) * cx - (sa - ns) * cy, (sa - ns) * cx + (ca - nc) * cy];
+};
+const inertialRef = (s, accel, turn, facing) => {
+  const engine = s.systems.engine, v = s.aiVel;
+  let ax = v.vx - s.vx, ay = v.vy - s.vy;
+  const al = Math.hypot(ax, ay), max = accel * (.18 + .82 * engine) * DT_REF;
+  if (al > max) { ax = ax / al * max; ay = ay / al * max; }
+  const vx = s.vx + ax, vy = s.vy + ay;
+  const flame = clampJ((al <= max ? al : Math.hypot(ax, ay)) / (max || 1), .12, 1);
+  const oldAngle = s.angle, sp = Math.hypot(vx, vy);
+  const impactSpin = (s.impactSpin || 0) * (s.systems.engine === 1 ? FULL_REF : Math.exp(-DT_REF * .8 * s.systems.engine));
+  let angle = s.angle + impactSpin * DT_REF;
+  if (facing !== null) angle += clampJ(angdiffJ(facing, angle), -turn * (.35 + .65 * engine) * DT_REF, turn * (.35 + .65 * engine) * DT_REF);
+  else if (sp > .3) angle += clampJ(angdiffJ(Math.atan2(vy, vx), angle), -turn * (.35 + .65 * engine) * DT_REF, turn * (.35 + .65 * engine) * DT_REF);
+  const omega = angdiffJ(angle, oldAngle) / DT_REF;
+  return [vx, vy, flame, impactSpin, angle, omega];
+};
+const DT_REF = 1 / 60, FULL_REF = Math.exp(-DT_REF * .8);
+
+const tickBytes = fs.readFileSync(path.join(root, ARTIFACTS, 'vf_kernels_tick_wasm.wasm'));
+const tick = structure(tickBytes);
+assert.deepEqual(tick.imports.map(entry => `${entry.module}.${entry.field}`).sort(),
+  ['env.abort', 'vf.exactAtan2', 'vf.exactCos', 'vf.exactExp', 'vf.exactHypot', 'vf.exactSin'],
+  'the tick kernel must import exactly the browser maths it shares with the reference, plus the host trap');
+assert.deepEqual(tick.shape, ['function:tk_hulltrace', 'function:tk_inertial', 'function:tk_rocks',
+  'function:tk_shield', 'function:tk_thrust_post', 'function:tk_thrust_pre',
+  'function:vf_reserved_below', 'function:vf_tick_abi', 'memory:memory'],
+  'the tick kernel export surface changed shape');
+for (const kernel of ['tk_rocks', 'tk_shield', 'tk_inertial']) {
+  const size = tick.codeBytes.get(kernel);
+  assert.ok(size >= 256, `${kernel} has a ${size}-byte code body; it folded away instead of computing`);
+}
+for (const kernel of ['tk_thrust_pre', 'tk_thrust_post']) {
+  const size = tick.codeBytes.get(kernel);
+  assert.ok(size >= 128, `${kernel} has a ${size}-byte code body; it folded away instead of computing`);
+}
+{
+  const size = tick.codeBytes.get('tk_hulltrace');
+  assert.ok(size >= 2048, `tk_hulltrace has a ${size}-byte code body; it folded away instead of computing`);
+}
+
+const TK_OUT = 65536, TK_BANKS = 66048, TK_ARENA = 69632, TK_STAGE = 262144, TK_ROCK_STRIDE = 24;
+let tickAborted = null;
+const tickMath = {exactHypot: 0, exactAtan2: 0, exactSin: 0, exactCos: 0, exactExp: 0};
+const tickInstance = new WebAssembly.Instance(new WebAssembly.Module(tickBytes), {
+  vf: {
+    exactHypot(x, y) { tickMath.exactHypot++; return Math.hypot(x, y); },
+    exactAtan2(y, x) { tickMath.exactAtan2++; return Math.atan2(y, x); },
+    exactSin(x) { tickMath.exactSin++; return Math.sin(x); },
+    exactCos(x) { tickMath.exactCos++; return Math.cos(x); },
+    exactExp(x) { tickMath.exactExp++; return Math.exp(x); },
+  },
+  env: {abort() { tickAborted = Error('tick kernel aborted its own input'); throw tickAborted; }},
+});
+{
+  const ex = tickInstance.exports;
+  assert.equal(ex.vf_tick_abi(), 1, 'tick kernel ABI generation changed');
+  const reserved = ex.vf_reserved_below();
+  assert.ok(reserved <= TK_OUT, `tick module reserves ${reserved} bytes and overlaps the host scratch at ${TK_OUT}`);
+  if (ex.memory.buffer.byteLength < TK_STAGE + 65536) {
+    ex.memory.grow(Math.ceil((TK_STAGE + 65536 - ex.memory.buffer.byteLength) / 65536));
+  }
+  let F = new Float64Array(ex.memory.buffer), U = new Uint8Array(ex.memory.buffer);
+  const same = (a, b) => Object.is(a, b) || (Number.isNaN(a) && Number.isNaN(b));
+  const sameAt = (o, want, label) => { for (let i = 0; i < want.length; i++) assert.ok(same(F[o + i], want[i]), `${label}: slot ${i} ${want[i]} vs ${F[o + i]}`); };
+  let seed = 20261030;
+  const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+  const rg = (a, b) => a + (b - a) * rnd();
+
+  // tk_rocks: packed rows in traversal order against the reference loop,
+  // including the station-site guard, the sentinel and first-wins ties.
+  for (let caseIndex = 0; caseIndex < 400; caseIndex++) {
+    const n = 1 + Math.floor(rnd() * 24);
+    const rows = [];
+    for (let k = 0; k < n; k++) rows.push({x: rg(-900, 900), y: rg(-900, 900), r: rg(4, 40),
+      station: k % 7 === 0, id: k});
+    const p = {x: rg(-900, 900), y: rg(-900, 900), r: rg(1, 6), vx: rg(-500, 500), vy: rg(-500, 500), siteSource: (caseIndex % 3) * 7};
+    if (caseIndex % 13 === 0) { p.siteSource = undefined; for (const a of rows) a.station = false; }
+    const exx = p.x + p.vx * DT_REF, eyy = p.y + p.vy * DT_REF;    for (let k = 0; k < n; k++) {
+      const a = rows[k], r = TK_ARENA + k * TK_ROCK_STRIDE;
+      F[r / 8] = a.x; F[(r + 8) / 8] = a.y; F[(r + 16) / 8] = a.r;
+    }
+    const index = ex.tk_rocks(TK_ARENA, n, p.x, p.y, exx, eyy, p.r, TK_OUT);
+    const want = rockScanRef(rows, p, exx, eyy);
+    assert.equal(index, want === null ? -1 : want.index, `tk_rocks case ${caseIndex} winner changed`);
+    if (want) assert.ok(same(F[TK_OUT / 8], want.t), `tk_rocks case ${caseIndex} t changed`);
+  }
+  // Explicit tie: two identical rocks must keep the first, like strict `<`.
+  {
+    const p = {x: -300, y: 0, r: 2};
+    for (let k = 0; k < 2; k++) {
+      const r = TK_ARENA + k * TK_ROCK_STRIDE;
+      F[r / 8] = 300; F[(r + 8) / 8] = 60; F[(r + 16) / 8] = 10;
+    }
+    assert.equal(ex.tk_rocks(TK_ARENA, 2, p.x, p.y, 300, 60, p.r, TK_OUT), 0, 'tk_rocks tie must go to the first row');
+  }
+
+  // tk_shield: banks staged online/energy/emitter, ward resolved by the
+  // bridge — the smoke resolves them the same way.
+  for (let caseIndex = 0; caseIndex < 500; caseIndex++) {
+    const s = {px: rg(-400, 400), py: rg(-400, 400), x: rg(-400, 400), y: rg(-400, 400),
+      angle: rg(-Math.PI, Math.PI), shieldRx: rg(20, 90), shieldRy: rg(20, 90)};
+    const banks = [0, 1, 2, 3].map(() => ({online: rnd() < .8, energy: rg(0, 100), emitter: rnd() < .9 ? 1 : rg(0, .5)}));
+    const ward = caseIndex % 5 === 0;
+    const p = {x: s.x + rg(-3, 3), y: s.y + rg(-3, 3), r: rg(1, 5)};
+    const exx = s.x + rg(-700, 700), eyy = s.y + rg(-700, 700);
+    const t0 = caseIndex % 17 === 0 ? rg(0, .5) : 0;
+    for (let j = 0; j < 4; j++) {
+      const b = banks[j], r = TK_BANKS + j * 24;
+      F[r / 8] = b.online ? 1 : 0; F[(r + 8) / 8] = b.energy; F[(r + 16) / 8] = b.emitter;
+    }
+    const kind = ex.tk_shield(s.px, s.py, s.x, s.y, s.angle, s.shieldRx, s.shieldRy, TK_BANKS, ward ? 1 : 0,
+      p.x, p.y, p.r, exx, eyy, t0, 1, TK_OUT);
+    const want = shieldRef(s, banks, ward, p, exx, eyy, t0, 1);
+    assert.equal(kind, want === null ? 0 : want.kind, `tk_shield case ${caseIndex} kind changed`);
+    if (want) {
+      assert.ok(same(F[TK_OUT / 8], want.t) && same(F[TK_OUT / 8 + 1], want.index), `tk_shield case ${caseIndex} hit changed`);
+    }
+  }
+
+  // tk_hulltrace: signed Int8 grids re-staged per call, small pass and row
+  // pass both exercised, against the verbatim reference transcription.
+  for (let caseIndex = 0; caseIndex < 260; caseIndex++) {
+    const big = caseIndex % 2 === 0;
+    const v = {nx: big ? 12 + Math.floor(rnd() * 8) : 4 + Math.floor(rnd() * 3),
+      ny: big ? 12 + Math.floor(rnd() * 8) : 4 + Math.floor(rnd() * 3),
+      plane: 1 + Math.floor(rnd() * 3), cs: rg(2, 6)};
+    v.top = new Int8Array(v.nx * v.ny).fill(-1);
+    for (let y = 1; y < v.ny - 1; y++) for (let x = 1; x < v.nx - 1; x++) {
+      if (rnd() < .45) v.top[x + y * v.nx] = Math.floor(rnd() * (v.plane + 1));
+    }
+    const s = {x: v.nx * v.cs / 2, y: v.ny * v.cs / 2, angle: caseIndex % 3 === 0 ? rg(-Math.PI, Math.PI) : 0};
+    s.px = s.x + rg(-6, 6); s.py = s.y + rg(-6, 6);
+    const p = {x: rg(-60, 60), y: rg(-60, 60), r: caseIndex % 4 === 0 ? 0 : rg(1, 4)};
+    const exx = rg(v.nx * v.cs - 40, v.nx * v.cs + 40), eyy = rg(v.ny * v.cs - 40, v.ny * v.cs + 40);
+    const cells = v.nx * v.ny;
+    for (let i = 0; i < cells; i++) U[TK_STAGE + i] = v.top[i];
+    const hit = ex.tk_hulltrace(TK_STAGE, v.nx, v.ny, v.plane, v.cs, s.px, s.py, s.x, s.y,
+      p.x, p.y, exx, eyy, p.r || 0, s.angle, 0, 1, TK_OUT);
+    const want = hullTraceRef(v, s, p, exx, eyy, 0, 1);
+    assert.equal(hit, want ? 1 : 0, `tk_hulltrace case ${caseIndex} hit/miss changed`);
+    if (want) {
+      const wantFields = [want.t, want.exit, want.nx, want.ny, want.i, want.x, want.y, want.z];
+      sameAt(TK_OUT / 8, wantFields, `tk_hulltrace case ${caseIndex}`);
+    }
+  }
+
+  // tk_thrust_pre / tk_thrust_post: drive inputs and integration tail
+  // across the facing checks, the pacing-control branch and both engine
+  // damping laws.
+  for (let caseIndex = 0; caseIndex < 400; caseIndex++) {
+    const s = {vx: rg(-200, 200), vy: rg(-200, 200), angle: rg(-Math.PI, Math.PI),
+      driveOmega: caseIndex % 3 ? rg(-1, 1) : undefined, impactSpin: caseIndex % 4 ? rg(-2, 2) : undefined,
+      systems: {engine: [1, 0, rg(0, 1)][caseIndex % 3]}, comX: caseIndex % 5 ? rg(-20, 20) : undefined, comY: rg(-20, 20)};
+    const velocity = {vx: rg(-300, 300), vy: rg(-300, 300)};
+    const facing = caseIndex % 6 === 0 ? null : caseIndex % 6 === 1 ? NaN : rg(-Math.PI, Math.PI);
+    const agile = caseIndex % 2 === 0;
+    const control = caseIndex % 3 === 0 ? {omega: rg(-2, 2), damping: rg(.5, 9)} : null;
+    const mass = rg(2, 400), inertia = rg(.5, 9000), turn = rg(.05, 3), drive = rg(.5, 60);
+    ex.tk_thrust_pre(s.vx, s.vy, s.angle, velocity.vx, velocity.vy, DT_REF, drive, turn, mass, inertia,
+      s.driveOmega || 0, agile ? 1 : 0, facing === null || Number.isNaN(facing) ? 0 : facing,
+      Number.isFinite(facing) ? 1 : 0, control ? 1 : 0, control ? control.omega : 0, control ? control.damping : 0, TK_OUT);
+    sameAt(TK_OUT / 8, thrustPreRef(s, velocity, drive, turn, mass, inertia, agile, facing, control),
+      `tk_thrust_pre case ${caseIndex}`);
+    const force = {x: rg(-8000, 8000), y: rg(-8000, 8000), torque: rg(-5e5, 5e5)};
+    ex.tk_thrust_post(s.vx, s.vy, s.angle, force.x, force.y, force.torque, mass, inertia, DT_REF,
+      s.driveOmega || 0, s.impactSpin || 0, s.systems.engine, s.systems.engine === 1 ? 1 : 0,
+      FULL_REF, s.comX || 0, s.comY || 0, TK_OUT + 64);
+    sameAt((TK_OUT + 64) / 8, thrustPostRef(s, force, mass, inertia, s.driveOmega || 0, s.comX || 0, s.comY || 0),
+      `tk_thrust_post case ${caseIndex}`);
+
+    const ai = {vx: rg(-250, 250), vy: rg(-250, 250)};
+    const facing2 = caseIndex % 5 === 0 ? null : caseIndex % 5 === 1 ? NaN : rg(-Math.PI, Math.PI);
+    const accel = rg(.5, 60);
+    ex.tk_inertial(s.vx, s.vy, s.angle, ai.vx, ai.vy, accel, s.systems.engine, turn, DT_REF,
+      FULL_REF, s.impactSpin || 0, facing2 === null ? 0 : facing2, facing2 === null ? 1 : 0,
+      s.systems.engine === 1 ? 1 : 0, TK_OUT);
+    sameAt(TK_OUT / 8, inertialRef({...s, aiVel: ai}, accel, turn, facing2), `tk_inertial case ${caseIndex}`);
+  }
+
+  assert.equal(tickAborted, null, String(tickAborted && tickAborted.message));
+  for (const [name, calls] of Object.entries(tickMath)) {
+    assert.ok(calls > 0, `the browser ${name} import must be in use, saw ${calls}`);
+  }
+  reports.push({module: 'vf-wasm-tick', bytes: tickBytes.length, reservedBelow: reserved,
+    codeBytes: Object.fromEntries(tick.codeBytes)});
+}
+
 // ------------------------------------------------------------- provenance ----
 // Hashes everything that produces these bytes, so a source edit cannot ship an
 // artifact that still matches a stale recorded hash.
@@ -1076,10 +1429,11 @@ const sourceFiles = new Set(['rust/crates/vf-wasm/build.rs', 'rust/crates/vf-was
   'rust/crates/vf-wasm-doctrine/build.rs', 'rust/crates/vf-wasm-doctrine/Cargo.toml',
   'rust/crates/vf-wasm-frontline/build.rs', 'rust/crates/vf-wasm-frontline/Cargo.toml',
   'rust/crates/vf-wasm-combat/build.rs', 'rust/crates/vf-wasm-combat/Cargo.toml',
+  'rust/crates/vf-wasm-tick/build.rs', 'rust/crates/vf-wasm-tick/Cargo.toml',
   'rust/crates/vf-kernels/Cargo.toml']);
 for (const dir of ['rust', 'rust/crates/vf-kernels/src', 'rust/crates/vf-wasm/src',
   'rust/crates/vf-wasm-v2/src', 'rust/crates/vf-wasm-drive/src', 'rust/crates/vf-wasm-doctrine/src',
-  'rust/crates/vf-wasm-frontline/src', 'rust/crates/vf-wasm-combat/src']) {
+  'rust/crates/vf-wasm-frontline/src', 'rust/crates/vf-wasm-combat/src', 'rust/crates/vf-wasm-tick/src']) {
   for (const entry of fs.readdirSync(path.join(root, dir), {withFileTypes: true})) {
     if (entry.isFile() && /\.(rs|toml)$/.test(entry.name)) sourceFiles.add(path.join(dir, entry.name));
   }
@@ -1103,6 +1457,7 @@ const embeds = [
   {target: 'modular/js/15-frontline.js', marker: 'FRONTLINE WASM', name: 'FRONTLINE_WASM', bytes: frontlineBytes},
   {target: 'modular/js/17-fleet-teamwork.js', marker: 'TEAMWORK WASM', name: 'TEAMWORK_WASM', bytes: frontlineBytes},
   {target: 'modular/js/13-combat-refinement.js', marker: 'COMBAT WASM', name: 'COMBAT_WASM', bytes: combatBytes},
+  {target: 'modular/js/03-main.js', marker: 'TICK WASM', name: 'TICK_WASM', bytes: tickBytes},
 ];
 for (const {target, marker, name, bytes} of embeds) {
   const block = `// BEGIN GENERATED ${marker}\n // ${provenance}\n`

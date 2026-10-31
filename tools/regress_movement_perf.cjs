@@ -6,7 +6,11 @@ const repo=path.resolve(__dirname,'..'),source=fs.readFileSync(path.join(repo,'m
 const C=require(path.join(repo,'modular/js/10-component-core.js')),Pacing=require(path.join(repo,'modular/js/12-battle-pacing.js')),Visual=require(path.join(repo,'modular/js/21-combat-presentation.js')),assets=require(path.join(repo,'modular/js/07-v2-assets.js'));
 const start=source.indexOf('function integrateThrusters('),end=source.indexOf('function packComputeRecords(',start);assert.ok(start>=0&&end>start,'Extract the actual runtime integration function');
 const floorSource=source.match(/^function physicalFloor\([^\n]+/m)?.[0]||'';
-const after=floorSource+'\n'+source.slice(start,end);
+// The integration wrapper asks the tick bridge whether the wasm kernels are
+// live; extract the actual predicate so the sandbox resolves it exactly like
+// the page does, and let the module-state stub below keep it false (below).
+const readySource=source.match(/^function tickEngineReady\([^\n]+/m)?.[0]||'';assert.ok(readySource.length>20,'Extract the actual kernel-readiness predicate');
+const after=floorSource+'\n'+readySource+'\n'+source.slice(start,end);
 function deriveReference(candidate){
  const optimized=" // Refined flight has its own angular controller. The legacy demand and\n // pacing controller are pure and unused in that branch.\n const heading=Number.isFinite(facing)?facing:Math.hypot(velocity.vx,velocity.vy)>.3?Math.atan2(velocity.vy,velocity.vx):s.angle,driveOmega=s.driveOmega||0;\n let torque;\n if(refinedFlight)torque=Visual.flight(s.angle,heading,driveOmega,turn,inertia,cached.drive.torqueScale,s.r>=20);\n else{const control=battlePacing&&Pacing.profiles[s.type]?.hull>=1.8?Pacing.angularControl(s.angle,velocity.vx,velocity.vy,facing,s.d.v,turn,s.type,agile):null,\n  wantedOmega=control?control.omega:clamp(angdiff(heading,s.angle)*(agile?5:3),-turn,turn);torque=(wantedOmega-driveOmega)*(control?control.damping:4)*inertia;}\n const power=state.output.bridge>0?state.output.power:0,\n  force=Components.solvePropulsion(cached.drive,(ax*ca+ay*sa)*mass,(-ax*sa+ay*ca)*mass,torque,power),oldAngle=s.angle;\n",original=" const speed=Math.hypot(velocity.vx,velocity.vy),heading=Number.isFinite(facing)?facing:speed>.3?Math.atan2(velocity.vy,velocity.vx):s.angle,\n  control=battlePacing&&Pacing.profiles[s.type]?.hull>=1.8?Pacing.angularControl(s.angle,velocity.vx,velocity.vy,facing,s.d.v,turn,s.type,agile):null,\n  wantedOmega=control?control.omega:clamp(angdiff(heading,s.angle)*(agile?5:3),-turn,turn),driveOmega=s.driveOmega||0,\n  torque=refinedFlight?Visual.flight(s.angle,heading,driveOmega,turn,inertia,cached.drive.torqueScale,s.r>=20):(wantedOmega-driveOmega)*(control?control.damping:4)*inertia,power=state.output.bridge>0?state.output.power:0,\n  force=Components.solvePropulsion(cached.drive,(ax*ca+ay*sa)*mass,(-ax*sa+ay*ca)*mass,torque,power),oldAngle=s.angle;\n";
  assert.equal(candidate.split(optimized).length-1,1,'Reviewed optimization must occur exactly once; review reference derivation when implementation changes');
@@ -22,6 +26,10 @@ function runtime(code,settings,record=true){
  const env={DT,W:144000,H:84000,clamp,angdiff,compactFighters:false,gameEdition:'v3',FULL_ENGINE_SPIN_DAMPING:Math.exp(-DT*.8),...settings,componentDrives,componentDriveTemplates:new WeakMap(),
  fighterAgility:s=>settings.agile&&s.type==='fighter',Components:{...C,propulsion(...a){counts.propulsion++;return C.propulsion(...a);}},
  Pacing:{...Pacing,angularControl(...a){counts.pacing++;return Pacing.angularControl(...a);}},Math:math,contactRegions:new WeakMap(),rg:{revision:0},
+ // The tick bridge's module state before any wasm loads: the extracted
+ // predicate reads exactly these two fields, and false selects the verbatim
+ // JavaScript numerics the page itself uses until instantiate() completes.
+ tickKernel:{engine:'js-reference',enabled:false,exports:null},
  staticHit(){return null;},Visual:{...Visual,rememberDrive(s,d){Visual.rememberDrive(s,d);if(record)flames.push(Array.from(d.throttles));}}};
  // Keep optional timing free of instrumentation wrappers.
  if(!record)Object.assign(env,{Components:C,Pacing,Math,Visual});

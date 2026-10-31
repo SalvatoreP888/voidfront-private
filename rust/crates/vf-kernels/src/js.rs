@@ -80,17 +80,18 @@ extern "C" {
     fn libm_floor(x: f64) -> f64;
 }
 
-// The transcendental operations `Math.atan2`, `Math.sin` and `Math.cos` are not
-// wasm instructions, and no Rust implementation is guaranteed to return the
-// value this browser returns. Like `Math.hypot`, they are therefore imported
-// under deliberate names: LLVM recognises a declaration called `atan2`, `sin`
-// or `cos` as the corresponding libc libcall and expands it into its own
-// formula, which is not the value the browser computes. The `exact*` names keep
-// them opaque imports, and `tools/build_rust_wasm.mjs` asserts the import set,
-// so the shipped kernel and the JavaScript fallback agree by computing through
-// the identical host function rather than by approximating it. The import
-// module is explicit because rustc links wasm with `--no-implicit-imports`: a
-// bare declaration would fail the link instead of silently landing in `env`.
+// The transcendental operations `Math.atan2`, `Math.sin`, `Math.cos` and
+// `Math.exp` are not wasm instructions, and no Rust implementation is
+// guaranteed to return the value this browser returns. Like `Math.hypot`, they
+// are therefore imported under deliberate names: LLVM recognises a declaration
+// called `atan2`, `sin`, `cos` or `exp` as the corresponding libc libcall and
+// expands it into its own formula, which is not the value the browser
+// computes. The `exact*` names keep them opaque imports, and
+// `tools/build_rust_wasm.mjs` asserts the import set, so the shipped kernel
+// and the JavaScript fallback agree by computing through the identical host
+// function rather than by approximating it. The import module is explicit
+// because rustc links wasm with `--no-implicit-imports`: a bare declaration
+// would fail the link instead of silently landing in `env`.
 #[cfg(target_arch = "wasm32")]
 #[link(wasm_import_module = "vf")]
 extern "C" {
@@ -102,6 +103,8 @@ extern "C" {
     fn imported_sin(x: f64) -> f64;
     #[link_name = "exactCos"]
     fn imported_cos(x: f64) -> f64;
+    #[link_name = "exactExp"]
+    fn imported_exp(x: f64) -> f64;
 }
 
 /// `Math.sqrt`, one-for-one with the wasm `f64.sqrt` instruction.
@@ -181,8 +184,9 @@ impl Hypot for EuclideanHypot {
 
 /// The transcendental host maths the fighter-turn kernel needs. Identical in
 /// rule to [`Hypot`]: the shipped WebAssembly supplies the browser's own
-/// `Math.atan2`/`Math.sin`/`Math.cos` through the `vf.exact*` imports, so the
-/// kernel and the JavaScript fallback path call the same host implementation.
+/// `Math.atan2`/`Math.sin`/`Math.cos`/`Math.exp` through the `vf.exact*`
+/// imports, so the kernel and the JavaScript fallback path call the same host
+/// implementation.
 pub trait Trig: Hypot {
     /// `Math.atan2(y, x)` as the host computes it.
     fn atan2(&self, y: f64, x: f64) -> f64;
@@ -190,6 +194,8 @@ pub trait Trig: Hypot {
     fn sin(&self, x: f64) -> f64;
     /// `Math.cos(x)` as the host computes it.
     fn cos(&self, x: f64) -> f64;
+    /// `Math.exp(x)` as the host computes it (the thruster spin damping).
+    fn exp(&self, x: f64) -> f64;
 }
 
 /// Borrowed and mutable borrows of a `Trig` are themselves `Trig`, mirroring the
@@ -206,6 +212,10 @@ impl<T: Trig + ?Sized> Trig for &T {
     #[inline(always)]
     fn cos(&self, x: f64) -> f64 {
         (*self).cos(x)
+    }
+    #[inline(always)]
+    fn exp(&self, x: f64) -> f64 {
+        (*self).exp(x)
     }
 }
 
@@ -240,13 +250,18 @@ impl Trig for HostJsMath {
         // SAFETY: imported `Math.cos`; see `HostJsMath::hypot`.
         unsafe { imported_cos(x) }
     }
+    #[inline(always)]
+    fn exp(&self, x: f64) -> f64 {
+        // SAFETY: imported `Math.exp`; see `HostJsMath::hypot`.
+        unsafe { imported_exp(x) }
+    }
 }
 
 /// Host-test stand-in for the whole transcendental set. Standard-library
-/// `atan2`/`sin`/`cos` round differently from V8's fdlibm port in rare cases,
-/// so host tests exercise control flow and invariants with these; the shipped
-/// wasm build imports the browser functions and is held to bit-exact parity by
-/// `tools/regress_rust_v2_kernels.mjs`.
+/// `atan2`/`sin`/`cos`/`exp` round differently from V8's fdlibm port in rare
+/// cases, so host tests exercise control flow and invariants with these; the
+/// shipped wasm build imports the browser functions and is held to bit-exact
+/// parity by `tools/regress_rust_v2_kernels.mjs`.
 #[cfg(not(target_arch = "wasm32"))]
 pub struct HostJsMath;
 
@@ -271,6 +286,10 @@ impl Trig for HostJsMath {
     #[inline(always)]
     fn cos(&self, x: f64) -> f64 {
         x.cos()
+    }
+    #[inline(always)]
+    fn exp(&self, x: f64) -> f64 {
+        x.exp()
     }
 }
 

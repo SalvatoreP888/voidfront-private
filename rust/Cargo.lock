@@ -42,6 +42,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "vf-wasm-tick"
+version = "0.1.0"
+dependencies = [
+ "vf-kernels",
+]
+
+[[package]]
 name = "vf-wasm-v2"
 version = "0.1.0"
 dependencies = [

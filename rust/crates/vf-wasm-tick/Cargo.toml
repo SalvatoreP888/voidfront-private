@@ -1,0 +1,13 @@
+[package]
+name = "vf-wasm-tick"
+version = "0.1.0"
+edition = "2021"
+description = "WebAssembly shell exposing Voidfront's Rust tick-core kernels to 03-main.js."
+license = "MIT"
+
+[dependencies]
+vf-kernels = { path = "../vf-kernels" }
+
+[lib]
+name = "vf_kernels_tick_wasm"
+crate-type = ["cdylib"]

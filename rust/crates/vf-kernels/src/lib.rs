@@ -53,6 +53,7 @@ pub mod js;
 pub mod lead;
 pub mod mem;
 pub mod steering;
+pub mod tick;
 pub mod topology;
 
 pub use codec::{b64_decode, b64_encode, le, le_size, typed_le, DECODE_INVALID, DECODE_LENGTH, DECODE_OK};
