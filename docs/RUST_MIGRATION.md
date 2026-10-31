@@ -144,7 +144,7 @@ files under `rust/` that produce these bytes.
 | combat boundary: packed-row validation, scratch slot, arena contract, ABI generation, panic sink | `rust/crates/vf-wasm-combat/src/lib.rs` | the exports above | the combat host bridge |
 | the rock-family scan of the `updateRounds` sweep — nearest swept-circle hit over packed candidate rows in the host's traversal order, the `1.000001` no-hit sentinel, strict first-wins ties and the station-site guard | `rust/crates/vf-kernels/src/tick.rs` (`seg_circle`, `rock_scan`) | `tk_rocks` | `rockBest` in `modular/js/03-main.js` (the original stays verbatim as `rockBestJS`); candidates are staged as packed `x, y, r` rows |
 | the elliptical shield test — four-bank arc resolution, ward and emitter gates, the two-root sweep and the hit-time window | `rust/crates/vf-kernels/src/tick.rs` (`bank_index`, `shield`) | `tk_shield` | `rayShield` in `03-main.js` (original `rayShieldJS`); the banks are staged per call and the cheap guards (`!s.shieldBanks`, `s.shield <= 0`, team, friendly fire, `core < .09`) resolve in the bridge |
-| the wide voxel hull trace — slab entry/exit, the small-grid pass and the row-walk pass, both facing-check variants | `rust/crates/vf-kernels/src/tick.rs` (`slab_trace`, `trace_voxel_rows`, `hulltrace`) | `tk_hulltrace` | `traceHullWide` in `03-main.js` (original `traceHullWideJS`); the hull's signed `Int8Array` grid is staged into the arena for every call and grids the kernel declines (plain-array tops, fractional extents) stay on the reference |
+| the wide voxel hull trace — slab entry/exit, the small-grid pass and the row-walk pass, both facing-check variants | `rust/crates/vf-kernels/src/tick.rs` (`slab_trace`, `trace_voxel_rows`, `hulltrace`) | `tk_hulltrace` | `traceHullWide` in `03-main.js` (original `traceHullWideJS`); the hull's signed `Int8Array` grid is block-copied into the arena for every call with one typed-array `set` (an element-by-element staging loop was the original 0.648×, see the throughput section) and grids the kernel declines (plain-array tops, fractional extents) stay on the reference |
 | `integrateThrusters`' legacy-branch numerics — pre: heading resolution, the pacing-vs-clamp torque demand and the body-frame drive inputs; post: the force integration, both spin laws and the centre-of-mass and flame numbers | `rust/crates/vf-kernels/src/tick.rs` (`thrust_pre`, `thrust_post`) | `tk_thrust_pre`, `tk_thrust_post` | `thrustNumbers` in `03-main.js` with `Components.solvePropulsion` (Rust since port #3) and `Pacing.angularControl` called unchanged in between; the original stays as `thrustNumbersJS`; the refined-flight torque controller lives in the presentation module and stays verbatim JavaScript |
 | the legacy inertial tail — engine-scaled acceleration clamp, flame ratio, the impact-spin damping law and the facing turn | `rust/crates/vf-kernels/src/tick.rs` (`inertial`) | `tk_inertial` | `integrateInertial`→`inertialNumbers` in `03-main.js` (original `inertialTailJS`); `moveSafe` stays in the wrapper so the fallback cannot move a ship twice |
 | tick boundary: candidate-row, bank and hull-grid staging contract, output slots, scratch slot, ABI generation, panic sink | `rust/crates/vf-wasm-tick/src/lib.rs` | the exports above | the tick host bridge |
@@ -687,22 +687,33 @@ granularity.
 
 | Workload (same input, both engines, one page) | JavaScript | Rust | Rust vs JavaScript |
 |---|---|---|---|
-| `rockBest`, 24-candidate row scan | 66 ns/call | 156 ns/call | **0.423×** |
-| `rayShield`, four-bank ellipse sweep through a hit | 94 ns/call | 178 ns/call | **0.528×** |
-| `traceHullWide`, wide trace through a real voxel hull | 570 ns/call | 880 ns/call | **0.648×** |
-| `thrustNumbers`, full legacy-branch integration on a real component ship | 520 ns/call | 520 ns/call | **1.000×** |
-| `inertialNumbers`, legacy-tail integration | 665 ns/call | 680 ns/call | **0.978×** |
+| `rockBest`, 24-candidate row scan | 62 ns/call | 146 ns/call | **0.425×** |
+| `rayShield`, four-bank ellipse sweep through a hit | 88 ns/call | 166 ns/call | **0.530×** |
+| `traceHullWide`, wide trace through a real voxel hull | 520 ns/call | 580 ns/call | **0.897×** |
+| `thrustNumbers`, full legacy-branch integration on a real component ship | 490 ns/call | 490 ns/call | **1.000×** |
+| `inertialNumbers`, legacy-tail integration | 605 ns/call | 620 ns/call | **0.976×** |
 
 Three honest notes:
 
-* **The three scan-class kernels lose, and the causes are the ones the earlier
+* **The two scan-class kernels lose, and the cause is the one the earlier
   sections already identified.** `rockBest` and `rayShield` are a handful of
   arithmetic operations per call — the JS↔wasm boundary and the per-call
   staging of candidates and banks *is* the cost at that size, exactly the
   lesson the V2 `components`, frontline `select` and combat `evade` sections
-  record. `traceHullWide` copies its signed grid into the arena per call, the
-  cost a per-tick grid staging cannot amortize away at single-hull sizes.
-* **`thrustNumbers` at parity and `inertialNumbers` at 0.978× bound the story
+  record.
+* **`traceHullWide` was slow for a bridge reason, and it was fixed after the
+  port.** The first shipped bridge staged the signed hull grid with an
+  element-by-element JavaScript loop, and that copy — not the kernel — was
+  most of the original 0.648×. Replacing the loop with one typed-array `set`
+  block copy took it to **0.897×** (the parity gate's 220 hull-trace
+  comparisons, the golden-fingerprint battle probe with its 22,235 in-battle
+  traces, and this table were all re-run on the fixed bridge). A resident
+  per-ship grid was investigated and *rejected*: damage carves `top` in place
+  at write sites that only set `v.dirty` — the game's own `v.version` stamp
+  is bumped on the rebuild path but not by every carve — so a cached copy
+  would go stale against at least one writer, and a parity port does not
+  trade a real staleness risk for 100 ns.
+* **`thrustNumbers` at parity and `inertialNumbers` at 0.976× bound the story
   from the other side.** Both call `Components.solvePropulsion` (the drive
   kernel, identical on both engines) so the solve cancels out; what remains
   is pre/post glue plus a dozen argument crossings, and it lands at parity —

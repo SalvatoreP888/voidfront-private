@@ -1,5 +1,40 @@
 # Voidfront — Changelog
 
+## 2026-10-31 — The hull-trace kernel's slow bridge was fixable, and it is fixed (0.648× → 0.897×)
+
+- The tick port's one slow kernel with a real fixable cause was `traceHullWide`:
+  the shipped bridge staged the hull's signed `Int8Array` grid into the wasm
+  arena with an element-by-element JavaScript loop, and that loop — not the
+  Rust kernel — was most of the original 0.648×. The loop is now a single
+  typed-array `set` block copy of the same bytes (`g.set(top.subarray(0,cells),
+  …)`), which cannot change what the kernel sees. Re-measured with the same
+  methodology (same page, engine switch, fastest of 15 per run, median of 5
+  runs): `traceHullWide` 520 ns JavaScript vs 580 ns Rust, **0.897×**; the
+  other four families re-measured to the same conclusion — `thrustNumbers`
+  **1.000×**, `inertialNumbers` **0.976×**, `rockBest` **0.425×**,
+  `rayShield` **0.530×** (`tools/perf_evidence/port6-kernel-throughput.json`).
+- A bigger idea was investigated and **rejected**: keeping a resident copy of
+  each ship's grid in the arena and re-staging only after damage. The game's
+  damage carve mutates `v.top` in place at write sites that set only `v.dirty`,
+  while `v.version` is bumped on the rebuild path but not by every writer — and
+  `v.version` is already consumed by the topo-cache, the contact proxy, the
+  deck-exterior cache and the exotic-arcane path cache, so it cannot be
+  overloaded for arena invalidation. A bit-exact port does not trade a real
+  staleness risk for ~100 ns per call; the reasoning is recorded in the comment
+  above `traceHullWide` in `modular/js/03-main.js`.
+- Everything re-proved on the fixed bridge before it was kept: the parity gate
+  is green (220 hull-trace comparisons, 1,548 kernel calls, 0 fallbacks, 0
+  arena growth), the engaged golden-battle probe re-ran bit-identical (golden
+  fingerprint `3f134c6b…5a4b26`, 574,413 kernel calls including 22,235 hull
+  traces, 0 fallbacks, `tools/perf_evidence/port6-engaged-tick.json`), the
+  monolith rebuilt to `--check` (`9c763999…`), and the full core suite passed
+  (`core: passed`).
+- `rockBest` and `rayShield` stay as they were, honestly: they are a handful of
+  arithmetic operations per call and pay the pure JS↔wasm boundary tax that
+  this migration's earlier sections already document. Batching their call
+  structure would change the tick's execution shape, which a parity port does
+  not do for tens of nanoseconds at battle call rates.
+
 ## 2026-10-30 — The tick core's numbers are Rust now too (rock scan, shield ellipse, hull trace, flight integration)
 
 - A seventh Rust `cdylib` (`rust/crates/vf-wasm-tick` over a new `tick` module
