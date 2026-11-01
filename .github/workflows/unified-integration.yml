@@ -4,6 +4,7 @@ on:
     branches: [codex/simulation-next-rebuild-2026-11-01]
     paths:
       - tools/unified-stage/**
+      - tools/unified-gpu-harness.mjs
       - .github/workflows/unified-integration.yml
 permissions:
   contents: read
@@ -11,7 +12,7 @@ jobs:
   validate-source:
     if: github.repository == 'SalvatoreP888/voidfront-private' && github.ref == 'refs/heads/codex/simulation-next-rebuild-2026-11-01'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     permissions:
       contents: write
     steps:
@@ -36,18 +37,29 @@ jobs:
           node tools/regress_simulation_next.cjs
           node tools/regress_graphics_next.cjs
           npm ci --prefix tools --ignore-scripts
-      - name: All-faction CPU fallback, native pixels, default UI and saved rules
+      - name: All factions, physical weapon presentation, default UI and saved rules
         run: |
           export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
           node tools/regress_simulation_next_browser.mjs
           node tools/regress_graphics_next_browser.mjs
           node tools/regress_simulation_next_ui.mjs
+          node tools/regress_unified_presentation.mjs
+          mkdir -p _scratch/vf067
+          git archive 56f3435ae8af4d880cf8948b33dde38794fc5451 modular | tar -x -C _scratch/vf067
+          node tools/regress_unified_legacy_arena.mjs
       - name: Actual WebGPU execution, physical oracle and device-loss fallback
         run: |
           export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
           VF_SERVE_ROOT="$PWD/modular" node tools/serve.mjs 8742 > /tmp/voidfront-unified.log 2>&1 &
           node tools/wait_server.mjs http://127.0.0.1:8742/
           VF_BASE_URL=http://127.0.0.1:8742/ node tools/regress_unified_gpu.mjs
+      - name: Isolated old-versus-new CPU performance and identical-build control
+        run: |
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          git show ae67941ac1c1d11d266e6fe4bcb1b7a15614efd2:Voidfront_Ancients_Ascendant.html > _scratch/unified-baseline.html
+          export VF_BASELINE_FILE=_scratch/unified-baseline.html
+          VF_NULL=1 VF_REPEAT=5 VF_SIZES=500 VF_STEPS=180 VF_OUTPUT=_scratch/unified/ci-null-control.json node tools/benchmark_unified.mjs
+          VF_REPEAT=5 VF_SIZES=200,500,1000 VF_STEPS=180 VF_OUTPUT=_scratch/unified/ci-cpu-benchmark.json node tools/benchmark_unified.mjs
       - name: Commit validated integration to review branch only
         env:
           EXPECTED_SHA: ${{ github.sha }}
@@ -56,10 +68,10 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add modular/index.html modular/js/03-main.js modular/js/08-v2-ui.js modular/js/21-combat-presentation.js modular/js/33-sci-fi-fleets.js modular/js/34-sci-fi-arsenal.js modular/js/43-simulation-next.js modular/js/44-unified-compute.js modular/js/45-weapon-art.js tools/build_monolith.py tools/build_manifest.json tools/regress_simulation_next_browser.mjs tools/regress_simulation_next_ui.mjs tools/regress_unified_gpu.mjs tools/benchmark_unified.mjs Voidfront_Ancients_Ascendant.html
-          git commit -m 'feat(unified): enable GPU flight and shields, default integrated simulation and weapon atlas'
+          git commit -m 'feat(unified): default GPU flight, shields and integrated physical weapon presentation'
           git push origin HEAD:refs/heads/codex/simulation-next-rebuild-2026-11-01
           git rev-parse HEAD > _scratch/unified/validated-commit.txt
-      - name: Preserve inspectable source and evidence even when validation fails
+      - name: Preserve source and evidence even when validation fails
         if: always()
         run: |
           mkdir -p _scratch/unified

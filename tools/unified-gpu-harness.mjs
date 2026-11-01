@@ -1,7 +1,6 @@
-// Select a functioning SOFTWARE WebGPU test backend by actual shader dispatch
-// and rendered-pixel readback. Never substitutes a CPU implementation or skips.
-import fs from 'node:fs';import puppeteer from 'puppeteer-core';
-import {launchBrowser,resolveBaseUrl} from './harness.mjs';
+// Select a functioning SOFTWARE WebGPU backend by real dispatch and pixel
+// readback. No CPU implementation, mock, or missing-capability skip can pass.
+import fs from 'node:fs';import {launchBrowser,resolveBaseUrl} from './harness.mjs';
 export async function launchUnifiedGpuBrowser(){
  const configurations=[
   ['--enable-unsafe-webgpu','--enable-features=Vulkan','--use-angle=swiftshader','--use-vulkan=swiftshader','--use-webgpu-adapter=swiftshader','--disable-vulkan-surface'],
@@ -17,7 +16,7 @@ export async function launchUnifiedGpuBrowser(){
    report.probe=await p.evaluate(async()=>{
     let compute,renderer;try{
      compute=await VFUnifiedCompute.create(navigator.gpu);
-     const c=document.createElement('canvas');c.width=64;c.height=32;document.body.append(c);renderer=await VoidfrontRenderer.GPUCanvas2D.create(c);
+     const c=document.createElement('canvas');c.width=64;c.height=32;document.body.append(c);renderer=await VoidfrontGPU.GPUCanvas2D.create(c);
      renderer.beginFrame(64,32,false);renderer.fillStyle='#20c060';renderer.fillRect(0,0,64,32);renderer.endFrame();
      const png=await renderer.snapshot(),image=await createImageBitmap(png),canvas=document.createElement('canvas');canvas.width=64;canvas.height=32;const g=canvas.getContext('2d');g.drawImage(image,0,0);const pixel=Array.from(g.getImageData(20,10,1,1).data);image.close();
      await new Promise(resolve=>setTimeout(resolve,100));const adapter=await navigator.gpu.requestAdapter();
@@ -30,5 +29,5 @@ export async function launchUnifiedGpuBrowser(){
   }catch(e){report.error=e.message;report.stderr=stderr;reports.push(report);fs.writeFileSync('_scratch/unified/gpu-backend-probes.json',JSON.stringify(reports,null,2));}
   await browser.close();
  }
- throw Error('No software test backend completed both real unified compute and rendered-pixel readback; see gpu-backend-probes.json');
+ throw Error('No software backend completed unified compute and rendered-pixel readback; see gpu-backend-probes.json');
 }
