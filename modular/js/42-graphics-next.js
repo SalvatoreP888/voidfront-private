@@ -10,7 +10,7 @@
   else root.VFNextGraphics=api;
 })(typeof globalThis==='object'?globalThis:this,function(){
 'use strict';
-const VERSION='graphics-next-0.1',TAU=Math.PI*2;
+const VERSION='graphics-next-0.2',TAU=Math.PI*2;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const colorCache=new Map();
 const DEFAULT_PALETTES=[
@@ -49,11 +49,11 @@ function surfaceCells(v,cutaway=false){
   while(z>=0&&!mat[p+z*plane])z--;
   if(z<0)continue;
   const i=p+z*plane;
-  cells.push({x,y,z,material:mat[i],health:v.hp?Number(v.hp[i]):240});
+  cells.push({x,y,z,index:i,material:mat[i],health:v.hp?Number(v.hp[i]):240});
  }
  return cells;
 }
-function paintHull(v,team,cutaway,palette,makeSurface,components){
+function paintHull(v,team,cutaway,palette,makeSurface,components,referenceHp=null){
  if(typeof makeSurface!=='function')throw Error('Next Graphics requires the existing surface provider');
  const nx=v.nx|0,ny=v.ny|0,nz=v.nz|0;
  if(nx<=0||ny<=0||nx*ny>16384)throw Error('Invalid hull dimensions');
@@ -72,9 +72,9 @@ function paintHull(v,team,cutaway,palette,makeSurface,components){
  g.imageSmoothingEnabled=false;
  // Underpainting is strictly occupancy-based. Missing physical cells stay holes.
  for(const p of cells){
-  const {x,y,z,material,health}=p,px=bx+x*cell,py=by+y*cell-(z+1)*1.55;
+  const {x,y,z,material,health,index}=p,px=bx+x*cell,py=by+y*cell;
   const below=at(x,y+1),right=at(x+1,y),above=at(x,y-1),left=at(x-1,y);
-  const variation=unit(x>>2,y>>2,nx+ny),charring=health>0&&health<110;
+  const variation=unit(x>>2,y>>2,nx+ny),maximum=referenceHp?.[index],charring=Number.isFinite(maximum)&&maximum>0&&health>0&&health/maximum<.45;
   const kind=kinds[x+y*nx]||'';
   let base=material===2?pal.hull:material===3?pal.shadow:material===4?pal.trim:material===5?pal.accent:material===6?pal.dark:material===7?pal.dark:material===8?pal.trim:material===9?pal.accent:pal.hull;
   if(kind==='armor'||kind==='heavyArmor')base=pal.hull;
@@ -84,10 +84,10 @@ function paintHull(v,team,cutaway,palette,makeSurface,components){
   if(kind==='thruster'||kind==='maneuver')base=pal.shadow;
   if(cutaway)base=(material===5||kind==='reactor')?pal.accent:kind==='thruster'?pal.trim:pal.shadow;
   if(charring)base=pal.shadow;
-  // Height faces, occlusion and bevels communicate volume from a fixed light.
-  if(below<z){g.fillStyle=tint(pal.dark,.65);g.fillRect(px,py+cell-.3,cell,(z-below)*1.55+1.5);}
-  if(right<z){g.fillStyle=tint(pal.shadow,.72);g.fillRect(px+cell-.85,py+.4,1.7,cell+(z-right)*1.05);}
-  if(left<z){g.fillStyle=tint(pal.bright,.50);g.fillRect(px-.4,py+.8,.95,cell+(z-left)*.45);}
+  // Cell-local bevels: no height offset or overdraw across physical holes.
+  if(below<z){g.fillStyle=tint(pal.dark,.65);g.fillRect(px,py+cell-1.5,cell,1.5);}
+  if(right<z){g.fillStyle=tint(pal.shadow,.72);g.fillRect(px+cell-1.2,py,1.2,cell);}
+  if(left<z){g.fillStyle=tint(pal.bright,.50);g.fillRect(px,py,.95,cell);}
   const light=clamp(.72+z*.043+variation*.19+(above<z?.10:0)-(below<z?.075:0),.48,1.22);
   g.fillStyle=tint(base,light);g.fillRect(px,py,cell-.12,cell-.12);
   g.fillStyle=tint(pal.bright,.95);g.globalAlpha=above<z?.34:.12;g.fillRect(px+.6,py+.5,cell-1.2,Math.max(.65,cell*.12));g.globalAlpha=1;
@@ -164,35 +164,29 @@ function energyTexture(createSurface){
 }
 function drawEnergy(g,opt){
  if(!g||!opt||!opt.enabled)return{ships:0,rounds:0};
- const {ships=[],rounds=[],scale=0,sim=0,cameraX=0,cameraY=0,viewWidth=0,viewHeight=0}=opt;
+ const {hits=[],rounds=[],scale=0,cameraX=0,cameraY=0,viewWidth=0,viewHeight=0,reducedFlash=false}=opt;
  if(!(scale>0))return{ships:0,rounds:0};
  const tex=energyTexture(opt.createSurface||((w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;}));
  const halfW=viewWidth/scale/2,halfH=viewHeight/scale/2;
  const visible=(x,y,r)=>Math.abs(x-cameraX)<=halfW+r&&Math.abs(y-cameraY)<=halfH+r;
  let nShips=0,nRounds=0;
  g.save();g.globalCompositeOperation='screen';
- // Bounded cosmetic pass. No actor is skipped in physics or original draw pass.
- for(const s of ships){
+ // Real contact cues only. Mounted exhaust and muzzle flashes are already
+ // rendered from their actual component transforms by VFCombatPresentation.
+ // Never infer a fictional nozzle or turret from a ship's bounding radius.
+ for(const e of hits){
   if(nShips>=120)break;
-  if(!s||!s.alive||s.transit||s.warp>0||!visible(s.x,s.y,s.r*2)||s.r*scale<5)continue;
-  const throttle=clamp(s.flame||0,0,1),shotAge=sim-(s.lastShot??-100);
-  if(throttle>.03&&(s.systems?.engine??1)>.08){
-   const radius=Math.max(s.r*.3,4/scale),dx=Math.cos(s.angle||0),dy=Math.sin(s.angle||0);
-   const x=s.x-dx*s.r*.75,y=s.y-dy*s.r*.75;
-   g.globalAlpha=.11+.20*throttle;
-   g.drawImage(tex,x-radius,y-radius,radius*2,radius*2);nShips++;
-  }
-  if(shotAge>=0&&shotAge<.13&&nShips<120){
-   const radius=Math.max(5/scale,s.r*.29),x=s.x+Math.cos(s.angle||0)*s.r*.65,y=s.y+Math.sin(s.angle||0)*s.r*.65;
-   g.globalAlpha=(1-shotAge/.13)*.28;g.drawImage(tex,x-radius,y-radius,radius*2,radius*2);nShips++;
-  }
+  if(!e||!(e.life>0)||!(e.max>0)||!Number.isFinite(e.x+e.y+e.size)||!visible(e.x,e.y,e.size*2))continue;
+  const radius=Math.max(2/scale,Math.min(e.size,24/scale)),fade=clamp(e.life/e.max,0,1);
+  g.globalAlpha=fade*fade*(reducedFlash?.035:.13);
+  g.drawImage(tex,e.x-radius,e.y-radius,radius*2,radius*2);nShips++;
  }
  for(const p of rounds){
   if(nRounds>=180)break;
-  if(!p||!visible(p.x,p.y,18/scale))continue;
+  if(!p||p._gone||p._intercepted||!Number.isFinite(p.x+p.y+p.r)||!visible(p.x,p.y,18/scale))continue;
   if(p.r*scale<.3)continue;
   const radius=Math.max(p.r*2.2,2.8/scale);
-  g.globalAlpha=.17+Math.min(.24,(p.r||0)*.04);
+  g.globalAlpha=(.17+Math.min(.24,(p.r||0)*.04))*(reducedFlash?.2:1);
   g.drawImage(tex,p.x-radius,p.y-radius,radius*2,radius*2);nRounds++;
  }
  g.restore();return{ships:nShips,rounds:nRounds};

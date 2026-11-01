@@ -21,7 +21,7 @@
     "modular/js/32-assimilation-conclave.js": "aa9998e715c50235767246496e8e4561eac4a945640f5a032f5e521d9ba9925a",
     "modular/js/41-grave-tide.js": "cc8e45763093c69bb2676f8fddaba6a75775df35a13fcec12788f39831c5343f",
     "modular/js/33-sci-fi-fleets.js": "450ecf6908afc3edbfc4ee0025e6839f81988537de9214db45f975b1aede356f",
-    "modular/js/05-save-codec.js": "354a3a5c2b384a9332234c90e9aed88639f1994b5e8018ade5c297b1b2e1745b",
+    "modular/js/05-save-codec.js": "0249174c7fc34817d497c4729f1c19dea53b30bde5a623b9926012f1788fd36c",
     "modular/js/07-v2-assets.js": "6edf5e9194ac1ded61b0e54dfd49d96a3cf705a38e772cfe2a637a7040208903",
     "modular/js/09-performance-core.js": "f5e17cf97925f5c527cd2060a1b0581df022f6cd93f51e795ba8da9c5ff9f657",
     "modular/js/38-fleet-hulls.js": "554c2d29bf5752a0d9c93a1101356534d49fbb0d44dc892d6123f354ef6a343c",
@@ -49,15 +49,15 @@
     "modular/js/37-sci-fi-inspector.js": "45c234bdb7bb5e003669e120eb7c6a353d3cfc21195fbe2b590702dc2948514e",
     "modular/js/39-capital-tactics.js": "e476da0cb1c736c7f19ed3c4343fda6cad35a9fc40350ff46fa34b552788cbc1",
     "modular/js/40-arena-armadas.js": "b99c06d2823a29681e051f4792eccf1fb27c00f0426ff7076156105e6a4fdab2",
-    "modular/js/42-graphics-next.js": "73a366d3983404512abb3b29e88236431e94465e1128404cb9caed31f0b7756e",
-    "modular/js/03-main.js": "16d947f10aea5d53fd0a1b9d9ad30eaf75b1a032e4939dc5d7d0fdf7536dab55",
+    "modular/js/42-graphics-next.js": "60bf8be8067c81f083e2c1aa83d70b6da33bf4fdb23ab7b512b17a49cb17eeb1",
+    "modular/js/03-main.js": "75a84272a23c37d849f626647c46ba0976bd74e72bbe0df6da5413a6b874e5dd",
     "modular/js/08-v2-ui.js": "d3d8fc493dcf43476451ad1360dc273c19815eab8f1fddbbcd8eda7a978fefb2",
     "modular/js/11-shipyard-ui.js": "51ed2a88f876ce6239c5236d20e333a1e7836c008f42ddf183934a72223bffed",
     "modular/js/22-fleet-studio-ui.js": "a48cd0e056d1aedba04349e3ba4d553231a63ac14245e5cd56e06b1d273d1e23"
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "df819b6ade01b51a250ce5805767fc28ed09ae5e15c4f4680e956d8e44f3b01b",
-    "chars": 2346693
+    "sha256": "450458e03becb0e39a57baf9ad99e322cce73973598a74bdcff3f2eadfdd81f0",
+    "chars": 2346930
   }
 }

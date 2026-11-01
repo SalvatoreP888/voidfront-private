@@ -5168,7 +5168,12 @@ window.VoidfrontGPU={GPUCanvas2D,shader:SHADER,version:'1.0.0'};
     if (Array.isArray(G.nextWave) && st.nextWave) replaceArray(st.nextWave, G.nextWave);
     if (st.warCounters && G.warCounters) assignInto(st.warCounters, G.warCounters);
     if (st.factionChoice && G.factionChoice) assignInto(st.factionChoice, G.factionChoice);
-    if (st.options && G.options) assignInto(st.options, G.options);
+    if (st.options && G.options) {
+      assignInto(st.options, G.options);
+      // Optional presentation settings must not appear in historical saves
+      // simply because the current application has a newer default.
+      if (!Object.prototype.hasOwnProperty.call(G.options, 'spectacle')) delete st.options.spectacle;
+    }
     if (st.debrisCleanup && G.debris) assignInto(st.debrisCleanup, G.debris);
     if (st.destruction && G.destruction) assignInto(st.destruction, G.destruction);
     if (st.combatStats && G.combat) assignInto(st.combatStats, G.combat);
@@ -9814,7 +9819,7 @@ return{VERSION,SHIPS};
   else root.VFNextGraphics=api;
 })(typeof globalThis==='object'?globalThis:this,function(){
 'use strict';
-const VERSION='graphics-next-0.1',TAU=Math.PI*2;
+const VERSION='graphics-next-0.2',TAU=Math.PI*2;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const colorCache=new Map();
 const DEFAULT_PALETTES=[
@@ -9853,11 +9858,11 @@ function surfaceCells(v,cutaway=false){
   while(z>=0&&!mat[p+z*plane])z--;
   if(z<0)continue;
   const i=p+z*plane;
-  cells.push({x,y,z,material:mat[i],health:v.hp?Number(v.hp[i]):240});
+  cells.push({x,y,z,index:i,material:mat[i],health:v.hp?Number(v.hp[i]):240});
  }
  return cells;
 }
-function paintHull(v,team,cutaway,palette,makeSurface,components){
+function paintHull(v,team,cutaway,palette,makeSurface,components,referenceHp=null){
  if(typeof makeSurface!=='function')throw Error('Next Graphics requires the existing surface provider');
  const nx=v.nx|0,ny=v.ny|0,nz=v.nz|0;
  if(nx<=0||ny<=0||nx*ny>16384)throw Error('Invalid hull dimensions');
@@ -9876,9 +9881,9 @@ function paintHull(v,team,cutaway,palette,makeSurface,components){
  g.imageSmoothingEnabled=false;
  // Underpainting is strictly occupancy-based. Missing physical cells stay holes.
  for(const p of cells){
-  const {x,y,z,material,health}=p,px=bx+x*cell,py=by+y*cell-(z+1)*1.55;
+  const {x,y,z,material,health,index}=p,px=bx+x*cell,py=by+y*cell;
   const below=at(x,y+1),right=at(x+1,y),above=at(x,y-1),left=at(x-1,y);
-  const variation=unit(x>>2,y>>2,nx+ny),charring=health>0&&health<110;
+  const variation=unit(x>>2,y>>2,nx+ny),maximum=referenceHp?.[index],charring=Number.isFinite(maximum)&&maximum>0&&health>0&&health/maximum<.45;
   const kind=kinds[x+y*nx]||'';
   let base=material===2?pal.hull:material===3?pal.shadow:material===4?pal.trim:material===5?pal.accent:material===6?pal.dark:material===7?pal.dark:material===8?pal.trim:material===9?pal.accent:pal.hull;
   if(kind==='armor'||kind==='heavyArmor')base=pal.hull;
@@ -9888,10 +9893,10 @@ function paintHull(v,team,cutaway,palette,makeSurface,components){
   if(kind==='thruster'||kind==='maneuver')base=pal.shadow;
   if(cutaway)base=(material===5||kind==='reactor')?pal.accent:kind==='thruster'?pal.trim:pal.shadow;
   if(charring)base=pal.shadow;
-  // Height faces, occlusion and bevels communicate volume from a fixed light.
-  if(below<z){g.fillStyle=tint(pal.dark,.65);g.fillRect(px,py+cell-.3,cell,(z-below)*1.55+1.5);}
-  if(right<z){g.fillStyle=tint(pal.shadow,.72);g.fillRect(px+cell-.85,py+.4,1.7,cell+(z-right)*1.05);}
-  if(left<z){g.fillStyle=tint(pal.bright,.50);g.fillRect(px-.4,py+.8,.95,cell+(z-left)*.45);}
+  // Cell-local bevels: no height offset or overdraw across physical holes.
+  if(below<z){g.fillStyle=tint(pal.dark,.65);g.fillRect(px,py+cell-1.5,cell,1.5);}
+  if(right<z){g.fillStyle=tint(pal.shadow,.72);g.fillRect(px+cell-1.2,py,1.2,cell);}
+  if(left<z){g.fillStyle=tint(pal.bright,.50);g.fillRect(px,py,.95,cell);}
   const light=clamp(.72+z*.043+variation*.19+(above<z?.10:0)-(below<z?.075:0),.48,1.22);
   g.fillStyle=tint(base,light);g.fillRect(px,py,cell-.12,cell-.12);
   g.fillStyle=tint(pal.bright,.95);g.globalAlpha=above<z?.34:.12;g.fillRect(px+.6,py+.5,cell-1.2,Math.max(.65,cell*.12));g.globalAlpha=1;
@@ -9968,35 +9973,29 @@ function energyTexture(createSurface){
 }
 function drawEnergy(g,opt){
  if(!g||!opt||!opt.enabled)return{ships:0,rounds:0};
- const {ships=[],rounds=[],scale=0,sim=0,cameraX=0,cameraY=0,viewWidth=0,viewHeight=0}=opt;
+ const {hits=[],rounds=[],scale=0,cameraX=0,cameraY=0,viewWidth=0,viewHeight=0,reducedFlash=false}=opt;
  if(!(scale>0))return{ships:0,rounds:0};
  const tex=energyTexture(opt.createSurface||((w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;}));
  const halfW=viewWidth/scale/2,halfH=viewHeight/scale/2;
  const visible=(x,y,r)=>Math.abs(x-cameraX)<=halfW+r&&Math.abs(y-cameraY)<=halfH+r;
  let nShips=0,nRounds=0;
  g.save();g.globalCompositeOperation='screen';
- // Bounded cosmetic pass. No actor is skipped in physics or original draw pass.
- for(const s of ships){
+ // Real contact cues only. Mounted exhaust and muzzle flashes are already
+ // rendered from their actual component transforms by VFCombatPresentation.
+ // Never infer a fictional nozzle or turret from a ship's bounding radius.
+ for(const e of hits){
   if(nShips>=120)break;
-  if(!s||!s.alive||s.transit||s.warp>0||!visible(s.x,s.y,s.r*2)||s.r*scale<5)continue;
-  const throttle=clamp(s.flame||0,0,1),shotAge=sim-(s.lastShot??-100);
-  if(throttle>.03&&(s.systems?.engine??1)>.08){
-   const radius=Math.max(s.r*.3,4/scale),dx=Math.cos(s.angle||0),dy=Math.sin(s.angle||0);
-   const x=s.x-dx*s.r*.75,y=s.y-dy*s.r*.75;
-   g.globalAlpha=.11+.20*throttle;
-   g.drawImage(tex,x-radius,y-radius,radius*2,radius*2);nShips++;
-  }
-  if(shotAge>=0&&shotAge<.13&&nShips<120){
-   const radius=Math.max(5/scale,s.r*.29),x=s.x+Math.cos(s.angle||0)*s.r*.65,y=s.y+Math.sin(s.angle||0)*s.r*.65;
-   g.globalAlpha=(1-shotAge/.13)*.28;g.drawImage(tex,x-radius,y-radius,radius*2,radius*2);nShips++;
-  }
+  if(!e||!(e.life>0)||!(e.max>0)||!Number.isFinite(e.x+e.y+e.size)||!visible(e.x,e.y,e.size*2))continue;
+  const radius=Math.max(2/scale,Math.min(e.size,24/scale)),fade=clamp(e.life/e.max,0,1);
+  g.globalAlpha=fade*fade*(reducedFlash?.035:.13);
+  g.drawImage(tex,e.x-radius,e.y-radius,radius*2,radius*2);nShips++;
  }
  for(const p of rounds){
   if(nRounds>=180)break;
-  if(!p||!visible(p.x,p.y,18/scale))continue;
+  if(!p||p._gone||p._intercepted||!Number.isFinite(p.x+p.y+p.r)||!visible(p.x,p.y,18/scale))continue;
   if(p.r*scale<.3)continue;
   const radius=Math.max(p.r*2.2,2.8/scale);
-  g.globalAlpha=.17+Math.min(.24,(p.r||0)*.04);
+  g.globalAlpha=(.17+Math.min(.24,(p.r||0)*.04))*(reducedFlash?.2:1);
   g.drawImage(tex,p.x-radius,p.y-radius,radius*2,radius*2);nRounds++;
  }
  g.restore();return{ships:nShips,rounds:nRounds};
@@ -11225,8 +11224,8 @@ function hullSprite(s){
  if(!v.sprite||v.dirty||v.sprite.cutaway!==cutaway||v.sprite.vfStyle!==style){
   // Both styles read the same physical material and health data. A switch
   // forces a repaint, so neither damaged nor repaired hulls can go stale.
-  const palette=ART_PALETTES[s.factionKey]||ART_PALETTES[factionChoice[s.team]];
-  v.sprite=style==='next'?NextGraphics.paintHull(v,s.team,cutaway,palette,surface,Components):paintHull(v,s.team,cutaway);
+  const palette=Components.paletteFor(v.blueprint?.faction||s.factionKey||factionChoice[s.team]);
+  v.sprite=style==='next'?NextGraphics.paintHull(v,s.team,cutaway,palette,surface,Components,s.model.hp):paintHull(v,s.team,cutaway);
   v.sprite.vfStyle=style;v.dirty=false;
  }
  return v.sprite;
@@ -11586,7 +11585,7 @@ drawSolarBodies(sc);ctx.strokeStyle='#60758822';ctx.lineWidth=1/sc;ctx.strokeRec
 for(const a of rocks){if(!visible(a.x,a.y,a.r))continue;if(a.r*sc<3){ctx.fillStyle='#64758465';ctx.fillRect(a.x,a.y,1.2/sc,1.2/sc);continue;}ctx.save();ctx.translate(a.x,a.y);ctx.rotate(a.angle);ctx.drawImage(voxelRock(a),-a.r*160/145,-a.r*160/145,a.r*320/145,a.r*320/145);ctx.restore();}drawFort(sc);drawWrecks(sc);
 drawShips(sc);drawTransfers(sc);drawStrategicUnits(sc);drawCombatGuides(sc);
 drawOrdnance(sc);
-if(nextGraphicsStyle==='next'&&NextGraphics)NextGraphics.drawEnergy(ctx,{enabled:true,ships,rounds,scale:sc,sim,cameraX:camera.x,cameraY:camera.y,viewWidth:cw,viewHeight:ch,createSurface:surface});
+if(nextGraphicsStyle==='next'&&NextGraphics)NextGraphics.drawEnergy(ctx,{enabled:combatPresentation,hits:hitEffects,rounds,scale:sc,cameraX:camera.x,cameraY:camera.y,viewWidth:cw,viewHeight:ch,reducedFlash:catastrophePrefs.reducedFlash,createSurface:surface});
 // Sparks, markers and glows use the same rendered time as hulls (see motionFraction).
 ctx.save();ctx.globalCompositeOperation='screen';const particleLag=motionLag(motionFraction());for(let pi=0;pi<particles.length;pi+=quality?1:3){const p=particles[pi];if(!visible(p.x,p.y,p.size*3))continue;const q=clamp(p.life/p.max,0,1),sparkX=p.x-(p.vx||0)*particleLag,sparkY=p.y-(p.vy||0)*particleLag;if(Visual.particle(ctx,p,sparkX,sparkY,q,sc))continue;if(p.kind==='spark'){ctx.fillStyle='#e8ab69';ctx.globalAlpha=q;const len=Math.max(3,p.size);ctx.fillRect(sparkX,sparkY,len,len*.5);}else if(p.kind==='marker'){ctx.globalAlpha=q*.65;ctx.strokeStyle=p.team<0?'#d9e9f2':COLORS[p.team];ctx.lineWidth=1.4/sc;ctx.beginPath();ctx.arc(sparkX,sparkY,p.size*(1.7-q),0,TAU);ctx.stroke();}else drawGlow(sparkX,sparkY,p.size*(p.kind==='blast'?3-1.8*q:1.5),q*(quality?1:.65));}ctx.restore();ctx.globalAlpha=1;
 if(mode==='cut'&&mouse.in){const p=screenToWorld(mouse.x,mouse.y),r=Number($('brush').value)||22;ctx.strokeStyle='#efc087';ctx.lineWidth=1.2/sc;ctx.setLineDash([5/sc,4/sc]);ctx.beginPath();ctx.arc(p.x,p.y,r,0,TAU);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#efc087';ctx.font=10/sc+'px ui-monospace,monospace';ctx.textAlign='center';ctx.fillText('STRUCTURAL CUTTER',p.x,p.y-r-10/sc);}if(mode==='deploy'&&mouse.in){const p=screenToWorld(mouse.x,mouse.y),type=$('shiptype').value,r=type==='taskforce'?500:type==='ramdrone'?RAM_DRONE.block*1.1:shipDefinition(deployTeam,type).r,clear=type==='ramdrone'?clearDroneAt(p.x,p.y,nearestSystem(p.x,p.y)):clearAt(p.x,p.y,r,false);ctx.strokeStyle=clear?COLORS[deployTeam]:'#dbbb7e';ctx.lineWidth=1.2/sc;ctx.setLineDash([9/sc,7/sc]);ctx.beginPath();ctx.arc(p.x,p.y,Math.max(r,20/sc),0,TAU);ctx.stroke();ctx.setLineDash([]);ctx.font=11/sc+'px system-ui';ctx.fillStyle=clear?'#d9eaf1':'#e5c98b';ctx.textAlign='center';ctx.fillText(type==='ramdrone'?(clear?'PLACE SUBLIGHT DRONES':'CHOOSE CLEAR SPACE INSIDE A SYSTEM'):(clear?'CLICK TO DEPLOY':'DEPLOYMENT USES NEAREST CLEAR SPACE'),p.x,p.y+r+25/sc);}

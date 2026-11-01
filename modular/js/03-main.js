@@ -1216,8 +1216,8 @@ function hullSprite(s){
  if(!v.sprite||v.dirty||v.sprite.cutaway!==cutaway||v.sprite.vfStyle!==style){
   // Both styles read the same physical material and health data. A switch
   // forces a repaint, so neither damaged nor repaired hulls can go stale.
-  const palette=ART_PALETTES[s.factionKey]||ART_PALETTES[factionChoice[s.team]];
-  v.sprite=style==='next'?NextGraphics.paintHull(v,s.team,cutaway,palette,surface,Components):paintHull(v,s.team,cutaway);
+  const palette=Components.paletteFor(v.blueprint?.faction||s.factionKey||factionChoice[s.team]);
+  v.sprite=style==='next'?NextGraphics.paintHull(v,s.team,cutaway,palette,surface,Components,s.model.hp):paintHull(v,s.team,cutaway);
   v.sprite.vfStyle=style;v.dirty=false;
  }
  return v.sprite;
@@ -1577,7 +1577,7 @@ drawSolarBodies(sc);ctx.strokeStyle='#60758822';ctx.lineWidth=1/sc;ctx.strokeRec
 for(const a of rocks){if(!visible(a.x,a.y,a.r))continue;if(a.r*sc<3){ctx.fillStyle='#64758465';ctx.fillRect(a.x,a.y,1.2/sc,1.2/sc);continue;}ctx.save();ctx.translate(a.x,a.y);ctx.rotate(a.angle);ctx.drawImage(voxelRock(a),-a.r*160/145,-a.r*160/145,a.r*320/145,a.r*320/145);ctx.restore();}drawFort(sc);drawWrecks(sc);
 drawShips(sc);drawTransfers(sc);drawStrategicUnits(sc);drawCombatGuides(sc);
 drawOrdnance(sc);
-if(nextGraphicsStyle==='next'&&NextGraphics)NextGraphics.drawEnergy(ctx,{enabled:true,ships,rounds,scale:sc,sim,cameraX:camera.x,cameraY:camera.y,viewWidth:cw,viewHeight:ch,createSurface:surface});
+if(nextGraphicsStyle==='next'&&NextGraphics)NextGraphics.drawEnergy(ctx,{enabled:combatPresentation,hits:hitEffects,rounds,scale:sc,cameraX:camera.x,cameraY:camera.y,viewWidth:cw,viewHeight:ch,reducedFlash:catastrophePrefs.reducedFlash,createSurface:surface});
 // Sparks, markers and glows use the same rendered time as hulls (see motionFraction).
 ctx.save();ctx.globalCompositeOperation='screen';const particleLag=motionLag(motionFraction());for(let pi=0;pi<particles.length;pi+=quality?1:3){const p=particles[pi];if(!visible(p.x,p.y,p.size*3))continue;const q=clamp(p.life/p.max,0,1),sparkX=p.x-(p.vx||0)*particleLag,sparkY=p.y-(p.vy||0)*particleLag;if(Visual.particle(ctx,p,sparkX,sparkY,q,sc))continue;if(p.kind==='spark'){ctx.fillStyle='#e8ab69';ctx.globalAlpha=q;const len=Math.max(3,p.size);ctx.fillRect(sparkX,sparkY,len,len*.5);}else if(p.kind==='marker'){ctx.globalAlpha=q*.65;ctx.strokeStyle=p.team<0?'#d9e9f2':COLORS[p.team];ctx.lineWidth=1.4/sc;ctx.beginPath();ctx.arc(sparkX,sparkY,p.size*(1.7-q),0,TAU);ctx.stroke();}else drawGlow(sparkX,sparkY,p.size*(p.kind==='blast'?3-1.8*q:1.5),q*(quality?1:.65));}ctx.restore();ctx.globalAlpha=1;
 if(mode==='cut'&&mouse.in){const p=screenToWorld(mouse.x,mouse.y),r=Number($('brush').value)||22;ctx.strokeStyle='#efc087';ctx.lineWidth=1.2/sc;ctx.setLineDash([5/sc,4/sc]);ctx.beginPath();ctx.arc(p.x,p.y,r,0,TAU);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#efc087';ctx.font=10/sc+'px ui-monospace,monospace';ctx.textAlign='center';ctx.fillText('STRUCTURAL CUTTER',p.x,p.y-r-10/sc);}if(mode==='deploy'&&mouse.in){const p=screenToWorld(mouse.x,mouse.y),type=$('shiptype').value,r=type==='taskforce'?500:type==='ramdrone'?RAM_DRONE.block*1.1:shipDefinition(deployTeam,type).r,clear=type==='ramdrone'?clearDroneAt(p.x,p.y,nearestSystem(p.x,p.y)):clearAt(p.x,p.y,r,false);ctx.strokeStyle=clear?COLORS[deployTeam]:'#dbbb7e';ctx.lineWidth=1.2/sc;ctx.setLineDash([9/sc,7/sc]);ctx.beginPath();ctx.arc(p.x,p.y,Math.max(r,20/sc),0,TAU);ctx.stroke();ctx.setLineDash([]);ctx.font=11/sc+'px system-ui';ctx.fillStyle=clear?'#d9eaf1':'#e5c98b';ctx.textAlign='center';ctx.fillText(type==='ramdrone'?(clear?'PLACE SUBLIGHT DRONES':'CHOOSE CLEAR SPACE INSIDE A SYSTEM'):(clear?'CLICK TO DEPLOY':'DEPLOYMENT USES NEAREST CLEAR SPACE'),p.x,p.y+r+25/sc);}
