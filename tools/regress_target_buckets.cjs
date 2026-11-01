@@ -9,7 +9,7 @@ assert.ok(candidate.includes('for(const bucket of buckets)for(const o of bucket)
 const gridSource=source.slice(source.indexOf('class Grid{'),source.indexOf('// Radius-aware static broadphase:'));
 function context(code){
  // This oracle pins classic teamwork; new support priorities have their own gates.
- const ctx={V2Core,Frontline,teamworkTargetContext:()=>null,labMode:false,doctrineCommitment:false,frontlineCommitment:true,gameEdition:'v3',experience:{squadrons:true,pilots:'tactical'},factionChoice:['aegis','xenohive'],claims:new Map(),warCounters:{intercepts:0},scanScratch:[],scanBucketScratch:[],v2Engine:{queryCache:false},CARRIER_CLASSES:new Set(['carrier','flagship','bastion']),sensorRange:s=>s.d.sensor,pilotDoctrine:s=>s.noDoctrine?null:{bomberBias:.65,screenBias:.75},doctrineKey:s=>s.factionKey};
+ const ctx={simulationNextEnabled:false,V2Core,Frontline,teamworkTargetContext:()=>null,labMode:false,doctrineCommitment:false,frontlineCommitment:true,gameEdition:'v3',experience:{squadrons:true,pilots:'tactical'},factionChoice:['aegis','xenohive'],claims:new Map(),warCounters:{intercepts:0},scanScratch:[],scanBucketScratch:[],v2Engine:{queryCache:false},CARRIER_CLASSES:new Set(['carrier','flagship','bastion']),sensorRange:s=>s.d.sensor,pilotDoctrine:s=>s.noDoctrine?null:{bomberBias:.65,screenBias:.75},doctrineKey:s=>s.factionKey};
  vm.createContext(ctx);vm.runInContext(gridSource+'\nthis.tactical=new Grid(900);\n'+code,ctx);return ctx;
 }
 const a=context(candidate),b=context(flat),c=context(old),contexts=[a,b,c];
