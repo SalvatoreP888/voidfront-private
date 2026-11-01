@@ -11,7 +11,7 @@ const screen=async label=>{const file=path.join(directory,name.replace('.json','
 try{
  await page.setViewport({width:1440,height:900});await gotoApp(page,evidence.url);await waitAppReady(page);await selectComputeBackend(page,'cpu');await selectRenderBackend(page,'canvas');await page.evaluate(()=>vf().__test.pause(true));
  const catalog=await page.evaluate(()=>({factions:vf().__v3.factions().map(f=>({key:f.key,classes:f.classes})),sides:['humanFaction','enemyFaction'].map(id=>[...document.getElementById(id).options].map(o=>o.value)),parts:Object.keys(VFFrontier.weapons).map(k=>({kind:k,name:VFComponents.catalog[k].name}))}));
- record('Twenty-five factions, eight editable Frontier ships and four catalogue weapons available on both battle sides',catalog.factions.length===25&&catalog.factions.find(f=>f.key==='frontier')?.classes.length===8&&catalog.sides.every(s=>s.includes('frontier'))&&catalog.parts.length===4,catalog);
+ record('Twenty-six factions including Grave Tide, eight editable Frontier ships and four catalogue weapons available on both battle sides',catalog.factions.length===26&&catalog.factions.some(f=>f.key==='gravetide')&&catalog.factions.find(f=>f.key==='frontier')?.classes.length===8&&catalog.sides.every(s=>s.includes('frontier'))&&catalog.parts.length===4,catalog);
  for(const team of [0,1]){
   const row=await page.evaluate(async team=>{
    const g=vf(),t=g.__test,v=g.__v3;await v.start({...v.configuration(),defender:team?'aegis':'frontier',attacker:team?'frontier':'aegis',seed:64001,production:false,reinforceDefender:false,reinforceAttacker:false,customFactions:[],scene:undefined,rules:v.defaultRules()});t.pause(true);

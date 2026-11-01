@@ -656,6 +656,9 @@
       }
       if(a.winner!==null){var resolving=doc.rounds.some(p=>!p._gone&&!p._intercepted)||(extras.catastropheState&&extras.catastropheState.queue||[]).length>0;for(var body of doc.ships.concat(doc.wrecks)){var c=body.catastrophe;if(body.nukeInbound&&body.nukeInbound.t>0||body.alive&&!body.isWreck&&body.dotHits?.some(d=>d.left>0&&d.damage>0)||c&&(c.reactors.some(r=>r.status==='failing'&&r.charge>0)||c.magazines.some(r=>r.status==='failing'&&r.reserve>0)||body.isWreck&&c.engines.some(r=>r.status!=='spent'&&r.charge>0&&r.health>=.25)))resolving=true;}if(resolving)arenaError('arena outcome has unresolved physical ordnance');}
     }
+    var nextSimulation=extras.v2 && extras.v2.simulationNext;
+    if(nextSimulation!==rules.simulationNext || nextSimulation!==undefined && nextSimulation!=='simulation-next-v1')fail('VF_SAVE_SIMULATION_NEXT','incompatible Simulation Next rules');
+    if(nextSimulation!==undefined && (extras.v2.edition!=='v3' || rules.components!==true || rules.thrusters!==true || rules.pilots!=='tactical'))fail('VF_SAVE_SIMULATION_NEXT','Simulation Next requires V3 thrusters and tactical pilots');
     var spentHulks=extras.v2 && extras.v2.spentHulks;
     if(spentHulks!==rules.spentHulks || spentHulks!==undefined && spentHulks!=='spent-hulks-v1')fail('VF_SAVE_SPENT_HULKS','incompatible spent hull cleanup');
     if(spentHulks!==undefined && (extras.v2.edition!=='v3' || rules.components!==true))fail('VF_SAVE_SPENT_HULKS','spent hull cleanup requires V3 physical component ships');
@@ -1426,7 +1429,12 @@
     if (Array.isArray(G.nextWave) && st.nextWave) replaceArray(st.nextWave, G.nextWave);
     if (st.warCounters && G.warCounters) assignInto(st.warCounters, G.warCounters);
     if (st.factionChoice && G.factionChoice) assignInto(st.factionChoice, G.factionChoice);
-    if (st.options && G.options) assignInto(st.options, G.options);
+    if (st.options && G.options) {
+      assignInto(st.options, G.options);
+      // Optional presentation settings must not appear in historical saves
+      // simply because the current application has a newer default.
+      if (!Object.prototype.hasOwnProperty.call(G.options, 'spectacle')) delete st.options.spectacle;
+    }
     if (st.debrisCleanup && G.debris) assignInto(st.debrisCleanup, G.debris);
     if (st.destruction && G.destruction) assignInto(st.destruction, G.destruction);
     if (st.combatStats && G.combat) assignInto(st.combatStats, G.combat);

@@ -1,0 +1,89 @@
+name: unified-integration
+on:
+  push:
+    branches: [codex/simulation-next-rebuild-2026-11-01]
+    paths:
+      - tools/unified-stage/**
+      - tools/unified-gpu-harness.mjs
+      - .github/workflows/unified-integration.yml
+permissions:
+  contents: read
+jobs:
+  validate-source:
+    if: github.repository == 'SalvatoreP888/voidfront-private' && github.ref == 'refs/heads/codex/simulation-next-rebuild-2026-11-01'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: codex/simulation-next-rebuild-2026-11-01
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - name: Verify exact source transfer and canonical standalone
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          python3 tools/unified-stage/apply.py
+          python3 tools/build_monolith.py --manifest tools/build_manifest.json
+          python3 tools/build_monolith.py --check
+          node --check modular/js/03-main.js
+          node --check modular/js/44-unified-compute.js
+          node --check modular/js/45-weapon-art.js
+          node tools/regress_simulation_next.cjs
+          node tools/regress_graphics_next.cjs
+          npm ci --prefix tools --ignore-scripts
+      - name: All factions, physical weapon presentation, default UI and saved rules
+        run: |
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          node tools/regress_simulation_next_browser.mjs
+          node tools/regress_graphics_next_browser.mjs
+          node tools/regress_simulation_next_ui.mjs
+          node tools/regress_unified_presentation.mjs
+          mkdir -p _scratch/vf067
+          git archive 56f3435ae8af4d880cf8948b33dde38794fc5451 modular | tar -x -C _scratch/vf067
+          node tools/regress_unified_legacy_arena.mjs
+      - name: Actual WebGPU execution, physical oracle and device-loss fallback
+        run: |
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          VF_SERVE_ROOT="$PWD/modular" node tools/serve.mjs 8742 > /tmp/voidfront-unified.log 2>&1 &
+          node tools/wait_server.mjs http://127.0.0.1:8742/
+          VF_BASE_URL=http://127.0.0.1:8742/ node tools/regress_unified_gpu.mjs
+      - name: Isolated old-versus-new CPU performance and identical-build control
+        run: |
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          git show ae67941ac1c1d11d266e6fe4bcb1b7a15614efd2:Voidfront_Ancients_Ascendant.html > _scratch/unified-baseline.html
+          export VF_BASELINE_FILE=_scratch/unified-baseline.html
+          VF_NULL=1 VF_REPEAT=5 VF_SIZES=500 VF_STEPS=180 VF_OUTPUT=_scratch/unified/ci-null-control.json node tools/benchmark_unified.mjs
+          VF_REPEAT=5 VF_SIZES=200,500,1000 VF_STEPS=180 VF_OUTPUT=_scratch/unified/ci-cpu-benchmark.json node tools/benchmark_unified.mjs
+      - name: Commit validated integration to review branch only
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+        run: |
+          test "$(git ls-remote origin refs/heads/codex/simulation-next-rebuild-2026-11-01 | cut -f1)" = "$EXPECTED_SHA"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add modular/index.html modular/js/03-main.js modular/js/08-v2-ui.js modular/js/21-combat-presentation.js modular/js/33-sci-fi-fleets.js modular/js/34-sci-fi-arsenal.js modular/js/43-simulation-next.js modular/js/44-unified-compute.js modular/js/45-weapon-art.js tools/build_monolith.py tools/build_manifest.json tools/regress_simulation_next_browser.mjs tools/regress_simulation_next_ui.mjs tools/regress_unified_gpu.mjs tools/benchmark_unified.mjs Voidfront_Ancients_Ascendant.html
+          git commit -m 'feat(unified): default GPU flight, shields and integrated physical weapon presentation'
+          git push origin HEAD:refs/heads/codex/simulation-next-rebuild-2026-11-01
+          git rev-parse HEAD > _scratch/unified/validated-commit.txt
+      - name: Preserve source and evidence even when validation fails
+        if: always()
+        run: |
+          mkdir -p _scratch/unified
+          git diff --stat > _scratch/unified/source-diff-stat.txt
+          git diff > _scratch/unified/source-delta.patch
+          tar -czf _scratch/unified/tested-source.tar.gz modular tools/build_monolith.py tools/build_manifest.json tools/regress_unified_gpu.mjs Voidfront_Ancients_Ascendant.html 2>/dev/null || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: unified-integration-evidence
+          path: |
+            _scratch/unified/
+            _scratch/simulation-next/
+            _scratch/graphics-next/
+          retention-days: 7

@@ -11,7 +11,7 @@ function extract(source,name){
  throw Error('Unterminated function '+name);
 }
 function context(source,compactFighters=false){
- const ctx={sciFiEnabled:false,compactFighters,capitalAdvanceEnabled:false,arenaState:null,componentFleet:true,labMode:false,gameEdition:'v3',experience:{agileFighters:true,pilots:'tactical'},sim:0,warshipCombat:true,warCounters:{formationRegroups:0},V2Core,CapitalTactics,
+ const ctx={simulationNextEnabled:false,sciFiEnabled:false,compactFighters,capitalAdvanceEnabled:false,arenaState:null,componentFleet:true,labMode:false,gameEdition:'v3',experience:{agileFighters:true,pilots:'tactical'},sim:0,warshipCombat:true,warCounters:{formationRegroups:0},V2Core,CapitalTactics,
   dist:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp:(x,a,b)=>Math.max(a,Math.min(b,x)),angdiff:(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b)),
   shipPilot:s=>s.pilot,pilotDoctrine:s=>s.doctrine,squadronGoal:()=>null,machineCombatGoal:()=>null,doctrineCombatGoal:()=>null};
  vm.createContext(ctx);vm.runInContext(['arenaActive','compactFighterGoal','humanCombatGoal','legacyPilotCombatGoal','capitalLineEligible','capitalCombatGoal','pilotCombatGoal','fighterAttackGoal'].filter(n=>source.includes('function '+n+'(')).map(n=>extract(source,n)).join('\n'),ctx);return ctx;

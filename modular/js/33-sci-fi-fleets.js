@@ -24,7 +24,7 @@
  function validateSnapshot(input){
   if(!input||typeof input!=='object'||Array.isArray(input)||input.version!==VERSION||Object.keys(input).some(k=>!['version','freeworlds','sporehost','conclave','gravetide'].includes(k)))throw Error('Invalid science-fiction arsenal state.');
   for(const key of ['freeworlds','sporehost','conclave']){if(!Object.hasOwn(input,key))throw Error('A fleet controller is missing.');modules[key].validate(input[key]);}
-  modules.gravetide.validate(input.gravetide??modules.gravetide.empty());return JSON.parse(JSON.stringify({...input,gravetide:input.gravetide??modules.gravetide.empty()}));
+  modules.gravetide.validate(input.gravetide??modules.gravetide.empty());return JSON.parse(JSON.stringify(input));
  }
  function definition(key,base,type){return moduleForFaction(key)?.definition(base,type)||base;}
  function nativeScale(ship){return moduleForFaction(ship.factionKey)?.nativeScale(ship)||1;}
