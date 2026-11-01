@@ -8,9 +8,5 @@ assert hashlib.sha256(compressed).hexdigest()=='8a65f6aaa623ef7a618432384d8e37c8
 patch=gzip.decompress(compressed);assert len(patch)==87291
 path=Path('_scratch/unified-source.patch');path.parent.mkdir(exist_ok=True);path.write_bytes(patch)
 subprocess.run(['git','apply','--check',str(path)],check=True);subprocess.run(['git','apply',str(path)],check=True)
-runpy.run_path('tools/unified-stage/refine.py',run_name='__main__')
-runpy.run_path('tools/unified-stage/diagnostic-patch.py',run_name='__main__')
-p=Path('.github/workflows/unified-integration.yml');s=p.read_text();old='VF_BASE_URL=http://127.0.0.1:8742/ node tools/regress_unified_gpu.mjs';assert s.count(old)==1
-# Workflow steps have already been loaded by Actions; run diagnosis from the test.
-p=Path('tools/regress_unified_gpu.mjs');s=p.read_text();s="import './unified-stage/diagnose.mjs';\n"+s;p.write_text(s)
-print('Verified source and precise refinements applied; GPU gate still requires real execution.')
+for script in ['refine.py','diagnostic-patch.py','compiler-fix.py']:runpy.run_path('tools/unified-stage/'+script,run_name='__main__')
+print('Verified source and precise refinements applied; GPU gate requires actual startup and execution.')

@@ -1,0 +1,3 @@
+from pathlib import Path
+p=Path('modular/js/44-unified-compute.js');s=p.read_text();assert s.count('let target=sign(error)')==1;s=s.replace('let target=sign(error)','let targetRate=sign(error)').replace('(target-s.v[3]-impact)','(targetRate-s.v[3]-impact)');p.write_text(s)
+p=Path('tools/regress_unified_gpu.mjs');s=p.read_text();old="['--enable-logging=stderr','--enable-unsafe-webgpu','--enable-features=Vulkan','--use-angle=vulkan','--use-vulkan=swiftshader','--use-webgpu-adapter=swiftshader','--disable-vulkan-surface']";new="['--enable-logging=stderr','--enable-unsafe-webgpu','--use-angle=swiftshader','--use-webgpu-adapter=swiftshader']";assert s.count(old)==1;s=s.replace(old,new);s=s.replace("import './unified-stage/diagnose.mjs';\n",'');p.write_text(s)
