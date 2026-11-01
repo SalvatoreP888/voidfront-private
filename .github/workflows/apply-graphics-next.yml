@@ -1,0 +1,64 @@
+name: graphics-next-validation
+on:
+  push:
+    branches: [codex/graphics-next-rebuild-2026-11-01]
+    paths:
+      - tools/upgrade_graphics_next.py
+      - .github/workflows/apply-graphics-next.yml
+permissions:
+  contents: read
+jobs:
+  validate-and-commit:
+    if: github.repository == 'SalvatoreP888/voidfront-private' && github.ref == 'refs/heads/codex/graphics-next-rebuild-2026-11-01'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: codex/graphics-next-rebuild-2026-11-01
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - name: Refuse moved branches, apply exact-anchor changes
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          python3 tools/upgrade_graphics_next.py
+          python3 tools/build_monolith.py --manifest tools/build_manifest.json
+          python3 tools/build_monolith.py --check
+          node --check modular/js/03-main.js
+          node tools/regress_graphics_next.cjs
+          npm ci --prefix tools --ignore-scripts
+      - name: Real Canvas coverage and historical save preservation
+        run: |
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          node tools/regress_graphics_next_browser.mjs
+          mkdir -p _scratch/vf063
+          git archive 169e760e208667c52d5ed3dc73c4dce761238bb3 modular | tar -x -C _scratch/vf063
+          VF_SERVE_ROOT="$PWD/modular" node tools/serve.mjs 8742 > /tmp/vf-current.log 2>&1 &
+          VF_SERVE_ROOT="$PWD/_scratch/vf063/modular" node tools/serve.mjs 8754 > /tmp/vf-old.log 2>&1 &
+          node tools/wait_server.mjs http://127.0.0.1:8742/ http://127.0.0.1:8754/
+          VF_BASE_URL=http://127.0.0.1:8742/ VF_FRONTIER_REFERENCE_URL=http://127.0.0.1:8754/ node tools/regress_frontier.mjs
+      - name: Commit only validated sources and generated artifacts to review branch
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+        run: |
+          test "$(git ls-remote origin refs/heads/codex/graphics-next-rebuild-2026-11-01 | cut -f1)" = "$EXPECTED_SHA"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add modular/js/03-main.js modular/js/05-save-codec.js modular/js/42-graphics-next.js tools/regress_frontier.mjs tools/build_manifest.json Voidfront_Ancients_Ascendant.html
+          git commit -m 'fix(graphics): qualify all hulls, preserve old saves, and use physical effect positions'
+          git push origin HEAD:refs/heads/codex/graphics-next-rebuild-2026-11-01
+          git rev-parse HEAD > _scratch/graphics-next/validated-commit.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: graphics-next-validation
+          path: |
+            _scratch/graphics-next/
+            _scratch/vf064/
+          retention-days: 7
