@@ -54,14 +54,18 @@ function torque(angle,heading,omega,maxTurn,inertia,authority,dt,heavy=false){
 
 // Factor applied AFTER the legacy faction/role/overkill weights, and only to
 // contacts the host's sensors have actually observed.
-function targetFactor(s,t){
- const dx=t.x-s.x,dy=t.y-s.y,distance=Math.hypot(dx,dy)||1,range=Math.max(1,finite(s.d?.range,1));
- const closing=((s.vx-t.vx)*dx+(s.vy-t.vy)*dy)/distance;
- const outside=Math.max(0,distance-range)/range;
- const chase=outside*(closing<0?1.1:.35);
+function targetFactor(s,t,distanceSquared=null){
+ // Reuse the broadphase candidate's squared distance. Avoid expensive
+ // trigonometric angle wrapping and roots for already-in-range contacts.
+ const dx=t.x-s.x,dy=t.y-s.y,d2=distanceSquared??(dx*dx+dy*dy),range=Math.max(1,finite(s.d?.range,1));
+ const outside=d2>range*range?(Math.sqrt(d2)-range)/range:0;
+ const closingNumerator=(s.vx-t.vx)*dx+(s.vy-t.vy)*dy;
+ const chase=outside*(closingNumerator<0?1.1:.35);
  let exposure=1;
- if(t.shieldBanks?.length===4){
-  const sector=Math.floor((wrap(Math.atan2(s.y-t.y,s.x-t.x)-t.angle)+Math.PI/4+Math.PI*2)/(Math.PI/2))%4;
+ if(t.shieldBanks?.length===4&&Number.isFinite(t.angle)){
+  const ax=s.x-t.x,ay=s.y-t.y,ca=Math.cos(t.angle),sa=Math.sin(t.angle);
+  const forward=ax*ca+ay*sa,starboard=ay*ca-ax*sa;
+  const sector=Math.abs(forward)>=Math.abs(starboard)?(forward>=0?0:2):(starboard>=0?1:3);
   const bank=t.shieldBanks[sector];
   if(bank?.cap>0)exposure=.72+.28*clamp(bank.online===false?0:bank.energy/bank.cap,0,1);
  }

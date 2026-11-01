@@ -12,6 +12,7 @@ const unifiedDefault=!new URLSearchParams(location.search).has('legacy');let nex
 const SimulationNext=window.VFSimulationNext;
 let simulationNextEnabled=unifiedDefault;
 const nextSimStats={aims:0,flight:0,decisions:0,contacts:0};
+const nextAimCache=new WeakMap(); // disposable COM cache, never saved
 const NEXT_SIM_REASON='Unified simulation: GPU mounted-thruster allocation, flight integration and shield recharge; host tactical AI, exact material impacts and ordered convex contacts. CPU compatibility fallback preserves all systems.';
 const CapitalTactics=window.VFCapitalTactics;let capitalAdvanceEnabled=true;const SPENT_HULKS_VERSION='spent-hulks-v1';let spentHulksEnabled=true;const capitalFixedMounts=new WeakMap();
 let fighterSafetyEnabled=true,fighterBlastersEnabled=true,hullDesignsEnabled=true,nukesEnabled=false;
@@ -1259,9 +1260,21 @@ const rockSprites=new Map(),shipSprites=new Map();let background=null,stars=[];
 function updateGroups(){for(const gr of groups){let n=0,x=0,y=0,vx=0,vy=0,alert=0;for(const s of gr.members){if(!s.alive||s.transit)continue;n++;x+=s.x;y+=s.y;vx+=s.vx;vy+=s.vy;if(s.battle)alert++;}if(n){gr.x=x/n;gr.y=y/n;gr.vx=vx/n;gr.vy=vy/n;gr.alert=alert/n;}}}
 function aimVector(s,t,speed,mx=s.x,my=s.y){
  if(simulationNextEnabled){
-  const point=catastropheEnabled||exoticsEnabled?expansionPointVelocity(s,{x:mx,y:my}):{x:s.vx,y:s.vy};
+  // Reuse the physical COM transform for all mounts sharing a ship pose.
+  // A collision/impact can change angular velocity inside this tick.
+  let vx=s.vx,vy=s.vy;
+  if(catastropheEnabled||exoticsEnabled){
+   const omega=expansionAngularVelocity(s),angle=s.angle,comX=s.comX||0,comY=s.comY||0,aroundCOM=!!(s.isWreck||thrusterPhysics&&s.componentState);
+   let c=nextAimCache.get(s);
+   if(!c||c.tick!==tick||c.x!==s.x||c.y!==s.y||c.angle!==angle||c.comX!==comX||c.comY!==comY||c.aroundCOM!==aroundCOM){
+    const ca=aroundCOM?Math.cos(angle):1,sa=aroundCOM?Math.sin(angle):0;
+    c={tick,x:s.x,y:s.y,angle,comX,comY,aroundCOM,cx:s.x+(aroundCOM?ca*comX-sa*comY:0),cy:s.y+(aroundCOM?sa*comX+ca*comY:0)};
+    nextAimCache.set(s,c);
+   }
+   vx-=omega*(my-c.cy);vy+=omega*(mx-c.cx);
+  }
   nextSimStats.aims++;
-  return SimulationNext.intercept(t.x-mx,t.y-my,t.vx-point.x,t.vy-point.y,speed,battlePacing?120:40);
+  return SimulationNext.intercept(t.x-mx,t.y-my,t.vx-vx,t.vy-vy,speed,battlePacing?120:40);
  }
 const dx=t.x-mx,dy=t.y-my,rvx=t.vx-s.vx,rvy=t.vy-s.vy;const A=rvx*rvx+rvy*rvy-speed*speed,B=2*(dx*rvx+dy*rvy),C=dx*dx+dy*dy;let time=0;if(Math.abs(A)<1e-8){if(Math.abs(B)>1e-8)time=-C/B;}else{const disc=B*B-4*A*C;if(disc>=0){const r=Math.sqrt(disc),t1=(-B-r)/(2*A),t2=(-B+r)/(2*A);time=t1>0&&t2>0?Math.min(t1,t2):Math.max(t1,t2);}}time=clamp(time,0,battlePacing?120:40);const a=Math.atan2(dy+rvy*time,dx+rvx*time);return{angle:a,time};}
 function lineBlocked(x,y,ex,ey,r=1){return !!staticHit(x,y,ex,ey,r);}
@@ -1836,7 +1849,7 @@ function scanTarget(s){
   if(weightContext)w*=Frontline.contactWeight(weightContext,o);
   if(teamContext)w*=Teamwork.targetWeight(teamContext,o);
   const reservation=claims.get(o.id)||0;
-  const val=dd*w*(.75+.25*o.structure)*(1+Math.max(0,reservation-o.hp*.75)/Math.max(80,o.hp))*(simulationNextEnabled?SimulationNext.targetFactor(s,o):1);
+  const val=dd*w*(.75+.25*o.structure)*(1+Math.max(0,reservation-o.hp*.75)/Math.max(80,o.hp))*(simulationNextEnabled?SimulationNext.targetFactor(s,o,dd):1);
   if(val<score){score=val;best=o;}
  }
  if(best){claims.set(best.id,(claims.get(best.id)||0)+s.d.damage*.9);if(best.type==='bomber'&&s.type==='fighter')warCounters.intercepts++;}
@@ -2465,7 +2478,7 @@ function separateNextShips(){
   for(const a of ships){
    if(!a.alive||a.transit||a.warp>0)continue;
    for(const b of sg.nearHull(a.x,a.y,a.r+MAX_R+4,a.r+2,nextContactCandidates)){
-    if(b.id<=a.id||!b.alive||b.transit||b.warp>0||Math.hypot(b.x-a.x,b.y-a.y)>a.r+b.r+2)continue;
+    if(b.id<=a.id||!b.alive||b.transit||b.warp>0||(b.x-a.x)**2+(b.y-a.y)**2>(a.r+b.r+2)**2)continue;
     const hit=SimulationNext.manifold(SimulationNext.worldHull(a,hullData(a)),SimulationNext.worldHull(b,hullData(b)));
     if(!hit)continue;
     const result=SimulationNext.resolve(a,b,hit);contacts++;nextSimStats.contacts++;
