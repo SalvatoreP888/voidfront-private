@@ -30,6 +30,7 @@ ship as Release assets instead of tracked files.
 > `LICENSE_DEFERRED.md` — **do not redistribute** until the owner picks one.
 
 Current implementation and qualification limits: [current status](docs/VF_STATUS.md).
+Experimental graphics overhaul and staged acceptance gates: [Graphics Next](docs/GRAPHICS_NEXT.md).
 Fleet creation, battle composition and trials: [Fleet Studio guide](docs/FLEET_STUDIO.md).
 Destruction and new factions: [expansion guide](docs/DRAMATIC_DESTRUCTION.md).
 Small fighters and cinematic jumps: [sandbox spectacle guide](docs/SANDBOX_SPECTACLE.md).
