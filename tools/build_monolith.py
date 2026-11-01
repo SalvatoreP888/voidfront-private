@@ -88,6 +88,7 @@ INPUTS = [
     ("js", "js/39-capital-tactics.js", '<script src="{rel}"></script>'),
     ("js", "js/40-arena-armadas.js", '<script src="{rel}"></script>'),
     ("js", "js/42-graphics-next.js", '<script src="{rel}"></script>'),
+    ("js", "js/43-simulation-next.js", '<script src="{rel}"></script>'),
     ("js", "js/03-main.js", '<script src="{rel}"></script>'),
     ("js", "js/08-v2-ui.js", '<script src="{rel}"></script>'),
     ("js", "js/11-shipyard-ui.js", '<script src="{rel}"></script>'),
