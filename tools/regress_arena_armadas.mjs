@@ -89,7 +89,20 @@ try{
  if(process.env.VF_ARMADA_REFERENCE_URL){
   await gotoApp(page,process.env.VF_ARMADA_REFERENCE_URL);await ready();const legacy=await page.evaluate(async()=>{const v=vf().__v3,t=vf().__test;await v.start({...v.configuration(),map:'open-space',scene:undefined,defender:'aegis',attacker:'dominion',seed:79321});t.pause(true);t.step(30);const saved=await v.capture();t.step(120);return{saved,control:await v.capture()};});
   await gotoApp(page,url);await ready();await page.evaluate(d=>vf().__v3.load(d),legacy.saved);await page.evaluate(()=>vf().__test.step(120));
-  check('Frozen arena-v2 archive retains its complete ordered 120-tick future',hash(legacy.control)===hash(await page.evaluate(()=>vf().__v3.capture())));
+  const archivedFuture=await page.evaluate(()=>vf().__v3.capture()),frozenOk=hash(legacy.control)===hash(archivedFuture);
+  if(!frozenOk){
+   const differences=[];const compare=(a,b,p)=>{
+    if(differences.length>=40)return;
+    if(a===b)return;
+    if(a===null||b===null||typeof a!==typeof b||typeof a!=='object'){differences.push({path:p,original:a,loaded:b});return;}
+    for(const key of new Set([...Object.keys(a),...Object.keys(b)])){if(key==='_staticMark')continue;compare(a[key],b[key],p+'/'+key);if(differences.length>=40)break;}
+   };
+   compare(normalize(legacy.control),normalize(archivedFuture),'');
+   const diagnostics={originalDigest:hash(legacy.control),loadedDigest:hash(archivedFuture),differences};
+   evidence.archivedFutureDifference=diagnostics;
+   fs.writeFileSync(evidencePath(name.replace(/\.json$/,'-archived-diff.json')),JSON.stringify(diagnostics,null,2)+'\n');
+  }
+  check('Frozen arena-v2 archive retains its complete ordered 120-tick future',frozenOk,evidence.archivedFutureDifference||null);
   check('Loaded historical arena keeps its old version and blocked reinforcements',await page.evaluate(()=>{const g=vf().__v3,t=vf().__test,n=t.state().ships.length;t.deployAt(0,'frigate',1,71000,42000);return g.status().arena.version===2&&t.state().ships.length===n&&document.getElementById('deploy').disabled;}));
  }else reporter.skip('Actual arena-v2 reference','Set VF_ARMADA_REFERENCE_URL');
  const completed=await page.evaluate(async()=>{const v=vf().__v3,t=vf().__test,bp=vf().__shipyard.preset('aegis','frigate');await v.start({...v.configuration(),map:'open-space',defender:'aegis',attacker:'aegis',scene:{version:1,formation:'line',distance:1000,teams:[[{blueprint:bp,count:1}],[{blueprint:bp,count:1}]]}});t.pause(true);for(const s of t.state().ships)if(s.team===1)s.alive=false;t.__save.syncRoster(t.state().ships);t.step(1);const before=await v.capture();t.deployAt(1,'fighter',1,71000,42000);return{before,after:await v.capture(),disabled:document.getElementById('deploy').disabled};});
