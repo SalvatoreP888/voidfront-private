@@ -1426,7 +1426,12 @@
     if (Array.isArray(G.nextWave) && st.nextWave) replaceArray(st.nextWave, G.nextWave);
     if (st.warCounters && G.warCounters) assignInto(st.warCounters, G.warCounters);
     if (st.factionChoice && G.factionChoice) assignInto(st.factionChoice, G.factionChoice);
-    if (st.options && G.options) assignInto(st.options, G.options);
+    if (st.options && G.options) {
+      assignInto(st.options, G.options);
+      // Optional presentation settings must not appear in historical saves
+      // simply because the current application has a newer default.
+      if (!Object.prototype.hasOwnProperty.call(G.options, 'spectacle')) delete st.options.spectacle;
+    }
     if (st.debrisCleanup && G.debris) assignInto(st.debrisCleanup, G.debris);
     if (st.destruction && G.destruction) assignInto(st.destruction, G.destruction);
     if (st.combatStats && G.combat) assignInto(st.combatStats, G.combat);

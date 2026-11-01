@@ -652,7 +652,7 @@ html,body{margin:0;background:#050b10;color:#d7e2e4;min-height:100%;font-family:
 <label for="simulationSelect" class="hint">Compute backend</label><select id="simulationSelect"><option value="auto">Auto — tested + timed</option><option value="webgpu">Prefer WebGPU compute</option><option value="cpu">CPU — compatibility</option></select>
 <div id="simulationStatus" class="compute-status" role="status">CHECKING COMPUTE…</div><div id="simulationDetail" class="hint">The existing game remains playable while the device is checked.</div>
 <div class="two"><button id="retryCompute">Run device checks</button><button id="computeDiagnostics">Save diagnostics</button></div>
-<details class="compute-details"><summary>Processing + compatibility</summary><p id="simulationCoverage" class="hint"></p><p class="hint">Auto runs device tests and three motion-timing trials. It keeps the faster path for the opening fleet. Prefer WebGPU overrides timing, not safety checks. Failed jobs fall back without resetting the battle; input is queued during readbacks.</p><p class="hint">Parallel contacts can change individual battle outcomes. GPU speed depends on the device; selecting 30× does not guarantee 30× throughput.</p><div id="simulationTests" class="mono">DEVICE TESTS NOT YET RUN</div></details></section><section class="section renderer-panel"><div class="section-title">GRAPHICS BACKEND</div><label for="rendererSelect">Renderer</label><select id="rendererSelect"><option value="auto">Auto · prefer WebGPU</option><option value="webgpu">WebGPU</option><option value="canvas">Canvas 2D · compatibility</option></select><div id="rendererStatus" role="status" aria-live="polite">CANVAS 2D ACTIVE</div><div id="rendererDetail">Checking WebGPU availability…</div><button id="retryGPU" type="button" hidden>Retry WebGPU</button><div class="hint">Switch renderers without restarting. Simulation Engine independently controls GPU computation; the reference rules remain available.</div></section><section class="section warpanel"><div class="section-title">SOLAR DEFENSE COMMAND</div><div id="earthStatus" class="earth-state mono">EARTH DEFENSE ONLINE</div><div class="war-sub mono" id="warWave">HIVE WAVE 1</div><div class="war-count mono" id="heldSites">17 STRONGHOLDS</div><label class="hint" for="siteSelect">Selected stronghold</label><select id="siteSelect"></select><div id="siteStatus" class="site-status mono"></div><div class="two"><button id="focusSite">Inspect base</button><button id="sendSite">Send selected</button></div><div id="siteBenefit" class="hint"></div><details class="site-details"><summary>Stronghold network</summary><div id="siteList"></div></details><label class="hint" for="humanFaction">Defending faction</label><select id="humanFaction"><option value="aegis">Terran Aegis</option><option value="martian">Martian Compact</option><option value="helios">Helios Combine</option><option value="nomad">Nomad Flotilla</option><option value="aurora">Aurora Covenant · ion guardians</option><option value="militia">The Militia · civilian swarm</option><option value="federation">Starfleet Concord</option><option value="imperium">Gilded Covenant</option></select><label class="hint" for="enemyFaction">Attacking faction</label><select id="enemyFaction"><option value="xenohive">Xenohive</option><option value="machine">Machine Intelligence</option><option value="reavers">Reaver Clans</option><option value="choir">Void Choir</option><option value="crystal">Crystalline Swarm</option><option value="pirates">Pirate Freebooters</option></select><p class="hint">Changing either faction restarts the sector.</p><div id="factionBlurb" class="hint">Choose a defender and invader. Each faction changes colors, names, wave composition, and strategic behavior.</div><div id="militiaBrief" class="militia-brief" hidden><span class="militia-tag">CIVILIAN DEFENSE NETWORK</span><strong>Everyone has a home to defend.</strong><p>Patched shuttles, cargo haulers, salvage tugs and mining cruisers. Fragile hulls, shallow shields, and volunteer wings that fight together.</p><div class="militia-weapons"><span>Scrapshot repeaters</span><span>Quarry charges</span><span>Salvage coilguns</span><span>Bottle-rocket racks</span><span>Mining cutters</span></div><small>Fighter → cruiser · No capital ships · Reinforced by civilian shipyards</small></div><label class="hint" for="doctrine">Defender fleet doctrine</label><select id="doctrine"><option value="balanced">Adaptive defense</option><option value="defend">Hold the defense line</option><option value="counterattack">Counteroffensive</option></select><label class="toggle"><input type="checkbox" id="warps" checked>Inter-system hyperlane travel</label><label class="toggle"><input type="checkbox" id="lanes" checked>Show supply routes</label><div class="row"><label for="pressure">Hive wave interval</label><output id="pressureValue" class="mono">72s</output></div><input id="pressure" type="range" min="40" max="150" step="2" value="72"><div class="hint">Enemy rifts keep producing fleets. Isolate bases to stop local shipbuilding; take shipyards to repair your fleet.</div></section><section class="section"><div class="section-title">LOCAL REINFORCEMENTS</div><div class="teams"><button data-team="0" aria-pressed="true">Humans · Aegis</button><button data-team="1" aria-pressed="false">Aliens · Xenohive</button></div><label for="shiptype" class="hint">Deployment</label><select id="shiptype"><option value="taskforce">Combined task force</option><option value="flagship">Flagship</option><option value="bastion">Mobile bastion</option><option value="spear">Spear railgun · long-range</option><option value="carrier">Carrier</option><option value="biterbroodship">Biter Broodship · Hive only</option><option value="dronetender">Drone Tender · human only</option><option value="battleship">Battleship</option><option value="cruiser">Cruiser</option><option value="destroyer">Destroyer</option><option value="frigate">Escort frigate</option><option value="bomber">Bomber wing · 6</option><option value="fighter">Fighter squadron · 12</option><option value="ramdrone">Two-block ram drone · human only</option></select><div class="row"><label for="quantity">Groups / ships</label><input id="quantity" type="number" min="1" max="50" step="1" value="1"></div><button id="deploy" class="primary wide">Place reinforcements</button><div class="hint" id="deployHelp">Choose a class, then click the battlefield.<br>Shift-click to keep deploying. Esc cancels.</div></section><section class="section terran-section"><div id="terranRefitTitle" class="section-title">HUMAN CAPITAL REFIT</div><p id="terranRefitNote" class="hint">Independent multi-barrel batteries and rapid-fire Guardian point defense. Cruisers, battleships, flagships and bastions also carry sustained thermal beams.</p><label class="toggle"><input id="humanPD" type="checkbox" checked>Automatic point defense</label><label class="toggle"><input id="humanBeams" type="checkbox" checked>Sustained beam batteries</label><button id="humanTrial" class="wide">Human defense trial</button><p class="hint">Trial replaces the sector. Reset sector restores the campaign. Beams must cool between bursts; cutting their mounts disables them.</p><div class="hint mono" id="terranStats"></div></section><section class="section ancient-section"><div class="section-title">THE ANCIENTS <span class="ancient-badge">ARSENAL</span></div><button id="ancientAwaken" class="wide">Awaken the Ancients · restart sector</button><div id="ancientCodex" hidden><div id="ancientRosterSummary" class="mono">CAPITAL SHIPS ONLY</div><p class="hint ancient-quote">“Their silence was not extinction.”</p><p class="hint">Ascendant relics: hardened outer and conformal inner wards. Fighter beams drain 90% less shield energy; seekers drain 80% less. Shields recharge under fire, backed by large finite reserves. No fighters, drones, bombers or brood units.</p><button id="ancientEncounter" class="primary wide">Ancient incursion · live encounter</button><p class="hint">Trial replaces the current sector. Reset sector restores the war. Select a relic to inspect its capacitor, shield reserve and main-weapon cycle.</p><details><summary>Relics &amp; counterplay</summary><p class="hint">Seraph Sentinel — energy escort.<br>Judicator — siege lance.<br>Aegis Reliquary — finite shield support.<br>Sepulcher Monolith — slow fortress.<br>Throne of Eternity — one natural flagship.</p><p class="hint">Cheap fighter swarms are no longer a shield counter. Concentrated capital railguns and shield disruptors are more effective. Isolate Reliquaries, exhaust finite reserves, or sever exposed ward emitters after breaking a bank. Judgement still has a visible charge and slow tracking; its firing cycle leaves 65% ward regeneration.</p></details><div id="ancientStats" class="hint mono"></div></div></section><section class="section escalation-section"><div class="section-title">ARSENAL ESCALATION</div><strong id="arsenalDoctrine" class="hint"></strong><p id="arsenalNotes" class="hint"></p><label class="toggle"><input id="escalationEnabled" type="checkbox" checked>Faction specialist batteries</label><button id="arsenalTrial" class="primary wide">Arsenal duel · live weapons</button><p class="hint">Trial replaces this sector. Choose the attacking faction above first. Reset sector returns to the campaign. Original guns and the Human Capital Refit remain fitted.</p><div id="arsenalStats" class="hint mono"></div></section><section class="section biter-section"><div class="section-title">HIVE BITER ARSENAL</div><p class="hint">A dedicated <strong>Biter Broodship</strong> hatches 48 tiny organisms per wave, every 5.6 simulated seconds during nearby combat. Each is one block, one hit to kill, and attacks by ramming.</p><label class="toggle"><input id="biterEnabled" type="checkbox" checked>Biter broodship production</label><button id="placeBroodship" class="primary wide">Place Biter Broodship · Hive only</button><button id="focusBroodship" class="wide" style="margin-top:6px">Find / follow a broodship</button><button id="biterTrial" class="wide" style="margin-top:6px">Biter swarm trial · replaces sector</button><div id="biterStats" class="hint mono">0 LIVE BITERS · 0 BROODSHIPS</div><p class="hint">Only this carrier variant can hatch them; ordinary carriers still launch fighters. The broodship can use legal system jumps, but its Biters cannot warp or cross systems. Biters live for 18 simulated seconds. Destroying its hangar organs stops hatching.</p><p class="hint">One broodship starts with the Hive, and one joins every third Hive reinforcement wave. Deploy more broodships—not individual Biters. Biters are counted here as expendable organisms, not as extra crew casualties.</p></section><section class="section origin-flight"><div class="section-title">INTERCEPTOR REFIT</div><div id="assemblyStatus" class="origin-badge">HOME-SPAWN OPENING</div><p class="hint">Both opening fleets assemble at Gaia Shield and Hive Spire. No starting ships are placed at the front. Launches begin after 12 seconds; territories and existing bases remain intact.</p><label class="toggle"><input id="interceptorEnabled" type="checkbox" checked>Human fighter beam + seeker refit</label><p id="militiaFlightNote" class="hint" hidden>Militia shuttles keep their scrapshot repeaters. Volunteer pilots use the selected ship intelligence; navy beam and seeker refits are unavailable.</p><p class="hint">Guardian tuning: 0.44s beam pulses / 0.78s cooling. Two predictive guided missiles after a 0.38s lock; 6.4s reload. Disable Guardian tuning to use the prior fighter weapons. Bombers and other factions are unchanged.</p><label class="toggle"><input id="fighterParity" type="checkbox" checked>Guardian weapon tuning</label><label class="toggle"><input id="ramDronesEnabled" type="checkbox" checked>Drone Tender auto-launch</label><p class="hint">Guardian: moderated beam output and missile reloads, with the improved predictive guidance, one relock and proximity fuse retained. Drones: one core/CPU block plus one thruster block; launched only by the Drone Tender when enemies close. Up to six live drones per tender. Shot-down drones cost no souls.</p><button id="launchRamDrones" class="wide">Launch selected ship's drone</button><div class="ram-placement"><div class="row"><label for="dronePlaceCount">Place drones</label><select id="dronePlaceCount" style="width:100px"><option value="1">1 drone</option><option value="3" selected>3 drones</option><option value="6">6 drones</option><option value="12">12 drones</option></select></div><button id="placeRamDrones" class="primary wide">Place drones on battlefield</button><button id="focusRamDrones" class="wide" style="margin-top:6px">Find / focus active drones</button><button id="placeTender" class="primary wide" style="margin-top:6px">Place Drone Tender · human only</button><button id="focusTender" class="wide" style="margin-top:6px">Find / follow a tender</button><button id="droneTrial" class="wide" style="margin-top:6px">Drone tender trial · replaces sector</button><label class="toggle"><input id="droneAutoFocus" type="checkbox" checked>Focus after manual placement</label><label class="toggle"><input id="droneLocators" type="checkbox" checked>Show drone locator marks</label><div id="droneActiveCount" class="hint mono" role="status">0 ACTIVE · NO WARP</div><p class="hint">No launch ship or target required for manual placement. Drones wait in place if there are no local enemies, then use thrusters to attack. Lifetime: 12 simulated seconds. Exactly two physical blocks, zero crew, no warp drive. Tiny craft are enlarged only for visibility at distant zoom.</p></div><div id="wingBalanceStats" class="hint mono" style="white-space:pre-line;margin:7px 0"></div><button id="interceptorTrial" class="wide">Interceptor trial · live dogfight</button><p class="hint">Trial replaces this sector. Reset sector returns both fleets home.</p><div id="flightStats" class="hint mono"></div></section>
+<details class="compute-details"><summary>Processing + compatibility</summary><p id="simulationCoverage" class="hint"></p><p class="hint">Auto runs device tests and three motion-timing trials. It keeps the faster path for the opening fleet. Prefer WebGPU overrides timing, not safety checks. Failed jobs fall back without resetting the battle; input is queued during readbacks.</p><p class="hint">Parallel contacts can change individual battle outcomes. GPU speed depends on the device; selecting 30× does not guarantee 30× throughput.</p><div id="simulationTests" class="mono">DEVICE TESTS NOT YET RUN</div></details></section><section class="section renderer-panel"><div class="section-title">GRAPHICS BACKEND</div><label for="rendererSelect">Renderer</label><select id="rendererSelect"><option value="auto">Auto · prefer WebGPU</option><option value="webgpu">WebGPU</option><option value="canvas">Canvas 2D · compatibility</option></select><label for="artStyleSelect">Graphics style</label><select id="artStyleSelect"><option value="classic">Classic · current visuals</option><option value="next">Next Graphics · experimental</option></select><div class="hint">Next Graphics rebuilds ship materials, lighting and space imagery. Switch back instantly; combat, saves and controls are unchanged.</div><div id="rendererStatus" role="status" aria-live="polite">CANVAS 2D ACTIVE</div><div id="rendererDetail">Checking WebGPU availability…</div><button id="retryGPU" type="button" hidden>Retry WebGPU</button><div class="hint">Switch renderers without restarting. Simulation Engine independently controls GPU computation; the reference rules remain available.</div></section><section class="section warpanel"><div class="section-title">SOLAR DEFENSE COMMAND</div><div id="earthStatus" class="earth-state mono">EARTH DEFENSE ONLINE</div><div class="war-sub mono" id="warWave">HIVE WAVE 1</div><div class="war-count mono" id="heldSites">17 STRONGHOLDS</div><label class="hint" for="siteSelect">Selected stronghold</label><select id="siteSelect"></select><div id="siteStatus" class="site-status mono"></div><div class="two"><button id="focusSite">Inspect base</button><button id="sendSite">Send selected</button></div><div id="siteBenefit" class="hint"></div><details class="site-details"><summary>Stronghold network</summary><div id="siteList"></div></details><label class="hint" for="humanFaction">Defending faction</label><select id="humanFaction"><option value="aegis">Terran Aegis</option><option value="martian">Martian Compact</option><option value="helios">Helios Combine</option><option value="nomad">Nomad Flotilla</option><option value="aurora">Aurora Covenant · ion guardians</option><option value="militia">The Militia · civilian swarm</option><option value="federation">Starfleet Concord</option><option value="imperium">Gilded Covenant</option></select><label class="hint" for="enemyFaction">Attacking faction</label><select id="enemyFaction"><option value="xenohive">Xenohive</option><option value="machine">Machine Intelligence</option><option value="reavers">Reaver Clans</option><option value="choir">Void Choir</option><option value="crystal">Crystalline Swarm</option><option value="pirates">Pirate Freebooters</option></select><p class="hint">Changing either faction restarts the sector.</p><div id="factionBlurb" class="hint">Choose a defender and invader. Each faction changes colors, names, wave composition, and strategic behavior.</div><div id="militiaBrief" class="militia-brief" hidden><span class="militia-tag">CIVILIAN DEFENSE NETWORK</span><strong>Everyone has a home to defend.</strong><p>Patched shuttles, cargo haulers, salvage tugs and mining cruisers. Fragile hulls, shallow shields, and volunteer wings that fight together.</p><div class="militia-weapons"><span>Scrapshot repeaters</span><span>Quarry charges</span><span>Salvage coilguns</span><span>Bottle-rocket racks</span><span>Mining cutters</span></div><small>Fighter → cruiser · No capital ships · Reinforced by civilian shipyards</small></div><label class="hint" for="doctrine">Defender fleet doctrine</label><select id="doctrine"><option value="balanced">Adaptive defense</option><option value="defend">Hold the defense line</option><option value="counterattack">Counteroffensive</option></select><label class="toggle"><input type="checkbox" id="warps" checked>Inter-system hyperlane travel</label><label class="toggle"><input type="checkbox" id="lanes" checked>Show supply routes</label><div class="row"><label for="pressure">Hive wave interval</label><output id="pressureValue" class="mono">72s</output></div><input id="pressure" type="range" min="40" max="150" step="2" value="72"><div class="hint">Enemy rifts keep producing fleets. Isolate bases to stop local shipbuilding; take shipyards to repair your fleet.</div></section><section class="section"><div class="section-title">LOCAL REINFORCEMENTS</div><div class="teams"><button data-team="0" aria-pressed="true">Humans · Aegis</button><button data-team="1" aria-pressed="false">Aliens · Xenohive</button></div><label for="shiptype" class="hint">Deployment</label><select id="shiptype"><option value="taskforce">Combined task force</option><option value="flagship">Flagship</option><option value="bastion">Mobile bastion</option><option value="spear">Spear railgun · long-range</option><option value="carrier">Carrier</option><option value="biterbroodship">Biter Broodship · Hive only</option><option value="dronetender">Drone Tender · human only</option><option value="battleship">Battleship</option><option value="cruiser">Cruiser</option><option value="destroyer">Destroyer</option><option value="frigate">Escort frigate</option><option value="bomber">Bomber wing · 6</option><option value="fighter">Fighter squadron · 12</option><option value="ramdrone">Two-block ram drone · human only</option></select><div class="row"><label for="quantity">Groups / ships</label><input id="quantity" type="number" min="1" max="50" step="1" value="1"></div><button id="deploy" class="primary wide">Place reinforcements</button><div class="hint" id="deployHelp">Choose a class, then click the battlefield.<br>Shift-click to keep deploying. Esc cancels.</div></section><section class="section terran-section"><div id="terranRefitTitle" class="section-title">HUMAN CAPITAL REFIT</div><p id="terranRefitNote" class="hint">Independent multi-barrel batteries and rapid-fire Guardian point defense. Cruisers, battleships, flagships and bastions also carry sustained thermal beams.</p><label class="toggle"><input id="humanPD" type="checkbox" checked>Automatic point defense</label><label class="toggle"><input id="humanBeams" type="checkbox" checked>Sustained beam batteries</label><button id="humanTrial" class="wide">Human defense trial</button><p class="hint">Trial replaces the sector. Reset sector restores the campaign. Beams must cool between bursts; cutting their mounts disables them.</p><div class="hint mono" id="terranStats"></div></section><section class="section ancient-section"><div class="section-title">THE ANCIENTS <span class="ancient-badge">ARSENAL</span></div><button id="ancientAwaken" class="wide">Awaken the Ancients · restart sector</button><div id="ancientCodex" hidden><div id="ancientRosterSummary" class="mono">CAPITAL SHIPS ONLY</div><p class="hint ancient-quote">“Their silence was not extinction.”</p><p class="hint">Ascendant relics: hardened outer and conformal inner wards. Fighter beams drain 90% less shield energy; seekers drain 80% less. Shields recharge under fire, backed by large finite reserves. No fighters, drones, bombers or brood units.</p><button id="ancientEncounter" class="primary wide">Ancient incursion · live encounter</button><p class="hint">Trial replaces the current sector. Reset sector restores the war. Select a relic to inspect its capacitor, shield reserve and main-weapon cycle.</p><details><summary>Relics &amp; counterplay</summary><p class="hint">Seraph Sentinel — energy escort.<br>Judicator — siege lance.<br>Aegis Reliquary — finite shield support.<br>Sepulcher Monolith — slow fortress.<br>Throne of Eternity — one natural flagship.</p><p class="hint">Cheap fighter swarms are no longer a shield counter. Concentrated capital railguns and shield disruptors are more effective. Isolate Reliquaries, exhaust finite reserves, or sever exposed ward emitters after breaking a bank. Judgement still has a visible charge and slow tracking; its firing cycle leaves 65% ward regeneration.</p></details><div id="ancientStats" class="hint mono"></div></div></section><section class="section escalation-section"><div class="section-title">ARSENAL ESCALATION</div><strong id="arsenalDoctrine" class="hint"></strong><p id="arsenalNotes" class="hint"></p><label class="toggle"><input id="escalationEnabled" type="checkbox" checked>Faction specialist batteries</label><button id="arsenalTrial" class="primary wide">Arsenal duel · live weapons</button><p class="hint">Trial replaces this sector. Choose the attacking faction above first. Reset sector returns to the campaign. Original guns and the Human Capital Refit remain fitted.</p><div id="arsenalStats" class="hint mono"></div></section><section class="section biter-section"><div class="section-title">HIVE BITER ARSENAL</div><p class="hint">A dedicated <strong>Biter Broodship</strong> hatches 48 tiny organisms per wave, every 5.6 simulated seconds during nearby combat. Each is one block, one hit to kill, and attacks by ramming.</p><label class="toggle"><input id="biterEnabled" type="checkbox" checked>Biter broodship production</label><button id="placeBroodship" class="primary wide">Place Biter Broodship · Hive only</button><button id="focusBroodship" class="wide" style="margin-top:6px">Find / follow a broodship</button><button id="biterTrial" class="wide" style="margin-top:6px">Biter swarm trial · replaces sector</button><div id="biterStats" class="hint mono">0 LIVE BITERS · 0 BROODSHIPS</div><p class="hint">Only this carrier variant can hatch them; ordinary carriers still launch fighters. The broodship can use legal system jumps, but its Biters cannot warp or cross systems. Biters live for 18 simulated seconds. Destroying its hangar organs stops hatching.</p><p class="hint">One broodship starts with the Hive, and one joins every third Hive reinforcement wave. Deploy more broodships—not individual Biters. Biters are counted here as expendable organisms, not as extra crew casualties.</p></section><section class="section origin-flight"><div class="section-title">INTERCEPTOR REFIT</div><div id="assemblyStatus" class="origin-badge">HOME-SPAWN OPENING</div><p class="hint">Both opening fleets assemble at Gaia Shield and Hive Spire. No starting ships are placed at the front. Launches begin after 12 seconds; territories and existing bases remain intact.</p><label class="toggle"><input id="interceptorEnabled" type="checkbox" checked>Human fighter beam + seeker refit</label><p id="militiaFlightNote" class="hint" hidden>Militia shuttles keep their scrapshot repeaters. Volunteer pilots use the selected ship intelligence; navy beam and seeker refits are unavailable.</p><p class="hint">Guardian tuning: 0.44s beam pulses / 0.78s cooling. Two predictive guided missiles after a 0.38s lock; 6.4s reload. Disable Guardian tuning to use the prior fighter weapons. Bombers and other factions are unchanged.</p><label class="toggle"><input id="fighterParity" type="checkbox" checked>Guardian weapon tuning</label><label class="toggle"><input id="ramDronesEnabled" type="checkbox" checked>Drone Tender auto-launch</label><p class="hint">Guardian: moderated beam output and missile reloads, with the improved predictive guidance, one relock and proximity fuse retained. Drones: one core/CPU block plus one thruster block; launched only by the Drone Tender when enemies close. Up to six live drones per tender. Shot-down drones cost no souls.</p><button id="launchRamDrones" class="wide">Launch selected ship's drone</button><div class="ram-placement"><div class="row"><label for="dronePlaceCount">Place drones</label><select id="dronePlaceCount" style="width:100px"><option value="1">1 drone</option><option value="3" selected>3 drones</option><option value="6">6 drones</option><option value="12">12 drones</option></select></div><button id="placeRamDrones" class="primary wide">Place drones on battlefield</button><button id="focusRamDrones" class="wide" style="margin-top:6px">Find / focus active drones</button><button id="placeTender" class="primary wide" style="margin-top:6px">Place Drone Tender · human only</button><button id="focusTender" class="wide" style="margin-top:6px">Find / follow a tender</button><button id="droneTrial" class="wide" style="margin-top:6px">Drone tender trial · replaces sector</button><label class="toggle"><input id="droneAutoFocus" type="checkbox" checked>Focus after manual placement</label><label class="toggle"><input id="droneLocators" type="checkbox" checked>Show drone locator marks</label><div id="droneActiveCount" class="hint mono" role="status">0 ACTIVE · NO WARP</div><p class="hint">No launch ship or target required for manual placement. Drones wait in place if there are no local enemies, then use thrusters to attack. Lifetime: 12 simulated seconds. Exactly two physical blocks, zero crew, no warp drive. Tiny craft are enlarged only for visibility at distant zoom.</p></div><div id="wingBalanceStats" class="hint mono" style="white-space:pre-line;margin:7px 0"></div><button id="interceptorTrial" class="wide">Interceptor trial · live dogfight</button><p class="hint">Trial replaces this sector. Reset sector returns both fleets home.</p><div id="flightStats" class="hint mono"></div></section>
 <section class="section god-panel"><div class="section-title">GOD ARSENAL <span class="origin-small">SANDBOX</span></div><label for="godWeapon" class="hint">Power</label><select id="godWeapon"><option value="lance">Solar Judgment · area lance</option><option value="gravity">Singularity Well · gravity field</option><option value="emp">Null Storm · EMP wave</option><option value="scythe">Rift Scythe · hull severing</option></select><p id="godDescription" class="hint">Click: charge a solar lance over the area. Shields absorb its heat before repeated hull strikes.</p><label for="godTargets" class="hint">Affected fleet</label><select id="godTargets"><option value="alien">Attacking faction only</option><option value="human">Human faction only</option><option value="all">Both fleets · destructive</option></select><div class="row"><label for="godRadius">Effect radius</label><output id="godRadiusLabel" class="mono">650u</output></div><input id="godRadius" type="range" min="150" max="1800" step="50" value="650"><div class="two"><button id="godArm" class="primary" aria-pressed="false">Arm / aim</button><button id="godCancel">Cancel</button></div><button id="godClear" class="wide" style="margin-top:7px">Clear active god effects</button><p class="hint">Arm, then click space. Drag for Rift Scythe. Shift repeats; Esc or right-click cancels. Powers affect ships and wreckage, not planets or base ownership. They advance in simulation time.</p><div id="godStats" class="hint mono"></div></section><section class="section"><div class="section-title">BATTLE DIRECTOR</div><div class="row"><label for="timescale">Simulation speed</label><output class="mono" id="speedValue">0.75×</output></div><input id="timescale" type="range" min="0.25" max="30" step="0.25" value="0.75" aria-label="Simulation speed, 0.25 to 30 times" aria-describedby="speedActual speedHint">
 <div class="speed-endpoints mono" aria-hidden="true"><span>0.25×</span><span>30×</span></div>
 <div class="speed-presets" role="group" aria-label="Simulation speed presets"><button type="button" data-speed="0.25" aria-pressed="false">0.25×</button><button type="button" data-speed="0.5" aria-pressed="false">0.5×</button><button type="button" data-speed="1" aria-pressed="false">1×</button><button type="button" data-speed="2" aria-pressed="false">2×</button><button type="button" data-speed="5" aria-pressed="false">5×</button><button type="button" data-speed="10" aria-pressed="false">10×</button><button type="button" data-speed="20" aria-pressed="false">20×</button><button type="button" data-speed="30" aria-pressed="false">30×</button></div>
@@ -5168,7 +5168,12 @@ window.VoidfrontGPU={GPUCanvas2D,shader:SHADER,version:'1.0.0'};
     if (Array.isArray(G.nextWave) && st.nextWave) replaceArray(st.nextWave, G.nextWave);
     if (st.warCounters && G.warCounters) assignInto(st.warCounters, G.warCounters);
     if (st.factionChoice && G.factionChoice) assignInto(st.factionChoice, G.factionChoice);
-    if (st.options && G.options) assignInto(st.options, G.options);
+    if (st.options && G.options) {
+      assignInto(st.options, G.options);
+      // Optional presentation settings must not appear in historical saves
+      // simply because the current application has a newer default.
+      if (!Object.prototype.hasOwnProperty.call(G.options, 'spectacle')) delete st.options.spectacle;
+    }
     if (st.debrisCleanup && G.debris) assignInto(st.debrisCleanup, G.debris);
     if (st.destruction && G.destruction) assignInto(st.destruction, G.destruction);
     if (st.combatStats && G.combat) assignInto(st.combatStats, G.combat);
@@ -9802,6 +9807,205 @@ return{VERSION,SHIPS};
 
 </script>
 <script>
+/* Voidfront Next Graphics — independent, opt-in visual pipeline.
+ * Consumes current physical hull grids and read-only battle state.
+ * Does not touch simulation, random number streams, weapons, or saves.
+ * Plain Canvas2D sprite baking; output sprites render through both existing
+ * WebGPU atlas backend and Canvas2D. No network/dependencies.
+ */
+(function(root,factory){
+  const api=factory();
+  if(typeof module==='object'&&module.exports)module.exports=api;
+  else root.VFNextGraphics=api;
+})(typeof globalThis==='object'?globalThis:this,function(){
+'use strict';
+const VERSION='graphics-next-0.2',TAU=Math.PI*2;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const colorCache=new Map();
+const DEFAULT_PALETTES=[
+ {hull:'#9baeba',shadow:'#344657',dark:'#172633',trim:'#70cce8',bright:'#e7faff',accent:'#efb775'},
+ {hull:'#9287a1',shadow:'#382b48',dark:'#241c35',trim:'#bb9be5',bright:'#fff0ff',accent:'#b9f48f'}
+];
+function hash(x,y=0,z=0){
+ let n=Math.imul((x|0)^0x51e7,374761393)^Math.imul((y|0)^0x6d2b,668265263)^Math.imul((z|0)^0x7f19,1274126177);
+ n=Math.imul(n^(n>>>13),1274126177);return(n^(n>>>16))>>>0;
+}
+function unit(x,y=0,z=0){return hash(x,y,z)/4294967296;}
+function tint(hex,light){
+ const k=String(hex||'#889baa')+':'+Math.round(light*40),hit=colorCache.get(k);if(hit)return hit;
+ const v=/^#([a-f0-9]{6})$/i.exec(hex||'')?.[1]||'889baa',q=parseInt(v,16),l=Math.round(light*40)/40;
+ const c=[(q>>>16)&255,(q>>>8)&255,q&255].map(t=>Math.round(clamp(t*l,0,255)));
+ const result='rgb('+c.join(',')+')';if(colorCache.size>1800)colorCache.clear();colorCache.set(k,result);return result;
+}
+function partKindMap(v,components){
+ const bp=v.blueprint,plane=v.nx*v.ny,map=new Array(plane);
+ if(!bp||!Array.isArray(bp.parts)||!components||typeof components.size!=='function')return map;
+ for(let k=0;k<bp.parts.length;k++){
+  const part=bp.parts[k];if(!part||!Number.isFinite(part.x)||!Number.isFinite(part.y))continue;
+  const size=components.size(part);if(!size)continue;
+  for(let y=Math.max(0,part.y);y<Math.min(v.ny,part.y+size.h);y++)
+   for(let x=Math.max(0,part.x);x<Math.min(v.nx,part.x+size.w);x++)map[x+y*v.nx]=part.kind;
+ }
+ return map;
+}
+function surfaceCells(v,cutaway=false){
+ const nx=v.nx|0,ny=v.ny|0,nz=v.nz|0,plane=nx*ny,top=v.top,mat=v.mat;
+ if(!top||!mat||nx<=0||ny<=0||nz<=0||plane>16384)return[];
+ const cells=[];
+ for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
+  const p=x+y*nx;let z=Math.min(nz-1,top[p]|0);
+  if(z<0)continue;if(cutaway)z=Math.min(z,1);
+  while(z>=0&&!mat[p+z*plane])z--;
+  if(z<0)continue;
+  const i=p+z*plane;
+  cells.push({x,y,z,index:i,material:mat[i],health:v.hp?Number(v.hp[i]):240});
+ }
+ return cells;
+}
+function paintHull(v,team,cutaway,palette,makeSurface,components,referenceHp=null){
+ if(typeof makeSurface!=='function')throw Error('Next Graphics requires the existing surface provider');
+ const nx=v.nx|0,ny=v.ny|0,nz=v.nz|0;
+ if(nx<=0||ny<=0||nx*ny>16384)throw Error('Invalid hull dimensions');
+ const cell=v.componentVersion?10:nx<32?9:7,pad=18,bx=pad+nz*.65,by=pad+nz*.85;
+ const width=Math.ceil(nx*cell+pad*2+nz*2),height=Math.ceil(ny*cell+pad*2+nz*2);
+ const previous=v.sprite?.canvas,c=previous&&previous.width===width&&previous.height===height?previous:makeSurface(width,height),g=c.getContext('2d');
+ if(!g)throw Error('No Canvas2D context for hull sprite');
+ g.clearRect(0,0,width,height);
+ c.__vfAtlasVersion=((c.__vfAtlasVersion|0)+1)&0x7fffffff;
+ const pal={...DEFAULT_PALETTES[team===1?1:0],...(palette||{})},kinds=partKindMap(v,components);
+ const cells=surfaceCells(v,cutaway),organic=v.factionStyle==='xenohive'||v.blueprint?.faction==='xenohive';
+ const crystal=v.factionStyle==='crystal'||v.blueprint?.faction==='crystal';
+ const occupied=new Int16Array(nx*ny);occupied.fill(-1);
+ for(const p of cells)occupied[p.x+p.y*nx]=p.z;
+ const at=(x,y)=>x<0||x>=nx||y<0||y>=ny?-1:occupied[x+y*nx];
+ g.imageSmoothingEnabled=false;
+ // Underpainting is strictly occupancy-based. Missing physical cells stay holes.
+ for(const p of cells){
+  const {x,y,z,material,health,index}=p,px=bx+x*cell,py=by+y*cell;
+  const below=at(x,y+1),right=at(x+1,y),above=at(x,y-1),left=at(x-1,y);
+  const variation=unit(x>>2,y>>2,nx+ny),maximum=referenceHp?.[index],charring=Number.isFinite(maximum)&&maximum>0&&health>0&&health/maximum<.45;
+  const kind=kinds[x+y*nx]||'';
+  let base=material===2?pal.hull:material===3?pal.shadow:material===4?pal.trim:material===5?pal.accent:material===6?pal.dark:material===7?pal.dark:material===8?pal.trim:material===9?pal.accent:pal.hull;
+  if(kind==='armor'||kind==='heavyArmor')base=pal.hull;
+  if(kind==='corridor'||kind==='crew'||kind==='cargo')base=pal.shadow;
+  if(kind==='reactor'||kind==='battery'||kind==='warp'||kind==='shield')base=pal.dark;
+  if(kind==='sensor'||kind==='bridge')base=pal.hull;
+  if(kind==='thruster'||kind==='maneuver')base=pal.shadow;
+  if(cutaway)base=(material===5||kind==='reactor')?pal.accent:kind==='thruster'?pal.trim:pal.shadow;
+  if(charring)base=pal.shadow;
+  // Cell-local bevels: no height offset or overdraw across physical holes.
+  if(below<z){g.fillStyle=tint(pal.dark,.65);g.fillRect(px,py+cell-1.5,cell,1.5);}
+  if(right<z){g.fillStyle=tint(pal.shadow,.72);g.fillRect(px+cell-1.2,py,1.2,cell);}
+  if(left<z){g.fillStyle=tint(pal.bright,.50);g.fillRect(px,py,.95,cell);}
+  const light=clamp(.72+z*.043+variation*.19+(above<z?.10:0)-(below<z?.075:0),.48,1.22);
+  g.fillStyle=tint(base,light);g.fillRect(px,py,cell-.12,cell-.12);
+  g.fillStyle=tint(pal.bright,.95);g.globalAlpha=above<z?.34:.12;g.fillRect(px+.6,py+.5,cell-1.2,Math.max(.65,cell*.12));g.globalAlpha=1;
+  g.fillStyle=tint(pal.dark,.78);g.globalAlpha=.42;g.fillRect(px+.5,py+cell-1.2,cell-1,Math.max(.6,cell*.16));g.globalAlpha=1;
+  if(x%3===0||y%4===0){g.fillStyle=tint(pal.dark,.8);g.globalAlpha=.27;if(x%3===0)g.fillRect(px,py,.7,cell);if(y%4===0)g.fillRect(px,py,cell,.7);g.globalAlpha=1;}
+  // Each part has a recognizable visual language, without painting empty cells.
+  if(charring){g.fillStyle='#151017';g.globalAlpha=.78;g.fillRect(px+1,py+1,cell-2,cell-2);g.fillStyle='#fa8249';g.globalAlpha=.45+unit(x,y,1)*.3;g.fillRect(px+1,py+cell-2.4,cell*.33,1);g.globalAlpha=1;}
+  else if(kind==='reactor'||kind==='battery'||material===5){g.fillStyle=pal.trim;g.fillRect(px+cell*.23,py+cell*.20,cell*.54,cell*.60);g.fillStyle=pal.bright;g.fillRect(px+cell*.42,py+cell*.34,cell*.16,cell*.32);}
+  else if(kind==='thruster'||kind==='maneuver'||material===4){g.fillStyle=pal.dark;g.fillRect(px+1,py+cell*.27,cell-2,cell*.44);g.fillStyle=pal.trim;g.fillRect(px+cell*.3,py+cell*.36,cell*.4,cell*.24);}
+  else if(kind==='hangar'||material===6){g.fillStyle=pal.dark;g.fillRect(px+1,py+1.2,cell-2,cell-2.4);g.fillStyle=pal.accent;g.globalAlpha=.7;g.fillRect(px+1.4,py+cell*.55,cell-2.8,.8);g.globalAlpha=1;}
+  else if(kind==='bridge'||kind==='sensor'||material===7){g.fillStyle=pal.bright;g.globalAlpha=.7;g.fillRect(px+cell*.18,py+cell*.27,cell*.20,cell*.24);g.fillRect(px+cell*.62,py+cell*.27,cell*.20,cell*.24);g.globalAlpha=1;}
+  else if(/cannon|gun|laser|rail|flak|missile|torpedo|pulse|lens|convergence|blaster/i.test(kind)||material===8){g.fillStyle=pal.dark;g.fillRect(px+1,py+cell*.34,cell-2,cell*.32);g.fillStyle=pal.trim;g.fillRect(px+cell*.48,py+cell*.4,cell*.47,cell*.15);}
+  else if(material===9){g.fillStyle=pal.accent;g.globalAlpha=.75;g.fillRect(px+.7,py+cell*.46,cell-1.4,1.1);g.globalAlpha=1;}
+  else if(organic){g.strokeStyle=pal.trim;g.globalAlpha=.34;g.lineWidth=.8;g.beginPath();g.moveTo(px+1,py+cell-1);g.quadraticCurveTo(px+cell*.35,py+1,px+cell-1,py+1);g.stroke();g.globalAlpha=1;}
+  else if(crystal){g.fillStyle=pal.bright;g.globalAlpha=.23;g.beginPath();g.moveTo(px,py);g.lineTo(px+cell,py);g.lineTo(px+cell*.27,py+cell);g.closePath();g.fill();g.globalAlpha=1;}
+  else if(unit(x,y,nz)>.77&&cell>=7){g.fillStyle=pal.dark;g.globalAlpha=.52;g.fillRect(px+2,py+cell*.30,cell-4,.7);g.fillRect(px+2,py+cell*.53,cell-4,.7);g.globalAlpha=1;}
+ }
+ // Whole-hull light and wear are alpha-clipped: fractures remain physically open.
+ g.save();g.globalCompositeOperation='source-atop';
+ const gradient=g.createLinearGradient(0,0,width,height);
+ gradient.addColorStop(0,'#f0f9ff28');gradient.addColorStop(.45,'#ffffff00');gradient.addColorStop(1,'#02081278');
+ g.fillStyle=gradient;g.fillRect(0,0,width,height);
+ g.restore();g.globalAlpha=1;g.globalCompositeOperation='source-over';
+ return{canvas:c,ox:-(bx+nx*cell/2)*v.cs/cell,oy:-(by+ny*cell/2)*v.cs/cell,w:width*v.cs/cell,h:height*v.cs/cell,cutaway,vfStyle:'next'};
+}
+function smooth(t){return t*t*(3-2*t);}
+function noise(x,y){
+ const ix=Math.floor(x),iy=Math.floor(y),a=smooth(x-ix),b=smooth(y-iy);
+ const ab=unit(ix,iy),bb=unit(ix+1,iy),cb=unit(ix,iy+1),db=unit(ix+1,iy+1);
+ return(ab+(bb-ab)*a)*(1-b)+(cb+(db-cb)*a)*b;
+}
+let nebula=null,energy=null;
+function createNebula(createSurface){
+ const w=640,h=400,c=createSurface(w,h),g=c.getContext('2d'),img=g.createImageData(w,h);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const u=x/w,v=y/h;let t=0,amp=.60,scale=3.1;
+  for(let i=0;i<4;i++){t+=noise(u*scale+14,v*scale+37)*amp;scale*=2.08;amp*=.48;}
+  const ribbon=Math.exp(-Math.pow((v-.63+u*.27+Math.sin(u*6.2)*.085)*4.2,2));
+  const layer=clamp((t-.30)*ribbon*2.0,0,1),dust=noise(u*12.7+3,v*12.7+9);
+  const cloud=Math.pow(layer,1.28)*(.36+dust*.78),i=(y*w+x)*4;
+  const edge=Math.pow(Math.abs(u-.5)*1.45,2)+Math.pow(Math.abs(v-.5)*1.4,2);
+  img.data[i]=clamp(3+cloud*41-edge*3,0,255);
+  img.data[i+1]=clamp(6+cloud*50-edge*6,0,255);
+  img.data[i+2]=clamp(15+cloud*77-edge*8,0,255);
+  img.data[i+3]=255;
+ }
+ g.putImageData(img,0,0);
+ // Seeded star clusters are baked once, not regenerated each frame.
+ for(let i=0;i<540;i++){
+  const x=unit(i,11)*w,y=unit(i,29)*h,r=.4+unit(i,45)*1.25;
+  const l=unit(i,13),alpha=.12+l*.52;
+  g.globalAlpha=alpha;g.fillStyle=i%7===0?'#a5c7ff':'#e5f1ff';
+  g.fillRect(x,y,r,r);
+  if(i%67===0){g.globalAlpha=.10;g.fillRect(x-6,y,12,.7);g.fillRect(x,y-6,.7,12);}
+ }
+ g.globalAlpha=1;return c;
+}
+function drawBackdrop(g,opt){
+ if(!g||!opt||!(opt.width>0)||!(opt.height>0))return;
+ const createSurface=opt.createSurface||((w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;});
+ if(!nebula)nebula=createNebula(createSurface);
+ const x=clamp(((opt.cameraX||0)-(opt.centerX||0))*.00023,-32,32),
+       y=clamp(((opt.cameraY||0)-(opt.centerY||0))*.00023,-24,24);
+ g.save();g.fillStyle='#02050c';g.fillRect(0,0,opt.width,opt.height);
+ g.globalAlpha=1;g.imageSmoothingEnabled=true;
+ g.drawImage(nebula,-48-x,-34-y,opt.width+96,opt.height+68);
+ g.restore();
+}
+function energyTexture(createSurface){
+ if(energy)return energy;
+ const c=createSurface(96,96),g=c.getContext('2d'),gr=g.createRadialGradient(48,48,0,48,48,48);
+ gr.addColorStop(0,'#ffffffd5');gr.addColorStop(.13,'#dff4ffb0');gr.addColorStop(.35,'#72c4f86b');gr.addColorStop(.65,'#3764dd22');gr.addColorStop(1,'#08092b00');
+ g.fillStyle=gr;g.fillRect(0,0,96,96);energy=c;return c;
+}
+function drawEnergy(g,opt){
+ if(!g||!opt||!opt.enabled)return{ships:0,rounds:0};
+ const {hits=[],rounds=[],scale=0,cameraX=0,cameraY=0,viewWidth=0,viewHeight=0,reducedFlash=false}=opt;
+ if(!(scale>0))return{ships:0,rounds:0};
+ const tex=energyTexture(opt.createSurface||((w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;}));
+ const halfW=viewWidth/scale/2,halfH=viewHeight/scale/2;
+ const visible=(x,y,r)=>Math.abs(x-cameraX)<=halfW+r&&Math.abs(y-cameraY)<=halfH+r;
+ let nShips=0,nRounds=0;
+ g.save();g.globalCompositeOperation='screen';
+ // Real contact cues only. Mounted exhaust and muzzle flashes are already
+ // rendered from their actual component transforms by VFCombatPresentation.
+ // Never infer a fictional nozzle or turret from a ship's bounding radius.
+ for(const e of hits){
+  if(nShips>=120)break;
+  if(!e||!(e.life>0)||!(e.max>0)||!Number.isFinite(e.x+e.y+e.size)||!visible(e.x,e.y,e.size*2))continue;
+  const radius=Math.max(2/scale,Math.min(e.size,24/scale)),fade=clamp(e.life/e.max,0,1);
+  g.globalAlpha=fade*fade*(reducedFlash?.035:.13);
+  g.drawImage(tex,e.x-radius,e.y-radius,radius*2,radius*2);nShips++;
+ }
+ for(const p of rounds){
+  if(nRounds>=180)break;
+  if(!p||p._gone||p._intercepted||!Number.isFinite(p.x+p.y+p.r)||!visible(p.x,p.y,18/scale))continue;
+  if(p.r*scale<.3)continue;
+  const radius=Math.max(p.r*2.2,2.8/scale);
+  g.globalAlpha=(.17+Math.min(.24,(p.r||0)*.04))*(reducedFlash?.2:1);
+  g.drawImage(tex,p.x-radius,p.y-radius,radius*2,radius*2);nRounds++;
+ }
+ g.restore();return{ships:nShips,rounds:nRounds};
+}
+function resetCache(){nebula=null;energy=null;colorCache.clear();}
+return{VERSION,hash,unit,tint,surfaceCells,partKindMap,paintHull,drawBackdrop,drawEnergy,resetCache};
+});
+
+</script>
+<script>
 
 (()=>{'use strict';
 const root=document.getElementById('vf');if(root.dataset.started)return;root.dataset.started='1';
@@ -9810,6 +10014,8 @@ let ctx=nativeCtx;
 const V2Core=window.VF2Core,V2Assets=window.VF2Assets,Components=window.VFComponents,Pacing=window.VFBattlePacing,Combat=window.VFCombatRefinement,Veyra=window.VFVeyra,Frontline=window.VFFrontline,DamagePresentation=window.VFDamagePresentation,Teamwork=window.VFTeamwork;
 let gameEdition='v3',battleSeed=null,v2WingIndex=null,v2MachineIndex=null,thrusterPhysics=true,battlePacing=true,warshipCombat=true,frontlineCommitment=true,frontlineNavigationCache=null,doctrineCommitment=true,doctrineNavigationCache=null,teamworkCommitment=true,teamworkNavigationCache=null,damagePresentation=true,armamentRefit=true,compactFighters=true;
 const Visual=window.VFCombatPresentation;let refinedFlight=false,combatPresentation=true,renderFraction=1;
+// Presentation-only graphics experiment. Never enters save data or simulation rules.
+const NextGraphics=window.VFNextGraphics;let nextGraphicsStyle='classic';
 const CapitalTactics=window.VFCapitalTactics;let capitalAdvanceEnabled=true;const SPENT_HULKS_VERSION='spent-hulks-v1';let spentHulksEnabled=true;const capitalFixedMounts=new WeakMap();
 let fighterSafetyEnabled=true,fighterBlastersEnabled=true,hullDesignsEnabled=true,nukesEnabled=false;
 function blasterFighter(s){return fighterBlastersEnabled&&gameEdition==='v3'&&s.type==='fighter'&&!!s.model?.componentVersion;}
@@ -11013,7 +11219,17 @@ function legacyPaintHull(v,team,cutaway=false){
  }
  return{canvas:c,ox:-(bx+v.nx*ppc/2)*v.cs/ppc,oy:-(by+v.ny*ppc/2)*v.cs/ppc,w:c.width*v.cs/ppc,h:c.height*v.cs/ppc,cutaway};
 }
-function hullSprite(s){const v=hullData(s),cutaway=!!options.xray;if(!v.sprite||v.dirty||v.sprite.cutaway!==cutaway){v.sprite=paintHull(v,s.team,cutaway);v.dirty=false;}return v.sprite;}
+function hullSprite(s){
+ const v=hullData(s),cutaway=!!options.xray,style=nextGraphicsStyle==='next'&&NextGraphics?'next':'classic';
+ if(!v.sprite||v.dirty||v.sprite.cutaway!==cutaway||v.sprite.vfStyle!==style){
+  // Both styles read the same physical material and health data. A switch
+  // forces a repaint, so neither damaged nor repaired hulls can go stale.
+  const palette=Components.paletteFor(v.blueprint?.faction||s.factionKey||factionChoice[s.team]);
+  v.sprite=style==='next'?NextGraphics.paintHull(v,s.team,cutaway,palette,surface,Components,s.model.hp):paintHull(v,s.team,cutaway);
+  v.sprite.vfStyle=style;v.dirty=false;
+ }
+ return v.sprite;
+}
 function repairHull(s){if(shouldDeferGameAction()){const args=Array.from(arguments);deferGameAction(()=>repairHull(...args));return ;}if(!s.alive)return;destruction.repairVoxels+=s.model.count-(s.vox?s.vox.count:s.model.count);s.vox=null;if(s.hullDamageRemainder)delete s.hullDamageRemainder;s.hp=s.d.hp;s.structure=1;s.systems={engine:1,weapons:1,core:1,hangar:1,bridge:1,turrets:[1,1,1]};s.damageSites=[];s.lastFracture=-1;if(s.shieldCap){s.shield=s.shieldCap;s.lastShieldHit=-999;s.shieldPulse=sim;}restoreShield(s);updateMassProperties(s);if(s.arsenal)for(const m of s.arsenal.mounts){m.disabled=false;m.healthNow=1;}if(s.extraArsenal)for(const m of s.extraArsenal.mounts){m.disabled=false;m.healthNow=1;}s.acidPrimers=[];s.godJammedUntil=0;if(s.interceptor)initInterceptor(s);repairAncient(s);if(s.componentState){refreshComponentShip(s,true);s.componentState.energy=s.componentState.output.battery+40;if(catastropheEnabled){catastrophe.repair(s,{supplied:true});refreshComponentShip(s,true);}}}
 function cutAt(wx,wy,radius){if(arenaCompleted())return false;if(shouldDeferGameAction()){const args=Array.from(arguments);deferGameAction(()=>cutAt(...args));return false;}
  let touched=false;for(const s of sg.near(wx,wy,radius+MAX_R,[])){if(!s.alive||s.warp>0||Math.hypot(wx-s.x,wy-s.y)>s.r+radius)continue;const n=damageHull(s,wx,wy,radius,0,0,'cut',-1);if(n)touched=true;}return touched;
@@ -11361,12 +11577,15 @@ function fortressBody(){if(fortressVoxel)return fortressVoxel;const nx=40,ny=40,
  const v={nx,ny,nz,plane,mat,hp,cs:5.5};v.top=topHeights(v);fortressVoxel=paintHull(v,0);return fortressVoxel;}
 
 
-function renderScene(){const sc=base*camera.z;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#030710';ctx.fillRect(0,0,cw,ch);if(background){const offx=(camera.x-CX)/W*40,offy=(camera.y-CY)/H*30;ctx.drawImage(background,-60-offx,-35-offy,cw+120,ch+70);}ctx.save();let sx=0,sy=0;if(options.shakes&&!paused&&shake>.01){sx=Math.sin(sim*41)*shake;sy=Math.sin(sim*37+1)*shake*.55;}ctx.translate(cw/2+sx,ch/2+sy);ctx.scale(sc,sc);ctx.translate(-camera.x,-camera.y);
-for(const st of stars){if(!visible(st.x,st.y))continue;ctx.fillStyle='#d7e7f1';ctx.globalAlpha=st.a;const rr=st.r/sc;ctx.fillRect(st.x,st.y,rr,rr);if(st.a>.81&&st.r>1.35){ctx.globalAlpha=.13;ctx.fillRect(st.x-2/sc,st.y+.5/sc,6/sc,.7/sc);ctx.fillRect(st.x+.5/sc,st.y-2/sc,.7/sc,6/sc);}}ctx.globalAlpha=1;
+function renderScene(){const sc=base*camera.z;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#030710';ctx.fillRect(0,0,cw,ch);
+ if(nextGraphicsStyle==='next'&&NextGraphics)NextGraphics.drawBackdrop(ctx,{width:cw,height:ch,cameraX:camera.x,cameraY:camera.y,centerX:CX,centerY:CY,createSurface:surface});
+ else if(background){const offx=(camera.x-CX)/W*40,offy=(camera.y-CY)/H*30;ctx.drawImage(background,-60-offx,-35-offy,cw+120,ch+70);}ctx.save();let sx=0,sy=0;if(options.shakes&&!paused&&shake>.01){sx=Math.sin(sim*41)*shake;sy=Math.sin(sim*37+1)*shake*.55;}ctx.translate(cw/2+sx,ch/2+sy);ctx.scale(sc,sc);ctx.translate(-camera.x,-camera.y);
+if(nextGraphicsStyle!=='next'||!NextGraphics){for(const st of stars){if(!visible(st.x,st.y))continue;ctx.fillStyle='#d7e7f1';ctx.globalAlpha=st.a;const rr=st.r/sc;ctx.fillRect(st.x,st.y,rr,rr);if(st.a>.81&&st.r>1.35){ctx.globalAlpha=.13;ctx.fillRect(st.x-2/sc,st.y+.5/sc,6/sc,.7/sc);ctx.fillRect(st.x+.5/sc,st.y-2/sc,.7/sc,6/sc);}}}ctx.globalAlpha=1;
 drawSolarBodies(sc);ctx.strokeStyle='#60758822';ctx.lineWidth=1/sc;ctx.strokeRect(0,0,W,H);
 for(const a of rocks){if(!visible(a.x,a.y,a.r))continue;if(a.r*sc<3){ctx.fillStyle='#64758465';ctx.fillRect(a.x,a.y,1.2/sc,1.2/sc);continue;}ctx.save();ctx.translate(a.x,a.y);ctx.rotate(a.angle);ctx.drawImage(voxelRock(a),-a.r*160/145,-a.r*160/145,a.r*320/145,a.r*320/145);ctx.restore();}drawFort(sc);drawWrecks(sc);
 drawShips(sc);drawTransfers(sc);drawStrategicUnits(sc);drawCombatGuides(sc);
 drawOrdnance(sc);
+if(nextGraphicsStyle==='next'&&NextGraphics)NextGraphics.drawEnergy(ctx,{enabled:combatPresentation,hits:hitEffects,rounds,scale:sc,cameraX:camera.x,cameraY:camera.y,viewWidth:cw,viewHeight:ch,reducedFlash:catastrophePrefs.reducedFlash,createSurface:surface});
 // Sparks, markers and glows use the same rendered time as hulls (see motionFraction).
 ctx.save();ctx.globalCompositeOperation='screen';const particleLag=motionLag(motionFraction());for(let pi=0;pi<particles.length;pi+=quality?1:3){const p=particles[pi];if(!visible(p.x,p.y,p.size*3))continue;const q=clamp(p.life/p.max,0,1),sparkX=p.x-(p.vx||0)*particleLag,sparkY=p.y-(p.vy||0)*particleLag;if(Visual.particle(ctx,p,sparkX,sparkY,q,sc))continue;if(p.kind==='spark'){ctx.fillStyle='#e8ab69';ctx.globalAlpha=q;const len=Math.max(3,p.size);ctx.fillRect(sparkX,sparkY,len,len*.5);}else if(p.kind==='marker'){ctx.globalAlpha=q*.65;ctx.strokeStyle=p.team<0?'#d9e9f2':COLORS[p.team];ctx.lineWidth=1.4/sc;ctx.beginPath();ctx.arc(sparkX,sparkY,p.size*(1.7-q),0,TAU);ctx.stroke();}else drawGlow(sparkX,sparkY,p.size*(p.kind==='blast'?3-1.8*q:1.5),q*(quality?1:.65));}ctx.restore();ctx.globalAlpha=1;
 if(mode==='cut'&&mouse.in){const p=screenToWorld(mouse.x,mouse.y),r=Number($('brush').value)||22;ctx.strokeStyle='#efc087';ctx.lineWidth=1.2/sc;ctx.setLineDash([5/sc,4/sc]);ctx.beginPath();ctx.arc(p.x,p.y,r,0,TAU);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#efc087';ctx.font=10/sc+'px ui-monospace,monospace';ctx.textAlign='center';ctx.fillText('STRUCTURAL CUTTER',p.x,p.y-r-10/sc);}if(mode==='deploy'&&mouse.in){const p=screenToWorld(mouse.x,mouse.y),type=$('shiptype').value,r=type==='taskforce'?500:type==='ramdrone'?RAM_DRONE.block*1.1:shipDefinition(deployTeam,type).r,clear=type==='ramdrone'?clearDroneAt(p.x,p.y,nearestSystem(p.x,p.y)):clearAt(p.x,p.y,r,false);ctx.strokeStyle=clear?COLORS[deployTeam]:'#dbbb7e';ctx.lineWidth=1.2/sc;ctx.setLineDash([9/sc,7/sc]);ctx.beginPath();ctx.arc(p.x,p.y,Math.max(r,20/sc),0,TAU);ctx.stroke();ctx.setLineDash([]);ctx.font=11/sc+'px system-ui';ctx.fillStyle=clear?'#d9eaf1':'#e5c98b';ctx.textAlign='center';ctx.fillText(type==='ramdrone'?(clear?'PLACE SUBLIGHT DRONES':'CHOOSE CLEAR SPACE INSIDE A SYSTEM'):(clear?'CLICK TO DEPLOY':'DEPLOYMENT USES NEAREST CLEAR SPACE'),p.x,p.y+r+25/sc);}
@@ -12342,6 +12561,10 @@ function selectAt(x,y,shift=false){const s=pick(x,y);if(!shift)selected.clear();
 $('earth').onclick=()=>focusStronghold(0);$('front').onclick=focusFront;$('hive').onclick=()=>focusStronghold(16);$('siteSelect').onchange=e=>focusStronghold(Number(e.target.value));$('focusSite').onclick=()=>focusStronghold(focusSite);
 $('sendSite').onclick=()=>{const n=sites[focusSite];if(arenaActive()||!n){notice('Open space has no strongholds. Use Move or Hold to regroup.');return;}if(!selected.size){notice('Select ships, then assign them to the selected stronghold.');return;}let i=0;for(const id of selected){const s=shipsById.get(id);if(!s||!s.alive)continue;const a=i++*2.4,p=safePoint(n.x+Math.cos(a)*(n.r+260),n.y+Math.sin(a)*(n.r+260),s.r);if(p){s.order={kind:'move',x:p.x,y:p.y};s.objective=n.id;s.retreating=false;s.route=null;s.aiVel=null;}}notice('Selected ships ordered to '+n.name+'.');updateHUD();};
 $('rendererSelect').onchange=e=>{selectRenderer(e.target.value);};$('retryGPU').onclick=()=>selectRenderer('webgpu');
+if($('artStyleSelect'))$('artStyleSelect').onchange=e=>{
+ nextGraphicsStyle=e.target.value==='next'&&NextGraphics?'next':'classic';
+ $('artStyleSelect').value=nextGraphicsStyle;render();
+};
 $('doctrine').onchange=e=>{SOLAR.doctrine=e.target.value;for(const s of ships)if(!s.team)s.aiNext=0;brainTimer=0;};$('warps').onchange=e=>SOLAR.warp=e.target.checked;$('lanes').onchange=e=>SOLAR.lanes=e.target.checked;
 $('pressure').oninput=e=>{SOLAR.wavePeriod=Number(e.target.value);$('pressureValue').textContent=SOLAR.wavePeriod+'s';homeTimer[1]=Math.min(homeTimer[1],SOLAR.wavePeriod);};
 $('humanFaction').onchange=e=>setFaction(0,e.target.value,true);$('enemyFaction').onchange=e=>setFaction(1,e.target.value,true);

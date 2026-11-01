@@ -1,0 +1,37 @@
+name: review-bundle
+on:
+  push:
+    branches:
+      - codex/graphics-next-rebuild-2026-11-01
+      - codex/simulation-next-rebuild-2026-11-01
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - name: Package exact tracked sources and comparison references
+        run: |
+          mkdir -p review-bundle
+          git archive --format=zip HEAD -o review-bundle/source.zip
+          git archive --format=zip origin/main -o review-bundle/base.zip
+          git archive --format=zip 169e760e208667c52d5ed3dc73c4dce761238bb3 modular -o review-bundle/vf063.zip
+          git rev-parse HEAD > review-bundle/source-sha.txt
+          git rev-parse origin/main > review-bundle/base-sha.txt
+          npm ci --prefix tools --ignore-scripts
+          tar -czf review-bundle/test-dependencies.tar.gz -C tools node_modules
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: voidfront-review-bundle
+          path: review-bundle/
+          retention-days: 2
+          if-no-files-found: error
