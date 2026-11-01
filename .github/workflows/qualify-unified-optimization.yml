@@ -2,7 +2,7 @@ name: qualify-unified-optimization
 on:
   push:
     branches: [codex/simulation-next-rebuild-2026-11-01]
-    paths: [modular/js/03-main.js, modular/js/43-simulation-next.js]
+    paths: [modular/js/03-main.js, modular/js/43-simulation-next.js, tools/regress_target_buckets.cjs]
 permissions:
   contents: read
 jobs:
