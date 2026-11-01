@@ -21,7 +21,7 @@ try{
  const factions=await page.evaluate(()=>vf().__v3.factions().map(f=>({key:f.key,name:f.name,classes:f.classes})));
  if(overrideFactions?.some(key=>!factions.some(f=>f.key===key)))throw Error('Unknown balance faction: '+overrideFactions.filter(key=>!factions.some(f=>f.key===key)).join(','));
  check('All rendered and controller sources match the generated build manifest',Object.entries(initialSources.manifest.inputs).every(([file,sha])=>initialSources.hashes[file]===sha)&&initialSources.hashes[initialSources.manifest.output.path]===initialSources.manifest.output.sha256,{files:Object.keys(initialSources.hashes).length});
- check('All twenty-five authored factions are present',factions.length===25,factions.map(f=>f.key));
+ check('All twenty-six authored factions including Grave Tide are present',factions.length===26&&factions.some(f=>f.key==='gravetide'),factions.map(f=>f.key));
  for(const faction of factions){
   const row=await page.evaluate(async faction=>{
    const g=vf(),t=g.__test,v=g.__v3,C=VFComponents;
