@@ -5,16 +5,18 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.VFSimulationNext=api;})(typeof globalThis==='object'?globalThis:this,function(){
 'use strict';
 const VERSION='simulation-next-v1',EPS=1e-10;
+const FIXED_DT=1/60,LINEAR_LIGHT=-Math.expm1(-FIXED_DT/.10)/FIXED_DT,LINEAR_HEAVY=-Math.expm1(-FIXED_DT/.32)/FIXED_DT,
+ ANGULAR_LIGHT=-Math.expm1(-FIXED_DT/.12)/FIXED_DT,ANGULAR_HEAVY=-Math.expm1(-FIXED_DT/.30)/FIXED_DT;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const finite=(x,f=0)=>Number.isFinite(x)?x:f;
 const cross=(x,y,u,v)=>x*v-y*u;
-let hulls=new WeakMap();
+let hulls=new WeakMap(),worlds=new WeakMap();
 
 // Stable quadratic root avoids subtracting nearly equal terms. A negative or
 // unreachable root never produces a fictitious backwards firing solution.
 function intercept(dx,dy,rvx,rvy,speed,horizon=120){
- if(![dx,dy,rvx,rvy,speed,horizon].every(Number.isFinite)||speed<=0||horizon<0)throw new TypeError('Invalid intercept parameters');
+ if(!Number.isFinite(dx)||!Number.isFinite(dy)||!Number.isFinite(rvx)||!Number.isFinite(rvy)||!Number.isFinite(speed)||!Number.isFinite(horizon)||speed<=0||horizon<0)throw new TypeError('Invalid intercept parameters');
  const c=dx*dx+dy*dy,a=rvx*rvx+rvy*rvy-speed*speed,b=2*(dx*rvx+dy*rvy);
  if(c<EPS)return{angle:0,time:0,reachable:true};
  let time=Infinity;
@@ -24,7 +26,7 @@ function intercept(dx,dy,rvx,rvy,speed,horizon=120){
   const disc=b*b-4*a*c,tolerance=1e-12*Math.max(1,b*b,Math.abs(4*a*c));
   if(disc>=-tolerance){
    const r=Math.sqrt(Math.max(0,disc)),q=-.5*(b+(b>=0?r:-r));
-   for(const t of [q/a,q===0?Infinity:c/q])if(t>=0&&t<time)time=t;
+   const t0=q/a,t1=q===0?Infinity:c/q;if(t0>=0&&t0<time)time=t0;if(t1>=0&&t1<time)time=t1;
   }
  }
  const reachable=Number.isFinite(time)&&time<=horizon;
@@ -34,19 +36,19 @@ function intercept(dx,dy,rvx,rvy,speed,horizon=120){
 }
 
 function acceleration(vx,vy,wantedX,wantedY,maxAcceleration,dt,heavy=false){
- if(![vx,vy,wantedX,wantedY,maxAcceleration,dt].every(Number.isFinite)||dt<=0||maxAcceleration<0)throw new TypeError('Invalid flight parameters');
- const response=-Math.expm1(-dt/(heavy?.32:.10))/dt;
+ if(!Number.isFinite(vx)||!Number.isFinite(vy)||!Number.isFinite(wantedX)||!Number.isFinite(wantedY)||!Number.isFinite(maxAcceleration)||!Number.isFinite(dt)||dt<=0||maxAcceleration<0)throw new TypeError('Invalid flight parameters');
+ const response=dt===FIXED_DT?(heavy?LINEAR_HEAVY:LINEAR_LIGHT):-Math.expm1(-dt/(heavy?.32:.10))/dt;
  let x=(wantedX-vx)*response,y=(wantedY-vy)*response;
  const n=Math.hypot(x,y);if(n>maxAcceleration&&n>0){x*=maxAcceleration/n;y*=maxAcceleration/n;}
  return{x,y};
 }
 function torque(angle,heading,omega,maxTurn,inertia,authority,dt,heavy=false){
- if(![angle,heading,omega,maxTurn,inertia,authority,dt].every(Number.isFinite)||inertia<=0||dt<=0||authority<=0||maxTurn<=0)return 0;
+ if(!Number.isFinite(angle)||!Number.isFinite(heading)||!Number.isFinite(omega)||!Number.isFinite(maxTurn)||!Number.isFinite(inertia)||!Number.isFinite(authority)||!Number.isFinite(dt)||inertia<=0||dt<=0||authority<=0||maxTurn<=0)return 0;
  const error=wrap(heading-angle),angularAcceleration=authority/inertia;
  // Braking distance uses live angular momentum, not the previous desired turn.
  const stoppingRate=Math.sqrt(2*angularAcceleration*Math.abs(error))*.85;
  const desired=Math.sign(error)*Math.min(maxTurn,stoppingRate,Math.abs(error)/(heavy?.4:.16));
- const response=-Math.expm1(-dt/(heavy?.30:.12))/dt;
+ const response=dt===FIXED_DT?(heavy?ANGULAR_HEAVY:ANGULAR_LIGHT):-Math.expm1(-dt/(heavy?.30:.12))/dt;
  return clamp((desired-omega)*response*inertia,-authority,authority);
 }
 
@@ -108,7 +110,17 @@ function hull(volume){
  const polygon=convexHull(points);hulls.set(volume,{revision,count,top,polygon});return polygon;
 }
 function transform(polygon,b){const c=Math.cos(b.angle),s=Math.sin(b.angle);return polygon.map(p=>({x:b.x+p.x*c-p.y*s,y:b.y+p.x*s+p.y*c}));}
+function worldHull(body,volume){
+ const polygon=hull(volume);let c=worlds.get(body);
+ if(c&&c.polygon===polygon&&c.x===body.x&&c.y===body.y&&c.angle===body.angle)return c.points;
+ if(!c||c.points.length!==polygon.length)c={points:polygon.map(()=>({x:0,y:0}))};
+ const ca=Math.cos(body.angle),sa=Math.sin(body.angle);let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+ for(let i=0;i<polygon.length;i++){const p=polygon[i],q=c.points[i];q.x=body.x+p.x*ca-p.y*sa;q.y=body.y+p.x*sa+p.y*ca;x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y);}
+ Object.assign(c,{polygon,x:body.x,y:body.y,angle:body.angle});c.points.bounds={x0,x1,y0,y1};worlds.set(body,c);return c.points;
+}
 function manifold(a,b){
+ const A=a.bounds,B=b.bounds;
+ if(A&&B&&(A.x1<=B.x0||B.x1<=A.x0||A.y1<=B.y0||B.y1<=A.y0))return null;
  if(a.length<3||b.length<3)return null;
  let depth=Infinity,nx=0,ny=0;
  for(const poly of [a,b])for(let i=0;i<poly.length;i++){
@@ -144,6 +156,6 @@ function resolve(a,b,c,restitution=.02,friction=.16){
  const jt=clamp(-(v.x*tx+v.y*ty)/(ia+ib+ta*ta/A.inertia+tb*tb/B.inertia),-j*Math.max(0,friction),j*Math.max(0,friction));
  output.tangentImpulse=jt;apply(tx*jt,ty*jt);return output;
 }
-function resetCaches(){hulls=new WeakMap();}
-return Object.freeze({VERSION,intercept,acceleration,torque,targetFactor,tacticalGoal,hull,transform,manifold,bodyFrame,resolve,resetCaches});
+function resetCaches(){hulls=new WeakMap();worlds=new WeakMap();}
+return Object.freeze({VERSION,intercept,acceleration,torque,targetFactor,tacticalGoal,hull,worldHull,transform,manifold,bodyFrame,resolve,resetCaches});
 });

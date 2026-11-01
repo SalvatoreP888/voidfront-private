@@ -35,7 +35,7 @@ try{
  });
  check('Aiming, flight and tactical decisions execute in live combat',combat.calls.calls.aims>0&&combat.calls.calls.flight>0&&combat.calls.calls.decisions>0&&(combat.physical.rounds>0||combat.physical.hits>0||combat.physical.damage>0),combat);
  check('Next save/load and 180-tick continuation are exact',combat.exact&&combat.continued,combat);
- check('Unknown rule versions reject atomically; unsupported GPU compute stays explicit',combat.rejected&&combat.atomic&&combat.backend==='cpu'&&combat.reason.includes('Simulation Next'),combat);
+ check('Unknown rule versions reject atomically; insecure browser context falls back explicitly',combat.rejected&&combat.atomic&&combat.backend==='cpu'&&/trusted origin|WebGPU|GPU/.test(combat.reason),combat);
  const contact=await page.evaluate(async()=>{
   const g=vf(),v=g.__v3,t=g.__test,st=t.state();
   for(const s of st.ships)s.alive=false;for(const k of ['rounds','wrecks','chips','pending','statics','rocks'])st[k].length=0;t.__save.syncRoster(st.ships);t.refreshSpatialIndex();
@@ -48,10 +48,10 @@ try{
  });
  check('New convex contact solver resolves live overlapping hulls and remains finite',contact.count>0&&contact.separation>6&&contact.finite,contact);
  const legacy=await page.evaluate(async()=>{
-  const v=vf().__v3,t=vf().__test;await v.start({...v.configuration(),defender:'aegis',attacker:'aegis',seed:43113,production:false,reinforceDefender:false,reinforceAttacker:false,rules:v.defaultRules()});t.pause(true);t.step(120);const snap=await v.capture();
+  const v=vf().__v3,t=vf().__test;await v.start({...v.configuration(),defender:'aegis',attacker:'aegis',seed:43113,production:false,reinforceDefender:false,reinforceAttacker:false,rules:{...v.defaultRules(),simulationNext:undefined}});t.pause(true);t.step(120);const snap=await v.capture();
   return{mode:vf().__simulationNext.status(),marker:snap.globals.extras.v2.simulationNext,rules:snap.globals.extras.player.rules.simulationNext,finite:t.invariants().finite};
  });
- check('Unmarked battles stay on the original rules',!legacy.mode.enabled&&legacy.marker===undefined&&legacy.rules===undefined&&legacy.finite,legacy);
+ check('Explicit legacy battles stay on the original rules',!legacy.mode.enabled&&legacy.marker===undefined&&legacy.rules===undefined&&legacy.finite,legacy);
  check('No browser runtime errors',errors.length===0,errors);
  report.passed=true;
 }finally{fs.writeFileSync(path.join(dir,'simulation-next-browser.json'),JSON.stringify(report,null,2));await browser.close();}

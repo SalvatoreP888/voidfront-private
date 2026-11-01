@@ -7,11 +7,12 @@ const V2Core=window.VF2Core,V2Assets=window.VF2Assets,Components=window.VFCompon
 let gameEdition='v3',battleSeed=null,v2WingIndex=null,v2MachineIndex=null,thrusterPhysics=true,battlePacing=true,warshipCombat=true,frontlineCommitment=true,frontlineNavigationCache=null,doctrineCommitment=true,doctrineNavigationCache=null,teamworkCommitment=true,teamworkNavigationCache=null,damagePresentation=true,armamentRefit=true,compactFighters=true;
 const Visual=window.VFCombatPresentation;let refinedFlight=false,combatPresentation=true,renderFraction=1;
 // Presentation-only graphics experiment. Never enters save data or simulation rules.
-const NextGraphics=window.VFNextGraphics;let nextGraphicsStyle='classic';
+const NextGraphics=window.VFNextGraphics;const UnifiedCompute=window.VFUnifiedCompute;const WeaponArt=window.VFWeaponArt;
+const unifiedDefault=!new URLSearchParams(location.search).has('legacy');let nextGraphicsStyle=unifiedDefault?'next':'classic';
 const SimulationNext=window.VFSimulationNext;
-let simulationNextEnabled=false;
+let simulationNextEnabled=unifiedDefault;
 const nextSimStats={aims:0,flight:0,decisions:0,contacts:0};
-const NEXT_SIM_REASON='Simulation Next v1: CPU-authoritative combat, flight, AI and convex contacts. WebGPU rendering remains available; Next compute is not GPU-qualified.';
+const NEXT_SIM_REASON='Unified simulation: GPU mounted-thruster allocation, flight integration and shield recharge; host tactical AI, exact material impacts and ordered convex contacts. CPU compatibility fallback preserves all systems.';
 const CapitalTactics=window.VFCapitalTactics;let capitalAdvanceEnabled=true;const SPENT_HULKS_VERSION='spent-hulks-v1';let spentHulksEnabled=true;const capitalFixedMounts=new WeakMap();
 let fighterSafetyEnabled=true,fighterBlastersEnabled=true,hullDesignsEnabled=true,nukesEnabled=false;
 function blasterFighter(s){return fighterBlastersEnabled&&gameEdition==='v3'&&s.type==='fighter'&&!!s.model?.componentVersion;}
@@ -1078,8 +1079,8 @@ function drawComponentWeaponsEnhanced(sc){
    if(kit.saucer){ctx.save();ctx.translate(pose.x,pose.y);ctx.rotate(angle);ctx.strokeStyle=Components.catalog[bp.parts[i].kind].color;ctx.lineWidth=Math.max(.4,.7/sc);const r=s.model.cs*.45;ctx.beginPath();ctx.ellipse(0,0,r*1.4,r,0,0,TAU);ctx.moveTo(r*.6,0);ctx.lineTo(r*2.2,0);ctx.stroke();if(mount.charging){ctx.globalAlpha=.3+.7*(1-mount.charge/kit.charge);ctx.beginPath();ctx.arc(0,0,r*(1.4+mount.charge/kit.charge),0,TAU);ctx.stroke();}ctx.restore();continue;}
    if(kit.frontier)drawFrontierCharge(s,mount,bp.parts[i],kit,sc);
    if(kit.expansion&&sciFiEnabled)sciFiArt?.drawCharge(ctx,{ship:s,mount,part:bp.parts[i],kit,scale:sc,pose:componentMountPose(s,bp.parts[i]),time:sim});
-   if(s.model.cs*sc>1.8){ctx.save();ctx.translate(pose.x,pose.y);ctx.rotate(angle);ctx.translate(-Math.max(0,1-mount.cooldown/Math.max(.01,kit.cd))*(mount.cooldown>0?1:0)*s.model.cs*.18,0);ctx.fillStyle='#192535';ctx.fillRect(-s.model.cs*.25,-s.model.cs*.16,s.model.cs*1.2,s.model.cs*.32);ctx.fillStyle=Components.catalog[bp.parts[i].kind].color;ctx.fillRect(s.model.cs*.5,-s.model.cs*.10,s.model.cs*.55,s.model.cs*.2);ctx.restore();}
-   if(mount.beam){const b=mount.beam,left=b.at!==undefined?Math.max(0,.16-(sim-b.at)):b.left;if(left<=0)continue;ctx.save();ctx.strokeStyle=b.color||'#f4b2b0';ctx.globalCompositeOperation='screen';ctx.lineWidth=4/sc;ctx.globalAlpha=left/.16*.24;ctx.beginPath();ctx.moveTo(b.x0,b.y0);ctx.lineTo(b.x1,b.y1);ctx.stroke();ctx.strokeStyle='#fff2e3';ctx.lineWidth=1/sc;ctx.globalAlpha=left/.16*.9;ctx.stroke();
+   if(s.model.cs*sc>1.8&&!(nextGraphicsStyle==='next'&&WeaponArt.mount(ctx,pose,angle,s.model.cs,kit,mount.cooldown,Components.catalog[bp.parts[i].kind].color))){ctx.save();ctx.translate(pose.x,pose.y);ctx.rotate(angle);ctx.translate(-Math.max(0,1-mount.cooldown/Math.max(.01,kit.cd))*(mount.cooldown>0?1:0)*s.model.cs*.18,0);ctx.fillStyle='#192535';ctx.fillRect(-s.model.cs*.25,-s.model.cs*.16,s.model.cs*1.2,s.model.cs*.32);ctx.fillStyle=Components.catalog[bp.parts[i].kind].color;ctx.fillRect(s.model.cs*.5,-s.model.cs*.10,s.model.cs*.55,s.model.cs*.2);ctx.restore();}
+   if(mount.beam){const b=mount.beam,left=b.at!==undefined?Math.max(0,.16-(sim-b.at)):b.left;if(left<=0)continue;if(nextGraphicsStyle==='next'&&WeaponArt.beam(ctx,b,left/.16,sc))continue;ctx.save();ctx.strokeStyle=b.color||'#f4b2b0';ctx.globalCompositeOperation='screen';ctx.lineWidth=4/sc;ctx.globalAlpha=left/.16*.24;ctx.beginPath();ctx.moveTo(b.x0,b.y0);ctx.lineTo(b.x1,b.y1);ctx.stroke();ctx.strokeStyle='#fff2e3';ctx.lineWidth=1/sc;ctx.globalAlpha=left/.16*.9;ctx.stroke();
     if(Visual.spectacle)Visual.beam(ctx,b.x0,b.y0,b.x1,b.y1,b.color||'#f4b2b0',left/.16,sc,sim,Math.hypot(b.x1-b.x0,b.y1-b.y0)<kit.range*.995);
     ctx.restore();}
   }
@@ -1587,7 +1588,7 @@ drawSolarBodies(sc);ctx.strokeStyle='#60758822';ctx.lineWidth=1/sc;ctx.strokeRec
 for(const a of rocks){if(!visible(a.x,a.y,a.r))continue;if(a.r*sc<3){ctx.fillStyle='#64758465';ctx.fillRect(a.x,a.y,1.2/sc,1.2/sc);continue;}ctx.save();ctx.translate(a.x,a.y);ctx.rotate(a.angle);ctx.drawImage(voxelRock(a),-a.r*160/145,-a.r*160/145,a.r*320/145,a.r*320/145);ctx.restore();}drawFort(sc);drawWrecks(sc);
 drawShips(sc);drawTransfers(sc);drawStrategicUnits(sc);drawCombatGuides(sc);
 drawOrdnance(sc);
-if(nextGraphicsStyle==='next'&&NextGraphics)NextGraphics.drawEnergy(ctx,{enabled:combatPresentation,hits:hitEffects,rounds,scale:sc,cameraX:camera.x,cameraY:camera.y,viewWidth:cw,viewHeight:ch,reducedFlash:catastrophePrefs.reducedFlash,createSurface:surface});
+// Unified projectile/muzzle atlas already contains its emission; no duplicate glow pass.
 // Sparks, markers and glows use the same rendered time as hulls (see motionFraction).
 ctx.save();ctx.globalCompositeOperation='screen';const particleLag=motionLag(motionFraction());for(let pi=0;pi<particles.length;pi+=quality?1:3){const p=particles[pi];if(!visible(p.x,p.y,p.size*3))continue;const q=clamp(p.life/p.max,0,1),sparkX=p.x-(p.vx||0)*particleLag,sparkY=p.y-(p.vy||0)*particleLag;if(Visual.particle(ctx,p,sparkX,sparkY,q,sc))continue;if(p.kind==='spark'){ctx.fillStyle='#e8ab69';ctx.globalAlpha=q;const len=Math.max(3,p.size);ctx.fillRect(sparkX,sparkY,len,len*.5);}else if(p.kind==='marker'){ctx.globalAlpha=q*.65;ctx.strokeStyle=p.team<0?'#d9e9f2':COLORS[p.team];ctx.lineWidth=1.4/sc;ctx.beginPath();ctx.arc(sparkX,sparkY,p.size*(1.7-q),0,TAU);ctx.stroke();}else drawGlow(sparkX,sparkY,p.size*(p.kind==='blast'?3-1.8*q:1.5),q*(quality?1:.65));}ctx.restore();ctx.globalAlpha=1;
 if(mode==='cut'&&mouse.in){const p=screenToWorld(mouse.x,mouse.y),r=Number($('brush').value)||22;ctx.strokeStyle='#efc087';ctx.lineWidth=1.2/sc;ctx.setLineDash([5/sc,4/sc]);ctx.beginPath();ctx.arc(p.x,p.y,r,0,TAU);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#efc087';ctx.font=10/sc+'px ui-monospace,monospace';ctx.textAlign='center';ctx.fillText('STRUCTURAL CUTTER',p.x,p.y-r-10/sc);}if(mode==='deploy'&&mouse.in){const p=screenToWorld(mouse.x,mouse.y),type=$('shiptype').value,r=type==='taskforce'?500:type==='ramdrone'?RAM_DRONE.block*1.1:shipDefinition(deployTeam,type).r,clear=type==='ramdrone'?clearDroneAt(p.x,p.y,nearestSystem(p.x,p.y)):clearAt(p.x,p.y,r,false);ctx.strokeStyle=clear?COLORS[deployTeam]:'#dbbb7e';ctx.lineWidth=1.2/sc;ctx.setLineDash([9/sc,7/sc]);ctx.beginPath();ctx.arc(p.x,p.y,Math.max(r,20/sc),0,TAU);ctx.stroke();ctx.setLineDash([]);ctx.font=11/sc+'px system-ui';ctx.fillStyle=clear?'#d9eaf1':'#e5c98b';ctx.textAlign='center';ctx.fillText(type==='ramdrone'?(clear?'PLACE SUBLIGHT DRONES':'CHOOSE CLEAR SPACE INSIDE A SYSTEM'):(clear?'CLICK TO DEPLOY':'DEPLOYMENT USES NEAREST CLEAR SPACE'),p.x,p.y+r+25/sc);}
@@ -2455,6 +2456,7 @@ function resolveShipContact(a,b){
  const vel=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(vel<0){const j=-vel/sum;a.vx-=j*wa*nx;a.vy-=j*wa*ny;b.vx+=j*wb*nx;b.vy+=j*wb*ny;}
  contactKernel.observe(a);contactKernel.observe(b);return true;
 }
+const nextContactCandidates=[];
 function separateNextShips(){
  // Spatial candidates are rebuilt between solver passes. No actor-count cap,
  // invisible-unit shortcut, skipped tick or collision-result truncation.
@@ -2462,9 +2464,9 @@ function separateNextShips(){
   sg.build(ships);let contacts=0;
   for(const a of ships){
    if(!a.alive||a.transit||a.warp>0)continue;
-   for(const bucket of sg.nearBuckets(a.x,a.y,a.r+MAX_R+4,contactBuckets))for(const b of bucket){
+   for(const b of sg.nearHull(a.x,a.y,a.r+MAX_R+4,a.r+2,nextContactCandidates)){
     if(b.id<=a.id||!b.alive||b.transit||b.warp>0||Math.hypot(b.x-a.x,b.y-a.y)>a.r+b.r+2)continue;
-    const hit=SimulationNext.manifold(SimulationNext.transform(SimulationNext.hull(hullData(a)),a),SimulationNext.transform(SimulationNext.hull(hullData(b)),b));
+    const hit=SimulationNext.manifold(SimulationNext.worldHull(a,hullData(a)),SimulationNext.worldHull(b,hullData(b)));
     if(!hit)continue;
     const result=SimulationNext.resolve(a,b,hit);contacts++;nextSimStats.contacts++;
     for(const [body,delta]of [[a,result.a],[b,result.b]]){
@@ -2495,6 +2497,7 @@ function separateShips(){
 }
 function separateShipsJS(){fighterCollisionList.length=0;for(const s of ships)if(s.alive&&!s.transit&&s.r<20)fighterCollisionList.push(s);let contacts=0;for(let pass=0;pass<3;pass++){contacts=0;sg.build(ships);fighterCollisions.build(fighterCollisionList);for(const a of ships){if(!a.alive||a.transit)continue;for(const bucket of (a.r<20?fighterCollisions:sg).nearBuckets(a.x,a.y,a.r+(a.r<20?20:MAX_R)+4,contactBuckets))for(const b of bucket){if(b===a||!b.alive||b.transit)continue;if(a.r<20?(b.r>=20||b.id<=a.id):(b.r>=20&&b.id<=a.id))continue;let dx=b.x-a.x,dy=b.y-a.y,min=a.r+b.r+1.2,len2=dx*dx+dy*dy;if(len2>=min*min)continue;contacts++;let len=Math.sqrt(len2);if(len<1e-7){dx=Math.cos(a.id*1.9);dy=Math.sin(a.id*1.9);len=1;}const nx=dx/len,ny=dy/len,wa=1/(a.d.mass*(.25+.75*a.structure)),wb=1/(b.d.mass*(.25+.75*b.structure)),sum=wa+wb,push=(min-len)*.985;moveSafe(a,-nx*push*wa/sum,-ny*push*wa/sum,false);moveSafe(b,nx*push*wb/sum,ny*push*wb/sum,false);const vel=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(vel<0){const j=-vel/sum;a.vx-=j*wa*nx;a.vy-=j*wa*ny;b.vx+=j*wb*nx;b.vy+=j*wb*ny;}}}if(!contacts)break;}if(contacts)sg.build(ships);}
 function step(){
+ if(simulationNextEnabled)return nextCpuTick();
  if(arenaActive()&&arenaState.completedAt!==null)return;
  const t0=performance.now();
  sim+=DT;tick++;updateStudioTrial();if(warshipCombat&&experience.pilots==='tactical'&&experience.agileFighters&&unitRoster.fighters[0]+unitRoster.fighters[1]>0){fighterThreatField.build(rounds);fighterThreatTick=tick;}for(const s of ships){if(!s.alive)continue;s.px=s.x;s.py=s.y;s.pvx=s.vx;s.pvy=s.vy;}
@@ -2593,8 +2596,9 @@ function selectAt(x,y,shift=false){const s=pick(x,y);if(!shift)selected.clear();
 $('earth').onclick=()=>focusStronghold(0);$('front').onclick=focusFront;$('hive').onclick=()=>focusStronghold(16);$('siteSelect').onchange=e=>focusStronghold(Number(e.target.value));$('focusSite').onclick=()=>focusStronghold(focusSite);
 $('sendSite').onclick=()=>{const n=sites[focusSite];if(arenaActive()||!n){notice('Open space has no strongholds. Use Move or Hold to regroup.');return;}if(!selected.size){notice('Select ships, then assign them to the selected stronghold.');return;}let i=0;for(const id of selected){const s=shipsById.get(id);if(!s||!s.alive)continue;const a=i++*2.4,p=safePoint(n.x+Math.cos(a)*(n.r+260),n.y+Math.sin(a)*(n.r+260),s.r);if(p){s.order={kind:'move',x:p.x,y:p.y};s.objective=n.id;s.retreating=false;s.route=null;s.aiVel=null;}}notice('Selected ships ordered to '+n.name+'.');updateHUD();};
 $('rendererSelect').onchange=e=>{selectRenderer(e.target.value);};$('retryGPU').onclick=()=>selectRenderer('webgpu');
+if($('artStyleSelect'))$('artStyleSelect').value=nextGraphicsStyle;
 if($('artStyleSelect'))$('artStyleSelect').onchange=e=>{
- nextGraphicsStyle=e.target.value==='next'&&NextGraphics?'next':'classic';
+ nextGraphicsStyle=e.target.value==='next'&&NextGraphics?'next':'classic';WeaponArt.enabled=nextGraphicsStyle==='next';
  $('artStyleSelect').value=nextGraphicsStyle;render();
 };
 $('doctrine').onchange=e=>{SOLAR.doctrine=e.target.value;for(const s of ships)if(!s.team)s.aiNext=0;brainTimer=0;};$('warps').onchange=e=>SOLAR.warp=e.target.checked;$('lanes').onchange=e=>SOLAR.lanes=e.target.checked;
@@ -4109,7 +4113,7 @@ function drawOrdnanceInstanced(sc){
    else{for(let i=0;i<5;i++){const a=e.a+i*1.255;ctx.beginPath();ctx.moveTo(Math.cos(a)*e.size*.1,Math.sin(a)*e.size*.1);ctx.lineTo(Math.cos(a)*e.size*(.3+progress),Math.sin(a)*e.size*(.3+progress));ctx.stroke();}}
    ctx.restore();}
  }
-function drawOrdnance(sc){if(sciFiEnabled)sciFiArt?.draw(ctx,{time:sim,scale:sc,visible,states:sciFi.renderData(),bodies:shipsById});if(catastropheEnabled||exoticsEnabled)catastropheArt?.draw(ctx,{time:sim,scale:sc,visible,exotic:exoticsEnabled?exotic.renderData():null,hazards:expansionHazards()});Visual.draw(ctx,sc,sim,visible,quality);if(hasComponentShips)drawComponentWeapons(sc);if(vfInstancing.enabled&&vfInstancing.mode==='resident'&&renderFraction>=1&&ctx&&typeof ctx.drawResidentRounds==='function')return drawOrdnanceResident(sc);if(vfInstancing.enabled&&vfInstancing.mode!=='ships'&&vfInstancing.mode!=='resident')return drawOrdnanceInstanced(sc);if(vfInstancing.enabled&&vfInstancing.mode==='resident')return drawOrdnanceReference(sc);return drawOrdnanceReference(sc);}
+function drawOrdnance(sc){WeaponArt.enabled=nextGraphicsStyle==='next';WeaponArt.resetFrame();if(sciFiEnabled)sciFiArt?.draw(ctx,{time:sim,scale:sc,visible,states:sciFi.renderData(),bodies:shipsById});if(catastropheEnabled||exoticsEnabled)catastropheArt?.draw(ctx,{time:sim,scale:sc,visible,exotic:exoticsEnabled?exotic.renderData():null,hazards:expansionHazards()});Visual.draw(ctx,sc,sim,visible,quality);if(hasComponentShips)drawComponentWeapons(sc);if(nextGraphicsStyle==='next')return drawUnifiedOrdnance(sc);if(vfInstancing.enabled&&vfInstancing.mode==='resident'&&renderFraction>=1&&ctx&&typeof ctx.drawResidentRounds==='function')return drawOrdnanceResident(sc);if(vfInstancing.enabled&&vfInstancing.mode!=='ships'&&vfInstancing.mode!=='resident')return drawOrdnanceInstanced(sc);if(vfInstancing.enabled&&vfInstancing.mode==='resident')return drawOrdnanceReference(sc);return drawOrdnanceReference(sc);}
 // VF-021 step 3: resident ordnance path. Reference continue-chain verbatim
 // (saucer/biter/drone/seeker/escalation/ancient stay reference; crystal
 // stays reference; guided long-trail cull 45 / bounded 60 margins; rounds[]
@@ -4157,6 +4161,15 @@ function drawOrdnanceResident(sc){
  st.projectiles+=n;
  drawOrdnanceEffectsReference(sc);
  ctx.lineCap='butt';
+}
+function drawUnifiedOrdnance(sc){
+ drawInterceptorWeapons(sc);drawTerranBeams(sc);drawEscalationBeams(sc);drawAncientBeams(sc);drawGodArsenal(sc);
+ for(const p of rounds){
+  if(p._gone||p._intercepted||!visible(p.x,p.y,60/sc))continue;
+  if(drawBiter(p,sc)||drawRamDrone(p,sc))continue;
+  if(!WeaponArt.round(ctx,p,sc)){drawSaucerRound(p,sc)||drawSeeker(p,sc)||drawEscalationRound(p,sc)||drawAncientProjectile(p,sc);}
+ }
+ drawOrdnanceEffectsReference(sc);
 }
 function drawOrdnanceReference(sc){
  drawInterceptorWeapons(sc);drawTerranBeams(sc);drawEscalationBeams(sc);drawAncientBeams(sc);drawGodArsenal(sc);ctx.lineCap='round';
@@ -4255,12 +4268,12 @@ function deferGameAction(fn){simulation.actions.push(fn);simulation.stats.queued
 function drainGameActions(){if(simulation.inFlight||simulation.disposed)return;const actions=simulation.actions.splice(0);for(const fn of actions){try{fn();}catch(e){console.error('Deferred game command failed:',e);recordComputeError('Game command failed (host, not compute): '+(e?.message||e));}}}
 function simulationUI(){
  if(!$('simulationSelect'))return;$('simulationSelect').value=simulation.preference;
- const status=$('simulationStatus'),residentNow=residentStatusCached();status.dataset.engine=simulation.active;status.dataset.mode=residentNow.graduated&&!simulation.checking?'resident':'hybrid';status.textContent=simulation.checking?'COMPILING + CHECKING GPU…':simulation.active==='webgpu'?(residentNow.graduated?'GPU RESIDENT ACTIVE':'WEBGPU COMPUTE ACTIVE'):'COMPATIBILITY SIMULATION';
+ const status=$('simulationStatus'),residentNow=residentStatusCached();status.dataset.engine=simulation.active;status.dataset.mode=residentNow.graduated&&!simulation.checking?'resident':'hybrid';status.textContent=simulationNextEnabled&&!simulation.checking?(simulation.active==='webgpu'?'UNIFIED GPU SIMULATION':'UNIFIED CPU FALLBACK'):simulation.checking?'COMPILING + CHECKING GPU…':simulation.active==='webgpu'?(residentNow.graduated?'GPU RESIDENT ACTIVE':'WEBGPU COMPUTE ACTIVE'):'COMPATIBILITY SIMULATION';
  const metric=simulation.engine?.metrics,detail=$('simulationDetail');
- detail.textContent=simulation.active==='webgpu'&&metric?metric.actors.toLocaleString()+' actors · '+metric.bufferMiB+' MiB · '+simulation.stats.gpuTicks.toLocaleString()+' GPU ticks. Complete weapon/campaign rules remain active.':simulation.reason;
- $('simulationCoverage').textContent=simulation.active==='webgpu'?(residentNow.graduated?'GPU-resident motion + candidates + lifecycle on device, host commits. CPU reference stays one click away in Simulation.':'GPU: motion, hull contacts, shield recharge, voxel connectivity. CPU: ' + (experience.pilots==='tactical'?'individual pilot steering, ':'') + 'fleet strategy, impact/material rules, wreck contacts and event bookkeeping.'):'CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.';
+ detail.textContent=simulationNextEnabled&&simulation.active==='webgpu'?nextGpuStats.actors.toLocaleString()+' actors · '+nextGpuStats.ticks.toLocaleString()+' unified GPU ticks · '+nextGpuStats.lastMs.toFixed(2)+' ms last GPU flight stage. AI and exact material contacts remain on host.':simulation.active==='webgpu'&&metric?metric.actors.toLocaleString()+' actors · '+metric.bufferMiB+' MiB · '+simulation.stats.gpuTicks.toLocaleString()+' GPU ticks. Complete weapon/campaign rules remain active.':simulation.reason;
+ $('simulationCoverage').textContent=simulationNextEnabled?NEXT_SIM_REASON:simulation.active==='webgpu'?(residentNow.graduated?'GPU-resident motion + candidates + lifecycle on device, host commits. CPU reference stays one click away in Simulation.':'GPU: motion, hull contacts, shield recharge, voxel connectivity. CPU: ' + (experience.pilots==='tactical'?'individual pilot steering, ':'') + 'fleet strategy, impact/material rules, wreck contacts and event bookkeeping.'):'CPU reference keeps all gameplay features. WebGPU compute activates only after its device tests pass.';
  const tested=simulation.engine?.selfTests||simulation.lastDiagnostics?.tests||[];$('simulationTests').textContent=tested.length?tested.filter(t=>t.passed).length+' / '+tested.length+' DEVICE TESTS PASSED':'DEVICE TESTS NOT YET RUN';
- $('retryCompute').disabled=simulation.checking||simulation.inFlight;$('simulationBadge').textContent=simulation.active==='webgpu'?(residentNow.graduated?'GPU RESIDENT':'GPU COMPUTE'):'CPU SIM';
+ $('retryCompute').disabled=simulation.checking||simulation.inFlight;$('simulationBadge').textContent=simulationNextEnabled?(simulation.active==='webgpu'?'GPU UNIFIED':'CPU FALLBACK'):simulation.active==='webgpu'?(residentNow.graduated?'GPU RESIDENT':'GPU COMPUTE'):'CPU SIM';
 }
 function cpuSimulation(reason,error=null){
  const previous=simulation.engine;simulation.engine=null;simulation.active='cpu';simulation.checking=false;simulation.reason=reason||'Compatibility simulation selected. No gameplay systems are disabled.';
@@ -4271,8 +4284,9 @@ function cpuSimulation(reason,error=null){
 async function selectSimulation(preference='auto',force=false,injectedCtx=null){
  if(simulation.disposed)return;if(shouldDeferGameAction()){return new Promise(resolve=>deferGameAction(()=>resolve(selectSimulation(preference,force,injectedCtx))));}
  simulation.preference=['auto','webgpu','cpu'].includes(preference)?preference:'auto';const token=++simulation.token;resetAutoTrial();
- if(simulationNextEnabled){simulation.preference='cpu';cpuSimulation(NEXT_SIM_REASON);return;}
+ 
  if(simulation.preference==='cpu'){cpuSimulation('Compatibility simulation selected. All factions, shields, damage and construction are preserved.');return;}
+ if(!force&&!injectedCtx&&simulation.engine?.ready&&((simulation.engine.kind===UnifiedCompute.VERSION)===simulationNextEnabled)){simulationUI();return;}
  // VF-028: graduated resident mode is the `auto` preference WINNER on capable
  // hardware. NOTE: there is no fast path here by construction — cpuSimulation()
  // disposes the engine, so a cpu->auto reselect can never reuse a live engine
@@ -4286,13 +4300,15 @@ async function selectSimulation(preference='auto',force=false,injectedCtx=null){
  simulation.checking=true;simulation.reason='Compiling WGSL and running device-side physics fixtures…';simulationUI();
  if(!isSecureContext||!navigator.gpu){cpuSimulation(!isSecureContext?'A trusted origin is required for compute. Use the included localhost launcher or HTTPS. All existing gameplay remains available here.':'This browser does not expose WebGPU. The complete compatibility simulation remains active.');return;}
  let candidate=null,timer,expired=false;
- const pending=window.VoidfrontCompute.ComputeEngine.create(injectedCtx||navigator.gpu);pending.then(e=>{if(expired||token!==simulation.token||simulation.disposed)e.dispose();},()=>{});
+ const pending=simulationNextEnabled?UnifiedCompute.create(injectedCtx||navigator.gpu):window.VoidfrontCompute.ComputeEngine.create(injectedCtx||navigator.gpu);pending.then(e=>{if(expired||token!==simulation.token||simulation.disposed)e.dispose();},()=>{});
  try{
   candidate=await Promise.race([pending,new Promise((_,reject)=>{timer=setTimeout(()=>{expired=true;reject(new Error('Compute initialization did not complete within 30 seconds.'));},30000);})]);
   if(token!==simulation.token||simulation.disposed){candidate.dispose();return;}
  // VF-028/VF-029: wire loss handlers, tag UI text by resident graduation.
  const residentNow=residentStatus();
- const reasonText=residentNow.graduated?'Validated GPU-resident pipelines active (motion + candidates + lifecycle on device, host commits).':'Validated WebGPU compute pipelines active.';
+ if(simulationNextEnabled)await UnifiedCompute.prepare(candidate.device);
+ if(token!==simulation.token||simulation.disposed){candidate.dispose();return;}
+ const reasonText=simulationNextEnabled?NEXT_SIM_REASON:residentNow.graduated?'Validated GPU-resident pipelines active (motion + candidates + lifecycle on device, host commits).':'Validated WebGPU compute pipelines active.';
  const previous=simulation.engine;simulation.engine=candidate;simulation.active='webgpu';simulation.checking=false;simulation.reason=reasonText;simulation.lastDiagnostics=candidate.status();resetAutoTrial();resetBackendLoss('compute');previous?.dispose();
  wireComputeLoss(candidate);
  simulation.lastSim=sim;simulationUI();
@@ -4318,7 +4334,7 @@ function wireComputeLoss(candidate){
   if(simulation.inFlight){simulation.reason='GPU error detected; finishing the current transaction on the reference path.';simulationUI();return;}
   // Pre-graduation path (existing, now gated by the recovery suite): fall
   // back to CPU continuation from LIVE state — no rewind, no reset.
-  if(!residentStatusCached().graduated){cpuSimulation(n>1?'Compute device failed again ('+n+' consecutive). The complete CPU simulation continues without resetting the sector.':'Compute device failed; the complete CPU simulation continues without resetting the sector.',err);return;}
+  if(simulationNextEnabled||!residentStatusCached().graduated){cpuSimulation(n>1?'Compute device failed again ('+n+' consecutive). The complete CPU simulation continues without resetting the sector.':'Compute device failed; the complete CPU simulation continues without resetting the sector.',err);return;}
   // Graduated path: journal the failure, keep the committed-tick checkpoint,
   // and rebuild a FRESH engine (never trust the dead device's buffers:
   // ComputeEngine.create allocates brand-new buffers on the new device).
@@ -4386,6 +4402,82 @@ function applyReferenceShield(s,snap){
 const computeJobPool=[];let computeJobCount=0,forceRecoveryPending=false;
 function claimComputeJob(){let job=computeJobPool[computeJobCount];if(!job)job=computeJobPool[computeJobCount]={s:null,shield:makeShieldSnapshot(),goal:null,goalSlot:{x:0,y:0,stop:false},moving:false,cruise:0};computeJobCount++;return job;}
 function jobGoal(job,x,y,stop){const g=job.goalSlot;g.x=x;g.y=y;g.stop=stop===true;return g;}
+function nextDriveFor(s){
+ const state=s.componentState,agile=fighterAgility(s),acceleration=s.d.a*(agile?1.6:1),turn=s.d.turn*(agile?1.45:1);let cached=componentDrives.get(s);
+ if(!cached||cached.model!==s.model||cached.revision!==state.revision||cached.cx!==s.comX||cached.cy!==s.comY||cached.agile!==agile||cached.mass!==s.d.mass||cached.acceleration!==acceleration||cached.turn!==turn){
+  let drive;const key=[s.d.mass,acceleration,turn,s.comX,s.comY].join(':');
+  if(!s.vox){let templates=componentDriveTemplates.get(s.model);if(!templates){templates=new Map();componentDriveTemplates.set(s.model,templates);}drive=templates.get(key);if(!drive){drive=Components.propulsion(s.model,state.health,{mass:s.d.mass,acceleration,turn,cx:s.comX,cy:s.comY});templates.set(key,drive);}}
+  else drive=Components.propulsion(s.model,state.health,{mass:s.d.mass,acceleration,turn,cx:s.comX,cy:s.comY});
+  cached={model:s.model,revision:state.revision,cx:s.comX,cy:s.comY,agile,mass:s.d.mass,acceleration,turn,drive};componentDrives.set(s,cached);
+ }
+ return cached;
+}
+const nextGpuStats={ticks:0,actors:0,lastMs:0};
+const nextJobs=[];
+function beginNextTick(){
+ sim+=DT;tick++;updateStudioTrial();
+ if(warshipCombat&&experience.pilots==='tactical'&&experience.agileFighters&&unitRoster.fighters[0]+unitRoster.fighters[1]>0){fighterThreatField.build(rounds);fighterThreatTick=tick;}
+ for(const s of ships)if(s.alive){s.px=s.x;s.py=s.y;s.pvx=s.vx;s.pvy=s.vy;}
+ sg.build(ships);if(tick%12===0||tick===1)tactical.build(ships);if(tick%6===0)updateGroups();if(tick%10===1)countFighters();
+ updateCombatRange();solarStep();fedShieldSurgeClock();computeJobCount=0;nextJobs.length=0;
+ const start=performance.now();
+ for(let i=0,n=ships.length;i<n;i++)if(ships[i].alive)nextJobs.push(prepareComputeRecord(ships[i]));
+ steeringKernel.begin(sg);
+ try{for(const job of nextJobs){
+  job.nextDrive=null;const s=job.s;if(!job.moving||!s.alive)continue;
+  const small=s.r<20,cadence=small?3:6;
+  if(s.order?.kind==='hold'&&Math.hypot(s.x-s.order.x,s.y-s.order.y)<9&&Math.hypot(s.vx,s.vy)<.5)s.aiVel={vx:0,vy:0};
+  else if(!s.aiVel||tick%cadence===s.id%cadence)s.aiVel=steeringVelocity(s,job.goal,job.cruise,small);
+  if(s.componentState)job.nextDrive=nextDriveFor(s);
+ }}finally{steeringKernel.end();}
+ recordTiming('hostPrepare',performance.now()-start);return nextJobs;
+}
+function integrateNextReference(jobs){
+ for(const job of jobs){const s=job.s;if(!s.alive)continue;applyReferenceShield(s,job.shield);if(!job.moving)continue;
+  if(job.nextDrive){integrateThrusters(s,s.aiVel,job.facing,job.nextDrive);moveSafe(s,s.vx*DT,s.vy*DT);}else integrateInertial(s);
+ }
+}
+function applyNextGpu(jobs,result){
+ const N=UnifiedCompute.OUTPUT;let throttleOffset=0;
+ // UnifiedCompute has validated the ENTIRE record set before any writes.
+ for(let i=0;i<jobs.length;i++){
+  const job=jobs[i],s=job.s,k=i*N;if(!s.alive)continue;
+  if(job.shield.eligible&&s.shieldBanks){for(let j=0;j<4;j++){const b=s.shieldBanks[j];b.energy=clamp(result[k+12+j],0,b.cap);b.online=result[k+16+j]>.5;}syncShieldTotal(s);}
+  if(!job.moving)continue;
+  if(!job.nextDrive){integrateInertial(s);continue;}
+  s.vx=result[k];s.vy=result[k+1];s.driveOmega=result[k+2];s.impactSpin=result[k+3];s.angle=result[k+4];s.omega=result[k+5];s.omegaImpactSpin=s.impactSpin;s.flame=result[k+8];
+  const drive=job.nextDrive.drive;drive.throttles.set(result.throttles.subarray(throttleOffset,throttleOffset+drive.axes.length));throttleOffset+=drive.axes.length;Visual.rememberDrive(s,drive);
+  moveSafe(s,result[k+6],result[k+7],false);moveSafe(s,result[k+9],result[k+10]);nextSimStats.flight++;
+ }
+}
+function finishNextPhysics(jobs){
+ const contactStart=performance.now();separateNextShips();enforceSystemBoundaries();recordTiming('shipContacts',performance.now()-contactStart);
+ for(const job of jobs)if(job.moving&&job.s.alive)finishComputeRecord(job.s);
+ const arsenalStart=performance.now();if(hasComponentShips)updateComponentWeapons();updateHumanArsenals();updateFlagshipNukes();updateEscalationArsenals();updateAncients();recordTiming('arsenals',performance.now()-arsenalStart);
+ const roundStart=performance.now();updateRounds();recordTiming('updateRounds',performance.now()-roundStart);
+ const wreckStart=performance.now();updateWrecks();recordTiming('updateWrecks',performance.now()-wreckStart);
+ flushDamage();endComputeTick();updateRenderView();
+}
+function nextCpuTick(){
+ if(arenaActive()&&arenaState.completedAt!==null)return;
+ const start=performance.now(),jobs=beginNextTick(),flightStart=performance.now();integrateNextReference(jobs);recordTiming('movement',performance.now()-flightStart);finishNextPhysics(jobs);recordTiming('step',performance.now()-start);
+}
+async function nextGpuTick(engine){
+ if(arenaActive()&&arenaState.completedAt!==null)return;
+ const start=performance.now(),epoch=simulation.epoch;simulation.inFlight=true;simulation.executing=true;
+ try{
+  const jobs=beginNextTick();let result=null,error=null;simulation.executing=false;
+  const flightStart=performance.now();try{result=await UnifiedCompute.run(engine.device,jobs,DT,sim);}catch(e){error=e;}
+  recordTiming('gpuFlight',performance.now()-flightStart);
+  if(simulation.disposed||epoch!==simulation.epoch)return;
+  simulation.executing=true;
+  if(result){applyNextGpu(jobs,result);nextGpuStats.ticks++;nextGpuStats.actors=jobs.length;nextGpuStats.lastMs=performance.now()-flightStart;simulation.stats.gpuTicks++;}
+  else{integrateNextReference(jobs);simulation.stats.cpuRecoveryTicks++;cpuSimulation('GPU flight unavailable; this tick completed once on the full CPU fallback. '+String(error?.message||error),error);}
+  finishNextPhysics(jobs);simulation.stats.lastTickMs=performance.now()-start;simulation.lastSim=sim;
+ }catch(e){recordComputeError(e);paused=true;cpuSimulation('Unified transaction paused safely: '+String(e.message||e),e);}
+ finally{simulation.executing=false;simulation.inFlight=false;drainGameActions();recordTiming('computeTick',performance.now()-start);}
+}
+
 function prepareComputeRecord(s){
  if(hasComponentShips&&s.componentState)refreshComponentShip(s);
  const job=claimComputeJob();job.s=s;job.hostIntegrated=false;job.moving=false;job.goal=null;job.cruise=0;job.startAngle=s.angle;job.facing=null;refreshShieldSnapshot(s,job.shield);
@@ -4456,8 +4548,8 @@ function referenceIntegrate(job){
 // `Visual.rememberDrive` run in the reference's own order on both paths.
 // The wrapper performs every field write from the returned numbers before
 // the centre-of-mass `moveSafe`, matching the original statement order.
-function integrateThrusters(s,velocity,facing=null){
- const r=(!simulationNextEnabled&&!refinedFlight&&tickEngineReady())?thrustNumbers(s,velocity,facing):thrustNumbersJS(s,velocity,facing);
+function integrateThrusters(s,velocity,facing=null,preparedDrive=null){
+ const r=(!simulationNextEnabled&&!refinedFlight&&tickEngineReady())?thrustNumbers(s,velocity,facing):thrustNumbersJS(s,velocity,facing,preparedDrive);
  s.vx=r[0];s.vy=r[1];s.driveOmega=r[2];s.impactSpin=r[3];s.angle=r[4];s.omega=r[5];
  if(catastropheEnabled||exoticsEnabled)s.omegaImpactSpin=r[3]||0;
  s.flame=r[8];
@@ -4495,9 +4587,9 @@ function thrustNumbers(s,velocity,facing){
 // (refined-flight torque controller and pacing control included). Same
 // return shape as `thrustNumbers`; only the presentation-module calls keep
 // their side effects, and it never touches the `s` fields the wrapper owns.
-function thrustNumbersJS(s,velocity,facing){
- const state=s.componentState,agile=fighterAgility(s),acceleration=s.d.a*(agile?1.6:1),turn=s.d.turn*(agile?1.45:1);let cached=componentDrives.get(s);
- if(!cached||cached.model!==s.model||cached.revision!==state.revision||cached.cx!==s.comX||cached.cy!==s.comY||cached.agile!==agile||cached.mass!==s.d.mass||cached.acceleration!==acceleration||cached.turn!==turn){
+function thrustNumbersJS(s,velocity,facing,preparedDrive=null){
+ const state=s.componentState,agile=fighterAgility(s),acceleration=s.d.a*(agile?1.6:1),turn=s.d.turn*(agile?1.45:1);let cached=preparedDrive||componentDrives.get(s);
+ if(!preparedDrive&&(!cached||cached.model!==s.model||cached.revision!==state.revision||cached.cx!==s.comX||cached.cy!==s.comY||cached.agile!==agile||cached.mass!==s.d.mass||cached.acceleration!==acceleration||cached.turn!==turn)){
   let drive;const key=[s.d.mass,acceleration,turn,s.comX,s.comY].join(':');
   if(!s.vox){let templates=componentDriveTemplates.get(s.model);if(!templates){templates=new Map();componentDriveTemplates.set(s.model,templates);}drive=templates.get(key);if(!drive){drive=Components.propulsion(s.model,state.health,{mass:s.d.mass,acceleration,turn,cx:s.comX,cy:s.comY});templates.set(key,drive);}}
   else drive=Components.propulsion(s.model,state.health,{mass:s.d.mass,acceleration,turn,cx:s.comX,cy:s.comY});
@@ -4824,7 +4916,6 @@ function finishAutoTrial(cpuMs,gpuMs,actors=0){
 }
 
 async function maybeReprobeGPU(){
- if(simulationNextEnabled)return;
  const trial=simulation.trial;
  if(simulation.preference!=='auto'||simulation.disposed||simulation.checking||simulation.inFlight||trial.reprobing)return;
  if(!simulation.engine?.ready||simulation.active!=='cpu'||!trial.decision||trial.decision.selected!=='cpu')return;
@@ -4875,6 +4966,7 @@ async function maybeReprobeGPU(){
 }
 let lastBridgeCompact=false;
 async function computeTick(){
+ if(simulationNextEnabled&&simulation.engine?.ready)return nextGpuTick(simulation.engine);
  if(arenaActive()&&arenaState.completedAt!==null)return;
  const perfTickT0=performance.now();
  const engine=simulation.engine;if(!engine?.ready){step();return;}
@@ -5023,7 +5115,7 @@ function residentStatusCached(){
  return residentCacheValue;
 }
 function requestResident(){
- if(simulationNextEnabled)return{granted:false,mode:'cpu',reason:NEXT_SIM_REASON};
+ if(simulationNextEnabled)return{granted:simulation.active==='webgpu',mode:simulation.active==='webgpu'?'gpu-hybrid':'cpu-fallback',reason:NEXT_SIM_REASON};
  const st=residentStatus();
  if(!st.graduated)return{granted:false,mode:'hybrid',reason:'Resident graduation refused: '+st.blockers.join('; ')+'. No state was moved; hybrid path unchanged.'};
  const seq=journalEvent('resident-granted','graduated; blockers cleared; mode=resident');
@@ -8245,7 +8337,7 @@ const v2DefaultRules=v2RuleSettings();
 setupAncientUI();
 setupLivingUI();setupTriadUI();setupExperienceUI();setupSandboxUI();
 for(const [key,profile]of Object.entries(FACTION_LIBRARY[0]))Components.setPalette(key,profile.palette,SciFi.moduleForFaction(key)?{...ART_PALETTES[key],...SciFi.factions[key].art}:Expansion.factions[key]?{...ART_PALETTES[key],...Expansion.factions[key].art}:ART_PALETTES[key],profile.names);for(const f of factionLibrary)registerCustomPalette(f);
-setupDebrisCleanup();setupComputeUI();loadPrefs();makeBackdrop();resize();applyFactionSettings(true);reset();writePrefs();if(paused){$('pause').textContent='Resume';$('pause').setAttribute('aria-pressed','true');$('shakes').checked=false;notice('Reduced-motion preference detected. Press Resume to begin.');}
+WeaponArt.setSurface(surface);WeaponArt.enabled=nextGraphicsStyle==='next';setupDebrisCleanup();setupComputeUI();loadPrefs();makeBackdrop();resize();applyFactionSettings(true);reset();writePrefs();if(paused){$('pause').textContent='Resume';$('pause').setAttribute('aria-pressed','true');$('shakes').checked=false;notice('Reduced-motion preference detected. Press Resume to begin.');}
 // Steering design: https://www.red3d.com/cwr/steer/gdc99/
 // Collision design reference: https://box2d.org/documentation/md_collision.html
 // Original JS implementation; no ORCA, Box2D or external engine is bundled.
@@ -8293,7 +8385,7 @@ root.__test.topology={check:topologyCheck,stats(){return {cache:{...topoStats},b
 // destroys the device on its own; selfCheck is the non-destructive drill.
 root.__test.recovery={selfCheck:runRecoverySelfCheck,digest:shipCoreDigest,rebuild:rebuildComputeEngine,blockers:residentBlockers,resident:residentStatus,capable:residentCapable};
 root.__test.tickKernels={status:tickKernelStatus,setEngine:setTickEngine,rayShield,traceHullWide,rockBest:tickRockBest,inertialNumbers,thrustNumbers};
-root.__simulationNext={version:SimulationNext.VERSION,status:()=>({enabled:simulationNextEnabled,backend:simulation.active,qualifiedGpu:false,calls:{...nextSimStats}})};
+root.__simulationNext={version:SimulationNext.VERSION,status:()=>({enabled:simulationNextEnabled,backend:simulation.active,gpuComputeSupported:true,gpuTicks:nextGpuStats.ticks,gpuActors:nextGpuStats.actors,lastGpuMs:nextGpuStats.lastMs,hardwareQualified:false,calls:{...nextSimStats}})};
 function v2RoundRuntime(){return{version:saveFighterCount?2:1,...(saveFighterCount?{fighterCount:fighterCount.slice()}:{}),pool:roundPool.map(q=>[q._gen??null,q._impactId??null]),retired:roundsRetired.map(q=>[q._gen??null,q._impactId??null,q._goneTick]),created:roundPoolCreated,reused:roundPoolReused,cap:roundPoolCap,nextImpactProjId};}
 root.__test.fighterProductionCount=()=>fighterCount.slice();
 root.__test.__save.setRuntime=function(runtime,retainedRounds=[],decodedRounds=[]){
@@ -8349,7 +8441,7 @@ function v2ValidateRules(rules){
 function v2ApplyRules(rules){
  simulationNextEnabled=rules.simulationNext===SimulationNext.VERSION;
  SimulationNext.resetCaches();for(const key of Object.keys(nextSimStats))nextSimStats[key]=0;
- if(simulationNextEnabled){simulation.token++;simulation.preference='cpu';cpuSimulation(NEXT_SIM_REASON);}
+ if(simulationNextEnabled){nextGraphicsStyle='next';if($('artStyleSelect'))$('artStyleSelect').value='next';}
 spentHulksEnabled=rules.spentHulks===SPENT_HULKS_VERSION;capitalAdvanceEnabled=rules.capitalAdvance===CapitalTactics.VERSION;hullDesignsEnabled=rules.hullDesigns===Components.HULL_DESIGNS_VERSION;fighterBlastersEnabled=rules.fighterBlasters===Components.FIGHTER_BLASTERS_VERSION;nukesEnabled=rules.nukes===undefined||rules.nukes===NUKES_VERSION;fighterSafetyEnabled=rules.fighterSafety===Destruction.FIGHTER_SAFETY_VERSION;sciFiEnabled=rules.sciFi===SciFi.VERSION;if(sciFiEnabled)ensureSciFiRuntime();frontierEnabled=rules.frontier===Frontier.VERSION;catastropheEnabled=rules.catastrophe===Destruction.VERSION;exoticsEnabled=rules.exotics===Expansion.VERSION;combatPresentation=rules.effects==='effects-v2';Visual.enabled=combatPresentation;refinedFlight=rules.flight===Visual.VERSION;
  armamentRefit=rules.armaments===Components.REFIT_VERSION;battlePacing=rules.pacing===Pacing.VERSION;warshipCombat=rules.combat===Combat.VERSION;frontlineCommitment=rules.frontline===Frontline.VERSION;frontlineNavigationCache=null;doctrineCommitment=rules.doctrine===Frontline.DOCTRINE_VERSION;doctrineNavigationCache=null;teamworkCommitment=rules.teamwork===Teamwork.VERSION;teamworkNavigationCache=null;damagePresentation=rules.damage===DamagePresentation.VERSION;fighterThreatTick=-1;fighterThreatField.clear();thrusterPhysics=rules.thrusters===true;componentDrives=new WeakMap();componentFleet=rules.components===true;componentModels.clear();componentBlueprints.clear();componentDefinitions.clear();
  v2ValidateRules(rules);compactFighters=rules.compactFighters===Combat.COMPACT_FIGHTERS_VERSION;experience.pilots=rules.pilots;experience.factionTactics=rules.factionTactics;livingOptions.travel=rules.travel;livingOptions.art=rules.art;
@@ -8480,7 +8572,7 @@ root.__v2={
   for(const key of ['reinforceDefender','reinforceAttacker','production'])options[key]=config[key];options.reinforce=!arenaActive();if(arenaActive()){options.production=arenaState.version===3&&config.production===true;options.reinforceDefender=options.reinforceAttacker=false;}
   for(const key of ['agileFighters','squadrons','concordWarp'])experience[key]=config[key];
   templates.clear();shipSprites.clear();paintCache.clear();closeInterior();clearRosterRows();rosterPage=0;applyFactionSettings();reset(config.rules.pacing===Pacing.VERSION,config.rules.combat===Combat.VERSION,config.rules.armaments===Components.REFIT_VERSION,config.rules.effects==='effects-v2',config.rules.catastrophe===Destruction.VERSION,config.rules.exotics===Expansion.VERSION,config.rules.compactFighters===Combat.COMPACT_FIGHTERS_VERSION,config.rules.fighterBlasters===Components.FIGHTER_BLASTERS_VERSION,config.rules.hullDesigns===Components.HULL_DESIGNS_VERSION);spentHulksEnabled=config.rules.spentHulks===SPENT_HULKS_VERSION;nukesEnabled=config.rules.nukes===NUKES_VERSION;capitalAdvanceEnabled=config.rules.capitalAdvance===CapitalTactics.VERSION;frontlineCommitment=config.rules.frontline===Frontline.VERSION;frontlineNavigationCache=null;doctrineCommitment=config.rules.doctrine===Frontline.DOCTRINE_VERSION;doctrineNavigationCache=null;teamworkCommitment=config.rules.teamwork===Teamwork.VERSION;teamworkNavigationCache=null;damagePresentation=config.rules.damage===DamagePresentation.VERSION;thrusterPhysics=config.rules?.thrusters!==false;reflectPrefsToControls();writePrefs();
-  root.dispatchEvent(new CustomEvent('vf-battle-change'));return v2Configuration();
+  root.dispatchEvent(new CustomEvent('vf-battle-change'));if(simulation.preference!=='cpu')queueMicrotask(()=>selectSimulation(simulation.preference));return v2Configuration();
  },config);},
  capture(){return v2Committed(()=>{
   const wasPaused=paused;paused=true;
@@ -8503,7 +8595,7 @@ root.__v2={
   if(teamworkEnabled())restoreTeamworkOrders(doc.globals.extras.v2.teamworkOrders);
   if(player?.claims){claims.clear();for(const [id,value]of player.claims)claims.set(id,value);}
   if(player?.ledger){ledger={epoch:player.ledger.epoch,teams:player.ledger.teams.map(t=>({...t,classes:{...t.classes}})),events:player.ledger.events.map(({vesselType,...event})=>({...event,type:vesselType}))};}
-  paintCache.clear();shipSprites.clear();applyFactionSettings();reflectPrefsToControls();$('pause').textContent='Resume';$('pause').setAttribute('aria-pressed','true');updateHUD();syncZoom();writePrefs();root.dispatchEvent(new CustomEvent('vf-battle-change'));return report;
+  paintCache.clear();shipSprites.clear();applyFactionSettings();reflectPrefsToControls();$('pause').textContent='Resume';$('pause').setAttribute('aria-pressed','true');updateHUD();syncZoom();writePrefs();root.dispatchEvent(new CustomEvent('vf-battle-change'));if(simulation.preference!=='cpu')queueMicrotask(()=>selectSimulation(simulation.preference));return report;
  });},
  status(){let engaged=0,damaged=0,visible=0;for(const s of ships)if(s.alive){if(s.target?.alive&&!s.transit)engaged++;if(s.vox)damaged++;const p=worldToScreen(s.x,s.y);if(p.x>=0&&p.x<=cw&&p.y>=0&&p.y<=ch)visible++;}
   return{arena:arenaStatus(),edition:gameEdition,seed:battleSeed??79321,ships:ships.reduce((n,s)=>n+!!s.alive,0),rounds:rounds.length,wrecks:wrecks.length,engaged,damaged,visible,sim,tick,paused,compute:simulation.active,renderer:graphics.active,memory:V2Core.memoryOf(ships,wrecks),engine:{...v2Engine},kernels:{...V2Core.metrics}};},
