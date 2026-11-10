@@ -1,5 +1,5 @@
-// Side-effect-free, mechanically identical pre-optimization sources.
-// Every reversal asserts its exact occurrence count; correctness stays shared.
+// Strict pre-optimization substitutions. Legacy and interpolated-health loops
+// are reversed separately; occurrence counts and full-image equality stay exact.
 export const referenceBlocks={
   "js/03-main.js": [
     {
@@ -53,7 +53,12 @@ export const referenceBlocks={
     {
       "optimized": "for(const i of componentWeaponIndices(s)){const mount=s.componentState.mounts[i];if(!mount||s.componentState.health[i]<.25)continue;const kit=Components.weapons[bp.parts[i].kind],angle=s.componentCustom||s.factionKey==='veyra'||kit.exotic||kit.frontier||kit.expansion?mount.angle:s.turret,pose=kit.saucer||s.model.cs*sc>1.8?componentMountPose(s,bp.parts[i]):null;",
       "reference": "for(let i=0;i<bp.parts.length;i++){const mount=s.componentState.mounts[i];if(!mount||s.componentState.health[i]<.25)continue;const pose=componentMountPose(s,bp.parts[i]),kit=Components.weapons[bp.parts[i].kind],angle=s.componentCustom||s.factionKey==='veyra'||kit.exotic||kit.frontier||kit.expansion?mount.angle:s.turret;",
-      "count": 2
+      "count": 1
+    },
+    {
+      "optimized": "for(const i of componentWeaponIndices(s)){const mount=s.componentState.mounts[i];if(!mount||displayHealth[i]<(cleanVisuals&&s.model.cs*sc>=3.5?1e-9:.25))continue;const kit=Components.weapons[bp.parts[i].kind],angle=s.componentCustom||s.factionKey==='veyra'||kit.exotic||kit.frontier||kit.expansion?mount.angle:s.turret,pose=kit.saucer||s.model.cs*sc>1.8?componentMountPose(s,bp.parts[i]):null;",
+      "reference": "for(let i=0;i<bp.parts.length;i++){const mount=s.componentState.mounts[i];if(!mount||displayHealth[i]<(cleanVisuals&&s.model.cs*sc>=3.5?1e-9:.25))continue;const pose=componentMountPose(s,bp.parts[i]),kit=Components.weapons[bp.parts[i].kind],angle=s.componentCustom||s.factionKey==='veyra'||kit.exotic||kit.frontier||kit.expansion?mount.angle:s.turret;",
+      "count": 1
     },
     {
       "optimized": "  for(const i of componentWeaponIndices(s)){if(routedEnabled)routed.withMount(s,i,()=>updateLivingMount(s,i,state,out,target,bp));else updateLivingMount(s,i,state,out,target,bp);}",
@@ -88,8 +93,8 @@ export const referenceBlocks={
       "optimized": "effect:expansionEffect,query:expansionBodies,wreckQuery:expansionWrecks,contact:expansionSolidContact,"
     },
     {
-      "optimized": " catastrophe=Destruction.create({world:expansionWorld,components:Components,hull:hullData,revision(b,v){return b.vox?v.version:-1;},damage:damageHull,impulse:impactImpulse,destroy,projectile:expansionProjectile,effect:expansionEffect,query:expansionBodies,contact:expansionSolidContact,pointVelocity:expansionPointVelocity,\n",
-      "reference": " catastrophe=Destruction.create({world:expansionWorld,components:Components,hull:hullData,damage:damageHull,impulse:impactImpulse,destroy,projectile:expansionProjectile,effect:expansionEffect,query:expansionBodies,contact:expansionSolidContact,pointVelocity:expansionPointVelocity,\n"
+      "optimized": " catastrophe=Destruction.create({magazineCapacity:b=>WeaponFeel.magazine(b.type,enduranceEnabled),world:expansionWorld,components:Components,hull:hullData,revision(b,v){return b.vox?v.version:-1;},damage:damageHull,impulse:impactImpulse,destroy,projectile:expansionProjectile,effect:expansionEffect,query:expansionBodies,contact:expansionSolidContact,pointVelocity:expansionPointVelocity,\n",
+      "reference": " catastrophe=Destruction.create({magazineCapacity:b=>WeaponFeel.magazine(b.type,enduranceEnabled),world:expansionWorld,components:Components,hull:hullData,damage:damageHull,impulse:impactImpulse,destroy,projectile:expansionProjectile,effect:expansionEffect,query:expansionBodies,contact:expansionSolidContact,pointVelocity:expansionPointVelocity,\n"
     },
     {
       "optimized": " if(catastropheEnabled)for(const b of componentActors)if(b.alive&&b.componentState&&b.catastrophe?.reactors.some(r=>r.status==='safe'||r.status==='spent'||r.status==='failing')){\n  const state=b.componentState,volume=hullData(b),revision=b.vox?b.vox.version:-1,power=catastrophe.powerScale(b),old=expansionRefreshCache.get(b);\n  if(!old||old.state!==state||old.volume!==volume||old.revision!==revision||old.power!==power||!Number.isFinite(revision)){\n   refreshComponentShip(b,true);expansionRefreshCache.set(b,{state,volume,revision,power});\n  }\n }\n",

@@ -8,8 +8,8 @@
  // extra pass derives from the stored event (serial, age, size, color) and the
  // sim clock, so it consumes no world RNG, mutates no state, and is bit-exact
  // across runs. Default false, so the shipped look is pixel-identical.
- let spectacle=false,flashDim=false;
- function configure(prefs={}){if(typeof prefs.spectacle==='boolean')spectacle=prefs.spectacle;if(typeof prefs.reducedFlash==='boolean')flashDim=prefs.reducedFlash;return{enabled,spectacle,reducedFlash:flashDim};}
+ let spectacle=false,flashDim=false,clean=false;
+ function configure(prefs={}){if(typeof prefs.clean==='boolean')clean=prefs.clean;if(typeof prefs.spectacle==='boolean')spectacle=prefs.spectacle;if(typeof prefs.reducedFlash==='boolean')flashDim=prefs.reducedFlash;return{enabled,spectacle,reducedFlash:flashDim};}
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),TAU=Math.PI*2;
  const palettes={rail:'#b7e2ff',gauss:'#b7e2ff',laser:'#ffada3',beam:'#ffada3',rocket:'#ffd08d',torpedo:'#ffb279',bioplasma:'#ffc478',disruptor:'#d3b2ff',corrosive:'#b6e885','veyra-disc':'#b9a1ff','veyra-pulse':'#b3fff0'};
  // Spectacle-only per-weapon identity. Default branches above and below never
@@ -138,7 +138,7 @@
  // (when the beam actually stopped short of its range) an endpoint flare that
  // chews sparks. Jitter comes from the sim clock through `mix`.
  function beam(g,x0,y0,x1,y1,color,k,scale,time,hit){
-   if(!enabled||!spectacle||!(k>0))return false;const dx=x1-x0,dy=y1-y0,len=Math.hypot(dx,dy);if(!(len>1e-6)||!Number.isFinite(len+k+time))return false;
+   if(!enabled||!spectacle||!(k>0))return false;if(clean){g.save();g.globalCompositeOperation='screen';g.strokeStyle=color;g.globalAlpha=k*(flashDim?.20:.34);g.lineWidth=Math.max(2/scale,1.2);g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.globalAlpha=k*.85;g.strokeStyle='#edf8e9';g.lineWidth=Math.max(.55/scale,.35);g.stroke();if(hit)blit(g,x1,y1,Math.max(3/scale,2.2),color,k*(flashDim?.18:.48));g.restore();return true;}const dx=x1-x0,dy=y1-y0,len=Math.hypot(dx,dy);if(!(len>1e-6)||!Number.isFinite(len+k+time))return false;
    const nx=-dy/len,ny=dx/len,fl=flashDim?.7:.86+.14*Math.sin(time*113+x0*.0007),frame=Math.floor(time*30);
    g.save();g.globalCompositeOperation='lighter';streak(g,x0,y0,x1,y1,Math.max(16/scale,4),color,k*.85*fl);
    const segs=Math.max(2,Math.min(26,Math.ceil(len*scale/18))),amp=flashDim?0:2.4/scale;g.strokeStyle='#fff0e4';g.globalAlpha=k*fl;g.lineWidth=Math.max(2.8/scale,1.2);g.beginPath();g.moveTo(x0,y0);
@@ -149,8 +149,8 @@
      g.strokeStyle='#ffe6c0';g.lineWidth=Math.max(1/scale,.6);g.globalAlpha=k*.9;g.beginPath();for(let j=0;j<10;j++){const a=mix(frame*7+j)*TAU,l0=Math.max(8/scale,1)*(.6+mix(frame+j*5)),l1=l0+Math.max(16/scale,2)*(.5+mix(j*3+frame));g.moveTo(x1+Math.cos(a)*l0,y1+Math.sin(a)*l0);g.lineTo(x1+Math.cos(a)*l1,y1+Math.sin(a)*l1);}g.stroke();}
    g.restore();return true;
  }
- function note(kind,x,y,angle,size,color,time,weapon){if(!enabled||!Number.isFinite(x+y+angle+size+time))return;if(count===800){head=(head+1)%800;count--;}const row={kind,x,y,angle,size,color,time,serial:serial++};if(typeof weapon==='string'&&weapon)row.weapon=weapon;events[(head+count)%800]=row;count++;}
- function shot(x,y,angle,size,kind,time){note('muzzle',x,y,angle,size,palettes[kind]||'#ffdd98',time,kind);}
+ function note(kind,x,y,angle,size,color,time,weapon){if(!enabled||!Number.isFinite(x+y+angle+size+time))return;if(count===800){head=(head+1)%800;count--;}const row={kind,x,y,angle,size,color,time,serial:serial++};if(typeof weapon==='string'&&weapon)row.weapon=weapon;events[(head+count)%800]=row;count++;return row;}
+ function shot(x,y,angle,size,kind,time,owner,anchor){const e=note('muzzle',x,y,angle,size,palettes[kind]||'#ffdd98',clean?time-1/60:time,kind);if(clean&&owner&&e){if(anchor)e.muzzle=anchor;const c=Math.cos(owner.angle),s=Math.sin(owner.angle),dx=x-owner.x,dy=y-owner.y;e.owner=owner;e.localX=dx*c+dy*s;e.localY=-dx*s+dy*c;e.localAngle=angle-owner.angle;}}
  function impact(kind,x,y,size,color,angle,time,tag){note(kind,x,y,angle,size,color,time,tag);}
  function rememberDrive(s,drive){if(!enabled)return;let row=drives.get(s);if(!row||row.drive!==drive){row={drive,throttle:new Float64Array(drive.axes.length)};drives.set(s,row);}row.throttle.set(drive.throttles);}
  // A current-motion exhaust trace, not a stored trajectory or a larger hull.

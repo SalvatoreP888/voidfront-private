@@ -46,12 +46,13 @@
    box(g,x+4,y+4,w-8,h-8,p.machine?'#536d71':'#5b6d68');rect(g,x+6,y+6,w-12,3,p.light);for(let yy=y+13;yy<y+h-5;yy+=5)rect(g,x+7,yy,w-14,1,'#283b3d');
   }
  }
- function bake(v,C,surface,health){
-  const w=v.nx*CELL+PAD*2,h=v.ny*CELL+PAD*2,canvas=surface(w,h),g=canvas.getContext('2d'),bp=v.blueprint,p=palette(bp,C);
+ function bake(v,C,surface,health,patch=null){
+  const w=v.nx*CELL+PAD*2,h=v.ny*CELL+PAD*2,canvas=patch?.canvas||surface(w,h),g=canvas.getContext('2d'),bp=v.blueprint,p=palette(bp,C);
+  g.save();if(patch){const r=patch.rect;g.clearRect(PAD+r.x*CELL-2,PAD+r.y*CELL-2,r.w*CELL+4,r.h*CELL+4);g.beginPath();g.rect(PAD+r.x*CELL-2,PAD+r.y*CELL-2,r.w*CELL+4,r.h*CELL+4);g.clip();}else g.clearRect(0,0,w,h);
   g.save();g.beginPath();for(let y=0;y<v.ny;y++){let start=-1;for(let x=0;x<=v.nx;x++){const live=x<v.nx&&v.top[x+y*v.nx]>=0;if(live&&start<0)start=x;if(!live&&start>=0){g.rect(PAD+start*CELL,PAD+y*CELL,(x-start)*CELL,CELL);start=-1;}}}g.clip();
   rect(g,0,0,w,h,'#26383c');
   for(let i=0;i<bp.parts.length;i++){
-   const part=bp.parts[i],size=C.size(part),x=PAD+part.x*CELL,y=PAD+part.y*CELL,ww=size.w*CELL,hh=size.h*CELL,armor=part.kind==='armor'||part.kind==='heavyArmor';
+   const part=bp.parts[i],size=C.size(part);if(patch&&(part.x+size.w<patch.rect.x||part.y+size.h<patch.rect.y||part.x>patch.rect.x+patch.rect.w||part.y>patch.rect.y+patch.rect.h))continue;const x=PAD+part.x*CELL,y=PAD+part.y*CELL,ww=size.w*CELL,hh=size.h*CELL,armor=part.kind==='armor'||part.kind==='heavyArmor';
    if(armor){box(g,x+.3,y+.3,ww-.6,hh-.6,p.hull);rect(g,x+3,y+3,ww-6,1,'#dce2ca65');if(part.kind==='heavyArmor'){rect(g,x+ww*.3,y+3,1,hh-6,'#26383b75');rect(g,x+ww*.67,y+3,1,hh-6,'#26383b75');}continue;}
    floor(g,x,y,ww,hh,p);
    if(part.kind==='frame'||part.kind==='corridor'){
@@ -69,7 +70,7 @@
   }
   // Exposed physical faces receive a structural rim, including breach edges.
   for(let y=0;y<v.ny;y++)for(let x=0;x<v.nx;x++)if(v.top[x+y*v.nx]>=0){const px=PAD+x*CELL,py=PAD+y*CELL;for(const [dx,dy]of [[-1,0],[1,0],[0,-1],[0,1]])if(x+dx<0||y+dy<0||x+dx>=v.nx||y+dy>=v.ny||v.top[x+dx+(y+dy)*v.nx]<0){g.strokeStyle=dy<0||dx<0?'#e3e2c8':'#172a32';g.lineWidth=dy<0||dx<0?1.8:2.8;g.beginPath();if(dx){const xx=px+(dx>0?CELL-.5:.5);g.moveTo(xx,py);g.lineTo(xx,py+CELL);}else{const yy=py+(dy>0?CELL-.5:.5);g.moveTo(px,yy);g.lineTo(px+CELL,yy);}g.stroke();}}
-  g.restore();canvas.__vfAtlasVersion=1;return{canvas,ox:-(PAD+v.nx*CELL/2)*v.cs/CELL,oy:-(PAD+v.ny*CELL/2)*v.cs/CELL,w:w*v.cs/CELL,h:h*v.cs/CELL,cutaway:false,finish:VERSION,cinematic:true,rooms:true};
+  g.restore();g.restore();canvas.__vfAtlasVersion=(canvas.__vfAtlasVersion||0)+1;return{canvas,ox:-(PAD+v.nx*CELL/2)*v.cs/CELL,oy:-(PAD+v.ny*CELL/2)*v.cs/CELL,w:w*v.cs/CELL,h:h*v.cs/CELL,cutaway:false,finish:VERSION,cinematic:true,rooms:true};
  }
  function crewPaths(graph,model){
   let saved=paths.get(graph);if(saved)return saved;const parts=model.blueprint.parts,source=parts.findIndex((p,i)=>p.kind==='crew'&&graph.partNet[i]>=0);if(source<0){saved=[];paths.set(graph,saved);return saved;}
@@ -99,12 +100,12 @@
   g.restore();canvas.__vfAtlasVersion=(canvas.__vfAtlasVersion||0)+1;return{canvas,ox:-(pad+v.nx/2)*v.cs,oy:-(pad+v.ny/2)*v.cs,w:w*v.cs,h:h*v.cs,cutaway:false,cinematic:true,fleet:true,finish:'fleet-hull-v1'};
  }
  function weaponBox(g,x,y,w,h,c){rect(g,x+w*.04,y+h*.12,w,h,'#14222b80');rect(g,x,y,w,h,c);rect(g,x,y,w,h*.07,'#e4e7cd70');rect(g,x+w*.94,y,w*.06,h,'#1b30369c');}
- function weapon(g,s,part,m,pose,scale,time,C,angleOffset=0){
-  const cs=s.model.cs;if(cs*scale<3.5)return false;const kit=C.weapons[part.kind],p=palette(s.model.blueprint,C),last=m.lastFired??m.lastShot??-100,age=Math.max(0,time-last),recoil=age<.22?Math.sin(age/.22*Math.PI)*cs*.20:0,a=(m.angle??s.turret??s.angle)+angleOffset;
-  g.save();g.translate(pose.x,pose.y);g.rotate(a);disk(g,cs*.04,cs*.05,cs*.39,'#0b1925b0');disk(g,0,0,cs*.38,'#7d8d8e');ring(g,0,0,cs*.34,'#c3c6ae',cs*.035);g.translate(-recoil,0);
+ function weapon(g,s,part,m,pose,scale,time,C,angleOffset=0,clean=false,muzzleLength=null){
+  const cs=s.model.cs;if(cs*scale<3.5)return false;const inactive=clean&&m.disabled,kit=C.weapons[part.kind],p=palette(s.model.blueprint,C),last=m.lastFired??m.lastShot??-100,age=Math.max(0,time-last+(clean?1/60:0)),recoil=clean?(m.feelShots?VFWeaponFeel.recoilTrain(kit.kind,time+1/60,m.feelShots):VFWeaponFeel.recoil(kit.kind,age))*cs:age<.22?Math.sin(age/.22*Math.PI)*cs*.20:0,a=(m.angle??s.turret??s.angle)+angleOffset;
+  g.save();if(inactive)g.globalAlpha*=.38;g.translate(pose.x,pose.y);g.rotate(a);disk(g,cs*.04,cs*.05,cs*.39,'#0b1925b0');disk(g,0,0,cs*.38,'#7d8d8e');ring(g,0,0,cs*.34,'#c3c6ae',cs*.035);g.translate(-recoil,0);const muzzleScale=clean?(muzzleLength??cs*1.1)/(cs*(/rail|gauss|converg|torpedo/.test(kit.kind)?1.105:.975)):1;g.scale(muzzleScale,1);
   const heavy=/rail|gauss|converg|torpedo/.test(kit.kind),beam=kit.beam||kit.energyOnly;
-  weaponBox(g,-cs*.23,-cs*.23,cs*.65,cs*.46,p.hull);weaponBox(g,cs*.15,-cs*.115,cs*(heavy?.96:.83),cs*.23,beam?'#6f9498':'#a5aaa1');rect(g,cs*.31,-cs*.07,cs*.5,cs*.03,'#e2e1c5');rect(g,cs*(heavy?1.04:.91),-cs*.14,cs*.10,cs*.28,'#263a43');rect(g,cs*(heavy?1.08:.95),-cs*.075,cs*.025,cs*.15,beam?p.light:'#111d22');rect(g,-cs*.13,-cs*.16,cs*.2,cs*.07,kit.color||'#d8b579');
-  if(m.charging||m.state==='charging'||m.phase==='charging'){g.globalAlpha=.4;ring(g,cs*.5,0,cs*(.2+.2*(1-Math.min(1,(m.charge||m.timer||0)/Math.max(.01,kit.charge||1)))),p.light,cs*.07);}g.restore();return true;
+  weaponBox(g,-cs*.23,-cs*.23,cs*.65,cs*.46,p.hull);const barrels=clean&&m.kind==='main'?s.arsenal?.cfg.barrels||1:clean&&m.kind==='pd'?2:1,gap=clean&&barrels>1?Math.max(1,s.r*.013):0;for(let barrel=0;barrel<barrels;barrel++){const off=(barrel-(barrels-1)/2)*gap;g.save();g.translate(0,off);weaponBox(g,cs*.15,-cs*.115,cs*(heavy?.96:.83),cs*.23,beam?'#6f9498':'#a5aaa1');rect(g,cs*.31,-cs*.07,cs*.5,cs*.03,'#e2e1c5');rect(g,cs*(heavy?1.04:.91),-cs*.14,cs*.10,cs*.28,'#263a43');rect(g,cs*(heavy?1.08:.95),-cs*.075,cs*.025,cs*.15,beam?p.light:'#111d22');g.restore();}rect(g,-cs*.13,-cs*.16,cs*.2,cs*.07,kit.color||'#d8b579');
+  if(!inactive&&(m.charging||m.state==='charging'||m.phase==='charging'||clean&&m.cycle&&m.cycle.offsets[0]>0&&time<m.cycle.start+m.cycle.offsets[0])){const q=clean&&m.cycle?Math.max(0,Math.min(1,(time-m.cycle.start+1/60)/(m.cycle.offsets[0]+1/60))):1-Math.min(1,(m.charge||m.timer||0)/Math.max(.01,kit.charge||1));g.globalAlpha=clean?.12+.28*q:.4;ring(g,cs*.5,0,cs*(.2+.2*q),p.light,cs*.07);}g.restore();return true;
  }
  return{VERSION,bake,fleetHull,activity,weapon,beginFrame(){crewDrawn=roomLights=0;},status(){return{crewDrawn,crewBudget:CREW_BUDGET,roomLights};}};
 });

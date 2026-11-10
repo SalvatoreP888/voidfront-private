@@ -126,7 +126,7 @@ export async function openIsolatedSample(browser, sharedErrors) {
 export async function waitAppReady(page, { needTriad = false, timeout = 90000 } = {}) {
   await page.waitForFunction(
     needTriad ? 'vf() && vf().__test && vf().__triad && (!vf().__physics?.enabled() || vf().__physics.ready())' : 'vf() && vf().__test && (!vf().__physics?.enabled() || vf().__physics.ready())',
-    { timeout },
+    { timeout, polling:50 },
   );
 }
 
@@ -135,14 +135,14 @@ export async function waitAppReady(page, { needTriad = false, timeout = 90000 } 
 export async function waitForComputeIdle(page, { timeout = 60000 } = {}) {
   await page.waitForFunction(
     'vf() && vf().__compute && vf().__compute.status().checking === false && vf().__compute.status().inFlight === false',
-    { timeout },
+    { timeout, polling:50 },
   );
 }
 
 export async function waitForRenderIdle(page, { timeout = 60000 } = {}) {
   await page.waitForFunction(
     'vf() && vf().__graphics && vf().__graphics.status().checking === false',
-    { timeout },
+    { timeout, polling:50 },
   );
 }
 

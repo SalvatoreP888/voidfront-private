@@ -43,7 +43,7 @@
    // remains available when this helper declines to handle an actor.
    if(args.enabled!==true||!prefs.enabled||!g||ship?.alive===false||ship?.transit||ship?.warp>0)return false;
    const time=finite(args.time)?args.time:0,status=shieldStatus(ship,time);if(!status||!finite(ship.x)||!finite(ship.y)||!finite(ship.angle))return false;
-   const scale=clamp(finite(args.scale)?args.scale:1,.0001,100),reduced=typeof args.reducedFlash==='boolean'?args.reducedFlash:prefs.reducedFlash,gain=reduced?.55:1,color=args.color||'#91ddff',detail=args.selected===true,contacts=shieldImpacts.get(ship),labels={'emitter-lost':'EMITTER LOST','power-lost':'POWER LOST',overload:'OVERLOAD',reboot:'REBOOT',charging:'CHARGING',recharging:'RECHARGING',offline:'OFFLINE','hit-delay':'HIT DELAY',ready:'READY'};
+   const scale=clamp(finite(args.scale)?args.scale:1,.0001,100),reduced=typeof args.reducedFlash==='boolean'?args.reducedFlash:prefs.reducedFlash,gain=reduced?.55:1,color=args.color||'#91ddff',detail=args.selected===true,contacts=shieldImpacts.get(args.owner||ship),labels={'emitter-lost':'EMITTER LOST','power-lost':'POWER LOST',overload:'OVERLOAD',reboot:'REBOOT',charging:'CHARGING',recharging:'RECHARGING',offline:'OFFLINE','hit-delay':'HIT DELAY',ready:'READY'};
    g.save();g.translate(ship.x,ship.y);g.rotate(ship.angle);g.globalCompositeOperation='source-over';g.lineCap='round';
    for(const bank of status.banks){
     const center=bank.index*Math.PI/2,start=center-Math.PI/4+.035,end=center+Math.PI/4-.035,failed=!bank.online||bank.phase==='power-lost'||bank.phase==='emitter-lost',warning=failed||bank.phase==='overload';
@@ -53,7 +53,7 @@
     const contact=contacts?.[bank.index],age=contact?time-contact.time:finite(ship.shieldBanks[bank.index].pulse)?time-ship.shieldBanks[bank.index].pulse:Infinity;
     if(age>=0&&age<.85){
      const angle=contact?.angle??center,fade=1-age/.85,spread=.06+age*.72;g.strokeStyle=failed?'#ffd0a5':'#e1faff';g.globalAlpha=fade*fade*.82*gain;g.lineWidth=(1.2+fade*1.8)/scale;g.beginPath();g.ellipse(0,0,status.rx*(1+age*.065),status.ry*(1+age*.065),0,Math.max(start,angle-spread),Math.min(end,angle+spread));g.stroke();
-     if(!reduced&&age>.08){g.globalAlpha=fade*.22;g.lineWidth=1/scale;g.beginPath();g.ellipse(0,0,status.rx*(1+age*.12),status.ry*(1+age*.12),0,Math.max(start,angle-spread*.8),Math.min(end,angle+spread*.8));g.stroke();}
+     if(!args.clean&&!reduced&&age>.08){g.globalAlpha=fade*.22;g.lineWidth=1/scale;g.beginPath();g.ellipse(0,0,status.rx*(1+age*.12),status.ry*(1+age*.12),0,Math.max(start,angle-spread*.8),Math.min(end,angle+spread*.8));g.stroke();}
      if(failed){const x=Math.cos(angle)*status.rx,y=Math.sin(angle)*status.ry,w=4/scale;g.globalAlpha=fade*.65*gain;g.beginPath();g.moveTo(x-w,y-w);g.lineTo(x+w,y+w);g.moveTo(x-w,y+w);g.lineTo(x+w,y-w);g.stroke();}
     }
     if(bank.charging&&status.rx*scale>=10){const phase=(time*.7+bank.index*.19)%1;g.strokeStyle='#a3ead9';g.globalAlpha=.48*gain;g.lineWidth=1.5/scale;for(const sign of [-1,1]){const angle=center+sign*(Math.PI/4-.08)*(1-phase);g.beginPath();g.ellipse(0,0,status.rx*.98,status.ry*.98,0,angle-.035,angle+.035);g.stroke();}}

@@ -61,7 +61,7 @@
   }
   info.active=!!(info.scars.length||info.edges.length||info.systems.length||info.vents.length);cache.set(s,info);return info;
  }
- function draw(g,s,scale,time,components,hotEdges=false){
+ function draw(g,s,scale,time,components,hotEdges=false,clean=false){
   // Called in the original ship transform, after its real clipped hull sprite.
   // LOD suppresses only these new subpixel cues, never an actor or existing FX.
   if(!s.alive||s.transit||s.warp>0||!s.componentState||s.r*scale<10)return false;
@@ -70,7 +70,7 @@
   const cs=s.model.cs,palette=components.paletteFor(s.factionKey||s.model.blueprint.faction),originalAlpha=g.globalAlpha;
   g.save();g.globalCompositeOperation='source-over';
   for(const row of info.scars){
-   const w=cs*.66;g.globalAlpha=originalAlpha*(.18+row.severity*.34);g.fillStyle='#101820';g.fillRect(row.x-w/2,row.y-w*.35,w,w*.7);
+   const w=cs*(clean?.88:.66);g.globalAlpha=originalAlpha*(.18+row.severity*.34);g.fillStyle='#101820';if(clean&&cs*scale>=3){g.beginPath();g.ellipse(row.x,row.y,w*.65,w*.42,(row.part%5)*.7,0,Math.PI*2);g.fill();}else g.fillRect(row.x-w/2,row.y-w*.35,w,w*.7);
    if(cs*scale>2){g.strokeStyle=palette.shadow;g.lineWidth=Math.max(.35,cs*.09);g.beginPath();g.moveTo(row.x-cs*.36,row.y+cs*.2);g.lineTo(row.x,row.y-cs*.12);g.lineTo(row.x+cs*.34,row.y+cs*.08);g.stroke();}
   }
   g.lineWidth=Math.max(.45,cs*.18);
@@ -83,7 +83,7 @@
   // cue cools with simulation time, so pausing also freezes damage animation.
   if(hotEdges&&s.r*scale>=18&&s.damageSites?.length){
    g.globalCompositeOperation='screen';for(const row of info.edges){let heat=0;for(const hit of s.damageSites){const age=time-hit.t;if(age>=0&&age<3.5&&Math.hypot(hit.x-row.x,hit.y-row.y)<cs*3)heat=Math.max(heat,(1-age/3.5)*(hit.power??.2));}if(heat<=0)continue;
-    const side=row.face<2,offset=(row.face===0||row.face===2?-.5:.5)*cs;g.strokeStyle='#ffc582';g.lineWidth=cs*(.16+.17*heat);g.globalAlpha=originalAlpha*heat*.85;g.beginPath();if(side){g.moveTo(row.x+offset,row.y-cs*.38);g.lineTo(row.x+offset,row.y+cs*.38);}else{g.moveTo(row.x-cs*.38,row.y+offset);g.lineTo(row.x+cs*.38,row.y+offset);}g.stroke();
+    const side=row.face<2,offset=(row.face===0||row.face===2?-.5:.5)*cs;g.strokeStyle=clean?(heat>.45?'#ffca8b':heat>.16?'#ba754f':'#65564c'):'#ffc582';g.lineWidth=cs*(.16+.17*heat);g.globalAlpha=originalAlpha*heat*.85;g.beginPath();if(side){g.moveTo(row.x+offset,row.y-cs*.38);g.lineTo(row.x+offset,row.y+cs*.38);}else{g.moveTo(row.x-cs*.38,row.y+offset);g.lineTo(row.x+cs*.38,row.y+offset);}g.stroke();
    }g.globalCompositeOperation='source-over';
   }
   if(s.r*scale>=18){
@@ -97,7 +97,7 @@
     g.fillStyle=h<.25?'#132029':info.emergency?'#d3a36c':row.kind==='bridge'?palette.window:palette.trim;
     g.fillRect(row.x-w/2,row.y-w*.18,w,w*.36);
    }
-   for(const row of info.vents){
+   for(const row of info.vents){if(clean&&!s.catastrophe?.engines.some(e=>e.part===row.part&&e.status==='failing'&&e.charge>0))continue;
     const wave=.5+.5*Math.sin(time*2.6+s.id*.53+row.part),severity=1-row.health,length=cs*(4+wave*5)*severity,width=cs*(.25+.4*severity);
     g.save();g.translate(row.x,row.y);g.rotate(row.rotation);
     g.fillStyle=palette.engine;g.globalAlpha=originalAlpha*(.15+.15*wave)*severity;

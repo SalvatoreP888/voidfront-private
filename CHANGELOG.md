@@ -1,5 +1,23 @@
 # Voidfront — Changelog
 
+## 2026-11-10 — Clean Combat: firing, impacts and progressive damage
+
+- Added shared weapon profiles, paid rapid bursts, staggered native batteries,
+  rail preparation, blended rapid recoil and aligned moving muzzles. Pending cycles preserve
+  actual resource spending, cancellation and exact portable-save continuation.
+- Unified presentation timing for projectile flight, swept contact/terminal
+  traces, turret angles, recoil and beam fades. Refined projectile silhouettes,
+  contact light, scorch, cooling breach edges and material debris slivers.
+- Reuse damaged hull canvases and repaint changed regions. Existing visual and
+  audio budgets remain independent of the full physical fleet.
+- New warships receive 1.5× hull endurance and 720-round finite magazines;
+  fighters/bombers and shield/energy capacities retain their previous values.
+  Finishing calibration duels have a 1.484× median first-loss time. Existing
+  cruiser stalemates are documented separately.
+- Rules format 2 versions the new behavior without changing save schema 3.
+  Rules format 1 archives retain their original simulation and presentation.
+  See [implementation, measurements and verification](docs/CLEAN_COMBAT.md).
+
 ## 2026-11-09 — Living Fleets: physical ships, working interiors and systems
 
 - New `rigid-v2` battles use vendored Rapier2D 0.21.0 at the existing fixed

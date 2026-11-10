@@ -46,7 +46,7 @@ function fixture(text,{enabled=true,exoticOnly=false,thrusters=false,pd=false,be
   shouldDeferGameAction:()=>false,validDroneHost:()=>true,ramDrones:[],RAM_DRONE:{range:1000,damage:100,lifetime:5,coreHP:20,driveHP:10},RAM_AMMO:weapon,droneSerial:0,clearAt:()=>true,blastLineClear:()=>true,
   hatchOnline:()=>true,biterTargetValid:()=>true,biterSerial:0,insideDroneSystem:()=>true,BITER:{block:2,damage:100,life:5},BITER_AMMO:weapon,biters:[],biterEpoch:0,biterStats:{hatched:0},biterClaims:new Map(),ANCIENT_AMMO:weapon,ancientStats:{energyPackets:0},
   rangeShooter:ship,rangeTarget:target,rangeTimer:0,$:()=>({value:'aegis'})};
- vm.createContext(ctx);vm.runInContext([extract(text,'componentWeaponIndices',true),...helpers.map(name=>extract(text,name,!!baseline&&text===baseline)),...launches.map(name=>extract(text,name,!!baseline&&text===baseline))].join('\n'),ctx);
+ require('./legacy_presentation_fixture.cjs')(ctx);vm.createContext(ctx);vm.runInContext([extract(text,'componentWeaponIndices',true),...helpers.map(name=>extract(text,name,!!baseline&&text===baseline)),...launches.map(name=>extract(text,name,!!baseline&&text===baseline))].join('\n'),ctx);
  return{ctx,ship,target,mount,part,kit,weapon,rng:()=>rng,ammoCalls:()=>ammoCalls};
 }
 function invoke(f,name){const {ctx,ship,mount,part,kit,target}=f;

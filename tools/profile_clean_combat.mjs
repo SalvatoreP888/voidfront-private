@@ -1,0 +1,45 @@
+// Render comparison on the SAME saved, paid combat states. Software timings
+// do not qualify a hardware frame-rate target. Simulation is never capped.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend} from './harness.mjs';
+const oldUrl=process.env.VF_OLD_URL||'http://127.0.0.1:8745/_scratch/clean-combat/baseline/modular/index.html',newUrl=process.env.VF_NEW_URL||'http://127.0.0.1:8742/';
+const {browser}=await launchBrowser();const report={label:'CPU/Canvas software, identical saved combat states, warm render p95',cases:[]},out=process.env.VF_EVIDENCE_DIR||'_scratch/clean-combat/performance';fs.mkdirSync(out,{recursive:true});
+try{
+ for(const size of (process.env.VF_CLEAN_SIZES||'1024,2048').split(',').map(Number)){console.log('Preparing '+size+' real ships.');
+  const {page:old,errors:oldErrors}=await openAppPage(browser),{page:next,errors}=await openAppPage(browser);
+  for(const [page,url]of [[old,oldUrl],[next,newUrl]]){await page.setViewport({width:1440,height:900});await page.evaluateOnNewDocument(()=>{window.__vfNativeRAF=requestAnimationFrame;requestAnimationFrame=()=>0;});await gotoApp(page,url);await waitAppReady(page);await selectComputeBackend(page,'cpu');await selectRenderBackend(page,'canvas');}
+  const fixture=out+'/state-'+size+'.json';let setup,config,save,hits;
+  if(fs.existsSync(fixture)){({setup,config,save,hits}=JSON.parse(fs.readFileSync(fixture,'utf8')));}
+  else{
+  await old.evaluate(()=>document.getElementById('observatoryOpen').click());await old.evaluate(()=>document.querySelector('[data-scene="armada"]').click());await old.evaluate(()=>document.getElementById('observerLaunch').click());await old.waitForFunction(()=>!document.getElementById('observatoryDialog').open,{polling:50});
+  setup=await old.evaluate(async size=>{
+   const g=vf();g.__studio.pause(true);g.__living.watch(false);if(size===2048){const c=g.__v3.configuration();c.scene.teams=c.scene.teams.map(rows=>rows.concat(rows.map(r=>({...r,id:r.id+'-second'}))));await g.__studio.scene(c);g.__studio.pause(true);g.__living.watch(false);}
+   const st=g.__test.state(),bounds=g.__v3.status().arena.bounds,teams=[0,1].map(t=>st.ships.filter(s=>s.alive&&s.team===t)),padding=350,columns=Math.ceil(Math.sqrt(size*bounds.w/bounds.h)),rows=Math.ceil(size/columns),grid=[],indices=[0,0];
+   for(let y=0;y<rows;y++)for(let x=0;x<columns&&grid.length<size;x++){let team=(x+y)%2;if(indices[team]>=teams[team].length)team=1-team;const s=teams[team][indices[team]++];s.x=s.px=bounds.x+padding+x*(bounds.w-padding*2)/Math.max(1,columns-1);s.y=s.py=bounds.y+padding+y*(bounds.h-padding*2)/Math.max(1,rows-1);s.vx=s.vy=s.driveOmega=s.impactSpin=0;s.warp=0;s.transit=null;s.homeStart=null;s.departAt=0;s.systemId=1;grid.push(s);}
+   for(let i=0;i<grid.length;i++){const s=grid[i],x=i%columns,y=(i/columns)|0;let target=null,dd=Infinity;for(const j of [x?i-1:-1,x<columns-1?i+1:-1,y?i-columns:-1,i+columns<grid.length?i+columns:-1]){const t=grid[j];if(t&&t.team!==s.team){const d=Math.hypot(t.x-s.x,t.y-s.y);if(d<dd){dd=d;target=t;}}}target??=teams[1-s.team][0];s.target=target;s.order={kind:'attack',id:target.id};s.angle=s.turret=Math.atan2(target.y-s.y,target.x-s.x);s.aiVel=null;s.scan=0;s.aiNext=0;for(const m of s.componentState?.mounts||[])if(m){m.angle=s.angle;m.cooldown=0;}}
+   g.__test.refreshSpatialIndex();g.__v3.visitCamera({x:bounds.x+bounds.w/2,y:bounds.y+bounds.h/2,z:Math.min(144000/bounds.w,84000/bounds.h)*.85});st.options.shakes=false;
+   let peak=0;const fired=new Set();for(let i=0;i<30;i++){g.__test.step(10);peak=Math.max(peak,st.rounds.length);for(const s of st.ships)if(s.lastShot>0)fired.add(s.id);}return{count:grid.length,peakRounds:peak,fired:fired.size,finite:g.__test.invariants().finite};
+  },size);assert.equal(setup.count,size);assert.ok(setup.fired>=size*.5&&setup.peakRounds>=200&&setup.finite);
+   config=await old.evaluate(()=>vf().__v3.configuration());console.log('Capturing '+size+' engaged ships.');save=await old.evaluate(()=>vf().__v3.capture());hits=await old.evaluate(()=>vf().__test.state().hitEffects.map(e=>({...e})));fs.writeFileSync(fixture,JSON.stringify({setup,config,save,hits}));
+  }
+  for(const page of [old,next]){await page.evaluate(c=>vf().__v3.start(c),config);await page.evaluate(async({save,hits})=>{await vf().__v3.load(save);const rows=vf().__test.state().hitEffects;rows.length=0;rows.push(...hits);},{save,hits});}
+  await next.evaluate(()=>vf().__cleanCombat.previewRenderer(true));
+  // Both readers clear unsaved event pools, use the same visible canvas, and
+  // flush ResizeObserver before timing. Background tabs/layout changes skew cost.
+  for(const page of [old,next]){await page.bringToFront();await page.evaluate(()=>{const g=vf();if(!g.classList.contains('cinema'))document.getElementById('cinema').click();if(!g.classList.contains('obs-immersive'))document.querySelector('.obs-panel-toggle').click();g.__living.watch(false);g.__studio.pause(true);});await page.evaluate(()=>new Promise(resolve=>window.__vfNativeRAF(()=>window.__vfNativeRAF(resolve))));}
+  const fingerprint=async page=>page.evaluate(async()=>{const g=vf(),canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v,bytes=new TextEncoder().encode(JSON.stringify(canonical(await g.__v3.capture())));return{saveSHA256:[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(b=>b.toString(16).padStart(2,'0')).join(''),rng:g.__test.rngState()};});
+  // Fingerprinting is outside the timed task. Its large temporary save must
+  // be collectible before sampling, rather than becoming renderer GC debt.
+  const beforeOld=await fingerprint(old),beforeNew=await fingerprint(next),samples={before:[],after:[]};
+  const measure=async(page,label,trial)=>{await page.bringToFront();await page.evaluate(()=>new Promise(resolve=>window.__vfNativeRAF(()=>window.__vfNativeRAF(resolve))));const cdp=await page.createCDPSession();await cdp.send('HeapProfiler.collectGarbage');
+   await page.evaluate(()=>{const g=vf(),c=document.getElementById('space');for(let i=0;i<3;i++){g.__test.render(1);c.getContext('2d').getImageData(0,0,c.width,c.height);}for(let i=0;i<32;i++)g.__test.render(1);});
+   if(process.env.VF_CLEAN_PROFILE==='1'){await cdp.send('Profiler.enable');await cdp.send('Profiler.start');}
+   const measured=await page.evaluate(()=>{const g=vf(),ms=[];for(let i=0;i<40;i++){const at=performance.now();g.__test.render(1);ms.push(performance.now()-at);}return{ms,stats:g.__render.cinematicStats(),canvas:{width:document.getElementById('space').width,height:document.getElementById('space').height,opacity:getComputedStyle(document.getElementById('space')).opacity},backend:g.__graphics.status().active};});
+   if(process.env.VF_CLEAN_PROFILE==='1'){const p=await cdp.send('Profiler.stop');fs.writeFileSync(out+'/cpu-'+label+'-'+size+'-'+trial+'.json',JSON.stringify(p.profile));}await cdp.detach();samples[label].push(measured);};
+  for(let trial=0;trial<3;trial++)for(const [page,label]of trial%2?[[next,'after'],[old,'before']]:[[old,'before'],[next,'after']])await measure(page,label,trial);
+  const afterOld=await fingerprint(old),afterNew=await fingerprint(next),summarize=(label,before,after)=>{const trials=samples[label],ms=trials.flatMap(t=>t.ms).sort((a,b)=>a-b),last=trials.at(-1);return{frames:ms.length,median:ms[Math.floor(ms.length*.5)],p95:ms[Math.floor(ms.length*.95)],max:ms.at(-1),saveSHA256:before.saveSHA256,readOnly:before.saveSHA256===after.saveSHA256&&before.rng===after.rng,stats:last.stats,canvas:last.canvas,backend:last.backend,samples:ms};};
+  const baseline=summarize('before',beforeOld,afterOld),candidate=summarize('after',beforeNew,afterNew),ratio=candidate.p95/baseline.p95;assert.equal(baseline.saveSHA256,candidate.saveSHA256);assert.deepEqual(baseline.canvas,candidate.canvas);assert.equal(baseline.canvas.opacity,'1');assert.equal(baseline.backend,'canvas');assert.equal(candidate.backend,'canvas');assert.ok(baseline.readOnly&&candidate.readOnly);assert.equal(errors.length+oldErrors.length,0);const row={size,setup,transientHitEffects:hits.length,method:'Same saved state and copied real hit effects; same visible 1440x900 Canvas; fingerprints outside timing; GC/readback warm-up; three alternating paired trials, all 120 samples retained',baseline,candidate,ratio,withinTenPercent:ratio<=1.10,errors};report.cases.push(row);fs.writeFileSync(out+'/render.json',JSON.stringify(report,null,2)+'\n');await old.bringToFront();await old.evaluate(()=>vf().__test.render(1));await old.screenshot({path:out+'/before-'+size+'.png'});await next.bringToFront();await next.evaluate(()=>vf().__test.render(1));await next.screenshot({path:out+'/after-'+size+'.png'});console.log(JSON.stringify(row));await old.close();await next.close();
+ }
+ assert.ok(report.cases.every(c=>c.withinTenPercent),'Warm render p95 must stay within ten percent on identical states');
+}finally{await browser.close();}
