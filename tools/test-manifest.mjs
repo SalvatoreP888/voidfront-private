@@ -29,6 +29,8 @@ const pureNames = ['steering_kernel','v2_core','v2_save','specialist_registry','
   'compact_fighter_scale','compact_fighter_tactics','compact_fighter_art','warp_cinematics','contact_effect_routing','spectacle_effects','asset_recipes','pixelship_bridge','fighter_reactors','fighter_fragment_conservation','fighter_combat_safety','fighter_blasters','fleet_hulls','arena_armadas','capital_tactics','escort_pushdown','frontier','frontier_save','sci_fi_fleets','sci_fi_save','synod','dominion','freeworlds','sporehost','conclave','sci_fi_resources','sci_fi_inspector'];
 const pureMjs = new Set(['steering_kernel']);
 const core = [
+  node('living-core','tools/regress_living_core.mjs'),
+  node('rapier-vendor','tools/build_rapier.mjs',{args:['tools/build_rapier.mjs','--check']}),
   'standalone-build','rust-kernel-build','rust-kernels','rust-v2-kernels','rust-drive-kernels','rust-doctrine-kernels','rust-frontline-kernels','rust-combat-kernels','rust-tick-kernels',
   ...pureNames.map(name => node(`pure-${name}`, `tools/regress_${name}.${pureMjs.has(name) ? 'mjs' : 'cjs'}`)),
   // Shader source of truth: canonical files vs embedded literals, layout/entry
@@ -96,6 +98,9 @@ node('rust-combat-kernels','tools/regress_rust_combat_kernels.mjs');
 node('rust-tick-kernels','tools/regress_rust_tick_kernels.mjs');
 const browser = (id, file = `tools/regress_${id}.mjs`, options = {}) => node(id, file, {browser:true, ...options});
 const smoke = [...core,
+  browser('living_update','tools/regress_living_update.mjs'),
+  browser('observatory','tools/regress_observatory.mjs'),
+  browser('cinematic_update','tools/regress_cinematic_update.mjs'),
   ...['input_ui','blueprint_storage','import_ui','stock_model_cache','alpha','v2','shipyard','save','fleet_studio','dramatic_destruction','new_factions','expansion_hardening','fighter_cinematics','render_parity','frontier'].map(name => browser(name, `tools/regress_${name}.mjs`,
     {env:name === 'frontier' ? {VF_FRONTIER_REFERENCE_URL:'$vf063'} : name === 'fighter_cinematics' ? {VF_FIGHTER_REFERENCE_URL:'$vf061'} : {},
      reports:name === 'input_ui' ? ['VF_INPUT_UI_REPORT'] : name === 'shipyard' ? ['VF_SHIPYARD_REPORT'] : name === 'fighter_cinematics' ? ['VF_FIGHTER_REPORT'] : []})),
@@ -124,7 +129,7 @@ const archiveCases = [
 ];
 const archive = archiveCases.map(([name, variable, reference, report]) => browser(`archive-${name}`, `tools/regress_${name}.mjs`,
   {env:{[variable]:`$${reference}`}, reports:report ? [report] : []}));
-const standalone = ['frontier','fleet_studio','dramatic_destruction','new_factions','expansion_hardening','fighter_cinematics','render_parity','input_ui','blueprint_storage','import_ui','stock_model_cache','v2','shipyard','armaments','specialist_registry','damage_presentation',
+const standalone = ['living_update','observatory','cinematic_update','frontier','fleet_studio','dramatic_destruction','new_factions','expansion_hardening','fighter_cinematics','render_parity','input_ui','blueprint_storage','import_ui','stock_model_cache','v2','shipyard','armaments','specialist_registry','damage_presentation',
   'contact_kernel','contact_motion', ...archiveCases.map(row => row[0])].map(name => {
   const archiveCase = archiveCases.find(row => row[0] === name);
   const env = archiveCase ? {[archiveCase[1]]:`$${archiveCase[2]}`} : name === 'frontier' ? {VF_FRONTIER_REFERENCE_URL:'$vf063'} : name === 'fighter_cinematics' ? {VF_FIGHTER_REFERENCE_URL:'$vf061'} : {};

@@ -235,7 +235,9 @@ if (UNIT_ONLY) {
 }
 
 // ---- browser: live sections ----------------------------------------------------
-const BASE = resolveBaseUrl();
+// This gate pins the pre-rigid save/projectile contract.
+const legacyURL=new URL(resolveBaseUrl());legacyURL.searchParams.set('legacy','1');
+const BASE=legacyURL.href;
 const { browser: b, executablePath, args, swiftShader } = await launchBrowser();
 const { page: p, errors } = await openAppPage(b);
 printRunHeader('save regress (forced CPU)', { executablePath, base: BASE, args, swiftShader, runtime: await readRuntimeInfo(p, b) });

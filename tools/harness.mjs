@@ -125,7 +125,7 @@ export async function openIsolatedSample(browser, sharedErrors) {
 // Readiness predicate: wait for the app's own hooks, never a fixed sleep.
 export async function waitAppReady(page, { needTriad = false, timeout = 90000 } = {}) {
   await page.waitForFunction(
-    needTriad ? 'vf() && vf().__test && vf().__triad' : 'vf() && vf().__test',
+    needTriad ? 'vf() && vf().__test && vf().__triad && (!vf().__physics?.enabled() || vf().__physics.ready())' : 'vf() && vf().__test && (!vf().__physics?.enabled() || vf().__physics.ready())',
     { timeout },
   );
 }

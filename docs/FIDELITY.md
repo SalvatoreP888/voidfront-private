@@ -1,5 +1,19 @@
 # Fidelity contract (non-negotiable, applies to every item)
 
+Living Fleets applies the user's requested Cosmoteer-inspired systems/visual
+and physics overhaul as explicit `rigid-v2` / `routed-v1` rules. New hull
+colliders, force/torque integration, impacts, launch-relative recoil, stock
+service passages, local power/ammo and component aim orders intentionally
+change new-battle outcomes. Fixed timestep, physical material interception,
+ordered projectile processing, faction weapons and existing production limits
+remain. New schema 3 stores the exact solver and resources; schema 1/2 archives
+retain legacy integration, geometry and rules. Historical golden files are
+unchanged; their harness explicitly selects legacy rules. Whole-save/RNG
+comparisons prove the preceding legacy battle and the same-rule optimization
+fixtures exactly. No actors, physical projectiles, contacts or wreck lifetimes
+are culled for presentation/performance. See [Living Fleets](LIVING_FLEETS.md)
+for parameters, rollback, measurements and qualification limits.
+
 VF068 allocator version 2 saves the fighter production count from its last
 scheduled poll. It restores that count independently of the real unit roster,
 preserving carrier launches and RNG across a mid-poll checkpoint. Production

@@ -39,7 +39,9 @@ import {
 } from './harness.mjs';
 import { captureScenario, computeFingerprint, printDetailDiff, coverageFailures, VARIANTS, SCENARIO } from './golden_rounds.mjs';
 
-const BASE = resolveBaseUrl();
+// This gate pins the pre-rigid save/projectile contract.
+const legacyURL=new URL(resolveBaseUrl());legacyURL.searchParams.set('legacy','1');
+const BASE=legacyURL.href;
 const referenceArg=process.argv.find(arg=>arg.startsWith('--reference='));
 const REFERENCE_PATH=referenceArg?referenceArg.slice('--reference='.length):new URL('./golden/rounds_cpu.json',import.meta.url);
 const REFERENCE_LABEL=referenceArg?'accepted baseline on this runner':'tools/golden/rounds_cpu.json';

@@ -53,6 +53,8 @@
   var SCHEMA_VERSION = 1;
   var GAME_VERSION = 'Voidfront Terran Bulwark 1.0';
   var COMPACT_SCHEMA_VERSION = 2;
+  var RIGID_SCHEMA_VERSION = 3;
+  function isCompact(doc) { return doc.schema === COMPACT_SCHEMA_VERSION || doc.schema === RIGID_SCHEMA_VERSION; }
   var COMPACT_ENCODING = 'le-base64-chunks-1';
   // Largest recorded sustained save is 118,910,410 bytes (VF-041). Generous
   // explicit limits protect imports without reducing any simulation actor cap.
@@ -246,7 +248,7 @@
   };
   function freezeOrder(o) {
     if (!o) return null;
-    if (o.kind === 'attack' && typeof o.id === 'number') return { kind: 'attack', id: o.id };
+    if (o.kind === 'attack' && typeof o.id === 'number') return { kind: 'attack', id: o.id, ...(o.partIndex!==undefined?{partIndex:o.partIndex}:{}), ...(o.systemPriority?{systemPriority:o.systemPriority}:{}) };
     if (o.kind === 'move' && typeof o.x === 'number' && typeof o.y === 'number') {
       return { kind: 'move', x: o.x, y: o.y };
     }
@@ -619,7 +621,7 @@
         }
       }
       var doc = capture(st, aux);
-      doc.schema = COMPACT_SCHEMA_VERSION; doc.encoding = COMPACT_ENCODING;
+      doc.schema = aux && aux.extras && aux.extras.player && aux.extras.player.rules && aux.extras.player.rules.physics ? RIGID_SCHEMA_VERSION : COMPACT_SCHEMA_VERSION; doc.encoding = COMPACT_ENCODING;
       if (aux && aux.runtime) doc.runtime = freezePlain(aux.runtime);
       if (specialistRefs) doc.runtime.specialists = specialistRefs;
       if (doc.runtime && aux.roundObjects) for (var name of ['pool','retired']) {
@@ -999,8 +1001,10 @@
     function addDecoded(bytes) { decodedBytes += bytes; if (!Number.isSafeInteger(decodedBytes) || decodedBytes > limits.maxDecodedBytes) budgetError("Decoded hull arrays", limits.maxDecodedBytes); }
     if (!doc || typeof doc !== 'object' || Array.isArray(doc)) fail('VF_SAVE_SECTION', 'document is not an object');
     if (doc.magic !== MAGIC) fail('VF_SAVE_MAGIC', 'bad magic ' + JSON.stringify(doc.magic));
-    if (doc.schema !== SCHEMA_VERSION && doc.schema !== COMPACT_SCHEMA_VERSION) fail('VF_SAVE_SCHEMA', 'unsupported schema ' + JSON.stringify(doc.schema));
-    if (doc.schema === COMPACT_SCHEMA_VERSION && doc.encoding !== COMPACT_ENCODING) fail('VF_SAVE_ENCODING', 'unsupported compact encoding');
+    if (doc.schema !== SCHEMA_VERSION && !isCompact(doc)) fail('VF_SAVE_SCHEMA', 'unsupported schema ' + JSON.stringify(doc.schema));
+    if (doc.schema === RIGID_SCHEMA_VERSION && (doc.globals?.extras?.player?.rules?.physics !== 'rigid-v2' || doc.globals?.extras?.rigid?.version !== 'rigid-v2')) fail('VF_SAVE_SECTION', 'missing rigid physics state');
+    if (doc.schema !== RIGID_SCHEMA_VERSION && (doc.globals?.extras?.rigid !== undefined || doc.globals?.extras?.player?.rules?.physics !== undefined || doc.globals?.extras?.player?.rules?.systems !== undefined)) fail('VF_SAVE_SCHEMA', 'rigid physics requires schema 3');
+    if (isCompact(doc) && doc.encoding !== COMPACT_ENCODING) fail('VF_SAVE_ENCODING', 'unsupported compact encoding');
     if (typeof doc.game !== 'string') fail('VF_SAVE_SECTION', 'game version missing');
     if (!Number.isSafeInteger(doc.rng)) fail('VF_SAVE_SECTION', 'rng missing');
     if (!Number.isSafeInteger(doc.idNext) || doc.idNext < 1) fail('VF_SAVE_SECTION', 'idNext missing');
@@ -1052,7 +1056,7 @@
     }
     for (var model of Object.values(doc.templates)) volume(model);
     var ids = new Set();
-    var savedShips = doc.ships.concat(doc.schema===COMPACT_SCHEMA_VERSION ? doc.retainedShips || [] : []);
+    var savedShips = doc.ships.concat(isCompact(doc) ? doc.retainedShips || [] : []);
     for (var s = 0; s < savedShips.length; s++) {
       var sh = savedShips[s];
       if (s>=doc.ships.length && sh.alive!==false) fail('VF_SAVE_ENTITY','retained ship is not destroyed');
@@ -1063,7 +1067,7 @@
       ids.add(sh.id);
       for (var arsenal of [sh.arsenal,sh.extraArsenal]) if (arsenal && arsenal.integrityRef && arsenal.integrityRef.__hullRef !== undefined) {
         var hullRef=arsenal.integrityRef.__hullRef;
-        if (doc.schema!==COMPACT_SCHEMA_VERSION || !['vox','model'].includes(hullRef) || hullRef==='vox'&&!sh.vox) fail('VF_SAVE_VOX','invalid weapon integrity hull reference');
+        if (!isCompact(doc) || !['vox','model'].includes(hullRef) || hullRef==='vox'&&!sh.vox) fail('VF_SAVE_VOX','invalid weapon integrity hull reference');
       }
       for (var axis of ['x','y','vx','vy']) assertFinite(sh[axis], 'ship.' + axis);
       if (sh.vox && sh.vox.__hullDelta === 1) {
@@ -1090,7 +1094,7 @@
     for (var round of (doc.rounds || []).concat(doc.retainedRounds || [])) for (var axis of ['x','y','vx','vy']) assertFinite(round[axis], 'round.'+axis);
     for (var section of ['groups','sites']) {
       var seenIds = new Set();
-      for (var entity of doc[section].concat(section==='groups'&&doc.schema===COMPACT_SCHEMA_VERSION ? doc.retainedGroups||[] : [])) {
+      for (var entity of doc[section].concat(section==='groups'&&isCompact(doc) ? doc.retainedGroups||[] : [])) {
         if (!Number.isSafeInteger(entity.id) || seenIds.has(entity.id)) fail('VF_SAVE_ENTITY','duplicate or invalid '+section+' id');
         seenIds.add(entity.id);
       }
@@ -1114,7 +1118,7 @@
       }
       if (rt.specialists !== undefined) {
         var registries=rt.specialists, specialistNames=['biters','ramDrones'];
-        if(doc.schema!==COMPACT_SCHEMA_VERSION||!registries||registries.version!==1||Object.keys(registries).some(function(k){return !['version','biters','ramDrones'].includes(k);})||!specialistNames.every(function(name){return Array.isArray(registries[name]);}))fail('VF_SAVE_SECTION','invalid specialist registries');
+        if(!isCompact(doc)||!registries||registries.version!==1||Object.keys(registries).some(function(k){return !['version','biters','ramDrones'].includes(k);})||!specialistNames.every(function(name){return Array.isArray(registries[name]);}))fail('VF_SAVE_SECTION','invalid specialist registries');
         var registryReferences=new Set();
         for(var name of specialistNames){
           var field=name==='biters'?'biter':'ramDrone', included=new Set();
@@ -1161,7 +1165,7 @@
   function migrate(doc) {
     if (!doc || typeof doc !== 'object' || Array.isArray(doc)) fail('VF_SAVE_SECTION', 'document is not an object');
     if (doc.magic !== MAGIC) fail('VF_SAVE_MAGIC', 'bad magic ' + JSON.stringify(doc.magic));
-    if (doc.schema === SCHEMA_VERSION || doc.schema === COMPACT_SCHEMA_VERSION) return { doc: doc, migrated: false, migrations: [] };
+    if (doc.schema === SCHEMA_VERSION || isCompact(doc)) return { doc: doc, migrated: false, migrations: [] };
     if (doc.schema === undefined && doc.version === 0) {
       var out = canonicalize(doc);
       out.magic = MAGIC;
@@ -1216,8 +1220,8 @@
       if (o) report.resolved++; else report.missing++;
       return o;
     }
-    var shipRecords=doc.ships.concat(doc.schema===COMPACT_SCHEMA_VERSION ? doc.retainedShips || [] : []),activeIds=new Set(doc.ships.map(function(m){return m.id;}));
-    var groupRecords=doc.groups.concat(doc.schema===COMPACT_SCHEMA_VERSION ? doc.retainedGroups||[] : []),activeGroupIds=new Set(doc.groups.map(function(g){return g.id;}));
+    var shipRecords=doc.ships.concat(isCompact(doc) ? doc.retainedShips || [] : []),activeIds=new Set(doc.ships.map(function(m){return m.id;}));
+    var groupRecords=doc.groups.concat(isCompact(doc) ? doc.retainedGroups||[] : []),activeGroupIds=new Set(doc.groups.map(function(g){return g.id;}));
     var byShip = new Map(), byGroup = new Map(), bySite = new Map(), sharedModels = new Map(), storedShips = new Map(shipRecords.map(function (m) { return [m.id, m]; }));
     function thawMount(m) {
       if (!m || typeof m !== 'object') return m;
@@ -1239,7 +1243,7 @@
       if (a.cfg !== undefined) o.cfg = thawPlain(a.cfg, null);
       if (Array.isArray(a.mounts)) o.mounts = a.mounts.map(thawMount);
       if (typeof a.integrityRef !== 'undefined') {
-        if (doc.schema !== COMPACT_SCHEMA_VERSION) o.integrityRef = a.integrityRef;
+        if (!isCompact(doc)) o.integrityRef = a.integrityRef;
         else if (a.integrityRef && a.integrityRef.__hullRef) o.integrityRef = owner[a.integrityRef.__hullRef];
         else o.integrityRef = thawTemplate(a.integrityRef, null);
       }
@@ -1364,7 +1368,7 @@
         var savedIndex = mount._saveTargetRoundIndex;
         var retainedIndex=mount._saveTargetRetainedRoundIndex;
         var target = savedIndex !== null ? rounds[savedIndex] : retainedIndex!==null ? retainedRounds[retainedIndex] : byShip.get(mount._saveTargetId);
-        if (doc.schema!==COMPACT_SCHEMA_VERSION && savedIndex !== null && target && typeof mount.targetGen === 'number' && mount.targetGen !== (target._gen || 0)) target = null;
+        if (!isCompact(doc) && savedIndex !== null && target && typeof mount.targetGen === 'number' && mount.targetGen !== (target._gen || 0)) target = null;
         mount.target = target || null;
         if (target) report.resolved++; else if (savedIndex !== null || mount._saveTargetId !== null) report.missing++;
         delete mount._saveTargetId; delete mount._saveTargetRoundIndex;delete mount._saveTargetRetainedRoundIndex;
@@ -1489,6 +1493,7 @@
     MAGIC: MAGIC,
     SCHEMA_VERSION: SCHEMA_VERSION,
     COMPACT_SCHEMA_VERSION: COMPACT_SCHEMA_VERSION,
+    RIGID_SCHEMA_VERSION: RIGID_SCHEMA_VERSION,
     GAME_VERSION: GAME_VERSION,
     IMPORT_LIMITS: IMPORT_LIMITS,
     importLimits: importLimits,

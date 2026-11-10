@@ -334,7 +334,9 @@ async function main() {
   catch (e) { console.error('FATAL: ' + ((e && e.message) || e)); usage(); process.exit(2); }
   const repeat = argv.includes('--repeat');
 
-  const BASE = resolveBaseUrl();
+  // These pins predate rigid-v2; explicitly exercise the archived rule set.
+  const legacyURL = new URL(resolveBaseUrl());legacyURL.searchParams.set('legacy','1');
+  const BASE = legacyURL.href;
   const { browser: b, executablePath, args, swiftShader } = await launchBrowser();
   const { page: p, errors } = await openAppPage(b);
   printRunHeader('rounds golden (forced CPU, variant "' + variant.name + '")', { executablePath, base: BASE, args, swiftShader, runtime: await readRuntimeInfo(p, b) });

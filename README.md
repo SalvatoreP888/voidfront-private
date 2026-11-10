@@ -1,20 +1,19 @@
-# VOIDFRONT V3 — Component Fleets
+# VOIDFRONT — Living Fleets
 
 A browser-based fleet battle sandbox across three systems and 21 connected
 strongholds. Stage faction clashes, follow fighter wings and capital ships, and
 watch physical weapons, shields and destruction change the battle. Fleet Studio
 also supports custom rosters and repeatable matchups. Fixed-step simulation (`1/60` s tick),
-CPU reference path plus WebGPU-accelerated motion/contact paths, Canvas 2D
+Rapier2D rigid physics for new battles, archived CPU/WebGPU motion paths, Canvas 2D
 fallback renderer, deterministic regression fixtures.
 
 ## Play it
 
-The fastest way to play is the single file `Voidfront_Ancients_Ascendant.html`
-from the v2026.10.24 Release: download it and double-click. It plays from any
-folder, including `file://`, with no server needed.
-
-Or build it from source with `python tools/build_monolith.py`, then open the
-generated file in a browser (see Build below for the rebuild check).
+The current Living Fleets update is bundled in `Voidfront_Ancients_Ascendant.html`.
+Open that single file in a browser, or regenerate it from source with
+`python tools/build_monolith.py` (see Build below for the rebuild check).
+The bundle is self-contained and needs no server; the managed cloud browser's
+local-file restriction is covered in the update's verification limits.
 
 Root folder map: `Voidfront_Ancients_Ascendant.html` is the game; `modular/`
 is the source; `tools/` holds the builder, harness and gates; `docs/` holds
@@ -54,8 +53,37 @@ Loopback is required: WebGPU only initializes in a secure context, so opening
 **V3 starts by default.** All ships in new fleets, waves and carrier production
 are connected component assemblies. Old hull generators and version selectors
 have been removed. Every faction has its own ships, layout and original paint;
-the current source registry contains **25 factions and 218 stock designs**. The
+the current source registry contains **26 factions and 226 stock designs**. The
 **Modern UI** header switch changes the interface without replacing the battle.
+
+**Stage a battle** opens the Encounter Archive: four authored, finite
+open-space matchups with actual ship previews and repeatable seeds. Launch
+**Grand armada** (1,024 ships), **First contact**, **Against the swarm**, or
+**Scrap & steel**, then let the
+director take you into the fight. Launch offers **Cinema view** and **Battle
+audio**. The watch panel offers **Director**, **Close-up** and **Fleet view**
+framing; **Show panel** restores the tools after launch. Finished encounters
+show the real outcome and offer same-seed replay.
+**Custom battle**, Shipyard and Fleet Studio remain available for your own
+setups and designs. See [the observatory](docs/OBSERVATORY.md).
+
+**Living Fleets adds physical construction and systems.** Real hull contacts,
+continuous collision detection, mass/inertia and powered mounted thrusters
+replace the old contact/integration path in new battles. Power, stored energy
+and ammunition follow actual floor networks. Zooming in reveals working rooms,
+doors, equipment, sampled crew and animated turrets. Select attackers and use
+**Systems** to aim at weapons, engines, power, or a specific component. Shipyard
+shows service paths and mass/thrust. New schema-3 saves retain the exact solver;
+older saves continue with legacy rules. Real 1,024- and 2,048-ship combat tests
+passed; smooth hardware playback at those loads is unqualified.
+See [the update, measurements and compatibility](docs/LIVING_FLEETS.md).
+
+**The Cinematic Update rebuilds the battle presentation.** Ships have layered
+armor and faction-specific finishes clipped to their surviving physical hulls.
+Distinct cached projectile sprites, localized impacts, staged explosions and
+mounted-thruster plumes accompany layered stereo combat audio and deep-space
+scenery. Living Fleets retains this presentation layer and adds versioned simulation.
+See [the earlier presentation verification](docs/CINEMATIC_UPDATE.md).
 
 **VF065 has completed required software qualification and remains in draft review.**
 Its five additional fleets, 40 authored ships and 20 mounted systems pass the

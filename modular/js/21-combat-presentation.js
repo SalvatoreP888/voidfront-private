@@ -59,6 +59,11 @@
  // Hyper tracer: feathered glow capsule, white-hot leading core, magenta/cyan
  // fringe, tinted bloom head and a white pit. Bounded by TRAIL_BUDGET.
  function hotTrail(g,p,x,y,color,st,scale,length){
+   if(typeof VFCinematicArt!=='undefined'&&VFCinematicArt.enabled&&!/plasma|bio|disrupt|veyra|crystal|corros|laser|beam/i.test(p.kind||'')){
+    const speed=Math.hypot(p.vx,p.vy)||1,ux=p.vx/speed,uy=p.vy/speed,tail=Math.min(length,22),width=Math.max(.65/scale,(p.r||1)*.42);
+    g.globalCompositeOperation='screen';g.strokeStyle='#d9b47a';g.globalAlpha=.34;g.lineWidth=width*2.4;g.beginPath();g.moveTo(p.x-ux*tail,p.y-uy*tail);g.lineTo(p.x,p.y);g.stroke();
+    g.strokeStyle='#fff2d1';g.globalAlpha=.9;g.lineWidth=width;g.beginPath();g.moveTo(p.x-ux*tail*.55,p.y-uy*tail*.55);g.lineTo(p.x,p.y);g.stroke();return;
+   }
    const r=Math.max(.6/scale,(p.r||1)*(p.fighterRound?.5:.8)),dx=p.x-x,dy=p.y-y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,off=Math.max(.8/scale,r*.8),tail=length*(p.fighterRound?.8:1.2);
    g.globalCompositeOperation='lighter';
    streak(g,p.x-ux*tail,p.y-uy*tail,p.x,p.y,Math.max(2.4/scale,r*st.glow*1.5),color,.8);
@@ -68,6 +73,11 @@
  }
  // Muzzle: ignition bloom, white pit, flash lance and a six-spark cone on the barrel axis.
  function hotMuzzle(g,e,q,scale){
+   if(typeof VFCinematicArt!=='undefined'&&VFCinematicArt.enabled&&!/plasma|bio|disrupt|veyra|crystal|corros|laser|beam/i.test(e.weapon||'')){
+    const r=Math.max(e.size,2/scale);g.save();g.translate(e.x,e.y);g.rotate(e.angle);g.globalCompositeOperation='screen';
+    bloom(g,r*.5,0,r*1.8,'#ffc888',q*q*.4);g.fillStyle='#fff0cf';g.globalAlpha=q*q*.9;g.beginPath();g.moveTo(-r*.1,-r*.14);g.lineTo(r*(1.2+(1-q)*2),0);g.lineTo(-r*.1,r*.14);g.closePath();g.fill();
+    g.strokeStyle='#e3a05a';g.lineWidth=Math.max(.7/scale,r*.04);g.globalAlpha=q*q*.65;g.beginPath();for(const a of [-.38,.38]){g.moveTo(r*.25,0);g.lineTo(Math.cos(a)*r*1.2,Math.sin(a)*r*1.2);}g.stroke();g.restore();return;
+   }
    const ph=1-q,R=Math.max(e.size,3.5/scale),sd=e.serial;g.save();g.translate(e.x,e.y);g.rotate(e.angle);g.globalCompositeOperation='lighter';
    bloom(g,R*.9,0,R*(2.4+ph*1.4),e.color,q*q*.85);bloom(g,0,0,R*(1.1-ph*.4),'#ffffff',q*.9);
    g.strokeStyle='#fff7e0';g.globalAlpha=q*q*.85;g.lineWidth=Math.max(.8/scale,R*.18);g.beginPath();g.moveTo(R*.3,0);g.lineTo(R*(2.4+ph*8),0);g.stroke();
@@ -156,10 +166,11 @@
   for(let i=0;i<row.drive.axes.length;i++){const axis=row.drive.axes[i],throttle=row.throttle[i],part=bp.parts[axis.part];if(Math.abs(throttle)<.025||s.componentState.health[axis.part]<.25)continue;const dims=C.size(part),x=(part.x+dims.w/2-s.model.nx/2)*cs,y=(part.y+dims.h/2-s.model.ny/2)*cs,angle=Math.atan2(axis.y*throttle,axis.x*throttle),strength=Math.abs(throttle),main=part.kind==='thruster';
    if(scale*cs<.4&&!main)continue;const wave=.94+.06*Math.sin(time*23+s.id*1.7+i),length=cs*(main?3.4:1.6)*strength*wave,width=cs*(main?.42:.22);g.save();g.translate(x,y);g.rotate(angle);
    if(compact&&s.type==='fighter')fighterExhaust(g,s,cs,length,width,strength,angle,scale,palette,reducedMotion,reducedFlash,main);
+   if(typeof VFCinematicEngine!=='undefined'&&VFCinematicEngine.exhaust(g,cs,length,width,strength,palette)){g.restore();continue;}
    g.globalAlpha=.16+.25*strength;g.fillStyle=palette.engine;g.beginPath();g.moveTo(-cs*.35,-width);g.lineTo(-cs*.35-length,-width*.16);g.lineTo(-cs*.35-length,width*.16);g.lineTo(-cs*.35,width);g.closePath();g.fill();g.globalAlpha=.9*strength;g.fillStyle='#e5faff';g.beginPath();g.moveTo(-cs*.35,-width*.33);g.lineTo(-cs*.35-length*.65,0);g.lineTo(-cs*.35,width*.33);g.closePath();g.fill();g.restore();
   }g.restore();return true;
  }
- function draw(g,scale,time,visible,detail=true){if(!enabled)return;bloomUsed=trailUsed=sparkUsed=0;while(count&&time-events[head].time>1.2){events[head]=undefined;head=(head+1)%800;count--;}g.save();g.globalCompositeOperation='screen';
+ function draw(g,scale,time,visible,detail=true){if(!enabled)return;bloomUsed=trailUsed=sparkUsed=0;while(count&&time-events[head].time>(typeof VFCinematicEngine!=='undefined'&&VFCinematicEngine.enabled?2.5:1.2)){events[head]=undefined;head=(head+1)%800;count--;}if(spectacle&&typeof VFCinematicEngine!=='undefined'&&VFCinematicEngine.enabled){VFCinematicEngine.effects(g,events,head,count,scale,time,visible,detail);return;}g.save();g.globalCompositeOperation='screen';
   for(let i=0;i<count;i++){const e=events[(head+i)%800],age=time-e.time;if(age<0||age>1.2||!visible(e.x,e.y,e.kind==='blast-hot'?e.size*4.5+20:e.size*2+20))continue;const muzzle=e.kind==='muzzle',life=muzzle?.18:e.kind==='fighter-loss'?.3:e.kind==='blast-hot'?(e.weapon==='compact'?.45:1.0):1.0,q=1-age/life;if(q<=0)continue;if(e.kind==='blast-hot'){if(spectacle)blastHot(g,e,age,scale,detail);continue;}g.save();g.translate(e.x,e.y);g.rotate(e.angle);g.fillStyle=e.color;g.strokeStyle=e.color;g.globalAlpha=q*q*.65;
    if(muzzle){const radius=Math.max(1.5/scale,e.size*.26);g.beginPath();g.moveTo(-radius*.2,-radius*.45);g.lineTo(radius*(1+age*7),0);g.lineTo(-radius*.2,radius*.45);g.closePath();g.fill();g.globalAlpha=q*.95;g.fillStyle='#fff5dc';g.fillRect(-radius*.15,-radius*.15,radius*.4,radius*.24);}
    else if(e.kind==='shield'||e.kind==='shock'){g.lineWidth=Math.max(.8/scale,e.size*.035);g.beginPath();g.arc(0,0,e.size*(.15+age*1.2),e.kind==='shield'?-.8:0,e.kind==='shield'?.8:TAU);g.stroke();if(detail){g.globalAlpha=q*.10;g.beginPath();g.arc(0,0,e.size*(.12+age*.75),0,TAU);g.fill();}}
@@ -178,6 +189,7 @@
  // Reading their remaining life also preserves cues after a presentation pool
  // clear. Shield contact art stays local instead of painting a full ring.
  function drawHits(g,hits,scale,visible,detail=true,reducedFlash=false){
+  if(enabled&&spectacle&&typeof VFCinematicEngine!=='undefined'&&VFCinematicEngine.enabled)return VFCinematicEngine.hits(g,hits,scale,visible,detail,reducedFlash);
   if(!enabled)return false;g.save();g.globalCompositeOperation='screen';
   for(let i=0;i<hits.length;i++){const e=hits[i];if(e.life<=0||e.max<=0||!Number.isFinite(e.x+e.y+e.size+e.a+e.life+e.max)||!visible(e.x,e.y,e.size*2))continue;const q=clamp(e.life/e.max,0,1),progress=1-q,alpha=reducedFlash?.45:1;g.save();g.translate(e.x,e.y);g.rotate(e.a);g.strokeStyle=e.color;g.fillStyle=e.color;g.globalAlpha=q*q*.65*alpha;
    if(e.kind==='shield'){g.lineWidth=Math.max(.8/scale,e.size*.035);g.beginPath();g.arc(0,0,e.size*(.12+progress*.36),-.8,.8);g.stroke();}
