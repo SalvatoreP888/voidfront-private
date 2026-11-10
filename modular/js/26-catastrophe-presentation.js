@@ -47,9 +47,9 @@
    g.save();g.translate(ship.x,ship.y);g.rotate(ship.angle);g.globalCompositeOperation='source-over';g.lineCap='round';
    for(const bank of status.banks){
     const center=bank.index*Math.PI/2,start=center-Math.PI/4+.035,end=center+Math.PI/4-.035,failed=!bank.online||bank.phase==='power-lost'||bank.phase==='emitter-lost',warning=failed||bank.phase==='overload';
-    g.setLineDash(failed?[4/scale,5/scale]:[]);g.strokeStyle=warning?'#ffc18f':color;g.globalAlpha=failed?.34:(.22+bank.q*.42);g.lineWidth=(detail?1.5:1.1)/scale;g.beginPath();g.ellipse(0,0,status.rx,status.ry,0,start,end);g.stroke();g.setLineDash([]);
+    g.setLineDash(failed?[4/scale,5/scale]:[]);g.strokeStyle=warning?'#ffc18f':color;g.globalAlpha=args.cinematic&&!detail?(failed?.10:.035):(failed?.34:(.22+bank.q*.42));g.lineWidth=(detail?1.5:1.1)/scale;g.beginPath();g.ellipse(0,0,status.rx,status.ry,0,start,end);g.stroke();g.setLineDash([]);
     // Reserve ticks describe energy without shrinking the actual coverage arc.
-    if(status.rx*scale>=14)for(let tick=0;tick<5;tick++){const angle=start+(end-start)*(tick+.5)/5,filled=bank.q>=(tick+1)/5;g.globalAlpha=filled?(failed?.28:.64):.13;g.lineWidth=1/scale;g.beginPath();g.moveTo(Math.cos(angle)*status.rx*.971,Math.sin(angle)*status.ry*.971);g.lineTo(Math.cos(angle)*status.rx*.989,Math.sin(angle)*status.ry*.989);g.stroke();}
+    if((detail||!args.cinematic)&&status.rx*scale>=14)for(let tick=0;tick<5;tick++){const angle=start+(end-start)*(tick+.5)/5,filled=bank.q>=(tick+1)/5;g.globalAlpha=filled?(failed?.28:.64):.13;g.lineWidth=1/scale;g.beginPath();g.moveTo(Math.cos(angle)*status.rx*.971,Math.sin(angle)*status.ry*.971);g.lineTo(Math.cos(angle)*status.rx*.989,Math.sin(angle)*status.ry*.989);g.stroke();}
     const contact=contacts?.[bank.index],age=contact?time-contact.time:finite(ship.shieldBanks[bank.index].pulse)?time-ship.shieldBanks[bank.index].pulse:Infinity;
     if(age>=0&&age<.85){
      const angle=contact?.angle??center,fade=1-age/.85,spread=.06+age*.72;g.strokeStyle=failed?'#ffd0a5':'#e1faff';g.globalAlpha=fade*fade*.82*gain;g.lineWidth=(1.2+fade*1.8)/scale;g.beginPath();g.ellipse(0,0,status.rx*(1+age*.065),status.ry*(1+age*.065),0,Math.max(start,angle-spread),Math.min(end,angle+spread));g.stroke();

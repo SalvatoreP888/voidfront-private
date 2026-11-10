@@ -1,5 +1,73 @@
 # Voidfront — Changelog
 
+## 2026-11-09 — Living Fleets: physical ships, working interiors and systems
+
+- New `rigid-v2` battles use vendored Rapier2D 0.21.0 at the existing fixed
+  timestep: actual hull geometry, continuous contacts, mass/center/inertia,
+  mounted powered thrust, assisted braking, localized hard-impact damage,
+  launch-relative recoil and rotating wrecks.
+- Added `routed-v1` power, finite local energy and magazine access through
+  surviving floor routes. Cuts can isolate equipment; local batteries drain
+  and repaired routes reconnect. All 226 stock designs receive actual service
+  passages without adding occupied cells. User construction stays as built.
+- Added original close-view rooms, doors, equipment, powered lights, sampled
+  crew, rotating/recoiling/charging turrets and automatic interior/exterior
+  LOD. The named Systems inspector issues real component/category aim orders.
+  Shipyard previews rooms, routes and mass/thrust.
+- Grand armada deploys 1,024 ships. Cached distant hulls, compiled service
+  indices, fewer solver synchronizations and batched Canvas projectiles reduce
+  measured hot-path cost without removing physical actors or ordnance.
+- Forward-incompatible schema 3 saves the exact solver and per-part resources;
+  malformed worlds/resources/orders reject atomically. Schema 1/2 archives
+  stay on legacy physics. Historical golden expectations remain untouched.
+- Core, modular/standalone journeys, exact full-state continuation, legacy and
+  optimization comparisons, and actual firing 1,024/2,048-ship stress fixtures
+  accompany the update. Software measurements do not qualify hardware frame
+  rates; see [evidence and limits](docs/LIVING_FLEETS.md).
+
+## 2026-11-09 — Cinematic Update: ships, weapons, animation and audio
+
+- Rebuilt exterior presentation with continuous armor, faction-specific
+  construction, weapon housings, nozzles and damage wear. Artwork is clipped
+  to actual surviving physical cells; systems/cutaway remains available.
+- Added cached kinetic, rail, rocket, plasma, lens-disc and crystal projectile
+  artwork, plus staged ignition/shock/embers/smoke, local shield impacts, hull
+  spall and mounted-thruster plumes. A bounded sprite cache and a direct
+  GPUCanvas2D quad path replace repeated common-projectile trail construction.
+  Canvas fallback uses the same artwork. Specialist weapons keep their paths.
+- Added original layered combat sound, stereo positioning, compression and
+  bounded audio resources. Explicit launch audio/cinema choices and a cinema
+  sound control accompany a director that alternates engagement context and
+  closer firing/damage shots. Cached deep-space scenery adds parallax.
+- Actual encounter completion now offers outcome/survivor/loss information,
+  the final battle image, aftermath inspection and same-seed replay.
+- The cinematic gate covers physical masks, full-save/RNG preservation,
+  paused-pixel stability, sprite reuse, real audio output and completion/replay.
+  It joins the observatory journey in smoke and standalone compatibility.
+  The paired 720-tick full-save comparison is identical. The existing projectile
+  golden mismatch reproduces identically on the prior build; its expectation
+  remains unchanged. See [verification and limits](docs/CINEMATIC_UPDATE.md).
+
+## 2026-11-09 — The fleet observatory and authored encounters
+
+- Modern UI uses a consistent charcoal, warm-white and amber instrument theme
+  across the battle, archive, custom setup and engineering tools. The overview
+  now leads with staging and viewing; detailed theater records are disclosed
+  separately.
+- Stage a battle opens the Encounter Archive, with actual component-ship
+  previews and three repeatable open-space scenes: First contact (48 ships),
+  Against the swarm (31), and Scrap & steel (39). Each uses the existing
+  validated scene API, finite starting fleets, and an explicit replace-battle
+  action. Browsing/cancelling preserves the current fight and its pause state.
+- Encounters launch into the director with the side panel collapsed. Close-up
+  and Fleet view choose the director's framing; ship inspection restores the
+  original fleet panel. Warp cinematics and simulation rules retain their
+  existing paths.
+- The new observatory journey covers real scene deployment, seeds, modal
+  input/pause behavior, camera framing, inspection and tool access, responsive
+  layouts and disposal. It runs in smoke and standalone compatibility profiles.
+  The monolith and build manifest are regenerated from the modular sources.
+
 ## 2026-10-31 — The hull-trace kernel's slow bridge was fixable, and it is fixed (0.648× → 0.897×)
 
 - The tick port's one slow kernel with a real fixable cause was `traceHullWide`:

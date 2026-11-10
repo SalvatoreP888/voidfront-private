@@ -56,8 +56,8 @@ export const referenceBlocks={
       "count": 2
     },
     {
-      "optimized": "  for(const i of componentWeaponIndices(s)){\n   const mount=state.mounts[i];",
-      "reference": "  for(let i=0;i<bp.parts.length;i++){\n   const mount=state.mounts[i];"
+      "optimized": "  for(const i of componentWeaponIndices(s)){if(routedEnabled)routed.withMount(s,i,()=>updateLivingMount(s,i,state,out,target,bp));else updateLivingMount(s,i,state,out,target,bp);}",
+      "reference": "  for(let i=0;i<bp.parts.length;i++){if(routedEnabled)routed.withMount(s,i,()=>updateLivingMount(s,i,state,out,target,bp));else updateLivingMount(s,i,state,out,target,bp);}"
     },
     {
       "optimized": "function saucerMountTarget(s,m,kit){\n const sourceSystem=systemOf(s),range=kit.range+s.r;\n // Each candidate is read only during this call. A negative distance denotes\n // ineligible/out-of-range contacts; hypot and strict thresholds stay unchanged.\n const distance=t=>{if(!t||!t.alive||t.team===s.team||t.transit||!(t.warp<=0)||systemOf(t)!==sourceSystem||kit.capital&&!(t.r>=20))return -1;const d=dist(s,t);return d<range+t.r?d:-1;};\n let target=shipsById.get(m.targetId),targetDistance;\n const scanDue=tick>=(m.scanTick||0);\n if(scanDue||m.targetId&&(targetDistance=distance(target))<0){\n  const preferred=s.target,preferredDistance=distance(preferred);let best=preferredDistance>=0?preferred:null,score=best?preferredDistance*(kit.screen&&best.r<20?.15:1):Infinity;\n  for(const t of tactical.near(s.x,s.y,range+MAX_R,[])){const d=t===preferred?preferredDistance:distance(t);if(d<0)continue;const value=d*(kit.screen&&t.r<20?.15:1)*(t===preferred?.85:1);if(value<score){score=value;best=t;}}\n  if(m.targetId!==best?.id){m.charging=false;m.charge=0;}m.targetId=best?.id||0;m.scanTick=tick+12;return best;\n }return (targetDistance===undefined?distance(target):targetDistance)>=0?target:null;\n}",

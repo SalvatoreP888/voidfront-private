@@ -71,8 +71,8 @@
     }else if(r.status==='failing'&&h<old&&r.kind==='reactor'){r.due=Math.max(at+.2,r.due-(old-h)*.6);r.fuse=Math.max(0,r.due-at);}
    }
   }
-  function consumeAmmo(b,family,amount=1){
-   if(!Number.isFinite(amount)||amount<0)return false;if(amount===0)return true;const state=b.catastrophe||initShip(b);if(!state)return false;const stores=state.magazines.filter(r=>r.status!=='spent'&&r.status!=='failing'&&health(b,r)>=.25);if(stores.reduce((n,r)=>n+r.reserve,0)+1e-9<amount)return false;let left=amount;for(const r of stores){const use=Math.min(left,r.reserve);r.reserve-=use;left-=use;if(left<=1e-9)break;}return true;
+  function consumeAmmo(b,family,amount=1,eligible=null){
+   if(!Number.isFinite(amount)||amount<0)return false;if(amount===0)return true;const state=b.catastrophe||initShip(b);if(!state)return false;const stores=state.magazines.filter(r=>r.status!=='spent'&&r.status!=='failing'&&health(b,r)>=.25&&(!eligible||eligible(r.part)));if(stores.reduce((n,r)=>n+r.reserve,0)+1e-9<amount)return false;let left=amount;for(const r of stores){const use=Math.min(left,r.reserve);r.reserve-=use;left-=use;if(left<=1e-9)break;}return true;
   }
   function repair(b,opts={}){
    if(!opts.supplied)return false;const state=b.catastrophe||initShip(b);if(!state)return false;

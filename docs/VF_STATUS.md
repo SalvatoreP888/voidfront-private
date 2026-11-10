@@ -1,8 +1,15 @@
 # Voidfront current status
 
-Updated 2026-10-23. This is the current navigation/index document. Source
+Updated 2026-11-09. This is the current navigation/index document. Source
 capabilities below are verified against the present modules; completed test
 results belong to the pinned verification reports, not this overview.
+
+**Current update: Living Fleets.** New battles use versioned Rapier2D rigid
+physics and connected-room power/ammunition, automatic working interiors,
+component targeting and a 1,024-ship authored encounter. Older saves retain
+legacy simulation. The [Living Fleets record](LIVING_FLEETS.md) contains current
+software checks and raw measured limits. Its new solver has not inherited
+hardware or long-soak qualification from earlier rules.
 
 **VF069 source: GPU-resident simulation implemented; measured on real hardware;
 Large tier NOT promoted.**

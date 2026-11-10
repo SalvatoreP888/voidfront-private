@@ -6,6 +6,7 @@ import type { EngineSnapshotSource } from './04-engine-core';
 
 export const MAGIC: 'VF-SAVE';
 export const SCHEMA_VERSION: 1;
+export const RIGID_SCHEMA_VERSION: 3;
 export const GAME_VERSION: 'Voidfront Terran Bulwark 1.0';
 
 export type SaveDecodeErrorCode =
@@ -52,7 +53,7 @@ export interface SaveProjectileRuntime {
 
 export interface SaveDocument {
   magic: 'VF-SAVE';
-  schema: 1;
+  schema: 1 | 2 | 3;
   game: string;
   savedAt: { tick: number; sim: number };
   rng: number;

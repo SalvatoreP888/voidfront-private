@@ -5,7 +5,7 @@
  'use strict';
  const root=document.getElementById('vf'),game=root.__v2,abort=new AbortController(),signal=abort.signal;
  const $=id=>document.getElementById(id),on=(element,event,fn)=>element.addEventListener(event,fn,{signal});
- const button=document.createElement('button');button.id='v2Workspace';button.type='button';button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls','v2Dialog');button.textContent='V3 Battle';root.querySelector('.tops').prepend(button);
+ const button=document.createElement('button');button.id='v2Workspace';button.type='button';button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls','v2Dialog');button.textContent='Custom battle';root.querySelector('.tops').prepend(button);
  const dialog=document.createElement('dialog');dialog.id='v2Dialog';dialog.className='v2-dialog';dialog.setAttribute('aria-labelledby','v2Title');
  dialog.innerHTML=`<header class="v2-dialog-top"><div><span class="v2-kicker">VOIDFRONT / FLEET SANDBOX</span><h2 id="v2Title">Make a battle worth watching.</h2></div><button type="button" id="v2Close" aria-label="Close battle workspace">Close ×</button></header>
  <nav class="v2-work-tabs" aria-label="Battle workspace" role="tablist"><button type="button" id="v2TabSetup" role="tab" aria-selected="true" aria-controls="v2PanelSetup" data-v2-tab="Setup">New battle</button><button type="button" id="v2TabSaves" role="tab" aria-selected="false" aria-controls="v2PanelSaves" data-v2-tab="Saves" tabindex="-1">Saved battles</button><button type="button" id="v2TabWatch" role="tab" aria-selected="false" aria-controls="v2PanelWatch" data-v2-tab="Watch" tabindex="-1">Watch & explore</button></nav>
@@ -80,7 +80,7 @@
   for(const [id,key] of [['v2Wave0','reinforceDefender'],['v2Wave1','reinforceAttacker'],['v2Production','production'],['v2Agile','agileFighters'],['v2Wings','squadrons'],['v2Concord','concordWarp']])$(id).checked=config[key];$('v2OpenSpace').checked=config.map==='open-space';arenaControls();drawFaction(0,config.defender);drawFaction(1,config.attacker);
  }
  function refreshPresets(){const select=$('v2Preset'),selected=select.value;select.replaceChildren();for(const item of [...builtins,...readLocal(storage.presets)]){try{game.validateConfiguration(item.config);}catch{continue;}const option=document.createElement('option');option.value=item.id;option.textContent=item.name;select.append(option);}if([...select.options].some(o=>o.value===selected))select.value=selected;}
- function syncEdition(){const edition=game.configuration().edition;button.textContent='V3 Battle';button.dataset.active='true';root.querySelector('.brand small').textContent=edition==='v3'?'COMPONENT FLEETS / V3':'ARCHIVED BATTLE / '+edition.toUpperCase();}
+ function syncEdition(){const edition=game.configuration().edition;button.textContent='Custom battle';button.dataset.active='true';root.querySelector('.brand small').textContent=edition==='v3'?'ASCENDANT / CINEMATIC UPDATE':'ARCHIVED BATTLE / '+edition.toUpperCase();}
  function openWorkspace(options={}){
   if(busy)return;
   const config=game.validateConfiguration(game.configuration());

@@ -32,7 +32,7 @@ import json
 import pathlib
 import sys
 
-BUILDER_VERSION = "vf068-1"
+BUILDER_VERSION = "living-fleets-1"
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 INDEX = ROOT / "modular" / "index.html"
@@ -46,6 +46,8 @@ INPUTS = [
     ("css", "css/04-shipyard.css", '<link rel="stylesheet" href="{rel}">'),
     ("css", "css/05-fleet-studio.css", '<link rel="stylesheet" href="{rel}">'),
     ("css", "css/06-catastrophe.css", '<link rel="stylesheet" href="{rel}">'),
+    ("css", "css/07-observatory.css", '<link rel="stylesheet" href="{rel}">'),
+    ("css", "css/08-living-fleets.css", '<link rel="stylesheet" href="{rel}">'),
     ("js", "js/01-compute.js", '<script src="{rel}"></script>'),
     ("js", "js/02-renderer.js", '<script src="{rel}"></script>'),
     ("js", "js/04-engine-core.js", '<script src="{rel}"></script>'),
@@ -87,10 +89,19 @@ INPUTS = [
     ("js", "js/37-sci-fi-inspector.js", '<script src="{rel}"></script>'),
     ("js", "js/39-capital-tactics.js", '<script src="{rel}"></script>'),
     ("js", "js/40-arena-armadas.js", '<script src="{rel}"></script>'),
+    ("js", "js/43-cinematic-art.js", '<script src="{rel}"></script>'),
+    ("js", "js/44-battle-audio.js", '<script src="{rel}"></script>'),
+    ("js", "js/45-cinematic-engine.js", '<script src="{rel}"></script>'),
+    ("js", "js/vendor/rapier2d-0.21.0.js", '<script src="{rel}"></script>'),
+    ("js", "js/46-living-physics.js", '<script src="{rel}"></script>'),
+    ("js", "js/47-routed-systems.js", '<script src="{rel}"></script>'),
+    ("js", "js/48-room-art.js", '<script src="{rel}"></script>'),
     ("js", "js/03-main.js", '<script src="{rel}"></script>'),
     ("js", "js/08-v2-ui.js", '<script src="{rel}"></script>'),
     ("js", "js/11-shipyard-ui.js", '<script src="{rel}"></script>'),
     ("js", "js/22-fleet-studio-ui.js", '<script src="{rel}"></script>'),
+    ("js", "js/42-observatory.js", '<script src="{rel}"></script>'),
+    ("js", "js/49-living-ui.js", '<script src="{rel}"></script>'),
 ]
 
 
