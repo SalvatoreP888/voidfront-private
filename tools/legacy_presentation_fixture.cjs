@@ -1,0 +1,9 @@
+'use strict';
+// These extraction suites explicitly qualify the archived rule path. Supply
+// its new version gates without replacing any shipping simulation function.
+// Current firing/resource/restore behavior is exercised by clean-combat.
+module.exports=function legacyPresentationFixture(context){
+ Object.assign(context,{weaponFeelEnabled:false,enduranceEnabled:false,cleanVisuals:false,WeaponFeel:require('../modular/js/50-weapon-feel.js'),sampleMount(){},rememberBeam(){},damageVisible(){return true;},presentedMount:m=>m,presentedBeam:(_m,e)=>e,presentedHealth:(s,i)=>s.componentState.health[i]});
+ Object.defineProperty(context,'presentationTime',{configurable:true,get(){return context.sim;}});
+ return context;
+};

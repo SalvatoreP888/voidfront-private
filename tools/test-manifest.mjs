@@ -30,6 +30,7 @@ const pureNames = ['steering_kernel','v2_core','v2_save','specialist_registry','
 const pureMjs = new Set(['steering_kernel']);
 const core = [
   node('living-core','tools/regress_living_core.mjs'),
+  node('weapon-feel','tools/regress_weapon_feel.cjs'),
   node('rapier-vendor','tools/build_rapier.mjs',{args:['tools/build_rapier.mjs','--check']}),
   'standalone-build','rust-kernel-build','rust-kernels','rust-v2-kernels','rust-drive-kernels','rust-doctrine-kernels','rust-frontline-kernels','rust-combat-kernels','rust-tick-kernels',
   ...pureNames.map(name => node(`pure-${name}`, `tools/regress_${name}.${pureMjs.has(name) ? 'mjs' : 'cjs'}`)),
@@ -98,6 +99,8 @@ node('rust-combat-kernels','tools/regress_rust_combat_kernels.mjs');
 node('rust-tick-kernels','tools/regress_rust_tick_kernels.mjs');
 const browser = (id, file = `tools/regress_${id}.mjs`, options = {}) => node(id, file, {browser:true, ...options});
 const smoke = [...core,
+  browser('clean-combat','tools/regress_clean_combat.mjs'),
+  browser('clean-archives','tools/regress_clean_archives.mjs'),
   browser('living_update','tools/regress_living_update.mjs'),
   browser('observatory','tools/regress_observatory.mjs'),
   browser('cinematic_update','tools/regress_cinematic_update.mjs'),
@@ -158,7 +161,9 @@ const projectile = [
   node('golden-rounds-ricochet', 'tools/golden_rounds.mjs',
     {browser:true, args:['tools/golden_rounds.mjs','--variant','ricochet','--expect','tools/golden/rounds_ricochet.json']}),
 ];
-const compatibility = [...archive, browser('armaments', 'tools/regress_armaments.mjs', {reports:['VF_ARMAMENT_REPORT']}), ...standalone,
+const compatibility = [...archive,
+  browser('standalone-clean-combat','tools/regress_clean_combat.mjs',{app:'standalone',env:{VF_APP_PATH:'Voidfront_Ancients_Ascendant.html'}}),
+  browser('standalone-clean-archives','tools/regress_clean_archives.mjs',{app:'standalone',env:{VF_APP_PATH:'Voidfront_Ancients_Ascendant.html'}}), browser('armaments', 'tools/regress_armaments.mjs', {reports:['VF_ARMAMENT_REPORT']}), ...standalone,
   browser('standalone-sci-fi-fleets','tools/regress_sci_fi_fleets.mjs',{app:'standalone',env:{VF_APP_PATH:'Voidfront_Ancients_Ascendant.html',VF_SCI_FI_REFERENCE_URL:'$vf064'}}),
   browser('standalone-sci-fi-counterplay','tools/regress_sci_fi_counterplay.mjs',{app:'standalone',env:{VF_APP_PATH:'Voidfront_Ancients_Ascendant.html'}}),
   browser('standalone-fighter-blasters','tools/regress_fighter_blasters.mjs',{app:'standalone',env:{VF_APP_PATH:'Voidfront_Ancients_Ascendant.html'}}),

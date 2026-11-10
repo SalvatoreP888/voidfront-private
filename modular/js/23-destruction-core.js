@@ -51,7 +51,7 @@
    for(let part=0;part<bp.parts.length;part++){const p=bp.parts[part];let key=p.kind==='reactor'?'reactors':p.kind==='ammo'?'magazines':['thruster','maneuver'].includes(p.kind)?'engines':['isolationBus','blastBulkhead','ventPanel'].includes(p.kind)?'supports':null;if(!key)continue;
     const spec=catalog[p.kind]||{},size=components.size?.(p)||{w:spec.w||1,h:spec.h||1},indices=[];let initialHP=0;
     if(v?.mat)for(let z=0;z<(v.nz||1);z++)for(let y=p.y;y<p.y+size.h;y++)for(let x=p.x;x<p.x+size.w;x++){const i=x+y*v.nx+z*(v.plane||v.nx*v.ny);if(v.mat[i]){indices.push(i);initialHP+=finite(v.hp?.[i],255);}}
-    if(!indices.length)continue;const capacity=key==='supports'?0:key==='magazines'?480:key==='reactors'?Math.max(40,finite(spec.generation,80)*2):Math.max(1,finite(spec.power,8)*3);
+    if(!indices.length)continue;const capacity=key==='supports'?0:key==='magazines'?(host.magazineCapacity?.(b)??480):key==='reactors'?Math.max(40,finite(spec.generation,80)*2):Math.max(1,finite(spec.power,8)*3);
     state[key].push({uid:origin+':'+part,part,kind:p.kind,x:(p.x+size.w/2-v.nx/2)*v.cs,y:(p.y+size.h/2-v.ny/2)*v.cs,rotation:finite(p.rotation),indices,initialCells:indices.length,initialHP,capacity,reserve:key==='magazines'?capacity:0,charge:key==='reactors'?capacity:0,status:'stable',fuse:0,due:0,bursts:0,health:1,by:-1,sourceId:-1,cause:'component damage'});
    }
    b.catastrophe=state;originBodies.set(b,b);return state;

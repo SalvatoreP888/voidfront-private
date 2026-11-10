@@ -40,11 +40,15 @@ try{
   const hash=async value=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(canonical(value)))))].map(b=>b.toString(16).padStart(2,'0')).join('');
   const before=await hash(await vf().__v3.capture()),rng=vf().__test.rngState();vf().__test.render(1);vf().__test.render(1);
   const warm=VFCinematicEngine.status();const pixels=()=>document.getElementById('space').getContext('2d').getImageData(0,0,document.getElementById('space').width,document.getElementById('space').height).data;
-  const first=await crypto.subtle.digest('SHA-256',pixels());
-  vf().__test.render(1);const second=await crypto.subtle.digest('SHA-256',pixels()),after=await hash(await vf().__v3.capture());
+  // Chromium may change Canvas backing after repeated readbacks. Warm that
+  // path before comparing exact paused pixels from the same rasterizer.
+  for(let i=0;i<3;i++){vf().__test.render(1);pixels();}
+  window.__vfPausedFirst=document.getElementById('space').toDataURL();const first=await crypto.subtle.digest('SHA-256',pixels());
+  vf().__test.render(1);window.__vfPausedSecond=document.getElementById('space').toDataURL();const second=await crypto.subtle.digest('SHA-256',pixels()),after=await hash(await vf().__v3.capture());
   return{before,after,rngBefore:rng,rngAfter:vf().__test.rngState(),warm,hot:VFCinematicEngine.status(),samePixels:[...new Uint8Array(first)].join() === [...new Uint8Array(second)].join(),rounds:vf().__test.state().rounds.length};
  });
  check('Rendering preserves the complete player save and world RNG',rendering.before===rendering.after&&rendering.rngBefore===rendering.rngAfter);
+ if(!rendering.samePixels){const images=await page.evaluate(()=>[window.__vfPausedFirst,window.__vfPausedSecond]);for(let i=0;i<images.length;i++)fs.writeFileSync(path.join(directory,'paused-'+i+'.png'),Buffer.from(images[i].split(',')[1],'base64'));}
  check('Paused animations render identical pixels at the same simulation instant',rendering.samePixels);
  check('The real battle exercises the new projectile renderer',rendering.rounds>0&&rendering.hot.rounds>0);
  check('Warmed frames reuse bounded sprite resources',rendering.warm.builds===rendering.hot.builds&&rendering.hot.cache<=rendering.hot.maxCache);

@@ -32,7 +32,7 @@ import json
 import pathlib
 import sys
 
-BUILDER_VERSION = "living-fleets-1"
+BUILDER_VERSION = "clean-combat-1"
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 INDEX = ROOT / "modular" / "index.html"
@@ -96,6 +96,7 @@ INPUTS = [
     ("js", "js/46-living-physics.js", '<script src="{rel}"></script>'),
     ("js", "js/47-routed-systems.js", '<script src="{rel}"></script>'),
     ("js", "js/48-room-art.js", '<script src="{rel}"></script>'),
+    ("js", "js/50-weapon-feel.js", '<script src="{rel}"></script>'),
     ("js", "js/03-main.js", '<script src="{rel}"></script>'),
     ("js", "js/08-v2-ui.js", '<script src="{rel}"></script>'),
     ("js", "js/11-shipyard-ui.js", '<script src="{rel}"></script>'),

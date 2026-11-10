@@ -39,7 +39,7 @@ check('An older arena retains the prior settling presentation without new entry 
 function blastBox(){
  const particles=[],box={shake:0,sim:10,particles,TAU:Math.PI*2,options:{shakes:true,spectacle:false},livingOptions:{reduceMotion:false},catastrophePrefs:{reducedFlash:false},factionChoice:{0:'aegis',1:'machine'},Visual:{impact(){}},audioHit(){},rand:(a,b)=>a,addParticle:p=>particles.push(p)};
  const at=source.indexOf('function blast('),end=source.indexOf('\nfunction newGroup(',at);assert(at>=0&&end>at);
- vm.runInNewContext(source.slice(at,end),box);return box;
+ require('./legacy_presentation_fixture.cjs')(box);vm.runInNewContext(source.slice(at,end),box);return box;
 }
 check('Large deaths kick the camera while ordinary blasts stay calm',()=>{
  const small=blastBox();small.blast(0,0,2.3);

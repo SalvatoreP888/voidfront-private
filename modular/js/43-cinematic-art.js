@@ -140,8 +140,9 @@
   g.fillStyle=palette.accent;g.beginPath();g.ellipse(cx,cy,rx*.20,ry*.20,0,0,TAU);g.fill();g.strokeStyle=palette.bright;g.lineWidth=1.2;g.stroke();
   for(const p of v.blueprint.parts)if(C.weapons[p.kind]){const s=C.size(p),x=pad+(p.x+s.w/2)*cell,y=pad+(p.y+s.h/2)*cell;g.fillStyle=palette.dark;g.beginPath();g.arc(x,y,cell*.25,0,TAU);g.fill();g.fillStyle=palette.engine;g.beginPath();g.arc(x,y,cell*.12,0,TAU);g.fill();}
  }
- function bake(v,C,makeSurface,health) {
-  const cell=12,pad=10,w=v.nx*cell+pad*2,h=v.ny*cell+pad*2,c=makeSurface(w,h),g=c.getContext('2d'),bp=v.blueprint,palette=C.paletteFor(bp.faction);
+ function bake(v,C,makeSurface,health,patch=null) {
+  const cell=12,pad=10,w=v.nx*cell+pad*2,h=v.ny*cell+pad*2,c=patch?.canvas||makeSurface(w,h),g=c.getContext('2d'),bp=v.blueprint,palette=C.paletteFor(bp.faction);
+  g.save();if(patch){const r=patch.rect;g.beginPath();g.rect(pad+r.x*cell-2,pad+r.y*cell-2,r.w*cell+4,r.h*cell+4);g.clip();}
   g.clearRect(0,0,w,h);g.save();hullPath(g,v,cell,pad);g.clip();
   if(['xenohive','sporehost'].includes(bp.faction))organic(g,v,C,cell,pad,palette);
   else if(bp.faction==='veyra')saucer(g,v,C,cell,pad,palette);
@@ -162,7 +163,7 @@
    if(y===v.ny-1||v.top[x+(y+1)*v.nx]<0){g.fillStyle='#030a10b8';g.fillRect(px,py+cell-2,cell,2);}
    if(x===v.nx-1||v.top[x+1+y*v.nx]<0){g.fillStyle='#030a10a8';g.fillRect(px+cell-1.5,py,1.5,cell);}
   }
-  g.restore();c.__vfAtlasVersion=1;
+  g.restore();g.restore();c.__vfAtlasVersion=(c.__vfAtlasVersion||0)+1;
   return {canvas:c,ox:-(pad+v.nx*cell/2)*v.cs/cell,oy:-(pad+v.ny*cell/2)*v.cs/cell,w:w*v.cs/cell,h:h*v.cs/cell,cutaway:false,finish:VERSION,cinematic:true};
  }
  function background(g,width,height,x,y,makeSurface) {

@@ -85,7 +85,7 @@ try{
  });
  for(const result of atomic)check(result.name+' is rejected before changing the battle',result.rejected&&result.unchanged);report.invalidImports=atomic;
  const legacy=await page.evaluate(async()=>{
-  const g=vf(),checkpoint=await g.__v3.capture(),config=g.__v3.configuration(),rules={...config.rules};delete rules.physics;delete rules.systems;
+  const g=vf(),checkpoint=await g.__v3.capture(),config=g.__v3.configuration(),rules={...config.rules};delete rules.physics;delete rules.systems;delete rules.weaponFeel;delete rules.hullEndurance;rules.format=1;rules.effects='effects-v2';
   await g.__v3.start({...config,rules});g.__test.step(60);const archive=await g.__v3.capture();await g.__v3.load(checkpoint);await g.__v3.load(archive);g.__test.step(60);
   const result={schema:archive.schema,physics:g.__physics.enabled(),systems:g.__shipSystems.enabled(),finite:g.__test.invariants().finite};await g.__v3.load(checkpoint);return result;
  });

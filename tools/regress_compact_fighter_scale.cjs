@@ -10,7 +10,7 @@ const context={Components:C,Combat,clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),hull
  Visual:{VERSION:'flight-v2'},Pacing:{VERSION:'heavy-v1'},Frontline:{VERSION:'frontline-v1',DOCTRINE_VERSION:'doctrine-v1'},
  Teamwork:{VERSION:'teamwork-v1'},DamagePresentation:{VERSION:'damage-v1'},SYSTEMS:[],DEF:{},
  terranOptions:{},escalationOptions:{},fighterBalance:{},biterOptions:{}};
-vm.createContext(context);
+require('./legacy_presentation_fixture.cjs')(context);vm.createContext(context);
 for(const name of ['hullWorld','componentMountPose','fighterMuzzle','rayHull','physicalFloor','updateMassProperties','v2ValidateRules','v2ValidateBattleBody'])vm.runInContext(shipped(name),context);
 let checks=0;function check(name,fn){try{fn();checks++;}catch(e){e.message=name+': '+e.message;throw e;}}
 function close(a,b,label){assert.ok(Math.abs(a-b)<1e-9*Math.max(1,Math.abs(a),Math.abs(b)),label+': '+a+' vs '+b);}
