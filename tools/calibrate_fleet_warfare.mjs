@@ -1,8 +1,10 @@
 // Real, paid combat. No hits, resources, damage or weapon cycles are injected.
-import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';
+import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import os from 'node:os';
 import {launchBrowser,openAppPage,gotoApp,waitAppReady,resolveBaseUrl} from './harness.mjs';
 const out=process.env.VF_EVIDENCE_DIR||'_scratch/fleet-warfare/calibration';fs.mkdirSync(out,{recursive:true});
-const seeds=(process.env.VF_CALIBRATION_SEEDS||'54054,79321').split(',').map(Number),filter=process.env.VF_CALIBRATION_CASES?.split(','),limit=Number(process.env.VF_CALIBRATION_SECONDS||210),{browser}=await launchBrowser();
+const seeds=(process.env.VF_CALIBRATION_SEEDS||'54054,79321').split(',').map(Number),filter=process.env.VF_CALIBRATION_CASES?.split(','),limit=Number(process.env.VF_CALIBRATION_SECONDS||210),workers=Number(process.env.VF_CALIBRATION_WORKERS||1);
+if(!Number.isInteger(workers)||workers<1||workers>4)throw Error('Calibration workers must be an integer from 1 to 4.');
+const {browser}=await launchBrowser();
 const reportPath=path.join(out,'calibration.json'),previous=process.env.VF_CALIBRATION_RESUME==='1'&&fs.existsSync(reportPath)?JSON.parse(fs.readFileSync(reportPath,'utf8')):null;
 const report={rules:'fleet-warfare-v1',label:'Paid fixed-seed combat, measured from first discharge; software diagnostic',seeds,filter:filter||null,audit:[],trials:[],complete:false};
 const persist=()=>fs.writeFileSync(reportPath,JSON.stringify(report,null,2)+'\n'),key=r=>[r.faction,r.type,r.seed,r.mirror].join(':');
@@ -15,12 +17,22 @@ try{
  report.sourceHash=await page.evaluate(()=>__calibration.ready.sourceHash);report.limit=limit;report.tuning=await page.evaluate(()=>({profiles:VFFleetBalance.profiles,families:VFFleetBalance.families}));report.buildManifest=JSON.parse(fs.readFileSync('tools/build_manifest.json','utf8'));
  assert.equal(report.sourceHash,report.buildManifest.inputs['modular/js/03-main.js'],'Rebuild before calibration: canonical engine and manifest disagree.');for(const [file,expected]of Object.entries(report.buildManifest.inputs))assert.equal(crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'),expected,'Rebuild stale calibration input: '+file);
  if(previous){for(const field of ['rules','seeds','filter','sourceHash','limit','tuning','buildManifest','audit'])assert.deepEqual(previous[field],report[field],'Cannot resume changed calibration inputs: '+field);report.trials=previous.trials;console.log('Resuming '+report.trials.length+' matching paid trials.');}
+ report.executionSegments=previous?.executionSegments|| (previous?[{firstTrial:0,workers:1,harnessSHA256:null,label:'Earlier sequential segment; identical validated simulation inputs'}]:[]);report.executionSegments.push({firstTrial:report.trials.length,workers,harnessSHA256:crypto.createHash('sha256').update(fs.readFileSync(new URL(import.meta.url))).digest('hex'),startedAt:new Date().toISOString(),cpu:os.cpus()[0]?.model,label:'Isolated fixed-tick worlds; wallMs is a diagnostic under the recorded concurrency, not a throughput qualification'});
+ const executions=await page.evaluate(async count=>{window.__calibrationClients=[__calibration];for(let i=1;i<count;i++)__calibrationClients.push(await VFSimulationWorker.create({search:'?execution=sync',viewport:{width:1280,height:800}}));return __calibrationClients.map(c=>c.ready.execution);},workers);if(workers>1)assert(executions.every(e=>e==='worker'),'Concurrent calibration requires isolated workers; use VF_CALIBRATION_WORKERS=1 for main fallback.');report.executionSegments.at(-1).executions=executions;
  const cases=report.audit.filter(r=>!filter||filter.includes(r.faction+':'+r.type));
  const done=new Set(report.trials.map(key));report.expectedTrials=cases.length*seeds.length*2;persist();
+ const jobs=[];
  for(const row of cases)for(const seed of seeds)for(const mirror of [false,true]){
   if(done.has(key({...row,seed,mirror})))continue;
-  const config=await page.evaluate(({row,seed,mirror})=>{const g=vf(),rules={...g.__v3.defaultRules(),stances:['balanced','balanced']},bp=g.__shipyard.presetForRules(row.faction,row.type,rules);return{...g.__v3.configuration(),map:'open-space',defender:row.faction,attacker:row.faction,seed,rules,production:row.type==='carrier',reinforceDefender:false,reinforceAttacker:false,scene:{version:1,formation:'line',distance:row.type==='fighter'||row.type==='bomber'?500:1100,teams:[[ {blueprint:bp,count:1} ],[ {blueprint:bp,count:1} ]]},calibrationMirror:mirror};},{row,seed,mirror});
-  const trial=await page.evaluate(({config,limit})=>__calibration.call('combatTrial',config,{limit,mirror:config.calibrationMirror}),{config,limit});report.trials.push({...trial,faction:row.faction,type:row.type,seed,mirror});console.log(report.trials.length+'/'+report.expectedTrials+' '+row.faction+'/'+row.type+' seed '+seed+(mirror?' mirrored':'')+': '+(trial.elapsed===null?'no discharge':trial.elapsed.toFixed(2)+'s')+' '+trial.result);persist();
+  jobs.push({row,seed,mirror});
+ }
+ for(let offset=0;offset<jobs.length;offset+=workers){
+  const batch=jobs.slice(offset,offset+workers),results=await page.evaluate(async({batch,limit})=>{
+   const outcomes=await Promise.allSettled(batch.map(async({row,seed,mirror},i)=>{const g=vf(),rules={...g.__v3.defaultRules(),stances:['balanced','balanced']},bp=g.__shipyard.presetForRules(row.faction,row.type,rules),config={...g.__v3.configuration(),map:'open-space',defender:row.faction,attacker:row.faction,seed,rules,production:row.type==='carrier',reinforceDefender:false,reinforceAttacker:false,scene:{version:1,formation:'line',distance:row.type==='fighter'||row.type==='bomber'?500:1100,teams:[[ {blueprint:bp,count:1} ],[ {blueprint:bp,count:1} ]]}};return __calibrationClients[i].call('combatTrial',config,{limit,mirror});}));
+   return outcomes.map(r=>r.status==='fulfilled'?{ok:true,value:r.value}:{ok:false,error:{message:r.reason?.message,stack:r.reason?.stack}});
+  },{batch,limit});
+  const failures=[];for(let i=0;i<results.length;i++){const r=results[i],{row,seed,mirror}=batch[i];if(!r.ok){failures.push({faction:row.faction,type:row.type,seed,mirror,...r.error});continue;}const trial=r.value;report.trials.push({...trial,faction:row.faction,type:row.type,seed,mirror});console.log(report.trials.length+'/'+report.expectedTrials+' '+row.faction+'/'+row.type+' seed '+seed+(mirror?' mirrored':'')+': '+(trial.elapsed===null?'no discharge':trial.elapsed.toFixed(2)+'s')+' '+trial.result);}
+  if(failures.length)report.commandFailures=failures;persist();if(failures.length)throw Error('Paid calibration command failed: '+JSON.stringify(failures));
  }
  assert.equal(errors.length,0,JSON.stringify(errors));report.errors=errors;report.findings=failures;report.complete=true;persist();
 }finally{await browser.close();}
