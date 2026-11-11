@@ -70,4 +70,14 @@ function routedFixture(){
  const saved=JSON.parse(JSON.stringify(b.componentState)),copy={...b,componentState:saved},other=S.create(C);other.state(copy);systems.tick(b,1/60,2501);other.tick(copy,1/60,2501);
  check('Routed energy continues identically after serialization',JSON.stringify(b.componentState.routes)===JSON.stringify(copy.componentState.routes));
 }
+{
+ const {b}=routedFixture();let scale=0;const host={hull:b=>b.vox||b.model,livePower:b=>b.alive,refreshPowerOnDamage:()=>true,reactorScale:()=>scale},systems=S.create(C,host);systems.state(b);b.componentState.energy=.1;
+ const partial=systems.powerFor(b,4),saved=JSON.parse(JSON.stringify(b.componentState)),copy={...b,componentState:saved},restored=S.create(C,host);restored.state(copy);
+ check('Live power publishes the same last partial battery charge before and after restore',partial>0&&partial<1&&partial===restored.powerFor(copy,4)&&JSON.stringify(b.componentState)===JSON.stringify(copy.componentState));
+ systems.tick(b,1/60,1);restored.tick(copy,1/60,1);
+ check('A spent battery provides no stale output and continues exactly after restore',systems.powerFor(b,4)===0&&b.componentState.output.power===0&&JSON.stringify(b.componentState)===JSON.stringify(copy.componentState));
+ scale=1;check('Reactor intervention updates live network output without a material revision',systems.powerFor(b,4)>0);const before=JSON.stringify(b.componentState),clock=b.componentState.routes.lastTick;systems.inspect(b);systems.inspect(b);
+ check('Live power inspection advances neither stores nor the resource clock',before===JSON.stringify(b.componentState)&&clock===b.componentState.routes.lastTick);
+ scale=0;check('Reactor shutdown cannot leave phantom generation in the published output',systems.powerFor(b,4)===0&&b.componentState.output.power===0);
+}
 console.log('Living physics and systems: '+checks+' checks passed.');

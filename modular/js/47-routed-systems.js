@@ -33,31 +33,36 @@
     const initial=Math.max(0,Number(component.energy)||0),plan=g.plan;
     if(!component.routes){const energy=plan.parts.map(p=>p.storage?p.capacity+(p.kind==='reactor'?40/Math.max(1,plan.reactors):0):0),sum=energy.reduce((a,n)=>a+n,0);component.routes={version:VERSION,energy:energy.map(n=>sum?initial*n/sum:0),lastTick:-1};}
     if(component.routes.version!==VERSION||component.routes.energy.length!==plan.parts.length)throw Error('Invalid routed energy state.');
-    row={component,graph:g,networks:[],out:null};states.set(b,row);
+    row={component,graph:g,networks:[],out:null,energyDirty:false,scales:[],checking:false};states.set(b,row);
     Object.defineProperty(component,'energy',{enumerable:true,configurable:true,get(){const i=contexts.get(b);return energyAvailable(b,row,i);},set(value){const i=contexts.get(b),old=energyAvailable(b,row,i);adjustEnergy(b,row,i,Number(value)-old);}});
    }
    const changed=row.graph!==g||row.networks.length!==g.networks.length;if(changed){row.graph=g;stats.topologyBuilds++;}
    const changedOutput=row.out!==component.output;if(changedOutput){
     const base={...component.output};row.base=base;row.out={...base};component.output=row.out;
-    for(const key of ['power','core','ammo'])Object.defineProperty(row.out,key,{enumerable:true,configurable:true,get(){const i=contexts.get(b);if(i!==undefined){const n=row.networks[row.graph.partNet[i]];return key==='power'?n?.power||0:key==='ammo'?ammoAvailable(b,i):n&&(n.generation>0||n.energy>0)?Math.max(.01,base.core):0;}return key==='power'?row.overall??base.power:key==='ammo'?base.ammo:base.core;}});
+    for(const key of ['power','core','ammo'])Object.defineProperty(row.out,key,{enumerable:true,configurable:true,get(){ensurePower(b,row);const i=contexts.get(b);if(i!==undefined){const n=row.networks[row.graph.partNet[i]];return key==='power'?n?.power||0:key==='ammo'?ammoAvailable(b,i):n&&(n.generation>0||n.energy>0)?Math.max(.01,base.core):0;}return key==='power'?row.overall??base.power:key==='ammo'?base.ammo:base.core;}});
    }
    if(changed||changedOutput&&host.refreshPowerOnDamage?.(b))hydrate(b,row);
-   return row;
+   ensurePower(b,row);return row;
   }
   // Rebuild display/eligibility data after restore or a route cut without
   // advancing the resource clock or charging/draining persistent stores.
   function hydrate(b,row){
+   const wasChecking=row.checking;row.checking=true;try{
    const g=row.graph,health=row.component.health,energy=row.component.routes.energy,nets=g.networks.map(n=>({...n,generation:0,demand:0,energy:0,power:0,stores:0}));
-   for(const i of g.plan.equipment){const p=g.plan.parts[i],h=health[i]>=.25?health[i]:0,n=nets[g.partNet[i]];if(!h||!n)continue;n.generation+=p.generation*h*(p.kind==='reactor'?(host.reactorScale?.(b,i)??1):1);n.demand+=p.demand*h;n.energy+=energy[i];}
-   for(const n of nets)n.power=n.demand>0?clamp((n.generation+n.energy*60)/n.demand,0,1):n.generation>0||n.energy>0?1:0;row.networks=nets;if(host.refreshPowerOnDamage?.(b)){let demand=0,served=0;for(const n of nets){demand+=n.demand;served+=n.demand*n.power;}row.overall=demand?served/demand:0;}
+   for(const i of g.plan.equipment){const p=g.plan.parts[i],scale=p.kind==='reactor'?(host.reactorScale?.(b,i)??1):1;if(p.kind==='reactor')row.scales[i]=scale;const h=health[i]>=.25?health[i]:0,n=nets[g.partNet[i]];if(!h||!n)continue;n.generation+=p.generation*h*scale;n.demand+=p.demand*h;n.energy+=energy[i];}
+   for(const n of nets)n.power=n.demand>0?clamp((n.generation+n.energy*60)/n.demand,0,1):n.generation>0||n.energy>0?1:0;row.networks=nets;row.energyDirty=false;if(host.refreshPowerOnDamage?.(b)){let demand=0,served=0;for(const n of nets){demand+=n.demand;served+=n.demand*n.power;}row.overall=demand?served/demand:0;}
+   }finally{row.checking=wasChecking;}
   }
+  // Available output is derived from current stores and reactor state. A
+  // snapshot or restore must not revive the preceding tick's spent charge.
+  function ensurePower(b,row){if(!host.livePower?.(b)||row.checking)return;let dirty=row.energyDirty;for(const i of row.graph.plan.byKind.reactor||[])if(row.scales[i]!== (host.reactorScale?.(b,i)??1))dirty=true;if(!dirty)return;row.checking=true;try{hydrate(b,row);}finally{row.checking=false;}}
   function energyAvailable(b,row,index){const values=row.component.routes.energy,net=index===undefined?null:row.graph.partNet[index];if(net!==null&&net<0)return 0;let sum=0;for(const i of row.graph.plan.storage)if(net===null||row.graph.partNet[i]===net)sum+=values[i];return sum;}
   function adjustEnergy(b,row,index,delta){
    if(!Number.isFinite(delta))throw Error('Invalid routed energy adjustment.');const values=row.component.routes.energy,net=index===undefined?null:row.graph.partNet[index],health=row.component.health;
    for(const i of row.graph.plan.storage){if(Math.abs(delta)<=1e-10)break;
     if(net!==null&&row.graph.partNet[i]!==net)continue;const p=row.graph.plan.parts[i];if(!p.storage)continue;
-    if(delta<0){const amount=Math.min(values[i],-delta);values[i]-=amount;delta+=amount;}
-    else{if((health[i]||0)<.25)continue;const cap=(p.capacity+(p.kind==='reactor'?40/Math.max(1,row.graph.plan.reactors):0))*health[i]*(host.capacityScale?.(b)??1),amount=Math.min(Math.max(0,cap-values[i]),delta);values[i]+=amount;delta-=amount;}
+    if(delta<0){const amount=Math.min(values[i],-delta);values[i]-=amount;delta+=amount;if(amount>0)row.energyDirty=true;}
+    else{if((health[i]||0)<.25)continue;const cap=(p.capacity+(p.kind==='reactor'?40/Math.max(1,row.graph.plan.reactors):0))*health[i]*(host.capacityScale?.(b)??1),amount=Math.min(Math.max(0,cap-values[i]),delta);values[i]+=amount;delta-=amount;if(amount>0)row.energyDirty=true;}
    }
   }
   function tick(b,dt,tickNumber){
@@ -65,9 +70,10 @@
    const nets=g.networks.map(n=>({...n,generation:0,demand:0,energy:0,power:0,stores:0}));
    for(const i of g.plan.equipment){
     const p=g.plan.parts[i],h=health[i]>=.25?health[i]:0,net=nets[g.partNet[i]];
-    if(!h||!net){energy[i]=0;continue;}if(!p.storage)energy[i]=0;
+    const before=energy[i];if(!h||!net){if(energy[i]!==0)row.energyDirty=true;energy[i]=0;continue;}if(!p.storage)energy[i]=0;
     if(energy[i]<1e-9)energy[i]=0;
     if(p.storage)energy[i]=Math.min(energy[i],(p.capacity+(p.kind==='reactor'?40/Math.max(1,g.plan.reactors):0))*h*(host.capacityScale?.(b)??1));
+    if(energy[i]!==before)row.energyDirty=true;
     const scale=p.kind==='reactor'?(host.reactorScale?.(b,i)??1):1;net.generation+=p.generation*h*scale;net.demand+=p.demand*h;net.energy+=energy[i];
    }
    row.networks=nets;let totalDemand=0,served=0;

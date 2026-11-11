@@ -39,7 +39,7 @@
     const ticks=args[0];if(!Number.isInteger(ticks)||ticks<1||ticks>10000)throw Error('Invalid profile length.');
     core.api.__test.perf(true);const values=[],fired=new Set(),start=core.state().sim;let peakRounds=0;
     for(let i=0;i<ticks;i++){const at=performance.now();core.step(1);values.push(performance.now()-at);const s=core.state();peakRounds=Math.max(peakRounds,s.rounds.length);for(const b of s.ships)if(b.lastShot>=start)fired.add(b.id);}
-    const state=core.state();return{ticks,simulatedSeconds:state.sim-start,values,shipsThatFired:fired.size,peakRounds,invariants:core.api.__test.invariants(),rosterMismatches:core.api.__test.rosterAudit().mismatches.length,physics:core.api.__physics.status(),timings:core.api.__test.perf()};
+    const state=core.state();return{ticks,simulatedSeconds:state.sim-start,values,shipsThatFired:fired.size,peakRounds,invariants:core.api.__test.invariants(),rosterMismatches:core.api.__test.rosterAudit().mismatches.length,physics:core.api.__physics.status(),timings:core.api.__test.perf(),exotic:core.api.__exotic?.controller()?.diagnostic(),fleet:core.api.__fleetWarfare?.stats(),roles:core.api.__fleetWarfare?.planner().states.map(([id,s])=>({id,role:s.role,phase:s.phase}))};
    }
    if(method==='viewport'){core.viewport(args[0]);return true;}
    if(method==='dispose'){running=false;clearTimeout(timer);core.dispose();return true;}

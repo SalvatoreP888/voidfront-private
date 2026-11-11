@@ -1,5 +1,5 @@
 // Real, paid combat. No hits, resources, damage or weapon cycles are injected.
-import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';
+import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';
 import {launchBrowser,openAppPage,gotoApp,waitAppReady,resolveBaseUrl} from './harness.mjs';
 const out=process.env.VF_EVIDENCE_DIR||'_scratch/fleet-warfare/calibration';fs.mkdirSync(out,{recursive:true});
 const seeds=(process.env.VF_CALIBRATION_SEEDS||'54054,79321').split(',').map(Number),filter=process.env.VF_CALIBRATION_CASES?.split(','),limit=Number(process.env.VF_CALIBRATION_SECONDS||210),{browser}=await launchBrowser();
@@ -13,6 +13,7 @@ try{
  const failures=report.audit.filter(r=>!r.valid||r.isolated.length||!r.sameSilhouette||!r.inputUnchanged);console.log('Audited '+report.audit.length+' stock hulls; '+failures.length+' findings.');
  await page.evaluate(async()=>{const g=vf(),box=document.getElementById('space').getBoundingClientRect();window.__calibration=await VFSimulationWorker.create({search:'?execution=sync',viewport:{width:box.width,height:box.height}});});
  report.sourceHash=await page.evaluate(()=>__calibration.ready.sourceHash);report.limit=limit;report.tuning=await page.evaluate(()=>({profiles:VFFleetBalance.profiles,families:VFFleetBalance.families}));report.buildManifest=JSON.parse(fs.readFileSync('tools/build_manifest.json','utf8'));
+ assert.equal(report.sourceHash,report.buildManifest.inputs['modular/js/03-main.js'],'Rebuild before calibration: canonical engine and manifest disagree.');for(const [file,expected]of Object.entries(report.buildManifest.inputs))assert.equal(crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'),expected,'Rebuild stale calibration input: '+file);
  if(previous){for(const field of ['rules','seeds','filter','sourceHash','limit','tuning','buildManifest','audit'])assert.deepEqual(previous[field],report[field],'Cannot resume changed calibration inputs: '+field);report.trials=previous.trials;console.log('Resuming '+report.trials.length+' matching paid trials.');}
  const cases=report.audit.filter(r=>!filter||filter.includes(r.faction+':'+r.type));
  const done=new Set(report.trials.map(key));report.expectedTrials=cases.length*seeds.length*2;persist();

@@ -24,6 +24,9 @@
   recoil, reduced effects and audio budgets remain supported.
 - Rules format 3 uses `fleet-warfare-v1`; schema 3 retains the solver snapshot.
   Archived rules formats 1 and 2 keep their original behavior and goldens.
+- Keep live equipment output consistent with finite battery stores and reactor
+  intervention. Saved withdrawal, exotic contact events and staged hull failures
+  continue exactly; paired control darts reject anchors whose material is gone.
 - Reference-laptop 1,024-ship real-time 60 FPS qualification remains pending.
   See [verification and limits](docs/FLEET_WARFARE.md).
 
