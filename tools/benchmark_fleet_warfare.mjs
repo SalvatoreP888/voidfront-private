@@ -6,7 +6,7 @@ import {launchBrowser,openAppPage,gotoApp,waitAppReady,resolveBaseUrl,readBacken
 import {prepareFleetBattle} from './fleet_warfare_fixture.mjs';
 const size=Number(process.env.VF_FLEET_SHIPS||1024),seconds=Number(process.env.VF_FLEET_SECONDS||60),runs=Number(process.env.VF_FLEET_RUNS||1),warmupTicks=Number(process.env.VF_FLEET_WARMUP_TICKS||0),out=process.env.VF_EVIDENCE_DIR||'_scratch/fleet-warfare/presented';
 if(![1024,2048].includes(size)||!Number.isFinite(seconds)||seconds<10||seconds>1800||!Number.isInteger(runs)||runs<1||runs>2||!Number.isInteger(warmupTicks)||warmupTicks<0||warmupTicks>3600)throw Error('Invalid fleet benchmark settings');
-fs.mkdirSync(out,{recursive:true});const {browser,args}=await launchBrowser();
+fs.mkdirSync(out,{recursive:true});const protocolTimeoutMs=Math.max(180000,warmupTicks*1000),{browser,args}=await launchBrowser([],{protocolTimeout:protocolTimeoutMs});
 function browserMemory(){
  if(os.platform()!=='linux'||!browser.process()?.pid)return null;const parents=new Map(),owned=new Set([browser.process().pid]);
  for(const entry of fs.readdirSync('/proc'))if(/^\d+$/.test(entry))try{const fields=fs.readFileSync('/proc/'+entry+'/stat','utf8').split(')').at(-1).trim().split(/\s+/);parents.set(Number(entry),Number(fields[1]));}catch{}
@@ -14,7 +14,7 @@ function browserMemory(){
  let rssBytes=0,pssBytes=0,processes=0;for(const pid of owned)try{const row=fs.readFileSync('/proc/'+pid+'/smaps_rollup','utf8'),rss=/^Rss:\s+(\d+) kB/m.exec(row),pss=/^Pss:\s+(\d+) kB/m.exec(row);if(rss&&pss){rssBytes+=Number(rss[1])*1024;pssBytes+=Number(pss[1])*1024;processes++;}}catch{}
  return processes?{scope:'Owned browser process tree; RSS double-counts shared pages, PSS apportions them',processes,rssBytes,pssBytes}:null;
 }
-const report={label:'Full live frames and authoritative worker progress; cloud software cannot qualify the reference laptop',createdAt:new Date().toISOString(),host:{cpu:os.cpus()[0]?.model,platform:os.platform(),arch:os.arch(),memory:os.totalmem()},browser:await browser.version(),args,viewport:{width:1920,height:1080,deviceScaleFactor:1},size,seconds,warmupTicks,warmup:'Optional paid fixed ticks outside the timing window; the measured window always uses normal live 1x execution',referenceHardwareQualified:false,cases:[]};
+const report={label:'Full live frames and authoritative worker progress; cloud software cannot qualify the reference laptop',createdAt:new Date().toISOString(),host:{cpu:os.cpus()[0]?.model,platform:os.platform(),arch:os.arch(),memory:os.totalmem()},browser:await browser.version(),args,viewport:{width:1920,height:1080,deviceScaleFactor:1},protocolTimeoutMs,size,seconds,warmupTicks,warmup:'Optional paid fixed ticks outside the timing window; the measured window always uses normal live 1x execution',referenceHardwareQualified:false,cases:[]};
 report.buildManifest=JSON.parse(fs.readFileSync('tools/build_manifest.json','utf8'));
 report.harnessSHA256=crypto.createHash('sha256').update(fs.readFileSync(new URL(import.meta.url))).digest('hex');try{report.commit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();report.dirtyWorktree=!!execFileSync('git',['status','--porcelain'],{encoding:'utf8'}).trim();}catch{report.commit=null;}
 const persist=()=>fs.writeFileSync(path.join(out,'benchmark.json'),JSON.stringify(report,null,2)+'\n');
