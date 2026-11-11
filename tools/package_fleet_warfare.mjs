@@ -15,7 +15,11 @@ const release=read(releaseFile);if(release.result==='running')throw Error('Wait 
 const manifest=read('tools/build_manifest.json');if(hash('modular/js/03-main.js')!==manifest.inputs['modular/js/03-main.js'])throw Error('Build manifest is stale.');
 const sourceCommit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),files=[];
 function copy(source,target){const destination=path.join(stage,target);fs.mkdirSync(path.dirname(destination),{recursive:true});fs.copyFileSync(source,destination);files.push({path:target,bytes:fs.statSync(destination).size,sha256:hash(destination)});}
-for(const name of ['engine-milestone/milestone.json','presented-1024/benchmark.json','presented-1024-optimized/benchmark.json','presented-final/benchmark.json','stability-2048/benchmark.json','calibration-final/audit.json','calibration-final/calibration.json','calibration-final/summary.json','calibration-final/summary.md','worker/worker-parity.json','failures/failures.json','gameplay/gameplay.json','frontend/frontend.json','portable/portable.json','footage/footage.json'])copy(root+'/'+name,name);
+for(const name of ['engine-milestone/milestone.json','presented-1024/benchmark.json','presented-1024-optimized/benchmark.json','presented-final/benchmark.json','stability-2048/benchmark.json','calibration-final/audit.json','calibration-final/calibration.json','calibration-final/summary.json','calibration-final/summary.md','footage/footage.json'])copy(root+'/'+name,name);
+for(const name of ['worker/worker-parity.json','failures/failures.json','gameplay/gameplay.json','frontend/frontend.json','portable/portable.json']){
+ const current=path.join(path.dirname(releaseFile),path.basename(name));if(!fs.existsSync(current))throw Error('Missing final release evidence: '+current);copy(current,name);
+}
+for(const name of ['fleet-battle.png','ship-systems.png','fleet-orders.png','fleet-orders-mobile.png','encounter-setup.png','offline-worker.png','offline-blocked.png']){const current=path.join(path.dirname(releaseFile),name);if(fs.existsSync(current))copy(current,'screenshots/'+name);}
 for(const name of ['docs/FLEET_WARFARE.md','docs/FLEET_WARFARE_VERIFICATION.md','tools/build_manifest.json','tools/benchmark_fleet_warfare.mjs','tools/calibrate_fleet_warfare.mjs','tools/report_fleet_calibration.mjs','tools/fleet_warfare_fixture.mjs','tools/record_fleet_warfare.mjs'])copy(name,name);
 copy(releaseFile,'release/summary.json');
 for(const step of release.steps||[])if(step.logFile&&fs.existsSync(step.logFile))copy(step.logFile,'release/'+path.basename(step.logFile));
