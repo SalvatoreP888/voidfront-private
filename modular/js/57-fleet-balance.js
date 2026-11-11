@@ -2,6 +2,9 @@
  * pacing/warship/endurance multipliers are not stacked onto these profiles. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.VFFleetBalance=api;})(globalThis,function(){'use strict';
  const VERSION='fleet-warfare-v1';
+ // One model second represents 30 mission seconds. Physics keeps its fixed
+ // 1/60 step; a true 30x mission playback runs 60 complete steps per wall second.
+ const clock=Object.freeze({missionSecondsPerModelSecond:30,cinematicSpeed:30});
  const profiles=Object.freeze(Object.fromEntries(Object.entries({
   fighter:[1,1.05,.85,.52,3.2,.92,480],bomber:[1.12,.90,.70,.52,6,1.04,480],
   frigate:[1.7,.78,.62,.72,.85,.94,720],destroyer:[3.4,.70,.52,.60,1.5,1.04,840],
@@ -79,5 +82,5 @@
   }
   return C.normalize(bp);
  }
- return{VERSION,profiles,motion,salvos,salvo,salvoConcentrationLimit,weapon,tracking,projectileMasses,projectileMass,redundancy,families,family,definition,magazine,damageScale,cycle,shotSpeed,targetBand,refitStock};
+ return{VERSION,clock,profiles,motion,salvos,salvo,salvoConcentrationLimit,weapon,tracking,projectileMasses,projectileMass,redundancy,families,family,definition,magazine,damageScale,cycle,shotSpeed,targetBand,refitStock};
 });

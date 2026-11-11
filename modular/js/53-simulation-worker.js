@@ -6,16 +6,16 @@
   function snapshot(){
    wire??=VFFrameWire.encoder({omitUndefined:true});const state=core.state();
    for(const [k,v]of Object.entries(state))if(!['camera','selected','mode','paused'].includes(k))view[k]=v;
-   view.physics=core.api.__physics.status();view.execution={debtSeconds:debt,requestedSpeed:core.state().options.speed,running,tickSeconds:DT};
+   view.physics=core.api.__physics.status();view.execution={debtSeconds:debt,requestedSpeed:core.state().options.speed,modelRate:core.api.__battleTime.modelRate(),missionSecondsPerModelSecond:core.api.__battleTime.factor(),missionTime:core.api.__battleTime.missionTime(),running,tickSeconds:DT};
    view.presentation=core.api.__frameSource.read();
    const encoded=wire.encode(view);encoded.metadata={damage:view.presentation.damage,transport:{...wire.status(),numericBytes:encoded.packet.count*8,transferredBytes:encoded.transfer.reduce((n,b)=>n+b.byteLength,0)},sounds:sounds.splice(0)};return encoded;
   }
   function publish(){if(inFlight>=3)return;const frame=snapshot();inFlight++;port.postMessage({type:'frame',packet:frame.packet,metadata:frame.metadata,sent:performance.timeOrigin+performance.now()},frame.transfer);}
   function pump(){
    if(!running||core.api.__studio.paused())return;
-   try{const now=performance.now();debt+=(now-lastWall)/1000*core.state().options.speed;lastWall=now;const started=now;let steps=0;
+   try{const now=performance.now();debt+=(now-lastWall)/1000*core.api.__battleTime.modelRate();lastWall=now;const started=now;let steps=0;
     while(debt>=DT&&steps<8&&!core.api.__studio.paused()&&performance.now()-started<12){core.step(1);debt-=DT;steps++;}
-    if(steps)publish();timer=setTimeout(pump,Math.max(0,(DT-debt)*1000));
+    if(steps)publish();timer=setTimeout(pump,Math.max(0,(DT-debt)*1000/(core.api.__battleTime.factor()>1?Math.max(.0001,core.api.__battleTime.modelRate()):1)));
    }catch(error){running=false;port.postMessage({type:'fatal',error:{message:error.message,stack:error.stack}});}
   }
   async function execute(message){
@@ -26,7 +26,7 @@
    if(!core)throw Error('Simulation has not initialized.');
    if(method==='play'){running=args[0]===true;clearTimeout(timer);core.api.__studio.pause(!running);lastWall=performance.now();debt=0;if(running)timer=setTimeout(pump,0);return running;}
    if(method==='snapshot')return snapshot();
-   if(method==='command'){const input=args[3];if(input){for(const [id,value]of Object.entries(input.controls||{})){const row=host.control(id);if(typeof value.value==='string')row.value=value.value;if(typeof value.checked==='boolean')row.checked=value.checked;}if(input.view)core.api.__studio.view(input.view);}return core.invoke(args[0],args[1],args[2]);}
+   if(method==='command'){const input=args[3];if(input){for(const [id,value]of Object.entries(input.controls||{})){const row=host.control(id);if(typeof value.value==='string')row.value=value.value;if(typeof value.checked==='boolean')row.checked=value.checked;}if(input.view)core.api.__studio.view(input.view);}const result=core.invoke(args[0],args[1],args[2]);if(args[0]==='setSimulationSpeed'){debt=0;lastWall=performance.now();clearTimeout(timer);if(running)timer=setTimeout(pump,0);}return result;}
    if(method==='advance'){if(running)throw Error('Pause before manual stepping.');core.step(args[0]);return{tick:core.state().tick,sim:core.state().sim,rng:core.rng()};}
    if(method==='combatTrial'){
     const config=args[0],options=args[1]||{};await core.api.__v3.start(config);core.api.__studio.pause(true);const primary=core.state().ships.filter(s=>s.alive),limit=Math.min(300,Math.max(1,options.limit||210));

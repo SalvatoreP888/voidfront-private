@@ -101,7 +101,7 @@
 
  const viewing = node('section', 'obs-viewing');
  viewing.dataset.commandPanel = 'watch';
- viewing.innerHTML = '<div class="obs-section-label">YOUR SEAT IN THE BATTLE</div><p id="observerWatchHint">Let the director find a subject, or follow a command ship.</p>';
+ viewing.innerHTML = '<div class="obs-section-label">YOUR SEAT IN THE BATTLE</div><p id="observerWatchHint">30× is the cinematic pace. Use 1× for slow naval time, or follow a command ship.</p>';
  const watchActions = root.querySelector('.watch-actions');
  watchActions.classList.add('obs-watch-actions');
  viewing.append(watchActions);
@@ -266,7 +266,7 @@
  }
  on(root, 'vf-battle-change', () => {
   playing.textContent = 'LIVE THEATER';
-  $('observerWatchHint').textContent = 'Let the director find a subject, or follow a command ship.';
+  $('observerWatchHint').textContent = '30× is the cinematic pace. Use 1× for slow naval time, or follow a command ship.';
   setFraming('context');
   setPanel(true);
   if(resultDialog.open)resultDialog.close();
@@ -308,7 +308,7 @@
   try {
    const config = configuration(selected, seed);
    await root.__studio.scene(config);
-   if(rules.fleetWarfare){$('timescale').value='1';$('timescale').dispatchEvent(new Event('input',{bubbles:true}));}
+   if(rules.fleetWarfare){$('timescale').value=String(root.__battleTime.recommendedSpeed());$('timescale').dispatchEvent(new Event('input',{bubbles:true}));}
    root.__living.tab('watch');
    setFraming('cinematic');
    root.__living.watch(true);

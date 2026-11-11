@@ -13,6 +13,30 @@ same single HTML over loopback, disables the network, and tests both the Blob
 worker and a deliberately unavailable-worker fallback. Direct local-file
 navigation remains unverified in this managed browser.
 
+## Naval mission time
+
+The user's clarified viewing target is comfortable combat at **30× playback**.
+Fresh expansion encounters therefore use naval mission time: **one model second
+represents 30 mission seconds**. At 1×, one mission second passes per wall second;
+at 30×, thirty mission seconds pass per wall second. A 60-model-second engagement
+lasts 30 mission minutes at 1× and one wall minute at 30×. All movement, salvos,
+resources, failures, projectile flight and effects share that pace.
+
+The authoritative solver still uses a fixed 1/60 model-second step. Normal
+cinematic 30× runs 60 complete physical ticks per wall second; 1× advances two.
+Rendering interpolates completed states. Saves retain model time and viewing
+speed. Formats 1 and 2 retain their original clock units. Shipyard timing labels
+state the selected viewing speed. Fast-forward to contact can use 900× mission
+time; reported actual speed reflects any CPU limit.
+
+Duel target bands and calibration reports use **model seconds**, equivalent to
+wall seconds at normal cinematic 30×; mission durations are 30 times longer.
+This supersedes the earlier seconds-long 1× viewing baseline. Frame qualification
+still requires **60 physical ticks per wall second and model progress within 1%
+of real time**, measured at cinematic 30×. Reports include mission time, model
+time, viewing speed and physical tick rate. A smooth renderer at slowed model
+progress cannot pass.
+
 ## Engine milestone
 
 The canonical engine is extracted mechanically into a headless host with the
@@ -104,7 +128,7 @@ caliber output; it does not inherit the primary battery’s class damage boost.
 Shipyard and equipment-based fleet planning read the same weapon policy.
 Projectile caliber mass is independent of damage and class damage scaling;
 real launch-relative momentum remains conserved without exaggerated hull kick.
-First contact includes battleships, cruisers, escorts and fighter wings at 1×.
+First contact includes battleships, cruisers, escorts and fighter wings at cinematic 30×.
 
 
 Fleets are autonomous by default. Shared plans refresh every 12 ticks from
@@ -189,6 +213,7 @@ node tools/regress_simulation_worker.mjs
 node tools/regress_worker_execution.mjs
 node tools/regress_fleet_warfare.mjs
 node tools/regress_fleet_cinematics.mjs
+node tools/regress_naval_clock.mjs
 node tools/regress_fleet_failures.mjs
 node tools/regress_fleet_frontend.mjs
 node tools/regress_fleet_portable.mjs

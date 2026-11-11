@@ -10,7 +10,7 @@
  async function snapshot(){receive(await client.snapshot(),client.metadata);}
  function battleChanged(){mirror.newBattle(latest?.presentation?.runtime.battleView);g.dispatchEvent(new CustomEvent('vf-battle-change'));}
  function inputContext(){return{view:mirror.view(),controls:Object.fromEntries([...document.querySelectorAll('input[id],select[id]')].map(e=>[e.id,{value:e.value,checked:e.checked||false}]))};}
- const bridge={get active(){return active;},fraction(){return Math.min(1,Math.max(0,(performance.now()-lastReceived)*(latest?.options.speed||1)/(1000/60)));},
+ const bridge={get active(){return active;},fraction(){return Math.min(1,Math.max(0,(performance.now()-lastReceived)*(latest?.execution?.modelRate??latest?.options.speed??1)/(1000/60)));},
   command(name,args){return client.call('command',name,argumentsForWire(args),g.__shipSystems.selected(),inputContext()).then(async value=>{await snapshot();if(name==='reset')battleChanged();return value;}).catch(e=>{error(e);throw e;});},
   viewport(v){if(active)client.call('viewport',v).catch(error);},syncPause(on){if(!active||on===lastDesiredPause)return;lastDesiredPause=on;client.play(!on).catch(error);},pause(on){bridge.syncPause(on);}
  };mirror.connect(bridge);

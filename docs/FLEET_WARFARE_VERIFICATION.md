@@ -9,6 +9,13 @@ Raw reports, source hashes, test logs and recordings belong in the downloadable
 verification package. The tables below are completed from those reports during
 release verification; pending entries are not passing results.
 
+The latest viewing baseline is naval mission time: 30× is the cinematic pace,
+and 1× unfolds 30 times more slowly. Physical model time and its fixed 1/60 step
+remain explicit. Calibration seconds are model seconds (wall seconds at 30×).
+Frame gates require 60 physical ticks per wall second and model progress within
+1% of wall time, rather than accepting the slower 1× mission-clock mode.
+Actual worker and main-host playback checks cover both 1× and 30×.
+
 ## Qualification status
 
 The reference-laptop goal remains **unqualified**: Core i5-1135G7, Iris Xe,

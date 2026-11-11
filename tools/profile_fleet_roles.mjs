@@ -6,9 +6,10 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {launchBrowser,openAppPage,gotoApp,waitAppReady,resolveBaseUrl} from './harness.mjs';
 const out=process.env.VF_EVIDENCE_DIR||'_scratch/fleet-warfare/task-forces';fs.mkdirSync(out,{recursive:true});
-const {browser}=await launchBrowser(),report={label:'Paid fixed-tick task-force diagnostics; not live-frame throughput or duel-band qualification',seed:54054,cases:[],findings:[]};
+const {browser}=await launchBrowser(),report={label:'Paid fixed-tick task-force diagnostics in model seconds (cinematic 30x); not live-frame throughput or duel-band qualification',seed:54054,cases:[],findings:[]};
 try{
  const {page,errors}=await openAppPage(browser);await page.evaluateOnNewDocument(()=>{requestAnimationFrame=()=>0;});const url=new URL('',resolveBaseUrl());url.searchParams.set('execution','sync');await gotoApp(page,url.href);await waitAppReady(page);
+ report.clock=await page.evaluate(()=>VFFleetBalance.clock);
  report.sourceHash=await page.evaluate(async()=>{window.__taskforce=await VFSimulationWorker.create({search:'?execution=sync',viewport:{width:1280,height:800}});return __taskforce.ready.sourceHash;});
  report.buildManifest=JSON.parse(fs.readFileSync('tools/build_manifest.json','utf8'));assert.equal(report.sourceHash,report.buildManifest.inputs['modular/js/03-main.js']);for(const [file,expected]of Object.entries(report.buildManifest.inputs))assert.equal(crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'),expected,'Rebuild before fleet-role profiling: '+file);
  for(const [defender,attacker]of [['loom','aegis'],['stormglass','martian']]){

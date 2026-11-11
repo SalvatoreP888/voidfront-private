@@ -2,6 +2,12 @@
 
 ## 2026-11-11 — Fleet Warfare expansion
 
+- Rebased the expansion to naval mission time after the 30× playback request.
+  One model second represents 30 mission seconds: 1× unfolds slowly and 30× is
+  the normal cinematic pace. The mission clock, speed meter, interpolation,
+  worker and fallback use the same conversion; fixed physics steps remain
+  unchanged. Performance gates still require 60 physical ticks per wall second.
+
 - Reworked ship weight after live preview feedback: bounded physical linear and
   angular acceleration, thrust allocation that yields translation while banking,
   stable committed firing stations, fast momentum-carrying fighter wings, and
@@ -12,7 +18,7 @@
 - Separated projectile caliber mass from damage, retaining momentum conservation
   and barrel recoil without exaggerated hull kickback. Power-isolated bridges
   cannot command a separately powered battery. First contact now includes two
-  battleships and launches at 1×.
+  battleships and launches at cinematic 30×.
 
 - Extracted the canonical simulation behind explicit headless host interfaces.
   Fresh battles run in a Blob worker with ordered commands, acknowledged save

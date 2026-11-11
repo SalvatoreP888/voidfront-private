@@ -11,6 +11,15 @@ No physical actors, contacts or projectiles are removed to meet a performance
 budget. Auto quality changes decoration and resolution only. See
 [Fleet Warfare](FLEET_WARFARE.md) for reproducible checks and qualification limits.
 
+The clarified Fleet Warfare viewing baseline is naval mission time: one model
+second represents 30 mission seconds. At 1× the battle unfolds slowly; cinematic
+30× executes 60 complete physical ticks per wall second. The fixed 1/60 model
+step, per-tick outcomes and solver representation remain unchanged. Mission
+clock, speed meter, interpolation and both live hosts share the conversion.
+Formats 1 and 2 retain their original units. Performance gates still require
+60 physical ticks per wall second and model progress within 1% of wall time;
+the slower 1× mission-clock mode cannot qualify that gate.
+
 Living Fleets applies the user's requested Cosmoteer-inspired systems/visual
 and physics overhaul as explicit `rigid-v2` / `routed-v1` rules. New hull
 colliders, force/torque integration, impacts, launch-relative recoil, stock
