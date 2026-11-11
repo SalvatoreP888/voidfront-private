@@ -46,7 +46,7 @@
   intervention. Saved withdrawal, exotic contact events and staged hull failures
   continue exactly; paired control darts reject anchors whose material is gone.
 - Reference-laptop 1,024-ship real-time 60 FPS qualification remains pending.
-  See [verification and limits](docs/FLEET_WARFARE.md).
+  See [verification and limits](docs/FLEET_WARFARE_VERIFICATION.md).
 
 ## 2026-11-10 — Clean Combat: firing, impacts and progressive damage
 

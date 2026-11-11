@@ -10,8 +10,8 @@ disconnect-only breakup, shared expansion tuning and coordinated autonomous
 fleets. Stances, current decisions and equipment condition are exposed in the
 existing battle setup and Systems inspector. The portable standalone includes
 the worker and WASM and retains a main-thread execution fallback. Saved formats
-1 and 2 retain their original rules. See [Fleet Warfare](FLEET_WARFARE.md) for
-the current verification record and [Living Fleets](LIVING_FLEETS.md) for the
+1 and 2 retain their original rules. See [Fleet Warfare](FLEET_WARFARE.md) and
+its [verification record](FLEET_WARFARE_VERIFICATION.md), and [Living Fleets](LIVING_FLEETS.md) for the
 preceding foundation.
 
 The current viewing baseline is **slow naval time at 1× and cinematic combat

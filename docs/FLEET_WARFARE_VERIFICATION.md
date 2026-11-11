@@ -65,6 +65,25 @@ is reported separately from simulation throughput and reference qualification.
 
 ## Correctness and compatibility
 
+The final cinematic fixture drives actual stock ships through their mounted
+thrusters, with weapons disabled only for this controlled motion measurement.
+Starting perpendicular to a distant movement order, the battleship turns about
+50 degrees over 20 model seconds and reaches 6.78 world units per model second;
+the fighter completes the turn and reaches 176.91. Measured peak linear
+acceleration is 0.704 versus 83.30, and peak angular acceleration is 0.0055 versus
+1.8 radians per model second squared. These are simulation units, not a claim
+of a particular real-world vessel mass. At 30× they describe viewing seconds;
+at 1× the same maneuver takes thirty times longer. The controller constrains
+actual resultant thruster force and torque rather than clamping velocity.
+
+A real paid battleship volley changes hull speed by approximately 0.000219
+world units per model second, with the opposite projectile impulse preserved.
+The barrel animation remains visible. Installed primary batteries produce
+salvos near model seconds 0, 11 and 22; the measured longest reload gap is
+10.77 model seconds. Point defense keeps its own caliber and firing cycle.
+A partially paid rated burst resumes its complete saved future exactly.
+These measurements are in the final release's `cinematics.json`.
+
 Focused checks cover ordered armor interception, finite penetration and blast
 budgets, physical blast obstruction, disconnected-section momentum, battery
 energy, fractional wear, ammunition, active burns and finite cookoffs. A full

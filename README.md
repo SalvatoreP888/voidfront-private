@@ -41,6 +41,7 @@ ship as Release assets instead of tracked files.
 
 Current implementation and qualification limits: [current status](docs/VF_STATUS.md).
 Current expansion, controls and verification: [Fleet Warfare](docs/FLEET_WARFARE.md).
+Measured results and remaining limits: [Fleet Warfare verification](docs/FLEET_WARFARE_VERIFICATION.md).
 Fleet creation, battle composition and trials: [Fleet Studio guide](docs/FLEET_STUDIO.md).
 Destruction and new factions: [expansion guide](docs/DRAMATIC_DESTRUCTION.md).
 Small fighters and cinematic jumps: [sandbox spectacle guide](docs/SANDBOX_SPECTACLE.md).
