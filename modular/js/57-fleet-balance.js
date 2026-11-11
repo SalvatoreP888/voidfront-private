@@ -3,12 +3,31 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.VFFleetBalance=api;})(globalThis,function(){'use strict';
  const VERSION='fleet-warfare-v1';
  const profiles=Object.freeze(Object.fromEntries(Object.entries({
-  fighter:[1,.70,.78,1.10,3.2,.92,480],bomber:[1.12,.74,.68,.76,6,1.04,480],
+  fighter:[1,1.05,.85,.52,3.2,.92,480],bomber:[1.12,.90,.70,.52,6,1.04,480],
   frigate:[1.7,.78,.62,.72,.85,.94,720],destroyer:[3.4,.70,.52,.60,1.5,1.04,840],
   cruiser:[6.5,.62,.43,.48,4,1.12,960],battleship:[15.2,.55,.36,.40,18,1.20,1200],
   carrier:[12,.48,.32,.36,16,1.12,960],flagship:[15,.48,.31,.34,30,1.18,1200],
   bastion:[17,.42,.27,.29,40,1.16,1440],spear:[8,.51,.36,.40,4,1.16,960]
  }).map(([type,p])=>[type,Object.freeze({hull:p[0],speed:p[1],acceleration:p[2],turn:p[3],damage:p[4],cycle:p[5],magazine:p[6],energyGeneration:1,energyCapacity:1,shieldCapacity:type==='fighter'||type==='bomber'?1:.92,shieldRecovery:type==='fighter'||type==='bomber'?1:.88})])));
+ // Ship-scale control limits are forces/torques, never velocity snaps or drag.
+ // Large hulls build angular momentum over seconds; light craft can bank hard.
+ const motion=Object.freeze(Object.fromEntries(Object.entries({
+  fighter:[1.15,1.8,.55,3.5],bomber:[.70,.55,.85,2.4],
+  frigate:[.34,.075,1.7,1.05],destroyer:[.26,.038,2.3,.82],
+  cruiser:[.19,.016,3.2,.58],battleship:[.14,.0055,4.5,.40],
+  carrier:[.12,.0045,5,.38],flagship:[.10,.0028,6,.30],
+  bastion:[.09,.0018,7,.25],spear:[.14,.006,4.2,.38]
+ }).map(([type,p])=>[type,Object.freeze({response:p[0],angularAcceleration:p[1],angularResponse:p[2],tracking:p[3]})])));
+ const salvos=Object.freeze(Object.fromEntries(Object.entries({
+  frigate:[4.5,1.2],destroyer:[6.5,1.5],cruiser:[8,1.8],battleship:[11,2.1],
+  carrier:[10,1.7],flagship:[13,2.3],bastion:[14,2.3],spear:[14,1.2]
+ }).map(([type,p])=>[type,Object.freeze({period:p[0],window:p[1]})])));
+ function salvo(type,kit){return kit&&!kit.exotic&&!kit.noRound&&kit.kind!=='drone'&&!kit.beam&&!kit.pd&&!/^(pd|screen|flak)$/.test(kit.kind||'')?salvos[type]||null:null;}
+ function tracking(type,kit,fallback=3){return kit?.pd||/^(pd|screen|flak)$/.test(kit?.kind||'')?fallback:Math.min(fallback,motion[type]?.tracking||fallback);}
+ // Caliber is independent of hit points and class damage multipliers. A shot
+ // still transfers its real momentum, at a mass appropriate to a starship.
+ const projectileMasses=Object.freeze({kinetic:.00032,rapid:.000025,rail:.00040,missile:.00090,beam:.0000001,plasma:.000008,exotic:.00004});
+ function projectileMass(kind,declared=0){return declared>0?declared*.02:kind==='fragment'?.000002:projectileMasses[family(kind)];}
  const families=Object.freeze({kinetic:.90,rapid:.88,rail:1.05,missile:1.02,beam:.92,plasma:.96,exotic:1});
  const yieldHull=Object.freeze({fighter:1,bomber:1,frigate:1.5,destroyer:3,cruiser:5.4,battleship:13.2,carrier:12,flagship:13.5,bastion:13.8,spear:8});
  const redundancy=Object.freeze({fighter:1,bomber:1,frigate:2,destroyer:2,cruiser:3,battleship:4,carrier:3,flagship:4,bastion:4,spear:3});
@@ -53,5 +72,5 @@
   }
   return C.normalize(bp);
  }
- return{VERSION,profiles,redundancy,families,family,definition,magazine,damageScale,cycle,shotSpeed,targetBand,refitStock};
+ return{VERSION,profiles,motion,salvos,salvo,tracking,projectileMasses,projectileMass,redundancy,families,family,definition,magazine,damageScale,cycle,shotSpeed,targetBand,refitStock};
 });

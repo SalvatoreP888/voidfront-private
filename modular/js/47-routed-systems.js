@@ -40,6 +40,7 @@
    const changedOutput=row.out!==component.output;if(changedOutput){
     const base={...component.output};row.base=base;row.out={...base};component.output=row.out;
     for(const key of ['power','core','ammo'])Object.defineProperty(row.out,key,{enumerable:true,configurable:true,get(){ensurePower(b,row);const i=contexts.get(b);if(i!==undefined){const n=row.networks[row.graph.partNet[i]];return key==='power'?n?.power||0:key==='ammo'?ammoAvailable(b,i):n&&(n.generation>0||n.energy>0)?Math.max(.01,base.core):0;}return key==='power'?row.overall??base.power:key==='ammo'?base.ammo:base.core;}});
+    if(host.livePower?.(b))Object.defineProperty(row.out,'bridge',{enumerable:true,configurable:true,get(){if(!host.livePower?.(b))return base.bridge;ensurePower(b,row);let command=0;for(const i of row.graph.plan.byKind.bridge||[]){const health=row.component.health[i];if(health>=.25)command+=health*(row.networks[row.graph.partNet[i]]?.power||0);}return command;}});
    }
    if(changed||changedOutput&&host.refreshPowerOnDamage?.(b))hydrate(b,row);
    ensurePower(b,row);return row;

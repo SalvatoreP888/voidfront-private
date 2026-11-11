@@ -102,6 +102,11 @@ paired art logs remain separate diagnostics in the package.
 
 ## Paid calibration
 
+The completed table below describes the **pre-cinematic preview**. Its raw
+904-trial report is preserved in `calibration-pre-cinematic/`. Updated motion,
+salvo and caliber rules require a fresh full calibration before release.
+
+
 All 226 stock layouts pass construction, critical power-connectivity and
 silhouette checks. Automatic militia refits receive a separate construction
 and connectivity audit. Player construction is preserved.

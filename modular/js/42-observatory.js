@@ -12,9 +12,9 @@
   {
    id: 'contact', number: '01', title: 'First contact', kind: 'CLOSE ENCOUNTER',
    factions: ['aegis', 'veyra'], seed: 54054, formation: 'wedge', distance: 1000,
-   description: 'An Aegis line and its escorts meet the Visitors. Armor, power routes and lens batteries decide who keeps firing.',
-   watch: 'Watch the screens protect their cruisers, then follow a breach into the ship beneath the armor.',
-   fleets: [[['cruiser', 2], ['destroyer', 3], ['frigate', 3], ['fighter', 16]], [['cruiser', 2], ['destroyer', 3], ['frigate', 3], ['fighter', 16]]]
+   description: 'Two battleships lead their cruiser lines into contact. Fighter wings cross between measured battery salvos.',
+   watch: 'Watch the heavy guns reload while the fighters cross the line. Follow a breach into the ship beneath the armor.',
+   fleets: [0,1].map(()=>[['battleship',1],['cruiser',2],['destroyer',3],['frigate',4],['fighter',14]])
   },
   {
    id: 'relic', number: '02', title: 'Against the swarm', kind: 'RELICS / ORGANISMS',
@@ -308,6 +308,7 @@
   try {
    const config = configuration(selected, seed);
    await root.__studio.scene(config);
+   if(rules.fleetWarfare){$('timescale').value='1';$('timescale').dispatchEvent(new Event('input',{bubbles:true}));}
    root.__living.tab('watch');
    setFraming('cinematic');
    root.__living.watch(true);

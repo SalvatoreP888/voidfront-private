@@ -57,28 +57,28 @@
     "modular/js/45-cinematic-engine.js": "58ca50969195fe91cadd6c997037a0aeda6899bc333e998daeefa9ba87369a60",
     "modular/js/vendor/rapier2d-0.21.0.js": "8f7d5f6513487c9aa7806030d91af93367e03294f7e379f7825a5b22dc912a79",
     "modular/js/46-living-physics.js": "0903c2d4cd4fc0d4db87da5da9417db1952f530488348099d3767853a219b0b6",
-    "modular/js/47-routed-systems.js": "20b60ac1b727dcdc44afb1b26b52a5c3d01a3918151553736477de81efcfca0f",
+    "modular/js/47-routed-systems.js": "d4953c60e9f2404e310d5a298a7b4e6ca4e3a27636a61c05656acb50a1d4287d",
     "modular/js/48-room-art.js": "9bd8a5c00f23aaa28e39ddd1f39000c140fe0ba1a3ae6d859a39547f76f72028",
     "modular/js/50-weapon-feel.js": "6f270664a3b77d5883a88b1323629ea5d98fb206f6f40b56a79c2632b4f802bf",
     "modular/js/55-layered-damage.js": "566d7c87a9bedfabb721d7939a50abd2a8a4c1cb4c7d33c08b5c180dc96eaf82",
-    "modular/js/56-fleet-tactics.js": "4469d146217b6fefc0121b4a314929d5d5acad4c8a338f6a760c74c6a552b935",
-    "modular/js/57-fleet-balance.js": "c1cb7fdcecbb2044435373b2e1f0a2418890ba7d7b3b04d6e017097ca48ddd9e",
-    "modular/js/51-simulation-core.js": "512661d1dbad2cf86cf3f6100bed569ee02363aafcbc1ba55c492b0308dc5b87",
+    "modular/js/56-fleet-tactics.js": "1e021150a66e4af835ef34a05a95880d64df2e4cde909d2268a236fc5c604ec7",
+    "modular/js/57-fleet-balance.js": "d3419ae45bd0bdf99e4b207767bf4237c0337308ab671ef7056cf99b0df841d9",
+    "modular/js/51-simulation-core.js": "1cdd300d32fcc397cc9f85bdaeac8a20f280ea05406d0d8a8f137bd43aefe0ff",
     "modular/js/52-simulation-host.js": "901fc379430dbf1d825fff8c95328cf469ebbda5e09a3ef5e3ad02355ece04fb",
     "modular/js/54-frame-wire.js": "0af31ae3cc4d8831153ba859a2d5f715970f3dfa98a4f64a899b05c89125fa22",
     "modular/js/53-simulation-worker.js": "274504ec51a63e4a9b04625a8b68f56dcecd906a50c91455ce765cf7b5c106b2",
-    "modular/js/03-main.js": "0d72baa80666b280e80ef1339c2fc71c33d356824780caceccefd395a39240b0",
+    "modular/js/03-main.js": "442aa4c8bc1bbb52ea340cf610de8b4053e3eafabc200783bf269ad23468ca0b",
     "modular/js/08-v2-ui.js": "deab68da8a9f2898ddc5b8ad5e7f288d3877949443396eb34e4def411f40ce38",
-    "modular/js/11-shipyard-ui.js": "b26a3b878c7dc2005b638c5cc6ea62c89549cf01fa003c0115a789b1159c6b4d",
+    "modular/js/11-shipyard-ui.js": "1d7f6534b68fd611f9607beef87bd24839eaae13e0e7e8448e91b2f123c4fc94",
     "modular/js/22-fleet-studio-ui.js": "e1b9b35d61dce4dff854c98c6a9545de1d7257339970a742e7b9841339d5b6b1",
-    "modular/js/42-observatory.js": "3f353b7aea5bbae9a1c9763aa1c5d19afe8448c30933b5836ff42a16467c47a1",
+    "modular/js/42-observatory.js": "7fa18153dd866b24104cd6e50094785ef83510448d9890bb73fc96eec50d7f36",
     "modular/js/49-living-ui.js": "23215ad6db8045c5246bd76986856d8054346078e93de1b3df1fe7db1e3b9fee",
     "modular/js/58-fleet-warfare-ui.js": "1b6dd6c60cfaaf1989f84b7087708c1bd85546593c1758558a8f85e8b2da5c8b",
     "modular/js/59-worker-execution.js": "7676e592182f38bce847f4c7dab867b7afbf492c08379294e780c1b5bd859aae"
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "68d9431abdfcce60318d3ec43f67ebc125e31284de20df478cf6ac5f8de37a8a",
-    "chars": 7052634
+    "sha256": "6847a0d9512d00caf08abb71340ddb6a0491fc1373510f1a08374ca8e87d670e",
+    "chars": 7065683
   }
 }

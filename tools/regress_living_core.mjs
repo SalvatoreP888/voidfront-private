@@ -80,4 +80,13 @@ function routedFixture(){
  check('Live power inspection advances neither stores nor the resource clock',before===JSON.stringify(b.componentState)&&clock===b.componentState.routes.lastTick);
  scale=0;check('Reactor shutdown cannot leave phantom generation in the published output',systems.powerFor(b,4)===0&&b.componentState.output.power===0);
 }
+{
+ const {b,model}=routedFixture(),host={hull:b=>b.vox||b.model,livePower:b=>b.alive,refreshPowerOnDamage:()=>true,reactorScale:()=>0},systems=S.create(C,host);
+ systems.state(b);const volume={...model,top:model.top.slice(),version:1};volume.top[4+3*10]=-1;b.vox=volume;systems.state(b);systems.withMount(b,1,()=>{b.componentState.energy=0;});
+ check('A healthy but isolated bridge cannot command a separately powered gun',systems.powerFor(b,4)>0&&systems.powerFor(b,1)===0&&b.componentState.output.bridge===0);
+ const saved=JSON.parse(JSON.stringify(b.componentState)),copy={...b,componentState:saved},restored=S.create(C,host);restored.state(copy);
+ check('An unpowered command room remains disabled through exact restore',copy.componentState.output.bridge===0&&JSON.stringify(b.componentState)===JSON.stringify(copy.componentState));
+ volume.top[4+3*10]=2;volume.version++;systems.state(b);
+ check('Restoring a floor route restores bridge command from the surviving battery',b.componentState.output.bridge>0);
+}
 console.log('Living physics and systems: '+checks+' checks passed.');

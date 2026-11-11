@@ -84,6 +84,23 @@ separation kick supplies unpaired momentum in format 3.
 
 ## Fleets and controls
 
+Capital ships build angular momentum gradually and brake through their installed
+thrusters. The drive limits the complete resultant force/torque, including the
+jets used to turn. Saturated jets prioritize the turn before additional lateral
+acceleration; velocity and rotation are never snapped. Fighters retain much
+higher speed and acceleration and coast through a turn. Committed firing
+stations use a saved approach bearing instead of orbiting a moving offset.
+
+Conventional capital batteries coordinate firing windows and then reload.
+Battleships use an 11-second battery cycle with a 2.1-second firing window;
+cruisers use 8/1.8 seconds. Actual bursts and charges finish normally and pay
+for each emitted shot. Point defense, fighter weapons, beams and specialized
+continuous controllers retain their own cycles. Shipyard reads the same policy.
+Projectile caliber mass is independent of damage and class damage scaling;
+real launch-relative momentum remains conserved without exaggerated hull kick.
+First contact includes battleships, cruisers, escorts and fighter wings at 1×.
+
+
 Fleets are autonomous by default. Shared plans refresh every 12 ticks from
 observed contacts; steering and physics still run every tick. Stable slots are
 reused when ships are lost. Nearby class groups form task forces around their
@@ -142,7 +159,7 @@ calibration reports.
 within this suite. Execution segments record concurrency and the harness hash;
 per-trial wall time under that load is not a performance qualification. Resume
 requires identical simulation, tuning, build-manifest, audit and fixture inputs.
-Sixteen pool-check cases, including different preceding battles, match the
+Sixteen pre-cinematic pool-check cases, including different preceding battles, match their
 earlier outcomes in every reported simulation field. Compare reproduced trials
 by faction, class, seed and mirror orientation; completion order and diagnostic
 wall time depend on the recorded execution concurrency. Frame benchmarks run
@@ -165,6 +182,7 @@ node tools/regress_frame_wire.cjs
 node tools/regress_simulation_worker.mjs
 node tools/regress_worker_execution.mjs
 node tools/regress_fleet_warfare.mjs
+node tools/regress_fleet_cinematics.mjs
 node tools/regress_fleet_failures.mjs
 node tools/regress_fleet_frontend.mjs
 node tools/regress_fleet_portable.mjs

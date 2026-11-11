@@ -2,6 +2,16 @@
 
 ## 2026-11-11 — Fleet Warfare expansion
 
+- Reworked ship weight after live preview feedback: bounded physical linear and
+  angular acceleration, thrust allocation that yields translation while banking,
+  stable committed firing stations, fast momentum-carrying fighter wings, and
+  coordinated capital salvos with real reload pauses. Point defense and special
+  continuous weapons keep their own cycles. Shipyard shows the same salvo policy.
+- Separated projectile caliber mass from damage, retaining momentum conservation
+  and barrel recoil without exaggerated hull kickback. Power-isolated bridges
+  cannot command a separately powered battery. First contact now includes two
+  battleships and launches at 1×.
+
 - Extracted the canonical simulation behind explicit headless host interfaces.
   Fresh battles run in a Blob worker with ordered commands, acknowledged save
   barriers, asynchronous test stepping and recycled transferable snapshots.
