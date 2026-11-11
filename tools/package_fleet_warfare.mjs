@@ -11,7 +11,9 @@ fs.mkdirSync(stage,{recursive:true});
 const read=p=>JSON.parse(fs.readFileSync(p,'utf8')),hash=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
 const root='_scratch/fleet-warfare',calibration=read(root+'/calibration-final/calibration.json'),stability=read(root+'/stability-2048/benchmark.json'),presented=read(root+'/presented-final/benchmark.json'),late=read(root+'/presented-late/benchmark.json');
 if(!calibration.complete||calibration.trials.length!==calibration.expectedTrials)throw Error('Finish the complete paid calibration first.');
+assert.equal(calibration.trials.length,904);assert.equal(calibration.audit.length,226);assert.equal(calibration.filter,null);assert.deepEqual(calibration.seeds,[54054,79321]);assert(calibration.trials.every(t=>t.invariants?.finite));assert.equal(new Set(calibration.trials.map(t=>[t.faction,t.type,t.seed,t.mirror].join(':'))).size,904);
 if(stability.size!==2048||stability.cases.length!==2||stability.cases.some(c=>!c.complete||!c.qualifyingStabilityDuration||c.wallSeconds<900||c.errors.length))throw Error('Two complete 15-minute 2,048-ship runs are required.');
+assert.equal(stability.warmupTicks,0);assert(stability.cases.every(c=>c.setup.ships===2048&&c.initial.alive===2048));assert.equal(presented.size,1024);assert.equal(presented.cases.length,1);assert.equal(late.size,1024);assert.equal(late.warmupTicks,600);assert.equal(late.cases.length,1);assert(late.cases[0].initial.damaged>0,'The late fixture must start with actual damaged ships.');
 const releaseFile=process.env.VF_RELEASE_REPORT;if(!releaseFile)throw Error('Set VF_RELEASE_REPORT to the completed release runner run.json.');
 const release=read(releaseFile);if(release.result==='running')throw Error('Wait for the release runner to finish.');
 const manifest=read('tools/build_manifest.json');if(hash('modular/js/03-main.js')!==manifest.inputs['modular/js/03-main.js'])throw Error('Build manifest is stale.');
@@ -31,6 +33,8 @@ for(const name of ['before.webm','after.webm','before.png','after.png'])copy(roo
 copy(root+'/presented-late/benchmark.json','presented-late/benchmark.json');
 for(const name of ['inherited-kernel.json','calibration-sequential-segment.log','calibration-before-concurrent-resume.json','calibration-concurrency-check/calibration.json','calibration-concurrency-check/parity.json'])copy(root+'/'+name,name);
 for(const name of ['calibration-batched-protocol-timeout.log','calibration-before-pool-resume.json','calibration-pool-check/calibration.json','calibration-pool-check/parity.json','calibration-pool-diverse/calibration.json','calibration-pool-diverse/parity.json'])copy(root+'/'+name,name);
+for(const name of ['inherited-art.json','inherited-art-baseline.log','fixture-art.log','extraction-fixtures/results.json','release-fixture-diagnostic/run.json'])copy(root+'/'+name,name);
+const interrupted=read(root+'/release-fixture-diagnostic/run.json');for(const step of interrupted.steps)copy(root+'/release-fixture-diagnostic/'+path.basename(step.logFile),'release-fixture-diagnostic/'+path.basename(step.logFile));
 for(const name of ['worker/worker-parity.json','failures/failures.json','gameplay/gameplay.json','frontend/frontend.json','portable/portable.json']){
  const current=path.join(path.dirname(releaseFile),path.basename(name));if(!fs.existsSync(current))throw Error('Missing final release evidence: '+current);copy(current,name);
 }

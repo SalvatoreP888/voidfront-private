@@ -93,6 +93,13 @@ policy limit, not a tested pass or a reason to weaken offline checks.
 
 Final release-runner results and inherited failures: pending.
 
+Archived source-extraction fixtures now declare their original version flags
+and transient mount caches and execute the real refactored aim/camera helpers.
+Their assertions remain intact. The art-wiring selector also recognizes the
+existing `clean` property while retaining its five-site assertion; its preceding
+failure was reproduced on actual `905b642`. The interrupted fixture run and
+paired art logs remain separate diagnostics in the package.
+
 ## Paid calibration
 
 All 226 stock layouts pass construction, critical power-connectivity and
