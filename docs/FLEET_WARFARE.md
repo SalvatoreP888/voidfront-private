@@ -138,6 +138,13 @@ bands are 5–15 seconds for fighters/bombers, 15–45 for frigates/destroyers a
 45–120 for larger ships; faction and support-role outliers remain visible in
 calibration reports.
 
+`VF_CALIBRATION_WORKERS=4` runs independent worlds in four isolated workers
+within this suite. Execution segments record concurrency and the harness hash;
+per-trial wall time under that load is not a performance qualification. Resume
+requires identical simulation, tuning, build-manifest, audit and fixture inputs.
+The four concurrency-check cases match their sequential outcomes in every
+reported simulation field. Frame benchmarks run separately.
+
 ## Reproduce
 
 Install tools with `npm ci --prefix tools`, then build with

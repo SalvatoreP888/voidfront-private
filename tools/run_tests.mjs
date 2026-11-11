@@ -153,8 +153,9 @@ export async function runProfile(profile, {env = process.env} = {}) {
       record.dirtyWorktree = !!checked('git', ['status','--porcelain']);
     } catch {record.commit = 'unknown';}
     const buildManifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/build_manifest.json'), 'utf8'));
-    const sourceFiles = [...Object.keys(buildManifest.inputs), buildManifest.output.path,
-      'tools/golden/rounds_cpu.json','tools/package-lock.json','tools/test-manifest.mjs'];
+    const sourceFiles = [...new Set([...Object.keys(buildManifest.inputs), buildManifest.output.path,
+      'tools/golden/rounds_cpu.json','tools/package-lock.json','tools/test-manifest.mjs',
+      'tools/run_tests.mjs','tools/harness.mjs','tools/evidence.mjs',...selected.map(step=>step.args[0])])];
     record.sourceHashes = Object.fromEntries(sourceFiles.map(file => [file,
       crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, file))).digest('hex')]));
     if (selected.some(step => step.browser)) {
