@@ -15,6 +15,11 @@ function browserMemory(){
  return processes?{scope:'Owned browser process tree; RSS double-counts shared pages, PSS apportions them',processes,rssBytes,pssBytes}:null;
 }
 const report={label:'Full live frames and authoritative worker progress; cloud software cannot qualify the reference laptop',createdAt:new Date().toISOString(),host:{cpu:os.cpus()[0]?.model,platform:os.platform(),arch:os.arch(),memory:os.totalmem()},browser:await browser.version(),args,viewport:{width:1920,height:1080,deviceScaleFactor:1},protocolTimeoutMs,size,seconds,warmupTicks,warmup:'Optional paid fixed ticks outside the timing window; the measured window always uses normal cinematic playback with 60 complete physical ticks per wall second',referenceHardwareQualified:false,cases:[]};
+if(os.platform()==='linux'){
+ const readLimit=file=>{try{return fs.readFileSync('/sys/fs/cgroup/'+file,'utf8').trim();}catch{return null;}};
+ const cpuMax=readLimit('cpu.max'),memoryMax=readLimit('memory.max'),cpuParts=cpuMax?.split(/\s+/);
+ report.host.cgroup={cpuMax,memoryMax,cpuQuotaCores:cpuParts?.[0]!=='max'&&Number(cpuParts?.[1])>0?Number(cpuParts[0])/Number(cpuParts[1]):null,memoryLimitBytes:memoryMax&&memoryMax!=='max'?Number(memoryMax):null};
+}
 report.buildManifest=JSON.parse(fs.readFileSync('tools/build_manifest.json','utf8'));
 report.harnessSHA256=crypto.createHash('sha256').update(fs.readFileSync(new URL(import.meta.url))).digest('hex');try{report.commit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();report.dirtyWorktree=!!execFileSync('git',['status','--porcelain'],{encoding:'utf8'}).trim();}catch{report.commit=null;}
 const persist=()=>fs.writeFileSync(path.join(out,'benchmark.json'),JSON.stringify(report,null,2)+'\n');

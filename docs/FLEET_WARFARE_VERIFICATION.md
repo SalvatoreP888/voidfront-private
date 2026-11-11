@@ -24,8 +24,9 @@ cannot establish a pass on that machine. A pass requires presented-frame p95
 at most 16.67 ms and authoritative simulation progress within 1% of wall time.
 Rendering completed states while simulation accumulates debt does not pass.
 
-The current cloud host uses an Intel Xeon Platinum 8573C and Chromium
-156.0.8078.79. Simulation is canonical CPU/Rapier2D WASM in a Blob worker.
+The current cloud host uses an Intel Xeon Platinum 8573C, a four-core CPU quota,
+a 32 GiB memory limit and Chromium 156.0.8078.79. Simulation is canonical
+CPU/Rapier2D WASM in a Blob worker.
 No WebGPU adapter is available; Canvas 2D is the reported rendering backend.
 Browser arguments and exact viewport/backend identities are retained in every
 benchmark report. These are software diagnostics, not hardware qualification.
@@ -109,10 +110,10 @@ paired art logs remain separate diagnostics in the package.
 
 ## Paid calibration
 
-The completed table below describes the **pre-cinematic preview**. Its raw
-904-trial report is preserved in `calibration-pre-cinematic/`. Updated motion,
-salvo and caliber rules require a fresh full calibration before release.
-
+The completed table describes the released naval-clock runtime, canonical
+source SHA-256
+`8aea3186514e9b0e4312abf135b7e0f8a812afde376f5c9d25a68e948a404d52`.
+The preceding full preview remains separately in `calibration-pre-cinematic/`.
 
 All 226 stock layouts pass construction, critical power-connectivity and
 silhouette checks. Automatic militia refits receive a separate construction
@@ -134,30 +135,44 @@ roughly 376 short-range shots instead of three. Its mirror still times out;
 restoring firing does not make that duel a pacing pass.
 
 All **904/904** paid trials completed with zero nonfinite states and zero layout
-audit findings. There were 513 disabled-ship endpoints, 54 hull-loss endpoints
-and 337 timeouts. **282/904** trials finished within their class band. Four
+audit findings. There were 520 disabled-ship endpoints, 52 hull-loss endpoints
+and 332 timeouts. **271/904** trials finished within their class band. Four
 Veyra bomber mirrors recorded no discharge. The roster does **not** meet all
 pacing targets; the full per-design outliers remain in the package.
 
 | Class | Target seconds | Finished / trials | In band | Timeouts | Median finished |
 | --- | --- | --- | --- | --- | --- |
-| fighter | 5–15 | 90 / 96 | 58 | 6 | 5.40 |
-| bomber | 5–15 | 90 / 96 | 18 | 6 | 4.70 |
-| frigate | 15–45 | 76 / 100 | 42 | 24 | 19.25 |
-| destroyer | 15–45 | 54 / 100 | 20 | 46 | 41.70 |
-| cruiser | 45–120 | 54 / 104 | 30 | 50 | 66.70 |
-| battleship | 45–120 | 42 / 100 | 30 | 58 | 84.18 |
-| carrier | 45–120 | 37 / 100 | 24 | 63 | 98.75 |
-| flagship | 45–120 | 58 / 100 | 28 | 42 | 85.90 |
-| bastion | 45–120 | 38 / 56 | 24 | 18 | 62.43 |
-| spear | 45–120 | 28 / 52 | 8 | 24 | 28.38 |
+| fighter | 5–15 | 96 / 96 | 88 | 0 | 5.83 |
+| bomber | 5–15 | 92 / 96 | 30 | 4 | 4.85 |
+| frigate | 15–45 | 46 / 100 | 12 | 54 | 23.63 |
+| destroyer | 15–45 | 66 / 100 | 22 | 34 | 41.07 |
+| cruiser | 45–120 | 38 / 104 | 26 | 66 | 69.67 |
+| battleship | 45–120 | 56 / 100 | 30 | 44 | 86.12 |
+| carrier | 45–120 | 58 / 100 | 29 | 42 | 85.38 |
+| flagship | 45–120 | 34 / 100 | 12 | 66 | 61.13 |
+| bastion | 45–120 | 38 / 56 | 22 | 18 | 49.98 |
+| spear | 45–120 | 48 / 52 | 0 | 4 | 4.90 |
 
-Medians describe finished trials only; they do not describe the 337 censored
+Medians describe finished trials only; they do not describe the 332 censored
 fights. Fixed seeds, mirrored positions, actual production and resource
 constraints are retained. Calibration resumed only after exact input checks;
 execution segments record its sequential, batched and streamed worker schedulers.
 A batched automation RPC timeout is retained separately. Sixteen streaming-pool
-checks match their earlier outcomes in every reported simulation field.
+checks of the pre-cinematic runtime match their earlier outcomes in every
+reported simulation field.
+
+The complete 904-trial model calibration immediately before the naval-clock
+change is also retained in `calibration-pre-naval-clock/`. All 904 reported
+physical trial records and their outcomes match the final runtime exactly;
+only diagnostic wall cost and derived mission time are excluded from that
+comparison. These trial records are not complete saves. Separate seven-case
+worker/main tests compare the full saves, RNG and continued solver state.
+
+At 30×, the table describes viewing seconds; at 1×, durations are thirty times
+longer. These units do not excuse an out-of-band result. For example, the
+Martian cruiser mirror ends at 4.73 model seconds, while many shield-heavy
+capital mirrors reach the 150-model-second limit. Neither result is recorded
+as a calibrated role or an intentional counter without further evidence.
 
 The first full pass stopped after 836 completed trials at a Loom contact fault:
 an earlier dart's anchor could lose its supporting material before the paired
@@ -169,8 +184,8 @@ the final full calibration uses the rebuilt runtime rather than combining
 those inputs silently. Formats 1 and 2 retain their preceding path.
 
 Paid 15-versus-15 task-force fixtures also test control ships alongside escorts.
-The final 30-second Loom/Aegis engagement recorded 147 paid control activations,
-12 cuts and 1,337 tension applications; Stormglass/Martian recorded 26 paid
+The final 30-model-second Loom/Aegis engagement recorded 144 paid control activations,
+10 surviving links and 4,031 tension applications; Stormglass/Martian recorded 27 paid
 activations and 11 actual arc contacts. These fixed-tick role diagnostics do
 not qualify frame rate or turn a failed mirror duel into a pacing pass. The
 fresh-manifest reports are included separately.

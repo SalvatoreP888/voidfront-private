@@ -238,7 +238,8 @@ include actual backend identity, frame intervals, missed budgets, worker debt,
 simulation rate, physical workload, transport storage and memory. Software
 flags are labeled explicitly. The late-fleet fixture advances 600 actual paid
 ticks before timing; those fixed steps are excluded from throughput and wall
-duration. Its measured minute uses normal live 1x execution. Passing cloud runs cannot qualify the named
+duration. Its measured minute uses normal live cinematic 30× execution (one model
+second per wall second). Passing cloud runs cannot qualify the named
 reference laptop. `tools/record_fleet_warfare.mjs` records actual before/after
 seeded battles; footage is presentation evidence, not a performance benchmark.
 
