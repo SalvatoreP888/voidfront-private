@@ -5,8 +5,10 @@
 - Reworked ship weight after live preview feedback: bounded physical linear and
   angular acceleration, thrust allocation that yields translation while banking,
   stable committed firing stations, fast momentum-carrying fighter wings, and
-  coordinated capital salvos with real reload pauses. Point defense and special
-  continuous weapons keep their own cycles. Shipyard shows the same salvo policy.
+  coordinated capital salvos with real reload pauses and concentrated, paid
+  battery output. Point defense and special continuous weapons keep their own
+  cycles. Defensive guns retain their caliber output instead of inheriting
+  main-battery class damage. Shipyard shows the same salvo policy.
 - Separated projectile caliber mass from damage, retaining momentum conservation
   and barrel recoil without exaggerated hull kickback. Power-isolated bridges
   cannot command a separately powered battery. First contact now includes two

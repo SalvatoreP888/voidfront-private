@@ -19,10 +19,17 @@
   bastion:[.09,.0018,7,.25],spear:[.14,.006,4.2,.38]
  }).map(([type,p])=>[type,Object.freeze({response:p[0],angularAcceleration:p[1],angularResponse:p[2],tracking:p[3]})])));
  const salvos=Object.freeze(Object.fromEntries(Object.entries({
-  frigate:[4.5,1.2],destroyer:[6.5,1.5],cruiser:[8,1.8],battleship:[11,2.1],
-  carrier:[10,1.7],flagship:[13,2.3],bastion:[14,2.3],spear:[14,1.2]
- }).map(([type,p])=>[type,Object.freeze({period:p[0],window:p[1]})])));
+  frigate:[4.5,1.2,4],destroyer:[6.5,1.5,6],cruiser:[8,1.8,4],battleship:[11,2.1,8],
+  carrier:[10,1.7,8],flagship:[13,2.3,8],bastion:[14,2.3,8],spear:[14,1.2,4]
+ }).map(([type,p])=>[type,Object.freeze({period:p[0],window:p[1],concentrationLimit:p[2]})])));
  function salvo(type,kit){return kit&&!kit.exotic&&!kit.noRound&&kit.kind!=='drone'&&!kit.beam&&!kit.pd&&!/^(pd|screen|flak)$/.test(kit.kind||'')?salvos[type]||null:null;}
+ const salvoConcentrationLimit=8,ratedWeapons=new WeakMap(),weaponBases=new WeakMap();
+ function weapon(type,kit){
+  kit=weaponBases.get(kit)||kit;const timing=salvo(type,kit);if(!timing)return kit;
+  let rows=ratedWeapons.get(kit);if(!rows){rows=new Map();ratedWeapons.set(kit,rows);}if(rows.has(type))return rows.get(type);
+  const conventional=!kit.saucer&&!kit.frontier&&!kit.expansion,concentration=conventional?Math.max(1,Math.min(timing.concentrationLimit,timing.period/Math.max(.1,kit.cd*(profiles[type]?.cycle||1)))):1,kind=conventional&&type!=='frigate'&&family(kit.kind)==='rapid'?'shell':kit.kind;
+  const rated=Object.freeze({...kit,kind,batteryPeriod:Math.max(timing.period,kit.cd*(profiles[type]?.cycle||1)+(kit.charge||0)),damage:kit.damage*concentration,energy:kit.energy*concentration,penetration:(kit.penetration||0)*Math.sqrt(concentration)});rows.set(type,rated);weaponBases.set(rated,kit);return rated;
+ }
  function tracking(type,kit,fallback=3){return kit?.pd||/^(pd|screen|flak)$/.test(kit?.kind||'')?fallback:Math.min(fallback,motion[type]?.tracking||fallback);}
  // Caliber is independent of hit points and class damage multipliers. A shot
  // still transfers its real momentum, at a mass appropriate to a starship.
@@ -35,8 +42,8 @@
  function family(kind=''){return /rail|gauss|siege/i.test(kind)?'rail':/rocket|missile|torpedo|seeker/i.test(kind)?'missile':/beam|laser|lens/i.test(kind)?'beam':/plasma|bio|corros|disc|pulse|disrupt|crystal/i.test(kind)?'plasma':/autocannon|burst|flak|blaster|pd|screen/i.test(kind)?'rapid':/shell|round|kinetic|fort|canister/i.test(kind)?'kinetic':'exotic';}
  function definition(base,type){const p=profiles[type];if(!p)return base;let rows=cache.get(base);if(!rows){rows=new Map();cache.set(base,rows);}if(!rows.has(type))rows.set(type,Object.freeze({...base,hp:Math.round(base.hp*p.hull),combatHP:Math.round(base.hp*(yieldHull[type]||1)),v:base.v*p.speed,a:base.a*p.acceleration,turn:base.turn*p.turn,damage:base.damage,cd:base.cd*p.cycle,...(base.shield?{shield:base.shield*p.shieldCapacity}:{}),...(base.shieldRegen?{shieldRegen:base.shieldRegen*p.shieldRecovery}:{})}));return rows.get(type);}
  function magazine(type){return profiles[type]?.magazine||480;}
- function damageScale(kind,type){return families[family(kind)]*(profiles[type]?.damage||1);}
- function cycle(type,kind){return /^(pd|screen)$/.test(kind||'')?1:profiles[type]?.cycle||1;}
+ function damageScale(kind,type){return families[family(kind)]*(/^(pd|screen|flak)$/.test(kind||'')?1:profiles[type]?.damage||1);}
+ function cycle(type,kind){return /^(pd|screen|flak)$/.test(kind||'')?1:profiles[type]?.cycle||1;}
  function shotSpeed(speed,kind){return speed*(/pd|screen/.test(kind||'')?.8:/rail|gauss/.test(kind||'')?.72:/seeker|ramdrone/.test(kind||'')?.70:.62);}
  function targetBand(type){return type==='fighter'||type==='bomber'?[5,15]:type==='frigate'||type==='destroyer'?[15,45]:[45,120];}
  function refitStock(input,C){
@@ -72,5 +79,5 @@
   }
   return C.normalize(bp);
  }
- return{VERSION,profiles,motion,salvos,salvo,tracking,projectileMasses,projectileMass,redundancy,families,family,definition,magazine,damageScale,cycle,shotSpeed,targetBand,refitStock};
+ return{VERSION,profiles,motion,salvos,salvo,salvoConcentrationLimit,weapon,tracking,projectileMasses,projectileMass,redundancy,families,family,definition,magazine,damageScale,cycle,shotSpeed,targetBand,refitStock};
 });

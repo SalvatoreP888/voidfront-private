@@ -11339,20 +11339,20 @@ globalThis.VFRapier=module.exports;})();
  const VERSION='fleet-ai-v2',STANCES=Object.freeze(['balanced','aggressive','defensive']),ROLES=Object.freeze(['line','screen','flank','artillery','carrier','interceptor','strike']);
  const policy=Object.freeze({balanced:{retreat:.32,commit:3,range:1},aggressive:{retreat:.18,commit:2,range:.88},defensive:{retreat:.50,commit:4,range:1.12}});
  const equipmentCache=new WeakMap();
- function role(s,weapons={},available=()=>true){
+ function role(s,weapons={},available=()=>true,rate){
   if(s.type==='fighter')return'interceptor';if(s.type==='bomber')return'strike';
   const parts=s.model?.blueprint?.parts;let battery=equipmentCache.get(s.model||s);
-  if(!battery&&parts){battery=parts.flatMap((p,i)=>weapons[p.kind]?[{index:i,kit:weapons[p.kind]}]:[]);equipmentCache.set(s.model,battery);}
+  if(!battery&&parts){battery=parts.flatMap((p,i)=>weapons[p.kind]?[{index:i,kit:rate?rate(s,weapons[p.kind]):weapons[p.kind]}]:[]);equipmentCache.set(s.model,battery);}
   if(s.type==='carrier'||s.droneTender||s.biterBroodship||parts&&!battery.length&&s.componentState?.output.hangar>0)return'carrier';
-  let total=0,long=0;for(const {index,kit}of battery||[]){const health=s.componentState?.health[index]??1;if(health<.25||!available(s,index))continue;const weight=(kit.damage||1)/Math.max(.1,kit.cd||1)*health;total+=weight;if(kit.range>=1600&&(kit.arc??Math.PI)<=1.6||/rail|siege|converg/.test(kit.kind||''))long+=weight;}
+  let total=0,long=0;for(const {index,kit}of battery||[]){const health=s.componentState?.health[index]??1;if(health<.25||!available(s,index))continue;const weight=(kit.damage||1)/Math.max(.1,kit.batteryPeriod||kit.cd||1)*health;total+=weight;if(kit.range>=1600&&(kit.arc??Math.PI)<=1.6||/rail|siege|converg/.test(kit.kind||''))long+=weight;}
   if(s.type==='spear'||total&&long/total>=.60)return'artillery';
   return s.type==='frigate'||s.type==='destroyer'?['nomad','reavers','pirates','loom'].includes(s.factionKey)?'flank':'screen':'line';
  }
  function engagementRange(s,available=()=>true){
-  const battery=(equipmentCache.get(s.model||s)||[]).filter(({index,kit})=>(s.componentState?.health[index]??1)>=.25&&kit.range>0&&available(s,index)),usable=battery.filter(({kit})=>!kit.pd&&!/^(pd|screen|flak)$/.test(kit.kind||'')),rows=(usable.length?usable:battery).map(({index,kit})=>({range:kit.range,weight:(kit.damage||1)/Math.max(.1,kit.cd||1)*(s.componentState?.health[index]??1)})).sort((a,b)=>a.range-b.range);
+  const battery=(equipmentCache.get(s.model||s)||[]).filter(({index,kit})=>(s.componentState?.health[index]??1)>=.25&&kit.range>0&&available(s,index)),usable=battery.filter(({kit})=>!kit.pd&&!/^(pd|screen|flak)$/.test(kit.kind||'')),rows=(usable.length?usable:battery).map(({index,kit})=>({range:kit.range,weight:(kit.damage||1)/Math.max(.1,kit.batteryPeriod||kit.cd||1)*(s.componentState?.health[index]??1)})).sort((a,b)=>a.range-b.range);
   if(!rows.length)return s.d.range||1000;const total=rows.reduce((n,r)=>n+r.weight,0);let sum=0;for(const r of rows){sum+=r.weight;if(sum>=total*.3)return r.range;}return rows.at(-1).range;
  }
- function create(){let stances=['balanced','balanced'],frame=0,states=new Map(),cohorts=new Map(),contacts=[[],[]],clock=0;
+ function create(options={}){let stances=['balanced','balanced'],frame=0,states=new Map(),cohorts=new Map(),contacts=[[],[]],clock=0;
   function reset(){stances=['balanced','balanced'];frame=0;states.clear();cohorts.clear();contacts=[[],[]];clock=0;}
   function setStance(team,value){if(![0,1].includes(team)||!STANCES.includes(value))throw Error('Invalid fleet stance.');stances[team]=value;}
   function update(ships,tick,time,sensorRange,weapons,available){
@@ -11377,7 +11377,7 @@ globalThis.VFRapier=module.exports;})();
     for(const t of leader.r>=20&&large.length?large:enemies){const score=Math.hypot(t.x-leader.x,t.y-leader.y)/(1+t.r/80)*(1+(t.systems?.weapons||0)*-.25)*(t.structure<.45?.8:1);if(score<best){best=score;focus=t;}}
     for(const t of enemies)if(['fighter','bomber'].includes(t.type)){const distance=Math.hypot(t.x-leader.x,t.y-leader.y);if(distance<airDistance){airDistance=distance;air=t;}}
     const occupied=new Set(members.map(s=>states.get(s.id)).filter(s=>s?.cohort===key).map(s=>s.slot));function allocate(){let n=0;while(occupied.has(n))n++;occupied.add(n);cohort.nextSlot=Math.max(cohort.nextSlot,n+1);return n;}
-    for(const s of members){let state=states.get(s.id);if(!state){state={role:role(s,weapons,available),cohort:key,slot:allocate(),anchor:leader.id,focus:0,commitUntil:0,withdrawUntil:0,nextWithdraw:0,phase:'formation'};states.set(s.id,state);}else if(state.cohort!==key){state.cohort=key;state.slot=allocate();}state.anchor=leader.id;state.role=role(s,weapons,available);
+    for(const s of members){let state=states.get(s.id);if(!state){state={role:role(s,weapons,available,options.weapon),cohort:key,slot:allocate(),anchor:leader.id,focus:0,commitUntil:0,withdrawUntil:0,nextWithdraw:0,phase:'formation'};states.set(s.id,state);}else if(state.cohort!==key){state.cohort=key;state.slot=allocate();}state.anchor=leader.id;state.role=role(s,weapons,available,options.weapon);
      const desired=air&&airDistance<800&&(state.role==='interceptor'||state.role==='screen')?air:focus;
      if((!byId.get(state.focus)?.alive||time>=state.commitUntil)&&desired){if(state.focus!==desired.id||!Number.isFinite(state.approachBearing))state.approachBearing=Math.atan2(desired.y-leader.y,desired.x-leader.x);state.focus=desired.id;state.commitUntil=time+policy[stances[s.team]].commit;}if(!Number.isFinite(state.approachBearing)){const focus=byId.get(state.focus);state.approachBearing=focus?Math.atan2(focus.y-leader.y,focus.x-leader.x):s.angle||0;}
      state.range=engagementRange(s,available);const health=s.structure??s.hp/Math.max(1,s.d.hp),disabled=s.fleetCondition?.condition==='disabled'||(s.systems?.weapons??1)<.20||(s.systems?.core??1)<.20,p=policy[stances[s.team]];
@@ -11440,10 +11440,17 @@ globalThis.VFRapier=module.exports;})();
   bastion:[.09,.0018,7,.25],spear:[.14,.006,4.2,.38]
  }).map(([type,p])=>[type,Object.freeze({response:p[0],angularAcceleration:p[1],angularResponse:p[2],tracking:p[3]})])));
  const salvos=Object.freeze(Object.fromEntries(Object.entries({
-  frigate:[4.5,1.2],destroyer:[6.5,1.5],cruiser:[8,1.8],battleship:[11,2.1],
-  carrier:[10,1.7],flagship:[13,2.3],bastion:[14,2.3],spear:[14,1.2]
- }).map(([type,p])=>[type,Object.freeze({period:p[0],window:p[1]})])));
+  frigate:[4.5,1.2,4],destroyer:[6.5,1.5,6],cruiser:[8,1.8,4],battleship:[11,2.1,8],
+  carrier:[10,1.7,8],flagship:[13,2.3,8],bastion:[14,2.3,8],spear:[14,1.2,4]
+ }).map(([type,p])=>[type,Object.freeze({period:p[0],window:p[1],concentrationLimit:p[2]})])));
  function salvo(type,kit){return kit&&!kit.exotic&&!kit.noRound&&kit.kind!=='drone'&&!kit.beam&&!kit.pd&&!/^(pd|screen|flak)$/.test(kit.kind||'')?salvos[type]||null:null;}
+ const salvoConcentrationLimit=8,ratedWeapons=new WeakMap(),weaponBases=new WeakMap();
+ function weapon(type,kit){
+  kit=weaponBases.get(kit)||kit;const timing=salvo(type,kit);if(!timing)return kit;
+  let rows=ratedWeapons.get(kit);if(!rows){rows=new Map();ratedWeapons.set(kit,rows);}if(rows.has(type))return rows.get(type);
+  const conventional=!kit.saucer&&!kit.frontier&&!kit.expansion,concentration=conventional?Math.max(1,Math.min(timing.concentrationLimit,timing.period/Math.max(.1,kit.cd*(profiles[type]?.cycle||1)))):1,kind=conventional&&type!=='frigate'&&family(kit.kind)==='rapid'?'shell':kit.kind;
+  const rated=Object.freeze({...kit,kind,batteryPeriod:Math.max(timing.period,kit.cd*(profiles[type]?.cycle||1)+(kit.charge||0)),damage:kit.damage*concentration,energy:kit.energy*concentration,penetration:(kit.penetration||0)*Math.sqrt(concentration)});rows.set(type,rated);weaponBases.set(rated,kit);return rated;
+ }
  function tracking(type,kit,fallback=3){return kit?.pd||/^(pd|screen|flak)$/.test(kit?.kind||'')?fallback:Math.min(fallback,motion[type]?.tracking||fallback);}
  // Caliber is independent of hit points and class damage multipliers. A shot
  // still transfers its real momentum, at a mass appropriate to a starship.
@@ -11456,8 +11463,8 @@ globalThis.VFRapier=module.exports;})();
  function family(kind=''){return /rail|gauss|siege/i.test(kind)?'rail':/rocket|missile|torpedo|seeker/i.test(kind)?'missile':/beam|laser|lens/i.test(kind)?'beam':/plasma|bio|corros|disc|pulse|disrupt|crystal/i.test(kind)?'plasma':/autocannon|burst|flak|blaster|pd|screen/i.test(kind)?'rapid':/shell|round|kinetic|fort|canister/i.test(kind)?'kinetic':'exotic';}
  function definition(base,type){const p=profiles[type];if(!p)return base;let rows=cache.get(base);if(!rows){rows=new Map();cache.set(base,rows);}if(!rows.has(type))rows.set(type,Object.freeze({...base,hp:Math.round(base.hp*p.hull),combatHP:Math.round(base.hp*(yieldHull[type]||1)),v:base.v*p.speed,a:base.a*p.acceleration,turn:base.turn*p.turn,damage:base.damage,cd:base.cd*p.cycle,...(base.shield?{shield:base.shield*p.shieldCapacity}:{}),...(base.shieldRegen?{shieldRegen:base.shieldRegen*p.shieldRecovery}:{})}));return rows.get(type);}
  function magazine(type){return profiles[type]?.magazine||480;}
- function damageScale(kind,type){return families[family(kind)]*(profiles[type]?.damage||1);}
- function cycle(type,kind){return /^(pd|screen)$/.test(kind||'')?1:profiles[type]?.cycle||1;}
+ function damageScale(kind,type){return families[family(kind)]*(/^(pd|screen|flak)$/.test(kind||'')?1:profiles[type]?.damage||1);}
+ function cycle(type,kind){return /^(pd|screen|flak)$/.test(kind||'')?1:profiles[type]?.cycle||1;}
  function shotSpeed(speed,kind){return speed*(/pd|screen/.test(kind||'')?.8:/rail|gauss/.test(kind||'')?.72:/seeker|ramdrone/.test(kind||'')?.70:.62);}
  function targetBand(type){return type==='fighter'||type==='bomber'?[5,15]:type==='frigate'||type==='destroyer'?[15,45]:[45,120];}
  function refitStock(input,C){
@@ -11493,13 +11500,13 @@ globalThis.VFRapier=module.exports;})();
   }
   return C.normalize(bp);
  }
- return{VERSION,profiles,motion,salvos,salvo,tracking,projectileMasses,projectileMass,redundancy,families,family,definition,magazine,damageScale,cycle,shotSpeed,targetBand,refitStock};
+ return{VERSION,profiles,motion,salvos,salvo,salvoConcentrationLimit,weapon,tracking,projectileMasses,projectileMass,redundancy,families,family,definition,magazine,damageScale,cycle,shotSpeed,targetBand,refitStock};
 });
 
 </script>
 <script data-vf-module="js/51-simulation-core.js">
-/* Generated by tools/build_simulation_core.cjs. Source SHA-256: 442aa4c8bc1bbb52ea340cf610de8b4053e3eafabc200783bf269ad23468ca0b. */
-(function(root){'use strict';root.VFSimulationCore={sourceHash:"442aa4c8bc1bbb52ea340cf610de8b4053e3eafabc200783bf269ad23468ca0b",create(host){
+/* Generated by tools/build_simulation_core.cjs. Source SHA-256: 0434df82fe41fd5c2fef9793694090d24c67aaae074532ba93b44e1977a83563. */
+(function(root){'use strict';root.VFSimulationCore={sourceHash:"0434df82fe41fd5c2fef9793694090d24c67aaae074532ba93b44e1977a83563",create(host){
 if(!host?.api||!host.control||!host.surface||!host.storage)throw Error('A simulation host requires API, controls, surfaces and storage.');
 const CustomEvent=host.Event||class{constructor(type,options){this.type=type;this.detail=options?.detail;}};const window=globalThis,location={search:host.search||''},localStorage=host.storage,matchMedia=()=>({matches:host.reducedMotion===true});
 const root=host.api;
@@ -11557,7 +11564,7 @@ let fleetWarfareEnabled=fleetDefault;
 let fleetStances=['balanced','balanced'];
 const committedFleetEvents=[];
 let fleetEventSerial=0;
-const fleetPlanner=window.VFFleetTactics.create();
+const fleetPlanner=window.VFFleetTactics.create({weapon:(s,kit)=>{const rated=FleetBalance.weapon(s.type,kit);return{...rated,damage:rated.damage*FleetBalance.damageScale(rated.kind,s.type)};}});
 const fleetStats={hits:0,armorStops:0,penetrations:0,absorbedEnergy:0,spallEnergy:0,blastEnergy:0,blastAllocated:0};
 const WeaponFeel=window.VFWeaponFeel;
 const combatSamples=WeaponFeel.presentation();
@@ -12759,7 +12766,7 @@ function fireCleanBattery(s,m){
  if(c.next===c.count)delete m.cycle;return true;
 }
 function updateFleetMount(s,i,state,out,target,bp){
- const m=state.mounts[i],part=bp.parts[i],kit=Components.weapons[part.kind],salvo=FleetBalance.salvo(s.type,kit);if(!m)return;
+ const m=state.mounts[i],part=bp.parts[i],kit=FleetBalance.weapon(s.type,Components.weapons[part.kind]),salvo=FleetBalance.salvo(s.type,kit);if(!m)return;
  if(salvo&&!m.cycle&&!m.charging&&!m.burstLeft){
   const phase=(sim+(s.id%7)*.17-(i%4)*.14)%salvo.period;
   if(phase<0||phase>=salvo.window){
@@ -12772,7 +12779,7 @@ function updateFleetMount(s,i,state,out,target,bp){
  if(salvo&&state.shots>shots){m.cooldown=Math.max(m.cooldown,salvo.period-salvo.window-(kit.charge||0));}
 }
 function updateLivingMount(s,i,state,out,target,bp){
-   const mount=state.mounts[i];if(!mount)return;sampleMount(mount);const part=bp.parts[i],kit=Components.weapons[part.kind];if(!fleetWarfareEnabled&&blasterFighter(s)&&part.kind!=='fighterBlaster')return;const speed=kit.speed?pacedShotSpeed(kit.speed,kit.kind):100000;if(kit.expansion){updateSciFiMount(s,mount,part,i,kit);return;}if(kit.frontier){updateFrontierMount(s,mount,part,i,kit);return;}if(kit.exotic){updateExoticMount(s,mount,part,i,kit);return;}if(kit.saucer){updateSaucerMount(s,mount,part,i,kit);return;}if(weaponFeelEnabled)return updateCleanMount(s,i,state,out,target,bp,kit);mount.cooldown=Math.max(0,mount.cooldown-DT);mount.heat=Math.max(0,mount.heat-DT*(.4+out.cooling*.3));if(mount.beam)mount.beam.left=Math.max(0,mount.beam.left-DT);
+   const mount=state.mounts[i];if(!mount)return;sampleMount(mount);const part=bp.parts[i],kit=fleetWarfareEnabled?FleetBalance.weapon(s.type,Components.weapons[part.kind]):Components.weapons[part.kind];if(!fleetWarfareEnabled&&blasterFighter(s)&&part.kind!=='fighterBlaster')return;const speed=kit.speed?pacedShotSpeed(kit.speed,kit.kind):100000;if(kit.expansion){updateSciFiMount(s,mount,part,i,kit);return;}if(kit.frontier){updateFrontierMount(s,mount,part,i,kit);return;}if(kit.exotic){updateExoticMount(s,mount,part,i,kit);return;}if(kit.saucer){updateSaucerMount(s,mount,part,i,kit);return;}if(weaponFeelEnabled)return updateCleanMount(s,i,state,out,target,bp,kit);mount.cooldown=Math.max(0,mount.cooldown-DT);mount.heat=Math.max(0,mount.heat-DT*(.4+out.cooling*.3));if(mount.beam)mount.beam.left=Math.max(0,mount.beam.left-DT);
    if(!target||state.health[i]<.25||out.core<=0||out.bridge<=0||out.power<=0)return;const pose=componentMountPose(s,part),aim=aimVector(s,target,speed,pose.x,pose.y),heading=s.angle+part.rotation*Math.PI/2;
    mount.angle+=clamp(angdiff(aim.angle,mount.angle),-DT*3,DT*3);
    if(kit.arc<Math.PI&&Math.abs(angdiff(aim.angle,heading))>kit.arc)return;
@@ -19669,7 +19676,7 @@ function v2ValidateBattleBody(input,importLimits){
   const model=doc.templates[s.modelKey||s.team+':'+s.type],bp=model?.blueprint;
   for(const m of [...(s.componentState?.mounts||[]),...(s.arsenal?.mounts||[])])if(m?.feelShots!==undefined&&(incoming?.weaponFeel!==WeaponFeel.VERSION||!Array.isArray(m.feelShots)||m.feelShots.length<1||m.feelShots.length>4||m.feelShots.some((v,i)=>!Number.isFinite(v)||v<0||v>doc.savedAt.sim+1e-8||i&&v<m.feelShots[i-1])))throw Error('Invalid weapon recoil history.');
   const validateCycle=(m,kind,count,cost,options={})=>{if(m?.cycle===undefined)return;const c=m.cycle,expected=WeaponFeel.schedule(kind,count,options);if(incoming?.weaponFeel!==WeaponFeel.VERSION||!WeaponFeel.validCycle(c,kind,count,doc.savedAt.sim)||JSON.stringify(c.offsets)!==JSON.stringify(expected)||!Number.isFinite(c.paid)||Math.abs(c.paid-cost/count*c.next)>1e-7||!targetShips.has(c.target)||targetShips.get(c.target).team===s.team)throw Error('Invalid pending weapon cycle.');};
-  for(let i=0;i<(s.componentState?.mounts.length||0);i++){const part=bp.parts[i],kit=Components.weapons[part.kind],m=s.componentState.mounts[i];if(m?.cycle&&(kit?.expansion||kit?.frontier||kit?.exotic||kit?.saucer||!kit))throw Error('This installed weapon owns a specialist firing controller.');if(kit)validateCycle(m,part.kind,kit.pellets||1,kit.energy,{simultaneous:/canister|shotgun|flechette/.test(part.kind+' '+kit.kind)});}
+  for(let i=0;i<(s.componentState?.mounts.length||0);i++){const part=bp.parts[i],base=Components.weapons[part.kind],kit=incoming?.fleetWarfare===FleetBalance.VERSION?FleetBalance.weapon(s.type,base):base,m=s.componentState.mounts[i];if(m?.cycle&&(kit?.expansion||kit?.frontier||kit?.exotic||kit?.saucer||!kit))throw Error('This installed weapon owns a specialist firing controller.');if(kit)validateCycle(m,part.kind,kit.pellets||1,kit.energy,{simultaneous:/canister|shotgun|flechette/.test(part.kind+' '+kit.kind)});}
   for(const m of s.arsenal?.mounts||[]){if(!m.cycle)continue;if(m.kind!=='main'||!bp)throw Error('Invalid native weapon cycle owner.');const part=bp.parts[m.componentPart],weapon=armamentFor({...s,model:{...model,blueprint:bp}},part),cfg=terranLoadout(s.factionKey,s.type),kit=Components.weapons[part?.kind];if(!cfg||!kit||weapon.beam)throw Error('Invalid native firing cycle.');validateCycle(m,weapon.kind,cfg.barrels,kit.energy,{simultaneous:/canister|shotgun|flechette/.test(weapon.kind)});}
  }
  // Fragment capacities are proportional to their original live voxel count.
@@ -19837,7 +19844,7 @@ root.__presentation={get enabled(){return Visual.enabled;},set enabled(v){Visual
 root.__v3=root.__v2;
 root.__shipyard={
  version:Components.VERSION,catalog:Components.catalog,
- weaponInfo(type,part){const kit=Components.weapons[part];if(!kit)return null;const salvo=fleetWarfareEnabled?FleetBalance.salvo(type,kit):null;return{damage:kit.damage*(fleetWarfareEnabled?FleetBalance.damageScale(kit.kind,type):1),energy:kit.energy,cycle:kit.cd*pacedCycle({type},kit.kind),pellets:kit.pellets||1,...(salvo?{salvo:{...salvo}}:{})};},
+ weaponInfo(type,part){const base=Components.weapons[part];if(!base)return null;const kit=fleetWarfareEnabled?FleetBalance.weapon(type,base):base,salvo=fleetWarfareEnabled?FleetBalance.salvo(type,kit):null;return{damage:kit.damage*(fleetWarfareEnabled?FleetBalance.damageScale(kit.kind,type):1),energy:kit.energy,cycle:kit.cd*pacedCycle({type},kit.kind),pellets:kit.pellets||1,...(salvo?{salvo:{...salvo}}:{})};},
  rating(blueprint,team=0){const definition=componentDefinition(blueprint,team),out=Components.outputs(blueprint),profile=fleetWarfareEnabled?FleetBalance.profiles[blueprint.shipClass]:null;return{hull:definition.hp,magazine:fleetWarfareEnabled?FleetBalance.magazine(blueprint.shipClass):WeaponFeel.magazine(blueprint.shipClass,enduranceEnabled),generation:out.generation*(profile?.energyGeneration||1),capacity:(out.battery+40)*(profile?.energyCapacity||1)};},
  fighterBlasters(){return !fleetWarfareEnabled&&fighterBlastersEnabled&&gameEdition==='v3';},
  validate:validateComponentDesign,
@@ -20079,7 +20086,7 @@ const V2Core=window.VF2Core,V2Assets=window.VF2Assets,Components=window.VFCompon
 let gameEdition='v3',battleSeed=null,v2WingIndex=null,v2MachineIndex=null,thrusterPhysics=true,battlePacing=true,warshipCombat=true,frontlineCommitment=true,frontlineNavigationCache=null,doctrineCommitment=true,doctrineNavigationCache=null,teamworkCommitment=true,teamworkNavigationCache=null,damagePresentation=true,armamentRefit=true,compactFighters=true;
 const Visual=window.VFCombatPresentation;let refinedFlight=false,combatPresentation=true,renderFraction=1;
 const livingDefault=!new URLSearchParams(location.search).has('legacy');
-const FleetBalance=window.VFFleetBalance,LayeredDamage=window.VFLayeredDamage;const fleetDefault=livingDefault&&!new URLSearchParams(location.search).has('clean');let fleetWarfareEnabled=fleetDefault,fleetStances=['balanced','balanced'];const committedFleetEvents=[];let fleetEventSerial=0;const fleetPlanner=window.VFFleetTactics.create(),fleetStats={hits:0,armorStops:0,penetrations:0,absorbedEnergy:0,spallEnergy:0,blastEnergy:0,blastAllocated:0};
+const FleetBalance=window.VFFleetBalance,LayeredDamage=window.VFLayeredDamage;const fleetDefault=livingDefault&&!new URLSearchParams(location.search).has('clean');let fleetWarfareEnabled=fleetDefault,fleetStances=['balanced','balanced'];const committedFleetEvents=[];let fleetEventSerial=0;const fleetPlanner=window.VFFleetTactics.create({weapon:(s,kit)=>{const rated=FleetBalance.weapon(s.type,kit);return{...rated,damage:rated.damage*FleetBalance.damageScale(rated.kind,s.type)};}}),fleetStats={hits:0,armorStops:0,penetrations:0,absorbedEnergy:0,spallEnergy:0,blastEnergy:0,blastAllocated:0};
 const WeaponFeel=window.VFWeaponFeel,combatSamples=WeaponFeel.presentation(),mountSamples=new WeakMap();
 let weaponFeelEnabled=livingDefault,enduranceEnabled=livingDefault&&!fleetDefault,cleanVisuals=livingDefault,presentationTime=0;
 const damageSamples=new WeakMap(),shieldViews=new WeakMap();
@@ -21258,7 +21265,7 @@ function fireCleanBattery(s,m){
 // Installed capital batteries fire a coordinated wave, then really reload.
 // Existing burst/charge state completes normally and pays at each emission.
 function updateFleetMount(s,i,state,out,target,bp){
- const m=state.mounts[i],part=bp.parts[i],kit=Components.weapons[part.kind],salvo=FleetBalance.salvo(s.type,kit);if(!m)return;
+ const m=state.mounts[i],part=bp.parts[i],kit=FleetBalance.weapon(s.type,Components.weapons[part.kind]),salvo=FleetBalance.salvo(s.type,kit);if(!m)return;
  if(salvo&&!m.cycle&&!m.charging&&!m.burstLeft){
   const phase=(sim+(s.id%7)*.17-(i%4)*.14)%salvo.period;
   if(phase<0||phase>=salvo.window){
@@ -21271,7 +21278,7 @@ function updateFleetMount(s,i,state,out,target,bp){
  if(salvo&&state.shots>shots){m.cooldown=Math.max(m.cooldown,salvo.period-salvo.window-(kit.charge||0));}
 }
 function updateLivingMount(s,i,state,out,target,bp){
-   const mount=state.mounts[i];if(!mount)return;sampleMount(mount);const part=bp.parts[i],kit=Components.weapons[part.kind];if(!fleetWarfareEnabled&&blasterFighter(s)&&part.kind!=='fighterBlaster')return;const speed=kit.speed?pacedShotSpeed(kit.speed,kit.kind):100000;if(kit.expansion){updateSciFiMount(s,mount,part,i,kit);return;}if(kit.frontier){updateFrontierMount(s,mount,part,i,kit);return;}if(kit.exotic){updateExoticMount(s,mount,part,i,kit);return;}if(kit.saucer){updateSaucerMount(s,mount,part,i,kit);return;}if(weaponFeelEnabled)return updateCleanMount(s,i,state,out,target,bp,kit);mount.cooldown=Math.max(0,mount.cooldown-DT);mount.heat=Math.max(0,mount.heat-DT*(.4+out.cooling*.3));if(mount.beam)mount.beam.left=Math.max(0,mount.beam.left-DT);
+   const mount=state.mounts[i];if(!mount)return;sampleMount(mount);const part=bp.parts[i],kit=fleetWarfareEnabled?FleetBalance.weapon(s.type,Components.weapons[part.kind]):Components.weapons[part.kind];if(!fleetWarfareEnabled&&blasterFighter(s)&&part.kind!=='fighterBlaster')return;const speed=kit.speed?pacedShotSpeed(kit.speed,kit.kind):100000;if(kit.expansion){updateSciFiMount(s,mount,part,i,kit);return;}if(kit.frontier){updateFrontierMount(s,mount,part,i,kit);return;}if(kit.exotic){updateExoticMount(s,mount,part,i,kit);return;}if(kit.saucer){updateSaucerMount(s,mount,part,i,kit);return;}if(weaponFeelEnabled)return updateCleanMount(s,i,state,out,target,bp,kit);mount.cooldown=Math.max(0,mount.cooldown-DT);mount.heat=Math.max(0,mount.heat-DT*(.4+out.cooling*.3));if(mount.beam)mount.beam.left=Math.max(0,mount.beam.left-DT);
    if(!target||state.health[i]<.25||out.core<=0||out.bridge<=0||out.power<=0)return;const pose=componentMountPose(s,part),aim=aimVector(s,target,speed,pose.x,pose.y),heading=s.angle+part.rotation*Math.PI/2;
    mount.angle+=clamp(angdiff(aim.angle,mount.angle),-DT*3,DT*3);
    if(kit.arc<Math.PI&&Math.abs(angdiff(aim.angle,heading))>kit.arc)return;
@@ -28900,7 +28907,7 @@ function v2ValidateBattleBody(input,importLimits){
   const model=doc.templates[s.modelKey||s.team+':'+s.type],bp=model?.blueprint;
   for(const m of [...(s.componentState?.mounts||[]),...(s.arsenal?.mounts||[])])if(m?.feelShots!==undefined&&(incoming?.weaponFeel!==WeaponFeel.VERSION||!Array.isArray(m.feelShots)||m.feelShots.length<1||m.feelShots.length>4||m.feelShots.some((v,i)=>!Number.isFinite(v)||v<0||v>doc.savedAt.sim+1e-8||i&&v<m.feelShots[i-1])))throw Error('Invalid weapon recoil history.');
   const validateCycle=(m,kind,count,cost,options={})=>{if(m?.cycle===undefined)return;const c=m.cycle,expected=WeaponFeel.schedule(kind,count,options);if(incoming?.weaponFeel!==WeaponFeel.VERSION||!WeaponFeel.validCycle(c,kind,count,doc.savedAt.sim)||JSON.stringify(c.offsets)!==JSON.stringify(expected)||!Number.isFinite(c.paid)||Math.abs(c.paid-cost/count*c.next)>1e-7||!targetShips.has(c.target)||targetShips.get(c.target).team===s.team)throw Error('Invalid pending weapon cycle.');};
-  for(let i=0;i<(s.componentState?.mounts.length||0);i++){const part=bp.parts[i],kit=Components.weapons[part.kind],m=s.componentState.mounts[i];if(m?.cycle&&(kit?.expansion||kit?.frontier||kit?.exotic||kit?.saucer||!kit))throw Error('This installed weapon owns a specialist firing controller.');if(kit)validateCycle(m,part.kind,kit.pellets||1,kit.energy,{simultaneous:/canister|shotgun|flechette/.test(part.kind+' '+kit.kind)});}
+  for(let i=0;i<(s.componentState?.mounts.length||0);i++){const part=bp.parts[i],base=Components.weapons[part.kind],kit=incoming?.fleetWarfare===FleetBalance.VERSION?FleetBalance.weapon(s.type,base):base,m=s.componentState.mounts[i];if(m?.cycle&&(kit?.expansion||kit?.frontier||kit?.exotic||kit?.saucer||!kit))throw Error('This installed weapon owns a specialist firing controller.');if(kit)validateCycle(m,part.kind,kit.pellets||1,kit.energy,{simultaneous:/canister|shotgun|flechette/.test(part.kind+' '+kit.kind)});}
   for(const m of s.arsenal?.mounts||[]){if(!m.cycle)continue;if(m.kind!=='main'||!bp)throw Error('Invalid native weapon cycle owner.');const part=bp.parts[m.componentPart],weapon=armamentFor({...s,model:{...model,blueprint:bp}},part),cfg=terranLoadout(s.factionKey,s.type),kit=Components.weapons[part?.kind];if(!cfg||!kit||weapon.beam)throw Error('Invalid native firing cycle.');validateCycle(m,weapon.kind,cfg.barrels,kit.energy,{simultaneous:/canister|shotgun|flechette/.test(weapon.kind)});}
  }
  // Fragment capacities are proportional to their original live voxel count.
@@ -29075,7 +29082,7 @@ root.__presentation={get enabled(){return Visual.enabled;},set enabled(v){Visual
 root.__v3=root.__v2;
 root.__shipyard={
  version:Components.VERSION,catalog:Components.catalog,
- weaponInfo(type,part){const kit=Components.weapons[part];if(!kit)return null;const salvo=fleetWarfareEnabled?FleetBalance.salvo(type,kit):null;return{damage:kit.damage*(fleetWarfareEnabled?FleetBalance.damageScale(kit.kind,type):1),energy:kit.energy,cycle:kit.cd*pacedCycle({type},kit.kind),pellets:kit.pellets||1,...(salvo?{salvo:{...salvo}}:{})};},
+ weaponInfo(type,part){const base=Components.weapons[part];if(!base)return null;const kit=fleetWarfareEnabled?FleetBalance.weapon(type,base):base,salvo=fleetWarfareEnabled?FleetBalance.salvo(type,kit):null;return{damage:kit.damage*(fleetWarfareEnabled?FleetBalance.damageScale(kit.kind,type):1),energy:kit.energy,cycle:kit.cd*pacedCycle({type},kit.kind),pellets:kit.pellets||1,...(salvo?{salvo:{...salvo}}:{})};},
  rating(blueprint,team=0){const definition=componentDefinition(blueprint,team),out=Components.outputs(blueprint),profile=fleetWarfareEnabled?FleetBalance.profiles[blueprint.shipClass]:null;return{hull:definition.hp,magazine:fleetWarfareEnabled?FleetBalance.magazine(blueprint.shipClass):WeaponFeel.magazine(blueprint.shipClass,enduranceEnabled),generation:out.generation*(profile?.energyGeneration||1),capacity:(out.battery+40)*(profile?.energyCapacity||1)};},
  fighterBlasters(){return !fleetWarfareEnabled&&fighterBlastersEnabled&&gameEdition==='v3';},
  validate:validateComponentDesign,

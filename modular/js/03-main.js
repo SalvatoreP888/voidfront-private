@@ -9,7 +9,7 @@ const V2Core=window.VF2Core,V2Assets=window.VF2Assets,Components=window.VFCompon
 let gameEdition='v3',battleSeed=null,v2WingIndex=null,v2MachineIndex=null,thrusterPhysics=true,battlePacing=true,warshipCombat=true,frontlineCommitment=true,frontlineNavigationCache=null,doctrineCommitment=true,doctrineNavigationCache=null,teamworkCommitment=true,teamworkNavigationCache=null,damagePresentation=true,armamentRefit=true,compactFighters=true;
 const Visual=window.VFCombatPresentation;let refinedFlight=false,combatPresentation=true,renderFraction=1;
 const livingDefault=!new URLSearchParams(location.search).has('legacy');
-const FleetBalance=window.VFFleetBalance,LayeredDamage=window.VFLayeredDamage;const fleetDefault=livingDefault&&!new URLSearchParams(location.search).has('clean');let fleetWarfareEnabled=fleetDefault,fleetStances=['balanced','balanced'];const committedFleetEvents=[];let fleetEventSerial=0;const fleetPlanner=window.VFFleetTactics.create(),fleetStats={hits:0,armorStops:0,penetrations:0,absorbedEnergy:0,spallEnergy:0,blastEnergy:0,blastAllocated:0};
+const FleetBalance=window.VFFleetBalance,LayeredDamage=window.VFLayeredDamage;const fleetDefault=livingDefault&&!new URLSearchParams(location.search).has('clean');let fleetWarfareEnabled=fleetDefault,fleetStances=['balanced','balanced'];const committedFleetEvents=[];let fleetEventSerial=0;const fleetPlanner=window.VFFleetTactics.create({weapon:(s,kit)=>{const rated=FleetBalance.weapon(s.type,kit);return{...rated,damage:rated.damage*FleetBalance.damageScale(rated.kind,s.type)};}}),fleetStats={hits:0,armorStops:0,penetrations:0,absorbedEnergy:0,spallEnergy:0,blastEnergy:0,blastAllocated:0};
 const WeaponFeel=window.VFWeaponFeel,combatSamples=WeaponFeel.presentation(),mountSamples=new WeakMap();
 let weaponFeelEnabled=livingDefault,enduranceEnabled=livingDefault&&!fleetDefault,cleanVisuals=livingDefault,presentationTime=0;
 const damageSamples=new WeakMap(),shieldViews=new WeakMap();
@@ -1188,7 +1188,7 @@ function fireCleanBattery(s,m){
 // Installed capital batteries fire a coordinated wave, then really reload.
 // Existing burst/charge state completes normally and pays at each emission.
 function updateFleetMount(s,i,state,out,target,bp){
- const m=state.mounts[i],part=bp.parts[i],kit=Components.weapons[part.kind],salvo=FleetBalance.salvo(s.type,kit);if(!m)return;
+ const m=state.mounts[i],part=bp.parts[i],kit=FleetBalance.weapon(s.type,Components.weapons[part.kind]),salvo=FleetBalance.salvo(s.type,kit);if(!m)return;
  if(salvo&&!m.cycle&&!m.charging&&!m.burstLeft){
   const phase=(sim+(s.id%7)*.17-(i%4)*.14)%salvo.period;
   if(phase<0||phase>=salvo.window){
@@ -1201,7 +1201,7 @@ function updateFleetMount(s,i,state,out,target,bp){
  if(salvo&&state.shots>shots){m.cooldown=Math.max(m.cooldown,salvo.period-salvo.window-(kit.charge||0));}
 }
 function updateLivingMount(s,i,state,out,target,bp){
-   const mount=state.mounts[i];if(!mount)return;sampleMount(mount);const part=bp.parts[i],kit=Components.weapons[part.kind];if(!fleetWarfareEnabled&&blasterFighter(s)&&part.kind!=='fighterBlaster')return;const speed=kit.speed?pacedShotSpeed(kit.speed,kit.kind):100000;if(kit.expansion){updateSciFiMount(s,mount,part,i,kit);return;}if(kit.frontier){updateFrontierMount(s,mount,part,i,kit);return;}if(kit.exotic){updateExoticMount(s,mount,part,i,kit);return;}if(kit.saucer){updateSaucerMount(s,mount,part,i,kit);return;}if(weaponFeelEnabled)return updateCleanMount(s,i,state,out,target,bp,kit);mount.cooldown=Math.max(0,mount.cooldown-DT);mount.heat=Math.max(0,mount.heat-DT*(.4+out.cooling*.3));if(mount.beam)mount.beam.left=Math.max(0,mount.beam.left-DT);
+   const mount=state.mounts[i];if(!mount)return;sampleMount(mount);const part=bp.parts[i],kit=fleetWarfareEnabled?FleetBalance.weapon(s.type,Components.weapons[part.kind]):Components.weapons[part.kind];if(!fleetWarfareEnabled&&blasterFighter(s)&&part.kind!=='fighterBlaster')return;const speed=kit.speed?pacedShotSpeed(kit.speed,kit.kind):100000;if(kit.expansion){updateSciFiMount(s,mount,part,i,kit);return;}if(kit.frontier){updateFrontierMount(s,mount,part,i,kit);return;}if(kit.exotic){updateExoticMount(s,mount,part,i,kit);return;}if(kit.saucer){updateSaucerMount(s,mount,part,i,kit);return;}if(weaponFeelEnabled)return updateCleanMount(s,i,state,out,target,bp,kit);mount.cooldown=Math.max(0,mount.cooldown-DT);mount.heat=Math.max(0,mount.heat-DT*(.4+out.cooling*.3));if(mount.beam)mount.beam.left=Math.max(0,mount.beam.left-DT);
    if(!target||state.health[i]<.25||out.core<=0||out.bridge<=0||out.power<=0)return;const pose=componentMountPose(s,part),aim=aimVector(s,target,speed,pose.x,pose.y),heading=s.angle+part.rotation*Math.PI/2;
    mount.angle+=clamp(angdiff(aim.angle,mount.angle),-DT*3,DT*3);
    if(kit.arc<Math.PI&&Math.abs(angdiff(aim.angle,heading))>kit.arc)return;
@@ -8830,7 +8830,7 @@ function v2ValidateBattleBody(input,importLimits){
   const model=doc.templates[s.modelKey||s.team+':'+s.type],bp=model?.blueprint;
   for(const m of [...(s.componentState?.mounts||[]),...(s.arsenal?.mounts||[])])if(m?.feelShots!==undefined&&(incoming?.weaponFeel!==WeaponFeel.VERSION||!Array.isArray(m.feelShots)||m.feelShots.length<1||m.feelShots.length>4||m.feelShots.some((v,i)=>!Number.isFinite(v)||v<0||v>doc.savedAt.sim+1e-8||i&&v<m.feelShots[i-1])))throw Error('Invalid weapon recoil history.');
   const validateCycle=(m,kind,count,cost,options={})=>{if(m?.cycle===undefined)return;const c=m.cycle,expected=WeaponFeel.schedule(kind,count,options);if(incoming?.weaponFeel!==WeaponFeel.VERSION||!WeaponFeel.validCycle(c,kind,count,doc.savedAt.sim)||JSON.stringify(c.offsets)!==JSON.stringify(expected)||!Number.isFinite(c.paid)||Math.abs(c.paid-cost/count*c.next)>1e-7||!targetShips.has(c.target)||targetShips.get(c.target).team===s.team)throw Error('Invalid pending weapon cycle.');};
-  for(let i=0;i<(s.componentState?.mounts.length||0);i++){const part=bp.parts[i],kit=Components.weapons[part.kind],m=s.componentState.mounts[i];if(m?.cycle&&(kit?.expansion||kit?.frontier||kit?.exotic||kit?.saucer||!kit))throw Error('This installed weapon owns a specialist firing controller.');if(kit)validateCycle(m,part.kind,kit.pellets||1,kit.energy,{simultaneous:/canister|shotgun|flechette/.test(part.kind+' '+kit.kind)});}
+  for(let i=0;i<(s.componentState?.mounts.length||0);i++){const part=bp.parts[i],base=Components.weapons[part.kind],kit=incoming?.fleetWarfare===FleetBalance.VERSION?FleetBalance.weapon(s.type,base):base,m=s.componentState.mounts[i];if(m?.cycle&&(kit?.expansion||kit?.frontier||kit?.exotic||kit?.saucer||!kit))throw Error('This installed weapon owns a specialist firing controller.');if(kit)validateCycle(m,part.kind,kit.pellets||1,kit.energy,{simultaneous:/canister|shotgun|flechette/.test(part.kind+' '+kit.kind)});}
   for(const m of s.arsenal?.mounts||[]){if(!m.cycle)continue;if(m.kind!=='main'||!bp)throw Error('Invalid native weapon cycle owner.');const part=bp.parts[m.componentPart],weapon=armamentFor({...s,model:{...model,blueprint:bp}},part),cfg=terranLoadout(s.factionKey,s.type),kit=Components.weapons[part?.kind];if(!cfg||!kit||weapon.beam)throw Error('Invalid native firing cycle.');validateCycle(m,weapon.kind,cfg.barrels,kit.energy,{simultaneous:/canister|shotgun|flechette/.test(weapon.kind)});}
  }
  // Fragment capacities are proportional to their original live voxel count.
@@ -9005,7 +9005,7 @@ root.__presentation={get enabled(){return Visual.enabled;},set enabled(v){Visual
 root.__v3=root.__v2;
 root.__shipyard={
  version:Components.VERSION,catalog:Components.catalog,
- weaponInfo(type,part){const kit=Components.weapons[part];if(!kit)return null;const salvo=fleetWarfareEnabled?FleetBalance.salvo(type,kit):null;return{damage:kit.damage*(fleetWarfareEnabled?FleetBalance.damageScale(kit.kind,type):1),energy:kit.energy,cycle:kit.cd*pacedCycle({type},kit.kind),pellets:kit.pellets||1,...(salvo?{salvo:{...salvo}}:{})};},
+ weaponInfo(type,part){const base=Components.weapons[part];if(!base)return null;const kit=fleetWarfareEnabled?FleetBalance.weapon(type,base):base,salvo=fleetWarfareEnabled?FleetBalance.salvo(type,kit):null;return{damage:kit.damage*(fleetWarfareEnabled?FleetBalance.damageScale(kit.kind,type):1),energy:kit.energy,cycle:kit.cd*pacedCycle({type},kit.kind),pellets:kit.pellets||1,...(salvo?{salvo:{...salvo}}:{})};},
  rating(blueprint,team=0){const definition=componentDefinition(blueprint,team),out=Components.outputs(blueprint),profile=fleetWarfareEnabled?FleetBalance.profiles[blueprint.shipClass]:null;return{hull:definition.hp,magazine:fleetWarfareEnabled?FleetBalance.magazine(blueprint.shipClass):WeaponFeel.magazine(blueprint.shipClass,enduranceEnabled),generation:out.generation*(profile?.energyGeneration||1),capacity:(out.battery+40)*(profile?.energyCapacity||1)};},
  fighterBlasters(){return !fleetWarfareEnabled&&fighterBlastersEnabled&&gameEdition==='v3';},
  validate:validateComponentDesign,

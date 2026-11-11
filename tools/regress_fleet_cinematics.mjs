@@ -26,24 +26,29 @@ try{
  check('A real capital builds angular momentum over seconds, respects its force limits, and remains much slower than a fighter');
  report.salvos=await page.evaluate(async()=>{
   const g=vf(),rules=g.__v3.defaultRules();await g.__v3.start({...g.__v3.configuration(),rules,map:'open-space',defender:'aegis',attacker:'machine',seed:54054,production:false,reinforceDefender:false,reinforceAttacker:false,scene:{version:1,formation:'line',distance:1200,teams:['aegis','machine'].map(f=>[{blueprint:g.__shipyard.presetForRules(f,'battleship',rules),count:1}])}});g.__studio.pause(true);
-  const t=g.__test,st=t.state(),[ship,target]=st.ships;ship.x=ship.px=70000;ship.y=ship.py=42000;target.x=target.px=70800;target.y=target.py=42000;
+  const t=g.__test,st=t.state();let [ship,target]=st.ships;ship.x=ship.px=70000;ship.y=ship.py=42000;target.x=target.px=70800;target.y=target.py=42000;
   for(const s of [ship,target]){s.warp=0;s.transit=null;s.homeStart=null;s.vx=s.vy=s.driveOmega=s.impactSpin=0;s.angle=s.team?Math.PI:0;s.target=s===ship?target:ship;s.order={kind:'hold',x:s.x,y:s.y};s.scan=10000;for(const m of s.componentState.mounts)if(m){m.angle=s.angle;m.cooldown=0;}}
   // The opposing ship is a physical obstruction/target but its weapons hold
   // fire. Nothing replaces the firing ship's real ammunition or energy.
   for(const m of target.componentState.mounts)if(m)m.cooldown=1000;t.refreshSpatialIndex();
   const before={vx:ship.vx,vy:ship.vy,mass:ship.bodyMass,reserve:ship.catastrophe.magazines.reduce((n,m)=>n+m.reserve,0)};
   for(let n=0;n<180&&ship.componentState.shots===0;n++)t.step(1);const launched=t.state().rounds.filter(p=>p.source===ship.id),impulse=launched.reduce((q,p)=>({x:q.x+p.mass*(p.vx-p.launchVx),y:q.y+p.mass*(p.vy-p.launchVy)}),{x:0,y:0});
-  const recoil={rounds:launched.length,mass:before.mass,deltaVx:ship.vx-before.vx,deltaVy:ship.vy-before.vy,impulse};
+  const recoil={rounds:launched.length,calibers:launched.map(p=>({kind:p.kind,mass:p.mass,damage:p.damage})),mass:before.mass,deltaVx:ship.vx-before.vx,deltaVy:ship.vy-before.vy,impulse};
+  const pendingMount=ship.componentState.mounts.find(m=>m?.cycle?.next>0),pending=pendingMount?{paid:pendingMount.cycle.paid,next:pendingMount.cycle.next,count:pendingMount.cycle.count}:null,checkpoint=await g.__v3.capture();
+  t.step(120);const expected=await g.__v3.capture();await g.__v3.load(checkpoint);t.step(120);const actual=await g.__v3.capture(),canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v,continuation=JSON.stringify(canonical(expected))===JSON.stringify(canonical(actual));
+  if(!continuation){window.__pendingCycleDifference={expected,actual};}await g.__v3.load(checkpoint);ship=t.state().ships.find(s=>s.id===ship.id);
   const primary=ship.model.blueprint.parts.flatMap((p,i)=>{const k=VFComponents.weapons[p.kind];return k&&!k.pd&&!/^(pd|screen|flak)$/.test(k.kind)?[i]:[]}),last=primary.map(i=>ship.componentState.mounts[i].lastShot),events=[{time:t.state().sim,mounts:primary.filter(i=>ship.componentState.mounts[i].lastShot===t.state().sim)}];let shots=ship.componentState.shots;
   for(let n=0;n<1800;n++){t.step(1);const mounts=[];primary.forEach((i,k)=>{const now=ship.componentState.mounts[i].lastShot;if(now!==last[k]){mounts.push(i);last[k]=now;}});if(mounts.length)events.push({time:t.state().sim,mounts});shots=ship.componentState.shots;}
   let longestGap=0;for(let i=1;i<events.length;i++)longestGap=Math.max(longestGap,events[i].time-events[i-1].time);
-  return{recoil,events,longestGap,diagnostic:{output:ship.componentState.output,guns:ship.model.blueprint.parts.flatMap((p,i)=>VFComponents.weapons[p.kind]?[{kind:p.kind,kit:VFComponents.weapons[p.kind],mount:ship.componentState.mounts[i],health:ship.componentState.health[i]}]:[])},alive:ship.alive,finite:t.invariants().finite,spent:before.reserve-ship.catastrophe.magazines.reduce((n,m)=>n+m.reserve,0),shots};
+  return{recoil,pending,continuation,events,longestGap,diagnostic:{output:ship.componentState.output,guns:ship.model.blueprint.parts.flatMap((p,i)=>VFComponents.weapons[p.kind]?[{kind:p.kind,kit:VFComponents.weapons[p.kind],mount:ship.componentState.mounts[i],health:ship.componentState.health[i]}]:[])},alive:ship.alive,finite:t.invariants().finite,spent:before.reserve-ship.catastrophe.magazines.reduce((n,m)=>n+m.reserve,0),shots};
  });
  fs.writeFileSync(path.join(out,'cinematics.json'),JSON.stringify(report,null,2)+'\n');
  const kick=report.salvos.recoil;assert(kick.rounds>0);assert(Math.hypot(kick.deltaVx,kick.deltaVy)<.03);
  assert(Math.abs(kick.deltaVx*kick.mass+kick.impulse.x)<.0001);assert(Math.abs(kick.deltaVy*kick.mass+kick.impulse.y)<.0001);
  check('A paid capital volley conserves projectile momentum with negligible hull kickback');
+ assert(kick.calibers.some(p=>p.kind==='flak'&&p.damage>0&&p.damage<15));check('Capital point defense keeps its own caliber output instead of the main-battery class boost');
  assert(report.salvos.finite&&report.salvos.alive&&report.salvos.spent>0&&report.salvos.events.length>=3&&report.salvos.longestGap>=5);
  check('Installed capital batteries fire real paid salvos with a visible reload interval');
+ assert(report.salvos.pending?.next>0&&report.salvos.continuation);check('A partially paid capital burst restores its rated energy, solver and complete future exactly');
  assert.deepEqual(errors,[]);check('No browser errors');fs.writeFileSync(path.join(out,'cinematics.json'),JSON.stringify(report,null,2)+'\n');
 }finally{await browser.close();}

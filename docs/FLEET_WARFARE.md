@@ -93,9 +93,15 @@ stations use a saved approach bearing instead of orbiting a moving offset.
 
 Conventional capital batteries coordinate firing windows and then reload.
 Battleships use an 11-second battery cycle with a 2.1-second firing window;
-cruisers use 8/1.8 seconds. Actual bursts and charges finish normally and pay
-for each emitted shot. Point defense, fighter weapons, beams and specialized
-continuous controllers retain their own cycles. Shipyard reads the same policy.
+cruisers use 8/1.8 seconds. Conventional battery output is concentrated into
+these salvos, with class limits of 4× for frigates/cruisers, 6× for destroyers
+and 8× for larger hulls (spinal artillery retains 4×), with matching energy cost.
+Larger autocannon installations fire heavier shell contacts. Faction-specific
+controllers retain their own weapon ratings. Actual bursts and charges finish
+normally and pay for each emitted shot. Point defense, fighter weapons, beams and specialized
+continuous controllers retain their own cycles. Point defense retains its own
+caliber output; it does not inherit the primary battery’s class damage boost.
+Shipyard and equipment-based fleet planning read the same weapon policy.
 Projectile caliber mass is independent of damage and class damage scaling;
 real launch-relative momentum remains conserved without exaggerated hull kick.
 First contact includes battleships, cruisers, escorts and fighter wings at 1×.
