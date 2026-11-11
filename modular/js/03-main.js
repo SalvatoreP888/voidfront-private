@@ -1032,7 +1032,13 @@ function ensureSciFiRuntime(){
   impulse(b,h){impactImpulse(b,h.x,h.y,h.jx,h.jy);},
   damageCell(b,i,loss){const v=sciFiEditable(b),before=v.hp[i];v.hp[i]=Math.max(0,before-loss);if(v.hp[i]===0)v.mat[i]=0;return before-v.hp[i];},
   repairCell(b,i,gain){const v=sciFiEditable(b),before=v.hp[i];if(v.mat[i])v.hp[i]=Math.min(b.model.hp[i],before+gain);return v.hp[i]-before;},
-  changed(b){refreshSystems(b);updateMassProperties(b);if(b.componentState)refreshComponentShip(b,true);},
+  materialChanged(b,change){
+   if(!fleetWarfareEnabled){updateMassProperties(b);refreshComponentShip(b,true);refreshSystems(b);updateMassProperties(b);if(b.componentState)refreshComponentShip(b,true);return;}
+   let batch=damageBatch.get(b);if(!batch)damageBatch.set(b,batch={removed:0,x:b.x,y:b.y,by:b.damageBy??-1});batch.removed+=change.removed;batch.cause='material recovery';
+   // Resource tools have already committed occupancy and density. Keep their
+   // structural rebuild at the same boundary as impacts, before changing COM.
+   refreshSystems(b);markDamagePending(b);if(!fleetTickOpen)finishDamage(b);
+  },
   notifyOwnership(b,previous,source){if(b.team===1)selected.delete(b.id);b.escortId=source.id;b.retreating=false;b.aiVel=null;claims.delete(b.id);clearSteeringQueries();squadronIndex=null;pilotFormationCache=null;steeringKernel.observe(b);log(hullName(b)+' assimilated by '+hullName(source),b.team);},
   effect(e){sciFiArt.note({...e,time:sim});if(e.kind==='sci-fi-shield-drain'&&e.bodyId){const b=shipsById.get(e.bodyId);if(b&&e.amount>0)catastropheArt?.noteShieldImpact(b,shieldSector(b,e.x,e.y),e.x,e.y,sim);}}
  });

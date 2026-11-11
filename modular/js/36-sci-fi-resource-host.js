@@ -145,7 +145,8 @@
    if(v.top&&v.plane)for(let p=0;p<v.plane;p++){let z=(v.nz||1)-1;while(z>=0&&!v.mat[p+z*v.plane])z--;v.top[p]=z;}
    let count=0,totalHP=0;for(let i=0;i<v.mat.length;i++)if(v.mat[i]){count++;totalHP+=v.hp[i];}v.count=count;v.totalHP=totalHP;
    if(b.d?.hp&&b.model?.totalHP){b.hp=Math.max(0,Math.min(b.d.hp,totalHP/b.model.totalHP*b.d.hp));b.structure=count/Math.max(1,b.model.count);}
-   h.mass?.(b);h.refresh?.(b,true);h.changed?.(b,{removed,lostHP});
+   if(h.materialChanged)h.materialChanged(b,{removed,lostHP});
+   else{h.mass?.(b);h.refresh?.(b,true);h.changed?.(b,{removed,lostHP});}
   }
   function salvage(w,amount,options){
    if(!w?.alive||!w.isWreck||!finite(amount)||amount===0)return 0;const source=h.hull(w);if(!source?.mat||!source.hp)return 0;

@@ -81,4 +81,8 @@ check('Malformed local tool scopes and invalid drone roles cannot mutate physica
 check('Partial density and byte HP survive the existing save template codec with identical future resource work',()=>{
  const f=fixture(),b=toy(f,true);f.api.salvage(b,.235);const encoded=JSON.parse(JSON.stringify(Save._freeze.template(b.vox))),restored=Save._freeze.thawTemplate(encoded,()=>null),copy={...b,id:991,vox:restored};const a=f.api.salvage(b,.19),next=f.api.salvage(copy,.19);assert.equal(a,next);assert.deepEqual(Array.from(b.vox.hp),Array.from(copy.vox.hp));assert.deepEqual(Array.from(b.vox.componentDensity),Array.from(copy.vox.componentDensity));close(f.raw(b),f.raw(copy));
 });
+check('A material commit host receives removal counts before any mass or geometry refresh',()=>{
+ const f=fixture(),b=toy(f,true),calls=[];f.h.mass=()=>calls.push('mass');f.h.refresh=()=>calls.push('refresh');f.h.changed=()=>calls.push('changed');f.h.materialChanged=(body,change)=>calls.push({id:body.id,...change,count:body.vox.count,top:[...body.vox.top]});
+ close(f.api.salvage(b,1),1);assert.deepEqual(calls,[{id:b.id,removed:1,lostHP:100,count:1,top:[-1,0,-1]}]);
+});
 console.log(`Sci-fi resources: ${checks} finite physical conservation contracts passed.`);
