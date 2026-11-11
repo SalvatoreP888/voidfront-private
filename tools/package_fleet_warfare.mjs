@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import {execFileSync} from 'node:child_process';
+import assert from 'node:assert/strict';
+import {profileSteps} from './test-manifest.mjs';
 const output=path.resolve(process.env.VF_ARTIFACT_DIR||'/workspace/artifacts'),stage=path.join(output,'Voidfront_Fleet_Warfare_Verification');
 fs.mkdirSync(stage,{recursive:true});
 const read=p=>JSON.parse(fs.readFileSync(p,'utf8')),hash=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
@@ -13,14 +15,24 @@ if(stability.size!==2048||stability.cases.length!==2||stability.cases.some(c=>!c
 const releaseFile=process.env.VF_RELEASE_REPORT;if(!releaseFile)throw Error('Set VF_RELEASE_REPORT to the completed release runner run.json.');
 const release=read(releaseFile);if(release.result==='running')throw Error('Wait for the release runner to finish.');
 const manifest=read('tools/build_manifest.json');if(hash('modular/js/03-main.js')!==manifest.inputs['modular/js/03-main.js'])throw Error('Build manifest is stale.');
+for(const [file,expected]of Object.entries(manifest.inputs))assert.equal(hash(file),expected,'Stale release input: '+file);
+assert.equal(calibration.sourceHash,manifest.inputs['modular/js/03-main.js']);assert.deepEqual(calibration.buildManifest,manifest,'Calibration must use the released build inputs.');
+const roles=read(root+'/task-forces/task-forces.json');assert(roles.complete);assert.equal(roles.sourceHash,calibration.sourceHash);assert.deepEqual(roles.buildManifest,manifest);
+for(const measurement of [presented,stability]){assert.deepEqual(measurement.buildManifest,manifest,'Frame and stability measurements must use the released build.');assert(!measurement.failure);assert(measurement.cases.every(c=>c.complete&&c.final.finite&&c.errors.length===0));}
+for(const [file,expected]of Object.entries(manifest.inputs))assert.equal(release.sourceHashes[file],expected,'Release runner used a different input: '+file);
+assert.equal(release.sourceHashes[manifest.output.path],hash(manifest.output.path),'Release runner used a different standalone.');
+const footage=read(root+'/footage/footage.json');assert.deepEqual(footage.cases.map(c=>c.name),['before','after']);assert(footage.cases.every(c=>c.bytes>0&&c.errors.length===0&&c.final.tick>c.initial.tick));
+assert.deepEqual(release.steps.map(s=>s.id),profileSteps('release').map(s=>s.id),'Finish every release step before packaging.');
+const unexpected=release.steps.filter(s=>s.result==='failed'&&s.id!=='rust-kernel-build');if(unexpected.length)throw Error('Resolve release failures before packaging: '+unexpected.map(s=>s.id).join(', '));
 const sourceCommit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),files=[];
 function copy(source,target){const destination=path.join(stage,target);fs.mkdirSync(path.dirname(destination),{recursive:true});fs.copyFileSync(source,destination);files.push({path:target,bytes:fs.statSync(destination).size,sha256:hash(destination)});}
-for(const name of ['engine-milestone/milestone.json','presented-1024/benchmark.json','presented-1024-optimized/benchmark.json','presented-final/benchmark.json','stability-2048/benchmark.json','calibration-final/audit.json','calibration-final/calibration.json','calibration-final/summary.json','calibration-final/summary.md','footage/footage.json'])copy(root+'/'+name,name);
+for(const name of ['engine-milestone/milestone.json','presented-1024/benchmark.json','presented-1024-optimized/benchmark.json','presented-final/benchmark.json','stability-2048/benchmark.json','calibration-final/audit.json','calibration-final/calibration.json','calibration-final/summary.json','calibration-final/summary.md','task-forces/task-forces.json','calibration-pre-anchor-fix/calibration.json','calibration-pre-anchor-fix.log','footage/footage.json'])copy(root+'/'+name,name);
+for(const name of ['before.webm','after.webm','before.png','after.png'])copy(root+'/footage/'+name,'footage/'+name);
 for(const name of ['worker/worker-parity.json','failures/failures.json','gameplay/gameplay.json','frontend/frontend.json','portable/portable.json']){
  const current=path.join(path.dirname(releaseFile),path.basename(name));if(!fs.existsSync(current))throw Error('Missing final release evidence: '+current);copy(current,name);
 }
 for(const name of ['fleet-battle.png','ship-systems.png','fleet-orders.png','fleet-orders-mobile.png','encounter-setup.png','offline-worker.png','offline-blocked.png']){const current=path.join(path.dirname(releaseFile),name);if(fs.existsSync(current))copy(current,'screenshots/'+name);}
-for(const name of ['docs/FLEET_WARFARE.md','docs/FLEET_WARFARE_VERIFICATION.md','tools/build_manifest.json','tools/benchmark_fleet_warfare.mjs','tools/calibrate_fleet_warfare.mjs','tools/report_fleet_calibration.mjs','tools/fleet_warfare_fixture.mjs','tools/record_fleet_warfare.mjs'])copy(name,name);
+for(const name of ['docs/FLEET_WARFARE.md','docs/FLEET_WARFARE_VERIFICATION.md','tools/build_manifest.json','tools/benchmark_fleet_warfare.mjs','tools/calibrate_fleet_warfare.mjs','tools/report_fleet_calibration.mjs','tools/profile_fleet_roles.mjs','tools/fleet_warfare_fixture.mjs','tools/record_fleet_warfare.mjs','tools/package_fleet_warfare.mjs'])copy(name,name);
 copy(releaseFile,'release/summary.json');
 for(const step of release.steps||[])if(step.logFile&&fs.existsSync(step.logFile))copy(step.logFile,'release/'+path.basename(step.logFile));
 const result={title:'Voidfront — Fleet Warfare',createdAt:new Date().toISOString(),baseline:'905b6428ceda46454863c5248bd9f7496f490353',sourceCommit,canonicalSourceSHA256:hash('modular/js/03-main.js'),standaloneSHA256:hash('Voidfront_Ancients_Ascendant.html'),referenceHardwareQualified:false,calibration:{complete:calibration.complete,trials:calibration.trials.length,summary:'calibration-final/summary.json'},presented:presented.cases.map(c=>({wallSeconds:c.wallSeconds,simulationRate:c.simulationRate,p95FrameMs:c.frames.intervalMs.p95,performancePass:c.performancePass})),stability:stability.cases.map(c=>({run:c.run,wallSeconds:c.wallSeconds,simulationSeconds:c.simulationSeconds,simulationRate:c.simulationRate,finite:c.final.finite,complete:c.complete})),release:{result:release.result,summary:'release/summary.json'},files};

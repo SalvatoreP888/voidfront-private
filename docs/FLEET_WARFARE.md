@@ -36,8 +36,8 @@ Software worker step median/p95 were 76.8/176.8 ms. Main step plus HUD timings
 were 100.2/568.8 ms; the different scopes do not establish an overall speedup.
 Raw report: `_scratch/fleet-warfare/engine-milestone/milestone.json`.
 
-Additional checks cover four native/exotic faction pairings, exact continued
-saves after restore, FIFO commands, malformed-import atomicity, transferable
+Additional checks cover seven native/exotic faction and rule pairings, exact
+continued saves after restore, FIFO commands, malformed-import atomicity, transferable
 snapshot identity and read-only publication. Live-game handoff retains exact
 full images, controls reach the worker, and fallback retains the complete save.
 Actual format 2 and schema 2 archives also match merged Clean Combat in full

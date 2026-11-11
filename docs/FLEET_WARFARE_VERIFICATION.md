@@ -72,6 +72,13 @@ main-host fallback and full Canvas image equality at interpolation fractions
 0, 0.5 and 1. Expanded format-3 Sporehost/Conclave and Stormglass/Loom cases
 are included in the final release runner.
 
+Live output now follows current battery stores and reactor state without
+advancing resources during inspection. A checkpoint after manual reactor
+intervention and exhausted batteries resumes its withdrawal motion and plan
+exactly. Retained destroyed ships and scheduled breakup cues also preserve
+their checkpoint through worker publication and continued simulation. The
+committed event journal owns its saved sequence, including exotic effects.
+
 Player-flow checks exercise encounter and live stances, Systems inspection,
 manual camera priority, quality changes without save mutation, paid trials,
 retry and exact return, a 390-pixel mobile viewport, and reduced effects.
@@ -109,6 +116,22 @@ restoring firing does not make that duel a pacing pass.
 
 Final aggregate timings, outliers and resource invariants: pending. Full raw
 trials and per-design results remain in the package, including misses.
+
+The first full pass stopped after 836 completed trials at a Loom contact fault:
+an earlier dart's anchor could lose its supporting material before the paired
+dart arrived. Format 3 now verifies both supports before creating a link.
+All 28 exotic-arsenal contracts pass, including removed support on ships and
+wrecks and an expired anchor body. The 16 larger Loom replays finish without
+errors. The original partial report remains under `calibration-pre-anchor-fix`;
+the final full calibration uses the rebuilt runtime rather than combining
+those inputs silently. Formats 1 and 2 retain their preceding path.
+
+Paid 15-versus-15 task-force fixtures also test control ships alongside escorts.
+An initial 30-second Loom/Aegis engagement recorded 148 paid control activations,
+12 cuts and 1,725 tension applications; Stormglass/Martian recorded 11 actual
+arc contacts. These fixed-tick role diagnostics do not qualify frame rate or
+turn a failed mirror duel into a pacing pass. The final fresh-manifest reports
+are included separately.
 
 ## Distribution and rollback
 
