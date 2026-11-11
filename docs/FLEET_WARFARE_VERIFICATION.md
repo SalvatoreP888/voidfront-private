@@ -114,8 +114,31 @@ powered, supplied equipment. A damaged Martian cruiser now closes and fires
 roughly 376 short-range shots instead of three. Its mirror still times out;
 restoring firing does not make that duel a pacing pass.
 
-Final aggregate timings, outliers and resource invariants: pending. Full raw
-trials and per-design results remain in the package, including misses.
+All **904/904** paid trials completed with zero nonfinite states and zero layout
+audit findings. There were 513 disabled-ship endpoints, 54 hull-loss endpoints
+and 337 timeouts. **282/904** trials finished within their class band. Four
+Veyra bomber mirrors recorded no discharge. The roster does **not** meet all
+pacing targets; the full per-design outliers remain in the package.
+
+| Class | Target seconds | Finished / trials | In band | Timeouts | Median finished |
+| --- | --- | --- | --- | --- | --- |
+| fighter | 5–15 | 90 / 96 | 58 | 6 | 5.40 |
+| bomber | 5–15 | 90 / 96 | 18 | 6 | 4.70 |
+| frigate | 15–45 | 76 / 100 | 42 | 24 | 19.25 |
+| destroyer | 15–45 | 54 / 100 | 20 | 46 | 41.70 |
+| cruiser | 45–120 | 54 / 104 | 30 | 50 | 66.70 |
+| battleship | 45–120 | 42 / 100 | 30 | 58 | 84.18 |
+| carrier | 45–120 | 37 / 100 | 24 | 63 | 98.75 |
+| flagship | 45–120 | 58 / 100 | 28 | 42 | 85.90 |
+| bastion | 45–120 | 38 / 56 | 24 | 18 | 62.43 |
+| spear | 45–120 | 28 / 52 | 8 | 24 | 28.38 |
+
+Medians describe finished trials only; they do not describe the 337 censored
+fights. Fixed seeds, mirrored positions, actual production and resource
+constraints are retained. Calibration resumed only after exact input checks;
+execution segments record its sequential, batched and streamed worker schedulers.
+A batched automation RPC timeout is retained separately. Sixteen streaming-pool
+checks match their earlier outcomes in every reported simulation field.
 
 The first full pass stopped after 836 completed trials at a Loom contact fault:
 an earlier dart's anchor could lose its supporting material before the paired
@@ -127,11 +150,11 @@ the final full calibration uses the rebuilt runtime rather than combining
 those inputs silently. Formats 1 and 2 retain their preceding path.
 
 Paid 15-versus-15 task-force fixtures also test control ships alongside escorts.
-An initial 30-second Loom/Aegis engagement recorded 148 paid control activations,
-12 cuts and 1,725 tension applications; Stormglass/Martian recorded 11 actual
-arc contacts. These fixed-tick role diagnostics do not qualify frame rate or
-turn a failed mirror duel into a pacing pass. The final fresh-manifest reports
-are included separately.
+The final 30-second Loom/Aegis engagement recorded 147 paid control activations,
+12 cuts and 1,337 tension applications; Stormglass/Martian recorded 26 paid
+activations and 11 actual arc contacts. These fixed-tick role diagnostics do
+not qualify frame rate or turn a failed mirror duel into a pacing pass. The
+fresh-manifest reports are included separately.
 
 ## Distribution and rollback
 

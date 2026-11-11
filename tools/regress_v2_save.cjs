@@ -119,7 +119,7 @@ console.log('PASS Recreated component metadata stays canonical while exact chang
 const poolFS=require('node:fs'),poolVM=require('node:vm'),poolPath=require('node:path');
 const poolSource=poolFS.readFileSync(process.env.VF_POOL_SOURCE_FILE||poolPath.join(__dirname,'../modular/js/03-main.js'),'utf8'),poolStart=poolSource.indexOf('const roundPool=[];'),poolEnd=poolSource.indexOf('function changeFlight(',poolStart);
 assert.ok(poolStart>=0&&poolEnd>poolStart,'Actual production pool/init helpers must remain extractable');
-const poolContext={Math,WEAPONS:{},nextImpactProjId:100,rigidEnabled:false};poolVM.createContext(poolContext);
+const poolContext={Math,WEAPONS:{},nextImpactProjId:100,rigidEnabled:false,fleetWarfareEnabled:false};poolVM.createContext(poolContext);
 poolVM.runInContext(poolSource.slice(poolStart,poolEnd)+'\nglobalThis.poolAPI={objects:roundPool,make:pooledRound,init:initRound,stats:()=>({created:roundPoolCreated,reused:roundPoolReused})};',poolContext);
 const poolAPI=poolContext.poolAPI,signatureFleets=require('../modular/js/33-sci-fi-fleets.js'),signatureFields=['sciFi','sciFiPayload','sciFiGuide','sporehost','conclave'];
 const signatures=Object.entries(signatureFleets.weapons).filter(([,kit])=>!kit.beam&&!kit.noRound&&kit.kind!=='drone').map(([kind,kit])=>({kind,kit}));assert.equal(signatures.length,17,'All actual projectile-emitting signature parts stay covered');

@@ -14,7 +14,8 @@ function scene(ships,settings={}){
  const math=Object.create(Math);math.random=()=>{throw Error('Warp art cannot consume RNG.');};
  const box={Math:math,console,ctx,ships,sim:10,tick:600,quality:true,labMode:false,camera:{x:26000,y:42000,tx:26000,ty:42000,z:70,tz:70},base:.006,cw:900,ch:600,W:144000,H:84000,TAU:Math.PI*2,livingOptions:{reduceMotion:false},catastrophePrefs:{reducedFlash:false},options:{shakes:true,director:false,speed:1},COLORS:['#81c7e9','#acd888'],SYSTEMS:[{name:'Sol',short:'SOL'},{name:'Alpha Centauri',short:'ALPHA'},{name:'Nidus',short:'NIDUS'}],root:{classList:{contains:()=>false}},matchMedia:()=>media,visible:()=>true,hullName:()=> 'Cruiser',hullSprite:()=>({canvas:{},ox:-100,oy:-50,w:200,h:100}),clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),drawGlow:(...args)=>calls.push({kind:'glow',args,alpha:state.globalAlpha,composite:state.globalCompositeOperation}),filmTime:0,filmNext:10,filmCycle:0,filmSubject:null,directorSeen:new Set(),followId:null,shipsById:new Map(ships.map(s=>[s.id,s])),keys:new Set(),paused:false,shake:0,fastForward:null,syncZoom:()=>{},drawInterior:()=>{},updateTriadHUD:()=>{},$:()=>({textContent:''}),...settings};
  if(!Object.hasOwn(box,'arenaState'))box.arenaState=null;
- vm.runInNewContext(source.slice(start,end)+'\n'+source.slice(cameraStart,cameraEnd),box);
+ const failureStart=source.indexOf('function frameFleetFailure(');assert(failureStart>=0&&failureStart<cameraStart);require('./legacy_presentation_fixture.cjs')(box);
+ vm.runInNewContext(source.slice(start,end)+'\n'+source.slice(failureStart,cameraStart)+'\n'+source.slice(cameraStart,cameraEnd),box);
  for(const [key,rows]of[['drawWarpPortal',portals],['drawWarpWave',waves],['drawWarpHull',hulls]]){const actual=box[key];box[key]=(...args)=>{rows.push(args);return actual(...args);};}
  return{box,calls,portals,waves,hulls,media,balanced:()=>assert.equal(stack.length,0)};
 }

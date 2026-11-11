@@ -86,7 +86,7 @@ check('Selected directional shield labels emit finite GPU geometry without fallb
 check('Capital hull-loss stages secondaries then breakup',()=>{
  const main=fs.readFileSync(require.resolve('../modular/js/03-main.js'),'utf8'),source=main.match(/^function stageCapitalDeath\(s\)\{[\s\S]*?\n\}/m)?.[0];assert.ok(source,'stageCapitalDeath helper present in 03-main.js');
  const notes=[],cat={status:()=>({active:[{part:3,uid:'s:9:3',kind:'reactor',status:'failing',x:120,y:80,fuse:.2},{part:7,uid:'s:9:7',kind:'ammo',status:'failing',x:60,y:140,fuse:.5}]})};
- const run=Function('catastropheEnabled','catastrophe','expansionEffect','catastropheArt','sim','s',source+'\nreturn stageCapitalDeath(s);');
+ const run=Function('catastropheEnabled','catastrophe','expansionEffect','catastropheArt','sim','s','const fleetWarfareEnabled=false;\n'+source+'\nreturn stageCapitalDeath(s);');
  run(true,cat,e=>notes.push(e),{note:e=>notes.push(e)},10,{id:9,x:100,y:100,r:132,damageBy:4,catastrophe:{}});
  const secondaries=notes.filter(e=>e.kind==='reactor-breach');assert.equal(secondaries.length,2);
  assert.deepEqual(secondaries.map(e=>[e.x,e.y]),[[120,80],[60,140]]);

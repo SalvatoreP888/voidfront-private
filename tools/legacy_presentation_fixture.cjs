@@ -3,6 +3,7 @@
 // its new version gates without replacing any shipping simulation function.
 // Current firing/resource/restore behavior is exercised by clean-combat.
 module.exports=function legacyPresentationFixture(context){
+ context.mountGeometryCache??=new WeakMap();context.mountBodyPoseCache??=new WeakMap();
  Object.assign(context,{routeSimulationAction(){return null;},fleetWarfareEnabled:false,FleetBalance:require('../modular/js/57-fleet-balance.js'),weaponFeelEnabled:false,enduranceEnabled:false,cleanVisuals:false,WeaponFeel:require('../modular/js/50-weapon-feel.js'),sampleMount(){},rememberBeam(){},damageVisible(){return true;},presentedMount:m=>m,presentedBeam:(_m,e)=>e,presentedHealth:(s,i)=>s.componentState.health[i]});
  Object.defineProperty(context,'presentationTime',{configurable:true,get(){return context.sim;}});
  return context;
