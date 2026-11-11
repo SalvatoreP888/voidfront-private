@@ -3,7 +3,7 @@
 A browser-based fleet battle sandbox across three systems and 21 connected
 strongholds. Stage faction clashes, follow fighter wings and capital ships, and
 watch physical weapons, shields and destruction change the battle. Fleet Studio
-also supports custom rosters and repeatable matchups. Fixed-step simulation (`1/60` s tick),
+also supports custom rosters and repeatable matchups. Fixed-step simulation (`1/60` model-second tick),
 Rapier2D rigid physics for new battles, archived CPU/WebGPU motion paths, Canvas 2D
 fallback renderer, deterministic regression fixtures.
 
@@ -15,6 +15,13 @@ Open that single file in a browser, or regenerate it from source with
 The bundle contains its worker, engine and WASM and needs no server or special
 cross-origin headers. A main-thread host runs the same simulation when workers
 are unavailable.
+
+**Naval time:** First contact and other new encounters launch at **30×**, the
+normal cinematic viewing pace. **1×** unfolds slowly in mission time. At 30×,
+one wall minute advances half an hour on the mission clock; heavy hulls build
+momentum, fighters cross the battle line, and primary batteries reload between
+salvos. The speed meter reports actual progress. Frame qualification still
+requires 60 complete physical ticks per wall second at this viewing pace.
 
 Root folder map: `Voidfront_Ancients_Ascendant.html` is the game; `modular/`
 is the source; `tools/` holds the builder, harness and gates; `docs/` holds
@@ -92,8 +99,9 @@ and ammunition follow actual floor networks. Zooming in reveals working rooms,
 doors, equipment, sampled crew and animated turrets. Select attackers and use
 **Systems** to aim at weapons, engines, power, or a specific component. Shipyard
 shows service paths and mass/thrust. New schema-3 saves retain the exact solver;
-older saves continue with legacy rules. Real 1,024- and 2,048-ship combat tests
-passed; smooth hardware playback at those loads is unqualified.
+older saves continue with legacy rules. Earlier fixed-tick 1,024- and 2,048-ship foundation tests established finite
+combat; current frame and stability results are in the Fleet Warfare report.
+Smooth hardware playback at those loads remains unqualified.
 See [the update, measurements and compatibility](docs/LIVING_FLEETS.md).
 
 **The Cinematic Update rebuilds the battle presentation.** Ships have layered

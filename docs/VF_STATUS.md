@@ -14,6 +14,12 @@ the worker and WASM and retains a main-thread execution fallback. Saved formats
 the current verification record and [Living Fleets](LIVING_FLEETS.md) for the
 preceding foundation.
 
+The current viewing baseline is **slow naval time at 1× and cinematic combat
+at 30×**. Mission clock, speed reporting, interpolation, worker and main host
+share that scale. Heavier acceleration/turning, stable firing stations and
+concentrated paid salvos replace the preview's floaty motion and constant fire.
+Projectile caliber mass replaces damage-derived hull kickback.
+
 The 1,024 ships at real-time 60 Hz / 60 FPS reference-laptop goal remains
 **unqualified**. Cloud software measurements exceed the simulation budget and
 cannot qualify an i5-1135G7 / Iris Xe / 16 GB laptop. Rendering completed states
