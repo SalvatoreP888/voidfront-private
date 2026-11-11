@@ -142,8 +142,11 @@ calibration reports.
 within this suite. Execution segments record concurrency and the harness hash;
 per-trial wall time under that load is not a performance qualification. Resume
 requires identical simulation, tuning, build-manifest, audit and fixture inputs.
-The four concurrency-check cases match their sequential outcomes in every
-reported simulation field. Frame benchmarks run separately.
+Sixteen pool-check cases, including different preceding battles, match the
+earlier outcomes in every reported simulation field. Compare reproduced trials
+by faction, class, seed and mirror orientation; completion order and diagnostic
+wall time depend on the recorded execution concurrency. Frame benchmarks run
+separately.
 
 ## Reproduce
 

@@ -30,6 +30,7 @@ for(const name of ['engine-milestone/milestone.json','presented-1024/benchmark.j
 for(const name of ['before.webm','after.webm','before.png','after.png'])copy(root+'/footage/'+name,'footage/'+name);
 copy(root+'/presented-late/benchmark.json','presented-late/benchmark.json');
 for(const name of ['inherited-kernel.json','calibration-sequential-segment.log','calibration-before-concurrent-resume.json','calibration-concurrency-check/calibration.json','calibration-concurrency-check/parity.json'])copy(root+'/'+name,name);
+for(const name of ['calibration-batched-protocol-timeout.log','calibration-before-pool-resume.json','calibration-pool-check/calibration.json','calibration-pool-check/parity.json','calibration-pool-diverse/calibration.json','calibration-pool-diverse/parity.json'])copy(root+'/'+name,name);
 for(const name of ['worker/worker-parity.json','failures/failures.json','gameplay/gameplay.json','frontend/frontend.json','portable/portable.json']){
  const current=path.join(path.dirname(releaseFile),path.basename(name));if(!fs.existsSync(current))throw Error('Missing final release evidence: '+current);copy(current,name);
 }
