@@ -19,9 +19,11 @@ fs.mkdirSync(baselineRoot,{recursive:true});const archive=path.join(out,'baselin
 execFileSync('git',['archive','--format=tar','--output='+archive,baseline,'modular','tools','Voidfront_Ancients_Ascendant.html']);execFileSync('tar',['-xf',archive,'-C',baselineRoot]);
 const modules=path.join(baselineRoot,'tools/node_modules');if(!fs.existsSync(modules))fs.symlinkSync(path.join(root,'tools/node_modules'),modules,'dir');
 assert.equal(hash(fs.readFileSync(path.join(baselineRoot,'modular/js/03-main.js'))),hash(execFileSync('git',['show',baseline+':modular/js/03-main.js'])));
-for(const file of ['harness.mjs','evidence.mjs'])fs.copyFileSync(path.join(root,'tools',file),path.join(baselineRoot,'tools',file));
+for(const file of ['harness.mjs','evidence.mjs','legacy_presentation_fixture.cjs'])fs.copyFileSync(path.join(root,'tools',file),path.join(baselineRoot,'tools',file));
 const report={baseline,candidateReport:releaseFile,candidateSourceHashes:record.sourceHashes,baselineSourceSHA256:hash(fs.readFileSync(path.join(baselineRoot,'modular/js/03-main.js'))),node:process.version,chrome:process.env.CHROME_BIN||'/usr/bin/chromium',label:'Identical candidate assertions on frozen predecessor runtime; matching failures are retained separately, never called passing assertions',cases:[],complete:false};
 const persist=()=>fs.writeFileSync(path.join(out,'inherited.json'),JSON.stringify(report,null,2)+'\n');
+report.fixtureDependencies=Object.fromEntries(['harness.mjs','evidence.mjs','legacy_presentation_fixture.cjs'].map(file=>[file,hash(fs.readFileSync(path.join(root,'tools',file)))]));
+assert.equal(report.fixtureDependencies['legacy_presentation_fixture.cjs'],record.sourceHashes['tools/legacy_presentation_fixture.cjs'],'Compare the exact candidate fixture context.');
 const servers=[],urls={};
 async function serve(directory){const server=createStaticServer({root:directory});await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});servers.push(server);return 'http://127.0.0.1:'+server.address().port+'/';}
 function failures(text){
