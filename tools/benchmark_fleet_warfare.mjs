@@ -4,8 +4,8 @@ import fs from 'node:fs';import path from 'node:path';import os from 'node:os';i
 import {execFileSync} from 'node:child_process';
 import {launchBrowser,openAppPage,gotoApp,waitAppReady,resolveBaseUrl,readBackendStatus,probeAdapter} from './harness.mjs';
 import {prepareFleetBattle} from './fleet_warfare_fixture.mjs';
-const size=Number(process.env.VF_FLEET_SHIPS||1024),seconds=Number(process.env.VF_FLEET_SECONDS||60),runs=Number(process.env.VF_FLEET_RUNS||1),out=process.env.VF_EVIDENCE_DIR||'_scratch/fleet-warfare/presented';
-if(![1024,2048].includes(size)||!Number.isFinite(seconds)||seconds<10||seconds>1800||!Number.isInteger(runs)||runs<1||runs>2)throw Error('Invalid fleet benchmark settings');
+const size=Number(process.env.VF_FLEET_SHIPS||1024),seconds=Number(process.env.VF_FLEET_SECONDS||60),runs=Number(process.env.VF_FLEET_RUNS||1),warmupTicks=Number(process.env.VF_FLEET_WARMUP_TICKS||0),out=process.env.VF_EVIDENCE_DIR||'_scratch/fleet-warfare/presented';
+if(![1024,2048].includes(size)||!Number.isFinite(seconds)||seconds<10||seconds>1800||!Number.isInteger(runs)||runs<1||runs>2||!Number.isInteger(warmupTicks)||warmupTicks<0||warmupTicks>3600)throw Error('Invalid fleet benchmark settings');
 fs.mkdirSync(out,{recursive:true});const {browser,args}=await launchBrowser();
 function browserMemory(){
  if(os.platform()!=='linux'||!browser.process()?.pid)return null;const parents=new Map(),owned=new Set([browser.process().pid]);
@@ -14,7 +14,7 @@ function browserMemory(){
  let rssBytes=0,pssBytes=0,processes=0;for(const pid of owned)try{const row=fs.readFileSync('/proc/'+pid+'/smaps_rollup','utf8'),rss=/^Rss:\s+(\d+) kB/m.exec(row),pss=/^Pss:\s+(\d+) kB/m.exec(row);if(rss&&pss){rssBytes+=Number(rss[1])*1024;pssBytes+=Number(pss[1])*1024;processes++;}}catch{}
  return processes?{scope:'Owned browser process tree; RSS double-counts shared pages, PSS apportions them',processes,rssBytes,pssBytes}:null;
 }
-const report={label:'Full live frames and authoritative worker progress; cloud software cannot qualify the reference laptop',createdAt:new Date().toISOString(),host:{cpu:os.cpus()[0]?.model,platform:os.platform(),arch:os.arch(),memory:os.totalmem()},browser:await browser.version(),args,viewport:{width:1920,height:1080,deviceScaleFactor:1},size,seconds,referenceHardwareQualified:false,cases:[]};
+const report={label:'Full live frames and authoritative worker progress; cloud software cannot qualify the reference laptop',createdAt:new Date().toISOString(),host:{cpu:os.cpus()[0]?.model,platform:os.platform(),arch:os.arch(),memory:os.totalmem()},browser:await browser.version(),args,viewport:{width:1920,height:1080,deviceScaleFactor:1},size,seconds,warmupTicks,warmup:'Optional paid fixed ticks outside the timing window; the measured window always uses normal live 1x execution',referenceHardwareQualified:false,cases:[]};
 report.buildManifest=JSON.parse(fs.readFileSync('tools/build_manifest.json','utf8'));
 report.harnessSHA256=crypto.createHash('sha256').update(fs.readFileSync(new URL(import.meta.url))).digest('hex');try{report.commit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();report.dirtyWorktree=!!execFileSync('git',['status','--porcelain'],{encoding:'utf8'}).trim();}catch{report.commit=null;}
 const persist=()=>fs.writeFileSync(path.join(out,'benchmark.json'),JSON.stringify(report,null,2)+'\n');
@@ -24,7 +24,7 @@ try{for(let run=1;run<=runs;run++){
  const url=new URL(process.env.VF_APP_PATH||'',resolveBaseUrl());url.searchParams.set('execution','sync');await gotoApp(page,url.href);await waitAppReady(page);
  const setup=await page.evaluate(prepareFleetBattle,size);
  await page.evaluate(()=>{const g=vf(),s=g.__test.state();for(const b of s.ships){b.order=null;b.scan=0;}s.options.speed=1;g.__presentationQuality.set('auto');const a=g.__v3.status().arena.bounds;g.__v3.visitCamera({x:a.x+a.w/2,y:a.y+a.h/2,z:3});g.__test.refreshSpatialIndex();});
- await page.evaluate(()=>vf().__execution.activate());const backends=await readBackendStatus(page),adapter=await probeAdapter(page);
+ await page.evaluate(()=>vf().__execution.activate());if(warmupTicks)await page.evaluate(async ticks=>{await vf().__execution.advance(ticks);await vf().__execution.barrier();},warmupTicks);const backends=await readBackendStatus(page),adapter=await probeAdapter(page);
  const worker=page.workers()[0],workerMemory=async()=>{try{return worker?await worker.client.send('Runtime.getHeapUsage'):null;}catch{return null;}};
  if(process.env.VF_FLEET_PROFILE==='1'){await worker.client.send('Profiler.enable');await worker.client.send('Profiler.start');report.cpuProfiling=true;}
  const sample=()=>page.evaluate(()=>{const g=vf(),s=g.__test.state(),all=s.ships.concat(s.wrecks),finite=all.every(b=>!b.alive||['x','y','vx','vy','angle'].every(k=>Number.isFinite(b[k])))&&s.rounds.every(p=>['x','y','vx','vy','damage'].every(k=>Number.isFinite(p[k])));return{wall:performance.now(),tick:s.tick,sim:s.sim,paused:s.paused,alive:s.ships.filter(s=>s.alive).length,damaged:s.ships.filter(s=>s.alive&&s.vox).length,rounds:s.rounds.length,wrecks:s.wrecks.length,shots:s.ships.reduce((n,s)=>n+(s.componentState?.shots||0),0),finite,heap:performance.memory?.usedJSHeapSize??null,execution:g.__execution.status(),transport:g.__execution.transport(),quality:g.__presentationQuality.status(),physics:g.__physics.status()};});

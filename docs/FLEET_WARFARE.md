@@ -168,15 +168,18 @@ suites explicitly use format 3 and exercise the worker. Goldens stay pinned.
 Full presented-frame measurement at 1080p, and two independent stability runs:
 
 ```bash
-VF_FLEET_SHIPS=1024 VF_FLEET_SECONDS=60 node tools/benchmark_fleet_warfare.mjs
-VF_FLEET_SHIPS=2048 VF_FLEET_SECONDS=900 VF_FLEET_RUNS=2 node tools/benchmark_fleet_warfare.mjs
+VF_FLEET_SHIPS=1024 VF_FLEET_SECONDS=60 VF_EVIDENCE_DIR=_scratch/fleet-warfare/presented-final node tools/benchmark_fleet_warfare.mjs
+VF_FLEET_SHIPS=1024 VF_FLEET_SECONDS=60 VF_FLEET_WARMUP_TICKS=600 VF_EVIDENCE_DIR=_scratch/fleet-warfare/presented-late node tools/benchmark_fleet_warfare.mjs
+VF_FLEET_SHIPS=2048 VF_FLEET_SECONDS=900 VF_FLEET_RUNS=2 VF_EVIDENCE_DIR=_scratch/fleet-warfare/stability-2048 node tools/benchmark_fleet_warfare.mjs
 ```
 
 The timing window uses normal live wall-clock execution, including rendering,
 HUD and transfer work. No accelerated steps contribute to its duration. Reports
 include actual backend identity, frame intervals, missed budgets, worker debt,
 simulation rate, physical workload, transport storage and memory. Software
-flags are labeled explicitly. Passing cloud runs cannot qualify the named
+flags are labeled explicitly. The late-fleet fixture advances 600 actual paid
+ticks before timing; those fixed steps are excluded from throughput and wall
+duration. Its measured minute uses normal live 1x execution. Passing cloud runs cannot qualify the named
 reference laptop. `tools/record_fleet_warfare.mjs` records actual before/after
 seeded battles; footage is presentation evidence, not a performance benchmark.
 
