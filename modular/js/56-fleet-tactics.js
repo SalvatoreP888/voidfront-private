@@ -4,23 +4,23 @@
  const VERSION='fleet-ai-v2',STANCES=Object.freeze(['balanced','aggressive','defensive']),ROLES=Object.freeze(['line','screen','flank','artillery','carrier','interceptor','strike']);
  const policy=Object.freeze({balanced:{retreat:.32,commit:3,range:1},aggressive:{retreat:.18,commit:2,range:.88},defensive:{retreat:.50,commit:4,range:1.12}});
  const equipmentCache=new WeakMap();
- function role(s,weapons={}){
+ function role(s,weapons={},available=()=>true){
   if(s.type==='fighter')return'interceptor';if(s.type==='bomber')return'strike';
   const parts=s.model?.blueprint?.parts;let battery=equipmentCache.get(s.model||s);
   if(!battery&&parts){battery=parts.flatMap((p,i)=>weapons[p.kind]?[{index:i,kit:weapons[p.kind]}]:[]);equipmentCache.set(s.model,battery);}
   if(s.type==='carrier'||s.droneTender||s.biterBroodship||parts&&!battery.length&&s.componentState?.output.hangar>0)return'carrier';
-  let total=0,long=0;for(const {index,kit}of battery||[]){const health=s.componentState?.health[index]??1;if(health<.25)continue;const weight=(kit.damage||1)/Math.max(.1,kit.cd||1)*health;total+=weight;if(kit.range>=1600&&(kit.arc??Math.PI)<=1.6||/rail|siege|converg/.test(kit.kind||''))long+=weight;}
+  let total=0,long=0;for(const {index,kit}of battery||[]){const health=s.componentState?.health[index]??1;if(health<.25||!available(s,index))continue;const weight=(kit.damage||1)/Math.max(.1,kit.cd||1)*health;total+=weight;if(kit.range>=1600&&(kit.arc??Math.PI)<=1.6||/rail|siege|converg/.test(kit.kind||''))long+=weight;}
   if(s.type==='spear'||total&&long/total>=.60)return'artillery';
   return s.type==='frigate'||s.type==='destroyer'?['nomad','reavers','pirates','loom'].includes(s.factionKey)?'flank':'screen':'line';
  }
- function engagementRange(s){
-  const battery=equipmentCache.get(s.model||s)||[],usable=battery.filter(({index,kit})=>(s.componentState?.health[index]??1)>=.25&&kit.range>0&&!kit.pd&&!/^(pd|screen|flak)$/.test(kit.kind||'')),rows=(usable.length?usable:battery).filter(({kit})=>kit.range>0).map(({index,kit})=>({range:kit.range,weight:(kit.damage||1)/Math.max(.1,kit.cd||1)*(s.componentState?.health[index]??1)})).sort((a,b)=>a.range-b.range);
+ function engagementRange(s,available=()=>true){
+  const battery=(equipmentCache.get(s.model||s)||[]).filter(({index,kit})=>(s.componentState?.health[index]??1)>=.25&&kit.range>0&&available(s,index)),usable=battery.filter(({kit})=>!kit.pd&&!/^(pd|screen|flak)$/.test(kit.kind||'')),rows=(usable.length?usable:battery).map(({index,kit})=>({range:kit.range,weight:(kit.damage||1)/Math.max(.1,kit.cd||1)*(s.componentState?.health[index]??1)})).sort((a,b)=>a.range-b.range);
   if(!rows.length)return s.d.range||1000;const total=rows.reduce((n,r)=>n+r.weight,0);let sum=0;for(const r of rows){sum+=r.weight;if(sum>=total*.3)return r.range;}return rows.at(-1).range;
  }
  function create(){let stances=['balanced','balanced'],frame=0,states=new Map(),cohorts=new Map(),contacts=[[],[]],clock=0;
   function reset(){stances=['balanced','balanced'];frame=0;states.clear();cohorts.clear();contacts=[[],[]];clock=0;}
   function setStance(team,value){if(![0,1].includes(team)||!STANCES.includes(value))throw Error('Invalid fleet stance.');stances[team]=value;}
-  function update(ships,tick,time,sensorRange,weapons){
+  function update(ships,tick,time,sensorRange,weapons,available){
    if(tick%12&&tick!==1)return;frame=Math.floor(tick/12);clock=time;
    const live=ships.filter(s=>s.alive&&!s.transit&&s.warp<=0).sort((a,b)=>a.id-b.id),byId=new Map(live.map(s=>[s.id,s])),observed=[new Set(),new Set()];
    for(const s of live){const t=s.target;if(t?.alive&&t.team!==s.team&&!t.transit&&t.warp<=0&&t.systemId===s.systemId&&Math.hypot(t.x-s.x,t.y-s.y)<=sensorRange(s))observed[s.team].add(t.id);}
@@ -42,10 +42,10 @@
     for(const t of leader.r>=20&&large.length?large:enemies){const score=Math.hypot(t.x-leader.x,t.y-leader.y)/(1+t.r/80)*(1+(t.systems?.weapons||0)*-.25)*(t.structure<.45?.8:1);if(score<best){best=score;focus=t;}}
     for(const t of enemies)if(['fighter','bomber'].includes(t.type)){const distance=Math.hypot(t.x-leader.x,t.y-leader.y);if(distance<airDistance){airDistance=distance;air=t;}}
     const occupied=new Set(members.map(s=>states.get(s.id)).filter(s=>s?.cohort===key).map(s=>s.slot));function allocate(){let n=0;while(occupied.has(n))n++;occupied.add(n);cohort.nextSlot=Math.max(cohort.nextSlot,n+1);return n;}
-    for(const s of members){let state=states.get(s.id);if(!state){state={role:role(s,weapons),cohort:key,slot:allocate(),anchor:leader.id,focus:0,commitUntil:0,withdrawUntil:0,nextWithdraw:0,phase:'formation'};states.set(s.id,state);}else if(state.cohort!==key){state.cohort=key;state.slot=allocate();}state.anchor=leader.id;state.role=role(s,weapons);
+    for(const s of members){let state=states.get(s.id);if(!state){state={role:role(s,weapons,available),cohort:key,slot:allocate(),anchor:leader.id,focus:0,commitUntil:0,withdrawUntil:0,nextWithdraw:0,phase:'formation'};states.set(s.id,state);}else if(state.cohort!==key){state.cohort=key;state.slot=allocate();}state.anchor=leader.id;state.role=role(s,weapons,available);
      const desired=air&&airDistance<800&&(state.role==='interceptor'||state.role==='screen')?air:focus;
      if((!byId.get(state.focus)?.alive||time>=state.commitUntil)&&desired){state.focus=desired.id;state.commitUntil=time+policy[stances[s.team]].commit;}
-     state.range=engagementRange(s);const health=s.structure??s.hp/Math.max(1,s.d.hp),disabled=s.fleetCondition?.condition==='disabled'||(s.systems?.weapons??1)<.20||(s.systems?.core??1)<.20,p=policy[stances[s.team]];
+     state.range=engagementRange(s,available);const health=s.structure??s.hp/Math.max(1,s.d.hp),disabled=s.fleetCondition?.condition==='disabled'||(s.systems?.weapons??1)<.20||(s.systems?.core??1)<.20,p=policy[stances[s.team]];
      if(!s.order&&time>=state.nextWithdraw&&(health<p.retreat||disabled)){state.phase='withdraw';state.withdrawUntil=time+6;state.nextWithdraw=time+18;const target=byId.get(state.focus)||s.target,dx=(target?.x??s.x+1)-leader.x,dy=(target?.y??s.y)-leader.y,length=Math.hypot(dx,dy)||1,back=Math.max(220,leader.r+s.r+120);state.withdrawX=leader.x-dx/length*back;state.withdrawY=leader.y-dy/length*back;}
      if(state.phase==='withdraw'&&time>=state.withdrawUntil)state.phase='rear guard';
      if(state.phase==='rear guard'&&time>=state.withdrawUntil+6)state.phase='formation';

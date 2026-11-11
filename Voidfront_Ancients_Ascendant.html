@@ -11332,23 +11332,23 @@ globalThis.VFRapier=module.exports;})();
  const VERSION='fleet-ai-v2',STANCES=Object.freeze(['balanced','aggressive','defensive']),ROLES=Object.freeze(['line','screen','flank','artillery','carrier','interceptor','strike']);
  const policy=Object.freeze({balanced:{retreat:.32,commit:3,range:1},aggressive:{retreat:.18,commit:2,range:.88},defensive:{retreat:.50,commit:4,range:1.12}});
  const equipmentCache=new WeakMap();
- function role(s,weapons={}){
+ function role(s,weapons={},available=()=>true){
   if(s.type==='fighter')return'interceptor';if(s.type==='bomber')return'strike';
   const parts=s.model?.blueprint?.parts;let battery=equipmentCache.get(s.model||s);
   if(!battery&&parts){battery=parts.flatMap((p,i)=>weapons[p.kind]?[{index:i,kit:weapons[p.kind]}]:[]);equipmentCache.set(s.model,battery);}
   if(s.type==='carrier'||s.droneTender||s.biterBroodship||parts&&!battery.length&&s.componentState?.output.hangar>0)return'carrier';
-  let total=0,long=0;for(const {index,kit}of battery||[]){const health=s.componentState?.health[index]??1;if(health<.25)continue;const weight=(kit.damage||1)/Math.max(.1,kit.cd||1)*health;total+=weight;if(kit.range>=1600&&(kit.arc??Math.PI)<=1.6||/rail|siege|converg/.test(kit.kind||''))long+=weight;}
+  let total=0,long=0;for(const {index,kit}of battery||[]){const health=s.componentState?.health[index]??1;if(health<.25||!available(s,index))continue;const weight=(kit.damage||1)/Math.max(.1,kit.cd||1)*health;total+=weight;if(kit.range>=1600&&(kit.arc??Math.PI)<=1.6||/rail|siege|converg/.test(kit.kind||''))long+=weight;}
   if(s.type==='spear'||total&&long/total>=.60)return'artillery';
   return s.type==='frigate'||s.type==='destroyer'?['nomad','reavers','pirates','loom'].includes(s.factionKey)?'flank':'screen':'line';
  }
- function engagementRange(s){
-  const battery=equipmentCache.get(s.model||s)||[],usable=battery.filter(({index,kit})=>(s.componentState?.health[index]??1)>=.25&&kit.range>0&&!kit.pd&&!/^(pd|screen|flak)$/.test(kit.kind||'')),rows=(usable.length?usable:battery).filter(({kit})=>kit.range>0).map(({index,kit})=>({range:kit.range,weight:(kit.damage||1)/Math.max(.1,kit.cd||1)*(s.componentState?.health[index]??1)})).sort((a,b)=>a.range-b.range);
+ function engagementRange(s,available=()=>true){
+  const battery=(equipmentCache.get(s.model||s)||[]).filter(({index,kit})=>(s.componentState?.health[index]??1)>=.25&&kit.range>0&&available(s,index)),usable=battery.filter(({kit})=>!kit.pd&&!/^(pd|screen|flak)$/.test(kit.kind||'')),rows=(usable.length?usable:battery).map(({index,kit})=>({range:kit.range,weight:(kit.damage||1)/Math.max(.1,kit.cd||1)*(s.componentState?.health[index]??1)})).sort((a,b)=>a.range-b.range);
   if(!rows.length)return s.d.range||1000;const total=rows.reduce((n,r)=>n+r.weight,0);let sum=0;for(const r of rows){sum+=r.weight;if(sum>=total*.3)return r.range;}return rows.at(-1).range;
  }
  function create(){let stances=['balanced','balanced'],frame=0,states=new Map(),cohorts=new Map(),contacts=[[],[]],clock=0;
   function reset(){stances=['balanced','balanced'];frame=0;states.clear();cohorts.clear();contacts=[[],[]];clock=0;}
   function setStance(team,value){if(![0,1].includes(team)||!STANCES.includes(value))throw Error('Invalid fleet stance.');stances[team]=value;}
-  function update(ships,tick,time,sensorRange,weapons){
+  function update(ships,tick,time,sensorRange,weapons,available){
    if(tick%12&&tick!==1)return;frame=Math.floor(tick/12);clock=time;
    const live=ships.filter(s=>s.alive&&!s.transit&&s.warp<=0).sort((a,b)=>a.id-b.id),byId=new Map(live.map(s=>[s.id,s])),observed=[new Set(),new Set()];
    for(const s of live){const t=s.target;if(t?.alive&&t.team!==s.team&&!t.transit&&t.warp<=0&&t.systemId===s.systemId&&Math.hypot(t.x-s.x,t.y-s.y)<=sensorRange(s))observed[s.team].add(t.id);}
@@ -11370,10 +11370,10 @@ globalThis.VFRapier=module.exports;})();
     for(const t of leader.r>=20&&large.length?large:enemies){const score=Math.hypot(t.x-leader.x,t.y-leader.y)/(1+t.r/80)*(1+(t.systems?.weapons||0)*-.25)*(t.structure<.45?.8:1);if(score<best){best=score;focus=t;}}
     for(const t of enemies)if(['fighter','bomber'].includes(t.type)){const distance=Math.hypot(t.x-leader.x,t.y-leader.y);if(distance<airDistance){airDistance=distance;air=t;}}
     const occupied=new Set(members.map(s=>states.get(s.id)).filter(s=>s?.cohort===key).map(s=>s.slot));function allocate(){let n=0;while(occupied.has(n))n++;occupied.add(n);cohort.nextSlot=Math.max(cohort.nextSlot,n+1);return n;}
-    for(const s of members){let state=states.get(s.id);if(!state){state={role:role(s,weapons),cohort:key,slot:allocate(),anchor:leader.id,focus:0,commitUntil:0,withdrawUntil:0,nextWithdraw:0,phase:'formation'};states.set(s.id,state);}else if(state.cohort!==key){state.cohort=key;state.slot=allocate();}state.anchor=leader.id;state.role=role(s,weapons);
+    for(const s of members){let state=states.get(s.id);if(!state){state={role:role(s,weapons,available),cohort:key,slot:allocate(),anchor:leader.id,focus:0,commitUntil:0,withdrawUntil:0,nextWithdraw:0,phase:'formation'};states.set(s.id,state);}else if(state.cohort!==key){state.cohort=key;state.slot=allocate();}state.anchor=leader.id;state.role=role(s,weapons,available);
      const desired=air&&airDistance<800&&(state.role==='interceptor'||state.role==='screen')?air:focus;
      if((!byId.get(state.focus)?.alive||time>=state.commitUntil)&&desired){state.focus=desired.id;state.commitUntil=time+policy[stances[s.team]].commit;}
-     state.range=engagementRange(s);const health=s.structure??s.hp/Math.max(1,s.d.hp),disabled=s.fleetCondition?.condition==='disabled'||(s.systems?.weapons??1)<.20||(s.systems?.core??1)<.20,p=policy[stances[s.team]];
+     state.range=engagementRange(s,available);const health=s.structure??s.hp/Math.max(1,s.d.hp),disabled=s.fleetCondition?.condition==='disabled'||(s.systems?.weapons??1)<.20||(s.systems?.core??1)<.20,p=policy[stances[s.team]];
      if(!s.order&&time>=state.nextWithdraw&&(health<p.retreat||disabled)){state.phase='withdraw';state.withdrawUntil=time+6;state.nextWithdraw=time+18;const target=byId.get(state.focus)||s.target,dx=(target?.x??s.x+1)-leader.x,dy=(target?.y??s.y)-leader.y,length=Math.hypot(dx,dy)||1,back=Math.max(220,leader.r+s.r+120);state.withdrawX=leader.x-dx/length*back;state.withdrawY=leader.y-dy/length*back;}
      if(state.phase==='withdraw'&&time>=state.withdrawUntil)state.phase='rear guard';
      if(state.phase==='rear guard'&&time>=state.withdrawUntil+6)state.phase='formation';
@@ -11473,8 +11473,8 @@ globalThis.VFRapier=module.exports;})();
 
 </script>
 <script data-vf-module="js/51-simulation-core.js">
-/* Generated by tools/build_simulation_core.cjs. Source SHA-256: 3d765191f91394cd579d964ccf88a97a46df92b69931f481267c4087081d4b9d. */
-(function(root){'use strict';root.VFSimulationCore={sourceHash:"3d765191f91394cd579d964ccf88a97a46df92b69931f481267c4087081d4b9d",create(host){
+/* Generated by tools/build_simulation_core.cjs. Source SHA-256: 24b59ae656800debf7634373f8ad468c648a06c2272c2370cbe2334812edf32e. */
+(function(root){'use strict';root.VFSimulationCore={sourceHash:"24b59ae656800debf7634373f8ad468c648a06c2272c2370cbe2334812edf32e",create(host){
 if(!host?.api||!host.control||!host.surface||!host.storage)throw Error('A simulation host requires API, controls, surfaces and storage.');
 const CustomEvent=host.Event||class{constructor(type,options){this.type=type;this.detail=options?.detail;}};const window=globalThis,location={search:host.search||''},localStorage=host.storage,matchMedia=()=>({matches:host.reducedMotion===true});
 const root=host.api;
@@ -11747,12 +11747,16 @@ function arenaCompleted(){return arenaActive()&&arenaState.completedAt!==null;}
 function arenaPlacementBlocked(){if(!arenaActive())return false;notice('Open space uses only the starting fleets and their paid weapon reserves.');return true;}
 function arenaFleetGap(scene,radius,spacing){return Math.max(scene?.distance??2400,radius*2+220+(scene?.formation==='cloud'?spacing*.8:0));}
 function arenaBounds(){return arenaState?.bounds||null;}
+function fleetMountAvailable(s,i,graph=routed.graph(s)){
+ const state=s.componentState,kind=s.model.blueprint.parts[i].kind,kit=Components.weapons[kind],net=graph.partNet[i];
+ return state.health[i]>=.25&&net>=0&&(routed.powerFor(s,i)>0||state.routes.energy.some((value,j)=>graph.partNet[j]===net&&value>0))&&(kit.energyOnly||kit.beam||kind==='laser'||routed.ammoAvailable(s,i)+1e-9>=Math.max(1,kit.ammoCost||1));
+}
 function updateFleetCondition(s){
  if(!fleetWarfareEnabled||!s.componentState)return;const state=s.componentState,out=state.output,parts=s.model.blueprint.parts,graph=routed.graph(s),live=i=>state.health[i]>=.25;
  let condition=!s.alive?'destroyed':'operational',reason='Systems ready';
  if(s.alive){
   const command=out.bridge>0;let weapons=0,ready=0;
-  for(const i of componentWeaponIndices(s))if(live(i)){weapons++;const kit=Components.weapons[parts[i].kind],net=graph.partNet[i],powered=net>=0&&(routed.powerFor(s,i)>0||state.routes.energy.some((value,j)=>graph.partNet[j]===net&&value>0)),ammo=kit.energyOnly||kit.beam||parts[i].kind==='laser'||routed.ammoAvailable(s,i)+1e-9>=Math.max(1,kit.ammoCost||1);if(powered&&ammo)ready++;}
+  for(const i of componentWeaponIndices(s))if(live(i)){weapons++;if(fleetMountAvailable(s,i,graph))ready++;}
   const flight=options.production&&parts.some((p,i)=>p.kind==='hangar'&&live(i)&&routed.powerFor(s,i)>0);
   if(!command){condition='disabled';reason='Command systems disabled';}
   else if(!ready&&!flight){condition='disabled';reason=weapons?'Weapon supply or power unavailable':'Weapon systems disabled';}
@@ -14056,7 +14060,7 @@ function step(){
  const t0=performance.now();
  sim+=DT;tick++;updateStudioTrial();if(warshipCombat&&experience.pilots==='tactical'&&experience.agileFighters&&unitRoster.fighters[0]+unitRoster.fighters[1]>0){fighterThreatField.build(rounds);fighterThreatTick=tick;}for(const s of ships){if(!s.alive)continue;s.px=s.x;s.py=s.y;s.pvx=s.vx;s.pvy=s.vy;}
  sg.build(ships);if(tick%12===0||tick===1)tactical.build(ships);if(tick%6===0)updateGroups();if(tick%10===1)countFighters();
- if(fleetWarfareEnabled)fleetPlanner.update(ships,tick,sim,sensorRange,Components.weapons);
+ if(fleetWarfareEnabled)fleetPlanner.update(ships,tick,sim,sensorRange,Components.weapons,fleetMountAvailable);
  const timing=perfRecorder.enabled||performanceOverlay.enabled;let stageStart=timing?performance.now():0;updateCombatRange();solarStep();fedShieldSurgeClock();if(rigidEnabled){const bodies=ships.concat(wrecks);for(const b of bodies)if(b.alive&&!b.bodyMass)updateMassProperties(b);ensureRigid().begin(bodies,livingStatics());}steeringKernel.begin(sg);try{for(let i=0,n=ships.length;i<n;i++)if(ships[i].alive){moveShip(ships[i]);steeringKernel.observe(ships[i]);}}finally{steeringKernel.end();}if(timing){recordTiming('movement',performance.now()-stageStart);stageStart=performance.now();}separateShips();enforceSystemBoundaries();if(timing){recordTiming('shipContacts',performance.now()-stageStart);stageStart=performance.now();}if(fleetWarfareEnabled){for(const b of damageBatch.keys())if(b.alive&&b.componentState)refreshComponentShip(b,true);refreshIncomingOrdnance();}if(hasComponentShips)updateComponentWeapons();updateHumanArsenals();updateFlagshipNukes();updateEscalationArsenals();updateAncients();if(timing)recordTiming('arsenals',performance.now()-stageStart);const perfURT0=performance.now();updateRounds();recordTiming('updateRounds',performance.now()-perfURT0);const perfUWT0=performance.now();updateWrecks();recordTiming('updateWrecks',performance.now()-perfUWT0);if(!fleetWarfareEnabled)flushDamage();finishExpansionTick();if(fleetWarfareEnabled){fleetDamageCommit=true;try{flushDamage();}finally{fleetDamageCommit=false;}}if(fleetWarfareEnabled)for(const s of ships)updateFleetCondition(s);arenaFinish();
  for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=DT;p.x+=(p.vx||0)*DT;p.y+=(p.vy||0)*DT;if(p.life<=0){particles[i]=particles[particles.length-1];particles.pop();}}
  if(tick%60===0){if(componentFleet||componentActors.size)refreshHullReach();ships=ships.filter(s=>s.alive||s.nukeInbound||catastropheEnabled&&catastrophe.activeHazard(s));const retainedShipSet=catastropheEnabled||exoticsEnabled?new Set(ships):null;for(const[key,s]of shipsById)if(!s.alive&&(!retainedShipSet||!retainedShipSet.has(s)))shipsById.delete(key);groups=groups.filter(gr=>gr.members.some(s=>s.alive));for(const gr of groups)gr.members=gr.members.filter(s=>s.alive);for(let i=Math.min(pending.length,12)-1;i>=0;i--){const p=pending[i];if(p.type==='fighter'&&fighterCount[p.team]>=(p.team===1?1000:500)){pending.splice(i,1);continue;}if(spawn(p.team,p.type,p.x,p.y,true,p.gr||null,p.customBlueprint||null))pending.splice(i,1);}sg.build(ships);}
@@ -19943,7 +19947,7 @@ const actions={setFaction,setBattleOption,setSimulationSpeed,setDebrisLifetime,c
     if(options.mirror)for(const s of primary){const other=primary.find(b=>b.team!==s.team);if(other){const x=s.x,y=s.y;s.x=s.px=other.x;s.y=s.py=other.y;other.x=other.px=x;other.y=other.py=y;s.angle+=Math.PI;other.angle+=Math.PI;for(const b of [s,other]){b.turret+=Math.PI;for(const m of [...(b.componentState?.mounts||[]),...(b.arsenal?.mounts||[])])if(m)m.angle+=Math.PI;}break;}}core.api.__test.refreshSpatialIndex();
     let first=null,loss=null,resultKind=null;const started=performance.now();
     for(let n=0;n<limit*60;n++){core.step(1);const state=core.state();if(first===null&&primary.some(s=>s.lastShot>=0))first=state.sim;if(primary.some(s=>!s.alive)){loss=state.sim;resultKind='hull lost';break;}if(primary.some(s=>s.fleetCondition?.condition==='disabled'&&state.sim-s.fleetCondition.since>=3)){loss=state.sim;resultKind='disabled';break;}}
-    const state=core.state();return{firstDischarge:first,loss,elapsed:first===null?null:(loss??state.sim)-first,result:resultKind||'timeout',sim:state.sim,tick:state.tick,wallMs:performance.now()-started,ships:primary.map(s=>({id:s.id,team:s.team,alive:s.alive,hull:s.hp/s.d.hp,shots:s.componentState?.shots||0,energy:s.componentState?.energy,ammo:s.catastrophe?.magazines.reduce((n,m)=>n+m.reserve,0),role:s.pilot?.fleetRole,condition:s.fleetCondition,decision:s.pilot?.fleetReason,systems:s.systems,output:{...s.componentState?.output},reactors:s.catastrophe?.reactors.map(r=>({status:r.status,health:r.health,charge:r.charge})),equipment:s.model.blueprint.parts.flatMap((p,i)=>VFComponents.weapons[p.kind]||['bridge','ammo','reactor'].includes(p.kind)?[{kind:p.kind,health:s.componentState.health[i],power:core.api.__shipSystems.power(s,i)}]:[])})),stats:core.api.__fleetWarfare.stats(),invariants:core.api.__test.invariants()};
+    const state=core.state();return{firstDischarge:first,loss,elapsed:first===null?null:(loss??state.sim)-first,result:resultKind||'timeout',sim:state.sim,tick:state.tick,wallMs:performance.now()-started,ships:primary.map(s=>({id:s.id,team:s.team,alive:s.alive,position:{x:s.x,y:s.y,angle:s.angle,vx:s.vx,vy:s.vy},fleetPlan:core.api.__fleetWarfare.planner().states.find(([id])=>id===s.id)?.[1],hull:s.hp/s.d.hp,shots:s.componentState?.shots||0,energy:s.componentState?.energy,ammo:s.catastrophe?.magazines.reduce((n,m)=>n+m.reserve,0),role:s.pilot?.fleetRole,condition:s.fleetCondition,decision:s.pilot?.fleetReason,systems:s.systems,output:{...s.componentState?.output},reactors:s.catastrophe?.reactors.map(r=>({status:r.status,health:r.health,charge:r.charge})),equipment:s.model.blueprint.parts.flatMap((p,i)=>VFComponents.weapons[p.kind]||['bridge','ammo','reactor'].includes(p.kind)?[{kind:p.kind,health:s.componentState.health[i],power:core.api.__shipSystems.power(s,i)}]:[])})),stats:core.api.__fleetWarfare.stats(),invariants:core.api.__test.invariants()};
    }
    if(method==='profile'){
     const ticks=args[0];if(!Number.isInteger(ticks)||ticks<1||ticks>10000)throw Error('Invalid profile length.');
@@ -20191,12 +20195,16 @@ function arenaCompleted(){return arenaActive()&&arenaState.completedAt!==null;}
 function arenaPlacementBlocked(){if(!arenaActive())return false;notice('Open space uses only the starting fleets and their paid weapon reserves.');return true;}
 function arenaFleetGap(scene,radius,spacing){return Math.max(scene?.distance??2400,radius*2+220+(scene?.formation==='cloud'?spacing*.8:0));}
 function arenaBounds(){return arenaState?.bounds||null;}
+function fleetMountAvailable(s,i,graph=routed.graph(s)){
+ const state=s.componentState,kind=s.model.blueprint.parts[i].kind,kit=Components.weapons[kind],net=graph.partNet[i];
+ return state.health[i]>=.25&&net>=0&&(routed.powerFor(s,i)>0||state.routes.energy.some((value,j)=>graph.partNet[j]===net&&value>0))&&(kit.energyOnly||kit.beam||kind==='laser'||routed.ammoAvailable(s,i)+1e-9>=Math.max(1,kit.ammoCost||1));
+}
 function updateFleetCondition(s){
  if(!fleetWarfareEnabled||!s.componentState)return;const state=s.componentState,out=state.output,parts=s.model.blueprint.parts,graph=routed.graph(s),live=i=>state.health[i]>=.25;
  let condition=!s.alive?'destroyed':'operational',reason='Systems ready';
  if(s.alive){
   const command=out.bridge>0;let weapons=0,ready=0;
-  for(const i of componentWeaponIndices(s))if(live(i)){weapons++;const kit=Components.weapons[parts[i].kind],net=graph.partNet[i],powered=net>=0&&(routed.powerFor(s,i)>0||state.routes.energy.some((value,j)=>graph.partNet[j]===net&&value>0)),ammo=kit.energyOnly||kit.beam||parts[i].kind==='laser'||routed.ammoAvailable(s,i)+1e-9>=Math.max(1,kit.ammoCost||1);if(powered&&ammo)ready++;}
+  for(const i of componentWeaponIndices(s))if(live(i)){weapons++;if(fleetMountAvailable(s,i,graph))ready++;}
   const flight=options.production&&parts.some((p,i)=>p.kind==='hangar'&&live(i)&&routed.powerFor(s,i)>0);
   if(!command){condition='disabled';reason='Command systems disabled';}
   else if(!ready&&!flight){condition='disabled';reason=weapons?'Weapon supply or power unavailable':'Weapon systems disabled';}
@@ -22648,7 +22656,7 @@ function step(){
  const t0=performance.now();
  sim+=DT;tick++;updateStudioTrial();if(warshipCombat&&experience.pilots==='tactical'&&experience.agileFighters&&unitRoster.fighters[0]+unitRoster.fighters[1]>0){fighterThreatField.build(rounds);fighterThreatTick=tick;}for(const s of ships){if(!s.alive)continue;s.px=s.x;s.py=s.y;s.pvx=s.vx;s.pvy=s.vy;}
  sg.build(ships);if(tick%12===0||tick===1)tactical.build(ships);if(tick%6===0)updateGroups();if(tick%10===1)countFighters();
- if(fleetWarfareEnabled)fleetPlanner.update(ships,tick,sim,sensorRange,Components.weapons);
+ if(fleetWarfareEnabled)fleetPlanner.update(ships,tick,sim,sensorRange,Components.weapons,fleetMountAvailable);
  const timing=perfRecorder.enabled||performanceOverlay.enabled;let stageStart=timing?performance.now():0;updateCombatRange();solarStep();fedShieldSurgeClock();if(rigidEnabled){const bodies=ships.concat(wrecks);for(const b of bodies)if(b.alive&&!b.bodyMass)updateMassProperties(b);ensureRigid().begin(bodies,livingStatics());}steeringKernel.begin(sg);try{for(let i=0,n=ships.length;i<n;i++)if(ships[i].alive){moveShip(ships[i]);steeringKernel.observe(ships[i]);}}finally{steeringKernel.end();}if(timing){recordTiming('movement',performance.now()-stageStart);stageStart=performance.now();}separateShips();enforceSystemBoundaries();if(timing){recordTiming('shipContacts',performance.now()-stageStart);stageStart=performance.now();}if(fleetWarfareEnabled){for(const b of damageBatch.keys())if(b.alive&&b.componentState)refreshComponentShip(b,true);refreshIncomingOrdnance();}if(hasComponentShips)updateComponentWeapons();updateHumanArsenals();updateFlagshipNukes();updateEscalationArsenals();updateAncients();if(timing)recordTiming('arsenals',performance.now()-stageStart);const perfURT0=performance.now();updateRounds();recordTiming('updateRounds',performance.now()-perfURT0);const perfUWT0=performance.now();updateWrecks();recordTiming('updateWrecks',performance.now()-perfUWT0);if(!fleetWarfareEnabled)flushDamage();finishExpansionTick();if(fleetWarfareEnabled){fleetDamageCommit=true;try{flushDamage();}finally{fleetDamageCommit=false;}}if(fleetWarfareEnabled)for(const s of ships)updateFleetCondition(s);arenaFinish();
  for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=DT;p.x+=(p.vx||0)*DT;p.y+=(p.vy||0)*DT;if(p.life<=0){particles[i]=particles[particles.length-1];particles.pop();}}
  if(tick%60===0){if(componentFleet||componentActors.size)refreshHullReach();ships=ships.filter(s=>s.alive||s.nukeInbound||catastropheEnabled&&catastrophe.activeHazard(s));const retainedShipSet=catastropheEnabled||exoticsEnabled?new Set(ships):null;for(const[key,s]of shipsById)if(!s.alive&&(!retainedShipSet||!retainedShipSet.has(s)))shipsById.delete(key);groups=groups.filter(gr=>gr.members.some(s=>s.alive));for(const gr of groups)gr.members=gr.members.filter(s=>s.alive);for(let i=Math.min(pending.length,12)-1;i>=0;i--){const p=pending[i];if(p.type==='fighter'&&fighterCount[p.team]>=(p.team===1?1000:500)){pending.splice(i,1);continue;}if(spawn(p.team,p.type,p.x,p.y,true,p.gr||null,p.customBlueprint||null))pending.splice(i,1);}sg.build(ships);}
