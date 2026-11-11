@@ -24,7 +24,7 @@ try{for(let run=1;run<=runs;run++){
  const current={run,setup,backends,adapter,errors,samples:[],initial:await sample(),workerHeapInitial:await workerMemory(),complete:false};report.cases.push(current);persist();
  await page.evaluate(()=>{__fleetFrameProbe.enabled=true;vf().__studio.pause(false);});const start=performance.now();
  for(let at=10;at<=seconds;at=Math.min(seconds,at+10)){
-  await new Promise(resolve=>setTimeout(resolve,Math.max(0,start+at*1000-performance.now())));const s=await sample();s.elapsedWallSeconds=(performance.now()-start)/1000;current.samples.push(s);persist();
+  await new Promise(resolve=>setTimeout(resolve,Math.max(0,start+at*1000-performance.now())));const s=await sample();s.workerHeap=await workerMemory();s.elapsedWallSeconds=(performance.now()-start)/1000;current.samples.push(s);persist();
   console.log(JSON.stringify({run,wall:s.elapsedWallSeconds,tick:s.tick,sim:s.sim,alive:s.alive,rounds:s.rounds,wrecks:s.wrecks,finite:s.finite}));
   if(!s.finite||errors.length||s.execution.lastError||s.paused||s.tick<=(current.samples.length>1?current.samples.at(-2).tick:current.initial.tick))throw Error('Live fleet stopped or became invalid');
   if(at===seconds)break;
@@ -32,6 +32,7 @@ try{for(let run=1;run<=runs;run++){
  current.wallSeconds=(performance.now()-start)/1000;await page.evaluate(async()=>{__fleetFrameProbe.enabled=false;vf().__studio.pause(true);await vf().__execution.barrier();});current.final=await sample();current.workerHeapFinal=await workerMemory();
  if(process.env.VF_FLEET_PROFILE==='1'){const profile=await worker.client.send('Profiler.stop');fs.writeFileSync(path.join(out,'run-'+run+'.cpuprofile'),JSON.stringify(profile.profile));}
  current.frames=await page.evaluate(()=>{const p=__fleetFrameProbe,summary=a=>{const b=a.slice().sort((a,b)=>a-b);return{count:b.length,median:b[Math.floor(b.length*.5)]??null,p95:b[Math.floor(b.length*.95)]??null,max:b.at(-1)??null,missedBudgets:b.filter(n=>n>1000/60+.05).length};};return{intervalMs:summary(p.intervals),mainCallbackMs:summary(p.work),intervals:p.intervals};});
+ current.memory={label:'Sampled JS heaps; sampling does not establish a continuous memory peak',mainPeakSampledBytes:Math.max(...[current.initial,...current.samples,current.final].map(s=>s.heap||0)),workerPeakSampledBytes:Math.max(...[current.workerHeapInitial,...current.samples.map(s=>s.workerHeap),current.workerHeapFinal].map(s=>s?.usedSize||0)),workerBackingPeakSampledBytes:Math.max(...[current.workerHeapInitial,...current.samples.map(s=>s.workerHeap),current.workerHeapFinal].map(s=>s?.backingStorageSize||0))};
  current.simulationSeconds=current.final.sim-current.initial.sim;current.simulationRate=current.simulationSeconds/current.wallSeconds;current.performancePass=current.frames.intervalMs.p95<=1000/60&&Math.abs(current.simulationRate-1)<=.01;current.complete=true;current.qualifyingStabilityDuration=size===2048&&current.wallSeconds>=900;
  await page.screenshot({path:path.join(out,'run-'+run+'-late.png')});current.backendsAfter=await readBackendStatus(page);persist();await page.close();
  }}catch(error){report.failure=error.stack;persist();throw error;}finally{await browser.close();persist();}
