@@ -1,5 +1,16 @@
 # Fidelity contract (non-negotiable, applies to every item)
 
+Fleet Warfare implements the explicitly approved roster, damage, tactics and
+engine overhaul as rules format 3 / `fleet-warfare-v1`. Its ordered material
+budgets, refits, shared tuning, fleet planning and disconnect-only physical
+breakup intentionally change fresh-battle outcomes. The frozen baseline is
+`905b6428ceda46454863c5248bd9f7496f490353`. Formats 1 and 2 retain their exact
+simulation, tuning and historical goldens. Main and worker hosts execute the
+same extracted canonical functions; presentation consumes completed states.
+No physical actors, contacts or projectiles are removed to meet a performance
+budget. Auto quality changes decoration and resolution only. See
+[Fleet Warfare](FLEET_WARFARE.md) for reproducible checks and qualification limits.
+
 Living Fleets applies the user's requested Cosmoteer-inspired systems/visual
 and physics overhaul as explicit `rigid-v2` / `routed-v1` rules. New hull
 colliders, force/torque integration, impacts, launch-relative recoil, stock

@@ -97,6 +97,7 @@
    // damage accounting/topology while excluding adjacent magazines and ships.
    // Fragment type survives refracture and saves, so this needs no ancestor.
    if(smallReactor(b)){host.localReactorFailure?.(b,r,{...e,x:p.x,y:p.y});return;}
+   if(host.internalBlast?.(b,r,{...e,x:p.x,y:p.y,bulkhead:protectedBy(b,r).bulkhead}))return;
    const targets=nearby(p.x,p.y,e.radius).slice().sort((a,c)=>ref(a).localeCompare(ref(c)));
    for(const t of targets){if(t.alive===false)continue;let dx=t.x-p.x,dy=t.y-p.y,d=Math.hypot(dx,dy);if(d>e.radius+finite(t.r))continue;const n=d||1;dx/=n;dy/=n;const hit=host.surface?.(t,p.x,p.y,t.x,t.y)||{x:t.x-dx*Math.min(finite(t.r),d),y:t.y-dy*Math.min(finite(t.r),d)};
     if(t!==b&&host.obstruction?.(p.x,p.y,hit.x,hit.y,{source:b,target:t,catastrophe:true}))continue;const attenuation=clamp(1-Math.max(0,d-finite(t.r))/e.radius,.03,1);const protector=t===b&&protectedBy(t,r).bulkhead?.3:1,energy=e.energy*attenuation*protector;
@@ -114,7 +115,7 @@
   }
   function processQueue(){
    if(!queue.length)return 0;
-   const bodies=new Map(all().map(b=>[ref(b),b]));queue.sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id));let count=0;while(queue.length&&count<64){const e=queue.shift();if(completed.has(e.id))continue;const b=bodies.get(e.body),r=b?.catastrophe&&rows(b.catastrophe).find(r=>r.uid===e.component);if(!b||!r){completed.add(e.id);continue;}completed.add(e.id);count++;if(e.kind==='reactor')blast(b,r,e);else cookoff(b,r,e);}
+   const bodies=new Map(all().map(b=>[ref(b),b]));queue.sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id));let count=0;while(queue.length&&(host.completeHazards?.()===true||count<64)){const e=queue.shift();if(completed.has(e.id))continue;const b=bodies.get(e.body),r=b?.catastrophe&&rows(b.catastrophe).find(r=>r.uid===e.component);if(!b||!r){completed.add(e.id);continue;}completed.add(e.id);count++;if(e.kind==='reactor')blast(b,r,e);else cookoff(b,r,e);}
    return count;
   }
   function remapIndex(i,v,f,offset){const z=Math.floor(i/(v.plane||v.nx*v.ny)),rest=i-z*(v.plane||v.nx*v.ny),y=Math.floor(rest/v.nx),x=rest-y*v.nx;return x-offset.xmin+(y-offset.ymin)*f.nx+(z-offset.zmin)*(f.plane||f.nx*f.ny);}

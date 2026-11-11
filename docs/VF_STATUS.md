@@ -1,15 +1,23 @@
 # Voidfront current status
 
-Updated 2026-11-09. This is the current navigation/index document. Source
+Updated 2026-11-11. This is the current navigation/index document. Source
 capabilities below are verified against the present modules; completed test
 results belong to the pinned verification reports, not this overview.
 
-**Current update: Living Fleets.** New battles use versioned Rapier2D rigid
-physics and connected-room power/ammunition, automatic working interiors,
-component targeting and a 1,024-ship authored encounter. Older saves retain
-legacy simulation. The [Living Fleets record](LIVING_FLEETS.md) contains current
-software checks and raw measured limits. Its new solver has not inherited
-hardware or long-soak qualification from earlier rules.
+**Current update: Fleet Warfare.** Fresh format-3 battles use a canonical
+headless simulation in a dedicated Blob worker, ordered material damage,
+disconnect-only breakup, shared expansion tuning and coordinated autonomous
+fleets. Stances, current decisions and equipment condition are exposed in the
+existing battle setup and Systems inspector. The portable standalone includes
+the worker and WASM and retains a main-thread execution fallback. Saved formats
+1 and 2 retain their original rules. See [Fleet Warfare](FLEET_WARFARE.md) for
+the current verification record and [Living Fleets](LIVING_FLEETS.md) for the
+preceding foundation.
+
+The 1,024 ships at real-time 60 Hz / 60 FPS reference-laptop goal remains
+**unqualified**. Cloud software measurements exceed the simulation budget and
+cannot qualify an i5-1135G7 / Iris Xe / 16 GB laptop. Rendering completed states
+smoothly while simulation falls behind does not satisfy that goal.
 
 **VF069 source: GPU-resident simulation implemented; measured on real hardware;
 Large tier NOT promoted.**

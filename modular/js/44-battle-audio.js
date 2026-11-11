@@ -26,7 +26,7 @@
   }
   function play(type,size=20,pan=0) {
    if(disposed||!opened||!Number.isFinite(size+pan))return false;
-   const now=context.currentTime,interval={ballistic:.05,rail:.12,rocket:.14,alien:.11,beam:.12,armor:.08,explosion:.15}[type]||.08;
+   const now=context.currentTime,interval={ballistic:.05,rail:.12,rocket:.14,alien:.11,beam:.12,armor:.08,shield:.10,penetration:.10,structure:.10,explosion:.15}[type]||.08;
    const required=type==='explosion'?4:3;
    if(now-(last.get(type)??-Infinity)<interval||active+required>MAX_SOURCES){dropped++;return false;}
    last.set(type,now);events++;sequence++;
@@ -55,6 +55,12 @@
     tone(280,690,.28,.06,'sine');tone(395,120,.36,.045,'triangle');hiss(.24,.035,2600,5,'bandpass');
    } else if(type==='beam') {
     tone(180,62,.52,.07,'triangle');tone(910,220,.34,.043,'sine');hiss(.3,.03,1750,7,'bandpass');
+   } else if(type==='shield') {
+    tone(760,240,.24,.045,'sine');hiss(.12,.028,2400,4,'bandpass');tone(1190,590,.16,.018,'sine');
+   } else if(type==='penetration') {
+    hiss(.10,.10,5400,1.2,'bandpass');tone(230,38,.30,.07,'triangle');hiss(.24,.035,1100,.6);
+   } else if(type==='structure') {
+    hiss(.17,.08,1700,.8);tone(105,37,.27,.055,'triangle');tone(320,89,.10,.02);
    } else if(type==='armor') {
     hiss(.2,.13,2400,.9);tone(165,46,.25,.065,'triangle');tone(420,110,.12,.025,'sine');
    } else if(type==='explosion') {
@@ -73,7 +79,7 @@
   }
   return {
    fire(kind,size,pan){return play(family(kind),size,pan);},
-   hit(size,pan){return play(size>=30?'explosion':'armor',size,pan);},
+   hit(size,pan,contact=null){return play(contact|| (size>=30?'explosion':'armor'),size,pan);},
    gate(value){value=!!value;if(disposed||value===opened)return;opened=value;bus.gain.cancelScheduledValues(context.currentTime);bus.gain.setTargetAtTime(value?1:0,context.currentTime,.025);},
    volume(value){master.gain.setTargetAtTime(clamp(Number(value)||0,0,1),context.currentTime,.025);},
    capture(){if(!recorder&&context.createMediaStreamDestination){recorder=context.createMediaStreamDestination();master.connect(recorder);}return recorder?.stream||null;},

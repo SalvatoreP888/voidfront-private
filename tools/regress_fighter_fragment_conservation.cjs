@@ -16,6 +16,7 @@ function fixture(faction='aegis',{compact=true,type='fighter'}={}){
   fractureSerial:100,sim:0,tick:0,DT:1/60,unitRoster:{fighters:[1,0],bastions:[new Set(),new Set()]},selected:new Set(),interstellar:{arrivalsWaiting:0},collateralCounts:[0,0],kills:[0,0],wrecks:[],chips:[],destruction:{detached:0},debrisCleanup:{seconds:3},combatStats:{impulses:0},
   steeringKernel:{observe(){}},blast(){},recordCasualty(){},log(){},hullName:()=>faction,FACTIONS:['Defender','Attacker'],expansionEffect(){},catastropheArt:{note(){}},inheritedDebrisAge:s=>s.debrisAge||0,debrisLifeSeconds:()=>ctx.debrisCleanup.seconds,prand:()=>.4,clamp:(x,a,b)=>Math.max(a,Math.min(b,x)),chipAt(){throw Error('This complete physical partition must retain every material cell.');}};
  ctx.spentHulksEnabled=false;ctx.arenaState=null;
+ require('./legacy_presentation_fixture.cjs')(ctx);
  vm.createContext(ctx);vm.runInContext(functions.map(extract).join('\n'),ctx);
  const s={id:1,type,team:0,model,r:Math.max(radius,model.boundingRadius),alive:true,x:125,y:240,px:125,py:240,vx:18,vy:-12,angle:.43,omega:.49,driveOmega:.42,impactSpin:.07,d:{mass,hp:72},hp:72,structure:1,damageBy:1,damageSites:[],componentState:{health:bp.parts.map(()=>1),energy:0,output:C.outputs(bp)}};
  ctx.updateMassProperties(s);ctx.ships=[s];const world=()=>({ships:ctx.ships,wrecks:ctx.wrecks,rounds:[],sim:ctx.sim,tick:ctx.tick});

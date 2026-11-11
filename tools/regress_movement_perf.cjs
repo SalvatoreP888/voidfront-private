@@ -23,7 +23,7 @@ const DT=1/60,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),angdiff=(a,b)=>Math.atan2
 let checks=0,comparedSteps=0;function check(name,run){run();checks++;console.log('PASS '+name);}
 function runtime(code,settings,record=true){
  const counts={pacing:0,hypot:0,propulsion:0,move:0},moves=[],flames=[],componentDrives=new WeakMap(),math=Object.create(Math);math.hypot=(...a)=>{counts.hypot++;return Math.hypot(...a);};
- const env={DT,W:144000,H:84000,clamp,angdiff,compactFighters:false,gameEdition:'v3',FULL_ENGINE_SPIN_DAMPING:Math.exp(-DT*.8),...settings,componentDrives,componentDriveTemplates:new WeakMap(),
+ const env={DT,W:144000,H:84000,clamp,angdiff,fleetWarfareEnabled:false,compactFighters:false,gameEdition:'v3',FULL_ENGINE_SPIN_DAMPING:Math.exp(-DT*.8),...settings,componentDrives,componentDriveTemplates:new WeakMap(),
  fighterAgility:s=>settings.agile&&s.type==='fighter',Components:{...C,propulsion(...a){counts.propulsion++;return C.propulsion(...a);}},
  Pacing:{...Pacing,angularControl(...a){counts.pacing++;return Pacing.angularControl(...a);}},Math:math,contactRegions:new WeakMap(),rg:{revision:0},
  // The tick bridge's module state before any wasm loads: the extracted

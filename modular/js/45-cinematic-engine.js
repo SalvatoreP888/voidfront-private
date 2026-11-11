@@ -4,7 +4,7 @@
 (function(host,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else host.VFCinematicEngine=api;})(typeof globalThis==='object'?globalThis:this,function(){
  'use strict';
  const VERSION='cinematic-renderer-2',TAU=Math.PI*2,MAX_CACHE=96,FX_BUDGET=1000;
- let enabled=true,reducedFlash=false,reducedMotion=false,clean=false,frameTime=0,frameSim=0,frameFraction=1,frameDT=1/60,makeSurface=null,canvasBatch=null;
+ let enabled=true,reducedFlash=false,reducedMotion=false,clean=false,warfare=false,frameTime=0,frameSim=0,frameFraction=1,frameDT=1/60,makeSurface=null,canvasBatch=null;
  const cache=new Map(),families=new Map(),quad=[{x:0,y:0},{x:0,y:0},{x:0,y:0},{x:0,y:0}];
  const stats={frames:0,rounds:0,draws:0,gpuQuads:0,effects:0,plumes:0,builds:0};
  const supported=new Set(['autocannon','canister','disruptor','bioplasma','crystal','laser','beam','rail','gauss','shell','rocket','torpedo','flak','corrosive','veyra-disc','veyra-pulse','fort','blaster','kinetic','plasma','pd']);
@@ -115,6 +115,16 @@
   g.save();g.globalCompositeOperation='screen';
   for(const e of rows){if(stats.effects>=FX_BUDGET)break;if(e.life<=0||!(e.max>0)||!visible(e.x,e.y,e.size*3)||!Number.isFinite(e.x+e.y+e.size+e.a))continue;
    stats.effects++;const elapsed=clean&&Number.isFinite(e.at)?frameTime-e.at:null;if(elapsed!==null&&(elapsed<0||elapsed>e.max))continue;const q=clamp(elapsed===null?e.life/e.max:1-elapsed/e.max,0,1),age=1-q,r=Math.max(e.size,2/scale),color=/^#[0-9a-f]{6}$/i.test(e.color)?e.color:'#f3b66a';
+   if(warfare){
+    const shield=e.kind==='shield',penetrated=e.penetrating===true||e.penetrating>0,armor=e.material===1;
+    g.save();g.translate(e.x,e.y);g.rotate(e.a);g.globalCompositeOperation='screen';
+    blit(g,glow(shield?'#9bcbd6':penetrated?'#ec8e57':armor?'#e0cfad':color),0,0,r*(shield?.75:.40+age*.30),q*q*(dim||reducedFlash?.09:.20));
+    g.strokeStyle=shield?'#b8e3e5':penetrated?'#f2ba78':'#e8d5b5';g.lineWidth=Math.max(.7/scale,r*.025);g.globalAlpha=q*q*(dim||reducedFlash?.30:.75);g.beginPath();
+    if(shield){g.ellipse(0,0,r*(.25+age*.65),r*(.14+age*.4),0,-1.15,1.15);}
+    else if(penetrated){g.moveTo(-r*.10,0);g.lineTo(r*(.3+age*.8),0);g.moveTo(0,-r*.12*q);g.lineTo(0,r*.12*q);}
+    else if(detail&&!reducedMotion){for(let k=0;k<5;k++){const a=(hash(((e.x*17+e.y*3)|0)+k*9)-.5)*(armor?2.3:3.4),d=r*(.08+age*(.7+hash(k+3))),len=r*.22*q;g.moveTo(Math.cos(a)*d,Math.sin(a)*d);g.lineTo(Math.cos(a)*(d+len),Math.sin(a)*(d+len));}}
+    else{g.moveTo(-r*.1,0);g.lineTo(r*.16,0);}g.stroke();g.restore();continue;
+   }
    g.save();g.translate(e.x,e.y);g.rotate(e.a);blit(g,glow(e.kind==='shield'?'#a8dfe8':color),0,0,r*(.55+age*.5),q*q*(dim||reducedFlash?.13:clean?.36:.7));
    g.globalAlpha=q*q*.7;g.lineWidth=Math.max(.8/scale,r*.03);
    if(e.kind==='shield'&&!clean){g.strokeStyle='#b8e3e5';g.beginPath();g.arc(0,0,r*(.24+age*.7),-1.1,1.1);g.stroke();}
@@ -123,7 +133,7 @@
   }
   g.restore();return true;
  }
- function beginFrame(context={}){frameSim=context.sim??0;frameFraction=context.fraction??1;frameDT=context.dt??1/60;if(context.clean!==undefined)clean=context.clean;if(Number.isFinite(context.sim))frameTime=clean&&typeof VFWeaponFeel!=='undefined'?VFWeaponFeel.clock(context):context.sim;stats.frames++;stats.rounds=stats.draws=stats.gpuQuads=stats.effects=stats.plumes=0;}
+ function beginFrame(context={}){frameSim=context.sim??0;frameFraction=context.fraction??1;frameDT=context.dt??1/60;if(context.clean!==undefined)clean=context.clean;warfare=context.fleet===true;if(Number.isFinite(context.sim))frameTime=clean&&typeof VFWeaponFeel!=='undefined'?VFWeaponFeel.clock(context):context.sim;stats.frames++;stats.rounds=stats.draws=stats.gpuQuads=stats.effects=stats.plumes=0;}
  function configure(p={}){for(const key of ['enabled','reducedFlash','reducedMotion','clean'])if(typeof p[key]==='boolean'){if(key==='clean')clean=p[key];if(key==='enabled')enabled=p[key];if(key==='reducedFlash')reducedFlash=p[key];if(key==='reducedMotion')reducedMotion=p[key];}return{enabled,reducedFlash,reducedMotion};}
  function beginRounds(g){if(!enabled||typeof g.blitSpriteDirect==='function'||typeof g.getTransform!=='function')return false;g.save();canvasBatch={g,m:g.getTransform()};return true;}
  function resetRounds(g){if(canvasBatch?.g!==g)return;g.setTransform(canvasBatch.m);g.globalAlpha=1;}

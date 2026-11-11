@@ -31,8 +31,9 @@ import hashlib
 import json
 import pathlib
 import sys
+import subprocess
 
-BUILDER_VERSION = "clean-combat-1"
+BUILDER_VERSION = "fleet-warfare-v1"
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 INDEX = ROOT / "modular" / "index.html"
@@ -40,6 +41,7 @@ OUT = ROOT / "Voidfront_Ancients_Ascendant.html"
 
 # (kind, index-relative path, tag template). Order is part of the artifact.
 INPUTS = [
+    ("css", "css/05-fleet-warfare.css", '<link rel="stylesheet" href="{rel}">'),
     ("css", "css/01-voidfront.css", '<link rel="stylesheet" href="{rel}">'),
     ("css", "css/02-living-fleets.css", '<link rel="stylesheet" href="{rel}">'),
     ("css", "css/03-v2.css", '<link rel="stylesheet" href="{rel}">'),
@@ -97,12 +99,21 @@ INPUTS = [
     ("js", "js/47-routed-systems.js", '<script src="{rel}"></script>'),
     ("js", "js/48-room-art.js", '<script src="{rel}"></script>'),
     ("js", "js/50-weapon-feel.js", '<script src="{rel}"></script>'),
+    ("js", "js/55-layered-damage.js", '<script src="{rel}"></script>'),
+    ("js", "js/56-fleet-tactics.js", '<script src="{rel}"></script>'),
+    ("js", "js/57-fleet-balance.js", '<script src="{rel}"></script>'),
+    ("js", "js/51-simulation-core.js", '<script src="{rel}"></script>'),
+    ("js", "js/52-simulation-host.js", '<script src="{rel}"></script>'),
+    ("js", "js/54-frame-wire.js", '<script src="{rel}"></script>'),
+    ("js", "js/53-simulation-worker.js", '<script src="{rel}"></script>'),
     ("js", "js/03-main.js", '<script src="{rel}"></script>'),
     ("js", "js/08-v2-ui.js", '<script src="{rel}"></script>'),
     ("js", "js/11-shipyard-ui.js", '<script src="{rel}"></script>'),
     ("js", "js/22-fleet-studio-ui.js", '<script src="{rel}"></script>'),
     ("js", "js/42-observatory.js", '<script src="{rel}"></script>'),
     ("js", "js/49-living-ui.js", '<script src="{rel}"></script>'),
+    ("js", "js/58-fleet-warfare-ui.js", '<script src="{rel}"></script>'),
+    ("js", "js/59-worker-execution.js", '<script src="{rel}"></script>'),
 ]
 
 
@@ -130,7 +141,7 @@ def build():
         if kind == "css":
             html = html.replace(tag, f"<style>\n{body}\n</style>")
         else:
-            html = html.replace(tag, f"<script>\n{body}\n</script>")
+            html = html.replace(tag, f'<script data-vf-module="{rel}">\n{body}\n</script>')
     assert '<link rel="stylesheet"' not in html and "<script src=" not in html, (
         "monolith still references external files"
     )
@@ -152,6 +163,7 @@ def main(argv=None):
                     help="write the built monolith to PATH instead of the default")
     args = ap.parse_args(argv)
 
+    subprocess.run(["node", str(ROOT / "tools/build_simulation_core.cjs"), *( ["--check"] if args.check else [])], check=True, cwd=ROOT)
     html, checksums = build()
     out_path = pathlib.Path(args.output) if args.output else OUT
 

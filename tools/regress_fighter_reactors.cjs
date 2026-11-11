@@ -13,6 +13,7 @@ function fixture({compact=true,type='fighter',callback=true}={}){
   clamp:(v,a,z)=>Math.max(a,Math.min(z,v)),hullData:q=>q.vox||q.model,editableHull:q=>q.vox||q.model,toHull:(q,x,y)=>{const h=q.vox||q.model,c=Math.cos(q.angle),s=Math.sin(q.angle),dx=x-q.x,dy=y-q.y;return{x:(dx*c+dy*s)/h.cs+h.nx/2,y:(-dx*s+dy*c)/h.cs+h.ny/2};},
   absorbShield:(q,e)=>e,chipAt(){},chronicleDamage(){},markDamagePending(){},recordImpactCommit(){},resolveDamageBake(){},splitHull(){},expansionMotion:()=>null,updateMassProperties(){},inheritExpansionMotion(){},
   refreshSystems(q){const volume=q.vox||q.model;volume.version++;volume.count=volume.mat.reduce((n,m)=>n+(m!==0),0);const normal=C.outputs(q.model.blueprint),out=C.outputs(q.model.blueprint,C.health(q.model,volume));q.systems.core=out.core/Math.max(1,normal.core);},destroy(q,by){if(q.alive){q.alive=false;deaths.push({id:q.id,by});}},get sim(){return w.sim;},get catastrophe(){return controller;}};
+ require('./legacy_presentation_fixture.cjs')(env);
  // Keep time/controller live inside the extracted actual functions.
  const keys=Object.keys(env).filter(k=>!['sim','catastrophe'].includes(k)),runtime=Function(...keys,'world','cat','"use strict";'+damageSource.replace(/\bsim\b/g,'world().sim')+finishSource.replaceAll('catastrophe.onDamage','cat().onDamage')+'; return{damageHull,finishDamage};')(...keys.map(k=>env[k]),()=>w,()=>controller);
  const host={components:C,world:()=>w,hull:q=>q.vox||q.model,effect:e=>events.push(e),impulse:(...a)=>impulses.push(a),projectile:p=>projectiles.push(p),

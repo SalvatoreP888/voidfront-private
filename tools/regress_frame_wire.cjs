@@ -1,0 +1,23 @@
+'use strict';
+const assert=require('node:assert/strict'),W=require('../modular/js/54-frame-wire.js');
+const e=W.encoder(),d=W.decoder();let checks=0;
+const transmit=value=>{const {packet,transfer}=e.encode(value),copy=structuredClone(packet,{transfer});assert.equal(packet.numbers.byteLength,0);const result=d.apply(copy);e.recycle(copy.numbers);checks++;return result;};
+const model={mat:new Uint8Array([1,2,1]),hp:new Uint16Array([80,120,80]),top:new Int16Array([0,0,0]),version:0,blueprint:{name:'Protected bridge',parts:[{kind:'armor'},{kind:'bridge'}]}};
+const a={id:1,x:10,hp:280,model,pilot:{phase:'Line'},mounts:[{angle:0,cooldown:1}],target:null},b={id:2,x:30,hp:280,model,target:a};a.target=b;
+const world={ships:[a,b],rounds:[],tick:0,groups:new Map([[3,[a,b]]]),flags:new Set(['balanced']),infinite:Infinity,unknown:undefined};
+let frame=transmit(world),savedA=frame.ships[0],savedModel=savedA.model;
+assert.equal(savedA.target,frame.ships[1]);assert.equal(frame.ships[1].target,savedA);assert.equal(savedA.model,frame.ships[1].model);assert.deepEqual([...frame.groups.get(3)],frame.ships);checks+=4;
+assert.equal(frame.infinite,Infinity);assert.equal(frame.unknown,undefined);assert.equal(model.mat.byteLength,3);checks+=3;
+a.x=12;a.mounts[0].angle=.25;world.tick++;frame=transmit(world);assert.equal(frame.ships[0],savedA);assert.equal(savedA.model,savedModel);assert.equal(savedA.x,12);assert.equal(savedA.mounts[0].angle,.25);checks+=4;
+a.vox={...model,mat:model.mat.slice(),hp:model.hp.slice(),top:model.top.slice(),version:1};a.vox.hp[0]=20;a.vox.mat[2]=0;a.vox.top[2]=-1;frame=transmit(world);assert.equal(frame.ships[0].vox.hp[0],20);assert.equal(frame.ships[0].vox.mat[2],0);assert.equal(frame.ships[0].vox.dirty,true);assert.equal(frame.ships[1].model.hp[0],80);checks+=4;
+a.vox.hp[0]=0;a.vox.mat[0]=0;a.vox.top[0]=-1;a.vox.version++;frame=transmit(world);assert.equal(frame.ships[0].vox.hp[0],0);assert.equal(frame.ships[0].vox.top[0],-1);checks+=2;
+delete a.vox;delete a.pilot;a.mounts.length=0;world.flags.delete('balanced');world.flags.add('aggressive');frame=transmit(world);assert.equal(frame.ships[0].vox,undefined);assert.equal(frame.ships[0].pilot,undefined);assert.equal(frame.ships[0].mounts.length,0);assert.deepEqual([...frame.flags],['aggressive']);checks+=4;
+world.unknown='r:1';frame=transmit(world);world.unknown=a;frame=transmit(world);assert.equal(frame.unknown,frame.ships[0]);checks++;
+for(let tick=0;tick<120;tick++){world.tick++;world.rounds=Array.from({length:100},(_,i)=>({kind:'shell',weapon:{kind:'shell',penetration:1},x:i+tick,source:a,age:tick/60}));frame=transmit(world);assert.equal(frame.rounds.length,100);assert.equal(frame.rounds[99].source,frame.ships[0]);checks+=2;}
+assert(e.status().nodes<500,'Retired presentation nodes do not accumulate');assert(d.status().nodes<500);assert(e.status().buffers<=3);checks+=3;
+e.reset();d.reset();frame=transmit(world);assert.equal(frame.ships.length,2);assert.equal(frame.ships[0].target,frame.ships[1]);checks+=2;
+a.componentState={mounts:[{angle:0}],initial:{power:10},revision:0,health:[1,.8]};frame=transmit(world);const initialHealth=frame.ships[0].componentState.health;
+a.componentState.mounts[0].angle=.8;frame=transmit(world);assert.equal(frame.ships[0].componentState.health,initialHealth);assert.equal(frame.ships[0].componentState.mounts[0].angle,.8);checks+=2;
+a.componentState.health=[.4,0];a.componentState.revision=1;frame=transmit(world);assert.notEqual(frame.ships[0].componentState.health,initialHealth);assert.deepEqual(frame.ships[0].componentState.health,[.4,0]);checks+=2;
+a.componentState.revision=2;a.componentState.health=[1,1];frame=transmit(world);assert.deepEqual(frame.ships[0].componentState.health,[1,1]);checks++;
+console.log('PASS '+checks+' frame identity, transfer, typed material, update, removal and churn checks');

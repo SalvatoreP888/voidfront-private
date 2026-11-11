@@ -1,0 +1,18 @@
+#vf .fleet-staging{display:grid;grid-template-columns:1fr 1fr;gap:16px;min-width:0;margin:0 24px 20px;padding:16px 20px;border:1px solid #405155;background:#101b20}
+#vf .fleet-staging[hidden],#vf .fleet-orders-dialog[hidden]{display:none}
+#vf .fleet-staging legend{padding:0 8px;color:#d7c59c;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+#vf .fleet-stance{display:grid;gap:7px;min-width:0;color:#b4c2c6;font-size:12px}
+#vf .fleet-stance select{width:100%;min-height:40px;padding:8px 10px;border:1px solid #526368;background:#111d23;color:#e5eeee;border-radius:3px;font:inherit}
+#vf .fleet-stance select:focus-visible,#vf .fleet-orders-dialog button:focus-visible{outline:2px solid #ead4a4;outline-offset:3px}
+#vf .fleet-orders-dialog{width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 40px);padding:24px;border:1px solid #5c6c70;border-radius:6px;color:#e2e9e8;background:#101b20;box-shadow:0 20px 70px #0008}
+#vf .fleet-orders-dialog::backdrop{background:#030a0db8}
+#vf .fleet-orders-dialog header{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:12px}
+#vf .fleet-orders-dialog h2{margin:0;font-size:23px;font-weight:500;letter-spacing:-.02em}
+#vf .fleet-orders-dialog button{padding:8px 11px;border:1px solid #56686e;border-radius:3px;background:#17252c;color:#dce6e7;font:inherit}
+#vf .fleet-orders-dialog p{color:#aabdc3;font-size:13px;line-height:1.6}
+#vf .fleet-live-stances{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0}
+#vf .fleet-orders-dialog dl{display:grid;grid-template-columns:90px 1fr;gap:12px 16px;font-size:12px;line-height:1.6}
+#vf .fleet-orders-dialog dt{color:#dfcba0}
+#vf .fleet-orders-dialog dd{margin:0;color:#a8b9bd}
+#vf .fleet-role-info{margin:8px 0 0;font-size:11px;line-height:1.5;letter-spacing:.04em;color:#dbcca6}
+@media(max-width:600px){#vf .fleet-staging{margin:0 12px 14px;padding:12px;gap:12px}#vf .fleet-orders-dialog{padding:18px}#vf .fleet-orders-dialog dl{grid-template-columns:1fr;gap:4px}#vf .fleet-orders-dialog dd{margin-bottom:10px}}

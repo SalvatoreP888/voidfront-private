@@ -16,8 +16,14 @@
   for(let i=0;i<labels.length;i++)if(labels[i]>=0){const k=model.partAt[i],p=plan.parts[k],d=(i%v.nx+.5-p.x)**2+(((i/v.nx)|0)+.5-p.y)**2;if(d<distance[k]){distance[k]=d;partNet[k]=labels[i];}}
   old={model,revision,walk,labels,partNet,networks,plan};cache.set(v,old);return old;
  }
+ function inspectPublished(b,C,powers){
+  const v=b.vox||b.model,g=topology(b.model,v,C),health=b.componentState.health,energy=b.componentState.routes.energy,networks=g.networks.map(n=>({...n,power:powers[n.id]||0,energy:0,ammo:0}));
+  for(const i of g.plan.storage)if(networks[g.partNet[i]])networks[g.partNet[i]].energy+=energy[i];
+  for(const store of b.catastrophe?.magazines||[])if(!['spent','failing'].includes(store.status)&&(health[store.part]||0)>=.25&&networks[g.partNet[store.part]])networks[g.partNet[store.part]].ammo+=store.reserve||0;
+  return{version:VERSION,networks,energy:energy.slice(),parts:g.plan.parts.map((p,i)=>{const n=networks[g.partNet[i]],power=n?.power||0;return{index:i,kind:p.kind,network:g.partNet[i],health:health[i],power,ammo:n?.ammo||0,energy:n?.energy||0,isolated:g.partNet[i]<0||power<=0};}),partNet:g.partNet,labels:g.labels};
+ }
  function create(C,host={}){
-  let states=new WeakMap(),contexts=new WeakMap();
+  let states=new WeakMap(),contexts=new WeakMap();const publications=new WeakMap();
   const stats={topologyBuilds:0,ticks:0,drawQueries:0};
   const stores=b=>host.ammoStores?.(b)||b.catastrophe?.magazines||[];
   function state(b){
@@ -31,11 +37,11 @@
     Object.defineProperty(component,'energy',{enumerable:true,configurable:true,get(){const i=contexts.get(b);return energyAvailable(b,row,i);},set(value){const i=contexts.get(b),old=energyAvailable(b,row,i);adjustEnergy(b,row,i,Number(value)-old);}});
    }
    const changed=row.graph!==g||row.networks.length!==g.networks.length;if(changed){row.graph=g;stats.topologyBuilds++;}
-   if(row.out!==component.output){
+   const changedOutput=row.out!==component.output;if(changedOutput){
     const base={...component.output};row.base=base;row.out={...base};component.output=row.out;
     for(const key of ['power','core','ammo'])Object.defineProperty(row.out,key,{enumerable:true,configurable:true,get(){const i=contexts.get(b);if(i!==undefined){const n=row.networks[row.graph.partNet[i]];return key==='power'?n?.power||0:key==='ammo'?ammoAvailable(b,i):n&&(n.generation>0||n.energy>0)?Math.max(.01,base.core):0;}return key==='power'?row.overall??base.power:key==='ammo'?base.ammo:base.core;}});
    }
-   if(changed)hydrate(b,row);
+   if(changed||changedOutput&&host.refreshPowerOnDamage?.(b))hydrate(b,row);
    return row;
   }
   // Rebuild display/eligibility data after restore or a route cut without
@@ -43,7 +49,7 @@
   function hydrate(b,row){
    const g=row.graph,health=row.component.health,energy=row.component.routes.energy,nets=g.networks.map(n=>({...n,generation:0,demand:0,energy:0,power:0,stores:0}));
    for(const i of g.plan.equipment){const p=g.plan.parts[i],h=health[i]>=.25?health[i]:0,n=nets[g.partNet[i]];if(!h||!n)continue;n.generation+=p.generation*h*(p.kind==='reactor'?(host.reactorScale?.(b,i)??1):1);n.demand+=p.demand*h;n.energy+=energy[i];}
-   for(const n of nets)n.power=n.demand>0?clamp((n.generation+n.energy*60)/n.demand,0,1):n.generation>0||n.energy>0?1:0;row.networks=nets;
+   for(const n of nets)n.power=n.demand>0?clamp((n.generation+n.energy*60)/n.demand,0,1):n.generation>0||n.energy>0?1:0;row.networks=nets;if(host.refreshPowerOnDamage?.(b)){let demand=0,served=0;for(const n of nets){demand+=n.demand;served+=n.demand*n.power;}row.overall=demand?served/demand:0;}
   }
   function energyAvailable(b,row,index){const values=row.component.routes.energy,net=index===undefined?null:row.graph.partNet[index];if(net!==null&&net<0)return 0;let sum=0;for(const i of row.graph.plan.storage)if(net===null||row.graph.partNet[i]===net)sum+=values[i];return sum;}
   function adjustEnergy(b,row,index,delta){
@@ -51,7 +57,7 @@
    for(const i of row.graph.plan.storage){if(Math.abs(delta)<=1e-10)break;
     if(net!==null&&row.graph.partNet[i]!==net)continue;const p=row.graph.plan.parts[i];if(!p.storage)continue;
     if(delta<0){const amount=Math.min(values[i],-delta);values[i]-=amount;delta+=amount;}
-    else{if((health[i]||0)<.25)continue;const cap=(p.capacity+(p.kind==='reactor'?40/Math.max(1,row.graph.plan.reactors):0))*health[i],amount=Math.min(Math.max(0,cap-values[i]),delta);values[i]+=amount;delta-=amount;}
+    else{if((health[i]||0)<.25)continue;const cap=(p.capacity+(p.kind==='reactor'?40/Math.max(1,row.graph.plan.reactors):0))*health[i]*(host.capacityScale?.(b)??1),amount=Math.min(Math.max(0,cap-values[i]),delta);values[i]+=amount;delta-=amount;}
    }
   }
   function tick(b,dt,tickNumber){
@@ -61,7 +67,7 @@
     const p=g.plan.parts[i],h=health[i]>=.25?health[i]:0,net=nets[g.partNet[i]];
     if(!h||!net){energy[i]=0;continue;}if(!p.storage)energy[i]=0;
     if(energy[i]<1e-9)energy[i]=0;
-    if(p.storage)energy[i]=Math.min(energy[i],(p.capacity+(p.kind==='reactor'?40/Math.max(1,g.plan.reactors):0))*h);
+    if(p.storage)energy[i]=Math.min(energy[i],(p.capacity+(p.kind==='reactor'?40/Math.max(1,g.plan.reactors):0))*h*(host.capacityScale?.(b)??1));
     const scale=p.kind==='reactor'?(host.reactorScale?.(b,i)??1):1;net.generation+=p.generation*h*scale;net.demand+=p.demand*h;net.energy+=energy[i];
    }
    row.networks=nets;let totalDemand=0,served=0;
@@ -74,13 +80,13 @@
    for(const n of nets)n.energy=0;for(const i of g.plan.storage)if(nets[g.partNet[i]])nets[g.partNet[i]].energy+=energy[i];
    row.component.routes.lastTick=tickNumber;stats.ticks++;
   }
-  function powerFor(b,index){const row=state(b);return row?.networks[row.graph.partNet[index]]?.power||0;}
+  function powerFor(b,index){const published=host.published?.(b);if(published){const g=topology(b.model,host.hull?.(b)||b.vox||b.model,C);return published[g.partNet[index]]||0;}const row=state(b);return row?.networks[row.graph.partNet[index]]?.power||0;}
   function canFeed(b,store,index=contexts.get(b)){const row=state(b);return !!row&&(index===undefined||row.graph.partNet[index]>=0&&row.graph.partNet[store]===row.graph.partNet[index]);}
-  function ammoAvailable(b,index=contexts.get(b)){const row=state(b);if(!row)return 0;let sum=0;const net=index===undefined?null:row.graph.partNet[index];for(const r of stores(b))if(r.status!=='spent'&&r.status!=='failing'&&(row.component.health[r.part]||0)>=.25&&(net===null||net>=0&&row.graph.partNet[r.part]===net))sum+=r.reserve||0;return sum;}
+  function ammoAvailable(b,index=contexts.get(b)){const published=host.published?.(b);if(published){const g=topology(b.model,host.hull?.(b)||b.vox||b.model,C),net=index===undefined?null:g.partNet[index];let sum=0;for(const r of stores(b))if(r.status!=='spent'&&r.status!=='failing'&&(b.componentState.health[r.part]||0)>=.25&&(net===null||net>=0&&g.partNet[r.part]===net))sum+=r.reserve||0;return sum;}const row=state(b);if(!row)return 0;let sum=0;const net=index===undefined?null:row.graph.partNet[index];for(const r of stores(b))if(r.status!=='spent'&&r.status!=='failing'&&(row.component.health[r.part]||0)>=.25&&(net===null||net>=0&&row.graph.partNet[r.part]===net))sum+=r.reserve||0;return sum;}
   function withMount(b,index,fn,cost=0){const row=state(b);if(!row)return fn();const before=contexts.get(b);contexts.set(b,index);try{if(cost&&(powerFor(b,index)<=0||row.component.energy+1e-9<cost))return false;const out=fn();if(cost&&out!==false)row.component.energy-=cost;return out;}finally{if(before===undefined)contexts.delete(b);else contexts.set(b,before);}}
-  function systemPower(b,kind){const row=state(b);if(!row)return 0;let sum=0,count=0;for(const i of row.graph.plan.byKind[kind]||[]){sum+=(row.component.health[i]||0)*(row.networks[row.graph.partNet[i]]?.power||0);count++;}return count?sum/count:0;}
+  function systemPower(b,kind){const published=host.published?.(b);if(published){const g=topology(b.model,host.hull?.(b)||b.vox||b.model,C);let total=0,count=0;for(const i of g.plan.byKind[kind]||[]){total+=(b.componentState.health[i]||0)*(published[g.partNet[i]]||0);count++;}return count?total/count:0;}const row=state(b);if(!row)return 0;let sum=0,count=0;for(const i of row.graph.plan.byKind[kind]||[]){sum+=(row.component.health[i]||0)*(row.networks[row.graph.partNet[i]]?.power||0);count++;}return count?sum/count:0;}
   function inspect(b){
-   const row=states.get(b);if(!row)return null;stats.drawQueries++;
+   const published=host.published?.(b);if(published)return inspectPublished(b,C,published);const row=states.get(b);if(!row)return null;stats.drawQueries++;
    return{version:VERSION,networks:row.networks.map(n=>({...n})),energy:row.component.routes.energy.slice(),parts:row.graph.plan.parts.map((p,i)=>({index:i,kind:p.kind,network:row.graph.partNet[i],health:row.component.health[i],power:powerFor(b,i),ammo:ammoAvailable(b,i),energy:energyAvailable(b,row,i),isolated:row.graph.partNet[i]<0||powerFor(b,i)<=0})),partNet:row.graph.partNet,labels:row.graph.labels};
   }
   function solveDrive(b,drive,x,y,torque){
@@ -88,7 +94,8 @@
    for(let pass=0;pass<4;pass++){const rx=dx-fx,ry=dy-fy,rt=dt-ft,vx=g[0]*rx+g[1]*ry+g[2]*rt,vy=g[1]*rx+g[3]*ry+g[4]*rt,vt=g[2]*rx+g[4]*ry+g[5]*rt;fx=fy=ft=0;for(let i=0;i<axes.length;i++){const q=axes[i],power=limits[i];u[i]=clamp(u[i]+q.a*vx+q.b*vy+q.c*vt,q.positive?0:-power,power);fx+=q.a*u[i];fy+=q.b*u[i];ft+=q.c*u[i];}}
    out.x=fx*drive.forceScale;out.y=fy*drive.forceScale;out.torque=ft*drive.torqueScale;out.effort=0;for(const value of u)out.effort=Math.max(out.effort,Math.abs(value));return out;
   }
-  return{state,tick,powerFor,systemPower,canFeed,ammoAvailable,withMount,inspect,solveDrive,graph:b=>state(b)?.graph,activePart:b=>contexts.get(b),reset(){states=new WeakMap();contexts=new WeakMap();},status(){return{version:VERSION,...stats};}};
+  function powerSnapshot(b){const row=state(b);if(!row)return null;let pair=publications.get(b);if(!pair||pair[1].length!==row.networks.length){pair=[b,new Float64Array(row.networks.length)];publications.set(b,pair);}for(let i=0;i<row.networks.length;i++)pair[1][i]=row.networks[i].power;return pair;}
+  return{state,tick,powerSnapshot,powerFor,systemPower,canFeed,ammoAvailable,withMount,inspect,solveDrive,graph:b=>host.published?.(b)?topology(b.model,host.hull?.(b)||b.vox||b.model,C):state(b)?.graph,activePart:b=>contexts.get(b),reset(){states=new WeakMap();contexts=new WeakMap();},status(){return{version:VERSION,...stats};}};
  }
  // New stock fleets get actual service passages. User-authored layouts are
  // analyzed as built; this refit is only invoked by the stock-preset seam.

@@ -6,7 +6,7 @@
  else host.VFCinematicArt = api;
 })(typeof globalThis === 'object' ? globalThis : this, function() {
  'use strict';
- const VERSION = 'cinematic-finish-v1', TAU = Math.PI * 2;
+ const VERSION = 'cinematic-finish-v1', FLEET_VERSION='fleet-finish-v1', TAU = Math.PI * 2;
  let enabled = true, scenery = null, sceneryKey = '';
  const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
  function noise(n) {n = Math.imul(n | 0, 1597334677); n ^= n >>> 16; n = Math.imul(n, 2246822519); return (n >>> 0) / 4294967296;}
@@ -140,7 +140,7 @@
   g.fillStyle=palette.accent;g.beginPath();g.ellipse(cx,cy,rx*.20,ry*.20,0,0,TAU);g.fill();g.strokeStyle=palette.bright;g.lineWidth=1.2;g.stroke();
   for(const p of v.blueprint.parts)if(C.weapons[p.kind]){const s=C.size(p),x=pad+(p.x+s.w/2)*cell,y=pad+(p.y+s.h/2)*cell;g.fillStyle=palette.dark;g.beginPath();g.arc(x,y,cell*.25,0,TAU);g.fill();g.fillStyle=palette.engine;g.beginPath();g.arc(x,y,cell*.12,0,TAU);g.fill();}
  }
- function bake(v,C,makeSurface,health,patch=null) {
+ function bake(v,C,makeSurface,health,patch=null,warfare=false) {
   const cell=12,pad=10,w=v.nx*cell+pad*2,h=v.ny*cell+pad*2,c=patch?.canvas||makeSurface(w,h),g=c.getContext('2d'),bp=v.blueprint,palette=C.paletteFor(bp.faction);
   g.save();if(patch){const r=patch.rect;g.beginPath();g.rect(pad+r.x*cell-2,pad+r.y*cell-2,r.w*cell+4,r.h*cell+4);g.clip();}
   g.clearRect(0,0,w,h);g.save();hullPath(g,v,cell,pad);g.clip();
@@ -156,6 +156,23 @@
    for(let k=0;k<4;k++){const x=pad+(p.x+noise(i*13+k)*s.w)*cell,y=pad+(p.y+noise(i*17+k)*s.h)*cell;g.beginPath();g.moveTo(x,y);g.lineTo(x+cell*.6,y-cell*.22);g.stroke();}g.globalAlpha=1;
   }
   const sheen=g.createLinearGradient(0,0,w*.4,h);sheen.addColorStop(0,'#f2f2d72c');sheen.addColorStop(.48,'#dae5e100');sheen.addColorStop(1,'#010a1480');g.fillStyle=sheen;g.fillRect(0,0,w,h);
+  if(warfare){
+   // Actual armor plates and surviving decks remain readable through damage.
+   for(let i=0;i<bp.parts.length;i++){
+    const part=bp.parts[i],size=C.size(part),hp=health[i]??1,x=pad+part.x*cell,y=pad+part.y*cell;
+    if(part.kind==='armor'||part.kind==='heavyArmor'){
+     const heavy=part.kind==='heavyArmor';g.fillStyle=tint(palette.hull,'#c8d3d0',heavy?.19:.09);g.globalAlpha=.42*hp;g.fillRect(x+1,y+1,size.w*cell-2,size.h*cell-2);g.globalAlpha=1;g.strokeStyle=heavy?'#101c22b0':'#17242a70';g.lineWidth=heavy?1.3:.7;g.strokeRect(x+.7,y+.7,size.w*cell-1.4,size.h*cell-1.4);
+     if(heavy){g.fillStyle='#c7d4d078';g.fillRect(x+2,y+2,Math.max(1,size.w*cell-4),.8);}
+    }else if(hp<.65&&hp>0){g.fillStyle='#16242b';g.globalAlpha=(1-hp)*.55;g.fillRect(x+2,y+2,size.w*cell-4,size.h*cell-4);g.globalAlpha=1;}
+   }
+   // Breach rims expose dark structural webs where construction was removed.
+   for(let y=0;y<v.ny;y++)for(let x=0;x<v.nx;x++)if(v.top[x+y*v.nx]>=0){
+    const index=v.partAt?.[x+y*v.nx],p=bp.parts[index];if(!p||(health[index]??1)>.94)continue;
+    for(const [dx,dy]of [[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=v.nx||yy>=v.ny||v.top[xx+yy*v.nx]>=0)continue;
+     const px=pad+x*cell,py=pad+y*cell;g.strokeStyle='#0b1013';g.lineWidth=3;g.beginPath();if(dx){const ex=px+(dx>0?cell-1:1);g.moveTo(ex,py);g.lineTo(ex,py+cell);}else{const ey=py+(dy>0?cell-1:1);g.moveTo(px,ey);g.lineTo(px+cell,ey);}g.stroke();g.strokeStyle='#a08160';g.lineWidth=.7;g.stroke();
+    }
+   }
+  }
   // Top/left rim light and bottom/right contact shade, only on exposed edges.
   for(let y=0;y<v.ny;y++)for(let x=0;x<v.nx;x++)if(v.top[x+y*v.nx]>=0){const px=pad+x*cell,py=pad+y*cell;
    if(y===0||v.top[x+(y-1)*v.nx]<0){g.fillStyle='#e0ece78c';g.fillRect(px,py,cell,1.2);}
@@ -164,7 +181,7 @@
    if(x===v.nx-1||v.top[x+1+y*v.nx]<0){g.fillStyle='#030a10a8';g.fillRect(px+cell-1.5,py,1.5,cell);}
   }
   g.restore();g.restore();c.__vfAtlasVersion=(c.__vfAtlasVersion||0)+1;
-  return {canvas:c,ox:-(pad+v.nx*cell/2)*v.cs/cell,oy:-(pad+v.ny*cell/2)*v.cs/cell,w:w*v.cs/cell,h:h*v.cs/cell,cutaway:false,finish:VERSION,cinematic:true};
+  return {canvas:c,ox:-(pad+v.nx*cell/2)*v.cs/cell,oy:-(pad+v.ny*cell/2)*v.cs/cell,w:w*v.cs/cell,h:h*v.cs/cell,cutaway:false,finish:warfare?FLEET_VERSION:VERSION,cinematic:true};
  }
  function background(g,width,height,x,y,makeSurface) {
   const key=Math.round(width/64)+':'+Math.round(height/64);
@@ -178,5 +195,5 @@
   g.drawImage(scenery,-50-(x-.5)*28,-35-(y-.5)*20,width+100,height+70);
  }
  function configure(p={}){if(typeof p.enabled==='boolean')enabled=p.enabled;return{enabled};}
- return {VERSION,bake,background,configure,noise,get enabled(){return enabled;}};
+ return {VERSION,FLEET_VERSION,bake,background,configure,noise,get enabled(){return enabled;}};
 });

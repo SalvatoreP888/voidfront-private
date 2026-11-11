@@ -3,7 +3,7 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.VFRoomArt=api;})(globalThis,function(){
  'use strict';
  const VERSION='working-interiors-v1',CELL=24,PAD=10,TAU=Math.PI*2,CREW_BUDGET=256;
- let crewDrawn=0,roomLights=0;const paths=new WeakMap();
+ let crewDrawn=0,roomLights=0,warfare=false;const paths=new WeakMap();
  function rect(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h);}
  function box(g,x,y,w,h,c='#758080'){rect(g,x+1.8,y+2.2,w,h,'#10191cb0');rect(g,x,y,w,h,c);rect(g,x,y,w,1.1,'#d5d9c480');rect(g,x+w-1.2,y,1.2,h,'#142328c0');rect(g,x,y+h-1.2,w,1.2,'#142328c0');}
  function ring(g,x,y,r,color,width=1){g.strokeStyle=color;g.lineWidth=width;g.beginPath();g.arc(x,y,r,0,TAU);g.stroke();}
@@ -83,7 +83,7 @@
   for(let i=0;i<s.model.blueprint.parts.length&&roomLights<800;i++){
    const part=s.model.blueprint.parts[i];if(!['reactor','bridge','battery','shield','warp'].includes(part.kind)||(s.componentState.health[i]||0)<.25)continue;
    const d=C.size(part),x=(part.x+d.w/2-v.nx/2)*cs,y=(part.y+d.h/2-v.ny/2)*cs,power=systems.powerFor(s,i);if(power<=0)continue;
-   g.save();g.translate(x,y);g.globalAlpha=power*(reduced?.4:.36+.10*Math.sin(time*2.5+s.id+i));g.fillStyle=p.light;g.fillRect(-cs*.14,-cs*.08,cs*.28,cs*.16);g.restore();roomLights++;
+   g.save();g.translate(x,y);const health=s.componentState.health[i],degraded=warfare&&health<.65,fault=degraded&&!reduced?Math.pow(Math.max(0,Math.sin(time*4+s.id+i)),10)*.55:0;g.globalAlpha=power*(reduced?.4:.36+.10*Math.sin(time*2.5+s.id+i))*(1-fault);g.fillStyle=degraded?'#dda66b':p.light;g.fillRect(-cs*.14,-cs*.08,cs*.28,cs*.16);g.restore();roomLights++;
   }
   if(reduced||!showCrew||scale*cs<5||crewDrawn>=CREW_BUDGET)return;
   const routes=crewPaths(graph,s.model),count=Math.min(routes.length*2,Math.max(1,Math.ceil((s.complement||12)/120)),12,CREW_BUDGET-crewDrawn);
@@ -107,5 +107,5 @@
   weaponBox(g,-cs*.23,-cs*.23,cs*.65,cs*.46,p.hull);const barrels=clean&&m.kind==='main'?s.arsenal?.cfg.barrels||1:clean&&m.kind==='pd'?2:1,gap=clean&&barrels>1?Math.max(1,s.r*.013):0;for(let barrel=0;barrel<barrels;barrel++){const off=(barrel-(barrels-1)/2)*gap;g.save();g.translate(0,off);weaponBox(g,cs*.15,-cs*.115,cs*(heavy?.96:.83),cs*.23,beam?'#6f9498':'#a5aaa1');rect(g,cs*.31,-cs*.07,cs*.5,cs*.03,'#e2e1c5');rect(g,cs*(heavy?1.04:.91),-cs*.14,cs*.10,cs*.28,'#263a43');rect(g,cs*(heavy?1.08:.95),-cs*.075,cs*.025,cs*.15,beam?p.light:'#111d22');g.restore();}rect(g,-cs*.13,-cs*.16,cs*.2,cs*.07,kit.color||'#d8b579');
   if(!inactive&&(m.charging||m.state==='charging'||m.phase==='charging'||clean&&m.cycle&&m.cycle.offsets[0]>0&&time<m.cycle.start+m.cycle.offsets[0])){const q=clean&&m.cycle?Math.max(0,Math.min(1,(time-m.cycle.start+1/60)/(m.cycle.offsets[0]+1/60))):1-Math.min(1,(m.charge||m.timer||0)/Math.max(.01,kit.charge||1));g.globalAlpha=clean?.12+.28*q:.4;ring(g,cs*.5,0,cs*(.2+.2*q),p.light,cs*.07);}g.restore();return true;
  }
- return{VERSION,bake,fleetHull,activity,weapon,beginFrame(){crewDrawn=roomLights=0;},status(){return{crewDrawn,crewBudget:CREW_BUDGET,roomLights};}};
+ return{VERSION,bake,fleetHull,activity,weapon,beginFrame(context={}){crewDrawn=roomLights=0;warfare=context.fleet===true;},status(){return{crewDrawn,crewBudget:CREW_BUDGET,roomLights};}};
 });

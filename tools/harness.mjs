@@ -98,7 +98,19 @@ export async function launchBrowser(extraArgs = []) {
 // one list instead of starting a fresh list per page.
 export async function openAppPage(target, sharedErrors) {
   const page = await target.newPage();
-  await page.evaluateOnNewDocument(() => { globalThis.vf = () => document.getElementById('vf'); });
+  await page.evaluateOnNewDocument((rules, execution) => {
+    globalThis.vf = () => document.getElementById('vf');
+    // Historical suites keep testing their original rules and synchronous
+    // hooks. The new expansion suites explicitly opt into format 3/worker.
+    if (rules || execution) {
+      const url = new URL(location.href);
+      if (rules === '2') url.searchParams.set('clean','1');
+      if (rules === '1') url.searchParams.set('legacy','1');
+      if (rules === '3') { url.searchParams.delete('clean'); url.searchParams.delete('legacy'); }
+      if (execution === 'sync') url.searchParams.set('execution','sync');
+      try { history.replaceState(null,'',url.href); } catch {}
+    }
+  },process.env.VF_RULES_FORMAT||'',process.env.VF_TEST_EXECUTION||'');
   const errors = sharedErrors || [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });

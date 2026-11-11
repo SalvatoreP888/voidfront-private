@@ -1,5 +1,32 @@
 # Voidfront — Changelog
 
+## 2026-11-11 — Fleet Warfare expansion
+
+- Extracted the canonical simulation behind explicit headless host interfaces.
+  Fresh battles run in a Blob worker with ordered commands, acknowledged save
+  barriers, asynchronous test stepping and recycled transferable snapshots.
+  The portable standalone embeds worker dependencies and WASM; a main-thread
+  host supplies the same engine when workers are unavailable.
+- Added ordered armor/material traversal, finite penetration, spall, blast and
+  chemical budgets, obstructed internal failures and progressive equipment
+  output. Removed material intercepts no further hits in the same tick.
+- Commit connectivity once per damaged body per tick. Sections retain mass,
+  center, inertia, motion, ammunition, battery energy and active hazards.
+  Connected dead hulls remain connected physical wrecks.
+- Added observed-contact fleet planning every 12 ticks, stable formation slots,
+  escorts, artillery standoff, flanks, committed targets and damage-aware
+  withdrawal. Team stances are optional; manual orders retain precedence.
+- Centralized expansion tuning and refitted stock layouts with separated backup
+  systems, retaining faction silhouettes and player construction. Shipyard
+  ratings and combat use the same policy.
+- Added restrained material contacts, failure cues, improved director holds,
+  fleet decisions in Systems, and Auto presentation quality. Smooth projectiles,
+  recoil, reduced effects and audio budgets remain supported.
+- Rules format 3 uses `fleet-warfare-v1`; schema 3 retains the solver snapshot.
+  Archived rules formats 1 and 2 keep their original behavior and goldens.
+- Reference-laptop 1,024-ship real-time 60 FPS qualification remains pending.
+  See [verification and limits](docs/FLEET_WARFARE.md).
+
 ## 2026-11-10 — Clean Combat: firing, impacts and progressive damage
 
 - Added shared weapon profiles, paid rapid bursts, staggered native batteries,

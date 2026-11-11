@@ -1,4 +1,4 @@
-# VOIDFRONT — Living Fleets
+# VOIDFRONT — Fleet Warfare
 
 A browser-based fleet battle sandbox across three systems and 21 connected
 strongholds. Stage faction clashes, follow fighter wings and capital ships, and
@@ -9,18 +9,22 @@ fallback renderer, deterministic regression fixtures.
 
 ## Play it
 
-The current Living Fleets update is bundled in `Voidfront_Ancients_Ascendant.html`.
+The current Fleet Warfare update is bundled in `Voidfront_Ancients_Ascendant.html`.
 Open that single file in a browser, or regenerate it from source with
 `python tools/build_monolith.py` (see Build below for the rebuild check).
-The bundle is self-contained and needs no server; the managed cloud browser's
-local-file restriction is covered in the update's verification limits.
+The bundle contains its worker, engine and WASM and needs no server or special
+cross-origin headers. A main-thread host runs the same simulation when workers
+are unavailable.
 
 Root folder map: `Voidfront_Ancients_Ascendant.html` is the game; `modular/`
 is the source; `tools/` holds the builder, harness and gates; `docs/` holds
 reference docs and dated verification records. Historical evidence bundles now
 ship as Release assets instead of tracked files.
 
-> **Status (2026-10-13):** private pre-release. Performance evidence uses
+> **Status (2026-11-11):** private pre-release. Fleet Warfare's 1,024 ships at
+> real-time 60 Hz and 60 FPS goal remains **unqualified** on the reference
+> Core i5-1135G7 / Iris Xe / 16 GB laptop. A responsive renderer while simulation
+> falls behind does not pass. Performance evidence uses
 > **CPU/Canvas or software rendering (SwiftShader)**, and most suites still run
 > that way. Real hardware-GPU numbers now exist for one machine class
 > (`amd/rdna-3`, non-fallback) in `docs/VF069_RESIDENT_VERIFICATION.md` and
@@ -29,6 +33,7 @@ ship as Release assets instead of tracked files.
 > `LICENSE_DEFERRED.md` — **do not redistribute** until the owner picks one.
 
 Current implementation and qualification limits: [current status](docs/VF_STATUS.md).
+Current expansion, controls and verification: [Fleet Warfare](docs/FLEET_WARFARE.md).
 Fleet creation, battle composition and trials: [Fleet Studio guide](docs/FLEET_STUDIO.md).
 Destruction and new factions: [expansion guide](docs/DRAMATIC_DESTRUCTION.md).
 Small fighters and cinematic jumps: [sandbox spectacle guide](docs/SANDBOX_SPECTACLE.md).
@@ -67,6 +72,19 @@ show the real outcome and offer same-seed replay.
 **Custom battle**, Shipyard and Fleet Studio remain available for your own
 setups and designs. See [the observatory](docs/OBSERVATORY.md).
 
+**Fleet Warfare makes those battles physical and coordinated.** Impacts spend
+one finite budget on actual armor and internal material. Disconnected sections
+retain motion, mass, stores and active failures; connected wrecks stay whole.
+Fleets keep formation slots, firing lanes and committed targets, infer roles
+from installed equipment, and disengage when damaged. Choose **Balanced,
+Aggressive or Defensive** stances during setup or from **Fleet orders**.
+**Systems** shows a ship's current role, decision, equipment condition and power.
+Manual orders take priority. Stock layouts receive separated backup systems;
+player construction stays as built. Auto quality adjusts decorative detail and
+resolution while physical simulation and resource accounting continue unchanged.
+Fresh battles use rules format 3, `fleet-warfare-v1`, and a dedicated simulation
+worker. Saved formats 1 and 2 keep their recorded simulation and tuning.
+
 **Living Fleets adds physical construction and systems.** Real hull contacts,
 continuous collision detection, mass/inertia and powered mounted thrusters
 replace the old contact/integration path in new battles. Power, stored energy
@@ -99,10 +117,11 @@ physical hulls and damage; starting or resetting a battle creates V3 ships.
 
 **New fleets include the arsenal refit.** All 146 legacy stock designs receive faction-specific weapon components while retaining their shapes, paint, armor, propulsion and room layouts. Twelve Shipyard weapons add ion shield disruption, local plasma fires and corrosion, penetrators, physical scatter, breaching torpedoes and phase emitters. Human fighters retain beams and Kestrel missiles alongside their charged primary refit. The 24 expansion designs retain their authored exotic arsenals. Existing battle saves keep their recorded weapons; **Reset sector** starts the latest fleet. See [arsenal verification](docs/VF058_VERIFICATION.md) for weapon behavior, compatibility and test results.
 
-**Fresh V3 fighters use one slower, weaker blaster.** Their Coalition-style orange
+**The earlier format-2 fighter refit uses one slower, weaker blaster.** Its Coalition-style orange
 bolts deal 4 damage every 0.60 seconds; fighters carry no beams or missiles.
-Carrier launches and custom designs follow the same rule. Start a new battle or
-reset the sector to apply it; historical saves keep their stored armaments.
+Those archived battles retain that rule. Fleet Warfare uses its shared expansion
+tuning for stock and automatically refitted fighters, and preserves player-built
+weapon layouts.
 See [fighter balance](docs/FIGHTER_BLASTER_BALANCE.md).
 
 **New V3 fighters are physically smaller.** Their hulls, collision geometry and

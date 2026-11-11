@@ -15,7 +15,7 @@ export const references = {
   vf066:'8ba562cc54e0118ef04d1b45484334524b64c8b2',
   vf067:'56f3435ae8af4d880cf8948b33dde38794fc5451',
 };
-export const defaults = {VF_REPEAT:'1', VF_COMPONENTS:'1', VF_EDITION:'v3'};
+export const defaults = {VF_REPEAT:'1', VF_COMPONENTS:'1', VF_EDITION:'v3', VF_RULES_FORMAT:'2', VF_TEST_EXECUTION:'sync'};
 export const evidenceRoot = '_scratch/vf059/test-runs';
 const steps = [];
 function node(id, file = `tools/regress_${id}.mjs`, options = {}) {
@@ -31,6 +31,10 @@ const pureMjs = new Set(['steering_kernel']);
 const core = [
   node('living-core','tools/regress_living_core.mjs'),
   node('weapon-feel','tools/regress_weapon_feel.cjs'),
+  node('frame-wire','tools/regress_frame_wire.cjs'),
+  node('layered-damage','tools/regress_layered_damage.cjs'),
+  node('fleet-tactics','tools/regress_fleet_tactics.cjs'),
+  node('simulation-core-build','tools/build_simulation_core.cjs',{args:['tools/build_simulation_core.cjs','--check']}),
   node('rapier-vendor','tools/build_rapier.mjs',{args:['tools/build_rapier.mjs','--check']}),
   'standalone-build','rust-kernel-build','rust-kernels','rust-v2-kernels','rust-drive-kernels','rust-doctrine-kernels','rust-frontline-kernels','rust-combat-kernels','rust-tick-kernels',
   ...pureNames.map(name => node(`pure-${name}`, `tools/regress_${name}.${pureMjs.has(name) ? 'mjs' : 'cjs'}`)),
@@ -99,6 +103,12 @@ node('rust-combat-kernels','tools/regress_rust_combat_kernels.mjs');
 node('rust-tick-kernels','tools/regress_rust_tick_kernels.mjs');
 const browser = (id, file = `tools/regress_${id}.mjs`, options = {}) => node(id, file, {browser:true, ...options});
 const smoke = [...core,
+  browser('simulation-worker','tools/regress_simulation_worker.mjs'),
+  browser('worker-execution','tools/regress_worker_execution.mjs',{env:{VF_RULES_FORMAT:'3'}}),
+  browser('fleet-warfare','tools/regress_fleet_warfare.mjs',{env:{VF_RULES_FORMAT:'3'}}),
+  browser('fleet-failures','tools/regress_fleet_failures.mjs',{env:{VF_RULES_FORMAT:'3'}}),
+  browser('fleet-frontend','tools/regress_fleet_frontend.mjs',{env:{VF_RULES_FORMAT:'3',VF_TEST_EXECUTION:'worker'}}),
+  browser('fleet-portable','tools/regress_fleet_portable.mjs',{env:{VF_RULES_FORMAT:'3',VF_TEST_EXECUTION:'worker'}}),
   browser('clean-combat','tools/regress_clean_combat.mjs'),
   browser('clean-archives','tools/regress_clean_archives.mjs'),
   browser('living_update','tools/regress_living_update.mjs'),
@@ -162,6 +172,8 @@ const projectile = [
     {browser:true, args:['tools/golden_rounds.mjs','--variant','ricochet','--expect','tools/golden/rounds_ricochet.json']}),
 ];
 const compatibility = [...archive,
+  browser('standalone-fleet-failures','tools/regress_fleet_failures.mjs',{app:'standalone',env:{VF_APP_PATH:'Voidfront_Ancients_Ascendant.html',VF_RULES_FORMAT:'3'}}),
+  browser('standalone-fleet-frontend','tools/regress_fleet_frontend.mjs',{app:'standalone',env:{VF_APP_PATH:'Voidfront_Ancients_Ascendant.html',VF_RULES_FORMAT:'3',VF_TEST_EXECUTION:'worker'}}),
   browser('standalone-clean-combat','tools/regress_clean_combat.mjs',{app:'standalone',env:{VF_APP_PATH:'Voidfront_Ancients_Ascendant.html'}}),
   browser('standalone-clean-archives','tools/regress_clean_archives.mjs',{app:'standalone',env:{VF_APP_PATH:'Voidfront_Ancients_Ascendant.html'}}), browser('armaments', 'tools/regress_armaments.mjs', {reports:['VF_ARMAMENT_REPORT']}), ...standalone,
   browser('standalone-sci-fi-fleets','tools/regress_sci_fi_fleets.mjs',{app:'standalone',env:{VF_APP_PATH:'Voidfront_Ancients_Ascendant.html',VF_SCI_FI_REFERENCE_URL:'$vf064'}}),

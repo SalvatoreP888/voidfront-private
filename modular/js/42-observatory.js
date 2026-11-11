@@ -12,29 +12,29 @@
   {
    id: 'contact', number: '01', title: 'First contact', kind: 'CLOSE ENCOUNTER',
    factions: ['aegis', 'veyra'], seed: 54054, formation: 'wedge', distance: 1000,
-   description: 'An Aegis battle group meets the Visitors. Naval batteries against curving lens salvos.',
-   watch: 'Watch the paired discs curve into the Aegis line.',
+   description: 'An Aegis line and its escorts meet the Visitors. Armor, power routes and lens batteries decide who keeps firing.',
+   watch: 'Watch the screens protect their cruisers, then follow a breach into the ship beneath the armor.',
    fleets: [[['cruiser', 2], ['destroyer', 3], ['frigate', 3], ['fighter', 16]], [['cruiser', 2], ['destroyer', 3], ['frigate', 3], ['fighter', 16]]]
   },
   {
    id: 'relic', number: '02', title: 'Against the swarm', kind: 'RELICS / ORGANISMS',
    factions: ['ancients', 'xenohive'], seed: 92840, formation: 'line', distance: 1400,
-   description: 'Four ancient capitals hold the line against a living fleet. Heavy beams meet a cloud of strike craft.',
-   watch: 'Follow the relic flagship as its finite capacitor feeds the main guns.',
+   description: 'Four ancient capitals face a living fleet. Heavy beams, layered defenses and attacking wings test two very different doctrines.',
+   watch: 'Follow the relic flagship through its firing cycle. Hold on the major failures as the swarm closes.',
    fleets: [[['flagship', 1], ['battleship', 1], ['cruiser', 2]], [['carrier', 1], ['cruiser', 2], ['destroyer', 4], ['fighter', 20]]]
   },
   {
    id: 'militia', number: '03', title: 'Scrap & steel', kind: 'CIVILIANS / MACHINES',
    factions: ['militia', 'machine'], seed: 79321, formation: 'cloud', distance: 900,
-   description: 'Patched workboats and civilian wings take on a machine battle line. Every hull has something to lose.',
-   watch: 'The machines have no shields. Look for damage opening through their lattice hulls.',
+   description: 'Workboats and civilian wings take on a machine battle line. Separated stores and backup systems keep damaged hulls fighting.',
+   watch: 'The machines have no shields. Watch material break away only where their lattice loses its connections.',
    fleets: [[['cruiser', 1], ['destroyer', 2], ['frigate', 4], ['fighter', 18]], [['cruiser', 2], ['destroyer', 2], ['frigate', 2], ['fighter', 8]]]
   },
   {
    id: 'armada', number: '04', title: 'Grand armada', kind: 'A THOUSAND SHIPS',
    factions: ['aegis', 'veyra'], seed: 1048576, formation: 'cloud', distance: 900,
    description: 'Two complete armadas. Eight capital ships, twenty-four destroyers, eighty frigates and four hundred fighters on each side.',
-   watch: 'Follow the batteries at the front of the formation, then pull back to see both fleets.',
+   watch: 'Follow a frontline exchange, change either fleet’s stance, then pull back to see the whole armada.',
    fleets: [0,1].map(()=>[['cruiser',8],['destroyer',24],['frigate',80],['fighter',100],['fighter',100],['fighter',100],['fighter',100]])
   }
  ];
@@ -66,7 +66,7 @@
   svg.append(path);
   return svg;
  };
- let selected = scenarios.find(s=>s.id==='armada') || scenarios[0], previousFocus = null, wasPaused = false, busy = false;
+ let selected = scenarios[0], previousFocus = null, wasPaused = false, busy = false;
  let sessionOpen = false, disposed = false, selectedTab = 'watch', modern = root.classList.contains('ux-v2');
  root.classList.add('observatory');
  root.dataset.observerTab = selectedTab;
@@ -84,7 +84,7 @@
 
  const discover = node('section', 'obs-discover');
  discover.dataset.commandPanel = 'watch';
- discover.innerHTML = '<div class="obs-kicker"><span class="obs-signal" aria-hidden="true"></span> THE OBSERVATORY</div><h2>Fleet against fleet.<br>Nothing scripted.</h2><p class="obs-lede">Build the encounter. Watch it unfold.</p><div class="obs-section-label"><span>CHOOSE AN ENCOUNTER</span><span>01—04</span></div><div class="obs-encounters"></div>';
+ discover.innerHTML = '<div class="obs-kicker"><span class="obs-signal" aria-hidden="true"></span> FLEET WARFARE / THE OBSERVATORY</div><h2>Fleet against fleet.<br>Nothing scripted.</h2><p class="obs-lede">Build the encounter. Watch it unfold.</p><div class="obs-section-label"><span>CHOOSE AN ENCOUNTER</span><span>01—04</span></div><div class="obs-encounters"></div>';
  for (const scene of scenarios) {
   const button = makeButton('', 'obs-encounter', () => open(scene.id));
   button.dataset.observerScene = scene.id;
@@ -168,10 +168,10 @@
   return game.validateConfiguration({
    format: 1, edition: 'v3', map: 'open-space', defender: scene.factions[0], attacker: scene.factions[1], seed,
    production: false, reinforceDefender: false, reinforceAttacker: false,
-   agileFighters: true, squadrons: true, concordWarp: false, rules: {...rules},
+   agileFighters: true, squadrons: true, concordWarp: false, rules: {...rules,...(rules.fleetWarfare?{stances:root.__fleetWarfareUI?.stances()||rules.stances}:{})},
    scene: {version: 1, formation: scene.formation, distance: scene.distance,
     teams: scene.fleets.map((fleet, team) => fleet.map(([type, amount], row) => ({
-     id: type+'-'+row, count: amount, blueprint: root.__shipyard.preset(scene.factions[team], type)
+     id: type+'-'+row, count: amount, blueprint: root.__shipyard.presetForRules(scene.factions[team], type,rules)
     })))}
   });
  }
@@ -201,7 +201,7 @@
    const escort = fleet.find(([type]) => type === 'destroyer')?.[0] || fleet.at(-1)[0];
    positions.push({x: team ? 955 : 145, y: 117, size: 115, type: escort}, {x: team ? 955 : 145, y: 286, size: 115, type: escort});
    for (const position of positions) {
-    const bp = root.__shipyard.preset(key, position.type);
+    const bp = root.__shipyard.presetForRules(key, position.type,rules);
     const bounds = bp.parts.reduce((box, part) => {
      const size = VFComponents.size(part);
      return {left: Math.min(box.left, part.x), top: Math.min(box.top, part.y), right: Math.max(box.right, part.x + size.w), bottom: Math.max(box.bottom, part.y + size.h)};

@@ -69,7 +69,7 @@
    if(!staticReady){const seen=new Set();for(const s of statics){if(seen.has(s)||!Number.isFinite(s.x+s.y+s.r)||!(s.r>0))continue;seen.add(s);const c=world.createCollider(R.ColliderDesc.ball(s.r).setTranslation(s.x-ORIGIN.x,s.y-ORIGIN.y).setFriction(.35).setRestitution(.1).setActiveEvents(R.ActiveEvents.COLLISION_EVENTS|R.ActiveEvents.CONTACT_FORCE_EVENTS));colliders.set(c.handle,{owner:s,body:null,handles:[c.handle],static:true});}staticReady=true;}
   }
   function force(b,x,y,torque){let row=rows.get(key(b));const volume=host.hull?host.hull(b):b.vox||b.model;if(!row||row.volume!==volume||row.revision!==(volume.version??-1)||row.mass!==b.bodyMass||row.cx!==b.comX||row.cy!==b.comY)row=ensure(b);if(!row)return;if(x||y)row.body.addForce({x:finite(x),y:finite(y)},true);if(torque)row.body.addTorque(finite(torque),true);}
-  function impulse(b,x,y,jx,jy){const row=ensure(b);if(!row)return false;row.body.applyImpulseAtPoint({x:finite(jx),y:finite(jy)},{x:x-ORIGIN.x,y:y-ORIGIN.y},true);publish(row,false);return true;}
+  function impulse(b,x,y,jx,jy){const old=rows.get(key(b)),row=host.deferGeometry?.()&&old&&old.owner===b&&old.x===b.x&&old.y===b.y&&old.angle===b.angle&&old.vx===b.vx&&old.vy===b.vy?old:ensure(b);if(!row)return false;row.body.applyImpulseAtPoint({x:finite(jx),y:finite(jy)},{x:x-ORIGIN.x,y:y-ORIGIN.y},true);publish(row,false);return true;}
   function step(){
    const at=performance.now();world.step(events);serial++;stats.contacts=stats.collisionDamage=stats.awake=0;
    for(const row of rows.values()){publish(row);if(!row.body.isSleeping())stats.awake++;}
