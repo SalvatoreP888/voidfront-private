@@ -23,6 +23,7 @@ execFileSync('git',['archive','--format=tar.gz','--output='+path.join(target,'so
 execFileSync('git',['archive','--format=tar.gz','--output='+path.join(target,'frozen-oracle.tar.gz'),ENGINE_ORACLE]);
 fs.copyFileSync('Voidfront_Ancients_Ascendant.html',path.join(target,'Voidfront_Ancients_Ascendant.html'));
 fs.copyFileSync('docs/VF074_ENGINE_HEADROOM.md',path.join(target,'VERIFICATION.md'));
+fs.copyFileSync('docs/evidence/VF074_ENGINE_RESULTS.json',path.join(target,'RESULTS.json'));
 fs.writeFileSync(path.join(target,'PROVENANCE.json'),JSON.stringify(provenance,null,2)+'\n');
 fs.writeFileSync(path.join(target,'README.md'),`# VF-074 verification package
 
@@ -49,7 +50,7 @@ The pixi-shared folder is a rejected experiment, with its original source;
 it is not the maintained renderer probe. Cloud runs cannot qualify Iris Xe.
 `);
 const files={};
-function index(directory){for(const entry of fs.readdirSync(directory,{withFileTypes:true})){const file=path.join(directory,entry.name);if(entry.isDirectory())index(file);else files[path.relative(target,file)]=sha256(fs.readFileSync(file));}}
+function index(directory){for(const entry of fs.readdirSync(directory,{withFileTypes:true})){const file=path.join(directory,entry.name);if(entry.isDirectory())index(file);else if(file!==path.join(target,'SHA256.json'))files[path.relative(target,file)]=sha256(fs.readFileSync(file));}}
 index(target);fs.writeFileSync(path.join(target,'SHA256.json'),JSON.stringify(files,null,2)+'\n');
 const archive=target+'.tar.gz';execFileSync('tar',['-czf',archive,'-C',path.dirname(target),path.basename(target)]);
 console.log(JSON.stringify({directory:target,archive,files:Object.keys(files).length,sha256:sha256(fs.readFileSync(archive)),referenceHardwareQualified:false}));
