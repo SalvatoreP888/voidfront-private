@@ -160,9 +160,32 @@ export const referenceBlocks={
     }
   ]
 };
+// The expansion keeps the same optimizations behind additional rule branches.
+// Reverse those exact forms too, retaining every new mechanic in the oracle.
+// A version selects one complete set of strict counts; there is no fuzzy match.
+export const referenceFixtureVersion='fleet-warfare-reference-v1';
+const oldMain=referenceBlocks['js/03-main.js'];
+const fleetMain=oldMain.map(block=>({...block}));
+for(const index of [10,11])for(const field of ['optimized','reference']){
+ const text=fleetMain[index][field],needle='angle=s.componentCustom';
+ if(text.split(needle).length!==2)throw Error('Invalid fleet mount reference fixture');
+ fleetMain[index][field]=text.replace(needle,'angle=fleetWarfareEnabled||s.componentCustom');
+}
+fleetMain[12]={
+ optimized:'  for(const i of componentWeaponIndices(s)){const update=()=>fleetWarfareEnabled?updateFleetMount(s,i,state,out,target,bp):updateLivingMount(s,i,state,out,target,bp);if(routedEnabled)routed.withMount(s,i,update);else update();}',
+ reference:'  for(let i=0;i<bp.parts.length;i++){const update=()=>fleetWarfareEnabled?updateFleetMount(s,i,state,out,target,bp):updateLivingMount(s,i,state,out,target,bp);if(routedEnabled)routed.withMount(s,i,update);else update();}'
+};
+fleetMain[14].count=2;
+// New condition queries also use this interface. Keep an uncached implementation
+// when removing the cache so the reference retains their actual behavior.
+fleetMain[15].reference="function componentWeaponIndices(s){const parts=s.model.blueprint.parts,indices=[];for(let i=0;i<parts.length;i++)if(Components.weapons[parts[i].kind])indices.push(i);return indices;}\nfunction pristineComponents(model){";
+for(const field of ['optimized','reference'])fleetMain[20][field]=fleetMain[20][field]
+ .replace('Destruction.create({magazineCapacity:','Destruction.create({internalBlast:fleetFailureBlast,magazineCapacity:')
+ .replace('b=>WeaponFeel.magazine(b.type,enduranceEnabled)','b=>fleetWarfareEnabled?FleetBalance.magazine(b.type):WeaponFeel.magazine(b.type,enduranceEnabled)');
 export function deriveReference(key,bytes){
  let source=bytes.toString('utf8');
- for(const {optimized,reference,count=1} of referenceBlocks[key]||[]){
+ const fleet=key==='js/03-main.js'&&source.includes('function updateFleetMount(s,i,state,out,target,bp){');
+ for(const {optimized,reference,count=1} of (fleet?fleetMain:referenceBlocks[key])||[]){
   if(!optimized||!Number.isInteger(count)||count<1)throw Error('Invalid strict reference block in '+key);
   const parts=source.split(optimized),actual=parts.length-1;
   if(actual!==count)throw Error('Expected '+count+' optimized reference block occurrence(s) in '+key+'; found '+actual);
