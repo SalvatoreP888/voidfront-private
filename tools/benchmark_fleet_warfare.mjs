@@ -20,6 +20,7 @@ if(os.platform()==='linux'){
  const cpuMax=readLimit('cpu.max'),memoryMax=readLimit('memory.max'),cpuParts=cpuMax?.split(/\s+/);
  report.host.cgroup={cpuMax,memoryMax,cpuQuotaCores:cpuParts?.[0]!=='max'&&Number(cpuParts?.[1])>0?Number(cpuParts[0])/Number(cpuParts[1]):null,memoryLimitBytes:memoryMax&&memoryMax!=='max'?Number(memoryMax):null};
 }
+report.sampling='Schedule each next sample from actual elapsed wall time; never replay missed sampling deadlines after a blocked callback. The final boundary can be shorter. Frame stalls and all elapsed wall time remain in the measured results.';
 report.buildManifest=JSON.parse(fs.readFileSync('tools/build_manifest.json','utf8'));
 report.harnessSHA256=crypto.createHash('sha256').update(fs.readFileSync(new URL(import.meta.url))).digest('hex');try{report.commit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();report.dirtyWorktree=!!execFileSync('git',['status','--porcelain'],{encoding:'utf8'}).trim();}catch{report.commit=null;}
 const persist=()=>fs.writeFileSync(path.join(out,'benchmark.json'),JSON.stringify(report,null,2)+'\n');
@@ -37,11 +38,11 @@ try{for(let run=1;run<=runs;run++){
  const sample=()=>page.evaluate(()=>{const g=vf(),s=g.__test.state(),all=s.ships.concat(s.wrecks),finite=all.every(b=>['x','y','vx','vy','angle'].every(k=>Number.isFinite(b[k])))&&s.rounds.every(p=>['x','y','vx','vy','damage'].every(k=>Number.isFinite(p[k])));return{wall:performance.now(),tick:s.tick,sim:s.sim,clock:g.__battleTime.status(),paused:s.paused,alive:s.ships.filter(s=>s.alive).length,damaged:s.ships.filter(s=>s.alive&&s.vox).length,rounds:s.rounds.length,wrecks:s.wrecks.length,shots:s.ships.reduce((n,s)=>n+(s.componentState?.shots||0),0),finite,heap:performance.memory?.usedJSHeapSize??null,execution:g.__execution.status(),transport:g.__execution.transport(),quality:g.__presentationQuality.status(),physics:g.__physics.status()};});
  const current={run,sourceHash,setup,backends,adapter,errors,samples:[],initial:await sample(),workerHeapInitial:await workerMemory(),browserMemoryInitial:browserMemory(),complete:false};if(!warmupTicks&&current.initial.alive!==size)throw Error('Fresh benchmark must start with every requested ship alive.');report.cases.push(current);persist();
  await page.evaluate(()=>{__fleetFrameProbe.enabled=true;vf().__studio.pause(false);});const start=performance.now();
- for(let at=10;at<=seconds;at=Math.min(seconds,at+10)){
+ for(let at=10;at<=seconds;at=Math.min(seconds,Math.max(at+10,(performance.now()-start)/1000+10))){
   await new Promise(resolve=>setTimeout(resolve,Math.max(0,start+at*1000-performance.now())));const s=await sample();s.workerHeap=await workerMemory();s.browserMemory=browserMemory();s.elapsedWallSeconds=(performance.now()-start)/1000;current.samples.push(s);persist();
   console.log(JSON.stringify({run,wall:s.elapsedWallSeconds,tick:s.tick,sim:s.sim,alive:s.alive,rounds:s.rounds,wrecks:s.wrecks,finite:s.finite}));
   if(!s.finite||errors.length||s.execution.lastError||s.paused||s.tick<=(current.samples.length>1?current.samples.at(-2).tick:current.initial.tick))throw Error('Live fleet stopped or became invalid');
-  if(at===seconds)break;
+  if(at===seconds||(performance.now()-start)/1000>=seconds)break;
  }
  current.wallSeconds=(performance.now()-start)/1000;await page.evaluate(async()=>{__fleetFrameProbe.enabled=false;vf().__studio.pause(true);await vf().__execution.barrier();});current.final=await sample();current.workerHeapFinal=await workerMemory();
  if(process.env.VF_FLEET_PROFILE==='1'){const profile=await worker.client.send('Profiler.stop');fs.writeFileSync(path.join(out,'run-'+run+'.cpuprofile'),JSON.stringify(profile.profile));}
