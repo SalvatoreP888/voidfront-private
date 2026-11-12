@@ -6,7 +6,7 @@
  else host.VFCinematicArt = api;
 })(typeof globalThis === 'object' ? globalThis : this, function() {
  'use strict';
- const VERSION = 'cinematic-finish-v1', FLEET_VERSION='fleet-finish-v1', TAU = Math.PI * 2;
+ const VERSION = 'cinematic-finish-v1', FLEET_VERSION='fleet-finish-v2', TAU = Math.PI * 2;
  let enabled = true, scenery = null, sceneryKey = '';
  const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
  function noise(n) {n = Math.imul(n | 0, 1597334677); n ^= n >>> 16; n = Math.imul(n, 2246822519); return (n >>> 0) / 4294967296;}
@@ -44,7 +44,7 @@
   for (let y=0;y<v.ny;y++) for(let x=0;x<v.nx;x++) if(v.top[x+y*v.nx]>=0){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+1);y1=Math.max(y1,y+1);}
   return {x0,y0,x1,y1};
  }
- function naval(g, v, C, cell, pad, palette, faction) {
+ function naval(g, v, C, cell, pad, palette, faction, liveWeapons=false) {
   const dark = tint(palette.hull, '#07121b', .72), base = tint(palette.hull, '#263742', .18);
   g.fillStyle = base; g.fillRect(0, 0, g.canvas.width, g.canvas.height);
   // Larger plates join the construction cells into a ship, with coherent
@@ -82,7 +82,13 @@
     g.save();g.translate(px+pw/2,py+ph/2);g.rotate(p.rotation*Math.PI/2);
     const dims=C.catalog[p.kind],a=dims.w*cell,bh=dims.h*cell;
     plate(g,-a*.44,-bh*.41,a*.88,bh*.82,dark,3);
-    if(isWeapon) {
+    if(isWeapon&&liveWeapons) {
+     // Only the stationary mounting well belongs in the cached hull. The
+     // mounted weapon renderer owns the barrel, its aim, charge and recoil.
+     const radius=Math.min(a,bh)*.30;
+     g.fillStyle=dark;g.beginPath();g.arc(0,0,radius,0,TAU);g.fill();
+     g.strokeStyle=tint(palette.weapon,palette.hull,.42);g.lineWidth=1.2;g.stroke();
+    } else if(isWeapon) {
      const beam=C.weapons[p.kind].energyOnly||C.weapons[p.kind].beam;
      plate(g,-a*.24,-bh*.3,a*.6,bh*.6,tint(palette.weapon,palette.hull,.42),2);
      g.fillStyle=beam?palette.trim:'#c2c9c9';g.fillRect(a*.10,-bh*.11,a*.40,bh*.22);
@@ -146,7 +152,7 @@
   g.clearRect(0,0,w,h);g.save();hullPath(g,v,cell,pad);g.clip();
   if(['xenohive','sporehost'].includes(bp.faction))organic(g,v,C,cell,pad,palette);
   else if(bp.faction==='veyra')saucer(g,v,C,cell,pad,palette);
-  else naval(g,v,C,cell,pad,palette,bp.faction);
+  else naval(g,v,C,cell,pad,palette,bp.faction,warfare);
   // Skin wear follows the actual component health; the union clip above
   // prevents paint crossing any deleted cell or reconnecting a severed hull.
   for(let i=0;i<bp.parts.length;i++)if((health[i]??1)<.85) {

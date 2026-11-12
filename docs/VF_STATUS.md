@@ -20,6 +20,11 @@ share that scale. Heavier acceleration/turning, stable firing stations and
 concentrated paid salvos replace the preview's floaty motion and constant fire.
 Projectile caliber mass replaces damage-derived hull kickback.
 
+The current bundle also fixes Custom battle rejecting expansion settings and
+fixed barrel artwork appearing beneath live turrets. Actual desktop/mobile
+launches, reusable presets and both distributions are covered in the
+[bug-fix verification](VF073_BATTLE_FIXES.md).
+
 The 1,024 ships at real-time 60 Hz / 60 FPS reference-laptop goal remains
 **unqualified**. Cloud software measurements exceed the simulation budget and
 cannot qualify an i5-1135G7 / Iris Xe / 16 GB laptop. Rendering completed states

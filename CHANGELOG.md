@@ -1,5 +1,16 @@
 # Voidfront — Changelog
 
+## 2026-11-12 — Battle setup and live turrets
+
+- Fix Custom battle rejecting Fleet Warfare settings when starting a battle
+  or saving a reusable setup. Preserve the effects version for each rules
+  format and identify the expansion correctly in the header.
+- Remove fixed gun barrels from cached expansion exteriors. Live mounts now
+  supply the visible barrels, aiming and recoil over stationary mounting wells.
+  Preserve archived artwork and authoritative simulation behavior.
+- Add actual desktop/mobile launch, preset, legacy-rule and worker turret
+  regression coverage. See [verification](docs/VF073_BATTLE_FIXES.md).
+
 ## 2026-11-12 — Fleet Warfare expansion
 
 - Rebased the expansion to naval mission time after the 30× playback request.

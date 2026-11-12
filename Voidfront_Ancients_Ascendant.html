@@ -10219,7 +10219,7 @@ return{VERSION,SHIPS};
  else host.VFCinematicArt = api;
 })(typeof globalThis === 'object' ? globalThis : this, function() {
  'use strict';
- const VERSION = 'cinematic-finish-v1', FLEET_VERSION='fleet-finish-v1', TAU = Math.PI * 2;
+ const VERSION = 'cinematic-finish-v1', FLEET_VERSION='fleet-finish-v2', TAU = Math.PI * 2;
  let enabled = true, scenery = null, sceneryKey = '';
  const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
  function noise(n) {n = Math.imul(n | 0, 1597334677); n ^= n >>> 16; n = Math.imul(n, 2246822519); return (n >>> 0) / 4294967296;}
@@ -10257,7 +10257,7 @@ return{VERSION,SHIPS};
   for (let y=0;y<v.ny;y++) for(let x=0;x<v.nx;x++) if(v.top[x+y*v.nx]>=0){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+1);y1=Math.max(y1,y+1);}
   return {x0,y0,x1,y1};
  }
- function naval(g, v, C, cell, pad, palette, faction) {
+ function naval(g, v, C, cell, pad, palette, faction, liveWeapons=false) {
   const dark = tint(palette.hull, '#07121b', .72), base = tint(palette.hull, '#263742', .18);
   g.fillStyle = base; g.fillRect(0, 0, g.canvas.width, g.canvas.height);
   // Larger plates join the construction cells into a ship, with coherent
@@ -10295,7 +10295,13 @@ return{VERSION,SHIPS};
     g.save();g.translate(px+pw/2,py+ph/2);g.rotate(p.rotation*Math.PI/2);
     const dims=C.catalog[p.kind],a=dims.w*cell,bh=dims.h*cell;
     plate(g,-a*.44,-bh*.41,a*.88,bh*.82,dark,3);
-    if(isWeapon) {
+    if(isWeapon&&liveWeapons) {
+     // Only the stationary mounting well belongs in the cached hull. The
+     // mounted weapon renderer owns the barrel, its aim, charge and recoil.
+     const radius=Math.min(a,bh)*.30;
+     g.fillStyle=dark;g.beginPath();g.arc(0,0,radius,0,TAU);g.fill();
+     g.strokeStyle=tint(palette.weapon,palette.hull,.42);g.lineWidth=1.2;g.stroke();
+    } else if(isWeapon) {
      const beam=C.weapons[p.kind].energyOnly||C.weapons[p.kind].beam;
      plate(g,-a*.24,-bh*.3,a*.6,bh*.6,tint(palette.weapon,palette.hull,.42),2);
      g.fillStyle=beam?palette.trim:'#c2c9c9';g.fillRect(a*.10,-bh*.11,a*.40,bh*.22);
@@ -10359,7 +10365,7 @@ return{VERSION,SHIPS};
   g.clearRect(0,0,w,h);g.save();hullPath(g,v,cell,pad);g.clip();
   if(['xenohive','sporehost'].includes(bp.faction))organic(g,v,C,cell,pad,palette);
   else if(bp.faction==='veyra')saucer(g,v,C,cell,pad,palette);
-  else naval(g,v,C,cell,pad,palette,bp.faction);
+  else naval(g,v,C,cell,pad,palette,bp.faction,warfare);
   // Skin wear follows the actual component health; the union clip above
   // prevents paint crossing any deleted cell or reconnecting a severed hull.
   for(let i=0;i<bp.parts.length;i++)if((health[i]??1)<.85) {
@@ -29216,13 +29222,13 @@ root.__fleetWarfare={version:FleetBalance.VERSION,fresh:()=>fleetDefault,enabled
  }
  function pilotControls(){for(const id of ['v2Agile','v2Wings']){$(id).disabled=$('v2Pilots').value==='classic';$(id).closest('label').title=$('v2Pilots').value==='classic'?'Choose individual pilots to enable this behavior.':'';}}
  function arenaControls(){const arena=$('v2OpenSpace').checked;for(const id of ['v2Wave0','v2Wave1','v2Concord']){$(id).disabled=arena;$(id).closest('label').title=arena?'Unavailable in open space.':'';}}
- function configFromForm(){const rules={...draftRules,pilots:$('v2Pilots').value,art:'components',components:true,effects:draftRules.weaponFeel?'effects-v3':'effects-v2',flight:$('v2Flight').checked?'flight-v2':undefined};return{...($('v2OpenSpace').checked?{map:'open-space'}:{}),format:1,edition:'v3',defender:$('v2Defender').value,attacker:$('v2Attacker').value,seed:Number($('v2Seed').value),reinforceDefender:!$('v2OpenSpace').checked&&$('v2Wave0').checked,reinforceAttacker:!$('v2OpenSpace').checked&&$('v2Wave1').checked,production:$('v2Production').checked,agileFighters:$('v2Agile').checked,squadrons:$('v2Wings').checked,concordWarp:!$('v2OpenSpace').checked&&$('v2Concord').checked,rules};}
+ function configFromForm(){const rules={...draftRules,pilots:$('v2Pilots').value,art:'components',components:true,effects:draftRules.fleetWarfare?'effects-v4':draftRules.weaponFeel?'effects-v3':'effects-v2',flight:$('v2Flight').checked?'flight-v2':undefined};return{...($('v2OpenSpace').checked?{map:'open-space'}:{}),format:1,edition:'v3',defender:$('v2Defender').value,attacker:$('v2Attacker').value,seed:Number($('v2Seed').value),reinforceDefender:!$('v2OpenSpace').checked&&$('v2Wave0').checked,reinforceAttacker:!$('v2OpenSpace').checked&&$('v2Wave1').checked,production:$('v2Production').checked,agileFighters:$('v2Agile').checked,squadrons:$('v2Wings').checked,concordWarp:!$('v2OpenSpace').checked&&$('v2Concord').checked,rules};}
  function fillConfig(input){refreshFactions();const config=game.validateConfiguration(input);$('v2Defender').value=config.defender;$('v2Attacker').value=config.attacker;$('v2Seed').value=config.seed;
   draftRules=JSON.parse(JSON.stringify(config.rules));$('v2Flight').checked=draftRules.flight==='flight-v2';$('v2Pilots').value=draftRules.pilots;pilotControls();
   for(const [id,key] of [['v2Wave0','reinforceDefender'],['v2Wave1','reinforceAttacker'],['v2Production','production'],['v2Agile','agileFighters'],['v2Wings','squadrons'],['v2Concord','concordWarp']])$(id).checked=config[key];$('v2OpenSpace').checked=config.map==='open-space';arenaControls();drawFaction(0,config.defender);drawFaction(1,config.attacker);
  }
  function refreshPresets(){const select=$('v2Preset'),selected=select.value;select.replaceChildren();for(const item of [...builtins,...readLocal(storage.presets)]){try{game.validateConfiguration(item.config);}catch{continue;}const option=document.createElement('option');option.value=item.id;option.textContent=item.name;select.append(option);}if([...select.options].some(o=>o.value===selected))select.value=selected;}
- function syncEdition(){const edition=game.configuration().edition;button.textContent='Custom battle';button.dataset.active='true';root.querySelector('.brand small').textContent=edition==='v3'?(game.configuration().rules.weaponFeel?'ASCENDANT / CLEAN COMBAT':'ASCENDANT / CINEMATIC UPDATE'):'ARCHIVED BATTLE / '+edition.toUpperCase();}
+ function syncEdition(){const {edition,rules}=game.configuration();button.textContent='Custom battle';button.dataset.active='true';root.querySelector('.brand small').textContent=edition==='v3'?(rules.fleetWarfare?'ASCENDANT / FLEET WARFARE':rules.weaponFeel?'ASCENDANT / CLEAN COMBAT':'ASCENDANT / CINEMATIC UPDATE'):'ARCHIVED BATTLE / '+edition.toUpperCase();}
  function openWorkspace(options={}){
   if(busy)return;
   const config=game.validateConfiguration(game.configuration());

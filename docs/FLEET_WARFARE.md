@@ -216,6 +216,7 @@ node tools/regress_fleet_cinematics.mjs
 node tools/regress_naval_clock.mjs
 node tools/regress_fleet_failures.mjs
 node tools/regress_fleet_frontend.mjs
+node tools/regress_battle_workspace.mjs
 node tools/regress_fleet_portable.mjs
 ```
 

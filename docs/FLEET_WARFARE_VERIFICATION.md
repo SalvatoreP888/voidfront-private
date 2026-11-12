@@ -1,5 +1,10 @@
 # Fleet Warfare verification
 
+The subsequent battle-workspace and live-turret fixes have a
+[separate verification record](VF073_BATTLE_FIXES.md). The original expansion
+measurements and release package below remain pinned to `cfe4f79`; they are
+not a new performance qualification for the updated UI/art bundle.
+
 Baseline: merged Clean Combat `905b6428ceda46454863c5248bd9f7496f490353`.
 The expansion changes fresh format-3 combat; archived formats 1 and 2 retain
 their own rules. Historical expectations have not been repinned.

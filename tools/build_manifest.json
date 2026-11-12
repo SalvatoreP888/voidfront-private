@@ -52,7 +52,7 @@
     "modular/js/37-sci-fi-inspector.js": "45c234bdb7bb5e003669e120eb7c6a353d3cfc21195fbe2b590702dc2948514e",
     "modular/js/39-capital-tactics.js": "e476da0cb1c736c7f19ed3c4343fda6cad35a9fc40350ff46fa34b552788cbc1",
     "modular/js/40-arena-armadas.js": "b99c06d2823a29681e051f4792eccf1fb27c00f0426ff7076156105e6a4fdab2",
-    "modular/js/43-cinematic-art.js": "05281decea0ea1da72d6cf29d79cbed6147d96b3ebcc27a74148eb34e67d2175",
+    "modular/js/43-cinematic-art.js": "2f573d73850acdc32cf6574b70375a4534ac4aa3eed8440918c416cade587650",
     "modular/js/44-battle-audio.js": "8a3b0ececcb27f700b6f39b83b69794d07115f147a08d82ab5bf041f73ba6bd4",
     "modular/js/45-cinematic-engine.js": "58ca50969195fe91cadd6c997037a0aeda6899bc333e998daeefa9ba87369a60",
     "modular/js/vendor/rapier2d-0.21.0.js": "8f7d5f6513487c9aa7806030d91af93367e03294f7e379f7825a5b22dc912a79",
@@ -68,7 +68,7 @@
     "modular/js/54-frame-wire.js": "0af31ae3cc4d8831153ba859a2d5f715970f3dfa98a4f64a899b05c89125fa22",
     "modular/js/53-simulation-worker.js": "08cfce4875757a76d9cae81b74f3e562e53818201f0cd907f200ce577fc42120",
     "modular/js/03-main.js": "8aea3186514e9b0e4312abf135b7e0f8a812afde376f5c9d25a68e948a404d52",
-    "modular/js/08-v2-ui.js": "deab68da8a9f2898ddc5b8ad5e7f288d3877949443396eb34e4def411f40ce38",
+    "modular/js/08-v2-ui.js": "35d726b7e1a84c2c237e903161950a637152037335be75cb858de5eb8e4fa174",
     "modular/js/11-shipyard-ui.js": "8ef3454ffbe69d789027794ef9c6df1648921bd02a61c41f85c5770116a1a01a",
     "modular/js/22-fleet-studio-ui.js": "e1b9b35d61dce4dff854c98c6a9545de1d7257339970a742e7b9841339d5b6b1",
     "modular/js/42-observatory.js": "424204bcb4575fba89007ae6c577fdcdd2ba063d0f0046846336530125d7aa5a",
@@ -78,7 +78,7 @@
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "ea70739eb90d55969f77ea5988ac96f219212de5b26be84b3d780a59127990dd",
-    "chars": 7071437
+    "sha256": "ea4bf17d9699c80e1f07d75ba150b8ed01d690507916adfe84fc7308b0051f9b",
+    "chars": 7071910
   }
 }

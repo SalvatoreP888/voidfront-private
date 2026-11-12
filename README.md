@@ -16,6 +16,9 @@ The bundle contains its worker, engine and WASM and needs no server or special
 cross-origin headers. A main-thread host runs the same simulation when workers
 are unavailable.
 
+The current bundle includes fixes for Custom battle launch/setup saving and
+fixed barrels appearing under live turrets. See [the bug-fix verification](docs/VF073_BATTLE_FIXES.md).
+
 **Naval time:** First contact and other new encounters launch at **30×**, the
 normal cinematic viewing pace. **1×** unfolds slowly in mission time. At 30×,
 one wall minute advances half an hour on the mission clock; heavy hulls build
