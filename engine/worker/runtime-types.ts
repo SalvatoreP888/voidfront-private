@@ -1,0 +1,30 @@
+import type {Kernel,KernelHost} from '../simulation/core';
+export interface WorkerPort {
+ postMessage(value:unknown,transfer?:Transferable[]):void;
+ onmessage:((event:MessageEvent)=>void)|null;
+ start?():void;
+ close?():void;
+}
+export interface TransportPacket {numbers:ArrayBuffer;count:number}
+export interface EncodedFrame {packet:TransportPacket;transfer:ArrayBuffer[];metadata?:Record<string,unknown>}
+export interface WireEncoder {
+ encode(state:object):EncodedFrame;
+ recycle(buffer:ArrayBuffer):void;
+ reset():void;
+ status():Record<string,unknown>;
+ stamp?(object:object,revision:unknown):void;
+ diagnostic?():unknown;
+}
+export interface EncoderFactory {encoder(options:{omitUndefined:boolean;presentationOnly:boolean;numericCache?:boolean}):WireEncoder}
+export interface RuntimeLibraries {
+ VFSimulationHost:{create(options:unknown):KernelHost};
+ VFSimulationCore:{create(host:KernelHost):Kernel;sourceHash:string;kernelHash:string};
+ VFFrameWire:EncoderFactory;
+ VFEngine:{FramePacket:EncoderFactory};
+}
+/** Global legacy modules are resolved once at the worker bootstrap boundary. */
+export function runtimeLibraries():RuntimeLibraries {
+ const libraries=globalThis as unknown as RuntimeLibraries;
+ if(!libraries.VFSimulationHost||!libraries.VFSimulationCore||!libraries.VFFrameWire||!libraries.VFEngine?.FramePacket)throw Error('Missing simulation runtime dependencies.');
+ return libraries;
+}

@@ -39,6 +39,43 @@ use the existing cold inspection RPC. The wire retains Float64 numeric values,
 reusable transferable storage, hull revisions and acknowledged committed events.
 Legacy transport remains the default until the release gates pass.
 
+`?transport=numeric-v1` uses the same projection and wire format, with retained
+Float64 scalar caches instead of repeatedly storing changing doubles in mixed
+reference arrays. Its 1,600-packet differential check includes mixed-type
+transitions, signed zero, NaN, sparse material and property churn. Six paired,
+unprofiled 1,024-ship comparisons against the frozen oracle and projection had
+one identical complete saved future. Median snapshot time was 185.1 ms for the
+oracle, 157.7 ms for projection and 156.4 ms for the numeric cache. Combined
+p95 was 509.5, 583.8 and 522.5 ms, respectively. These results do not establish
+an end-to-end performance win or meet the publication budget; both new paths
+remain experimental. The separate earlier projection run is retained too.
+
+The retained ordered-grid experiment passed 7,200 frozen ordered queries and
+the complete 226-design/2-custom-design oracle before being removed from the
+shipping graph. Its isolated comparisons were noisy and did not show a
+repeatable benefit at 2,048 ships. Reproducible experiment sources remain under
+`tools/experiments/`; the shipping kernel's SHA-256 is unchanged from VF-074.
+
+The worker scheduler is now strict TypeScript. It receives a `Kernel` with
+explicit clock, input, publication, inspection and command ports. A retained
+historical adapter handles legacy API names and control IDs. Cores exclusively
+own their host until disposal; disposal restores the host API and releases
+world closures even when a caller retains the closed host. This is an explicit
+authority and lifetime boundary, not a claim that the retained numerical kernel
+and every legacy dependency have been rewritten in TypeScript.
+
+The default transport also had a reproduced stale-health defect: after an
+in-place change from `[1, 1]` to `[1, 0.2]`, it still published `[1, 1]`.
+Health publication now follows the owning component revision and preserves the
+published array identity. Damage, disablement, repair, replacement and a shared
+immutable owner are covered without changing authoritative health.
+
+Live benchmark samples include an acknowledged committed-tick/RNG query in
+addition to the last published view. A stale view no longer proves that the
+worker itself stopped. Reports retain publication lag, worker debt, inspection
+latency and stall classifications. Stalls still count in frame pacing; no
+responsive-renderer or delayed-simulation result qualifies the performance goal.
+
 The projection and request-lifetime changes passed targeted transport and real
 browser image checks. Final roster, performance and sustained-run results must
 be recorded separately before adopting a new default. Cloud software cannot

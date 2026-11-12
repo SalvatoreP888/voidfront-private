@@ -1,0 +1,17 @@
+/* Cold benchmark/trial adapters; kept outside ordinary worker scheduling. */
+export async function runDiagnostic(core,method,args){
+   if(method==='combatTrial'){
+    const config=args[0],options=args[1]||{};await core.api.__v3.start(config);core.api.__studio.pause(true);const primary=core.state().ships.filter(s=>s.alive),limit=Math.min(300,Math.max(1,options.limit||210));
+    if(options.mirror)for(const s of primary){const other=primary.find(b=>b.team!==s.team);if(other){const x=s.x,y=s.y;s.x=s.px=other.x;s.y=s.py=other.y;other.x=other.px=x;other.y=other.py=y;s.angle+=Math.PI;other.angle+=Math.PI;for(const b of [s,other]){b.turret+=Math.PI;for(const m of [...(b.componentState?.mounts||[]),...(b.arsenal?.mounts||[])])if(m)m.angle+=Math.PI;}break;}}core.api.__test.refreshSpatialIndex();
+    let first=null,loss=null,resultKind=null;const started=performance.now();
+    for(let n=0;n<limit*60;n++){core.step(1);const state=core.state();if(first===null&&primary.some(s=>s.lastShot>=0))first=state.sim;if(primary.some(s=>!s.alive)){loss=state.sim;resultKind='hull lost';break;}if(primary.some(s=>s.fleetCondition?.condition==='disabled'&&state.sim-s.fleetCondition.since>=3)){loss=state.sim;resultKind='disabled';break;}}
+    const state=core.state();return{firstDischarge:first,loss,elapsed:first===null?null:(loss??state.sim)-first,result:resultKind||'timeout',sim:state.sim,tick:state.tick,wallMs:performance.now()-started,ships:primary.map(s=>({id:s.id,team:s.team,alive:s.alive,position:{x:s.x,y:s.y,angle:s.angle,vx:s.vx,vy:s.vy},fleetPlan:core.api.__fleetWarfare.planner().states.find(([id])=>id===s.id)?.[1],hull:s.hp/s.d.hp,shots:s.componentState?.shots||0,energy:s.componentState?.energy,ammo:s.catastrophe?.magazines.reduce((n,m)=>n+m.reserve,0),role:s.pilot?.fleetRole,condition:s.fleetCondition,decision:s.pilot?.fleetReason,systems:s.systems,output:{...s.componentState?.output},reactors:s.catastrophe?.reactors.map(r=>({status:r.status,health:r.health,charge:r.charge})),equipment:s.model.blueprint.parts.flatMap((p,i)=>VFComponents.weapons[p.kind]||['bridge','ammo','reactor'].includes(p.kind)?[{kind:p.kind,health:s.componentState.health[i],power:core.api.__shipSystems.power(s,i)}]:[])})),stats:core.api.__fleetWarfare.stats(),invariants:core.api.__test.invariants()};
+   }
+   if(method==='profile'){
+    const ticks=args[0];if(!Number.isInteger(ticks)||ticks<1||ticks>10000)throw Error('Invalid profile length.');
+    core.api.__test.perf(true);const values=[],physicsPhases={solverMs:[],publishMs:[],contactMs:[]},fired=new Set(),start=core.state().sim;let peakRounds=0;
+    for(let i=0;i<ticks;i++){const at=performance.now();core.step(1);values.push(performance.now()-at);const physics=core.api.__physics.status();for(const key of Object.keys(physicsPhases))if(Number.isFinite(physics[key]))physicsPhases[key].push(physics[key]);const s=core.state();peakRounds=Math.max(peakRounds,s.rounds.length);for(const b of s.ships)if(b.lastShot>=start)fired.add(b.id);}
+    const state=core.state();return{ticks,simulatedSeconds:state.sim-start,values,physicsPhases,shipsThatFired:fired.size,peakRounds,invariants:core.api.__test.invariants(),rosterMismatches:core.api.__test.rosterAudit().mismatches.length,physics:core.api.__physics.status(),timings:core.api.__test.perf(),exotic:core.api.__exotic?.controller()?.diagnostic(),fleet:core.api.__fleetWarfare?.stats(),roles:core.api.__fleetWarfare?.planner().states.map(([id,s])=>({id,role:s.role,phase:s.phase}))};
+   }
+ throw Error('Unknown diagnostic command.');
+}

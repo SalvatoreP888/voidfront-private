@@ -1,2 +1,2 @@
-import type {KernelHost, Kernel} from './core';
-export function createKernel(host:KernelHost):Kernel;
+import type {KernelHost, LegacyKernel} from './core';
+export function createKernel(host:KernelHost):LegacyKernel;

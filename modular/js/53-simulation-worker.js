@@ -4,7 +4,7 @@
  async function source(){
   const embedded=new Map([...document.scripts].filter(s=>s.dataset.vfModule).map(s=>[s.dataset.vfModule,s.textContent]));
   const sources=await Promise.all(VFEngine.workerModules.map(async path=>{if(embedded.has(path))return embedded.get(path);const response=await fetch(new URL(path,document.baseURI));if(!response.ok)throw Error('Cannot load simulation dependency '+path);return response.text();}));
-  return 'globalThis.window=globalThis;\n'+sources.join('\n;\n')+'\n('+workerMain.toString()+')();';
+  return 'globalThis.window=globalThis;\n'+sources.join('\n;\n')+'\nVFEngine.runWorker();';
  }
  async function create(options={}){
   let worker,shutdown=null,execution=options.execution==='main'?'main':'worker';
@@ -21,7 +21,7 @@
    error:error=>{if(!initializing)options.onError?.(error);}
   });
   const call=(method,...args)=>rpc.call(method,...args);
-  function close(){if(closed)return;closed=true;rpc.close();shutdown?.();worker.terminate?.();worker.close?.();decoders.packet.reset();decoders.legacy.reset();}
+  function close(){if(closed)return;closed=true;rpc.close();try{shutdown?.();}finally{shutdown=null;worker.terminate?.();worker.close?.();decoders.packet.reset();decoders.legacy.reset();}}
   const {onFrame,onError,onBeforeFrame,...hostOptions}=options;hostOptions.search??=location.search;
   let ready;try{ready={...await call('initialize',hostOptions),execution};initializing=false;}
   catch(error){close();if(execution==='worker'&&options.allowFallback!==false)return create({...options,execution:'main'});throw error;}

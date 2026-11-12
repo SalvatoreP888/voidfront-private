@@ -2,6 +2,11 @@
 
 ## 2026-11-12 — Engine transport continuation (VF-075)
 
+- Replace the worker's JavaScript orchestration with strict TypeScript and an
+  explicit authority adapter. Preserve the numerical kernel byte for byte.
+  Keep worker and MessageChannel fallback on the same bundled dependency graph.
+- Give cores exclusive host ownership and terminal disposal. Release exported
+  world closures, snapshot storage and closed fallback handles on shutdown.
 - Move request ownership into a strict TypeScript RPC client. Corrupt snapshot
   replies reject every pending request, including the request being decoded;
   close and send failures release their timers and listeners.
@@ -9,12 +14,20 @@
   by worker and main-thread execution, without publishing a full world.
 - Correct equipment-health and nested-failure revision publication. Bound
   refresh traversal and retain unchanged shared assets across fresh containers.
+- Correct in-place damage and repair publication in the default legacy
+  transport, including health arrays shared by an immutable owner.
 - Add a separately selectable `projection-v1` presentation contract derived
   from renderer/UI readers. Keep full saves and detailed inspection authoritative.
   Preserve the legacy default pending complete correctness and performance gates.
 - Add real MessageChannel failure checks, projection/revision coverage and
   balanced benchmark ordering. Research sources and measurements accompany the
   continuation; no hardware frame-rate qualification is claimed.
+- Add an opt-in `numeric-v1` transport experiment with retained Float64 scalar
+  caches. Keep its six paired comparisons and identical saved futures; median
+  improvements do not establish an overall performance win. Remove the
+  inconclusive retained-grid experiment from the shipping dependency graph.
+- Separate published-frame stalls from acknowledged worker progress in live
+  benchmarks. Retain both clocks and classify stalls without hiding them.
 
 ## 2026-11-12 — Engine headroom foundations (VF-074)
 

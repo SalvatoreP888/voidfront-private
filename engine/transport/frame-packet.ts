@@ -10,7 +10,7 @@ interface Row {
  id:number; source:Source; kind:Kind; stable:boolean; volume:boolean;
  revision:unknown; seen:number; refs:number;
  fields:Map<string,unknown>; edges:Map<string,number>; bytes?:ArrayLike<number>;
- layout?:{keys:string[];codes:number[];values:unknown[];present:boolean[];columns:number[]};
+ layout?:{keys:string[];codes:number[];values:unknown[];present:boolean[];columns:number[];numeric?:Float64Array;types?:Uint8Array};
  bindings:number[];
  spareColumns?:Map<string,number>;
  shell?:boolean; shellLength?:number;
@@ -40,7 +40,7 @@ function fields(object:Source,presentationOnly:boolean){
  return Object.keys(object);
 }
 const own=(object:object,key:string)=>Object.prototype.hasOwnProperty.call(object,key);
-export function encoder({omitUndefined=false,generation=1,presentationOnly=false}: {omitUndefined?:boolean;generation?:number;presentationOnly?:boolean}={}){
+export function encoder({omitUndefined=false,generation=1,presentationOnly=false,numericCache=false}: {omitUndefined?:boolean;generation?:number;presentationOnly?:boolean;numericCache?:boolean}={}){
  let identities=new WeakMap<object,Row>(),nodes=new Map<number,Row>(),next=1,frame=0,keySerial=0,rootId=0,nextColumn=1,lastBytes=32768;
  const keys=new Map<string,number>(),pool:ArrayBuffer[]=[],work:Row[]=[];
  let stamps=new WeakMap<object,unknown>();
@@ -48,7 +48,7 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
  const freeColumns:number[]=[],retiredColumns:number[]=[];
  let buffer=new ArrayBuffer(32768),numbers=new Float64Array(buffer),count=0,fieldsRead=0;
  function recycle(value:ArrayBuffer){if(value instanceof ArrayBuffer&&value.byteLength&&pool.length<3)pool.push(value);}
- function reset(){identities=new WeakMap();nodes=new Map();stamps=new WeakMap();next=1;frame=0;keySerial=0;rootId=0;nextColumn=1;lastBytes=32768;freeColumns.length=0;retiredColumns.length=0;keys.clear();pool.length=0;work.length=0;generation++;}
+ function reset(){identities=new WeakMap();nodes=new Map();stamps=new WeakMap();next=1;frame=0;keySerial=0;rootId=0;nextColumn=1;lastBytes=32768;freeColumns.length=0;retiredColumns.length=0;keys.clear();pool.length=0;work.length=0;created=[];sets=[];deleted=[];removed=[];dictionary=[];transfers=[];bindings=[];buffer=new ArrayBuffer(0);numbers=new Float64Array(buffer);count=0;fieldsRead=0;generation++;}
  function stamp(object:object,revision:unknown){stamps.set(object,revision);const row=identities.get(object);if(row){row.stamped=true;row.stable=true;row.nextStamp=revision;}}
  function key(k:string){if(/^(0|[1-9]\d*)$/.test(k))return-Number(k)-1;let id=keys.get(k);if(id===undefined){id=++keySerial;keys.set(k,id);dictionary.push([id,k]);}return id;}
  function numeric(row:Row,k:string|number,value:number,column=0){
@@ -118,13 +118,20 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
   let layout=row.layout;
   if(!layout||layout.keys.length!==properties.length||properties.some((k,i)=>k!==layout?.keys[i])){
    const previous=layout,old=new Map(previous?.keys.map((k,i)=>[k,i]));
-   layout={keys:properties,codes:properties.map(key),values:new Array(properties.length),present:new Array(properties.length).fill(false),columns:row.stable?[]:new Array(properties.length).fill(0)};
-   for(let i=0;i<properties.length;i++){const k=properties[i] as string,prior=old.get(k);if(prior!==undefined&&previous){layout.values[i]=previous.values[prior];layout.present[i]=previous.present[prior] as boolean;if(!row.stable)layout.columns[i]=previous.columns[prior]||0;}else if(!row.stable)layout.columns[i]=row.spareColumns?.get(k)||0;}
+   layout={keys:properties,codes:properties.map(key),values:new Array(properties.length),present:new Array(properties.length).fill(false),columns:row.stable?[]:new Array(properties.length).fill(0),numeric:numericCache?new Float64Array(properties.length):undefined,types:numericCache?new Uint8Array(properties.length):undefined};
+   for(let i=0;i<properties.length;i++){const k=properties[i] as string,prior=old.get(k);if(prior!==undefined&&previous){layout.values[i]=previous.values[prior];layout.present[i]=previous.present[prior] as boolean;if(layout.numeric&&layout.types&&previous.numeric&&previous.types){layout.numeric[i]=previous.numeric[prior] as number;layout.types[i]=previous.types[prior] as number;}if(!row.stable)layout.columns[i]=previous.columns[prior]||0;}else if(!row.stable)layout.columns[i]=row.spareColumns?.get(k)||0;}
    if(previous)for(let i=0;i<previous.keys.length;i++){const k=previous.keys[i] as string;if(k!=='length'&&!own(object,k)){deleted.push([row.id,key(k)]);clearEdge(row,k);const column=previous.columns[i];if(column)(row.spareColumns??=new Map()).set(k,column);}}
    row.layout=layout;
   }
   for(let slot=0;slot<properties.length;slot++){
-   const k=layout.keys[slot] as string;if(ignored.has(k))continue;const v=object[k],previous=layout.values[slot],present=layout.present[slot],code=layout.codes[slot] as number;fieldsRead++;
+   const k=layout.keys[slot] as string;if(ignored.has(k))continue;const v=object[k],wasNumeric=layout.types?.[slot]===1,previous=wasNumeric?layout.numeric?.[slot]:layout.values[slot],present=layout.present[slot],code=layout.codes[slot] as number;fieldsRead++;
+   // Keep changing doubles out of a mixed reference array. Assigning each new
+   // double into that array otherwise creates a retained HeapNumber per update.
+   if(layout.numeric&&layout.types&&typeof v==='number'){
+    if(!wasNumeric||!Object.is(layout.numeric[slot],v)||!present){if(!wasNumeric&&previous&&typeof previous==='object')clearEdge(row,k);if(!row.stable)layout.columns[slot]=numeric(row,code,v,layout.columns[slot]);else sets.push([row.id,code,v]);layout.numeric[slot]=v;layout.values[slot]=undefined;layout.types[slot]=1;layout.present[slot]=true;}
+    continue;
+   }
+   if(wasNumeric){layout.types![slot]=0;layout.values[slot]=previous;}
    if(omitUndefined&&v===undefined||typeof v==='function'||typeof v==='symbol'||v&&typeof(v as {getContext?:unknown}).getContext==='function'){
     if(present){deleted.push([row.id,code]);layout.present[slot]=false;layout.values[slot]=undefined;clearEdge(row,k);}continue;
    }
@@ -154,7 +161,7 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
   return{packet,transfer:[buffer,...transfers]};
  }
  function diagnostic(){const groups=new Map<string,{count:number;fields:number;example:string[]}>();for(const row of work){const keys=row.layout?.keys||[],shape=row.kind+':'+keys.slice(0,8).join(','),g=groups.get(shape)||{count:0,fields:0,example:keys.slice(0,30)};g.count++;g.fields+=keys.length;groups.set(shape,g);}return [...groups].map(([shape,row])=>({shape,...row})).sort((a,b)=>b.fields-a.fields).slice(0,30);}
- return{encode,recycle,reset,stamp,diagnostic,status:()=>({version:3,projection:presentationOnly?'presentation-v1':'compatibility',generation,nodes:nodes.size,keys:keys.size,buffers:pool.length,fieldsRead,scalarColumns:nextColumn-1,freeColumns:freeColumns.length,numericBytes:count*8})};
+ return{encode,recycle,reset,stamp,diagnostic,status:()=>({version:3,projection:presentationOnly?'presentation-v1':'compatibility',numericCache,generation,nodes:nodes.size,keys:keys.size,buffers:pool.length,fieldsRead,scalarColumns:nextColumn-1,freeColumns:freeColumns.length,numericBytes:count*8})};
 }
 export function decoder(){
  let nodes=new Map<number,Source>(),keys=new Map<number,string>(),generation=0,frame=0;

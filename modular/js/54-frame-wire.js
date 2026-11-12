@@ -2,7 +2,7 @@
  * the simulation's own arrays. Snapshot capacity grows with the physical world. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.VFFrameWire=api;})(globalThis,function(){'use strict';
  const typed={Uint8Array,Uint8ClampedArray,Int8Array,Uint16Array,Int16Array,Uint32Array,Int32Array,Float32Array,Float64Array};
- // Component health arrays are replaced after committed damage, never edited.
+ // Component health is mutable and follows the owning component revision.
  const stableKeys=new Set(['model','d','weapon','blueprint','initial','axes']);
  const ignored=new Set(['sprite','__packed','canvas','pic','pristineSprite','view','spare']);
  function encoder({omitUndefined=false}={}){
@@ -43,7 +43,7 @@
     for(let i=0;i<properties.length;i++){const k=properties[i];if(row.properties?.[i]!==k)shapeChanged=true;if(ignored.has(k))continue;const v=object[k],previous=row.last.get(k);
      if(omitUndefined&&v===undefined||typeof v==='function'||typeof v==='symbol'||v&&typeof v.getContext==='function'){if(row.last.has(k)){deleted.push([row.id,key(k)]);row.last.delete(k);if(previous&&typeof previous==='object')childrenChanged=true;}continue;}
      if(typeof v==='number'){if(!Object.is(previous,v)){number(row.id,k,v);row.last.set(k,v);if(previous&&typeof previous==='object')childrenChanged=true;}}
-     else if(v&&typeof v==='object'){const id=visit(v,permanent||stableKeys.has(k)||k==='health'&&Array.isArray(object.mounts)&&!!object.initial&&Number.isInteger(object.revision));if(previous!==v){sets.push([row.id,key(k),['r',id]]);row.last.set(k,v);childrenChanged=true;}}
+     else if(v&&typeof v==='object'){const health=k==='health'&&Array.isArray(object.mounts)&&!!object.initial&&Number.isInteger(object.revision),healthRow=health&&identities.get(v);if(healthRow?.live&&healthRow.healthRevision!==object.revision){healthRow.permanent=false;healthRow.seen=0;}const id=visit(v,permanent||stableKeys.has(k)||health);if(health)identities.get(v).healthRevision=object.revision;if(previous!==v){sets.push([row.id,key(k),['r',id]]);row.last.set(k,v);childrenChanged=true;}}
      else if(!Object.is(previous,v)||v===undefined&&!row.last.has(k)){sets.push([row.id,key(k),v===undefined?['u']:v]);row.last.set(k,v);if(previous&&typeof previous==='object')childrenChanged=true;}
     }
     if(shapeChanged)for(const [k,previous]of row.last)if(!Object.hasOwn(object,k)){deleted.push([row.id,key(k)]);row.last.delete(k);if(previous&&typeof previous==='object')childrenChanged=true;}
