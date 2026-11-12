@@ -31,7 +31,7 @@ const legacy=[1,2].map(format=>{
  assert(data.complete&&data.designs===226&&data.errors.length===0);
  return{...proof(file),format,designs:data.designs,exact:data.cases.every(c=>c.exact&&c.restoreExact),inheritedFreshRestoreDifferences:data.cases.filter(c=>c.inheritedFreshRestoreDifference).map(c=>c.factions)};
 });
-const paired=['paired-projection','paired-numeric','paired-final','paired-null'].map(name=>{
+const paired=['paired-projection','paired-numeric','paired-final-verified','paired-null'].map(name=>{
  const file=path.join(root,name,'paired.json'),data=read(file);
  assert(data.complete&&data.runs>=5&&!data.instrumented);
  assert.equal(new Set(data.cases.map(c=>c.sha256)).size,1);

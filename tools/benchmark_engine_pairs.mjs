@@ -55,7 +55,9 @@ try{
     const gamePages=(await browser.pages()).filter(p=>p.url().startsWith('http'));
     assert.equal(gamePages.length,1,'Comparison worlds must not share a browser.');
     const identity=await page.evaluate(()=>__pairedWorker.ready);
-    assert.equal(identity.transport,transport);
+    // The frozen worker predates backend metadata and always uses legacy wire.
+    // Its complete source manifest and worker source hash are independently pinned.
+    if(name!=='baseline')assert.equal(identity.transport,transport);
     assert.equal(identity.sourceHash,name==='baseline'?frozen.inputs['modular/js/03-main.js']:report.provenance.source['modular/js/03-main.js']);
     const workerClient=page.workers()[0].client,mainClient=await page.createCDPSession();
     await mainClient.send('HeapProfiler.collectGarbage');await workerClient.send('HeapProfiler.collectGarbage');
