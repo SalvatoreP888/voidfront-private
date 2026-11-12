@@ -29,6 +29,8 @@
  function create(host={}){
   const mass=b=>Math.max(host.physicalFloor?.(b,.08)??.08,finite(b.bodyMass,finite(b.massReference,finite(b.d?.mass,10)))),inertia=b=>Math.max(host.physicalFloor?.(b,.01)??.01,finite(b.inertia,finite(b.bodyInertia,mass(b)*Math.max(1,finite(b.r,1))**2*.5)));
   let serial=0,queue=[],contacts=new Map(),completed=new Set(),healthCache=new WeakMap(),observedRevision=new WeakMap(),originBodies=new WeakMap(),relinkOrigins=false;const components=host.components||{},catalog=components.catalog||{};
+  let publicationRevisions=new WeakMap();
+  const touch=b=>{if(b?.catastrophe)publicationRevisions.set(b.catastrophe,(publicationRevisions.get(b.catastrophe)||0)+1);};
   const world=()=>host.world?.()||{ships:[],wrecks:[],rounds:[],sim:0,tick:0},now=()=>finite(world().sim),all=()=>[...(world().ships||[]),...(world().wrecks||[])];
   const hull=b=>host.hull?.(b)||b.vox||b.model;
   const smallReactor=b=>host.smallReactor?.(b)===true,smallMagazine=b=>host.smallMagazine?.(b)===true,reactorRadius=b=>Math.max(.5,Math.min(32,finite(b.r)*.8));
@@ -44,7 +46,7 @@
    if(!Array.isArray(importedBodies))throw Error('Invalid catastrophe origin bodies.');const bodies=[...all(),...importedBodies],originals=new Map();for(const actor of bodies)if(actor?.catastrophe?.origin===ref(actor))originals.set(actor.catastrophe.origin,actor);for(const actor of bodies)if(actor?.catastrophe){const original=originals.get(actor.catastrophe.origin)||originBodies.get(actor);originBodies.set(actor,original&&ref(original)===actor.catastrophe.origin&&original.catastrophe?.origin===actor.catastrophe.origin?original:null);}relinkOrigins=false;
   }
   function originalBody(b){if(relinkOrigins)linkOrigins();const original=originBodies.get(b),origin=b.catastrophe?.origin;return original&&ref(original)===origin&&original.catastrophe?.origin===origin?original:ref(b)===origin?b:null;}
-  function appendTimeline(b,e){if(!b?.catastrophe||b.catastrophe.timeline.some(row=>row.id===e.id))return;b.catastrophe.timeline.push({...e});if(b.catastrophe.timeline.length>512)b.catastrophe.timeline.splice(0,b.catastrophe.timeline.length-512);}
+  function appendTimeline(b,e){if(!b?.catastrophe||b.catastrophe.timeline.some(row=>row.id===e.id))return;touch(b);b.catastrophe.timeline.push({...e});if(b.catastrophe.timeline.length>512)b.catastrophe.timeline.splice(0,b.catastrophe.timeline.length-512);}
   function event(b,r,kind,extra={}){const e={id:VERSION+':'+(++serial),kind,at:now(),body:ref(b),component:r?.uid||'',part:r?.part??-1,by:r?.by??-1,sourceId:r?.sourceId??-1,cause:r?.cause||'collision',...point(b,r||{x:0,y:0}),...extra};if((r?.kind==='reactor'||['hull-loss','section-detached','debris-impact','engine-exhausted'].includes(kind))&&smallReactor(b)||r?.kind==='ammo'&&smallMagazine(b)){e.compact=true;e.radius=reactorRadius(b);if(r?.kind==='ammo')e.fighterSafety=FIGHTER_SAFETY_VERSION;if(!/warning/.test(kind))e.duration=.3;}const record={id:e.id,kind:e.kind,at:e.at,component:e.component,by:e.by,cause:e.cause,part:e.part,x:e.x,y:e.y};appendTimeline(b,record);const original=originalBody(b);if(original&&original!==b&&original.catastrophe?.origin===b.catastrophe?.origin)appendTimeline(original,record);host.effect?.(e);return e;}
   function initShip(b){
    if(b.catastrophe?.version===VERSION)return b.catastrophe;const bp=b.model?.blueprint;if(!bp)return null;const v=hull(b),origin=ref(b),state={version:VERSION,origin,safety:'auto',deathCommitted:false,reactors:[],magazines:[],engines:[],supports:[],timeline:[]};
@@ -60,6 +62,7 @@
   function protectedBy(b,r){return{isolation:nearbyParts(b,r,'isolationBus').length>0,bulkhead:nearbyParts(b,r,'blastBulkhead').length>0,cooling:Math.max(0,finite(b.componentState?.output?.cooling))};}
   function scram(b,index,manual=true){const state=b.catastrophe||initShip(b);if(!state)return false;let done=false;for(const r of state.reactors){if(index!==undefined&&index!==null&&r.part!==index)continue;if(r.status==='spent'||r.status==='safe')continue;r.status='safe';r.charge=0;r.fuse=0;r.due=0;event(b,r,'reactor-scram',{manual});done=true;}return done;}
   function onDamage(b,info={}){
+   touch(b);
    const state=b.catastrophe||initShip(b);if(!state)return;const at=now(),volume=hull(b);observedRevision.set(b,{volume,revision:finite(materialRevision(b,volume),-1)});
    for(const r of rows(state)){const h=health(b,r),old=r.health;r.health=h;if((r.kind==='thruster'||r.kind==='maneuver')&&h<.25&&r.charge>0){r.charge=0;r.status='spent';event(b,r,'engine-exhausted');}if(h>=old-1e-10||r.status==='safe'||r.status==='spent'||!['reactor','ammo'].includes(r.kind))continue;
     if(info.partIndices&&!info.partIndices.includes(r.part))continue;r.by=Number.isInteger(info.by)?info.by:r.by;r.sourceId=Number.isInteger(info.sourceId)?info.sourceId:r.sourceId;r.cause=String(info.cause||'component hit');
@@ -72,7 +75,7 @@
    }
   }
   function consumeAmmo(b,family,amount=1,eligible=null){
-   if(!Number.isFinite(amount)||amount<0)return false;if(amount===0)return true;const state=b.catastrophe||initShip(b);if(!state)return false;const stores=state.magazines.filter(r=>r.status!=='spent'&&r.status!=='failing'&&health(b,r)>=.25&&(!eligible||eligible(r.part)));if(stores.reduce((n,r)=>n+r.reserve,0)+1e-9<amount)return false;let left=amount;for(const r of stores){const use=Math.min(left,r.reserve);r.reserve-=use;left-=use;if(left<=1e-9)break;}return true;
+   if(!Number.isFinite(amount)||amount<0)return false;if(amount===0)return true;const state=b.catastrophe||initShip(b);if(!state)return false;const stores=state.magazines.filter(r=>r.status!=='spent'&&r.status!=='failing'&&health(b,r)>=.25&&(!eligible||eligible(r.part)));if(stores.reduce((n,r)=>n+r.reserve,0)+1e-9<amount)return false;touch(b);let left=amount;for(const r of stores){const use=Math.min(left,r.reserve);r.reserve-=use;left-=use;if(left<=1e-9)break;}return true;
   }
   function repair(b,opts={}){
    if(!opts.supplied)return false;const state=b.catastrophe||initShip(b);if(!state)return false;
@@ -120,6 +123,7 @@
   }
   function remapIndex(i,v,f,offset){const z=Math.floor(i/(v.plane||v.nx*v.ny)),rest=i-z*(v.plane||v.nx*v.ny),y=Math.floor(rest/v.nx),x=rest-y*v.nx;return x-offset.xmin+(y-offset.ymin)*f.nx+(z-offset.zmin)*(f.plane||f.nx*f.ny);}
   function transferFragment(parent,fragment,indices,offset={}){
+   touch(parent);
    const state=parent.catastrophe;if(!state)return null;const taken=new Set(indices),pv=hull(parent),fv=hull(fragment);if(!pv||!fv)return null;
    if(!Number.isFinite(offset.xmin)){let xmin=pv.nx,ymin=pv.ny,zmin=pv.nz||1;for(const i of indices){const z=Math.floor(i/pv.plane),p=i-z*pv.plane,y=Math.floor(p/pv.nx),x=p-y*pv.nx;xmin=Math.min(xmin,x);ymin=Math.min(ymin,y);zmin=Math.min(zmin,z);}offset={xmin,ymin,zmin};}
    const next={version:VERSION,origin:state.origin,safety:state.safety,deathCommitted:true,reactors:[],magazines:[],engines:[],supports:[],timeline:clone(state.timeline)};
@@ -137,6 +141,7 @@
    return s.reactors.some(r=>r.charge>0&&r.status!=='safe'&&r.status!=='spent'&&overlap(r))||s.magazines.some(r=>r.reserve>0&&r.status!=='spent'&&overlap(r))||s.engines.some(r=>r.status!=='spent'&&(r.charge>0||!b.isWreck&&finite(b.componentState?.energy)>0&&health(b,r)>=.25)&&overlap(r));
   }
   function retireBody(b){
+   touch(b);
    if(!b)return 0;const key=ref(b),before=queue.length;queue=queue.filter(e=>e.body!==key);for(const [pair]of contacts)if(pair.split('|').includes(key))contacts.delete(pair);
    if(b.catastrophe)for(const r of rows(b.catastrophe)){r.status='spent';r.reserve=r.charge=r.fuse=r.due=0;}
    healthCache.delete(b);observedRevision.delete(b);return before-queue.length;
@@ -173,9 +178,9 @@
   function step(dt=1/60){
    if(!Number.isFinite(dt)||dt<=0||dt>1)throw Error('Use a finite catastrophe step.');const at=now(),bodies=all().filter(b=>b.catastrophe).sort((a,b)=>ref(a).localeCompare(ref(b)));
    for(const b of bodies){const s=b.catastrophe,v=hull(b),revision=materialRevision(b,v),seen=observedRevision.get(b);if(b.alive!==false&&(!Number.isFinite(revision)||!seen||seen.volume!==v||seen.revision!==revision))onDamage(b,{by:b.damageBy,cause:'component hit'});
-    for(const r of s.reactors){if(r.status==='failing'){r.fuse=Math.max(0,r.due-at);if(at+1e-9>=r.due){const energy=r.charge*(r.health>.1?.85:1.35);r.charge=0;r.status='spent';r.fuse=0;enqueue(b,r,'reactor',energy,smallReactor(b)?reactorRadius(b):Math.max(14,Math.sqrt(energy)*4));}}}
-    for(const r of s.magazines){if(r.status!=='failing')continue;r.fuse=Math.max(0,r.due-at);if(at+1e-9<r.due)continue;if(r.reserve<=0){r.status='spent';continue;}const use=smallMagazine(b)?r.reserve:Math.min(r.reserve,Math.max(12,r.capacity/4));r.reserve-=use;r.bursts++;enqueue(b,r,'magazine',use*.6,Math.max(6,Math.sqrt(use)));if(r.reserve<=1e-9){r.reserve=0;r.status='spent';r.fuse=0;}else{r.fuse=.55;r.due=at+r.fuse;}}
-    for(const r of s.engines)driveDetached(b,r,dt);
+    for(const r of s.reactors){if(r.status==='failing'){touch(b);r.fuse=Math.max(0,r.due-at);if(at+1e-9>=r.due){const energy=r.charge*(r.health>.1?.85:1.35);r.charge=0;r.status='spent';r.fuse=0;enqueue(b,r,'reactor',energy,smallReactor(b)?reactorRadius(b):Math.max(14,Math.sqrt(energy)*4));}}}
+    for(const r of s.magazines){if(r.status!=='failing')continue;touch(b);r.fuse=Math.max(0,r.due-at);if(at+1e-9<r.due)continue;if(r.reserve<=0){r.status='spent';continue;}const use=smallMagazine(b)?r.reserve:Math.min(r.reserve,Math.max(12,r.capacity/4));r.reserve-=use;r.bursts++;enqueue(b,r,'magazine',use*.6,Math.max(6,Math.sqrt(use)));if(r.reserve<=1e-9){r.reserve=0;r.status='spent';r.fuse=0;}else{r.fuse=.55;r.due=at+r.fuse;}}
+    for(const r of s.engines){if(b.isWreck&&r.charge>0)touch(b);driveDetached(b,r,dt);}
    }
    const resolved=processQueue();collide();const possible=new Set(queue.map(e=>e.id));for(const id of completed)if(!possible.has(id))completed.delete(id);return{resolved,pending:queue.length,hazards:bodies.filter(activeHazard).length};
   }
@@ -184,7 +189,7 @@
   function restore(data){validate(data);const next=clone(data);serial=next.serial;queue=next.queue;contacts=new Map(next.contacts);completed=new Set(next.completed);healthCache=new WeakMap();observedRevision=new WeakMap();originBodies=new WeakMap();relinkOrigins=true;}
   function reset(){serial=0;queue=[];contacts.clear();completed.clear();healthCache=new WeakMap();observedRevision=new WeakMap();originBodies=new WeakMap();relinkOrigins=false;}
   function commitDeath(b,info={}){const s=b.catastrophe||initShip(b);if(!s||s.deathCommitted)return false;s.deathCommitted=true;event(b,null,'hull-loss',{by:info.by??b.damageBy??-1,cause:info.cause||'structural loss'});return true;}
-  return Object.freeze({VERSION,initShip,linkOrigins,onDamage,step,transferFragment,consumeAmmo,scram,repair,capture,restore,validate,validateBody,status,timeline,activeHazard,hasHazardCells,retireBody,powerScale,avoidance,collision,commitDeath,point,vent,reset});
+  return Object.freeze({VERSION,initShip,linkOrigins,onDamage,step,transferFragment,consumeAmmo,scram,repair,capture,restore,validate,validateBody,status,timeline,activeHazard,hasHazardCells,retireBody,powerScale,avoidance,collision,commitDeath,point,vent,reset,touch,publicationRevision:b=>publicationRevisions.get(b?.catastrophe)||0});
  }
  return Object.freeze({VERSION,FIGHTER_SAFETY_VERSION,create,validate,validateBody});
 });

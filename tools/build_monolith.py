@@ -102,6 +102,7 @@ INPUTS = [
     ("js", "js/55-layered-damage.js", '<script src="{rel}"></script>'),
     ("js", "js/56-fleet-tactics.js", '<script src="{rel}"></script>'),
     ("js", "js/57-fleet-balance.js", '<script src="{rel}"></script>'),
+    ("js", "js/60-engine.js", '<script src="{rel}"></script>'),
     ("js", "js/51-simulation-core.js", '<script src="{rel}"></script>'),
     ("js", "js/52-simulation-host.js", '<script src="{rel}"></script>'),
     ("js", "js/54-frame-wire.js", '<script src="{rel}"></script>'),
@@ -163,8 +164,12 @@ def main(argv=None):
                     help="write the built monolith to PATH instead of the default")
     args = ap.parse_args(argv)
 
+    subprocess.run(["node", str(ROOT / "tools/build_engine.mjs"), *( ["--check"] if args.check else [])], check=True, cwd=ROOT)
     subprocess.run(["node", str(ROOT / "tools/build_simulation_core.cjs"), *( ["--check"] if args.check else [])], check=True, cwd=ROOT)
     html, checksums = build()
+    engine_manifest = json.loads(read_lf(ROOT / 'tools/engine_build_manifest.json'))
+    checksums.update(engine_manifest['inputs'])
+    checksums['tools/engine_build_manifest.json'] = sha256_text(read_lf(ROOT / 'tools/engine_build_manifest.json'))
     out_path = pathlib.Path(args.output) if args.output else OUT
 
     if args.check:

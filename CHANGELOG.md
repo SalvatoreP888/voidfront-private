@@ -1,5 +1,26 @@
 # Voidfront — Changelog
 
+## 2026-11-12 — Engine headroom foundations (VF-074)
+
+- Promote the authoritative kernel and shared worker/fallback runtime into
+  maintained modules with strict TypeScript contracts, pinned esbuild builds,
+  source maps, dependency catalogues and reproducible source manifests.
+- Add reusable Float64 presentation packets, retained asset revisions,
+  cold selected-ship inspection and explicit world/worker disposal. Keep this
+  transport selectable with `?transport=packet-v2` while performance gates
+  remain open; the established transport stays the default.
+- Reuse routed-power network records, ordered store queries, physics integration
+  scratch records and graphics state without changing combat arithmetic or the
+  pinned Rapier solver. Construct fresh worker worlds without first duplicating
+  their complete fleet on the renderer.
+- Repair the inherited rejection of valid Fleet Warfare long-reload specialized
+  weapon saves; preserve the actual cooldown and archived rule validation.
+- Add independent frozen-oracle continuation, transport/storage regressions,
+  lifecycle heap analysis, trace provenance, scaling/fixture benchmarks and a
+  full-scene Pixi 8.23.0 experiment. Pixi is excluded from the shipping bundle.
+- See [engineering and verification](docs/VF074_ENGINE_HEADROOM.md) for measured
+  limits. This release makes no 1,024-ship/60-FPS hardware qualification claim.
+
 ## 2026-11-12 — Battle setup and live turrets
 
 - Fix Custom battle rejecting Fleet Warfare settings when starting a battle

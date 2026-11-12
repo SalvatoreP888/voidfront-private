@@ -1,0 +1,64 @@
+# Maintained engine boundary
+
+The shipping format-3 host and its fallback execute `simulation/kernel.js` through
+`createSimulation`. The kernel is maintained source, not an AST slice of the DOM
+application. Keep its fixed phase order, expression order and RNG calls stable.
+`03-main.js` retains the synchronous browser implementation for archived rules,
+UI integrations and independent regression comparisons. A change to shared
+simulation behavior must pass the frozen full-state oracle before either path
+ships. Do not regenerate the kernel by slicing the browser entrypoint.
+
+TypeScript contracts, host ownership, diagnostics and presentation transport use
+strict checks. The retained kernel and worker orchestration are JavaScript behind
+typed declarations; they have not been entirely converted to strict TypeScript.
+Legacy game-system dependencies are explicitly ordered in `worker/dependencies.json`.
+This is a compatibility boundary, not a claim that every internal dependency is
+an ES module. `ordered-store.ts` provides tested stable handles for future
+migrations; authoritative ship/projectile iteration still uses canonical arrays.
+
+## Commands
+
+From the repository root:
+
+```sh
+PUPPETEER_SKIP_DOWNLOAD=1 npm ci --prefix tools
+npm run typecheck --prefix tools
+python3 tools/build_monolith.py --manifest tools/build_manifest.json
+npm run test:engine --prefix tools
+```
+
+The build pins esbuild and TypeScript, normalizes newlines, emits source maps and
+hashes its dependency graph. Standalone builds inline the same engine, worker
+catalogue and pinned Rapier WASM. No special headers, SharedArrayBuffer or network
+assets are required. Full saves retain their original schema and solver state.
+
+## Transport and lifetime
+
+The existing transport remains the production default while the performance gate
+is open. `?transport=packet-v2` selects reusable presentation storage. It sends
+Float64 column updates, registers immutable assets once, revisions mutable hulls,
+and keeps selected-system reports on an acknowledged inspection RPC. Numeric
+transport storage is separately owned and recycled; simulation storage is never
+transferred. A generation reset invalidates published identities atomically.
+
+The view store belongs to its host. Renderers and UI consume published data and
+must not use it as authoritative state. Capture and command barriers always cross
+the host, and save compression remains in the existing utility worker after
+committed capture. Close disposes the core, ports, buffers, handlers and pending
+RPC timers; a replacement world is installed only after a successful start/load.
+
+The new packet protocol still carries compatibility records for the existing UI
+and renderer. Eliminating those records requires a further consumer migration;
+the current implementation does not meet the 1 ms publication budget.
+
+## Rendering experiment
+
+`render/pixi-probe.ts` is excluded from the production dependency graph. Build it
+with `node tools/build_pixi_probe.mjs`, then run
+`node tools/benchmark_render_backends.mjs`. It submits the complete existing
+scene geometry through retained Pixi meshes on actual WebGL2. Adoption requires
+both visual coverage and a measured CPU gain without a material GPU regression.
+Unsupported GPU timings or cloud-only results cannot clear the hardware gate.
+
+See [VF-074 verification](../docs/VF074_ENGINE_HEADROOM.md) for evidence and the
+remaining performance and migration limits.

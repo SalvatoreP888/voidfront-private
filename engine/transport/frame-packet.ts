@@ -1,0 +1,168 @@
+/** Presentation protocol v2. Material/assets are registered once, numeric
+ * updates use recycled Float64 storage, and live records are walked by a flat
+ * field program. Unlike the old recursive world encoder, references to an
+ * existing record never rescan that record or its immutable descendants. */
+type Source = Record<string, unknown>;
+type Encoded = unknown;
+type Kind = 'object' | 'array' | 'map' | 'set' | string;
+interface Row {
+ id:number; source:Source; kind:Kind; stable:boolean; volume:boolean;
+ revision:unknown; seen:number; refs:number;
+ fields:Map<string,unknown>; edges:Map<string,number>; bytes?:ArrayLike<number>;
+ layout?:{keys:string[];codes:number[];values:unknown[];present:boolean[];columns:number[]};
+ bindings:number[];typedColumns?:Uint32Array;
+ shell?:boolean; shellLength?:number;
+ sourceGeneration?:unknown;
+ stamped?:boolean; stamp?:unknown; nextStamp?:unknown; refresh?:boolean;
+}
+export interface FramePacket {
+ version:2; generation:number; frame:number; root:number;
+ created:unknown[][]; sets:unknown[][]; deleted:number[][]; removed:number[];
+ dictionary:[number,string][]; numbers:ArrayBuffer; count:number;
+ bindings:[number,number,number][];
+}
+const typed: Record<string, {new(buffer:ArrayBuffer,offset?:number,length?:number):ArrayLike<number>}> = {
+ Uint8Array,Uint8ClampedArray,Int8Array,Uint16Array,Int16Array,Uint32Array,Int32Array,Float32Array,Float64Array
+};
+const stableKeys=new Set(['d','weapon','blueprint','initial','axes','indices','cells']);
+const ignored=new Set(['sprite','__packed','canvas','pic','pristineSprite','view','spare','contactProxy']);
+// These records are deliberately presentation contracts, not save records.
+// Selected network/store inspection has its own acknowledged cold RPC.
+const roundFields=new Set(('x y px py vx vy ivx ivy team source damage kind age fuse maxAge color weapon r blastRadius fragment fighterRound trail guided path pd extraWeapon ramDrone biter ancientSpear veyraDisc orbitSide exotic sciFi sporehost conclave physical mass warp transit _impactId _gen _gone _intercepted velocityEvents lastVelocityReason').split(' '));
+function fields(object:Source){
+ if(typeof object.kind==='string'&&typeof object.damage==='number'&&typeof object.vx==='number')return [...roundFields].filter(k=>own(object,k));
+ if(object.initial&&Array.isArray(object.health)&&Array.isArray(object.mounts)&&object.routes)return Object.keys(object).filter(k=>k!=='routes');
+ return Object.keys(object);
+}
+const own=(object:object,key:string)=>Object.prototype.hasOwnProperty.call(object,key);
+export function encoder({omitUndefined=false,generation=1}: {omitUndefined?:boolean;generation?:number}={}){
+ let identities=new WeakMap<object,Row>(),nodes=new Map<number,Row>(),next=1,frame=0,keySerial=0,rootId=0,nextColumn=1,lastBytes=32768;
+ const keys=new Map<string,number>(),pool:ArrayBuffer[]=[],work:Row[]=[];
+ let stamps=new WeakMap<object,unknown>();
+ let created:unknown[][]=[],sets:unknown[][]=[],deleted:number[][]=[],removed:number[]=[],dictionary:[number,string][]=[],transfers:ArrayBuffer[]=[],bindings:[number,number,number][]=[];
+ const freeColumns:number[]=[],retiredColumns:number[]=[];
+ let buffer=new ArrayBuffer(32768),numbers=new Float64Array(buffer),count=0,fieldsRead=0;
+ function recycle(value:ArrayBuffer){if(value instanceof ArrayBuffer&&value.byteLength&&pool.length<3)pool.push(value);}
+ function reset(){identities=new WeakMap();nodes=new Map();stamps=new WeakMap();next=1;frame=0;keySerial=0;rootId=0;nextColumn=1;lastBytes=32768;freeColumns.length=0;retiredColumns.length=0;keys.clear();pool.length=0;work.length=0;generation++;}
+ function stamp(object:object,revision:unknown){stamps.set(object,revision);const row=identities.get(object);if(row){row.stamped=true;row.stable=true;row.nextStamp=revision;}}
+ function key(k:string){if(/^(0|[1-9]\d*)$/.test(k))return-Number(k)-1;let id=keys.get(k);if(id===undefined){id=++keySerial;keys.set(k,id);dictionary.push([id,k]);}return id;}
+ function numeric(row:Row,k:string|number,value:number,column=0){
+  if(!column){column=freeColumns.pop()??nextColumn++;bindings.push([column,row.id,typeof k==='number'?k:key(k)]);row.bindings.push(column);}
+  if(count+2>numbers.length){const larger=new Float64Array(Math.max(4096,numbers.length*2));larger.set(numbers.subarray(0,count));buffer=larger.buffer;numbers=larger;}
+  numbers[count++]=column;numbers[count++]=value;return column;
+ }
+ function release(id:number){const row=nodes.get(id);if(!row)return;row.refs--;if(row.stable&&row.refs===0){nodes.delete(id);removed.push(id);for(const column of row.bindings)retiredColumns.push(column);for(const child of row.edges.values())release(child);}}
+ function edge(row:Row,k:string,id:number){const old=row.edges.get(k);if(old===id)return;const child=nodes.get(id);if(child)child.refs++;row.edges.set(k,id);if(old!==undefined)release(old);}
+ function clearEdge(row:Row,k:string){const old=row.edges.get(k);if(old!==undefined){row.edges.delete(k);release(old);}}
+ function reference(value:object,stable=false,refresh=false,shell=false):number{
+  const sourceGeneration=(value as Source)._gen??(value as Source)._impactId;
+  let row=identities.get(value);if(row&&(!nodes.has(row.id)||row.sourceGeneration!==sourceGeneration))row=undefined;
+  if(!row){
+   const source=value as Source,kind=ArrayBuffer.isView(value)?value.constructor.name:Array.isArray(value)?'array':value instanceof Map?'map':value instanceof Set?'set':'object';
+   const volume=!!source.top&&!!source.hp&&!!source.mat&&Number.isFinite(source.version);
+   const stamped=stamps.has(value);row={id:next++,source,kind,stable:(stable||stamped)&&!volume,volume,revision:undefined,seen:0,refs:0,fields:new Map(),edges:new Map(),shell:shell&&kind==='array',shellLength:source.length as number,sourceGeneration,stamped,nextStamp:stamps.get(value),bindings:[]};
+   identities.set(value,row);nodes.set(row.id,row);
+   if(typed[kind]){
+    const array=value as unknown as {slice():ArrayLike<number>&{buffer:ArrayBuffer};length:number};
+    const copy=array.slice();row.bytes=array.slice();created.push([row.id,kind,array.length,copy.buffer]);transfers.push(copy.buffer);row.seen=frame;return row.id;
+   }
+   created.push([row.id,kind]);refresh=true;
+  }
+  if(row.stamped&&!Object.is(row.stamp,row.nextStamp)){refresh=true;row.stamp=row.nextStamp;row.refresh=true;}
+  if(row.seen===frame&&!refresh)return row.id;
+  // Compiled mount slot arrays retain their structure until a refit replaces
+  // the array. Visit occupied slots, not hundreds of immutable null entries.
+  if(row.shell&&row.seen&&!refresh&&row.source.length===row.shellLength){
+   let changed=false;for(const [k,id]of row.edges){const child=nodes.get(id),current=row.source[k];if(!child||child.source!==current){changed=true;break;}}
+   if(!changed){row.seen=frame;for(const id of row.edges.values()){const child=nodes.get(id);if(child)reference(child.source);}return row.id;}
+  }
+  // Static graph edges own their descendants. No per-frame immutable walk.
+  if(row.stable&&row.seen&&!refresh)return row.id;
+  if(row.volume&&row.revision===row.source.version){row.seen=frame;return row.id;}
+  if(row.seen!==frame||refresh){row.seen=frame;work.push(row);}
+  return row.id;
+ }
+ function value(v:unknown,row:Row,k:string,stable=false,refresh=false):Encoded{
+  if(v===undefined){clearEdge(row,k);return['u'];}
+  if(v===null||typeof v!=='object'){clearEdge(row,k);return v;}
+  const id=reference(v,stable,refresh);edge(row,k,id);return['r',id];
+ }
+ function scan(row:Row){
+  const object=row.source,refresh=row.refresh||row.volume&&row.revision!==object.version;row.refresh=false;
+  if(row.volume)row.revision=object.version;
+  if(row.shell)row.shellLength=object.length as number;
+  if(typed[row.kind]){
+   const array=object as unknown as ArrayLike<number>,bytes=row.bytes as unknown as {[index:number]:number};
+   const columns=row.typedColumns??(row.typedColumns=new Uint32Array(array.length));
+   for(let i=0;i<array.length;i++){const v=array[i] as number;if(!Object.is(v,bytes[i])){columns[i]=numeric(row,-i-1,v,columns[i]);bytes[i]=v;}}return;
+  }
+  if(row.kind==='map'||row.kind==='set'){
+   const entries:unknown[]=[];let index=0;
+   if(row.kind==='map')for(const [k,v]of object as unknown as Map<unknown,unknown>){entries.push([value(k,row,'k'+index,row.stable,refresh),value(v,row,'v'+index,row.stable,refresh)]);index++;}
+   else for(const v of object as unknown as Set<unknown>){entries.push(value(v,row,'v'+index,row.stable,refresh));index++;}
+   for(const k of row.edges.keys())if(Number(k.slice(1))>=index)clearEdge(row,k);
+   const signature=JSON.stringify(entries);if(row.fields.get('entries')!==signature){sets.push([row.id,0,entries]);row.fields.set('entries',signature);}return;
+  }
+  const properties=fields(object);if(row.kind==='array')properties.push('length');
+  let layout=row.layout;
+  if(!layout||layout.keys.length!==properties.length||properties.some((k,i)=>k!==layout?.keys[i])){
+   const previous=layout,old=new Map(previous?.keys.map((k,i)=>[k,i]));
+   layout={keys:properties,codes:properties.map(key),values:new Array(properties.length),present:new Array(properties.length).fill(false),columns:new Array(properties.length).fill(0)};
+   for(let i=0;i<properties.length;i++){const prior=old.get(properties[i] as string);if(prior!==undefined&&previous){layout.values[i]=previous.values[prior];layout.present[i]=previous.present[prior] as boolean;layout.columns[i]=previous.columns[prior] as number;}}
+   if(previous)for(const k of previous.keys)if(k!=='length'&&!own(object,k)){deleted.push([row.id,key(k)]);clearEdge(row,k);}
+   row.layout=layout;
+  }
+  for(let slot=0;slot<properties.length;slot++){
+   const k=layout.keys[slot] as string;if(ignored.has(k))continue;const v=object[k],previous=layout.values[slot],present=layout.present[slot],code=layout.codes[slot] as number;fieldsRead++;
+   if(omitUndefined&&v===undefined||typeof v==='function'||typeof v==='symbol'||v&&typeof(v as {getContext?:unknown}).getContext==='function'){
+    if(present){deleted.push([row.id,code]);layout.present[slot]=false;layout.values[slot]=undefined;clearEdge(row,k);}continue;
+   }
+   if(v&&typeof v==='object'){
+    const stable=row.stable||row.volume||stableKeys.has(k)||k==='health'&&(Array.isArray(object.mounts)&&!!object.initial&&Number.isInteger(object.revision)||Array.isArray(object.cells));
+    const id=reference(v,stable,refresh&&!stableKeys.has(k),k==='mounts'&&!!object.initial),previousId=row.edges.get(k);edge(row,k,id);
+    if(previous!==v||!present||previousId!==id){sets.push([row.id,code,['r',id]]);layout.values[slot]=v;layout.present[slot]=true;}
+   }else{
+    if(!Object.is(previous,v)||!present){if(previous&&typeof previous==='object')clearEdge(row,k);if(typeof v==='number')layout.columns[slot]=numeric(row,code,v,layout.columns[slot]);else sets.push([row.id,code,v===undefined?['u']:v]);layout.values[slot]=v;layout.present[slot]=true;}
+   }
+  }
+ }
+ function encode(object:object){
+  frame++;created=[];sets=[];deleted=[];removed=[];dictionary=[];transfers=[];bindings=[];count=0;fieldsRead=0;work.length=0;
+  buffer=pool.pop()??new ArrayBuffer(lastBytes);if(buffer.byteLength>Math.max(131072,lastBytes*4))buffer=new ArrayBuffer(lastBytes);numbers=new Float64Array(buffer);
+  const id=reference(object);if(rootId!==id){(nodes.get(id) as Row).refs++;if(rootId)release(rootId);rootId=id;}
+  // Index traversal also sees records discovered by a preceding scan. There
+  // is no recursion on the steady-state publication path.
+  for(let i=0;i<work.length;i++)scan(work[i] as Row);
+  const dead:Row[]=[];for(const row of nodes.values())if(!row.stable&&row.seen!==frame)dead.push(row);
+  for(const row of dead){if(!nodes.delete(row.id))continue;removed.push(row.id);for(const column of row.bindings)retiredColumns.push(column);for(const child of row.edges.values())release(child);}
+  for(const column of retiredColumns)freeColumns.push(column);retiredColumns.length=0;lastBytes=Math.max(32768,2**Math.ceil(Math.log2(Math.max(1,count*8))));
+  const packet:FramePacket={version:2,generation,frame,root:rootId,created,sets,deleted,removed,dictionary,bindings,numbers:buffer,count};
+  return{packet,transfer:[buffer,...transfers]};
+ }
+ function diagnostic(){const groups=new Map<string,{count:number;fields:number;example:string[]}>();for(const row of work){const keys=row.layout?.keys||[],shape=row.kind+':'+keys.slice(0,8).join(','),g=groups.get(shape)||{count:0,fields:0,example:keys.slice(0,30)};g.count++;g.fields+=keys.length;groups.set(shape,g);}return [...groups].map(([shape,row])=>({shape,...row})).sort((a,b)=>b.fields-a.fields).slice(0,30);}
+ return{encode,recycle,reset,stamp,diagnostic,status:()=>({version:2,generation,nodes:nodes.size,keys:keys.size,buffers:pool.length,fieldsRead,numericBytes:count*8})};
+}
+export function decoder(){
+ let nodes=new Map<number,Source>(),keys=new Map<number,string>(),generation=0,frame=0;
+ const columns:([Source,string]|undefined)[]=[],owners=new Map<number,number[]>();
+ function reset(){nodes.clear();keys.clear();columns.length=0;owners.clear();generation=0;frame=0;}
+ const key=(k:number)=>k<0?String(-k-1):keys.get(k) as string;
+ function value(v:unknown):unknown{
+  if(Array.isArray(v)&&v[0]==='r'){if(!nodes.has(v[1]))throw Error('Unknown presentation reference.');return nodes.get(v[1]);}
+  return Array.isArray(v)&&v[0]==='u'?undefined:v;
+ }
+ function apply(packet:FramePacket){
+  if(packet.version!==2)throw Error('Unsupported presentation packet.');
+  if(packet.generation!==generation){if(packet.frame!==1)throw Error('Missing first presentation packet.');reset();generation=packet.generation;}
+  if(packet.frame!==frame+1)throw Error('Presentation packets must be applied in order.');frame=packet.frame;
+  for(const [id,name]of packet.dictionary)keys.set(id,name);
+  for(const row of packet.created){const [id,kind,length,buffer]=row as [number,string,number,ArrayBuffer];if(nodes.has(id))throw Error('Duplicate presentation identity.');const type=typed[kind];nodes.set(id,(type?new type(buffer,0,length):kind==='array'?[]:kind==='map'?new Map():kind==='set'?new Set():{}) as Source);}
+  for(const [id,k,v]of packet.sets as [number,number,unknown][]){const object=nodes.get(id) as Source;if(k===0){(object as unknown as Map<unknown,unknown>).clear();for(const entry of v as unknown[])if(object instanceof Map){const pair=entry as unknown[];object.set(value(pair[0]),value(pair[1]));}else(object as unknown as Set<unknown>).add(value(entry));}else object[key(k)]=value(v);}
+  for(const [column,id,k]of packet.bindings){columns[column]=[nodes.get(id) as Source,key(k)];let list=owners.get(id);if(!list){list=[];owners.set(id,list);}list.push(column);}
+  const numbers=new Float64Array(packet.numbers);if(packet.count%2||packet.count>numbers.length)throw Error('Invalid presentation numeric payload.');
+  for(let i=0;i<packet.count;i+=2){const binding=columns[numbers[i] as number];if(!binding)throw Error('Unknown numeric column.');const [object,k]=binding;object[k]=numbers[i+1];if(k==='version'&&object.top)object.dirty=true;}
+  for(const [id,k]of packet.deleted){const object=nodes.get(id as number);if(object)delete object[key(k as number)];}for(const id of packet.removed){nodes.delete(id);for(const column of owners.get(id)||[])columns[column]=undefined;owners.delete(id);}
+  return nodes.get(packet.root);
+ }
+ return{apply,reset,status:()=>({version:2,generation,frame,nodes:nodes.size,keys:keys.size})};
+}

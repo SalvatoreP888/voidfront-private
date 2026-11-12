@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "commit": "aeb706cfe7e7d76f2c8e523bd017262df9c926ba",
+  "coreSHA256": "8aea3186514e9b0e4312abf135b7e0f8a812afde376f5c9d25a68e948a404d52",
+  "standaloneSHA256": "ea4bf17d9699c80e1f07d75ba150b8ed01d690507916adfe84fc7308b0051f9b",
+  "physics": "Rapier 0.21.0 / rigid-v2 / 6 iterations / CCD 4 / 1/60",
+  "rules": "format 3 / fleet-warfare-v1",
+  "qualification": "unqualified",
+  "policy": "Exact canonical full-save, RNG and solver continuation. Historical goldens are immutable."
+}

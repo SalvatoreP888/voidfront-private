@@ -1,0 +1,11 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),acorn=require('acorn'),scope=require('eslint-scope');
+const source=fs.readFileSync('engine/simulation/kernel.js','utf8'),tree=acorn.parse(source,{sourceType:'module',ecmaVersion:'latest',ranges:true});
+const globals=scope.analyze(tree,{sourceType:'module',ecmaVersion:2022}).globalScope.through.map(r=>r.identifier.name);
+for(const name of ['document','requestAnimationFrame','cancelAnimationFrame','ResizeObserver'])assert(!globals.includes(name),'Authoritative kernel cannot depend on '+name);
+assert(!source.includes('function renderScene('));assert(!source.includes('function frame('));
+const builder=fs.readFileSync('tools/build_simulation_core.cjs','utf8');assert(!builder.includes('acorn'));assert(!builder.includes('source.slice'));
+vm.runInThisContext(fs.readFileSync('modular/js/60-engine.js','utf8'));const E=globalThis.VFEngine,s=new E.OrderedStore(),a={},b={},c={},ha=s.add(a),hb=s.add(b);s.remove(ha);const hc=s.add(c);assert.equal(s.get(ha),undefined);let values=[];s.forEach(v=>values.push(v));assert.deepEqual(values,[b,c]);s.compact();values=[];s.forEach(v=>values.push(v));assert.deepEqual(values,[b,c]);assert.equal(s.get(hb),b);s.clear();const hd=s.add({});assert.equal(s.get(hc),undefined);assert.notEqual(hd.generation,hc.generation);
+assert.equal(E.battleRules({format:3,effects:'effects-v3',hullEndurance:'old'}).effects,'effects-v4');assert.throws(()=>E.battleRules({format:3,stances:['wrong','balanced']}));assert.throws(()=>E.battleRules({format:999}));
+const d=new E.Diagnostics(4);d.record('tick',1);assert.deepEqual(d.snapshot(),{});d.enable();for(let i=0;i<6;i++)d.record('tick',i);d.enable(false);const drained=d.drain();assert.deepEqual(drained.tick.values,[2,3,4,5]);assert(drained.tick.truncated);assert.deepEqual(d.drain(),{});
+console.log('PASS DOM-free maintained kernel, shared host module, ordered generations, rule construction and bounded optional diagnostics.');

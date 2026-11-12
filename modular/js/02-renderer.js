@@ -97,6 +97,7 @@ function rgba(value){
  if(colorMemo.size>4096)colorMemo.clear();colorMemo.set(value,c);return c;
 }
 function transform(m,x,y){return{x:m[0]*x+m[2]*y+m[4],y:m[1]*x+m[3]*y+m[5]};}
+function transformInto(m,x,y,p){p.x=m[0]*x+m[2]*y+m[4];p.y=m[1]*x+m[3]*y+m[5];return p;}
 const cross=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
 function triangulate(points){
  const n=points.length;if(n<3)return[];
@@ -142,7 +143,7 @@ class LinearPaint{
 class GPUCanvas2D{
  constructor(canvas,device,format,context,ctx=null){
   this.canvas=canvas;this.device=device;this.format=format;this.context=context;this._ctx=ctx||null;this._ownsDevice=!ctx;this.ready=false;this.disposed=false;
-  this.m=[1,0,0,1,0,0];this.stack=[];this.paths=[];this.path=null;
+  this.m=[1,0,0,1,0,0];this.stack=[];this.statePool=[];this.quadScratch=Array.from({length:4},()=>({x:0,y:0}));this.paths=[];this.path=null;
   this.fillStyle='#000';this.strokeStyle='#000';this.globalAlpha=1;this.globalCompositeOperation='source-over';this.lineWidth=1;this.lineCap='butt';this.font='10px sans-serif';this.textAlign='start';this.textBaseline='alphabetic';this.imageSmoothingEnabled=true;this.dashes=[];
   this.vertices=new Float32Array(9*16384);this.used=0;this.batches=[];this.frame=0;this.totalFrames=0;this.submitted=false;this.framePages=[];this.flushedDraws=0;
   this.pages=[];this.atlasSize=device.limits.maxTextureDimension2D>=8192?4096:Math.min(2048,device.limits.maxTextureDimension2D);this.maxPages=this.atlasSize>2048?4:6;this.entries=new WeakMap();this.currentPage=null;
@@ -443,14 +444,14 @@ class GPUCanvas2D{
  point(p,paint){let u=0,v=0;if(paint.gradient){const gr=paint.gradient,dx=gr.b.x-gr.a.x,dy=gr.b.y-gr.a.y,f=clamp(((p.x-gr.a.x)*dx+(p.y-gr.a.y)*dy)/(dx*dx+dy*dy||1),0,1);u=paint.tex.u0+(paint.tex.u1-paint.tex.u0)*f;v=paint.tex.v0;}this.vertex(p,u,v,paint.c,paint.mode);}
  triangles(points,idx,paint){if(!idx.length||paint.c[3]<=0)return;this.ensure(idx.length*9);this.batch(paint.page,idx.length);for(const i of idx)this.point(points[i],paint);}
  boundsVisible(p){let minx=Infinity,maxx=-Infinity,miny=Infinity,maxy=-Infinity;for(const v of p){minx=Math.min(minx,v.x);maxx=Math.max(maxx,v.x);miny=Math.min(miny,v.y);maxy=Math.max(maxy,v.y);}return maxx>=-2&&maxy>=-2&&minx<=this.width+2&&miny<=this.height+2;}
- fillRect(x,y,w,h){if(!w||!h)return;const p=[transform(this.m,x,y),transform(this.m,x+w,y),transform(this.m,x+w,y+h),transform(this.m,x,y+h)];if(this.boundsVisible(p))this.triangles(p,[0,1,2,0,2,3],this.paint(this.fillStyle));}
+ fillRect(x,y,w,h){if(!w||!h)return;const p=this.quadScratch;transformInto(this.m,x,y,p[0]);transformInto(this.m,x+w,y,p[1]);transformInto(this.m,x+w,y+h,p[2]);transformInto(this.m,x,y+h,p[3]);if(this.boundsVisible(p))this.triangles(p,[0,1,2,0,2,3],this.paint(this.fillStyle));}
  strokeRect(x,y,w,h){const old=this.paths,path=this.path;this.beginPath();this.moveTo(x,y);this.lineTo(x+w,y);this.lineTo(x+w,y+h);this.lineTo(x,y+h);this.closePath();this.stroke();this.paths=old;this.path=path;}
  drawImage(img,...args){
   const iw=img.width||img.naturalWidth,ih=img.height||img.naturalHeight;if(!iw||!ih)return;
   let sx=0,sy=0,sw=iw,sh=ih,x,y,w,h;
   if(args.length===2){[x,y]=args;w=iw;h=ih;}else if(args.length===4)[x,y,w,h]=args;else if(args.length===8)[sx,sy,sw,sh,x,y,w,h]=args;else throw new Error('Unsupported drawImage arguments.');
   if(!w||!h||this.globalAlpha<=0)return;
-  const p=[transform(this.m,x,y),transform(this.m,x+w,y),transform(this.m,x+w,y+h),transform(this.m,x,y+h)];if(!this.boundsVisible(p))return;
+  const p=this.quadScratch;transformInto(this.m,x,y,p[0]);transformInto(this.m,x+w,y,p[1]);transformInto(this.m,x+w,y+h,p[2]);transformInto(this.m,x,y+h,p[3]);if(!this.boundsVisible(p))return;
   const t=this.texture(img),c=[1,1,1,clamp(this.globalAlpha,0,1)];
   if(!t){if(this.fallbackQuad(p,c))this.stats.sprites++;return;}
   const u0=(t.x+sx+.5)/this.atlasSize,u1=(t.x+sx+sw-.5)/this.atlasSize,v0=(t.y+sy+.5)/this.atlasSize,v1=(t.y+sy+sh-.5)/this.atlasSize,uv=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],mode=this.imageSmoothingEnabled?1:2;
@@ -468,8 +469,8 @@ class GPUCanvas2D{
   const p=[transform(this.m,dx,dy),transform(this.m,dx+w,dy),transform(this.m,dx+w,dy+h),transform(this.m,dx,dy+h)];if(!this.boundsVisible(p))return;
   const t=this.texture(glyph.canvas);if(!t)return;const color=rgba(this.fillStyle),c=[color[0],color[1],color[2],color[3]*clamp(this.globalAlpha,0,1)],uv=[[t.u0,t.v0],[t.u1,t.v0],[t.u1,t.v1],[t.u0,t.v1]];this.ensure(54);this.batch(t.page,6);for(const i of [0,1,2,0,2,3])this.vertex(p[i],uv[i][0],uv[i][1],c,1);
  }
- save(){this.stack.push({m:this.m.slice(),fillStyle:this.fillStyle,strokeStyle:this.strokeStyle,globalAlpha:this.globalAlpha,globalCompositeOperation:this.globalCompositeOperation,lineWidth:this.lineWidth,lineCap:this.lineCap,font:this.font,textAlign:this.textAlign,textBaseline:this.textBaseline,imageSmoothingEnabled:this.imageSmoothingEnabled,dashes:this.dashes.slice()});}
- restore(){const s=this.stack.pop();if(s)Object.assign(this,s);}
+ save(){let s=this.statePool[this.stack.length];if(!s){s={m:new Array(6),dashes:[]};this.statePool[this.stack.length]=s;}for(let i=0;i<6;i++)s.m[i]=this.m[i];s.fillStyle=this.fillStyle;s.strokeStyle=this.strokeStyle;s.globalAlpha=this.globalAlpha;s.globalCompositeOperation=this.globalCompositeOperation;s.lineWidth=this.lineWidth;s.lineCap=this.lineCap;s.font=this.font;s.textAlign=this.textAlign;s.textBaseline=this.textBaseline;s.imageSmoothingEnabled=this.imageSmoothingEnabled;s.dashes.length=this.dashes.length;for(let i=0;i<this.dashes.length;i++)s.dashes[i]=this.dashes[i];this.stack.push(s);}
+ restore(){const s=this.stack.pop();if(!s)return;for(let i=0;i<6;i++)this.m[i]=s.m[i];this.fillStyle=s.fillStyle;this.strokeStyle=s.strokeStyle;this.globalAlpha=s.globalAlpha;this.globalCompositeOperation=s.globalCompositeOperation;this.lineWidth=s.lineWidth;this.lineCap=s.lineCap;this.font=s.font;this.textAlign=s.textAlign;this.textBaseline=s.textBaseline;this.imageSmoothingEnabled=s.imageSmoothingEnabled;this.dashes.length=s.dashes.length;for(let i=0;i<s.dashes.length;i++)this.dashes[i]=s.dashes[i];}
  setTransform(a,b,c,d,e,f){this.m=[a,b,c,d,e,f];}
  translate(x,y){const m=this.m;m[4]+=m[0]*x+m[2]*y;m[5]+=m[1]*x+m[3]*y;}
  scale(x,y){const m=this.m;m[0]*=x;m[1]*=x;m[2]*=y;m[3]*=y;}

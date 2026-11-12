@@ -19,7 +19,7 @@
  function moduleForFaction(key){return Object.hasOwn(modules,key)?modules[key]:null;}
  function moduleForWeapon(kind){return owners.get(kind)||null;}
  function initMount(kind){const m=moduleForWeapon(kind);if(!m)throw Error('Unknown fleet mount.');return m.initMount(kind);}
- function validateMount(m,kit){const owner=moduleForFaction(kit?.fleet);if(!owner)throw Error('A fleet mount has no registered owner.');return owner.validateMount(m,kit);}
+ function validateMount(m,kit,options={}){const owner=moduleForFaction(kit?.fleet);if(!owner)throw Error('A fleet mount has no registered owner.');const limit=options.maxCooldown;if(Number.isFinite(limit)){if(!m||!Number.isFinite(m.cooldown)||m.cooldown<0||m.cooldown>Math.max(kit.cd,limit))throw Error('Invalid fleet salvo cooldown.');owner.validateMount({...m,cooldown:0},kit);return m;}return owner.validateMount(m,kit);}
  function updateMount(m,kit,host){const owner=moduleForFaction(kit?.fleet);if(!owner)throw Error('A fleet mount has no registered owner.');return owner.updateMount(m,kit,host);}
  function validateSnapshot(input){
   if(!input||typeof input!=='object'||Array.isArray(input)||input.version!==VERSION||Object.keys(input).some(k=>!['version','freeworlds','sporehost','conclave','gravetide'].includes(k)))throw Error('Invalid science-fiction arsenal state.');

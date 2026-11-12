@@ -1,0 +1,9 @@
+{
+  "oracle": "aeb706cfe7e7d76f2c8e523bd017262df9c926ba",
+  "status": "final verification in progress",
+  "hardwareQualified": false,
+  "defaultTransport": "legacy",
+  "experimentalTransport": "packet-v2",
+  "pixiAdopted": false,
+  "historicalGoldensChanged": false
+}

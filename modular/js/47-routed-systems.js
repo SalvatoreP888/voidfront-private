@@ -14,7 +14,10 @@
   for(let i=0;i<walk.length;i++)if(walk[i]&&labels[i]<0){const id=networks.length;let head=0,tail=0;queue[tail++]=i;labels[i]=id;while(head<tail){const p=queue[head++],x=p%v.nx,y=(p/v.nx)|0;for(const q of [x>0?p-1:-1,x<v.nx-1?p+1:-1,y>0?p-v.nx:-1,y<v.ny-1?p+v.nx:-1])if(q>=0&&walk[q]&&labels[q]<0){labels[q]=id;queue[tail++]=q;}}networks.push({id,cells:tail});}
   const partNet=new Int32Array(plan.parts.length),distance=new Float64Array(plan.parts.length);partNet.fill(-1);distance.fill(Infinity);
   for(let i=0;i<labels.length;i++)if(labels[i]>=0){const k=model.partAt[i],p=plan.parts[k],d=(i%v.nx+.5-p.x)**2+(((i/v.nx)|0)+.5-p.y)**2;if(d<distance[k]){distance[k]=d;partNet[k]=labels[i];}}
-  old={model,revision,walk,labels,partNet,networks,plan};cache.set(v,old);return old;
+  const firstPart=new Int32Array(networks.length),storageByNet=networks.map(()=>[]);firstPart.fill(-1);
+  for(let i=0;i<partNet.length;i++)if(partNet[i]>=0&&firstPart[partNet[i]]<0)firstPart[partNet[i]]=i;
+  for(const i of plan.storage)if(partNet[i]>=0)storageByNet[partNet[i]].push(i);
+  old={model,revision,walk,labels,partNet,networks,plan,firstPart,storageByNet};cache.set(v,old);return old;
  }
  function inspectPublished(b,C,powers){
   const v=b.vox||b.model,g=topology(b.model,v,C),health=b.componentState.health,energy=b.componentState.routes.energy,networks=g.networks.map(n=>({...n,power:powers[n.id]||0,energy:0,ammo:0}));
@@ -49,18 +52,25 @@
   // advancing the resource clock or charging/draining persistent stores.
   function hydrate(b,row){
    const wasChecking=row.checking;row.checking=true;try{
-   const g=row.graph,health=row.component.health,energy=row.component.routes.energy,nets=g.networks.map(n=>({...n,generation:0,demand:0,energy:0,power:0,stores:0}));
+   const g=row.graph,health=row.component.health,energy=row.component.routes.energy,nets=networkScratch(row);
    for(const i of g.plan.equipment){const p=g.plan.parts[i],scale=p.kind==='reactor'?(host.reactorScale?.(b,i)??1):1;if(p.kind==='reactor')row.scales[i]=scale;const h=health[i]>=.25?health[i]:0,n=nets[g.partNet[i]];if(!h||!n)continue;n.generation+=p.generation*h*scale;n.demand+=p.demand*h;n.energy+=energy[i];}
    for(const n of nets)n.power=n.demand>0?clamp((n.generation+n.energy*60)/n.demand,0,1):n.generation>0||n.energy>0?1:0;row.networks=nets;row.energyDirty=false;if(host.refreshPowerOnDamage?.(b)){let demand=0,served=0;for(const n of nets){demand+=n.demand;served+=n.demand*n.power;}row.overall=demand?served/demand:0;}
    }finally{row.checking=wasChecking;}
   }
+  // Reuse only derived records. Every accumulation still starts at zero and
+  // visits the same equipment/storage indices in the same arithmetic order.
+  function networkScratch(row){
+   const source=row.graph.networks;let nets=row.scratchNetworks;
+   if(!nets||nets.length!==source.length)row.scratchNetworks=nets=source.map(n=>({...n,generation:0,demand:0,energy:0,power:0,stores:0}));
+   for(let i=0;i<nets.length;i++){const n=nets[i];n.id=source[i].id;n.cells=source[i].cells;n.generation=0;n.demand=0;n.energy=0;n.power=0;n.stores=0;}return nets;
+  }
   // Available output is derived from current stores and reactor state. A
   // snapshot or restore must not revive the preceding tick's spent charge.
   function ensurePower(b,row){if(!host.livePower?.(b)||row.checking)return;let dirty=row.energyDirty;for(const i of row.graph.plan.byKind.reactor||[])if(row.scales[i]!== (host.reactorScale?.(b,i)??1))dirty=true;if(!dirty)return;row.checking=true;try{hydrate(b,row);}finally{row.checking=false;}}
-  function energyAvailable(b,row,index){const values=row.component.routes.energy,net=index===undefined?null:row.graph.partNet[index];if(net!==null&&net<0)return 0;let sum=0;for(const i of row.graph.plan.storage)if(net===null||row.graph.partNet[i]===net)sum+=values[i];return sum;}
+  function energyAvailable(b,row,index){const values=row.component.routes.energy,net=index===undefined?null:row.graph.partNet[index];if(net!==null&&net<0)return 0;let sum=0;for(const i of net===null?row.graph.plan.storage:row.graph.storageByNet[net]||[])sum+=values[i];return sum;}
   function adjustEnergy(b,row,index,delta){
    if(!Number.isFinite(delta))throw Error('Invalid routed energy adjustment.');const values=row.component.routes.energy,net=index===undefined?null:row.graph.partNet[index],health=row.component.health;
-   for(const i of row.graph.plan.storage){if(Math.abs(delta)<=1e-10)break;
+   for(const i of net===null?row.graph.plan.storage:row.graph.storageByNet[net]||[]){if(Math.abs(delta)<=1e-10)break;
     if(net!==null&&row.graph.partNet[i]!==net)continue;const p=row.graph.plan.parts[i];if(!p.storage)continue;
     if(delta<0){const amount=Math.min(values[i],-delta);values[i]-=amount;delta+=amount;if(amount>0)row.energyDirty=true;}
     else{if((health[i]||0)<.25)continue;const cap=(p.capacity+(p.kind==='reactor'?40/Math.max(1,row.graph.plan.reactors):0))*health[i]*(host.capacityScale?.(b)??1),amount=Math.min(Math.max(0,cap-values[i]),delta);values[i]+=amount;delta-=amount;if(amount>0)row.energyDirty=true;}
@@ -68,7 +78,7 @@
   }
   function tick(b,dt,tickNumber){
    const row=state(b);if(!row||row.component.routes.lastTick===tickNumber)return;const g=row.graph,health=row.component.health,energy=row.component.routes.energy;
-   const nets=g.networks.map(n=>({...n,generation:0,demand:0,energy:0,power:0,stores:0}));
+   const nets=networkScratch(row);
    for(const i of g.plan.equipment){
     const p=g.plan.parts[i],h=health[i]>=.25?health[i]:0,net=nets[g.partNet[i]];
     const before=energy[i];if(!h||!net){if(energy[i]!==0)row.energyDirty=true;energy[i]=0;continue;}if(!p.storage)energy[i]=0;
@@ -80,7 +90,7 @@
    row.networks=nets;let totalDemand=0,served=0;
    for(const n of nets){
     n.power=n.demand>0?clamp((n.generation+n.energy/dt)/n.demand,0,1):n.generation>0||n.energy>0?1:0;
-    const delta=(n.generation-n.demand*n.power)*dt,index=g.partNet.findIndex(value=>value===n.id);if(index>=0)adjustEnergy(b,row,index,delta);
+    const delta=(n.generation-n.demand*n.power)*dt,index=g.firstPart[n.id];if(index>=0)adjustEnergy(b,row,index,delta);
     totalDemand+=n.demand;served+=n.demand*n.power;
    }
    row.overall=totalDemand?served/totalDemand:0;

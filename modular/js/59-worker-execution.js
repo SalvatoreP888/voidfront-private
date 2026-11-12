@@ -4,11 +4,13 @@
  const synchronousTests=new URLSearchParams(location.search).get('execution')==='sync';
  const original={start:api.start.bind(api),load:api.load.bind(api),capture:api.capture.bind(api),pause:studio.pause.bind(studio),step:g.__test.step,status:studio.status,last:studio.last,hasReturn:studio.hasReturn};
  let client=null,active=false,transitioning=false,activation=null,transitionQueue=Promise.resolve(),transitionSnapshot=null,lastReceived=0,publishedWorldRevision=null,lastDesiredPause=null,latest=null,execution='main',lastError=null,finishedTrial=false;
+ const inspections=new Map(),inspectionRequests=new Set();const originalInspect=g.__shipSystems.inspect;
+ g.__shipSystems.inspect=id=>{if(!active)return originalInspect(id);id=typeof id==='object'?id.id:id;const cached=inspections.get(id);if(!cached||cached.tick!==latest?.tick){if(!inspectionRequests.has(id)){const owner=client,generation=publishedWorldRevision;inspectionRequests.add(id);owner.inspect(id).then(row=>{if(active&&client===owner&&publishedWorldRevision===generation)inspections.set(id,row);}).catch(e=>{if(client===owner&&active)error(e);}).finally(()=>inspectionRequests.delete(id));}}return cached?.systems||null;};
  function argumentsForWire(v){if(v&&typeof v==='object'){if(v.model&&Number.isSafeInteger(v.id))return{$actor:v.id,wreck:v.isWreck===true};if(Array.isArray(v))return v.map(argumentsForWire);if(v instanceof Set||v instanceof Map||ArrayBuffer.isView(v))return v;return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,argumentsForWire(x)]));}return v;}
  function error(e){lastError=e.message;original.pause(true);g.dispatchEvent(new CustomEvent('vf-execution-error',{detail:{message:e.message}}));console.error('Battle execution paused:',e);}
  function receive(state,metadata=client?.metadata||{}){const revision=state.presentation?.runtime.worldRevision,changed=publishedWorldRevision!==null&&publishedWorldRevision!==revision;publishedWorldRevision=revision;latest=state;lastReceived=performance.now();mirror.publish(state);if(changed)battleChanged();for(const e of metadata.sounds||[])mirror.sound(e);const status=state.presentation?.studio?.status;if(active&&!transitioning&&state.execution?.running&&state.presentation?.studio?.paused)original.pause(true);if(status?.finished&&!finishedTrial){finishedTrial=true;original.pause(true);g.dispatchEvent(new CustomEvent('vf-trial-complete',{detail:status}));}if(!status)finishedTrial=false;}
  async function snapshot(){receive(await client.snapshot(),client.metadata);}
- function battleChanged(){mirror.newBattle(latest?.presentation?.runtime.battleView);g.dispatchEvent(new CustomEvent('vf-battle-change'));}
+ function battleChanged(){inspections.clear();mirror.newBattle(latest?.presentation?.runtime.battleView);g.dispatchEvent(new CustomEvent('vf-battle-change'));}
  function inputContext(){return{view:mirror.view(),controls:Object.fromEntries([...document.querySelectorAll('input[id],select[id]')].map(e=>[e.id,{value:e.value,checked:e.checked||false}]))};}
  const bridge={get active(){return active;},fraction(){return Math.min(1,Math.max(0,(performance.now()-lastReceived)*(latest?.execution?.modelRate??latest?.options.speed??1)/(1000/60)));},
   command(name,args){return client.call('command',name,argumentsForWire(args),g.__shipSystems.selected(),inputContext()).then(async value=>{await snapshot();if(name==='reset')battleChanged();return value;}).catch(e=>{error(e);throw e;});},
@@ -24,12 +26,29 @@
   })().finally(()=>{activation=null;});return activation;
  }
  async function runTransition(method,args){
-  if(activation)await activation;transitioning=true;const oldClient=client,wasActive=active,wasPaused=studio.paused();let before=null;
+  if(activation)await activation;
+  // Fresh format-3 worlds are constructed by their authoritative host. Avoid
+  // constructing a second fleet/solver on the renderer just to serialize it.
+  const configuration=method==='start'?api.validateConfiguration(args[0]):null;
+  const format=configuration?.rules?.format??args[0]?.globals?.extras?.player?.rules?.format;
+  if(!synchronousTests&&format===3)return runHostedTransition(method,configuration?[configuration]:args);
+  transitioning=true;const oldClient=client,wasActive=active,wasPaused=studio.paused();let before=null;
   try{
    if(wasActive){await oldClient.play(false);before=overlay(await oldClient.capture());transitionSnapshot=before;}active=false;mirror.applying(true);
    const result=await original[method](...args);transitionSnapshot=null;oldClient?.close();client=null;latest=null;publishedWorldRevision=null;
    if(api.rules().format===3&&!synchronousTests)await activate();return result;
   }catch(e){transitionSnapshot=null;if(wasActive&&before){await original.load(before);client=oldClient;active=true;mirror.releasePhysics();await snapshot();original.pause(wasPaused);lastDesiredPause=true;bridge.syncPause(wasPaused);}throw e;}
+  finally{mirror.applying(false);transitioning=false;}
+ }
+ async function runHostedTransition(method,args){
+  transitioning=true;const previous=client,wasActive=active,wasPaused=studio.paused();let candidate=null;
+  try{
+   if(wasActive){await previous.play(false);transitionSnapshot=overlay(await previous.capture());}
+   candidate=await VFSimulationWorker.create(hostOptions());
+   const result=await candidate.call('__v3.'+method,...args);await candidate.call('__studio.pause',method==='load'||wasPaused);
+   const state=await candidate.snapshot();active=false;mirror.applying(true);client=candidate;execution=candidate.ready.execution;publishedWorldRevision=null;latest=null;
+   receive(state,candidate.metadata);mirror.releasePhysics();active=true;lastDesiredPause=true;original.pause(method==='load'||wasPaused);bridge.syncPause(studio.paused());battleChanged();previous?.close();transitionSnapshot=null;return result;
+  }catch(e){candidate?.close();client=previous;active=wasActive;transitionSnapshot=null;if(wasActive){await snapshot();lastDesiredPause=true;original.pause(wasPaused);bridge.syncPause(wasPaused);}throw e;}
   finally{mirror.applying(false);transitioning=false;}
  }
  function transition(method,args){const next=transitionQueue.then(()=>runTransition(method,args));transitionQueue=next.catch(()=>{});return next;}
@@ -42,10 +61,10 @@
  for(const method of ['trial','retry','return']){const old=studio[method].bind(studio);studio[method]=async(...args)=>{if(activation)await activation;if(!active)return old(...args);const wasPaused=studio.paused();await client.play(false);if(method!=='return'){await client.call('__studio.pause',wasPaused);await client.call('__studio.view',mirror.view());await client.call('__studio.library',g.__factions.list());}const result=await client.call('__studio.'+method,...argumentsForWire(args));await snapshot();original.pause(latest.presentation.studio.paused);lastDesiredPause=true;bridge.syncPause(studio.paused());battleChanged();g.dispatchEvent(new CustomEvent(method==='return'?'vf-trial-return':'vf-trial-start'));return result;};}
  for(const key of ['status','last','hasReturn'])studio[key]=()=>active?latest?.presentation.studio[key]??(key==='hasReturn'?false:null):original[key]();
  g.__execution={
-  activate,close(){client?.close();client=null;active=false;},async advance(n){if(activation)await activation;if(!active){original.step(n);return api.status();}await client.play(false);lastDesiredPause=true;original.pause(true);await client.advance(n);await snapshot();return api.status();},
-  async barrier(){if(activation)await activation;if(active)await client.barrier();},async command(name,...args){if(activation)await activation;if(!active)throw Error('No asynchronous simulation is active.');return bridge.command(name,args);},
+  activate,close(){client?.close();client=null;active=false;latest=null;inspections.clear();inspectionRequests.clear();},async advance(n){if(activation)await activation;if(!active){original.step(n);return api.status();}await client.play(false);lastDesiredPause=true;original.pause(true);await client.advance(n);await snapshot();return api.status();},
+  async barrier(){if(activation)await activation;if(active)await client.barrier();},async inspect(id){if(activation)await activation;return active?client.inspect(id):{tick:g.__test.state().tick,id,systems:originalInspect(id)};},async command(name,...args){if(activation)await activation;if(!active)throw Error('No asynchronous simulation is active.');return bridge.command(name,args);},
   status(){return{active,execution:active?execution:'main',tick:g.__test.state().tick,lastError,sourceHash:client?.ready.sourceHash||VFSimulationCore.sourceHash,...(active?latest?.execution||{}:{})};},
-  async deactivate(){if(activation)await activation;if(!active)return;await client.play(false);const save=overlay(await client.capture());active=false;client.close();client=null;mirror.applying(true);try{await original.load(save);}finally{mirror.applying(false);}},physics:()=>latest?.physics,transport:()=>client?.metadata?.transport
+  async deactivate(){if(activation)await activation;if(!active)return;await client.play(false);const save=overlay(await client.capture());active=false;client.close();client=null;mirror.applying(true);try{await original.load(save);}finally{mirror.applying(false);}},physics:()=>latest?.physics,transport:()=>client?.metadata?{...client.metadata.transport,publication:client.metadata.publication,decodeMs:client.metadata.decodeMs}:null
  };
  const computeStep=g.__compute.step,computeStatus=g.__compute.status;g.__compute.step=n=>active?g.__execution.advance(n):computeStep(n);g.__compute.status=()=>{const status=computeStatus();return active?{...status,active:'cpu',execution,reason:'Canonical CPU simulation · Rapier2D WASM',inFlight:false}:status;};
  const physics=g.__physics.status;g.__physics.status=()=>active&&latest?latest.physics:physics();

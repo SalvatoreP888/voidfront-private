@@ -8,7 +8,10 @@
     "test:core": "node run_tests.mjs core",
     "test:smoke": "node run_tests.mjs smoke",
     "test:compatibility": "node run_tests.mjs compatibility",
-    "test:release": "node run_tests.mjs release"
+    "test:release": "node run_tests.mjs release",
+    "typecheck": "tsc -p ../engine/tsconfig.json",
+    "build:engine": "node build_engine.mjs",
+    "test:engine": "node run_tests.mjs engine"
   },
   "keywords": [],
   "author": "",
@@ -16,10 +19,15 @@
   "type": "commonjs",
   "dependencies": {
     "@dimforge/rapier2d-compat": "0.21.0",
-    "puppeteer-core": "^25.12.0"
+    "puppeteer-core": "25.12.0"
   },
   "devDependencies": {
     "acorn": "^8.19.0",
-    "assemblyscript": "0.28.20"
+    "assemblyscript": "0.28.20",
+    "esbuild": "0.28.2",
+    "eslint-scope": "8.4.0",
+    "memlab": "2.0.6",
+    "pixi.js": "8.23.0",
+    "typescript": "7.0.2"
   }
 }

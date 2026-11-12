@@ -40,13 +40,15 @@
   if (!v2 && typeof module !== 'undefined' && module.exports) v2 = require('./06-v2-core.js');
   var fleets = root && root.VFSciFiFleets;
   if (!fleets && typeof module !== 'undefined' && module.exports) fleets = require('./33-sci-fi-fleets.js');
-  var api = factory(root && root.VFEngineCore, v2, fleets);
+  var nodeTuning=typeof module!=='undefined'&&module.exports?require('./57-fleet-balance.js'):null;
+  var tuning=function(){return root && root.VFFleetBalance || nodeTuning;};
+  var api = factory(root && root.VFEngineCore, v2, fleets, tuning);
   // Reuse this exact validator inside a Blob worker, including standalone HTML.
-  api.workerSource = function () { return "(" + factory.toString() + ")(null,null," + (fleets ? fleets.workerSource() : 'null') + ")"; };
+  api.workerSource = function () { var balance=tuning();return "(()=>{const balance="+(balance?balance.workerSource():'null')+";return (" + factory.toString() + ")(null,null," + (fleets ? fleets.workerSource() : 'null') + ",()=>balance);})()"; };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else if (typeof define === 'function' && define.amd) define([], function () { return api; });
   else root.VFSaveCodec = api;
-}(typeof globalThis !== 'undefined' ? globalThis : this, function (core, v2, fleets) {
+}(typeof globalThis !== 'undefined' ? globalThis : this, function (core, v2, fleets, tuning) {
   'use strict';
 
   var MAGIC = 'VF-SAVE';
@@ -894,7 +896,8 @@
         var kind=blueprint.parts[index].kind, kit=Object.hasOwn(fleets.weapons,kind) && fleets.weapons[kind];
         if(!kit)continue;
         var mount=vessel.componentState && vessel.componentState.mounts && vessel.componentState.mounts[index];
-        try { fleets.validateMount(mount,kit); } catch(e) { error(kind+': '+e.message); }
+        var balance=typeof tuning==='function'?tuning():null,limit=rules.fleetWarfare==='fleet-warfare-v1'&&balance?balance.weapon(vessel.type,kit).batteryPeriod:undefined;
+        try { fleets.validateMount(mount,kit,{maxCooldown:limit}); } catch(e) { error(kind+': '+e.message); }
         if(!mount || !['angle','cooldown','heat'].every(function(k){return Number.isFinite(mount[k]);}) || mount.cooldown<0 || mount.heat<0 || mount.scanTick!==undefined && (!Number.isSafeInteger(mount.scanTick) || mount.scanTick<0))error('invalid science-fiction mount timing');
         if(mount.beam) {
           for(var field of ['x0','y0','x1','y1','left'])if(!Number.isFinite(mount.beam[field]))error('invalid science-fiction beam '+field);

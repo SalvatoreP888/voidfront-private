@@ -226,8 +226,19 @@ const releaseComparisons = [
 // fixture; the ordinary armaments UI suite does not consume a reference URL.
 compatibility.push(releaseComparisons.find(id=>id==='armament-scale'));
 export const gpuCapability = {id:'gpu-capability', executable:'node', args:['tools/regress_gpu_capability.mjs'], browser:true, app:'candidate', env:{}, reports:[]};
+const engine = [
+  node('engine-types','tools/node_modules/typescript/bin/tsc',{args:['tools/node_modules/typescript/bin/tsc','-p','engine/tsconfig.json']}),
+  node('engine-build','tools/build_engine.mjs',{args:['tools/build_engine.mjs','--check']}),
+  node('engine-boundary','tools/regress_engine_boundary.cjs'),
+  node('frame-packet','tools/regress_frame_packet.cjs'),
+  node('renderer-storage','tools/regress_renderer_storage.cjs'),
+  node('fleet-save-timing','tools/regress_fleet_save_timing.cjs'),
+  browser('engine-worker-packet','tools/regress_simulation_worker.mjs',{env:{VF_FLEET_TRANSPORT:'packet-v2'}}),
+  browser('engine-oracle','tools/regress_engine_oracle.mjs',{env:{VF_RULES_FORMAT:'3'}}),
+  'simulation-worker','worker-execution','battle-workspace','fleet-portable',
+];
 export const tests = Object.fromEntries(steps.map(step => [step.id, step]));
-export const profiles = {core, smoke, projectile, compatibility, release:[...new Set([...smoke, ...compatibility, ...releaseOther, ...releaseComparisons])]};
+export const profiles = {core, smoke, projectile, compatibility, engine, release:[...new Set([...engine, ...smoke, ...compatibility, ...releaseOther, ...releaseComparisons])]};
 
 export function profileSteps(profile, {requireGpu = false} = {}) {
   if (!Object.hasOwn(profiles, profile)) throw new Error(`Unknown profile "${profile}"; choose ${Object.keys(profiles).join(', ')}`);

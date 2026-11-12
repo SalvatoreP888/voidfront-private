@@ -1,0 +1,30 @@
+{
+  "builder": "engine-headroom-v1",
+  "target": "es2022",
+  "format": "iife",
+  "minified": false,
+  "toolchain": {
+    "typescript": "7.0.2",
+    "esbuild": "0.28.2"
+  },
+  "inputs": {
+    "engine/contracts.ts": "e25d4d9b7b15e8aefa99b561fe4c1de7d353e090e9e34804d7bc2c3b0be0c878",
+    "engine/diagnostics.ts": "9c52873a66a717947e99369d28f778504e921f3a533d69b0d7769ed6b74792e9",
+    "engine/host.ts": "e1f0424af3669fcba97d13b3c5ec77b2f06b0d1fc4cd2d6373c531286177fe76",
+    "engine/index.ts": "7cd1c7241075e37ba24b8907607fbcb1bc4f5c56b18fdacfdcc6503aed46c475",
+    "engine/ordered-store.ts": "087a7f8865e84651cc7be05d457d389d7dbfcbd442912e82e18a5c658feb4c3c",
+    "engine/simulation/core.ts": "809eb9cf5a416aa6ac742b675e686ccaf9f3c90f6bc1cd42ad407b3b25c4c133",
+    "engine/simulation/kernel.d.ts": "9b5bde4eff966428f50d8cb3d6f7945c47894ee0cfd6a830214fd5de05138b05",
+    "engine/simulation/kernel.js": "8c7ca4e7e4d1b3acaa07ad729ce58dc13141aaae476c93cf9f55e13ce65dc114",
+    "engine/transport/frame-packet.ts": "3e72d4f1cae725115c0878262c54a80e8a5562920fa70bb5c8050bcf1a70e60f",
+    "engine/tsconfig.json": "eed637e14eb84d975e23de9635058d2da3b2224d72ee313d5b790af6ce4169a9",
+    "engine/view-store.ts": "2df0dacee8cc3150451a0bd4c0b7909c9b2c02b3d39a96a25446329329ad4f5f",
+    "engine/worker/dependencies.json": "280a5ec93b005d66afa732c67ec2c4a30c3917a574488f2433c98cb34f1131ec",
+    "engine/worker/runtime.d.ts": "afbca5373b25965980dedb9ddecec6645798f1e01b6b105a884530751ec38c92",
+    "engine/worker/runtime.js": "b3f58a8a1b1490626981c3cc633d3fce08591dca3723a7e3019b6689b4bdae44",
+    "tools/build_engine.mjs": "b84d9f6fb5e31599325f85a53f7ecced729f7a07c8910198d384f3679b81fcf4",
+    "tools/build_simulation_core.cjs": "006fca8166fecd7eb15d43a189b378d50950c69b01584294dc20c68cf53b559d",
+    "tools/package-lock.json": "432fa13a11614d20f68ae8dd10bf01fa6c365d87e730e50271b944583568fedd",
+    "tools/package.json": "32b55dad1dec88a889273e674084d8b9bb6e01ad0240fae0e4ab0c27f652ef0b"
+  }
+}

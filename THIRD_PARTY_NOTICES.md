@@ -18,3 +18,12 @@ runtime as `VFRapier`; no external runtime asset request is needed.
 
 This notice does not change Voidfront's project license status. See
 `LICENSE_DEFERRED.md`.
+
+## Engine development tools and renderer experiment
+
+The development lockfile pins TypeScript 7.0.2 (Apache-2.0), esbuild 0.28.2
+(MIT), MemLab 2.0.6 (MIT), and PixiJS 8.23.0 (MIT). Their upstream license
+files are distributed in their npm packages. MemLab is used only for diagnostic
+heap analysis. PixiJS is used by the separately built renderer probe and is not
+included in the shipping game bundle. Existing Rapier notices and the pinned
+0.21.0 runtime remain unchanged.

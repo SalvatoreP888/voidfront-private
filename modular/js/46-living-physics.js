@@ -5,7 +5,8 @@
  const VERSION='rigid-v2',RUNTIME='0.21.0',DT=1/60,ORIGIN={x:72000,y:42000};
  let loading=null;
  function ready(runtime=globalThis.VFRapier){if(!loading)loading=Promise.resolve().then(()=>{if(!runtime)throw Error('Rigid physics runtime is unavailable.');return runtime.init();}).then(()=>runtime);return loading;}
- const key=b=>(b.isWreck?'wreck:':'ship:')+b.id;
+ const identityKeys=new WeakMap();
+ const key=b=>{let row=identityKeys.get(b);if(!row||row.id!==b.id||row.wreck!==b.isWreck){row={id:b.id,wreck:b.isWreck,key:(b.isWreck?'wreck:':'ship:')+b.id};identityKeys.set(b,row);}return row.key;};
  const finite=x=>Number.isFinite(x)?x:0;
  function topHash(v){let h=2166136261;for(let i=0;i<v.top.length;i++)h=Math.imul(h^(v.top[i]>=0?1:0),16777619);return h>>>0;}
  const shapes=new WeakMap();
@@ -27,8 +28,9 @@
  function decode(s){if(typeof s!=='string'||s.length>90000000)throw Error('Invalid rigid snapshot.');if(typeof Buffer!=='undefined')return new Uint8Array(Buffer.from(s,'base64'));const text=atob(s),out=new Uint8Array(text.length);for(let i=0;i<text.length;i++)out[i]=text.charCodeAt(i);return out;}
  function create(R,host={}){
   let world=null,events=null,serial=0,staticReady=false,disposed=false;
-  const rows=new Map(),colliders=new Map(),pre=new Map(),contactTimes=new Map();
-  const stats={steps:0,bodies:0,colliders:0,contacts:0,collisionDamage:0,shapeBuilds:0,stepMs:0,awake:0};
+  const rows=new Map(),colliders=new Map(),pre=new Map(),contactTimes=new Map(),liveScratch=new Set();
+  const vectorScratch={x:0,y:0};
+  const stats={steps:0,bodies:0,colliders:0,contacts:0,collisionDamage:0,shapeBuilds:0,stepMs:0,solverMs:null,publishMs:null,contactMs:null,awake:0};
   function fresh(){world?.free();events?.free();world=new R.World({x:0,y:0});world.timestep=DT;world.integrationParameters.numSolverIterations=6;world.integrationParameters.maxCcdSubsteps=4;events=new R.EventQueue(true);rows.clear();colliders.clear();pre.clear();contactTimes.clear();staticReady=false;serial=0;disposed=false;}
   fresh();
   function publish(row,position=true){
@@ -55,24 +57,25 @@
    if(row.hash!==g.hash||row.volume!==v||row.cs!==v.cs)setShape(row,g);
    const mass=Math.max(1e-7,b.bodyMass||b.d?.mass||1),inertia=Math.max(1e-8,b.bodyInertia||mass*b.r*b.r*.35),cx=finite(b.comX),cy=finite(b.comY);
    if(row.mass!==mass||row.inertia!==inertia||row.cx!==cx||row.cy!==cy){row.body.setAdditionalMassProperties(mass,{x:cx,y:cy},inertia,false);row.body.recomputeMassPropertiesFromColliders();Object.assign(row,{mass,inertia,cx,cy});}
-   if(row.x!==undefined&&(b.x!==row.x||b.y!==row.y||b.angle!==row.angle)){row.body.setTranslation({x:b.x-ORIGIN.x,y:b.y-ORIGIN.y},true);row.body.setRotation(finite(b.angle),true);}
+   if(row.x!==undefined&&(b.x!==row.x||b.y!==row.y||b.angle!==row.angle)){vectorScratch.x=b.x-ORIGIN.x;vectorScratch.y=b.y-ORIGIN.y;row.body.setTranslation(vectorScratch,true);row.body.setRotation(finite(b.angle),true);}
    const w=finite(b.isWreck?b.w:(b.driveOmega||0)+(b.impactSpin||0));
-   if(row.vx!==b.vx||row.vy!==b.vy)row.body.setLinvel({x:finite(b.vx),y:finite(b.vy)},true);
+   if(row.vx!==b.vx||row.vy!==b.vy){vectorScratch.x=finite(b.vx);vectorScratch.y=finite(b.vy);row.body.setLinvel(vectorScratch,true);}
    if(row.w!==w)row.body.setAngvel(w,true);
    row.x=b.x;row.y=b.y;row.angle=b.angle;row.vx=b.vx;row.vy=b.vy;row.w=w;row.revision=v.version??-1;
    return row;
   }
   function begin(bodies,statics=[]){
    if(disposed)throw Error('Rigid world was disposed.');
-   const live=new Set();for(const b of bodies){const row=ensure(b);if(!row)continue;live.add(key(b));if(b.isWreck){b.px=b.x;b.py=b.y;}row.body.resetForces(false);row.body.resetTorques(false);const c=Math.cos(b.angle),a=Math.sin(b.angle);pre.set(key(b),{x:b.x+c*row.cx-a*row.cy,y:b.y+a*row.cx+c*row.cy,vx:b.vx,vy:b.vy,w:row.w});}
+   const live=liveScratch;live.clear();for(const b of bodies){const row=ensure(b);if(!row)continue;const id=key(b);live.add(id);if(b.isWreck){b.px=b.x;b.py=b.y;}row.body.resetForces(false);row.body.resetTorques(false);const c=Math.cos(b.angle),a=Math.sin(b.angle);let p=pre.get(id);if(!p){p={x:0,y:0,vx:0,vy:0,w:0};pre.set(id,p);}p.x=b.x+c*row.cx-a*row.cy;p.y=b.y+a*row.cx+c*row.cy;p.vx=b.vx;p.vy=b.vy;p.w=row.w;}
    for(const [k,row]of rows)if(!live.has(k)){for(const h of row.handles)colliders.delete(h);world.removeRigidBody(row.body);rows.delete(k);pre.delete(k);}
    if(!staticReady){const seen=new Set();for(const s of statics){if(seen.has(s)||!Number.isFinite(s.x+s.y+s.r)||!(s.r>0))continue;seen.add(s);const c=world.createCollider(R.ColliderDesc.ball(s.r).setTranslation(s.x-ORIGIN.x,s.y-ORIGIN.y).setFriction(.35).setRestitution(.1).setActiveEvents(R.ActiveEvents.COLLISION_EVENTS|R.ActiveEvents.CONTACT_FORCE_EVENTS));colliders.set(c.handle,{owner:s,body:null,handles:[c.handle],static:true});}staticReady=true;}
   }
-  function force(b,x,y,torque){let row=rows.get(key(b));const volume=host.hull?host.hull(b):b.vox||b.model;if(!row||row.volume!==volume||row.revision!==(volume.version??-1)||row.mass!==b.bodyMass||row.cx!==b.comX||row.cy!==b.comY)row=ensure(b);if(!row)return;if(x||y)row.body.addForce({x:finite(x),y:finite(y)},true);if(torque)row.body.addTorque(finite(torque),true);}
+  function force(b,x,y,torque){let row=rows.get(key(b));const volume=host.hull?host.hull(b):b.vox||b.model;if(!row||row.volume!==volume||row.revision!==(volume.version??-1)||row.mass!==b.bodyMass||row.cx!==b.comX||row.cy!==b.comY)row=ensure(b);if(!row)return;if(x||y){vectorScratch.x=finite(x);vectorScratch.y=finite(y);row.body.addForce(vectorScratch,true);}if(torque)row.body.addTorque(finite(torque),true);}
   function impulse(b,x,y,jx,jy){const old=rows.get(key(b)),row=host.deferGeometry?.()&&old&&old.owner===b&&old.x===b.x&&old.y===b.y&&old.angle===b.angle&&old.vx===b.vx&&old.vy===b.vy?old:ensure(b);if(!row)return false;row.body.applyImpulseAtPoint({x:finite(jx),y:finite(jy)},{x:x-ORIGIN.x,y:y-ORIGIN.y},true);publish(row,false);return true;}
   function step(){
-   const at=performance.now();world.step(events);serial++;stats.contacts=stats.collisionDamage=stats.awake=0;
+   const at=performance.now(),measure=host.metrics?.()===true;world.step(events);const solved=measure?performance.now():0;serial++;stats.contacts=stats.collisionDamage=stats.awake=0;
    for(const row of rows.values()){publish(row);if(!row.body.isSleeping())stats.awake++;}
+   const published=measure?performance.now():0;
    const hits=[];events.drainCollisionEvents((h1,h2,started)=>{if(!started)return;const a=colliders.get(h1),b=colliders.get(h2);if(a&&b)hits.push({h1,h2,a,b});});
    // Clear the force queue even though damage uses incoming kinetic energy.
    events.drainContactForceEvents(()=>{});
@@ -88,7 +91,7 @@
     if(!h.a.static&&a.alive)host.damage?.(a,point,damage/divisor,b,normal);
     if(!h.b.static&&b.alive)host.damage?.(b,point,damage/divisor,a,{x:-normal.x,y:-normal.y});stats.collisionDamage+=damage;
    }
-   stats.steps++;stats.bodies=rows.size;stats.colliders=world.colliders.len();stats.stepMs=performance.now()-at;
+   stats.steps++;stats.bodies=rows.size;stats.colliders=world.colliders.len();stats.stepMs=performance.now()-at;if(measure){stats.solverMs=solved-at;stats.publishMs=published-solved;stats.contactMs=performance.now()-published;}
   }
   function capture(){return{version:VERSION,runtime:RUNTIME,serial,world:encode(world.takeSnapshot()),bodies:[...rows].map(([id,r])=>({id,handle:r.body.handle,hash:r.hash,handles:r.handles,mass:r.mass,inertia:r.inertia,cx:r.cx,cy:r.cy})),staticHandles:[...colliders].filter(([,r])=>r.static).map(([h])=>h),contactTimes:[...contactTimes]};}
   function restore(doc,bodies,statics=[]){
@@ -98,7 +101,7 @@
    const unique=[...new Set(statics.filter(s=>Number.isFinite(s.x+s.y+s.r)&&s.r>0))];for(let i=0;i<doc.staticHandles.length;i++){const handle=doc.staticHandles[i];colliders.set(handle,{owner:unique[i]||{id:-i-1,x:0,y:0},static:true,handles:[handle]});}
    for(const [k,v]of doc.contactTimes)contactTimes.set(k,v);staticReady=true;
   }
-  function prune(bodies){const live=new Set(bodies.filter(b=>b.alive&&!b.transit&&!(b.warp>0)).map(key));for(const [k,r]of rows)if(!live.has(k)){for(const h of r.handles)colliders.delete(h);world.removeRigidBody(r.body);rows.delete(k);pre.delete(k);}}
+  function prune(bodies){const live=liveScratch;live.clear();for(const b of bodies)if(b.alive&&!b.transit&&!(b.warp>0))live.add(key(b));for(const [k,r]of rows)if(!live.has(k)){for(const h of r.handles)colliders.delete(h);world.removeRigidBody(r.body);rows.delete(k);pre.delete(k);}}
   return{begin,force,impulse,step,ensure,capture,restore,prune,reset:fresh,status(){return{version:VERSION,runtime:RUNTIME,...stats,bodies:rows.size,ready:!disposed};},dispose(){if(disposed)return;disposed=true;world.free();events.free();rows.clear();colliders.clear();}};
  }
  function validate(doc,R=globalThis.VFRapier){

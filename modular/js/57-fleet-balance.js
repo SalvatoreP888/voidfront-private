@@ -1,6 +1,6 @@
 /* One expansion policy, applied to immutable faction definitions. Archived
  * pacing/warship/endurance multipliers are not stacked onto these profiles. */
-(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.VFFleetBalance=api;})(globalThis,function(){'use strict';
+(function(root,factory){const api=factory();api.workerSource=()=>'('+factory.toString()+')()';if(typeof module==='object'&&module.exports)module.exports=api;else root.VFFleetBalance=api;})(globalThis,function(){'use strict';
  const VERSION='fleet-warfare-v1';
  // One model second represents 30 mission seconds. Physics keeps its fixed
  // 1/60 step; a true 30x mission playback runs 60 complete steps per wall second.
