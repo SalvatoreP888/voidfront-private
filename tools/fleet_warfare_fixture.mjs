@@ -2,7 +2,7 @@
 export const fleetBenchmarkFixtureVersion='fleet-warfare-armada-v3';
 export async function prepareFleetBattle(input=1024){
  const size=typeof input==='number'?input:input.size,kind=typeof input==='number'?'mixed':input.kind||'mixed';
- if(![64,128,256,512,1024,2048,4096].includes(size)||!['mixed','capital','ordnance','terrain'].includes(kind))throw Error('Unsupported benchmark fixture.');const g=vf(),each=size/1024;
+ if(![64,128,256,512,1024,2048,4096].includes(size)||!['mixed','capital','ordnance','terrain'].includes(kind))throw Error('Unsupported benchmark fixture.');const g=vf(),each=size/1024;if(g.__v3.rules().format!==3)throw Error('Fleet benchmarks require rules format 3; set VF_RULES_FORMAT=3.');
  const classes=kind==='capital'?[['flagship',8],['battleship',24],['cruiser',48],['destroyer',64],['frigate',112]]:kind==='ordnance'?[['flagship',4],['battleship',12],['cruiser',24],['destroyer',48],['frigate',64],['bomber',128]]:[['cruiser',8],['destroyer',24],['frigate',80]],counts=classes.map(([type,n])=>[type,Math.floor(n*each)]);counts.push(['fighter',size/2-counts.reduce((n,r)=>n+r[1],0)]);
  const factions=kind==='ordnance'?['imperium','machine']:['aegis','veyra'];let terrain=[];
  if(kind==='terrain'){await g.__v3.start({...g.__v3.configuration(),map:undefined,scene:undefined,production:false,reinforceDefender:false,reinforceAttacker:false});g.__studio.pause(true);terrain=g.__test.state().rocks.slice(0,16);if(!terrain.length)throw Error('Terrain fixture requires actual stock asteroids.');}
@@ -19,5 +19,5 @@ export async function prepareFleetBattle(input=1024){
  }
  if(kind==='terrain')for(let i=0;i<terrain.length;i++){const rock={...terrain[i],x:bounds.x+bounds.w*(i%4+1)/5,y:bounds.y+bounds.h*(Math.floor(i/4)+1)/5};st.rocks.push(rock);if(st.statics!==st.rocks)st.statics.push(rock);}
  t.refreshSpatialIndex();if(kind==='terrain')t.step(1); // Commit actual terrain colliders before a worker save/restore.
- st.options.shakes=false;return{ships:grid.length,columns,rows,bounds,kind,seed:1048576,designCounts:counts,factions,nukes:kind==='ordnance',terrain:st.rocks.length,preparationTicks:kind==='terrain'?1:0,mounts:st.ships.reduce((n,b)=>n+(b.componentState?.mounts.filter(Boolean).length||0),0),allocatedMaterialCells:st.ships.reduce((n,b)=>n+b.model.mat.length,0),materialCells:st.ships.reduce((n,b)=>n+b.model.mat.reduce((n,m)=>n+!!m,0),0)};
+ st.options.shakes=false;return{ships:grid.length,columns,rows,bounds,kind,seed:1048576,rules:g.__v3.rules(),designCounts:counts,factions,nukes:kind==='ordnance',terrain:st.rocks.length,preparationTicks:kind==='terrain'?1:0,mounts:st.ships.reduce((n,b)=>n+(b.componentState?.mounts.filter(Boolean).length||0),0),allocatedMaterialCells:st.ships.reduce((n,b)=>n+b.model.mat.length,0),materialCells:st.ships.reduce((n,b)=>n+b.model.mat.reduce((n,m)=>n+!!m,0),0)};
 }

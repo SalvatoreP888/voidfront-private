@@ -112,8 +112,8 @@ export function encoder({omitUndefined=false,generation=1}: {omitUndefined?:bool
   let layout=row.layout;
   if(!layout||layout.keys.length!==properties.length||properties.some((k,i)=>k!==layout?.keys[i])){
    const previous=layout,old=new Map(previous?.keys.map((k,i)=>[k,i]));
-   layout={keys:properties,codes:properties.map(key),values:new Array(properties.length),present:new Array(properties.length).fill(false),columns:new Array(properties.length).fill(0)};
-   for(let i=0;i<properties.length;i++){const k=properties[i] as string,prior=old.get(k);if(prior!==undefined&&previous){layout.values[i]=previous.values[prior];layout.present[i]=previous.present[prior] as boolean;layout.columns[i]=previous.columns[prior] as number;}else layout.columns[i]=row.spareColumns?.get(k)||0;}
+   layout={keys:properties,codes:properties.map(key),values:new Array(properties.length),present:new Array(properties.length).fill(false),columns:row.stable?[]:new Array(properties.length).fill(0)};
+   for(let i=0;i<properties.length;i++){const k=properties[i] as string,prior=old.get(k);if(prior!==undefined&&previous){layout.values[i]=previous.values[prior];layout.present[i]=previous.present[prior] as boolean;if(!row.stable)layout.columns[i]=previous.columns[prior]||0;}else if(!row.stable)layout.columns[i]=row.spareColumns?.get(k)||0;}
    if(previous)for(let i=0;i<previous.keys.length;i++){const k=previous.keys[i] as string;if(k!=='length'&&!own(object,k)){deleted.push([row.id,key(k)]);clearEdge(row,k);const column=previous.columns[i];if(column)(row.spareColumns??=new Map()).set(k,column);}}
    row.layout=layout;
   }
@@ -127,7 +127,7 @@ export function encoder({omitUndefined=false,generation=1}: {omitUndefined?:bool
     const id=reference(v,stable,refresh&&!stableKeys.has(k),k==='mounts'&&!!object.initial),previousId=row.edges.get(k);edge(row,k,id);
     if(previous!==v||!present||previousId!==id){sets.push([row.id,code,['r',id]]);layout.values[slot]=v;layout.present[slot]=true;}
    }else{
-    if(!Object.is(previous,v)||!present){if(previous&&typeof previous==='object')clearEdge(row,k);if(typeof v==='number')layout.columns[slot]=numeric(row,code,v,layout.columns[slot]);else sets.push([row.id,code,v===undefined?['u']:v]);layout.values[slot]=v;layout.present[slot]=true;}
+    if(!Object.is(previous,v)||!present){if(previous&&typeof previous==='object')clearEdge(row,k);if(typeof v==='number'&&!row.stable)layout.columns[slot]=numeric(row,code,v,layout.columns[slot]);else sets.push([row.id,code,v===undefined?['u']:v]);layout.values[slot]=v;layout.present[slot]=true;}
    }
   }
  }

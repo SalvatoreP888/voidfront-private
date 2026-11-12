@@ -102,7 +102,8 @@ backend. The established renderer's existing shared atlas remains in use.
 The 15-minute damaged-fleet run exposed excessive retained material bindings in
 the first compact protocol. Protocol 3 now sends sparse cell-change blocks in
 the same recycled frame buffer, without a decoder binding or an index column
-for each damaged voxel. Scalar decode targets use parallel storage, and a
+for each damaged voxel. Immutable geometry also publishes without live scalar bindings.
+Scalar decode targets use parallel storage, and a
 removed/readded scalar reuses its existing binding. The old `packet-v2` selector
 remains an alias; full saves and combat rules do not change.
 
