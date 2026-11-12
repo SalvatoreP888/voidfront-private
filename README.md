@@ -108,6 +108,12 @@ combat; current frame and stability results are in the Fleet Warfare report.
 Smooth hardware playback at those loads remains unqualified.
 See [the update, measurements and compatibility](docs/LIVING_FLEETS.md).
 
+**Engine headroom foundations (VF-074)** add a maintained simulation boundary,
+typed host/transport contracts, reusable storage and reproducible profiling.
+The exact-state checks pass, but the complete performance overhaul remains
+unfinished. Packet v3 is opt-in and Pixi is excluded from the production build.
+See [measurements, failed gates and remaining work](docs/VF074_ENGINE_HEADROOM.md).
+
 **The Cinematic Update rebuilds the battle presentation.** Ships have layered
 armor and faction-specific finishes clipped to their surviving physical hulls.
 Distinct cached projectile sprites, localized impacts, staged explosions and

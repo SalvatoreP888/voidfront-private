@@ -59,29 +59,37 @@ No responsive-renderer or accelerated-stepping result is labeled a 60 FPS pass.
 
 ## Measurements and decisions
 
-The initial protocol-2 experiment used five alternating, unprofiled paired
-comparisons of the same paid 1,024-ship
-checkpoint. Every final full save, RNG and solver state matched. These include
-RPC/transfer/decode costs and are throughput diagnostics, not display FPS.
+Five alternating, unprofiled comparisons loaded the same paid 1,024-ship
+checkpoint into every viewer and worker. All 15 final full-save digests were
+identical, including RNG and solver state. Timings include ordered RPC,
+transfer and decoding. Explicit GC occurs outside the timed work.
 
-| Pooled diagnostic | Frozen baseline | Protocol-2 candidate |
-| --- | ---: | ---: |
-| Step RPC median | 135.7 ms | 121.2 ms |
-| Snapshot RPC median | 227.3 ms | 197.4 ms |
-| Combined median | 341.9 ms | 332.0 ms |
-| Combined p95 | 1,058.6 ms | 1,066.3 ms |
+| Pooled diagnostic | Frozen baseline | Revised core, legacy transport | Packet v3 |
+| --- | ---: | ---: | ---: |
+| Step RPC median | 120.4 ms | 127.0 ms | 121.1 ms |
+| Snapshot RPC median | 235.1 ms | 229.5 ms | 216.8 ms |
+| Combined median | 410.8 ms | 344.6 ms | 323.0 ms |
+| Combined p95 | 1,318.6 ms | 950.5 ms | 1,093.1 ms |
 
-Large pair-to-pair variation and the slightly worse pooled tail prevent a
-reliable overall improvement claim. Snapshot scans/allocations have decreased,
-but publication remains far above 1 ms. **That is why packet v3 is not the
-production default.** Raw per-pair arrays remain in the evidence package.
+These pooled values do **not** establish a repeatable speedup. Baseline snapshot
+medians ranged from 181.6 to 368.4 ms between pairs. Relative combined medians
+ranged from −46.6% to +33.7% for the revised legacy path, and −58.9% to +36.3%
+for packet v3; the median paired changes were +2.3% and +4.1%, respectively.
+Negative changes mean faster. The revised legacy step's pooled median is 5.5%
+higher, while its total step time differs by only 0.7%; this remains an
+unresolved performance investigation, not a passing optimization gate. Older
+protocol-2 comparisons used mismatched viewer workloads and remain diagnostic
+history only. Raw pairs, identities and explicit-GC heap samples are retained.
 
 A separate 60-tick instrumented diagnostic retained all 1,024 firing ships and
-2,627 paid projectiles at peak. Its worker median was 100.7 ms/tick, p95 429.2 ms.
-The isolated pinned solver measured median 7.75 ms and p95 approximately 15.5 ms;
-JS body publication median was 0.7 ms. Main and worker full saved futures matched
-exactly. These numbers diagnose the cloud workload; they do not establish a
-reference-laptop limit or a speedup against unprofiled measurements.
+2,627 paid projectiles at peak. Its worker median was 95.9 ms/tick, p95 243.7 ms.
+The pinned solver measured median 8.7 ms and p95 15.1 ms; JS body publication
+median was 0.6 ms. Main and worker full saved futures matched exactly. Resolved
+sampling identifies projectile processing, weapon cycles, drive solving,
+ordnance queries and steering among the remaining costs. These measurements
+exclude snapshot publication and cannot establish a reference-laptop limit or
+an unprofiled speedup. Publication is still far above 1 ms, so packet v3 stays
+opt-in.
 
 The full-scene Pixi 8.23.0/WebGL2 probe shares the complete existing geometry
 emitter, uses retained meshes/buffers and revisioned textures, and verifies that
@@ -108,11 +116,39 @@ removed/readded scalar reuses its existing binding. The old `packet-v2` selector
 remains an alias; full saves and combat rules do not change.
 
 Five paired explicit-GC storage trials changed 131,072 material cells. Median
-retained JS heap fell from about 15.97 MB to 0.094 MB, while retained array-buffer
+retained JS heap fell from about 15.97 MB to 0.129 MB, while retained array-buffer
 storage fell from 6.32 MB to 3.18 MB. Every resulting material byte matched.
 This synthetic result isolates the storage fix; it is not an end-to-end game
-speedup or a hardware qualification. A separate sustained protocol-3 run follows
-the original legacy/protocol-2 runs; their raw failures remain retained.
+speedup or a hardware qualification. Sustained runs also retain the original
+legacy/protocol-2 measurements and both later protocol-3 attempts.
+
+| 2,048-ship wall-clock attempt | Duration | Physical ticks/s | Status |
+| --- | ---: | ---: | --- |
+| Revised legacy, `f480afe` | 903.1 s | 0.97 | Completed, real-time gate failed |
+| Initial packet v2, `f480afe` | 900.3 s | 1.76 | Completed, excessive memory; rejected |
+| Sparse material v3, `d5c6e70` | 900.5 s | 1.57 | Completed, real-time gate failed |
+| Immutable-column fix, `703c8e1` | 838.1 s | 1.53 | Aborted after published ticks stopped |
+
+The last attempt stopped publishing at tick 1,282. Its transforms remained
+finite and no worker fatal error was reported, but this is an incomplete,
+failed stability attempt. The failed result is retained. Comparing these runs'
+final memory or throughput as a controlled gain would be misleading because
+they reached different combat states. Sampled heaps are not retained-memory
+qualification. Two completed 15-minute runs of the final backend remain open.
+
+A separate paid simulation-only replay reached tick 1,408 with both fleets
+still fighting and no winner. Normal arena completion does not explain the
+live-publication stop. Its precise cause remains unresolved; the experimental
+transport remains disabled by default.
+
+The diagnostic sweep covers 64–2,048 ships, capital-heavy and paid heavy-ordnance
+fleets, campaign terrain, and a late fleet after 600 paid warmup ticks. The
+original terrain fixture incorrectly added campaign asteroids to an Open Space
+arena; its save was correctly rejected. That failed attempt remains alongside
+the corrected seeded campaign fixture and the two subsequently completed runs.
+No game validator was relaxed. A separate trace records presentation feedback
+alongside callback work and committed ticks; its 1,024-ship simulation advanced
+at approximately 2.9 ticks/s. These short runs are diagnostics, not qualification.
 
 ## Correctness, memory and compatibility
 
@@ -121,8 +157,11 @@ designs at initialization and matched ticks, including complete saves, RNG,
 Rapier state, publication and resumed futures. Two custom designs, acknowledged
 manual movement and controlled structural cuts extend the first format-3 case. Existing targeted worker, living
 physics, turret/workspace, portable and renderer comparisons accompany it.
-Final suite results and additional long-run measurements are recorded in
-`docs/evidence/VF074_ENGINE_RESULTS.json` after completion.
+The final engine profile passed all 15 suites. The broader core profile passed
+77 checks and retained its inherited `rust-kernel-build` failure: custom Wasm
+symbol-name metadata differs, while executable sections match. Historical
+embeds and goldens were not repinned. The derived results, source hashes and
+raw-report checksums are in `docs/evidence/VF074_ENGINE_RESULTS.json`.
 
 The frozen baseline rejects its own Free Worlds long-salvo save:
 `VF_SAVE_SCI_FI ... stingDartCannon ... Free Worlds mount is invalid`.
@@ -139,11 +178,18 @@ recorded separately from format-3 main/worker parity; it is not relabeled as a
 legacy fresh/restore parity pass. The historical archive continuation/pixel
 checks remain unchanged.
 
-Twenty main-fallback lifecycle cycles exercised real starts, loads, deployments,
-trial/retry/return and host replacement. Retained main heap stayed near 30 MB
-following warmup; MemLab 2.0.6 reported zero retained leak clusters. Worker-mode
-cycles analyze the persistent UI heap separately from replacement worker heaps;
-heap IDs from different VMs are never compared as one heap.
+Twenty cycles in each execution mode exercised 64-ship starts, loads,
+deployments, trial/retry/return and host replacement. The final fallback main
+heap was 26.7 MB; the final worker-mode UI heap stayed near 15 MB and its ordinary
+replacement worker heaps near 15.3 MB after explicit GC. MemLab 2.0.6 reported
+zero retained leak clusters in both persistent UI heaps. Worker heaps are
+reported separately; heap IDs from different VMs are never compared as one heap.
+This small lifecycle workload does not qualify retained memory at 1,024 ships.
+
+Matched before/after footage uses the frozen oracle and current build, starting
+at tick 60 with the same ships, rounds, RNG and solver digest. Both clips run for
+20 actual wall-clock seconds at 30×, with normal simulation scheduling and audio.
+The recording tool's initial source-buffer-limit failure is retained separately.
 
 Earlier release failures remain documented in
 [Fleet Warfare verification](FLEET_WARFARE_VERIFICATION.md). They are not converted
@@ -166,7 +212,7 @@ Run browser commands one at a time, with `CHROME_BIN` pointing to Chrome:
 ```sh
 VF_FLEET_TRANSPORT=packet-v3 node tools/regress_simulation_worker.mjs
 VF_FLEET_TRANSPORT=packet-v3 node tools/regress_engine_oracle.mjs
-node tools/benchmark_engine_pairs.mjs
+VF_RULES_FORMAT=3 VF_PAIR_CASES=baseline,legacy,packet node tools/benchmark_engine_pairs.mjs
 VF_FLEET_TRANSPORT=packet-v3 node tools/regress_engine_lifecycle.mjs
 VF_LIFECYCLE_EXECUTION=main node tools/regress_engine_lifecycle.mjs
 node tools/build_pixi_probe.mjs

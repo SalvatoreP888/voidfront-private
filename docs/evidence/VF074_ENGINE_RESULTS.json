@@ -1,9 +1,4184 @@
 {
+  "schema": 1,
+  "createdAt": "2026-11-12T20:08:14.573Z",
   "oracle": "aeb706cfe7e7d76f2c8e523bd017262df9c926ba",
-  "status": "final verification in progress",
+  "status": "Verified engine foundations; full overhaul and performance contract remain incomplete",
+  "fullPerformanceContractMet": false,
   "hardwareQualified": false,
   "defaultTransport": "legacy",
-  "experimentalTransport": "packet-v2",
+  "experimentalTransport": "packet-v3",
   "pixiAdopted": false,
-  "historicalGoldensChanged": false
+  "historicalGoldensChanged": false,
+  "verifiedProduct": {
+    "buildManifestSHA256": "47c9c8666cd884bbb66b60a91c9c6d94388d058138eb243640660c056661a0fc",
+    "kernelSHA256": "8c7ca4e7e4d1b3acaa07ad729ce58dc13141aaae476c93cf9f55e13ce65dc114",
+    "sourceHashes": {
+      "modular/index.html": "38baca0df0678cf211055c44be805c2885a7d917c611e9c16d61b1663380e0df",
+      "modular/css/05-fleet-warfare.css": "bb7f4cc7047e543ecc81183f502840130822e3456f754884900e636377e9490c",
+      "modular/css/01-voidfront.css": "11885524a0b1deaf416e1c475b5eb6f43a286c48bc62168691c9d08897264d1c",
+      "modular/css/02-living-fleets.css": "d593a398dd986eabb888e3e3fc255da7e334c397d4ff1cf066ddd29e00fdd64f",
+      "modular/css/03-v2.css": "0c270f0ce70c3f471b9be587b621531c99e27485b725a3ea8c89ca09cd351a36",
+      "modular/css/04-shipyard.css": "5085cb39108bde00770799384ef8e1fba8004eca7848ca8ab7cd3bda74c77823",
+      "modular/css/05-fleet-studio.css": "4bc69cdc1401a2318f38652af53f1aca537208c41d4e2f4810a037b2844fabc7",
+      "modular/css/06-catastrophe.css": "fade9f6a7ebda1ec5ae4f0f4765bd5c434dd7ed19e066546a75c597ce11969f8",
+      "modular/css/07-observatory.css": "10b884300615da7c5498821bae8552f247ab6696bd27701bb7ed9983a1f2ba2c",
+      "modular/css/08-living-fleets.css": "c871f092887c92162bc2230ca26b6068664df44c9326b305907e7c2f30cd5e1a",
+      "modular/js/01-compute.js": "b7b6c38a2ad47aaa062c1bd63803d71125a418477b0691b07366f689de29b933",
+      "modular/js/02-renderer.js": "6f6fcd9cc335af830ce3bd7f38f4cce26b598fb145d27db06c3ff484a221bdd3",
+      "modular/js/04-engine-core.js": "cdaecf2e14a18c72e49423a652a89f14d2b33dc069b3962eefeac17bef452d9e",
+      "modular/js/06-v2-core.js": "50b96b40d133b2374b7bea88391612ae7d698db79df334b3efe34d14ff21e63b",
+      "modular/js/24-faction-expansion.js": "a93df7a6446e38393532f77e9b7e1223c7fc1e2b01356d46afe2809753d2165a",
+      "modular/js/27-frontier-fleet.js": "f80849846d43a2c0772da7e0f9c3d3082dc99e2f671ba789459bd8b3d8a294be",
+      "modular/js/28-prismatic-synod.js": "3a3059d36e9d559ca25b0c1bb65c37ecf056de6bc0836a3651ed1b1606228ebd",
+      "modular/js/29-obsidian-dominion.js": "97c76e31d2ec760cf475bfcb156032d22d2ac154b90fec7b70e626340d0f0865",
+      "modular/js/30-free-worlds.js": "8fd9ef9cea4e96a5b62a81b62d05a0ec22603cf421def822b3fa3c05e9f148b3",
+      "modular/js/31-sporehost-communion.js": "1cfd16fd25a7e07b8a21cf453fe439e145253f30f572ab51552d22daecae05a2",
+      "modular/js/32-assimilation-conclave.js": "aa9998e715c50235767246496e8e4561eac4a945640f5a032f5e521d9ba9925a",
+      "modular/js/41-grave-tide.js": "cc8e45763093c69bb2676f8fddaba6a75775df35a13fcec12788f39831c5343f",
+      "modular/js/33-sci-fi-fleets.js": "14e007e41d3e3a090904d39eb43999242029769d7323e44fa5627b22f0c51c8a",
+      "modular/js/05-save-codec.js": "86a16af8c570c1303cd819195413f03385e7090a29cc8177cec7146f31ffd0ab",
+      "modular/js/07-v2-assets.js": "6edf5e9194ac1ded61b0e54dfd49d96a3cf705a38e772cfe2a637a7040208903",
+      "modular/js/09-performance-core.js": "f5e17cf97925f5c527cd2060a1b0581df022f6cd93f51e795ba8da9c5ff9f657",
+      "modular/js/38-fleet-hulls.js": "554c2d29bf5752a0d9c93a1101356534d49fbb0d44dc892d6123f354ef6a343c",
+      "modular/js/10-component-core.js": "534f4f5f2f5a776fc37f2648f82d3770c9a9b850cd9880b93cada44c3d24d5ec",
+      "modular/js/12-battle-pacing.js": "4b18f3c0747b6ef7df6e9e4af94c2a9faba5a3b786418aeeee9b1b9a0452f99b",
+      "modular/js/13-combat-refinement.js": "400121652c0d3db5d35815a8da2023e7e12f5d8789affdb5224d9a24725f3305",
+      "modular/js/14-veyra.js": "3eb6fbef958b42377eb4a75775c0baa89370d29f4279ebca7ab69f25569e1bbc",
+      "modular/js/15-frontline.js": "1a9aa280e7887842b1b96410dbf460a708ee5628251d90052b896fc2c63b494f",
+      "modular/js/16-damage-presentation.js": "37844753fdf4c3b6258908a5702f2f65355a6267438fb9a798d6cb8b084fdac0",
+      "modular/js/17-fleet-teamwork.js": "1a30ea6318265ec95802fa5a2dae540cf2bf65b61c57b2810a44355f20345039",
+      "modular/js/18-input-controller.js": "3b83a912e95be68dd1b20d963a305e73c70962e259daae3b700d9510741a686e",
+      "modular/js/19-hud-metrics.js": "92bbc28504de60023a887b7cd02101a60d36a467e1a6d4fa47969933a2adb9cf",
+      "modular/js/20-custom-factions.js": "d66eb1822efc46377f596063e6c896f1123c07303d61e199a2c101f7d3642a7f",
+      "modular/js/21-combat-presentation.js": "245ae8da0966bc6576407be7a62ef38cf43d5c2d68845a4d650bae730eddac41",
+      "modular/js/22-asset-recipes.js": "00f52d0755469d9c3d2121dba7c962d713ddf01eb8ba31a36481c0d536f1c11a",
+      "modular/js/23-art-pipeline.js": "376f892e290a4968ba8353c4a2fc4611e201982469179e2a69a904855fcda7c5",
+      "modular/js/24-recipe-loader.js": "389a2741bbbfcfd38f9a5dd5aada804202123e8dd5d495f21087ff1ec1599b71",
+      "modular/js/22d-militia-fighters.js": "39c64e05c4f5c3fdcf46b39b1135b81e6f354cb9dca246de4c1fc720abb70d10",
+      "modular/js/23-destruction-core.js": "45490f41f73f42d1ccadd841af97c0772fdd6b9249ff3116347e60e9fcbdba5f",
+      "modular/js/25-exotic-arsenal.js": "4342600a93b08a8c2bd5548c10f88a875a32471e8fd3db9e43a6cede860e4e0d",
+      "modular/js/26-catastrophe-presentation.js": "f07d32fb0b7c1dde6c850ff0009c58095c9aad1f2c0a80be2517b7a28ff61cc4",
+      "modular/js/34-sci-fi-arsenal.js": "63abd1f3410e70aff69ca464390d143f7b2db56618b3853d5388af5a1205f818",
+      "modular/js/35-sci-fi-presentation.js": "d6d7dfb6e7ac72b9bf5d845cebaef3a384f062f65d7c72a8432565a9b48bd576",
+      "modular/js/36-sci-fi-resource-host.js": "0124827d5b3c45a70a6aeeefcffeaf7d9d57970d149a643ba1520694161e24a7",
+      "modular/js/37-sci-fi-inspector.js": "45c234bdb7bb5e003669e120eb7c6a353d3cfc21195fbe2b590702dc2948514e",
+      "modular/js/39-capital-tactics.js": "e476da0cb1c736c7f19ed3c4343fda6cad35a9fc40350ff46fa34b552788cbc1",
+      "modular/js/40-arena-armadas.js": "b99c06d2823a29681e051f4792eccf1fb27c00f0426ff7076156105e6a4fdab2",
+      "modular/js/43-cinematic-art.js": "2f573d73850acdc32cf6574b70375a4534ac4aa3eed8440918c416cade587650",
+      "modular/js/44-battle-audio.js": "8a3b0ececcb27f700b6f39b83b69794d07115f147a08d82ab5bf041f73ba6bd4",
+      "modular/js/45-cinematic-engine.js": "58ca50969195fe91cadd6c997037a0aeda6899bc333e998daeefa9ba87369a60",
+      "modular/js/vendor/rapier2d-0.21.0.js": "8f7d5f6513487c9aa7806030d91af93367e03294f7e379f7825a5b22dc912a79",
+      "modular/js/46-living-physics.js": "03fec4577a131a66188515160845f6c82cbf32f9a632a9feac639c3ed3f579d1",
+      "modular/js/47-routed-systems.js": "24aac02c602f4a4565cf896ead9f2937697c46a2028df74752154b69c356d758",
+      "modular/js/48-room-art.js": "9bd8a5c00f23aaa28e39ddd1f39000c140fe0ba1a3ae6d859a39547f76f72028",
+      "modular/js/50-weapon-feel.js": "6f270664a3b77d5883a88b1323629ea5d98fb206f6f40b56a79c2632b4f802bf",
+      "modular/js/55-layered-damage.js": "566d7c87a9bedfabb721d7939a50abd2a8a4c1cb4c7d33c08b5c180dc96eaf82",
+      "modular/js/56-fleet-tactics.js": "44d4962623f21462d52009f524896ef3b7cf63a3a85d7bf4ee1d98a6de0225be",
+      "modular/js/57-fleet-balance.js": "a6264a72ee856bd00db40a96d04be50dccf9e237da518ac536b8e17380907c0d",
+      "modular/js/60-engine.js": "c338520e27fd1f8c72334ffbe0b7539f3728008bcca9c0fa85d13df877f65014",
+      "modular/js/51-simulation-core.js": "5e6905f63e9de4ab5150b2a9e1e820ee3b7d224812c0823d916e1bea7f71f624",
+      "modular/js/52-simulation-host.js": "901fc379430dbf1d825fff8c95328cf469ebbda5e09a3ef5e3ad02355ece04fb",
+      "modular/js/54-frame-wire.js": "0af31ae3cc4d8831153ba859a2d5f715970f3dfa98a4f64a899b05c89125fa22",
+      "modular/js/53-simulation-worker.js": "08ce52f561382eff03102ef8220a0e31d3c556c4f47e2e79fb1a609f76d86ce3",
+      "modular/js/03-main.js": "cd8053588b12e6a323d690124df2bb96c0ab19d0885684b72aefda9ed171fc90",
+      "modular/js/08-v2-ui.js": "11dd0c5efb86b30de54b4550083c4c9071019b90e9b19aad53f8bc4375fd9606",
+      "modular/js/11-shipyard-ui.js": "8ef3454ffbe69d789027794ef9c6df1648921bd02a61c41f85c5770116a1a01a",
+      "modular/js/22-fleet-studio-ui.js": "befd1bfaef3ad8b16a7b8d4fc04a528d10eb70380699f80364c417e2b28d790f",
+      "modular/js/42-observatory.js": "424204bcb4575fba89007ae6c577fdcdd2ba063d0f0046846336530125d7aa5a",
+      "modular/js/49-living-ui.js": "23215ad6db8045c5246bd76986856d8054346078e93de1b3df1fe7db1e3b9fee",
+      "modular/js/58-fleet-warfare-ui.js": "1b6dd6c60cfaaf1989f84b7087708c1bd85546593c1758558a8f85e8b2da5c8b",
+      "modular/js/59-worker-execution.js": "1863bd4abaff9c06d688a05c1dcf8139e4d7fae67f7ac977017ba0d17fce1cc9",
+      "engine/contracts.ts": "e25d4d9b7b15e8aefa99b561fe4c1de7d353e090e9e34804d7bc2c3b0be0c878",
+      "engine/diagnostics.ts": "9c52873a66a717947e99369d28f778504e921f3a533d69b0d7769ed6b74792e9",
+      "engine/host.ts": "e1f0424af3669fcba97d13b3c5ec77b2f06b0d1fc4cd2d6373c531286177fe76",
+      "engine/index.ts": "7cd1c7241075e37ba24b8907607fbcb1bc4f5c56b18fdacfdcc6503aed46c475",
+      "engine/ordered-store.ts": "087a7f8865e84651cc7be05d457d389d7dbfcbd442912e82e18a5c658feb4c3c",
+      "engine/simulation/core.ts": "809eb9cf5a416aa6ac742b675e686ccaf9f3c90f6bc1cd42ad407b3b25c4c133",
+      "engine/simulation/kernel.d.ts": "9b5bde4eff966428f50d8cb3d6f7945c47894ee0cfd6a830214fd5de05138b05",
+      "engine/simulation/kernel.js": "8c7ca4e7e4d1b3acaa07ad729ce58dc13141aaae476c93cf9f55e13ce65dc114",
+      "engine/transport/frame-packet.ts": "8d3f022e72756cae20b0ee8f2fa230116a340868b41be601c8774705112e97cf",
+      "engine/tsconfig.json": "eed637e14eb84d975e23de9635058d2da3b2224d72ee313d5b790af6ce4169a9",
+      "engine/view-store.ts": "2df0dacee8cc3150451a0bd4c0b7909c9b2c02b3d39a96a25446329329ad4f5f",
+      "engine/worker/dependencies.json": "280a5ec93b005d66afa732c67ec2c4a30c3917a574488f2433c98cb34f1131ec",
+      "engine/worker/runtime.d.ts": "afbca5373b25965980dedb9ddecec6645798f1e01b6b105a884530751ec38c92",
+      "engine/worker/runtime.js": "84b28acb2d3f556ecf476f7b8bffbc1b7ce14d05b26769ae207e49d79918abcf",
+      "tools/build_engine.mjs": "b84d9f6fb5e31599325f85a53f7ecced729f7a07c8910198d384f3679b81fcf4",
+      "tools/build_simulation_core.cjs": "006fca8166fecd7eb15d43a189b378d50950c69b01584294dc20c68cf53b559d",
+      "tools/package-lock.json": "432fa13a11614d20f68ae8dd10bf01fa6c365d87e730e50271b944583568fedd",
+      "tools/package.json": "32b55dad1dec88a889273e674084d8b9bb6e01ad0240fae0e4ab0c27f652ef0b",
+      "tools/engine_build_manifest.json": "422ebe9ee21e2a2281fe8c4b77ef6b17e09fa5fb94af8f2c9a82c2ed4cb9c85d"
+    }
+  },
+  "correctness": {
+    "engine": {
+      "file": "_scratch/vf059/test-runs/2026-11-12T19-36-21-542Z-245182/run.json",
+      "sha256": "ab83b9d827a91ee74a5521515f0bcffbedadafcbd3739e74fb9f91ac679f2449",
+      "result": "passed",
+      "steps": [
+        {
+          "id": "engine-types",
+          "result": "passed"
+        },
+        {
+          "id": "engine-build",
+          "result": "passed"
+        },
+        {
+          "id": "engine-boundary",
+          "result": "passed"
+        },
+        {
+          "id": "frame-packet",
+          "result": "passed"
+        },
+        {
+          "id": "presentation-contract",
+          "result": "passed"
+        },
+        {
+          "id": "material-transport",
+          "result": "passed"
+        },
+        {
+          "id": "renderer-storage",
+          "result": "passed"
+        },
+        {
+          "id": "fleet-save-timing",
+          "result": "passed"
+        },
+        {
+          "id": "engine-worker-packet",
+          "result": "passed"
+        },
+        {
+          "id": "engine-view-packet",
+          "result": "passed"
+        },
+        {
+          "id": "engine-oracle",
+          "result": "passed"
+        },
+        {
+          "id": "simulation-worker",
+          "result": "passed"
+        },
+        {
+          "id": "worker-execution",
+          "result": "passed"
+        },
+        {
+          "id": "battle-workspace",
+          "result": "passed"
+        },
+        {
+          "id": "fleet-portable",
+          "result": "passed"
+        }
+      ]
+    },
+    "core": {
+      "file": "_scratch/vf059/test-runs/2026-11-12T17-32-26-560Z-227153/run.json",
+      "sha256": "a57f52c3013c94865f422a2ff1f1167b02ee7962ffcd9ddbf093964eccd9396a",
+      "result": "failed",
+      "passed": 77,
+      "failures": [
+        {
+          "id": "rust-kernel-build",
+          "result": "failed"
+        }
+      ]
+    },
+    "oracle": {
+      "file": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-11-12T19-36-21-542Z-245182/engine-oracle/oracle-parity.json",
+      "sha256": "645c564e650a435b72c7588d2cfbdc52449c5205dbf136ad21c7cace762862c2",
+      "factions": 26,
+      "stockDesigns": 226,
+      "customDesigns": 2,
+      "complete": true
+    },
+    "legacy": [
+      {
+        "file": "_scratch/vf074/oracle-format1-complete/oracle-parity.json",
+        "sha256": "5deb8ec255914a21c0c725aa7bf82620766c72fe38a65966dcfbc0f606709b90",
+        "format": 1,
+        "designs": 226,
+        "exactAgainstRespectiveFrozenRuntime": true,
+        "inheritedFreshRestoreDifferences": [
+          [
+            "frontier",
+            "dominion"
+          ]
+        ]
+      },
+      {
+        "file": "_scratch/vf074/oracle-format2-complete/oracle-parity.json",
+        "sha256": "e3b64ae2172a2774ad1acc8557b995cfe4bdcb2ab95de2059fc35d628574bc06",
+        "format": 2,
+        "designs": 226,
+        "exactAgainstRespectiveFrozenRuntime": true,
+        "inheritedFreshRestoreDifferences": [
+          [
+            "frontier",
+            "dominion"
+          ]
+        ]
+      }
+    ]
+  },
+  "pairs": {
+    "file": "_scratch/vf074/pairs-final/paired.json",
+    "sha256": "f863e6172e6bef78e55428f1af8ac0823eb6b35e252012747b9384c33545c0d3",
+    "commit": "7713040f7af883e451dadc3ab27efdc91423a82f",
+    "browser": "Chrome/156.0.8078.79",
+    "unprofiled": true,
+    "runs": 5,
+    "aggregate": {
+      "baseline": {
+        "stepMs": {
+          "count": 300,
+          "median": 120.40000000596046,
+          "p95": 401.29999999701977,
+          "p99": 1396,
+          "max": 2418.1000000089407,
+          "total": 53212.19999998808,
+          "missedBudgets": 300
+        },
+        "publicationMs": {
+          "count": 80,
+          "median": 235.09999999403954,
+          "p95": 852.5,
+          "p99": 2267.2000000029802,
+          "max": 2267.2000000029802,
+          "total": 28492.400000095367,
+          "missedBudgets": 80
+        },
+        "combinedMs": {
+          "count": 80,
+          "median": 410.79999999701977,
+          "p95": 1318.6000000089407,
+          "p99": 2794.5,
+          "max": 2794.5,
+          "total": 42699.80000001192,
+          "missedBudgets": 80
+        }
+      },
+      "packet": {
+        "stepMs": {
+          "count": 300,
+          "median": 121.09999999403954,
+          "p95": 249.5,
+          "p99": 368.79999999701977,
+          "max": 576.2999999970198,
+          "total": 41756.19999998808,
+          "missedBudgets": 300
+        },
+        "publicationMs": {
+          "count": 80,
+          "median": 216.79999999701977,
+          "p95": 761.7999999970198,
+          "p99": 1941,
+          "max": 1941,
+          "total": 23633.000000044703,
+          "missedBudgets": 80
+        },
+        "combinedMs": {
+          "count": 80,
+          "median": 323,
+          "p95": 1093.1000000089407,
+          "p99": 2431.5999999940395,
+          "max": 2431.5999999940395,
+          "total": 35693.5,
+          "missedBudgets": 80
+        }
+      },
+      "legacy": {
+        "stepMs": {
+          "count": 300,
+          "median": 127,
+          "p95": 434.6000000089407,
+          "p99": 821.2999999970198,
+          "max": 1984.5,
+          "total": 53585.5,
+          "missedBudgets": 300
+        },
+        "publicationMs": {
+          "count": 80,
+          "median": 229.5,
+          "p95": 698.0999999940395,
+          "p99": 954.8000000119209,
+          "max": 954.8000000119209,
+          "total": 22504.700000047684,
+          "missedBudgets": 80
+        },
+        "combinedMs": {
+          "count": 80,
+          "median": 344.59999999403954,
+          "p95": 950.5,
+          "p99": 1528.0999999940395,
+          "max": 1528.0999999940395,
+          "total": 35024.40000002086,
+          "missedBudgets": 80
+        }
+      }
+    },
+    "perPair": [
+      {
+        "pair": 0,
+        "name": "baseline",
+        "identity": {
+          "sourceHash": "8aea3186514e9b0e4312abf135b7e0f8a812afde376f5c9d25a68e948a404d52",
+          "documentAvailable": false,
+          "execution": "worker"
+        },
+        "stepMs": {
+          "count": 60,
+          "median": 111.09999999403954,
+          "p95": 198,
+          "p99": 258.3999999910593,
+          "max": 258.3999999910593,
+          "total": 7176.4000000059605,
+          "missedBudgets": 60
+        },
+        "publicationMs": {
+          "count": 16,
+          "median": 206.5,
+          "p95": 618.5,
+          "p99": 618.5,
+          "max": 618.5,
+          "total": 3976.0000000298023,
+          "missedBudgets": 16
+        },
+        "combinedMs": {
+          "count": 16,
+          "median": 296,
+          "p95": 826.7999999970198,
+          "p99": 826.7999999970198,
+          "max": 826.7999999970198,
+          "total": 5944.20000000298,
+          "missedBudgets": 16
+        },
+        "workerHeapBefore": {
+          "usedSize": 77133228,
+          "totalSize": 80023552,
+          "embedderHeapUsedSize": 23976,
+          "backingStorageSize": 23247528
+        },
+        "workerHeapAfter": {
+          "usedSize": 107666756,
+          "totalSize": 113811456,
+          "embedderHeapUsedSize": 23912,
+          "backingStorageSize": 31824706
+        },
+        "sha256": "df2cabbeb95a6aacd7d6b86adb83d1625aea4558718d3bdf1c9ee60b5257041b"
+      },
+      {
+        "pair": 0,
+        "name": "packet",
+        "identity": {
+          "sourceHash": "cd8053588b12e6a323d690124df2bb96c0ab19d0885684b72aefda9ed171fc90",
+          "kernelHash": "8c7ca4e7e4d1b3acaa07ad729ce58dc13141aaae476c93cf9f55e13ce65dc114",
+          "transport": "packet-v3",
+          "documentAvailable": false,
+          "execution": "worker"
+        },
+        "stepMs": {
+          "count": 60,
+          "median": 146.20000000298023,
+          "p95": 330.70000000298023,
+          "p99": 576.2999999970198,
+          "max": 576.2999999970198,
+          "total": 10301.10000000894,
+          "missedBudgets": 60
+        },
+        "publicationMs": {
+          "count": 16,
+          "median": 251.40000000596046,
+          "p95": 1941,
+          "p99": 1941,
+          "max": 1941,
+          "total": 6619.900000035763,
+          "missedBudgets": 16
+        },
+        "combinedMs": {
+          "count": 16,
+          "median": 403.5,
+          "p95": 2431.5999999940395,
+          "p99": 2431.5999999940395,
+          "max": 2431.5999999940395,
+          "total": 10263.10000000894,
+          "missedBudgets": 16
+        },
+        "workerHeapBefore": {
+          "usedSize": 91144424,
+          "totalSize": 92811264,
+          "embedderHeapUsedSize": 17576,
+          "backingStorageSize": 10489100
+        },
+        "workerHeapAfter": {
+          "usedSize": 129713476,
+          "totalSize": 141705216,
+          "embedderHeapUsedSize": 17576,
+          "backingStorageSize": 19066278
+        },
+        "sha256": "df2cabbeb95a6aacd7d6b86adb83d1625aea4558718d3bdf1c9ee60b5257041b"
+      },
+      {
+        "pair": 0,
+        "name": "legacy",
+        "identity": {
+          "sourceHash": "cd8053588b12e6a323d690124df2bb96c0ab19d0885684b72aefda9ed171fc90",
+          "kernelHash": "8c7ca4e7e4d1b3acaa07ad729ce58dc13141aaae476c93cf9f55e13ce65dc114",
+          "transport": "legacy",
+          "documentAvailable": false,
+          "execution": "worker"
+        },
+        "stepMs": {
+          "count": 60,
+          "median": 135.59999999403954,
+          "p95": 241.70000000298023,
+          "p99": 308.29999999701977,
+          "max": 308.29999999701977,
+          "total": 8459,
+          "missedBudgets": 60
+        },
+        "publicationMs": {
+          "count": 16,
+          "median": 214.5,
+          "p95": 721.5,
+          "p99": 721.5,
+          "max": 721.5,
+          "total": 4103,
+          "missedBudgets": 16
+        },
+        "combinedMs": {
+          "count": 16,
+          "median": 302.70000000298023,
+          "p95": 918.3000000119209,
+          "p99": 918.3000000119209,
+          "max": 918.3000000119209,
+          "total": 6071.000000014901,
+          "missedBudgets": 16
+        },
+        "workerHeapBefore": {
+          "usedSize": 77039064,
+          "totalSize": 82382848,
+          "embedderHeapUsedSize": 17576,
+          "backingStorageSize": 23072012
+        },
+        "workerHeapAfter": {
+          "usedSize": 107787576,
+          "totalSize": 115908608,
+          "embedderHeapUsedSize": 17512,
+          "backingStorageSize": 31649190
+        },
+        "sha256": "df2cabbeb95a6aacd7d6b86adb83d1625aea4558718d3bdf1c9ee60b5257041b"
+      },
+      {
+        "pair": 1,
+        "name": "legacy",
+        "identity": {
+          "sourceHash": "cd8053588b12e6a323d690124df2bb96c0ab19d0885684b72aefda9ed171fc90",
+          "kernelHash": "8c7ca4e7e4d1b3acaa07ad729ce58dc13141aaae476c93cf9f55e13ce65dc114",
+          "transport": "legacy",
+          "documentAvailable": false,
+          "execution": "worker"
+        },
+        "stepMs": {
+          "count": 60,
+          "median": 147.59999999403954,
+          "p95": 694.8000000119209,
+          "p99": 1984.5,
+          "max": 1984.5,
+          "total": 14486.59999999404,
+          "missedBudgets": 60
+        },
+        "publicationMs": {
+          "count": 16,
+          "median": 222,
+          "p95": 698.0999999940395,
+          "p99": 698.0999999940395,
+          "max": 698.0999999940395,
+          "total": 4478.499999970198,
+          "missedBudgets": 16
+        },
+        "combinedMs": {
+          "count": 16,
+          "median": 331.20000000298023,
+          "p95": 907.7000000029802,
+          "p99": 907.7000000029802,
+          "max": 907.7000000029802,
+          "total": 6500.599999979138,
+          "missedBudgets": 16
+        },
+        "workerHeapBefore": {
+          "usedSize": 81303092,
+          "totalSize": 85266432,
+          "embedderHeapUsedSize": 17512,
+          "backingStorageSize": 23072012
+        },
+        "workerHeapAfter": {
+          "usedSize": 109423292,
+          "totalSize": 112238592,
+          "embedderHeapUsedSize": 17512,
+          "backingStorageSize": 31649190
+        },
+        "sha256": "df2cabbeb95a6aacd7d6b86adb83d1625aea4558718d3bdf1c9ee60b5257041b"
+      },
+      {
+        "pair": 1,
+        "name": "packet",
+        "identity": {
+          "sourceHash": "cd8053588b12e6a323d690124df2bb96c0ab19d0885684b72aefda9ed171fc90",
+          "kernelHash": "8c7ca4e7e4d1b3acaa07ad729ce58dc13141aaae476c93cf9f55e13ce65dc114",
+          "transport": "packet-v3",
+          "documentAvailable": false,
+          "execution": "worker"
+        },
+        "stepMs": {
+          "count": 60,
+          "median": 117.09999999403954,
+          "p95": 225.40000000596046,
+          "p99": 304.20000000298023,
+          "max": 304.20000000298023,
+          "total": 8006.70000000298,
+          "missedBudgets": 60
+        },
+        "publicationMs": {
+          "count": 16,
+          "median": 216.79999999701977,
+          "p95": 989.4000000059605,
+          "p99": 989.4000000059605,
+          "max": 989.4000000059605,
+          "total": 4758.199999988079,
+          "missedBudgets": 16
+        },
+        "combinedMs": {
+          "count": 16,
+          "median": 328.20000000298023,
+          "p95": 1213.0999999940395,
+          "p99": 1213.0999999940395,
+          "max": 1213.0999999940395,
+          "total": 6621.199999988079,
+          "missedBudgets": 16
+        },
+        "workerHeapBefore": {
+          "usedSize": 95257792,
+          "totalSize": 114044928,
+          "embedderHeapUsedSize": 17576,
+          "backingStorageSize": 10489100
+        },
+        "workerHeapAfter": {
+          "usedSize": 131002768,
+          "totalSize": 169754624,
+          "embedderHeapUsedSize": 17576,
+          "backingStorageSize": 19066278
+        },
+        "sha256": "df2cabbeb95a6aacd7d6b86adb83d1625aea4558718d3bdf1c9ee60b5257041b"
+      },
+      {
+        "pair": 1,
+        "name": "baseline",
+        "identity": {
+          "sourceHash": "8aea3186514e9b0e4312abf135b7e0f8a812afde376f5c9d25a68e948a404d52",
+          "documentAvailable": false,
+          "execution": "worker"
+        },
+        "stepMs": {
+          "count": 60,
+          "median": 105.3999999910593,
+          "p95": 226.09999999403954,
+          "p99": 256,
+          "max": 256,
+          "total": 7046.499999985099,
+          "missedBudgets": 60
+        },
+        "publicationMs": {
+          "count": 16,
+          "median": 205.5,
+          "p95": 668.8000000119209,
+          "p99": 668.8000000119209,
+          "max": 668.8000000119209,
+          "total": 3947.0000000596046,
+          "missedBudgets": 16
+        },
+        "combinedMs": {
+          "count": 16,
+          "median": 315.29999999701977,
+          "p95": 865.6000000089407,
+          "p99": 865.6000000089407,
+          "max": 865.6000000089407,
+          "total": 6245.5,
+          "missedBudgets": 16
+        },
+        "workerHeapBefore": {
+          "usedSize": 86378704,
+          "totalSize": 92082176,
+          "embedderHeapUsedSize": 23912,
+          "backingStorageSize": 23247528
+        },
+        "workerHeapAfter": {
+          "usedSize": 111325664,
+          "totalSize": 116957184,
+          "embedderHeapUsedSize": 23912,
+          "backingStorageSize": 31824706
+        },
+        "sha256": "df2cabbeb95a6aacd7d6b86adb83d1625aea4558718d3bdf1c9ee60b5257041b"
+      },
+      {
+        "pair": 2,
+        "name": "baseline",
+        "identity": {
+          "sourceHash": "8aea3186514e9b0e4312abf135b7e0f8a812afde376f5c9d25a68e948a404d52",
+          "documentAvailable": false,
+          "execution": "worker"
+        },
+        "stepMs": {
+          "count": 60,
+          "median": 121.5,
+          "p95": 1024.5,
+          "p99": 1661.5,
+          "max": 1661.5,
+          "total": 15103.09999999404,
+          "missedBudgets": 60
+        },
+        "publicationMs": {
+          "count": 16,
+          "median": 286.80000001192093,
+          "p95": 1115.1000000089407,
+          "p99": 1115.1000000089407,
+          "max": 1115.1000000089407,
+          "total": 6361.000000014901,
+          "missedBudgets": 16
+        },
+        "combinedMs": {
+          "count": 16,
+          "median": 474.19999998807907,
+          "p95": 1467.7000000029802,
+          "p99": 1467.7000000029802,
+          "max": 1467.7000000029802,
+          "total": 10228.5,
+          "missedBudgets": 16
+        },
+        "workerHeapBefore": {
+          "usedSize": 86674760,
+          "totalSize": 90509312,
+          "embedderHeapUsedSize": 23912,
+          "backingStorageSize": 23247528
+        },
+        "workerHeapAfter": {
+          "usedSize": 111518944,
+          "totalSize": 118267904,
+          "embedderHeapUsedSize": 23912,
+          "backingStorageSize": 31824706
+        },
+        "sha256": "df2cabbeb95a6aacd7d6b86adb83d1625aea4558718d3bdf1c9ee60b5257041b"
+      },
+      {
+        "pair": 2,
+        "name": "packet",
+        "identity": {
+          "sourceHash": "cd8053588b12e6a323d690124df2bb96c0ab19d0885684b72aefda9ed171fc90",
+          "kernelHash": "8c7ca4e7e4d1b3acaa07ad729ce58dc13141aaae476c93cf9f55e13ce65dc114",
+          "transport": "packet-v3",
+          "documentAvailable": false,
+          "execution": "worker"
+        },
+        "stepMs": {
+          "count": 60,
+          "median": 114.6000000089407,
+          "p95": 223.1000000089407,
+          "p99": 278.90000000596046,
+          "max": 278.90000000596046,
+          "total": 7628.5999999940395,
+          "missedBudgets": 60
+        },
+        "publicationMs": {
+          "count": 16,
+          "median": 175.70000000298023,
+          "p95": 880.5,
+          "p99": 880.5,
+          "max": 880.5,
+          "total": 4100.4000000059605,
+          "missedBudgets": 16
+        },
+        "combinedMs": {
+          "count": 16,
+          "median": 291,
+          "p95": 1093.1000000089407,
+          "p99": 1093.1000000089407,
+          "max": 1093.1000000089407,
+          "total": 6227.0999999940395,
+          "missedBudgets": 16
+        },
+        "workerHeapBefore": {
+          "usedSize": 95616168,
+          "totalSize": 112472064,
+          "embedderHeapUsedSize": 17576,
+          "backingStorageSize": 10489100
+        },
+        "workerHeapAfter": {
+          "usedSize": 131199260,
+          "totalSize": 166608896,
+          "embedderHeapUsedSize": 17576,
+          "backingStorageSize": 19066278
+        },
+        "sha256": "df2cabbeb95a6aacd7d6b86adb83d1625aea4558718d3bdf1c9ee60b5257041b"
+      },
+      {
+        "pair": 2,
+        "name": "legacy",
+        "identity": {
+          "sourceHash": "cd8053588b12e6a323d690124df2bb96c0ab19d0885684b72aefda9ed171fc90",
+          "kernelHash": "8c7ca4e7e4d1b3acaa07ad729ce58dc13141aaae476c93cf9f55e13ce65dc114",
+          "transport": "legacy",
+          "documentAvailable": false,
+          "execution": "worker"
+        },
+        "stepMs": {
+          "count": 60,
+          "median": 107.5,
+          "p95": 258.59999999403954,
+          "p99": 405.20000000298023,
+          "max": 405.20000000298023,
+          "total": 7848.20000000298,
+          "missedBudgets": 60
+        },
+        "publicationMs": {
+          "count": 16,
+          "median": 212.79999999701977,
+          "p95": 577.5,
+          "p99": 577.5,
+          "max": 577.5,
+          "total": 3962.3999999910593,
+          "missedBudgets": 16
+        },
+        "combinedMs": {
+          "count": 16,
+          "median": 327,
+          "p95": 1010.7000000029802,
+          "p99": 1010.7000000029802,
+          "max": 1010.7000000029802,
+          "total": 6194.800000026822,
+          "missedBudgets": 16
+        },
+        "workerHeapBefore": {
+          "usedSize": 81684212,
+          "totalSize": 84742144,
+          "embedderHeapUsedSize": 17512,
+          "backingStorageSize": 23072012
+        },
+        "workerHeapAfter": {
+          "usedSize": 106178824,
+          "totalSize": 110604288,
+          "embedderHeapUsedSize": 17512,
+          "backingStorageSize": 31649190
+        },
+        "sha256": "df2cabbeb95a6aacd7d6b86adb83d1625aea4558718d3bdf1c9ee60b5257041b"
+      },
+      {
+        "pair": 3,
+        "name": "legacy",
+        "identity": {
+          "sourceHash": "cd8053588b12e6a323d690124df2bb96c0ab19d0885684b72aefda9ed171fc90",
+          "kernelHash": "8c7ca4e7e4d1b3acaa07ad729ce58dc13141aaae476c93cf9f55e13ce65dc114",
+          "transport": "legacy",
+          "documentAvailable": false,
+          "execution": "worker"
+        },
+        "stepMs": {
+          "count": 60,
+          "median": 134.6000000089407,
+          "p95": 630.2000000029802,
+          "p99": 1710.7999999970198,
+          "max": 1710.7999999970198,
+          "total": 13965.800000011921,
+          "missedBudgets": 60
+        },
+        "publicationMs": {
+          "count": 16,
+          "median": 264.5,
+          "p95": 954.8000000119209,
+          "p99": 954.8000000119209,
+          "max": 954.8000000119209,
+          "total": 5515.900000050664,
+          "missedBudgets": 16
+        },
+        "combinedMs": {
+          "count": 16,
+          "median": 400.6000000089407,
+          "p95": 1528.0999999940395,
+          "p99": 1528.0999999940395,
+          "max": 1528.0999999940395,
+          "total": 9398.09999999404,
+          "missedBudgets": 16
+        },
+        "workerHeapBefore": {
+          "usedSize": 78440268,
+          "totalSize": 89399296,
+          "embedderHeapUsedSize": 17512,
+          "backingStorageSize": 23072012
+        },
+        "workerHeapAfter": {
+          "usedSize": 106313840,
+          "totalSize": 112177152,
+          "embedderHeapUsedSize": 17512,
+          "backingStorageSize": 31649190
+        },
+        "sha256": "df2cabbeb95a6aacd7d6b86adb83d1625aea4558718d3bdf1c9ee60b5257041b"
+      },
+      {
+        "pair": 3,
+        "name": "packet",
+        "identity": {
+          "sourceHash": "cd8053588b12e6a323d690124df2bb96c0ab19d0885684b72aefda9ed171fc90",
+          "kernelHash": "8c7ca4e7e4d1b3acaa07ad729ce58dc13141aaae476c93cf9f55e13ce65dc114",
+          "transport": "packet-v3",
+          "documentAvailable": false,
+          "execution": "worker"
+        },
+        "stepMs": {
+          "count": 60,
+          "median": 109.19999998807907,
+          "p95": 187.29999999701977,
+          "p99": 237.20000000298023,
+          "max": 237.20000000298023,
+          "total": 7104.70000000298,
+          "missedBudgets": 60
+        },
+        "publicationMs": {
+          "count": 16,
+          "median": 235.59999999403954,
+          "p95": 779.6000000089407,
+          "p99": 779.6000000089407,
+          "max": 779.6000000089407,
+          "total": 4394.600000008941,
+          "missedBudgets": 16
+        },
+        "combinedMs": {
+          "count": 16,
+          "median": 321.29999999701977,
+          "p95": 1274.7999999970198,
+          "p99": 1274.7999999970198,
+          "max": 1274.7999999970198,
+          "total": 6827.0999999940395,
+          "missedBudgets": 16
+        },
+        "workerHeapBefore": {
+          "usedSize": 92351804,
+          "totalSize": 108740608,
+          "embedderHeapUsedSize": 17576,
+          "backingStorageSize": 10489100
+        },
+        "workerHeapAfter": {
+          "usedSize": 127893852,
+          "totalSize": 162091008,
+          "embedderHeapUsedSize": 17576,
+          "backingStorageSize": 19066278
+        },
+        "sha256": "df2cabbeb95a6aacd7d6b86adb83d1625aea4558718d3bdf1c9ee60b5257041b"
+      },
+      {
+        "pair": 3,
+        "name": "baseline",
+        "identity": {
+          "sourceHash": "8aea3186514e9b0e4312abf135b7e0f8a812afde376f5c9d25a68e948a404d52",
+          "documentAvailable": false,
+          "execution": "worker"
+        },
+        "stepMs": {
+          "count": 60,
+          "median": 130.19999998807907,
+          "p95": 272.5,
+          "p99": 419.20000000298023,
+          "max": 419.20000000298023,
+          "total": 8527.59999999404,
+          "missedBudgets": 60
+        },
+        "publicationMs": {
+          "count": 16,
+          "median": 181.6000000089407,
+          "p95": 543.2999999970198,
+          "p99": 543.2999999970198,
+          "max": 543.2999999970198,
+          "total": 3804.5,
+          "missedBudgets": 16
+        },
+        "combinedMs": {
+          "count": 16,
+          "median": 299.69999998807907,
+          "p95": 777.2999999970198,
+          "p99": 777.2999999970198,
+          "max": 777.2999999970198,
+          "total": 5631.500000014901,
+          "missedBudgets": 16
+        },
+        "workerHeapBefore": {
+          "usedSize": 83420140,
+          "totalSize": 87302144,
+          "embedderHeapUsedSize": 23912,
+          "backingStorageSize": 23247526
+        },
+        "workerHeapAfter": {
+          "usedSize": 108265080,
+          "totalSize": 113487872,
+          "embedderHeapUsedSize": 23912,
+          "backingStorageSize": 31824704
+        },
+        "sha256": "df2cabbeb95a6aacd7d6b86adb83d1625aea4558718d3bdf1c9ee60b5257041b"
+      },
+      {
+        "pair": 4,
+        "name": "baseline",
+        "identity": {
+          "sourceHash": "8aea3186514e9b0e4312abf135b7e0f8a812afde376f5c9d25a68e948a404d52",
+          "documentAvailable": false,
+          "execution": "worker"
+        },
+        "stepMs": {
+          "count": 60,
+          "median": 145.30000001192093,
+          "p95": 750.5999999940395,
+          "p99": 2418.1000000089407,
+          "max": 2418.1000000089407,
+          "total": 15358.60000000894,
+          "missedBudgets": 60
+        },
+        "publicationMs": {
+          "count": 16,
+          "median": 368.3999999910593,
+          "p95": 2267.2000000029802,
+          "p99": 2267.2000000029802,
+          "max": 2267.2000000029802,
+          "total": 10403.89999999106,
+          "missedBudgets": 16
+        },
+        "combinedMs": {
+          "count": 16,
+          "median": 642.5,
+          "p95": 2794.5,
+          "p99": 2794.5,
+          "max": 2794.5,
+          "total": 14650.09999999404,
+          "missedBudgets": 16
+        },
+        "workerHeapBefore": {
+          "usedSize": 83519260,
+          "totalSize": 87302144,
+          "embedderHeapUsedSize": 23912,
+          "backingStorageSize": 23247526
+        },
+        "workerHeapAfter": {
+          "usedSize": 108206316,
+          "totalSize": 112963584,
+          "embedderHeapUsedSize": 23912,
+          "backingStorageSize": 31824704
+        },
+        "sha256": "df2cabbeb95a6aacd7d6b86adb83d1625aea4558718d3bdf1c9ee60b5257041b"
+      },
+      {
+        "pair": 4,
+        "name": "packet",
+        "identity": {
+          "sourceHash": "cd8053588b12e6a323d690124df2bb96c0ab19d0885684b72aefda9ed171fc90",
+          "kernelHash": "8c7ca4e7e4d1b3acaa07ad729ce58dc13141aaae476c93cf9f55e13ce65dc114",
+          "transport": "packet-v3",
+          "documentAvailable": false,
+          "execution": "worker"
+        },
+        "stepMs": {
+          "count": 60,
+          "median": 119.19999998807907,
+          "p95": 249.5,
+          "p99": 454.3999999910593,
+          "max": 454.3999999910593,
+          "total": 8715.099999979138,
+          "missedBudgets": 60
+        },
+        "publicationMs": {
+          "count": 16,
+          "median": 179.20000000298023,
+          "p95": 761.7999999970198,
+          "p99": 761.7999999970198,
+          "max": 761.7999999970198,
+          "total": 3759.9000000059605,
+          "missedBudgets": 16
+        },
+        "combinedMs": {
+          "count": 16,
+          "median": 263.79999999701977,
+          "p95": 1163,
+          "p99": 1163,
+          "max": 1163,
+          "total": 5755.000000014901,
+          "missedBudgets": 16
+        },
+        "workerHeapBefore": {
+          "usedSize": 92419536,
+          "totalSize": 108216320,
+          "embedderHeapUsedSize": 17576,
+          "backingStorageSize": 10489100
+        },
+        "workerHeapAfter": {
+          "usedSize": 127926944,
+          "totalSize": 163139584,
+          "embedderHeapUsedSize": 17576,
+          "backingStorageSize": 19066278
+        },
+        "sha256": "df2cabbeb95a6aacd7d6b86adb83d1625aea4558718d3bdf1c9ee60b5257041b"
+      },
+      {
+        "pair": 4,
+        "name": "legacy",
+        "identity": {
+          "sourceHash": "cd8053588b12e6a323d690124df2bb96c0ab19d0885684b72aefda9ed171fc90",
+          "kernelHash": "8c7ca4e7e4d1b3acaa07ad729ce58dc13141aaae476c93cf9f55e13ce65dc114",
+          "transport": "legacy",
+          "documentAvailable": false,
+          "execution": "worker"
+        },
+        "stepMs": {
+          "count": 60,
+          "median": 127,
+          "p95": 321.3999999910593,
+          "p99": 472.5,
+          "max": 472.5,
+          "total": 8825.89999999106,
+          "missedBudgets": 60
+        },
+        "publicationMs": {
+          "count": 16,
+          "median": 222,
+          "p95": 728.7000000029802,
+          "p99": 728.7000000029802,
+          "max": 728.7000000029802,
+          "total": 4444.900000035763,
+          "missedBudgets": 16
+        },
+        "combinedMs": {
+          "count": 16,
+          "median": 343.20000000298023,
+          "p95": 996.8999999910593,
+          "p99": 996.8999999910593,
+          "max": 996.8999999910593,
+          "total": 6859.9000000059605,
+          "missedBudgets": 16
+        },
+        "workerHeapBefore": {
+          "usedSize": 78483180,
+          "totalSize": 81010688,
+          "embedderHeapUsedSize": 17512,
+          "backingStorageSize": 23072012
+        },
+        "workerHeapAfter": {
+          "usedSize": 106339320,
+          "totalSize": 109555712,
+          "embedderHeapUsedSize": 17512,
+          "backingStorageSize": 31649190
+        },
+        "sha256": "df2cabbeb95a6aacd7d6b86adb83d1625aea4558718d3bdf1c9ee60b5257041b"
+      }
+    ]
+  },
+  "isolatedSimulation": {
+    "file": "_scratch/vf074/profile-final/milestone.json",
+    "sha256": "fc1a5d5d562cd0e53d6f14d0d1688678d34b08fd3efa086ae016bf39935b7738",
+    "instrumented": true,
+    "fullStateExact": true,
+    "workerIdentity": {
+      "sourceHash": "cd8053588b12e6a323d690124df2bb96c0ab19d0885684b72aefda9ed171fc90",
+      "kernelHash": "8c7ca4e7e4d1b3acaa07ad729ce58dc13141aaae476c93cf9f55e13ce65dc114",
+      "transport": "legacy",
+      "documentAvailable": false,
+      "execution": "worker"
+    },
+    "stepMs": {
+      "median": 95.90000000596046,
+      "p95": 243.70000000298023,
+      "max": 865.2000000029802
+    },
+    "shipsThatFired": 1024,
+    "peakRounds": 2627,
+    "physicsPhases": {
+      "solverMs": {
+        "count": 60,
+        "median": 8.300000011920929,
+        "p95": 15.099999994039536,
+        "p99": 155.3999999910593,
+        "max": 155.3999999910593,
+        "total": 692.0999999791384,
+        "missedBudgets": 3
+      },
+      "publishMs": {
+        "count": 60,
+        "median": 0.5999999940395355,
+        "p95": 1.5,
+        "p99": 11.400000005960464,
+        "max": 11.400000005960464,
+        "total": 50.099999994039536,
+        "missedBudgets": 0
+      },
+      "contactMs": {
+        "count": 60,
+        "median": 0,
+        "p95": 0.20000000298023224,
+        "p99": 1.2000000029802322,
+        "max": 1.2000000029802322,
+        "total": 3.5000000298023224,
+        "missedBudgets": 0
+      }
+    }
+  },
+  "materialStorage": {
+    "file": "/workspace/voidfront-private/_scratch/vf059/test-runs/2026-11-12T19-36-21-542Z-245182/material-transport/material-transport.json",
+    "sha256": "a682356f7adcc8e8831f7c92dfeb04e90bc1f9ad6d14e0ba07bd316839f45b1f",
+    "label": "Five paired synthetic damage-storage checks with explicit GC; not a full-game performance or hardware qualification",
+    "prior": {
+      "pairs": 5,
+      "bindings": {
+        "count": 5,
+        "median": 131080,
+        "p95": 131080,
+        "p99": 131080,
+        "max": 131080
+      },
+      "retainedHeapBytes": {
+        "count": 5,
+        "median": 15966576,
+        "p95": 16206256,
+        "p99": 16206256,
+        "max": 16206256
+      },
+      "retainedArrayBufferBytes": {
+        "count": 5,
+        "median": 6324224,
+        "p95": 6324224,
+        "p99": 6324224,
+        "max": 6324224
+      }
+    },
+    "candidate": {
+      "pairs": 5,
+      "bindings": {
+        "count": 5,
+        "median": 8,
+        "p95": 8,
+        "p99": 8,
+        "max": 8
+      },
+      "retainedHeapBytes": {
+        "count": 5,
+        "median": 128560,
+        "p95": 207200,
+        "p99": 207200,
+        "max": 207200
+      },
+      "retainedArrayBufferBytes": {
+        "count": 5,
+        "median": 3178496,
+        "p95": 3178496,
+        "p99": 3178496,
+        "max": 3178496
+      }
+    }
+  },
+  "lifecycle": [
+    {
+      "file": "_scratch/vf074/lifecycle-main-final/lifecycle.json",
+      "sha256": "475f290e0e8c5292663dde732403c4f7342095529b0c1d581beaf1a28400ca29",
+      "complete": true,
+      "execution": "main",
+      "cycles": 20,
+      "commit": "d5c6e70a7d303429414fc75791a6300a8cf5c37e",
+      "memlab": {
+        "version": "2.0.6",
+        "leakClusters": 0,
+        "traces": []
+      },
+      "finalHeap": {
+        "usedSize": 26747780,
+        "totalSize": 28991488,
+        "embedderHeapUsedSize": 4776752,
+        "backingStorageSize": 8053281
+      },
+      "retainedMainHeapBytes": {
+        "count": 20,
+        "median": 29016460,
+        "p95": 29742060,
+        "p99": 29847744,
+        "max": 29847744
+      },
+      "retainedWorkerHeapBytes": {
+        "count": 0,
+        "median": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      }
+    },
+    {
+      "file": "_scratch/vf074/lifecycle-worker-fixed/lifecycle.json",
+      "sha256": "cfec280129f4562aab6b86f3b2a006ce57e7400dff0add7ffb5cf2393670d794",
+      "complete": true,
+      "execution": "worker",
+      "cycles": 20,
+      "commit": "aeb706cfe7e7d76f2c8e523bd017262df9c926ba",
+      "memlab": {
+        "version": "2.0.6",
+        "leakClusters": 0,
+        "traces": []
+      },
+      "finalHeap": {
+        "usedSize": 16238652,
+        "totalSize": 17244160,
+        "embedderHeapUsedSize": 4700920,
+        "backingStorageSize": 7503659
+      },
+      "retainedMainHeapBytes": {
+        "count": 20,
+        "median": 16791972,
+        "p95": 16983140,
+        "p99": 16996952,
+        "max": 16996952
+      },
+      "retainedWorkerHeapBytes": {
+        "count": 20,
+        "median": 15843524,
+        "p95": 19680976,
+        "p99": 19688384,
+        "max": 19688384
+      }
+    },
+    {
+      "file": "_scratch/vf074/lifecycle-worker-final/lifecycle.json",
+      "sha256": "80f6bf95f5d0561b644959056c4f60db35fc70812e55c19f0a124d1ea18efd45",
+      "complete": true,
+      "execution": "worker",
+      "cycles": 20,
+      "commit": "26525462aca9de809e847f34378778621da213bc",
+      "memlab": {
+        "version": "2.0.6",
+        "leakClusters": 0,
+        "traces": []
+      },
+      "finalHeap": {
+        "usedSize": 14735168,
+        "totalSize": 16314368,
+        "embedderHeapUsedSize": 4784648,
+        "backingStorageSize": 7505396
+      },
+      "retainedMainHeapBytes": {
+        "count": 20,
+        "median": 14905352,
+        "p95": 15087912,
+        "p99": 15091084,
+        "max": 15091084
+      },
+      "retainedWorkerHeapBytes": {
+        "count": 20,
+        "median": 15275128,
+        "p95": 18858104,
+        "p99": 18877592,
+        "max": 18877592
+      }
+    }
+  ],
+  "stability": [
+    {
+      "file": "_scratch/vf074/stability-legacy/benchmark.json",
+      "sha256": "478c8a2972328548e99855a91322a21f69d1a00e143ac9ac898e868fb4caa7a2",
+      "commit": "f480afe8bca3b63a1742ea5e8a9b598cd942f256",
+      "instrumented": false,
+      "size": 2048,
+      "failure": null,
+      "cases": [
+        {
+          "complete": true,
+          "seconds": 903.0605269499999,
+          "initialTick": 0,
+          "finalTick": 877,
+          "finite": true,
+          "transport": "legacy",
+          "physicalTicksPerWallSecond": 0.9711419930643886,
+          "simulationRate": 0.016185699884406816,
+          "frames": {
+            "count": 7157,
+            "median": 83.29999999998836,
+            "p95": 250,
+            "p99": 800,
+            "max": 24249.100000000006,
+            "total": 902930.400000001,
+            "missedBudgets": 7155
+          },
+          "memory": {
+            "label": "Sampled JS heaps and browser process tree; sampling does not establish a continuous memory peak",
+            "mainPeakSampledBytes": 168229546,
+            "workerPeakSampledBytes": 673580904,
+            "workerBackingPeakSampledBytes": 59349272,
+            "browserPeakSampledPSSBytes": 2386696192,
+            "browserPeakSampledRSSBytes": 2686070784
+          },
+          "performancePass": false,
+          "qualifyingStabilityDuration": true,
+          "reportedWorkerError": null
+        }
+      ]
+    },
+    {
+      "file": "_scratch/vf074/stability-packet/benchmark.json",
+      "sha256": "f1247336cf388405311d832254401254c4c3b3535f6fa742b4387b8aa0a6d89f",
+      "commit": "f480afe8bca3b63a1742ea5e8a9b598cd942f256",
+      "instrumented": false,
+      "size": 2048,
+      "failure": null,
+      "cases": [
+        {
+          "complete": true,
+          "seconds": 900.334750881,
+          "initialTick": 0,
+          "finalTick": 1585,
+          "finite": true,
+          "transport": 2,
+          "physicalTicksPerWallSecond": 1.7604563174408607,
+          "simulationRate": 0.0293409386240141,
+          "frames": {
+            "count": 10502,
+            "median": 66.69999999995343,
+            "p95": 166.70000000001164,
+            "p99": 466.6000000000058,
+            "max": 4866.400000000023,
+            "total": 900330.7000000012,
+            "missedBudgets": 10483
+          },
+          "memory": {
+            "label": "Sampled JS heaps and browser process tree; sampling does not establish a continuous memory peak",
+            "mainPeakSampledBytes": 572019645,
+            "workerPeakSampledBytes": 1026465884,
+            "workerBackingPeakSampledBytes": 48790243,
+            "browserPeakSampledPSSBytes": 8433041408,
+            "browserPeakSampledRSSBytes": 8735481856
+          },
+          "performancePass": false,
+          "qualifyingStabilityDuration": true,
+          "reportedWorkerError": null
+        }
+      ]
+    },
+    {
+      "file": "_scratch/vf074/stability-packet-v3/benchmark.json",
+      "sha256": "11065469be702f30e45ba48cf7ee4708a295294d888542caa66b68fc1dcba442",
+      "commit": "d5c6e70a7d303429414fc75791a6300a8cf5c37e",
+      "instrumented": false,
+      "size": 2048,
+      "failure": null,
+      "cases": [
+        {
+          "complete": true,
+          "seconds": 900.4610641109999,
+          "initialTick": 0,
+          "finalTick": 1416,
+          "finite": true,
+          "transport": 3,
+          "physicalTicksPerWallSecond": 1.5725277376629019,
+          "simulationRate": 0.026208795627714967,
+          "frames": {
+            "count": 9833,
+            "median": 66.69999999999709,
+            "p95": 183.39999999999418,
+            "p99": 499.9000000000233,
+            "max": 8883,
+            "total": 900480.5999999967,
+            "missedBudgets": 9833
+          },
+          "memory": {
+            "label": "Sampled JS heaps and browser process tree; sampling does not establish a continuous memory peak",
+            "mainPeakSampledBytes": 360683139,
+            "workerPeakSampledBytes": 1023302328,
+            "workerBackingPeakSampledBytes": 40398552,
+            "browserPeakSampledPSSBytes": 3664261120,
+            "browserPeakSampledRSSBytes": 3963854848
+          },
+          "performancePass": false,
+          "qualifyingStabilityDuration": true,
+          "reportedWorkerError": null
+        }
+      ]
+    },
+    {
+      "file": "_scratch/vf074/stability-final/benchmark.json",
+      "sha256": "e0fd2df3346ebecec3de1dfa700f0dd52cf68a496bcd4512fc3c77901afebac0",
+      "commit": "703c8e1998a4a81256a5fbf39150111dcf5980ba",
+      "instrumented": false,
+      "size": 2048,
+      "failure": "Error: Live fleet stopped or became invalid\n    at file:///workspace/voidfront-private/tools/benchmark_fleet_warfare.mjs:50:155",
+      "cases": [
+        {
+          "complete": false,
+          "seconds": 838.084228332,
+          "initialTick": 0,
+          "finalTick": 1282,
+          "finite": true,
+          "transport": 3,
+          "physicalTicksPerWallSecond": 1.5296791857681238,
+          "simulationRate": null,
+          "frames": null,
+          "memory": null,
+          "performancePass": false,
+          "qualifyingStabilityDuration": false,
+          "reportedWorkerError": null
+        }
+      ]
+    }
+  ],
+  "workloads": [
+    {
+      "file": "/workspace/voidfront-private/_scratch/vf074/performance-final/scale-64/benchmark.json",
+      "sha256": "2b2fca2ccfbbbfc150f6a1c8281266e0fc367d77ef4f335679aee299215bd8a0",
+      "name": "scale-64",
+      "status": {
+        "code": 0,
+        "signal": null
+      },
+      "instrumented": false,
+      "commit": "797b5589ba13386fbb72ed808c4a01c3fbfc295b",
+      "failure": null,
+      "cases": [
+        {
+          "complete": true,
+          "setup": {
+            "ships": 64,
+            "columns": 10,
+            "rows": 7,
+            "bounds": {
+              "x": 65000,
+              "y": 37500,
+              "w": 12000,
+              "h": 9000
+            },
+            "kind": "mixed",
+            "seed": 1048576,
+            "rules": {
+              "format": 3,
+              "fleetWarfare": "fleet-warfare-v1",
+              "stances": [
+                "balanced",
+                "balanced"
+              ],
+              "weaponFeel": "weapon-feel-v1",
+              "physics": "rigid-v2",
+              "systems": "routed-v1",
+              "spentHulks": "spent-hulks-v1",
+              "capitalAdvance": "capital-line-v1",
+              "hullDesigns": "fleet-hulls-v1",
+              "fighterBlasters": "fighter-blasters-v1",
+              "nukes": "no-nukes-v1",
+              "fighterSafety": "fighter-safety-v1",
+              "compactFighters": "compact-fighters-v1",
+              "catastrophe": "catastrophe-v1",
+              "exotics": "exotic-v1",
+              "effects": "effects-v4",
+              "armaments": "arsenal-v1",
+              "pacing": "heavy-v1",
+              "combat": "warship-v1",
+              "frontline": "frontline-v1",
+              "doctrine": "doctrine-v1",
+              "teamwork": "teamwork-v1",
+              "damage": "damage-v1",
+              "thrusters": true,
+              "pilots": "tactical",
+              "factionTactics": true,
+              "travel": "deliberate",
+              "art": "components",
+              "terran": {
+                "enabled": true,
+                "pointDefense": true,
+                "beams": true
+              },
+              "escalation": {
+                "enabled": true
+              },
+              "wing": {
+                "enabled": true,
+                "drones": true
+              },
+              "biters": {
+                "enabled": true
+              },
+              "components": true
+            },
+            "designCounts": [
+              [
+                "cruiser",
+                0
+              ],
+              [
+                "destroyer",
+                1
+              ],
+              [
+                "frigate",
+                5
+              ],
+              [
+                "fighter",
+                26
+              ]
+            ],
+            "factions": [
+              "aegis",
+              "veyra"
+            ],
+            "nukes": false,
+            "terrain": 0,
+            "preparationTicks": 0,
+            "mounts": 88,
+            "allocatedMaterialCells": 41916,
+            "materialCells": 11673
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "auto",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Canonical CPU simulation · Rapier2D WASM",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null,
+              "execution": "worker"
+            },
+            "graphics": {
+              "preference": "auto",
+              "active": "canvas",
+              "checking": false,
+              "reason": "WebGPU could not start: No WebGPU adapter was available. Canvas 2D remains active.",
+              "errors": [
+                "No WebGPU adapter was available. Canvas 2D remains active."
+              ],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "WebGPU could not start: No WebGPU adapter was available. Canvas 2D remains active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "RIGID BODY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "Hull contacts, mass, inertia and mounted thrusters use Rapier2D. Power and ammunition follow connected rooms.",
+              "simulationBadge": "RIGID PHYSICS",
+              "simulationDetail": "Rigid-body physics · Rapier2D WASM. WebGPU rendering remains independent.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          },
+          "workloadFinal": {
+            "actors": 70,
+            "mounts": 88,
+            "materialCells": 9286,
+            "colliders": 390,
+            "projectiles": 30
+          },
+          "seconds": 15.117189131,
+          "physicalTicksPerWallSecond": 42.137463154028985,
+          "simulationRate": 0.7022910525671568,
+          "frames": {
+            "count": 614,
+            "median": 16.699999999999818,
+            "p95": 33.400000000001455,
+            "p99": 100.10000000000036,
+            "max": 1516.6000000000004,
+            "total": 15099.399999999989,
+            "missedBudgets": 112
+          },
+          "mainCallback": {
+            "count": 615,
+            "median": 1.7999999970197678,
+            "p95": 7.600000008940697,
+            "p99": 19.599999994039536,
+            "max": 51.5,
+            "total": 1805.200000360608,
+            "missedBudgets": 7
+          },
+          "memory": {
+            "label": "Sampled JS heaps and browser process tree; sampling does not establish a continuous memory peak",
+            "mainPeakSampledBytes": 47924158,
+            "workerPeakSampledBytes": 73533180,
+            "workerBackingPeakSampledBytes": 7461937,
+            "browserPeakSampledPSSBytes": 718755840,
+            "browserPeakSampledRSSBytes": 1020276736
+          },
+          "simulationBudgetPass": false,
+          "presentedBudgetPass": false,
+          "performancePass": false,
+          "trace": null
+        }
+      ]
+    },
+    {
+      "file": "/workspace/voidfront-private/_scratch/vf074/performance-final/scale-128/benchmark.json",
+      "sha256": "ae16d3a2c456de46e5643c059f29aed64845e7db8506a1a7c5033a1238329ceb",
+      "name": "scale-128",
+      "status": {
+        "code": 0,
+        "signal": null
+      },
+      "instrumented": false,
+      "commit": "797b5589ba13386fbb72ed808c4a01c3fbfc295b",
+      "failure": null,
+      "cases": [
+        {
+          "complete": true,
+          "setup": {
+            "ships": 128,
+            "columns": 14,
+            "rows": 10,
+            "bounds": {
+              "x": 65000,
+              "y": 37500,
+              "w": 12000,
+              "h": 9000
+            },
+            "kind": "mixed",
+            "seed": 1048576,
+            "rules": {
+              "format": 3,
+              "fleetWarfare": "fleet-warfare-v1",
+              "stances": [
+                "balanced",
+                "balanced"
+              ],
+              "weaponFeel": "weapon-feel-v1",
+              "physics": "rigid-v2",
+              "systems": "routed-v1",
+              "spentHulks": "spent-hulks-v1",
+              "capitalAdvance": "capital-line-v1",
+              "hullDesigns": "fleet-hulls-v1",
+              "fighterBlasters": "fighter-blasters-v1",
+              "nukes": "no-nukes-v1",
+              "fighterSafety": "fighter-safety-v1",
+              "compactFighters": "compact-fighters-v1",
+              "catastrophe": "catastrophe-v1",
+              "exotics": "exotic-v1",
+              "effects": "effects-v4",
+              "armaments": "arsenal-v1",
+              "pacing": "heavy-v1",
+              "combat": "warship-v1",
+              "frontline": "frontline-v1",
+              "doctrine": "doctrine-v1",
+              "teamwork": "teamwork-v1",
+              "damage": "damage-v1",
+              "thrusters": true,
+              "pilots": "tactical",
+              "factionTactics": true,
+              "travel": "deliberate",
+              "art": "components",
+              "terran": {
+                "enabled": true,
+                "pointDefense": true,
+                "beams": true
+              },
+              "escalation": {
+                "enabled": true
+              },
+              "wing": {
+                "enabled": true,
+                "drones": true
+              },
+              "biters": {
+                "enabled": true
+              },
+              "components": true
+            },
+            "designCounts": [
+              [
+                "cruiser",
+                1
+              ],
+              [
+                "destroyer",
+                3
+              ],
+              [
+                "frigate",
+                10
+              ],
+              [
+                "fighter",
+                50
+              ]
+            ],
+            "factions": [
+              "aegis",
+              "veyra"
+            ],
+            "nukes": false,
+            "terrain": 0,
+            "preparationTicks": 0,
+            "mounts": 184,
+            "allocatedMaterialCells": 88788,
+            "materialCells": 24708
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "auto",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Canonical CPU simulation · Rapier2D WASM",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null,
+              "execution": "worker"
+            },
+            "graphics": {
+              "preference": "auto",
+              "active": "canvas",
+              "checking": false,
+              "reason": "WebGPU could not start: No WebGPU adapter was available. Canvas 2D remains active.",
+              "errors": [
+                "No WebGPU adapter was available. Canvas 2D remains active."
+              ],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "WebGPU could not start: No WebGPU adapter was available. Canvas 2D remains active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "RIGID BODY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "Hull contacts, mass, inertia and mounted thrusters use Rapier2D. Power and ammunition follow connected rooms.",
+              "simulationBadge": "RIGID PHYSICS",
+              "simulationDetail": "Rigid-body physics · Rapier2D WASM. WebGPU rendering remains independent.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          },
+          "workloadFinal": {
+            "actors": 163,
+            "mounts": 180,
+            "materialCells": 21104,
+            "colliders": 758,
+            "projectiles": 104
+          },
+          "seconds": 15.098475572,
+          "physicalTicksPerWallSecond": 32.12244823572974,
+          "simulationRate": 0.5353741372621611,
+          "frames": {
+            "count": 658,
+            "median": 16.700000000000273,
+            "p95": 49.899999999999636,
+            "p99": 83.19999999999891,
+            "max": 133.40000000000146,
+            "total": 15082.699999999997,
+            "missedBudgets": 211
+          },
+          "mainCallback": {
+            "count": 659,
+            "median": 4.200000002980232,
+            "p95": 12.100000008940697,
+            "p99": 21.200000002980232,
+            "max": 31,
+            "total": 3430.3000000417233,
+            "missedBudgets": 13
+          },
+          "memory": {
+            "label": "Sampled JS heaps and browser process tree; sampling does not establish a continuous memory peak",
+            "mainPeakSampledBytes": 47066973,
+            "workerPeakSampledBytes": 90584992,
+            "workerBackingPeakSampledBytes": 8162336,
+            "browserPeakSampledPSSBytes": 809850880,
+            "browserPeakSampledRSSBytes": 1112125440
+          },
+          "simulationBudgetPass": false,
+          "presentedBudgetPass": false,
+          "performancePass": false,
+          "trace": null
+        }
+      ]
+    },
+    {
+      "file": "/workspace/voidfront-private/_scratch/vf074/performance-final/scale-256/benchmark.json",
+      "sha256": "b75c89cd45e1d2be72dea0feaddd5c6af805e23eedb6fd5509d7e1a52b461317",
+      "name": "scale-256",
+      "status": {
+        "code": 0,
+        "signal": null
+      },
+      "instrumented": false,
+      "commit": "797b5589ba13386fbb72ed808c4a01c3fbfc295b",
+      "failure": null,
+      "cases": [
+        {
+          "complete": true,
+          "setup": {
+            "ships": 256,
+            "columns": 19,
+            "rows": 14,
+            "bounds": {
+              "x": 65000,
+              "y": 37500,
+              "w": 12000,
+              "h": 9000
+            },
+            "kind": "mixed",
+            "seed": 1048576,
+            "rules": {
+              "format": 3,
+              "fleetWarfare": "fleet-warfare-v1",
+              "stances": [
+                "balanced",
+                "balanced"
+              ],
+              "weaponFeel": "weapon-feel-v1",
+              "physics": "rigid-v2",
+              "systems": "routed-v1",
+              "spentHulks": "spent-hulks-v1",
+              "capitalAdvance": "capital-line-v1",
+              "hullDesigns": "fleet-hulls-v1",
+              "fighterBlasters": "fighter-blasters-v1",
+              "nukes": "no-nukes-v1",
+              "fighterSafety": "fighter-safety-v1",
+              "compactFighters": "compact-fighters-v1",
+              "catastrophe": "catastrophe-v1",
+              "exotics": "exotic-v1",
+              "effects": "effects-v4",
+              "armaments": "arsenal-v1",
+              "pacing": "heavy-v1",
+              "combat": "warship-v1",
+              "frontline": "frontline-v1",
+              "doctrine": "doctrine-v1",
+              "teamwork": "teamwork-v1",
+              "damage": "damage-v1",
+              "thrusters": true,
+              "pilots": "tactical",
+              "factionTactics": true,
+              "travel": "deliberate",
+              "art": "components",
+              "terran": {
+                "enabled": true,
+                "pointDefense": true,
+                "beams": true
+              },
+              "escalation": {
+                "enabled": true
+              },
+              "wing": {
+                "enabled": true,
+                "drones": true
+              },
+              "biters": {
+                "enabled": true
+              },
+              "components": true
+            },
+            "designCounts": [
+              [
+                "cruiser",
+                2
+              ],
+              [
+                "destroyer",
+                6
+              ],
+              [
+                "frigate",
+                20
+              ],
+              [
+                "fighter",
+                100
+              ]
+            ],
+            "factions": [
+              "aegis",
+              "veyra"
+            ],
+            "nukes": false,
+            "terrain": 0,
+            "preparationTicks": 0,
+            "mounts": 368,
+            "allocatedMaterialCells": 177576,
+            "materialCells": 49416
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "auto",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Canonical CPU simulation · Rapier2D WASM",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null,
+              "execution": "worker"
+            },
+            "graphics": {
+              "preference": "auto",
+              "active": "canvas",
+              "checking": false,
+              "reason": "WebGPU could not start: No WebGPU adapter was available. Canvas 2D remains active.",
+              "errors": [
+                "No WebGPU adapter was available. Canvas 2D remains active."
+              ],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "WebGPU could not start: No WebGPU adapter was available. Canvas 2D remains active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "RIGID BODY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "Hull contacts, mass, inertia and mounted thrusters use Rapier2D. Power and ammunition follow connected rooms.",
+              "simulationBadge": "RIGID PHYSICS",
+              "simulationDetail": "Rigid-body physics · Rapier2D WASM. WebGPU rendering remains independent.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          },
+          "workloadFinal": {
+            "actors": 261,
+            "mounts": 368,
+            "materialCells": 47321,
+            "colliders": 1558,
+            "projectiles": 310
+          },
+          "seconds": 15.14774152,
+          "physicalTicksPerWallSecond": 13.929469269158746,
+          "simulationRate": 0.23215782115264527,
+          "frames": {
+            "count": 518,
+            "median": 33.19999999999709,
+            "p95": 66.59999999999854,
+            "p99": 83.40000000000146,
+            "max": 149.90000000000146,
+            "total": 15149.3,
+            "missedBudgets": 269
+          },
+          "mainCallback": {
+            "count": 519,
+            "median": 6.899999991059303,
+            "p95": 19,
+            "p99": 40.8999999910593,
+            "max": 70.5,
+            "total": 4518.799999922514,
+            "missedBudgets": 43
+          },
+          "memory": {
+            "label": "Sampled JS heaps and browser process tree; sampling does not establish a continuous memory peak",
+            "mainPeakSampledBytes": 71029436,
+            "workerPeakSampledBytes": 118198312,
+            "workerBackingPeakSampledBytes": 8969639,
+            "browserPeakSampledPSSBytes": 852813824,
+            "browserPeakSampledRSSBytes": 1156861952
+          },
+          "simulationBudgetPass": false,
+          "presentedBudgetPass": false,
+          "performancePass": false,
+          "trace": null
+        }
+      ]
+    },
+    {
+      "file": "/workspace/voidfront-private/_scratch/vf074/performance-final/scale-512/benchmark.json",
+      "sha256": "c15ea0512a60839bd5bd62abcb294910549a94d7dc6314296bf9051ddc9d644b",
+      "name": "scale-512",
+      "status": {
+        "code": 0,
+        "signal": null
+      },
+      "instrumented": false,
+      "commit": "797b5589ba13386fbb72ed808c4a01c3fbfc295b",
+      "failure": null,
+      "cases": [
+        {
+          "complete": true,
+          "setup": {
+            "ships": 512,
+            "columns": 27,
+            "rows": 19,
+            "bounds": {
+              "x": 65000,
+              "y": 37500,
+              "w": 12000,
+              "h": 9000
+            },
+            "kind": "mixed",
+            "seed": 1048576,
+            "rules": {
+              "format": 3,
+              "fleetWarfare": "fleet-warfare-v1",
+              "stances": [
+                "balanced",
+                "balanced"
+              ],
+              "weaponFeel": "weapon-feel-v1",
+              "physics": "rigid-v2",
+              "systems": "routed-v1",
+              "spentHulks": "spent-hulks-v1",
+              "capitalAdvance": "capital-line-v1",
+              "hullDesigns": "fleet-hulls-v1",
+              "fighterBlasters": "fighter-blasters-v1",
+              "nukes": "no-nukes-v1",
+              "fighterSafety": "fighter-safety-v1",
+              "compactFighters": "compact-fighters-v1",
+              "catastrophe": "catastrophe-v1",
+              "exotics": "exotic-v1",
+              "effects": "effects-v4",
+              "armaments": "arsenal-v1",
+              "pacing": "heavy-v1",
+              "combat": "warship-v1",
+              "frontline": "frontline-v1",
+              "doctrine": "doctrine-v1",
+              "teamwork": "teamwork-v1",
+              "damage": "damage-v1",
+              "thrusters": true,
+              "pilots": "tactical",
+              "factionTactics": true,
+              "travel": "deliberate",
+              "art": "components",
+              "terran": {
+                "enabled": true,
+                "pointDefense": true,
+                "beams": true
+              },
+              "escalation": {
+                "enabled": true
+              },
+              "wing": {
+                "enabled": true,
+                "drones": true
+              },
+              "biters": {
+                "enabled": true
+              },
+              "components": true
+            },
+            "designCounts": [
+              [
+                "cruiser",
+                4
+              ],
+              [
+                "destroyer",
+                12
+              ],
+              [
+                "frigate",
+                40
+              ],
+              [
+                "fighter",
+                200
+              ]
+            ],
+            "factions": [
+              "aegis",
+              "veyra"
+            ],
+            "nukes": false,
+            "terrain": 0,
+            "preparationTicks": 0,
+            "mounts": 736,
+            "allocatedMaterialCells": 355152,
+            "materialCells": 98832
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "auto",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Canonical CPU simulation · Rapier2D WASM",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null,
+              "execution": "worker"
+            },
+            "graphics": {
+              "preference": "auto",
+              "active": "canvas",
+              "checking": false,
+              "reason": "WebGPU could not start: No WebGPU adapter was available. Canvas 2D remains active.",
+              "errors": [
+                "No WebGPU adapter was available. Canvas 2D remains active."
+              ],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "WebGPU could not start: No WebGPU adapter was available. Canvas 2D remains active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "RIGID BODY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "Hull contacts, mass, inertia and mounted thrusters use Rapier2D. Power and ammunition follow connected rooms.",
+              "simulationBadge": "RIGID PHYSICS",
+              "simulationDetail": "Rigid-body physics · Rapier2D WASM. WebGPU rendering remains independent.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          },
+          "workloadFinal": {
+            "actors": 512,
+            "mounts": 736,
+            "materialCells": 98236,
+            "colliders": 3074,
+            "projectiles": 381
+          },
+          "seconds": 15.119686086,
+          "physicalTicksPerWallSecond": 6.349338171041179,
+          "simulationRate": 0.10582230285068626,
+          "frames": {
+            "count": 361,
+            "median": 33.399999999999636,
+            "p95": 66.79999999999927,
+            "p99": 116.79999999999927,
+            "max": 166.70000000000073,
+            "total": 15116.099999999999,
+            "missedBudgets": 294
+          },
+          "mainCallback": {
+            "count": 362,
+            "median": 13,
+            "p95": 28.200000002980232,
+            "p99": 42.400000005960464,
+            "max": 83.79999999701977,
+            "total": 5285.299999937415,
+            "missedBudgets": 106
+          },
+          "memory": {
+            "label": "Sampled JS heaps and browser process tree; sampling does not establish a continuous memory peak",
+            "mainPeakSampledBytes": 76161298,
+            "workerPeakSampledBytes": 172226496,
+            "workerBackingPeakSampledBytes": 9355765,
+            "browserPeakSampledPSSBytes": 980883456,
+            "browserPeakSampledRSSBytes": 1281843200
+          },
+          "simulationBudgetPass": false,
+          "presentedBudgetPass": false,
+          "performancePass": false,
+          "trace": null
+        }
+      ]
+    },
+    {
+      "file": "/workspace/voidfront-private/_scratch/vf074/performance-final/scale-1024/benchmark.json",
+      "sha256": "e33e1e88d9b65c9f496b85ca8ed4e3a47d554700834ce0593e139baf6e73382f",
+      "name": "scale-1024",
+      "status": {
+        "code": 0,
+        "signal": null
+      },
+      "instrumented": false,
+      "commit": "797b5589ba13386fbb72ed808c4a01c3fbfc295b",
+      "failure": null,
+      "cases": [
+        {
+          "complete": true,
+          "setup": {
+            "ships": 1024,
+            "columns": 42,
+            "rows": 25,
+            "bounds": {
+              "x": 63381.68161261363,
+              "y": 37500,
+              "w": 15236.63677477274,
+              "h": 9000
+            },
+            "kind": "mixed",
+            "seed": 1048576,
+            "rules": {
+              "format": 3,
+              "fleetWarfare": "fleet-warfare-v1",
+              "stances": [
+                "balanced",
+                "balanced"
+              ],
+              "weaponFeel": "weapon-feel-v1",
+              "physics": "rigid-v2",
+              "systems": "routed-v1",
+              "spentHulks": "spent-hulks-v1",
+              "capitalAdvance": "capital-line-v1",
+              "hullDesigns": "fleet-hulls-v1",
+              "fighterBlasters": "fighter-blasters-v1",
+              "nukes": "no-nukes-v1",
+              "fighterSafety": "fighter-safety-v1",
+              "compactFighters": "compact-fighters-v1",
+              "catastrophe": "catastrophe-v1",
+              "exotics": "exotic-v1",
+              "effects": "effects-v4",
+              "armaments": "arsenal-v1",
+              "pacing": "heavy-v1",
+              "combat": "warship-v1",
+              "frontline": "frontline-v1",
+              "doctrine": "doctrine-v1",
+              "teamwork": "teamwork-v1",
+              "damage": "damage-v1",
+              "thrusters": true,
+              "pilots": "tactical",
+              "factionTactics": true,
+              "travel": "deliberate",
+              "art": "components",
+              "terran": {
+                "enabled": true,
+                "pointDefense": true,
+                "beams": true
+              },
+              "escalation": {
+                "enabled": true
+              },
+              "wing": {
+                "enabled": true,
+                "drones": true
+              },
+              "biters": {
+                "enabled": true
+              },
+              "components": true
+            },
+            "designCounts": [
+              [
+                "cruiser",
+                8
+              ],
+              [
+                "destroyer",
+                24
+              ],
+              [
+                "frigate",
+                80
+              ],
+              [
+                "fighter",
+                400
+              ]
+            ],
+            "factions": [
+              "aegis",
+              "veyra"
+            ],
+            "nukes": false,
+            "terrain": 0,
+            "preparationTicks": 0,
+            "mounts": 1472,
+            "allocatedMaterialCells": 710304,
+            "materialCells": 197664
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "auto",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Canonical CPU simulation · Rapier2D WASM",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null,
+              "execution": "worker"
+            },
+            "graphics": {
+              "preference": "auto",
+              "active": "canvas",
+              "checking": false,
+              "reason": "WebGPU could not start: No WebGPU adapter was available. Canvas 2D remains active.",
+              "errors": [
+                "No WebGPU adapter was available. Canvas 2D remains active."
+              ],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "WebGPU could not start: No WebGPU adapter was available. Canvas 2D remains active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "RIGID BODY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "Hull contacts, mass, inertia and mounted thrusters use Rapier2D. Power and ammunition follow connected rooms.",
+              "simulationBadge": "RIGID PHYSICS",
+              "simulationDetail": "Rigid-body physics · Rapier2D WASM. WebGPU rendering remains independent.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          },
+          "workloadFinal": {
+            "actors": 1025,
+            "mounts": 1472,
+            "materialCells": 197005,
+            "colliders": 6142,
+            "projectiles": 902
+          },
+          "seconds": 15.378493905000003,
+          "physicalTicksPerWallSecond": 3.7715006656888868,
+          "simulationRate": 0.06285834442814821,
+          "frames": {
+            "count": 337,
+            "median": 33.399999999999636,
+            "p95": 100,
+            "p99": 133.29999999999927,
+            "max": 316.7000000000007,
+            "total": 15382.7,
+            "missedBudgets": 278
+          },
+          "mainCallback": {
+            "count": 338,
+            "median": 14.700000002980232,
+            "p95": 40.80000001192093,
+            "p99": 69.5,
+            "max": 147,
+            "total": 6185.299999922514,
+            "missedBudgets": 134
+          },
+          "memory": {
+            "label": "Sampled JS heaps and browser process tree; sampling does not establish a continuous memory peak",
+            "mainPeakSampledBytes": 144475409,
+            "workerPeakSampledBytes": 283583172,
+            "workerBackingPeakSampledBytes": 11381224,
+            "browserPeakSampledPSSBytes": 1473304576,
+            "browserPeakSampledRSSBytes": 1775312896
+          },
+          "simulationBudgetPass": false,
+          "presentedBudgetPass": false,
+          "performancePass": false,
+          "trace": null
+        }
+      ]
+    },
+    {
+      "file": "/workspace/voidfront-private/_scratch/vf074/performance-final/scale-2048/benchmark.json",
+      "sha256": "d841f23f78849bff69e4d7ae053476c7710125dd23f7588e255056cdb87ae5ec",
+      "name": "scale-2048",
+      "status": {
+        "code": 0,
+        "signal": null
+      },
+      "instrumented": false,
+      "commit": "797b5589ba13386fbb72ed808c4a01c3fbfc295b",
+      "failure": null,
+      "cases": [
+        {
+          "complete": true,
+          "setup": {
+            "ships": 2048,
+            "columns": 61,
+            "rows": 34,
+            "bounds": {
+              "x": 61163.64398276679,
+              "y": 36556.8219913834,
+              "w": 19672.71203446642,
+              "h": 10886.35601723321
+            },
+            "kind": "mixed",
+            "seed": 1048576,
+            "rules": {
+              "format": 3,
+              "fleetWarfare": "fleet-warfare-v1",
+              "stances": [
+                "balanced",
+                "balanced"
+              ],
+              "weaponFeel": "weapon-feel-v1",
+              "physics": "rigid-v2",
+              "systems": "routed-v1",
+              "spentHulks": "spent-hulks-v1",
+              "capitalAdvance": "capital-line-v1",
+              "hullDesigns": "fleet-hulls-v1",
+              "fighterBlasters": "fighter-blasters-v1",
+              "nukes": "no-nukes-v1",
+              "fighterSafety": "fighter-safety-v1",
+              "compactFighters": "compact-fighters-v1",
+              "catastrophe": "catastrophe-v1",
+              "exotics": "exotic-v1",
+              "effects": "effects-v4",
+              "armaments": "arsenal-v1",
+              "pacing": "heavy-v1",
+              "combat": "warship-v1",
+              "frontline": "frontline-v1",
+              "doctrine": "doctrine-v1",
+              "teamwork": "teamwork-v1",
+              "damage": "damage-v1",
+              "thrusters": true,
+              "pilots": "tactical",
+              "factionTactics": true,
+              "travel": "deliberate",
+              "art": "components",
+              "terran": {
+                "enabled": true,
+                "pointDefense": true,
+                "beams": true
+              },
+              "escalation": {
+                "enabled": true
+              },
+              "wing": {
+                "enabled": true,
+                "drones": true
+              },
+              "biters": {
+                "enabled": true
+              },
+              "components": true
+            },
+            "designCounts": [
+              [
+                "cruiser",
+                16
+              ],
+              [
+                "destroyer",
+                48
+              ],
+              [
+                "frigate",
+                160
+              ],
+              [
+                "fighter",
+                800
+              ]
+            ],
+            "factions": [
+              "aegis",
+              "veyra"
+            ],
+            "nukes": false,
+            "terrain": 0,
+            "preparationTicks": 0,
+            "mounts": 2944,
+            "allocatedMaterialCells": 1420608,
+            "materialCells": 395328
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "auto",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Canonical CPU simulation · Rapier2D WASM",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null,
+              "execution": "worker"
+            },
+            "graphics": {
+              "preference": "auto",
+              "active": "canvas",
+              "checking": false,
+              "reason": "WebGPU could not start: No WebGPU adapter was available. Canvas 2D remains active.",
+              "errors": [
+                "No WebGPU adapter was available. Canvas 2D remains active."
+              ],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "WebGPU could not start: No WebGPU adapter was available. Canvas 2D remains active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "RIGID BODY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "Hull contacts, mass, inertia and mounted thrusters use Rapier2D. Power and ammunition follow connected rooms.",
+              "simulationBadge": "RIGID PHYSICS",
+              "simulationDetail": "Rigid-body physics · Rapier2D WASM. WebGPU rendering remains independent.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          },
+          "workloadFinal": {
+            "actors": 2048,
+            "mounts": 2944,
+            "materialCells": 394582,
+            "colliders": 12226,
+            "projectiles": 1092
+          },
+          "seconds": 15.177842701,
+          "physicalTicksPerWallSecond": 1.778908935340402,
+          "simulationRate": 0.029648482255673365,
+          "frames": {
+            "count": 253,
+            "median": 50,
+            "p95": 149.90000000000146,
+            "p99": 216.70000000000073,
+            "max": 533.2999999999993,
+            "total": 15182.7,
+            "missedBudgets": 228
+          },
+          "mainCallback": {
+            "count": 254,
+            "median": 22.900000005960464,
+            "p95": 63.30000001192093,
+            "p99": 109.79999999701977,
+            "max": 181.5,
+            "total": 7185.499999791384,
+            "missedBudgets": 179
+          },
+          "memory": {
+            "label": "Sampled JS heaps and browser process tree; sampling does not establish a continuous memory peak",
+            "mainPeakSampledBytes": 153295044,
+            "workerPeakSampledBytes": 489039584,
+            "workerBackingPeakSampledBytes": 16035749,
+            "browserPeakSampledPSSBytes": 1502697472,
+            "browserPeakSampledRSSBytes": 1801232384
+          },
+          "simulationBudgetPass": false,
+          "presentedBudgetPass": false,
+          "performancePass": false,
+          "trace": null
+        }
+      ]
+    },
+    {
+      "file": "/workspace/voidfront-private/_scratch/vf074/performance-final/capital-1024/benchmark.json",
+      "sha256": "ed9f4ef49561da5b917a8e14680cf35f064356212e40e1934de3750446119b18",
+      "name": "capital-1024",
+      "status": {
+        "code": 0,
+        "signal": null
+      },
+      "instrumented": false,
+      "commit": "797b5589ba13386fbb72ed808c4a01c3fbfc295b",
+      "failure": null,
+      "cases": [
+        {
+          "complete": true,
+          "setup": {
+            "ships": 1024,
+            "columns": 44,
+            "rows": 24,
+            "bounds": {
+              "x": 55681.6508254214,
+              "y": 33869.45312993051,
+              "w": 30636.698349157206,
+              "h": 16261.093740138986
+            },
+            "kind": "capital",
+            "seed": 1048576,
+            "rules": {
+              "format": 3,
+              "fleetWarfare": "fleet-warfare-v1",
+              "stances": [
+                "balanced",
+                "balanced"
+              ],
+              "weaponFeel": "weapon-feel-v1",
+              "physics": "rigid-v2",
+              "systems": "routed-v1",
+              "spentHulks": "spent-hulks-v1",
+              "capitalAdvance": "capital-line-v1",
+              "hullDesigns": "fleet-hulls-v1",
+              "fighterBlasters": "fighter-blasters-v1",
+              "nukes": "no-nukes-v1",
+              "fighterSafety": "fighter-safety-v1",
+              "compactFighters": "compact-fighters-v1",
+              "catastrophe": "catastrophe-v1",
+              "exotics": "exotic-v1",
+              "effects": "effects-v4",
+              "armaments": "arsenal-v1",
+              "pacing": "heavy-v1",
+              "combat": "warship-v1",
+              "frontline": "frontline-v1",
+              "doctrine": "doctrine-v1",
+              "teamwork": "teamwork-v1",
+              "damage": "damage-v1",
+              "thrusters": true,
+              "pilots": "tactical",
+              "factionTactics": true,
+              "travel": "deliberate",
+              "art": "components",
+              "terran": {
+                "enabled": true,
+                "pointDefense": true,
+                "beams": true
+              },
+              "escalation": {
+                "enabled": true
+              },
+              "wing": {
+                "enabled": true,
+                "drones": true
+              },
+              "biters": {
+                "enabled": true
+              },
+              "components": true
+            },
+            "designCounts": [
+              [
+                "flagship",
+                8
+              ],
+              [
+                "battleship",
+                24
+              ],
+              [
+                "cruiser",
+                48
+              ],
+              [
+                "destroyer",
+                64
+              ],
+              [
+                "frigate",
+                112
+              ],
+              [
+                "fighter",
+                256
+              ]
+            ],
+            "factions": [
+              "aegis",
+              "veyra"
+            ],
+            "nukes": false,
+            "terrain": 0,
+            "preparationTicks": 0,
+            "mounts": 2080,
+            "allocatedMaterialCells": 1095984,
+            "materialCells": 316248
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "auto",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Canonical CPU simulation · Rapier2D WASM",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null,
+              "execution": "worker"
+            },
+            "graphics": {
+              "preference": "auto",
+              "active": "canvas",
+              "checking": false,
+              "reason": "WebGPU could not start: No WebGPU adapter was available. Canvas 2D remains active.",
+              "errors": [
+                "No WebGPU adapter was available. Canvas 2D remains active."
+              ],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "WebGPU could not start: No WebGPU adapter was available. Canvas 2D remains active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "RIGID BODY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "Hull contacts, mass, inertia and mounted thrusters use Rapier2D. Power and ammunition follow connected rooms.",
+              "simulationBadge": "RIGID PHYSICS",
+              "simulationDetail": "Rigid-body physics · Rapier2D WASM. WebGPU rendering remains independent.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          },
+          "workloadFinal": {
+            "actors": 1024,
+            "mounts": 2080,
+            "materialCells": 316199,
+            "colliders": 6987,
+            "projectiles": 1439
+          },
+          "seconds": 15.423087837999999,
+          "physicalTicksPerWallSecond": 4.084785139119688,
+          "simulationRate": 0.06807975231866155,
+          "frames": {
+            "count": 228,
+            "median": 50,
+            "p95": 183.30000000000018,
+            "p99": 233.29999999999927,
+            "max": 333.3000000000002,
+            "total": 15349.399999999998,
+            "missedBudgets": 217
+          },
+          "mainCallback": {
+            "count": 229,
+            "median": 20.5,
+            "p95": 120.6000000089407,
+            "p99": 139.80000001192093,
+            "max": 149.59999999403954,
+            "total": 8109.500000089407,
+            "missedBudgets": 153
+          },
+          "memory": {
+            "label": "Sampled JS heaps and browser process tree; sampling does not establish a continuous memory peak",
+            "mainPeakSampledBytes": 106936094,
+            "workerPeakSampledBytes": 355419472,
+            "workerBackingPeakSampledBytes": 11994469,
+            "browserPeakSampledPSSBytes": 1262368768,
+            "browserPeakSampledRSSBytes": 1563750400
+          },
+          "simulationBudgetPass": false,
+          "presentedBudgetPass": false,
+          "performancePass": false,
+          "trace": null
+        }
+      ]
+    },
+    {
+      "file": "/workspace/voidfront-private/_scratch/vf074/performance-final/ordnance-1024/benchmark.json",
+      "sha256": "5a48e13c4ce8401a447deb447201f69b44914d591933bdf7c0633d3292118c03",
+      "name": "ordnance-1024",
+      "status": {
+        "code": 0,
+        "signal": null
+      },
+      "instrumented": false,
+      "commit": "797b5589ba13386fbb72ed808c4a01c3fbfc295b",
+      "failure": null,
+      "cases": [
+        {
+          "complete": true,
+          "setup": {
+            "ships": 1024,
+            "columns": 44,
+            "rows": 24,
+            "bounds": {
+              "x": 55105.528694736844,
+              "y": 33591.074789473685,
+              "w": 31788.942610526316,
+              "h": 16817.85042105263
+            },
+            "kind": "ordnance",
+            "seed": 1048576,
+            "rules": {
+              "format": 3,
+              "fleetWarfare": "fleet-warfare-v1",
+              "stances": [
+                "balanced",
+                "balanced"
+              ],
+              "weaponFeel": "weapon-feel-v1",
+              "physics": "rigid-v2",
+              "systems": "routed-v1",
+              "spentHulks": "spent-hulks-v1",
+              "capitalAdvance": "capital-line-v1",
+              "hullDesigns": "fleet-hulls-v1",
+              "fighterBlasters": "fighter-blasters-v1",
+              "fighterSafety": "fighter-safety-v1",
+              "compactFighters": "compact-fighters-v1",
+              "catastrophe": "catastrophe-v1",
+              "exotics": "exotic-v1",
+              "effects": "effects-v4",
+              "armaments": "arsenal-v1",
+              "pacing": "heavy-v1",
+              "combat": "warship-v1",
+              "frontline": "frontline-v1",
+              "doctrine": "doctrine-v1",
+              "teamwork": "teamwork-v1",
+              "damage": "damage-v1",
+              "thrusters": true,
+              "pilots": "tactical",
+              "factionTactics": true,
+              "travel": "deliberate",
+              "art": "components",
+              "terran": {
+                "enabled": true,
+                "pointDefense": true,
+                "beams": true
+              },
+              "escalation": {
+                "enabled": true
+              },
+              "wing": {
+                "enabled": true,
+                "drones": true
+              },
+              "biters": {
+                "enabled": true
+              },
+              "components": true
+            },
+            "designCounts": [
+              [
+                "flagship",
+                4
+              ],
+              [
+                "battleship",
+                12
+              ],
+              [
+                "cruiser",
+                24
+              ],
+              [
+                "destroyer",
+                48
+              ],
+              [
+                "frigate",
+                64
+              ],
+              [
+                "bomber",
+                128
+              ],
+              [
+                "fighter",
+                232
+              ]
+            ],
+            "factions": [
+              "imperium",
+              "machine"
+            ],
+            "nukes": true,
+            "terrain": 0,
+            "preparationTicks": 0,
+            "mounts": 1632,
+            "allocatedMaterialCells": 861768,
+            "materialCells": 237444
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "auto",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Canonical CPU simulation · Rapier2D WASM",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null,
+              "execution": "worker"
+            },
+            "graphics": {
+              "preference": "auto",
+              "active": "canvas",
+              "checking": false,
+              "reason": "WebGPU could not start: No WebGPU adapter was available. Canvas 2D remains active.",
+              "errors": [
+                "No WebGPU adapter was available. Canvas 2D remains active."
+              ],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "WebGPU could not start: No WebGPU adapter was available. Canvas 2D remains active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "RIGID BODY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "Hull contacts, mass, inertia and mounted thrusters use Rapier2D. Power and ammunition follow connected rooms.",
+              "simulationBadge": "RIGID PHYSICS",
+              "simulationDetail": "Rigid-body physics · Rapier2D WASM. WebGPU rendering remains independent.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          },
+          "workloadFinal": {
+            "actors": 1028,
+            "mounts": 1632,
+            "materialCells": 237133,
+            "colliders": 7864,
+            "projectiles": 1051
+          },
+          "seconds": 15.173089722,
+          "physicalTicksPerWallSecond": 3.3612138947582504,
+          "simulationRate": 0.05602023157930424,
+          "frames": {
+            "count": 340,
+            "median": 33.399999999999636,
+            "p95": 100,
+            "p99": 133.40000000000146,
+            "max": 266.7000000000007,
+            "total": 15182.799999999997,
+            "missedBudgets": 264
+          },
+          "mainCallback": {
+            "count": 341,
+            "median": 13.799999997019768,
+            "p95": 37.900000005960464,
+            "p99": 55.3999999910593,
+            "max": 96.8999999910593,
+            "total": 5992.299999967217,
+            "missedBudgets": 130
+          },
+          "memory": {
+            "label": "Sampled JS heaps and browser process tree; sampling does not establish a continuous memory peak",
+            "mainPeakSampledBytes": 120388632,
+            "workerPeakSampledBytes": 257355272,
+            "workerBackingPeakSampledBytes": 12296981,
+            "browserPeakSampledPSSBytes": 1347869696,
+            "browserPeakSampledRSSBytes": 1649676288
+          },
+          "simulationBudgetPass": false,
+          "presentedBudgetPass": false,
+          "performancePass": false,
+          "trace": null
+        }
+      ]
+    },
+    {
+      "file": "/workspace/voidfront-private/_scratch/vf074/performance-final/terrain-1024/benchmark.json",
+      "sha256": "4e27fd514e10499d8c3a06a86a529c22cef8e15d3b7b1a668e654245fe1f6eb6",
+      "name": "terrain-1024",
+      "status": {
+        "code": 1,
+        "signal": null
+      },
+      "instrumented": false,
+      "commit": "797b5589ba13386fbb72ed808c4a01c3fbfc295b",
+      "failure": "Error: VF-SAVE[VF_SAVE_ARENA]: arena contains campaign content\nfail (blob:http://127.0.0.1:8742/84baa223-ed9a-4db8-a6c1-f628666e00b2:1989:13)\narenaError (blob:http://127.0.0.1:8742/84baa223-ed9a-4db8-a6c1-f628666e00b2:2539:36)\nvalidateDramaticState (blob:http://127.0.0.1:8742/84baa223-ed9a-4db8-a6c1-f628666e00b2:2543:143)\nvalidate (blob:http://127.0.0.1:8742/84baa223-ed9a-4db8-a6c1-f628666e00b2:3029:5)\nObject.decode (blob:http://127.0.0.1:8742/84baa223-ed9a-4db8-a6c1-f628666e00b2:3055:12)\nObject.load (blob:http://127.0.0.1:8742/84baa223-ed9a-4db8-a6c1-f628666e00b2:24536:37)\nexecute (blob:http://127.0.0.1:8742/84baa223-ed9a-4db8-a6c1-f628666e00b2:25777:40)\n    at #evaluate (file:///workspace/voidfront-private/tools/node_modules/puppeteer-core/lib/puppeteer/cdp/ExecutionContext.js:402:19)\n    at async ExecutionContext.evaluate (file:///workspace/voidfront-private/tools/node_modules/puppeteer-core/lib/puppeteer/cdp/ExecutionContext.js:288:16)\n    at async IsolatedWorld.evaluate (file:///workspace/voidfront-private/tools/node_modules/puppeteer-core/lib/puppeteer/cdp/IsolatedWorld.js:104:16)\n    at async CdpFrame.evaluate (file:///workspace/voidfront-private/tools/node_modules/puppeteer-core/lib/puppeteer/api/Frame.js:364:20)\n    at async CdpPage.evaluate (file:///workspace/voidfront-private/tools/node_modules/puppeteer-core/lib/puppeteer/api/Page.js:832:20)\n    at async file:///workspace/voidfront-private/tools/benchmark_fleet_warfare.mjs:38:2\n    at worker.onmessage (http://127.0.0.1:8742/js/53-simulation-worker.js:22:118)",
+      "cases": []
+    },
+    {
+      "file": "/workspace/voidfront-private/_scratch/vf074/performance-recovery/terrain-1024/benchmark.json",
+      "sha256": "fae3cade7448f03e5ca4e65a4e0520b59a9b92ec0b2d5ce5716340440ab27d1f",
+      "name": "terrain-1024",
+      "status": {
+        "code": 0,
+        "signal": null
+      },
+      "instrumented": false,
+      "commit": "26525462aca9de809e847f34378778621da213bc",
+      "failure": null,
+      "cases": [
+        {
+          "complete": true,
+          "setup": {
+            "ships": 1024,
+            "columns": 37,
+            "rows": 28,
+            "bounds": {
+              "x": 65000,
+              "y": 37500,
+              "w": 12000,
+              "h": 9000
+            },
+            "kind": "terrain",
+            "seed": 1048576,
+            "rules": {
+              "format": 3,
+              "fleetWarfare": "fleet-warfare-v1",
+              "stances": [
+                "balanced",
+                "balanced"
+              ],
+              "weaponFeel": "weapon-feel-v1",
+              "physics": "rigid-v2",
+              "systems": "routed-v1",
+              "spentHulks": "spent-hulks-v1",
+              "capitalAdvance": "capital-line-v1",
+              "hullDesigns": "fleet-hulls-v1",
+              "fighterBlasters": "fighter-blasters-v1",
+              "nukes": "no-nukes-v1",
+              "fighterSafety": "fighter-safety-v1",
+              "compactFighters": "compact-fighters-v1",
+              "catastrophe": "catastrophe-v1",
+              "exotics": "exotic-v1",
+              "effects": "effects-v4",
+              "armaments": "arsenal-v1",
+              "pacing": "heavy-v1",
+              "combat": "warship-v1",
+              "frontline": "frontline-v1",
+              "doctrine": "doctrine-v1",
+              "teamwork": "teamwork-v1",
+              "damage": "damage-v1",
+              "thrusters": true,
+              "pilots": "tactical",
+              "factionTactics": true,
+              "travel": "deliberate",
+              "art": "components",
+              "terran": {
+                "enabled": true,
+                "pointDefense": true,
+                "beams": true
+              },
+              "escalation": {
+                "enabled": true
+              },
+              "wing": {
+                "enabled": true,
+                "drones": true
+              },
+              "biters": {
+                "enabled": true
+              },
+              "components": true
+            },
+            "designCounts": [
+              [
+                "cruiser",
+                8
+              ],
+              [
+                "destroyer",
+                24
+              ],
+              [
+                "frigate",
+                80
+              ],
+              [
+                "fighter",
+                400
+              ]
+            ],
+            "factions": [
+              "aegis",
+              "veyra"
+            ],
+            "nukes": false,
+            "terrain": 440,
+            "preparationTicks": 1,
+            "mounts": 1472,
+            "allocatedMaterialCells": 710304,
+            "materialCells": 197664
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "auto",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Canonical CPU simulation · Rapier2D WASM",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null,
+              "execution": "worker"
+            },
+            "graphics": {
+              "preference": "auto",
+              "active": "canvas",
+              "checking": false,
+              "reason": "WebGPU could not start: No WebGPU adapter was available. Canvas 2D remains active.",
+              "errors": [
+                "No WebGPU adapter was available. Canvas 2D remains active."
+              ],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "WebGPU could not start: No WebGPU adapter was available. Canvas 2D remains active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "RIGID BODY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "Hull contacts, mass, inertia and mounted thrusters use Rapier2D. Power and ammunition follow connected rooms.",
+              "simulationBadge": "RIGID PHYSICS",
+              "simulationDetail": "Rigid-body physics · Rapier2D WASM. WebGPU rendering remains independent.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          },
+          "workloadFinal": {
+            "actors": 1024,
+            "mounts": 1472,
+            "materialCells": 197146,
+            "colliders": 6612,
+            "projectiles": 1501
+          },
+          "seconds": 15.200803255,
+          "physicalTicksPerWallSecond": 2.6314398870232596,
+          "simulationRate": 0.04385733145038769,
+          "frames": {
+            "count": 225,
+            "median": 66.59999999999854,
+            "p95": 133.29999999999927,
+            "p99": 183.29999999999927,
+            "max": 283.2999999999993,
+            "total": 15199.399999999998,
+            "missedBudgets": 219
+          },
+          "mainCallback": {
+            "count": 226,
+            "median": 27.100000008940697,
+            "p95": 75.29999999701977,
+            "p99": 93.29999999701977,
+            "max": 122.8999999910593,
+            "total": 7077.400000110269,
+            "missedBudgets": 193
+          },
+          "memory": {
+            "label": "Sampled JS heaps and browser process tree; sampling does not establish a continuous memory peak",
+            "mainPeakSampledBytes": 117651088,
+            "workerPeakSampledBytes": 347248236,
+            "workerBackingPeakSampledBytes": 14091505,
+            "browserPeakSampledPSSBytes": 1281580032,
+            "browserPeakSampledRSSBytes": 1581236224
+          },
+          "simulationBudgetPass": false,
+          "presentedBudgetPass": false,
+          "performancePass": false,
+          "trace": null
+        }
+      ]
+    },
+    {
+      "file": "/workspace/voidfront-private/_scratch/vf074/performance-recovery/damaged-1024/benchmark.json",
+      "sha256": "6270132fa1bf886e0af56bdf0efa9b1d366b4545ead8495caf472a7e7d22ce3b",
+      "name": "damaged-1024",
+      "status": {
+        "code": 0,
+        "signal": null
+      },
+      "instrumented": false,
+      "commit": "26525462aca9de809e847f34378778621da213bc",
+      "failure": null,
+      "cases": [
+        {
+          "complete": true,
+          "setup": {
+            "ships": 1024,
+            "columns": 42,
+            "rows": 25,
+            "bounds": {
+              "x": 63381.68161261363,
+              "y": 37500,
+              "w": 15236.63677477274,
+              "h": 9000
+            },
+            "kind": "mixed",
+            "seed": 1048576,
+            "rules": {
+              "format": 3,
+              "fleetWarfare": "fleet-warfare-v1",
+              "stances": [
+                "balanced",
+                "balanced"
+              ],
+              "weaponFeel": "weapon-feel-v1",
+              "physics": "rigid-v2",
+              "systems": "routed-v1",
+              "spentHulks": "spent-hulks-v1",
+              "capitalAdvance": "capital-line-v1",
+              "hullDesigns": "fleet-hulls-v1",
+              "fighterBlasters": "fighter-blasters-v1",
+              "nukes": "no-nukes-v1",
+              "fighterSafety": "fighter-safety-v1",
+              "compactFighters": "compact-fighters-v1",
+              "catastrophe": "catastrophe-v1",
+              "exotics": "exotic-v1",
+              "effects": "effects-v4",
+              "armaments": "arsenal-v1",
+              "pacing": "heavy-v1",
+              "combat": "warship-v1",
+              "frontline": "frontline-v1",
+              "doctrine": "doctrine-v1",
+              "teamwork": "teamwork-v1",
+              "damage": "damage-v1",
+              "thrusters": true,
+              "pilots": "tactical",
+              "factionTactics": true,
+              "travel": "deliberate",
+              "art": "components",
+              "terran": {
+                "enabled": true,
+                "pointDefense": true,
+                "beams": true
+              },
+              "escalation": {
+                "enabled": true
+              },
+              "wing": {
+                "enabled": true,
+                "drones": true
+              },
+              "biters": {
+                "enabled": true
+              },
+              "components": true
+            },
+            "designCounts": [
+              [
+                "cruiser",
+                8
+              ],
+              [
+                "destroyer",
+                24
+              ],
+              [
+                "frigate",
+                80
+              ],
+              [
+                "fighter",
+                400
+              ]
+            ],
+            "factions": [
+              "aegis",
+              "veyra"
+            ],
+            "nukes": false,
+            "terrain": 0,
+            "preparationTicks": 0,
+            "mounts": 1472,
+            "allocatedMaterialCells": 710304,
+            "materialCells": 197664
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "auto",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Canonical CPU simulation · Rapier2D WASM",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0,
+                "cpuTickMs": 6.9000000059604645
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null,
+              "execution": "worker"
+            },
+            "graphics": {
+              "preference": "auto",
+              "active": "canvas",
+              "checking": false,
+              "reason": "WebGPU could not start: No WebGPU adapter was available. Canvas 2D remains active.",
+              "errors": [
+                "No WebGPU adapter was available. Canvas 2D remains active."
+              ],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "WebGPU could not start: No WebGPU adapter was available. Canvas 2D remains active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "RIGID BODY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "Hull contacts, mass, inertia and mounted thrusters use Rapier2D. Power and ammunition follow connected rooms.",
+              "simulationBadge": "RIGID PHYSICS",
+              "simulationDetail": "Rigid-body physics · Rapier2D WASM. WebGPU rendering remains independent.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          },
+          "workloadFinal": {
+            "actors": 925,
+            "mounts": 1202,
+            "materialCells": 134295,
+            "colliders": 4785,
+            "projectiles": 493
+          },
+          "seconds": 15.175814277000004,
+          "physicalTicksPerWallSecond": 5.073862831643823,
+          "simulationRate": 0.08456438052740126,
+          "frames": {
+            "count": 239,
+            "median": 50,
+            "p95": 100,
+            "p99": 133.1999999999971,
+            "max": 1166.5999999999985,
+            "total": 15166,
+            "missedBudgets": 239
+          },
+          "mainCallback": {
+            "count": 240,
+            "median": 17.099999994039536,
+            "p95": 38.20000000298023,
+            "p99": 82.8999999910593,
+            "max": 1105.199999988079,
+            "total": 5838.099999830127,
+            "missedBudgets": 126
+          },
+          "memory": {
+            "label": "Sampled JS heaps and browser process tree; sampling does not establish a continuous memory peak",
+            "mainPeakSampledBytes": 98088652,
+            "workerPeakSampledBytes": 358481928,
+            "workerBackingPeakSampledBytes": 24756244,
+            "browserPeakSampledPSSBytes": 3881754624,
+            "browserPeakSampledRSSBytes": 4183535616
+          },
+          "simulationBudgetPass": false,
+          "presentedBudgetPass": false,
+          "performancePass": false,
+          "trace": null
+        }
+      ]
+    },
+    {
+      "file": "/workspace/voidfront-private/_scratch/vf074/performance-recovery/trace-1024/benchmark.json",
+      "sha256": "64a368807fa4604d97b77632dd39597979ddf32c4c63b8263ba6ff3506028084",
+      "name": "trace-1024",
+      "status": {
+        "code": 0,
+        "signal": null
+      },
+      "instrumented": true,
+      "commit": "26525462aca9de809e847f34378778621da213bc",
+      "failure": null,
+      "cases": [
+        {
+          "complete": true,
+          "setup": {
+            "ships": 1024,
+            "columns": 42,
+            "rows": 25,
+            "bounds": {
+              "x": 63381.68161261363,
+              "y": 37500,
+              "w": 15236.63677477274,
+              "h": 9000
+            },
+            "kind": "mixed",
+            "seed": 1048576,
+            "rules": {
+              "format": 3,
+              "fleetWarfare": "fleet-warfare-v1",
+              "stances": [
+                "balanced",
+                "balanced"
+              ],
+              "weaponFeel": "weapon-feel-v1",
+              "physics": "rigid-v2",
+              "systems": "routed-v1",
+              "spentHulks": "spent-hulks-v1",
+              "capitalAdvance": "capital-line-v1",
+              "hullDesigns": "fleet-hulls-v1",
+              "fighterBlasters": "fighter-blasters-v1",
+              "nukes": "no-nukes-v1",
+              "fighterSafety": "fighter-safety-v1",
+              "compactFighters": "compact-fighters-v1",
+              "catastrophe": "catastrophe-v1",
+              "exotics": "exotic-v1",
+              "effects": "effects-v4",
+              "armaments": "arsenal-v1",
+              "pacing": "heavy-v1",
+              "combat": "warship-v1",
+              "frontline": "frontline-v1",
+              "doctrine": "doctrine-v1",
+              "teamwork": "teamwork-v1",
+              "damage": "damage-v1",
+              "thrusters": true,
+              "pilots": "tactical",
+              "factionTactics": true,
+              "travel": "deliberate",
+              "art": "components",
+              "terran": {
+                "enabled": true,
+                "pointDefense": true,
+                "beams": true
+              },
+              "escalation": {
+                "enabled": true
+              },
+              "wing": {
+                "enabled": true,
+                "drones": true
+              },
+              "biters": {
+                "enabled": true
+              },
+              "components": true
+            },
+            "designCounts": [
+              [
+                "cruiser",
+                8
+              ],
+              [
+                "destroyer",
+                24
+              ],
+              [
+                "frigate",
+                80
+              ],
+              [
+                "fighter",
+                400
+              ]
+            ],
+            "factions": [
+              "aegis",
+              "veyra"
+            ],
+            "nukes": false,
+            "terrain": 0,
+            "preparationTicks": 0,
+            "mounts": 1472,
+            "allocatedMaterialCells": 710304,
+            "materialCells": 197664
+          },
+          "backends": {
+            "compute": {
+              "active": "cpu",
+              "preference": "auto",
+              "checking": false,
+              "inFlight": false,
+              "reason": "Canonical CPU simulation · Rapier2D WASM",
+              "stats": {
+                "gpuTicks": 0,
+                "cpuRecoveryTicks": 0,
+                "safetyCorrections": 0,
+                "topologyVolumes": 0,
+                "queuedCommands": 0,
+                "lastTickMs": 0,
+                "safetyScans": 0,
+                "safetyIslands": 0,
+                "safetyIslandShips": 0,
+                "safetyFallbacks": 0
+              },
+              "performanceTrial": {
+                "samples": [],
+                "decision": null,
+                "reprobing": false
+              },
+              "errors": [],
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              },
+              "device": null,
+              "execution": "worker"
+            },
+            "graphics": {
+              "preference": "auto",
+              "active": "canvas",
+              "checking": false,
+              "reason": "WebGPU could not start: No WebGPU adapter was available. Canvas 2D remains active.",
+              "errors": [
+                "No WebGPU adapter was available. Canvas 2D remains active."
+              ],
+              "secureContext": true,
+              "apiAvailable": true,
+              "stats": null,
+              "adapter": null,
+              "contextId": null,
+              "lossGuard": {
+                "count": 0,
+                "first": 0
+              }
+            },
+            "dom": {
+              "rendererStatusText": "CANVAS 2D ACTIVE",
+              "rendererBackend": "canvas",
+              "rendererDetail": "WebGPU could not start: No WebGPU adapter was available. Canvas 2D remains active.",
+              "rendererBadge": "CANVAS 2D",
+              "simulationStatusText": "RIGID BODY SIMULATION",
+              "simulationEngine": "cpu",
+              "simulationCoverage": "Hull contacts, mass, inertia and mounted thrusters use Rapier2D. Power and ammunition follow connected rooms.",
+              "simulationBadge": "RIGID PHYSICS",
+              "simulationDetail": "Rigid-body physics · Rapier2D WASM. WebGPU rendering remains independent.",
+              "simulationTests": "DEVICE TESTS NOT YET RUN"
+            }
+          },
+          "workloadFinal": {
+            "actors": 1024,
+            "mounts": 1472,
+            "materialCells": 197209,
+            "colliders": 6135,
+            "projectiles": 1282
+          },
+          "seconds": 16.025100161,
+          "physicalTicksPerWallSecond": 2.8704968791364798,
+          "simulationRate": 0.047841614652274704,
+          "frames": {
+            "count": 311,
+            "median": 33.399999999999636,
+            "p95": 116.60000000000218,
+            "p99": 383.2999999999993,
+            "max": 649.9000000000015,
+            "total": 16032.600000000002,
+            "missedBudgets": 250
+          },
+          "mainCallback": {
+            "count": 312,
+            "median": 14.599999994039536,
+            "p95": 51.30000001192093,
+            "p99": 124.1000000089407,
+            "max": 495.19999998807907,
+            "total": 6437.100000113249,
+            "missedBudgets": 116
+          },
+          "memory": {
+            "label": "Sampled JS heaps and browser process tree; sampling does not establish a continuous memory peak",
+            "mainPeakSampledBytes": 98692481,
+            "workerPeakSampledBytes": 313784800,
+            "workerBackingPeakSampledBytes": 11308859,
+            "browserPeakSampledPSSBytes": 1391407104,
+            "browserPeakSampledRSSBytes": 1720188928
+          },
+          "simulationBudgetPass": false,
+          "presentedBudgetPass": false,
+          "performancePass": false,
+          "trace": {
+            "file": "/workspace/voidfront-private/_scratch/vf074/performance-recovery/trace-1024/run-1.trace.json",
+            "eventCount": 152373,
+            "presentationSupported": true,
+            "presentedIntervalsMs": {
+              "count": 318,
+              "median": 36.18400000035763,
+              "p95": 121.76099999248981,
+              "p99": 373.90099999308586,
+              "max": 659.1089999973774,
+              "total": 16211.151999995112,
+              "missedBudgets": 300
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "renderers": [
+    {
+      "file": "_scratch/vf074/pixi/renderer.json",
+      "sha256": "c2ac985701b38b8a587fdb70551b61889a0ed17776e3fce020b20f1121c5c400",
+      "adopted": false,
+      "reason": "Adoption requires full visual acceptance, ≥20% CPU gain in both fixtures, and named-hardware GPU validation; a cloud renderer result cannot pass that gate.",
+      "cases": [
+        {
+          "name": "opening",
+          "cpu": {
+            "canvas": {
+              "count": 120,
+              "median": 52.900000005960464,
+              "p95": 115.30000001192093,
+              "p99": 128.09999999403954,
+              "max": 129.09999999403954,
+              "total": 7302.799999967217,
+              "missedBudgets": 120
+            },
+            "pixi": {
+              "count": 120,
+              "median": 25.80000001192093,
+              "p95": 75.5,
+              "p99": 235.79999999701977,
+              "max": 454.09999999403954,
+              "total": 4540.000000014901,
+              "missedBudgets": 120
+            }
+          },
+          "cpuGain": 0.34518647014575876,
+          "gpu": {
+            "count": 0,
+            "median": null,
+            "p95": null,
+            "p99": null,
+            "max": null,
+            "total": 0,
+            "missedBudgets": 0
+          },
+          "gpuTimingSupported": false,
+          "stats": {
+            "frames": 140,
+            "triangles": 48533,
+            "drawCalls": 260,
+            "sprites": 2314,
+            "textureUploads": 0,
+            "atlasMiB": 7.062294006347656,
+            "cpuSubmitMs": 81.59999999403954,
+            "atlasFlushes": 0,
+            "atlasFallbacks": 0,
+            "atlasEvictions": 0,
+            "backend": "webgl2-pixi",
+            "meshCapacity": 260
+          }
+        },
+        {
+          "name": "damaged",
+          "cpu": {
+            "canvas": {
+              "count": 120,
+              "median": 58.79999999701977,
+              "p95": 199.30000001192093,
+              "p99": 933.0999999940395,
+              "max": 1073,
+              "total": 10577.60000000894,
+              "missedBudgets": 118
+            },
+            "pixi": {
+              "count": 120,
+              "median": 40.79999999701977,
+              "p95": 116.59999999403954,
+              "p99": 1240.5,
+              "max": 7629.70000000298,
+              "total": 14845.599999979138,
+              "missedBudgets": 120
+            }
+          },
+          "cpuGain": 0.41495233323098235,
+          "gpu": {
+            "count": 0,
+            "median": null,
+            "p95": null,
+            "p99": null,
+            "max": null,
+            "total": 0,
+            "missedBudgets": 0
+          },
+          "gpuTimingSupported": false,
+          "stats": {
+            "frames": 140,
+            "triangles": 50985,
+            "drawCalls": 960,
+            "sprites": 1977,
+            "textureUploads": 0,
+            "atlasMiB": 7.3329620361328125,
+            "cpuSubmitMs": 74.79999999701977,
+            "atlasFlushes": 0,
+            "atlasFallbacks": 0,
+            "atlasEvictions": 0,
+            "backend": "webgl2-pixi",
+            "meshCapacity": 960
+          }
+        }
+      ],
+      "probeSHA256": "dcdde795a24979e029735e5b9c98b59ed48fdd74d846cb236af0fa02a501d04d"
+    },
+    {
+      "file": "_scratch/vf074/pixi-shared/renderer.json",
+      "sha256": "aaea67c429efb0e6cb477bb1de738d3a20618545ba458652406f6f5f16bce9f3",
+      "adopted": false,
+      "reason": "Adoption requires full visual acceptance, ≥20% CPU gain in both fixtures, and named-hardware GPU validation; a cloud renderer result cannot pass that gate.",
+      "cases": [
+        {
+          "name": "opening",
+          "cpu": {
+            "canvas": {
+              "count": 120,
+              "median": 61.20000000298023,
+              "p95": 122,
+              "p99": 139.90000000596046,
+              "max": 279.6000000089407,
+              "total": 8785.499999955297,
+              "missedBudgets": 120
+            },
+            "pixi": {
+              "count": 120,
+              "median": 35,
+              "p95": 74.5,
+              "p99": 94.5,
+              "max": 819.2999999970198,
+              "total": 5428.499999970198,
+              "missedBudgets": 120
+            }
+          },
+          "cpuGain": 0.389344262295082,
+          "gpu": {
+            "count": 0,
+            "median": null,
+            "p95": null,
+            "p99": null,
+            "max": null,
+            "total": 0,
+            "missedBudgets": 0
+          },
+          "gpuTimingSupported": false,
+          "stats": {
+            "frames": 140,
+            "triangles": 48533,
+            "drawCalls": 101,
+            "sprites": 2314,
+            "textureUploads": 0,
+            "atlasMiB": 16,
+            "cpuSubmitMs": 33.900000005960464,
+            "atlasFlushes": 0,
+            "atlasFallbacks": 0,
+            "atlasEvictions": 0,
+            "backend": "webgl2-pixi",
+            "atlasPages": 1,
+            "meshCapacity": 101
+          }
+        },
+        {
+          "name": "damaged",
+          "cpu": {
+            "canvas": {
+              "count": 120,
+              "median": 57.20000000298023,
+              "p95": 105.20000000298023,
+              "p99": 130.20000000298023,
+              "max": 131.5,
+              "total": 7026.999999940395,
+              "missedBudgets": 115
+            },
+            "pixi": {
+              "count": 120,
+              "median": 28.700000002980232,
+              "p95": 55.29999999701977,
+              "p99": 80.6000000089407,
+              "max": 4717.29999999702,
+              "total": 8462.800000086427,
+              "missedBudgets": 119
+            }
+          },
+          "cpuGain": 0.4743346008036772,
+          "gpu": {
+            "count": 0,
+            "median": null,
+            "p95": null,
+            "p99": null,
+            "max": null,
+            "total": 0,
+            "missedBudgets": 0
+          },
+          "gpuTimingSupported": false,
+          "stats": {
+            "frames": 140,
+            "triangles": 50985,
+            "drawCalls": 485,
+            "sprites": 1977,
+            "textureUploads": 0,
+            "atlasMiB": 16,
+            "cpuSubmitMs": 53.400000005960464,
+            "atlasFlushes": 0,
+            "atlasFallbacks": 0,
+            "atlasEvictions": 0,
+            "backend": "webgl2-pixi",
+            "atlasPages": 1,
+            "meshCapacity": 485
+          }
+        }
+      ],
+      "probeSHA256": "6fb5dcb35040d7c86e698bb742cb5ba839899ebca44baf970e0625977dce9ab1"
+    }
+  ],
+  "diagnosticReports": {
+    "initial": {
+      "file": "_scratch/vf074/performance-final/runs.json",
+      "sha256": "2ac65950b2cfcde699f80b55cb04c86dde329a252c50a9b33c28e9fdbc29ac7a",
+      "complete": false,
+      "failure": "Error: Failed performance run: terrain-1024\n    at file:///workspace/voidfront-private/tools/run_engine_performance.mjs:26:83\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"
+    },
+    "recovery": {
+      "file": "_scratch/vf074/performance-recovery/runs.json",
+      "sha256": "5e7d77800e4812e4e78d9c9adff453c3eff847a05da5adf9ef0ff220983f8e2e",
+      "complete": true,
+      "note": "Retain the invalid arena/terrain fixture attempt. Run corrected seeded campaign terrain and the two skipped workloads separately."
+    }
+  },
+  "footage": {
+    "file": "_scratch/vf074/footage-final/footage.json",
+    "sha256": "366ecf57e8bf39e2d9000a23c8a7cf3d1cecf86417777fd0a838205b57aafd17",
+    "seconds": 20,
+    "cases": [
+      {
+        "name": "before",
+        "sourceHash": "8aea3186514e9b0e4312abf135b7e0f8a812afde376f5c9d25a68e948a404d52",
+        "combatDigest": "df46acc4f8542c0f7a3e2a5f4e90b0b63dcf99ddd5eb9dc5469e6fa267a2ab9e",
+        "matchedTick": 60,
+        "initial": {
+          "tick": 60,
+          "sim": 1.0000000000000013,
+          "requestedSpeed": 30,
+          "clock": {
+            "missionSecondsPerModelSecond": 30,
+            "modelSeconds": 1.0000000000000013,
+            "missionSeconds": 30.00000000000004,
+            "viewingSpeed": 30,
+            "modelRate": 1,
+            "physicsStep": 0.016666666666666666
+          },
+          "ships": 48,
+          "roster": {
+            "0:aegis:battleship": 1,
+            "0:aegis:cruiser": 2,
+            "0:aegis:destroyer": 3,
+            "0:aegis:frigate": 4,
+            "0:aegis:fighter": 14,
+            "1:veyra:battleship": 1,
+            "1:veyra:cruiser": 2,
+            "1:veyra:destroyer": 3,
+            "1:veyra:frigate": 4,
+            "1:veyra:fighter": 14
+          }
+        },
+        "final": {
+          "tick": 1259,
+          "sim": 20.983333333333423,
+          "finite": true,
+          "clock": {
+            "missionSecondsPerModelSecond": 30,
+            "modelSeconds": 20.983333333333423,
+            "missionSeconds": 629.5000000000027,
+            "viewingSpeed": 30,
+            "modelRate": 1,
+            "physicsStep": 0.016666666666666666
+          },
+          "damage": 665,
+          "shots": 757
+        },
+        "bytes": 9665176,
+        "errors": []
+      },
+      {
+        "name": "after",
+        "sourceHash": "cd8053588b12e6a323d690124df2bb96c0ab19d0885684b72aefda9ed171fc90",
+        "combatDigest": "df46acc4f8542c0f7a3e2a5f4e90b0b63dcf99ddd5eb9dc5469e6fa267a2ab9e",
+        "matchedTick": 60,
+        "initial": {
+          "tick": 60,
+          "sim": 1.0000000000000013,
+          "requestedSpeed": 30,
+          "clock": {
+            "missionSecondsPerModelSecond": 30,
+            "modelSeconds": 1.0000000000000013,
+            "missionSeconds": 30.00000000000004,
+            "viewingSpeed": 30,
+            "modelRate": 1,
+            "physicsStep": 0.016666666666666666
+          },
+          "ships": 48,
+          "roster": {
+            "0:aegis:battleship": 1,
+            "0:aegis:cruiser": 2,
+            "0:aegis:destroyer": 3,
+            "0:aegis:frigate": 4,
+            "0:aegis:fighter": 14,
+            "1:veyra:battleship": 1,
+            "1:veyra:cruiser": 2,
+            "1:veyra:destroyer": 3,
+            "1:veyra:frigate": 4,
+            "1:veyra:fighter": 14
+          }
+        },
+        "final": {
+          "tick": 1261,
+          "sim": 21.016666666666755,
+          "finite": true,
+          "clock": {
+            "missionSecondsPerModelSecond": 30,
+            "modelSeconds": 21.016666666666755,
+            "missionSeconds": 630.5000000000026,
+            "viewingSpeed": 30,
+            "modelRate": 1,
+            "physicsStep": 0.016666666666666666
+          },
+          "damage": 666,
+          "shots": 759
+        },
+        "bytes": 7139763,
+        "errors": []
+      }
+    ]
+  },
+  "completionDiagnostic": {
+    "file": "_scratch/vf074/completion-diagnostic/completion.json",
+    "sha256": "392ebe16da6185434033c5cf110b7c65ee04afa0956a4617761cfb682ca384f0",
+    "complete": true,
+    "commit": "2c555e14d61c97db178e78a3925dd0c362e05b76",
+    "final": {
+      "tick": 1408,
+      "arena": {
+        "bounds": {
+          "h": 10886.35601723321,
+          "w": 19672.71203446642,
+          "x": 61163.64398276679,
+          "y": 36556.8219913834
+        },
+        "completedAt": null,
+        "map": "open-space",
+        "version": 3,
+        "winner": null
+      },
+      "sha256": "816f2cd59d4c4d105d77dcfff0db7a2b8a9873b70c35053b72ea24f54d56a977"
+    },
+    "lastStatus": {
+      "tick": 1408,
+      "sim": 23.466666666666615,
+      "rng": 4054247298,
+      "arena": {
+        "bounds": {
+          "h": 10886.35601723321,
+          "w": 19672.71203446642,
+          "x": 61163.64398276679,
+          "y": 36556.8219913834
+        },
+        "completedAt": null,
+        "map": "open-space",
+        "version": 3,
+        "winner": null,
+        "alive": [
+          369,
+          594
+        ],
+        "combatants": [
+          246,
+          457
+        ],
+        "resolving": false
+      }
+    },
+    "note": "Paid replay passed the live-publication stop with both fleets still fighting; normal victory does not explain it."
+  },
+  "remaining": [
+    "Complete the minimal presentation projection and migrate all rich-mirror consumers.",
+    "Convert retained JavaScript kernel/orchestration internals and legacy dependencies into strict typed modules.",
+    "Replace compatibility control IDs with configuration-only system dependencies.",
+    "Migrate measured authoritative hot data to ordered reusable stores; the ordered-store utility alone is not that migration.",
+    "Resolve publication/simulation costs and investigate regressions above five percent before selecting a new default.",
+    "Pass renderer presentation, CPU and GPU adoption gates; Pixi experiments were rejected.",
+    "Complete two sustained runs of the final backend without early termination.",
+    "Qualify all presented-frame, real-time-progress, CPU, GPU and retained-memory budgets on the named reference hardware.",
+    "Preserve and separately resolve inherited legacy fresh/restore and Rust WASM name-metadata failures."
+  ]
 }

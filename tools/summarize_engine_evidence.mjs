@@ -8,6 +8,7 @@ import {profiles} from './test-manifest.mjs';
 const root=process.env.VF_EVIDENCE_ROOT||'_scratch/vf074';
 const read=file=>JSON.parse(fs.readFileSync(file,'utf8'));
 const proof=file=>({file,sha256:sha256(fs.readFileSync(file))});
+const distribution=values=>{const {missedBudgets,total,...rest}=summary(values);return rest;};
 function latest(profile){
  const runs='_scratch/vf059/test-runs';
  for(const entry of fs.readdirSync(runs).sort().reverse()){
@@ -27,10 +28,10 @@ assert.equal(pairs.complete,true);assert.ok(pairs.runs>=5);assert.equal(pairs.ca
 const profileFile=path.join(root,'profile-final/milestone.json'),profile=read(profileFile);
 assert.equal(profile.fullStateExact,true);
 const materialFile=stepFile('material-transport','material-transport.json'),material=read(materialFile);
-const materialStats=name=>{const rows=material.rows.filter(r=>r.name===name);return{pairs:rows.length,bindings:summary(rows.map(r=>r.bindings)),retainedHeapBytes:summary(rows.map(r=>r.retainedHeapBytes)),retainedArrayBufferBytes:summary(rows.map(r=>r.retainedArrayBufferBytes))};};
+const materialStats=name=>{const rows=material.rows.filter(r=>r.name===name);return{pairs:rows.length,bindings:distribution(rows.map(r=>r.bindings)),retainedHeapBytes:distribution(rows.map(r=>r.retainedHeapBytes)),retainedArrayBufferBytes:distribution(rows.map(r=>r.retainedArrayBufferBytes))};};
 const legacy=[1,2].map(format=>{const file=path.join(root,'oracle-format'+format+'-complete/oracle-parity.json'),r=read(file);assert.equal(r.complete,true);return{...proof(file),format,designs:r.designs,exactAgainstRespectiveFrozenRuntime:r.cases.every(c=>c.exact&&c.restoreExact),inheritedFreshRestoreDifferences:r.cases.filter(c=>c.inheritedFreshRestoreDifference).map(c=>c.factions)};});
 const lifecycle=['lifecycle-main-final','lifecycle-worker-fixed','lifecycle-worker-final'].filter(name=>fs.existsSync(path.join(root,name,'lifecycle.json'))).map(name=>{
- const file=path.join(root,name,'lifecycle.json'),r=read(file);return{...proof(file),complete:r.complete,execution:r.execution,cycles:r.cycles.length,commit:r.provenance.commit,memlab:r.memlab,finalHeap:r.finalHeap,retainedMainHeapBytes:summary(r.cycles.map(c=>c.main?.usedSize)),retainedWorkerHeapBytes:summary(r.cycles.map(c=>c.worker?.usedSize))};
+ const file=path.join(root,name,'lifecycle.json'),r=read(file);return{...proof(file),complete:r.complete,execution:r.execution,cycles:r.cycles.length,commit:r.provenance.commit,memlab:r.memlab,finalHeap:r.finalHeap,retainedMainHeapBytes:distribution(r.cycles.map(c=>c.main?.usedSize)),retainedWorkerHeapBytes:distribution(r.cycles.map(c=>c.worker?.usedSize))};
 });
 const stability=['stability-legacy','stability-packet','stability-packet-v3','stability-final'].map(name=>{
  const file=path.join(root,name,'benchmark.json'),r=read(file);return{...proof(file),commit:r.commit,instrumented:r.instrumented,size:r.size,failure:r.failure??null,cases:r.cases.map(c=>{
@@ -58,8 +59,8 @@ const result={
  materialStorage:{...proof(materialFile),label:material.label,prior:materialStats('prior'),candidate:materialStats('candidate')},
  lifecycle,stability,workloads,renderers,
  diagnosticReports:{initial:{...proof(performanceFile),complete:performance.complete,failure:performance.failure??null},recovery:recovery?{...proof(recoveryFile),complete:recovery.complete,note:'Retain the invalid arena/terrain fixture attempt. Run corrected seeded campaign terrain and the two skipped workloads separately.'}:null},
- footage:{...proof(footageFile),seconds:footage.seconds,cases:footage.cases.map(c=>({name:c.name,sourceHash:c.sourceHash,combatDigest:c.combatDigest,matchedTick:c.matchedTick,initial:c.initial,final:c.final,bytes:c.bytes,errors:c.errors}))},
- completionDiagnostic:fs.existsSync(completionFile)?{...proof(completionFile),...read(completionFile)}:null,
+ footage:{...proof(footageFile),seconds:footage.seconds,cases:footage.cases.map(c=>({name:c.name,sourceHash:c.sourceHash,combatDigest:c.combatDigest,matchedTick:c.matchedTick,initial:{tick:c.initial.tick,sim:c.initial.sim,requestedSpeed:c.initial.requestedSpeed,clock:c.initial.clock,ships:c.initial.ships,roster:c.initial.roster},final:c.final,bytes:c.bytes,errors:c.errors}))},
+ completionDiagnostic:fs.existsSync(completionFile)?{...proof(completionFile),complete:read(completionFile).complete,commit:read(completionFile).provenance.commit,final:read(completionFile).final,lastStatus:read(completionFile).samples.at(-1),note:'Paid replay passed the live-publication stop with both fleets still fighting; normal victory does not explain it.'}:null,
  remaining:[
   'Complete the minimal presentation projection and migrate all rich-mirror consumers.',
   'Convert retained JavaScript kernel/orchestration internals and legacy dependencies into strict typed modules.',
