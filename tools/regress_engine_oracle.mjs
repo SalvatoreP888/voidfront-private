@@ -29,16 +29,27 @@ try{
  for(let index=0;index<factions.length;index+=2){
   const a=factions[index],b=factions[index+1]||a;
   const config=await baseline.evaluate(({a,b,format})=>{const g=vf(),rules={...g.__v3.defaultRules(),format};if(format===3){Object.assign(rules,{physics:VFLivingPhysics.VERSION,systems:VFShipSystems.VERSION,components:true,catastrophe:VFDestruction.VERSION,weaponFeel:VFWeaponFeel.VERSION,fleetWarfare:VFFleetBalance.VERSION,effects:'effects-v4',stances:['balanced','balanced']});delete rules.hullEndurance;}if(format<3){delete rules.fleetWarfare;delete rules.stances;rules.effects=format===2?'effects-v3':'effects-v2';if(format===1){delete rules.weaponFeel;delete rules.hullEndurance;}else{rules.weaponFeel='weapon-feel-v1';rules.hullEndurance='progressive-hull-v1';}}return{...g.__v3.configuration(),rules,map:'open-space',defender:a.key,attacker:b.key,seed:74074,production:false,reinforceDefender:false,reinforceAttacker:false,scene:{version:1,formation:'line',distance:1000,teams:[a,b].map(f=>f.classes.map(type=>({blueprint:g.__shipyard.presetForRules(f.key,type,rules),count:1})))}};},{a,b,format});
+  const playerDesigns=format===3&&index===0?await baseline.evaluate(config=>config.scene.teams.map(team=>{
+   const blueprint=structuredClone(team.find(row=>row.blueprint.shipClass==='frigate').blueprint),weapon=blueprint.parts.find(part=>VFComponents.weapons[part.kind]);
+   if(!weapon)throw Error('Player fixture requires an installed weapon.');blueprint.name='Custom oracle '+blueprint.faction;weapon.rotation=((weapon.rotation||0)+2)%4;
+   const valid=vf().__shipyard.validate(blueprint);if(!valid.valid)throw Error(valid.errors.join(' '));return blueprint;
+  }),config):[];
+  for(let team=0;team<playerDesigns.length;team++)config.scene.teams[team].push({blueprint:playerDesigns[team],count:1});
   const initial=[];for(const page of [baseline,candidate])initial.push(await page.evaluate(async config=>{await vf().__v3.start(config);vf().__studio.pause(true);return vf().__v3.capture();},config));
   compare(initial[0],initial[1],a.key+'/'+b.key+' initialization');
   for(const page of [baseline,candidate])await page.evaluate(save=>__engineOracleWorker.load(save),initial[0]);
-  const row={factions:[a.key,b.key],designs:config.scene.teams.map(t=>t.length),checkpoints:[]};report.cases.push(row);
+  const row={factions:[a.key,b.key],designs:config.scene.teams.map(t=>t.length),playerDesigns,checkpoints:[]};report.cases.push(row);
   for(const ticks of [60,180]){
    const expected=await baseline.evaluate(async ticks=>{vf().__test.step(ticks);await __engineOracleWorker.advance(ticks);await __engineOracleWorker.snapshot();return{main:await vf().__v3.capture(),worker:await __engineOracleWorker.capture()};},ticks);
    const actual=await candidate.evaluate(async ticks=>{vf().__test.step(ticks);await __engineOracleWorker.advance(ticks);await __engineOracleWorker.snapshot();return{main:await vf().__v3.capture(),worker:await __engineOracleWorker.capture()};},ticks);
    compare(expected.main,actual.main,a.key+'/'+b.key+' main');compare(expected.worker,actual.worker,a.key+'/'+b.key+' worker');
    const mainHash=sha256(serial(expected.main)),workerHash=sha256(serial(expected.worker));if(mainHash!==workerHash){assert(format<3,'Format-3 main/worker must match the same complete future.');row.inheritedFreshRestoreDifference=true;}
    row.checkpoints.push({tick:expected.main.savedAt.tick,sha256:mainHash,workerSHA256:workerHash});persist();
+   if(ticks===60&&playerDesigns.length){
+    const action=await baseline.evaluate(()=>{const b=vf().__test.state().ships.find(b=>b.alive&&b.team===0&&b.type==='frigate');return{id:b.id,x:b.x,y:b.y,radius:b.r*.42};});
+    for(const page of [baseline,candidate])await page.evaluate(async a=>{const g=vf();g.__test.select(a.id);g.__test.orderAt(a.x+250,a.y+150);g.__test.cutAt(a.x,a.y,a.radius);await __engineOracleWorker.call('command','orderAt',[a.x+250,a.y+150],[a.id]);await __engineOracleWorker.call('command','cutAt',[a.x,a.y,a.radius],[a.id]);},action);
+    row.controlledDamage=action;
+   }
   }
   const save=await baseline.evaluate(()=>vf().__v3.capture());
   const restored=[];for(const page of [baseline,candidate])restored.push(await page.evaluate(async save=>{try{await vf().__v3.load(save);return{ok:true};}catch(e){return{ok:false,message:e.message};}},save));
@@ -51,5 +62,5 @@ try{
   compare(resumed.main,continued.main,a.key+'/'+b.key+' restored main');compare(resumed.worker,continued.worker,a.key+'/'+b.key+' restored worker');
   row.continuationSHA256=sha256(serial(resumed.main));row.workerContinuationSHA256=sha256(serial(resumed.worker));row.exact=true;row.restoreExact=true;if(row.inheritedFreshRestoreDifference)console.log('INHERITED legacy fresh/restore difference: '+a.key+'/'+b.key+'; each candidate runtime matches its frozen counterpart.');persist();console.log('PASS frozen oracle '+a.key+'/'+b.key+' ('+row.designs.join('+')+' designs): main, worker, publication and restore'+(row.fixedInheritedRestore?' (fixed inherited validator; compared to uninterrupted oracle)':''));
  }
- for(const p of pages)report.errors.push(...p.errors);assert.deepEqual(report.errors,[]);report.designs=factions.reduce((n,f)=>n+f.classes.length,0);report.complete=true;persist();
+ for(const p of pages)report.errors.push(...p.errors);assert.deepEqual(report.errors,[]);report.designs=factions.reduce((n,f)=>n+f.classes.length,0);report.customDesigns=report.cases.reduce((n,row)=>n+row.playerDesigns.length,0);report.complete=true;persist();
 }catch(error){report.failure=error.stack;persist();throw error;}finally{await browser.close();await new Promise(resolve=>server.close(resolve));}

@@ -232,6 +232,7 @@ const engine = [
   node('engine-boundary','tools/regress_engine_boundary.cjs'),
   node('frame-packet','tools/regress_frame_packet.cjs'),
   node('presentation-contract','tools/regress_presentation_contract.cjs'),
+  node('material-transport','tools/regress_material_transport.cjs'),
   node('renderer-storage','tools/regress_renderer_storage.cjs'),
   node('fleet-save-timing','tools/regress_fleet_save_timing.cjs'),
   browser('engine-worker-packet','tools/regress_simulation_worker.mjs',{env:{VF_FLEET_TRANSPORT:'packet-v2'}}),

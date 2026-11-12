@@ -1,4 +1,4 @@
-/** Presentation protocol v2. Material/assets are registered once, numeric
+/** Presentation protocol v3. Material/assets are registered once, numeric
  * updates use recycled Float64 storage, and live records are walked by a flat
  * field program. Unlike the old recursive world encoder, references to an
  * existing record never rescan that record or its immutable descendants. */
@@ -10,13 +10,14 @@ interface Row {
  revision:unknown; seen:number; refs:number;
  fields:Map<string,unknown>; edges:Map<string,number>; bytes?:ArrayLike<number>;
  layout?:{keys:string[];codes:number[];values:unknown[];present:boolean[];columns:number[]};
- bindings:number[];typedColumns?:Uint32Array;
+ bindings:number[];
+ spareColumns?:Map<string,number>;
  shell?:boolean; shellLength?:number;
  sourceGeneration?:unknown;
  stamped?:boolean; stamp?:unknown; nextStamp?:unknown; refresh?:boolean;
 }
 export interface FramePacket {
- version:2; generation:number; frame:number; root:number;
+ version:2|3; generation:number; frame:number; root:number;
  created:unknown[][]; sets:unknown[][]; deleted:number[][]; removed:number[];
  dictionary:[number,string][]; numbers:ArrayBuffer; count:number;
  bindings:[number,number,number][];
@@ -48,9 +49,10 @@ export function encoder({omitUndefined=false,generation=1}: {omitUndefined?:bool
  function key(k:string){if(/^(0|[1-9]\d*)$/.test(k))return-Number(k)-1;let id=keys.get(k);if(id===undefined){id=++keySerial;keys.set(k,id);dictionary.push([id,k]);}return id;}
  function numeric(row:Row,k:string|number,value:number,column=0){
   if(!column){column=freeColumns.pop()??nextColumn++;bindings.push([column,row.id,typeof k==='number'?k:key(k)]);row.bindings.push(column);}
-  if(count+2>numbers.length){const larger=new Float64Array(Math.max(4096,numbers.length*2));larger.set(numbers.subarray(0,count));buffer=larger.buffer;numbers=larger;}
+  reserve(2);
   numbers[count++]=column;numbers[count++]=value;return column;
  }
+ function reserve(size:number){if(count+size>numbers.length){const larger=new Float64Array(Math.max(count+size,4096,numbers.length*2));larger.set(numbers.subarray(0,count));buffer=larger.buffer;numbers=larger;}}
  function release(id:number){const row=nodes.get(id);if(!row)return;row.refs--;if(row.stable&&row.refs===0){nodes.delete(id);removed.push(id);for(const column of row.bindings)retiredColumns.push(column);for(const child of row.edges.values())release(child);}}
  function edge(row:Row,k:string,id:number){const old=row.edges.get(k);if(old===id)return;const child=nodes.get(id);if(child)child.refs++;row.edges.set(k,id);if(old!==undefined)release(old);}
  function clearEdge(row:Row,k:string){const old=row.edges.get(k);if(old!==undefined){row.edges.delete(k);release(old);}}
@@ -93,8 +95,11 @@ export function encoder({omitUndefined=false,generation=1}: {omitUndefined?:bool
   if(row.shell)row.shellLength=object.length as number;
   if(typed[row.kind]){
    const array=object as unknown as ArrayLike<number>,bytes=row.bytes as unknown as {[index:number]:number};
-   const columns=row.typedColumns??(row.typedColumns=new Uint32Array(array.length));
-   for(let i=0;i<array.length;i++){const v=array[i] as number;if(!Object.is(v,bytes[i])){columns[i]=numeric(row,-i-1,v,columns[i]);bytes[i]=v;}}return;
+   // A damaged voxel must not create a persistent decoder column. Negative
+   // record IDs introduce one sparse block: [-node, count, index, value, ...].
+   let block=-1,changed=0;
+   for(let i=0;i<array.length;i++){const v=array[i] as number;if(!Object.is(v,bytes[i])){if(block<0){reserve(2);block=count;numbers[count++]=-row.id;numbers[count++]=0;}reserve(2);numbers[count++]=i;numbers[count++]=v;bytes[i]=v;changed++;}}
+   if(block>=0)numbers[block+1]=changed;return;
   }
   if(row.kind==='map'||row.kind==='set'){
    const entries:unknown[]=[];let index=0;
@@ -108,8 +113,8 @@ export function encoder({omitUndefined=false,generation=1}: {omitUndefined?:bool
   if(!layout||layout.keys.length!==properties.length||properties.some((k,i)=>k!==layout?.keys[i])){
    const previous=layout,old=new Map(previous?.keys.map((k,i)=>[k,i]));
    layout={keys:properties,codes:properties.map(key),values:new Array(properties.length),present:new Array(properties.length).fill(false),columns:new Array(properties.length).fill(0)};
-   for(let i=0;i<properties.length;i++){const prior=old.get(properties[i] as string);if(prior!==undefined&&previous){layout.values[i]=previous.values[prior];layout.present[i]=previous.present[prior] as boolean;layout.columns[i]=previous.columns[prior] as number;}}
-   if(previous)for(const k of previous.keys)if(k!=='length'&&!own(object,k)){deleted.push([row.id,key(k)]);clearEdge(row,k);}
+   for(let i=0;i<properties.length;i++){const k=properties[i] as string,prior=old.get(k);if(prior!==undefined&&previous){layout.values[i]=previous.values[prior];layout.present[i]=previous.present[prior] as boolean;layout.columns[i]=previous.columns[prior] as number;}else layout.columns[i]=row.spareColumns?.get(k)||0;}
+   if(previous)for(let i=0;i<previous.keys.length;i++){const k=previous.keys[i] as string;if(k!=='length'&&!own(object,k)){deleted.push([row.id,key(k)]);clearEdge(row,k);const column=previous.columns[i];if(column)(row.spareColumns??=new Map()).set(k,column);}}
    row.layout=layout;
   }
   for(let slot=0;slot<properties.length;slot++){
@@ -136,33 +141,36 @@ export function encoder({omitUndefined=false,generation=1}: {omitUndefined?:bool
   const dead:Row[]=[];for(const row of nodes.values())if(!row.stable&&row.seen!==frame)dead.push(row);
   for(const row of dead){if(!nodes.delete(row.id))continue;removed.push(row.id);for(const column of row.bindings)retiredColumns.push(column);for(const child of row.edges.values())release(child);}
   for(const column of retiredColumns)freeColumns.push(column);retiredColumns.length=0;lastBytes=Math.max(32768,2**Math.ceil(Math.log2(Math.max(1,count*8))));
-  const packet:FramePacket={version:2,generation,frame,root:rootId,created,sets,deleted,removed,dictionary,bindings,numbers:buffer,count};
+  const packet:FramePacket={version:3,generation,frame,root:rootId,created,sets,deleted,removed,dictionary,bindings,numbers:buffer,count};
   return{packet,transfer:[buffer,...transfers]};
  }
  function diagnostic(){const groups=new Map<string,{count:number;fields:number;example:string[]}>();for(const row of work){const keys=row.layout?.keys||[],shape=row.kind+':'+keys.slice(0,8).join(','),g=groups.get(shape)||{count:0,fields:0,example:keys.slice(0,30)};g.count++;g.fields+=keys.length;groups.set(shape,g);}return [...groups].map(([shape,row])=>({shape,...row})).sort((a,b)=>b.fields-a.fields).slice(0,30);}
- return{encode,recycle,reset,stamp,diagnostic,status:()=>({version:2,generation,nodes:nodes.size,keys:keys.size,buffers:pool.length,fieldsRead,numericBytes:count*8})};
+ return{encode,recycle,reset,stamp,diagnostic,status:()=>({version:3,generation,nodes:nodes.size,keys:keys.size,buffers:pool.length,fieldsRead,scalarColumns:nextColumn-1,freeColumns:freeColumns.length,numericBytes:count*8})};
 }
 export function decoder(){
  let nodes=new Map<number,Source>(),keys=new Map<number,string>(),generation=0,frame=0;
- const columns:([Source,string]|undefined)[]=[],owners=new Map<number,number[]>();
- function reset(){nodes.clear();keys.clear();columns.length=0;owners.clear();generation=0;frame=0;}
+ const targets:(Source|undefined)[]=[],properties:(string|number|undefined)[]=[],owners=new Map<number,number[]>();
+ function reset(){nodes.clear();keys.clear();targets.length=0;properties.length=0;owners.clear();generation=0;frame=0;}
  const key=(k:number)=>k<0?String(-k-1):keys.get(k) as string;
  function value(v:unknown):unknown{
   if(Array.isArray(v)&&v[0]==='r'){if(!nodes.has(v[1]))throw Error('Unknown presentation reference.');return nodes.get(v[1]);}
   return Array.isArray(v)&&v[0]==='u'?undefined:v;
  }
  function apply(packet:FramePacket){
-  if(packet.version!==2)throw Error('Unsupported presentation packet.');
+  if(packet.version!==2&&packet.version!==3)throw Error('Unsupported presentation packet.');
   if(packet.generation!==generation){if(packet.frame!==1)throw Error('Missing first presentation packet.');reset();generation=packet.generation;}
   if(packet.frame!==frame+1)throw Error('Presentation packets must be applied in order.');frame=packet.frame;
   for(const [id,name]of packet.dictionary)keys.set(id,name);
   for(const row of packet.created){const [id,kind,length,buffer]=row as [number,string,number,ArrayBuffer];if(nodes.has(id))throw Error('Duplicate presentation identity.');const type=typed[kind];nodes.set(id,(type?new type(buffer,0,length):kind==='array'?[]:kind==='map'?new Map():kind==='set'?new Set():{}) as Source);}
   for(const [id,k,v]of packet.sets as [number,number,unknown][]){const object=nodes.get(id) as Source;if(k===0){(object as unknown as Map<unknown,unknown>).clear();for(const entry of v as unknown[])if(object instanceof Map){const pair=entry as unknown[];object.set(value(pair[0]),value(pair[1]));}else(object as unknown as Set<unknown>).add(value(entry));}else object[key(k)]=value(v);}
-  for(const [column,id,k]of packet.bindings){columns[column]=[nodes.get(id) as Source,key(k)];let list=owners.get(id);if(!list){list=[];owners.set(id,list);}list.push(column);}
-  const numbers=new Float64Array(packet.numbers);if(packet.count%2||packet.count>numbers.length)throw Error('Invalid presentation numeric payload.');
-  for(let i=0;i<packet.count;i+=2){const binding=columns[numbers[i] as number];if(!binding)throw Error('Unknown numeric column.');const [object,k]=binding;object[k]=numbers[i+1];if(k==='version'&&object.top)object.dirty=true;}
-  for(const [id,k]of packet.deleted){const object=nodes.get(id as number);if(object)delete object[key(k as number)];}for(const id of packet.removed){nodes.delete(id);for(const column of owners.get(id)||[])columns[column]=undefined;owners.delete(id);}
+  for(const [column,id,k]of packet.bindings){targets[column]=nodes.get(id);properties[column]=k<0?-k-1:keys.get(k);let list=owners.get(id);if(!list){list=[];owners.set(id,list);}list.push(column);}
+  const numbers=new Float64Array(packet.numbers);if(!Number.isSafeInteger(packet.count)||packet.count<0||packet.count%2||packet.count>numbers.length)throw Error('Invalid presentation numeric payload.');
+  for(let i=0;i<packet.count;i+=2){const token=numbers[i] as number;
+   if(token<0){const object=nodes.get(-token),changed=numbers[i+1] as number;if(packet.version!==3||!object||!ArrayBuffer.isView(object)||!Number.isSafeInteger(changed)||changed<0||i+2+changed*2>packet.count)throw Error('Invalid sparse material block.');const array=object as unknown as {[index:number]:number;length:number};for(let n=0;n<changed;n++){const index=numbers[i+2+n*2] as number;if(!Number.isSafeInteger(index)||index<0||index>=array.length)throw Error('Invalid sparse material index.');array[index]=numbers[i+3+n*2] as number;}i+=changed*2;continue;}
+   const object=targets[token],k=properties[token];if(!object||k===undefined)throw Error('Unknown numeric column.');object[k]=numbers[i+1];if(k==='version'&&object.top)object.dirty=true;
+  }
+  for(const [id,k]of packet.deleted){const object=nodes.get(id as number);if(object)delete object[key(k as number)];}for(const id of packet.removed){nodes.delete(id);for(const column of owners.get(id)||[]){targets[column]=undefined;properties[column]=undefined;}owners.delete(id);}
   return nodes.get(packet.root);
  }
- return{apply,reset,status:()=>({version:2,generation,frame,nodes:nodes.size,keys:keys.size})};
+ return{apply,reset,status:()=>({version:3,generation,frame,nodes:nodes.size,keys:keys.size,scalarColumns:targets.length})};
 }

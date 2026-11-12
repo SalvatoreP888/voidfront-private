@@ -7,7 +7,7 @@
   source maps, dependency catalogues and reproducible source manifests.
 - Add reusable Float64 presentation packets, retained asset revisions,
   cold selected-ship inspection and explicit world/worker disposal. Keep this
-  transport selectable with `?transport=packet-v2` while performance gates
+  transport selectable with `?transport=packet-v3` while performance gates
   remain open; the established transport stays the default.
 - Reuse routed-power network records, ordered store queries, physics integration
   scratch records and graphics state without changing combat arithmetic or the

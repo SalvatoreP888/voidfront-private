@@ -11,7 +11,7 @@ goldens and earlier evidence are unchanged.
 This pass implements the maintained simulation/host boundary, safe cache and
 allocation improvements, reproducible evidence tooling and experimental reusable
 transport and WebGL2 rendering paths. **The full performance contract is not
-met.** The new packet transport remains opt-in (`?transport=packet-v2`) and Pixi
+met.** The new packet transport remains opt-in (`?transport=packet-v3`) and Pixi
 is excluded from the production bundle. The existing transport, Canvas fallback,
 naval timescale and combat rules remain available.
 
@@ -39,7 +39,7 @@ No responsive-renderer or accelerated-stepping result is labeled a 60 FPS pass.
   Fresh worker worlds no longer require a duplicate fleet and solver on the UI.
   Failed replacements preserve the previous host; closed hosts release ports,
   handlers, timers, simulation memory and packet references.
-- Packet v2 uses recycled Float64 transport columns, prebound decode targets,
+- Packet v3 uses recycled Float64 transport columns, prebound decode targets,
   stable asset registration, hull revisions, explicit generations and reliable
   acknowledged failure events. Authoritative arrays are never detached. Detailed
   selected-ship systems use a cold RPC instead of reports for every ship.
@@ -59,11 +59,12 @@ No responsive-renderer or accelerated-stepping result is labeled a 60 FPS pass.
 
 ## Measurements and decisions
 
-Five alternating, unprofiled paired comparisons used the same paid 1,024-ship
+The initial protocol-2 experiment used five alternating, unprofiled paired
+comparisons of the same paid 1,024-ship
 checkpoint. Every final full save, RNG and solver state matched. These include
 RPC/transfer/decode costs and are throughput diagnostics, not display FPS.
 
-| Pooled diagnostic | Frozen baseline | Packet candidate |
+| Pooled diagnostic | Frozen baseline | Protocol-2 candidate |
 | --- | ---: | ---: |
 | Step RPC median | 135.7 ms | 121.2 ms |
 | Snapshot RPC median | 227.3 ms | 197.4 ms |
@@ -72,7 +73,7 @@ RPC/transfer/decode costs and are throughput diagnostics, not display FPS.
 
 Large pair-to-pair variation and the slightly worse pooled tail prevent a
 reliable overall improvement claim. Snapshot scans/allocations have decreased,
-but publication remains far above 1 ms. **That is why packet v2 is not the
+but publication remains far above 1 ms. **That is why packet v3 is not the
 production default.** Raw per-pair arrays remain in the evidence package.
 
 A separate 60-tick instrumented diagnostic retained all 1,024 firing ships and
@@ -98,11 +99,26 @@ as a rejected experiment; it is not the maintained renderer probe or shipping
 backend. The established renderer's existing shared atlas remains in use.
 
 
+The 15-minute damaged-fleet run exposed excessive retained material bindings in
+the first compact protocol. Protocol 3 now sends sparse cell-change blocks in
+the same recycled frame buffer, without a decoder binding or an index column
+for each damaged voxel. Scalar decode targets use parallel storage, and a
+removed/readded scalar reuses its existing binding. The old `packet-v2` selector
+remains an alias; full saves and combat rules do not change.
+
+Five paired explicit-GC storage trials changed 131,072 material cells. Median
+retained JS heap fell from about 15.97 MB to 0.094 MB, while retained array-buffer
+storage fell from 6.32 MB to 3.18 MB. Every resulting material byte matched.
+This synthetic result isolates the storage fix; it is not an end-to-end game
+speedup or a hardware qualification. A separate sustained protocol-3 run follows
+the original legacy/protocol-2 runs; their raw failures remain retained.
+
 ## Correctness, memory and compatibility
 
 The independent frozen-oracle harness covers all 26 factions and 226 stock
 designs at initialization and matched ticks, including complete saves, RNG,
-Rapier state, publication and resumed futures. Existing targeted worker, living
+Rapier state, publication and resumed futures. Two custom designs, acknowledged
+manual movement and controlled structural cuts extend the first format-3 case. Existing targeted worker, living
 physics, turret/workspace, portable and renderer comparisons accompany it.
 Final suite results and additional long-run measurements are recorded in
 `docs/evidence/VF074_ENGINE_RESULTS.json` after completion.
@@ -147,10 +163,10 @@ node tools/serve.mjs 8742
 Run browser commands one at a time, with `CHROME_BIN` pointing to Chrome:
 
 ```sh
-VF_FLEET_TRANSPORT=packet-v2 node tools/regress_simulation_worker.mjs
-VF_FLEET_TRANSPORT=packet-v2 node tools/regress_engine_oracle.mjs
+VF_FLEET_TRANSPORT=packet-v3 node tools/regress_simulation_worker.mjs
+VF_FLEET_TRANSPORT=packet-v3 node tools/regress_engine_oracle.mjs
 node tools/benchmark_engine_pairs.mjs
-VF_FLEET_TRANSPORT=packet-v2 node tools/regress_engine_lifecycle.mjs
+VF_FLEET_TRANSPORT=packet-v3 node tools/regress_engine_lifecycle.mjs
 VF_LIFECYCLE_EXECUTION=main node tools/regress_engine_lifecycle.mjs
 node tools/build_pixi_probe.mjs
 node tools/benchmark_render_backends.mjs
@@ -163,7 +179,7 @@ VF_FLEET_SHIPS=2048 VF_FLEET_SECONDS=900 VF_FLEET_RUNS=2 node tools/benchmark_fl
 ```
 
 Use distinct `VF_EVIDENCE_DIR` directories. Test both transports explicitly;
-`VF_FLEET_TRANSPORT=packet-v2` selects the candidate in the benchmark. Set
+`VF_FLEET_TRANSPORT=packet-v3` selects the candidate in the benchmark. Set
 `VF_FLEET_TRACE=1` for a separate diagnostic trace, or `VF_FLEET_PROFILE=1` for a
 CPU profile. Keep these separate from unprofiled paired runs. Missing actual
 presentation feedback or GPU duration is reported as unavailable and cannot

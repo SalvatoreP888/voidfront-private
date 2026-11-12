@@ -16,4 +16,7 @@ e.reset();frame=send();assert.equal(frame.ships[0].x,101);
 const generation=d.status().generation;assert(generation>1);
 for(let i=0;i<200;i++){v.ships=[{id:i,x:i,model:{blueprint:{parts:[{kind:'armor'}]}}}];send();}
 assert(e.status().nodes<20,'Replaced assets retire with their last owner.');assert(d.status().nodes<20);
-console.log('PASS packet-v2 generation, ordering, immutable scan, material revision and asset lifetime');
+const churnEncoder=W.encoder(),churnDecoder=W.decoder(),record={x:0};
+for(let i=0;i<1000;i++)for(const present of [true,false]){if(present)record.transient=i;else delete record.transient;const f=churnEncoder.encode(record),packet=structuredClone(f.packet,{transfer:f.transfer}),view=churnDecoder.apply(packet);churnEncoder.recycle(packet.numbers);assert.equal(Object.hasOwn(view,'transient'),present);}
+assert(churnEncoder.status().scalarColumns<8,'A deleted/readded scalar reuses its original binding.');
+console.log('PASS packet-v3 generation, ordering, immutable scan, material revision and asset lifetime');

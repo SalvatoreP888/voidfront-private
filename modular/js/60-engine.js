@@ -110,15 +110,18 @@ var VFEngine = (() => {
         bindings.push([column, row.id, typeof k === "number" ? k : key(k)]);
         row.bindings.push(column);
       }
-      if (count + 2 > numbers.length) {
-        const larger = new Float64Array(Math.max(4096, numbers.length * 2));
+      reserve(2);
+      numbers[count++] = column;
+      numbers[count++] = value2;
+      return column;
+    }
+    function reserve(size) {
+      if (count + size > numbers.length) {
+        const larger = new Float64Array(Math.max(count + size, 4096, numbers.length * 2));
         larger.set(numbers.subarray(0, count));
         buffer = larger.buffer;
         numbers = larger;
       }
-      numbers[count++] = column;
-      numbers[count++] = value2;
-      return column;
     }
     function release(id) {
       const row = nodes.get(id);
@@ -224,14 +227,24 @@ var VFEngine = (() => {
       if (row.shell) row.shellLength = object.length;
       if (typed[row.kind]) {
         const array = object, bytes = row.bytes;
-        const columns = row.typedColumns ?? (row.typedColumns = new Uint32Array(array.length));
+        let block = -1, changed = 0;
         for (let i = 0; i < array.length; i++) {
           const v = array[i];
           if (!Object.is(v, bytes[i])) {
-            columns[i] = numeric(row, -i - 1, v, columns[i]);
+            if (block < 0) {
+              reserve(2);
+              block = count;
+              numbers[count++] = -row.id;
+              numbers[count++] = 0;
+            }
+            reserve(2);
+            numbers[count++] = i;
+            numbers[count++] = v;
             bytes[i] = v;
+            changed++;
           }
         }
+        if (block >= 0) numbers[block + 1] = changed;
         return;
       }
       if (row.kind === "map" || row.kind === "set") {
@@ -260,17 +273,20 @@ var VFEngine = (() => {
         const previous = layout, old = new Map(previous?.keys.map((k, i) => [k, i]));
         layout = { keys: properties, codes: properties.map(key), values: new Array(properties.length), present: new Array(properties.length).fill(false), columns: new Array(properties.length).fill(0) };
         for (let i = 0; i < properties.length; i++) {
-          const prior = old.get(properties[i]);
+          const k = properties[i], prior = old.get(k);
           if (prior !== void 0 && previous) {
             layout.values[i] = previous.values[prior];
             layout.present[i] = previous.present[prior];
             layout.columns[i] = previous.columns[prior];
-          }
+          } else layout.columns[i] = row.spareColumns?.get(k) || 0;
         }
-        if (previous) {
-          for (const k of previous.keys) if (k !== "length" && !own(object, k)) {
+        if (previous) for (let i = 0; i < previous.keys.length; i++) {
+          const k = previous.keys[i];
+          if (k !== "length" && !own(object, k)) {
             deleted.push([row.id, key(k)]);
             clearEdge(row, k);
+            const column = previous.columns[i];
+            if (column) (row.spareColumns ??= /* @__PURE__ */ new Map()).set(k, column);
           }
         }
         row.layout = layout;
@@ -342,7 +358,7 @@ var VFEngine = (() => {
       for (const column of retiredColumns) freeColumns.push(column);
       retiredColumns.length = 0;
       lastBytes = Math.max(32768, 2 ** Math.ceil(Math.log2(Math.max(1, count * 8))));
-      const packet = { version: 2, generation, frame, root: rootId, created, sets, deleted, removed, dictionary, bindings, numbers: buffer, count };
+      const packet = { version: 3, generation, frame, root: rootId, created, sets, deleted, removed, dictionary, bindings, numbers: buffer, count };
       return { packet, transfer: [buffer, ...transfers] };
     }
     function diagnostic() {
@@ -355,15 +371,16 @@ var VFEngine = (() => {
       }
       return [...groups].map(([shape, row]) => ({ shape, ...row })).sort((a, b) => b.fields - a.fields).slice(0, 30);
     }
-    return { encode, recycle, reset, stamp, diagnostic, status: () => ({ version: 2, generation, nodes: nodes.size, keys: keys.size, buffers: pool.length, fieldsRead, numericBytes: count * 8 }) };
+    return { encode, recycle, reset, stamp, diagnostic, status: () => ({ version: 3, generation, nodes: nodes.size, keys: keys.size, buffers: pool.length, fieldsRead, scalarColumns: nextColumn - 1, freeColumns: freeColumns.length, numericBytes: count * 8 }) };
   }
   function decoder() {
     let nodes = /* @__PURE__ */ new Map(), keys = /* @__PURE__ */ new Map(), generation = 0, frame = 0;
-    const columns = [], owners = /* @__PURE__ */ new Map();
+    const targets = [], properties = [], owners = /* @__PURE__ */ new Map();
     function reset() {
       nodes.clear();
       keys.clear();
-      columns.length = 0;
+      targets.length = 0;
+      properties.length = 0;
       owners.clear();
       generation = 0;
       frame = 0;
@@ -377,7 +394,7 @@ var VFEngine = (() => {
       return Array.isArray(v) && v[0] === "u" ? void 0 : v;
     }
     function apply(packet) {
-      if (packet.version !== 2) throw Error("Unsupported presentation packet.");
+      if (packet.version !== 2 && packet.version !== 3) throw Error("Unsupported presentation packet.");
       if (packet.generation !== generation) {
         if (packet.frame !== 1) throw Error("Missing first presentation packet.");
         reset();
@@ -403,7 +420,8 @@ var VFEngine = (() => {
         } else object[key(k)] = value(v);
       }
       for (const [column, id, k] of packet.bindings) {
-        columns[column] = [nodes.get(id), key(k)];
+        targets[column] = nodes.get(id);
+        properties[column] = k < 0 ? -k - 1 : keys.get(k);
         let list = owners.get(id);
         if (!list) {
           list = [];
@@ -412,11 +430,23 @@ var VFEngine = (() => {
         list.push(column);
       }
       const numbers = new Float64Array(packet.numbers);
-      if (packet.count % 2 || packet.count > numbers.length) throw Error("Invalid presentation numeric payload.");
+      if (!Number.isSafeInteger(packet.count) || packet.count < 0 || packet.count % 2 || packet.count > numbers.length) throw Error("Invalid presentation numeric payload.");
       for (let i = 0; i < packet.count; i += 2) {
-        const binding = columns[numbers[i]];
-        if (!binding) throw Error("Unknown numeric column.");
-        const [object, k] = binding;
+        const token = numbers[i];
+        if (token < 0) {
+          const object2 = nodes.get(-token), changed = numbers[i + 1];
+          if (packet.version !== 3 || !object2 || !ArrayBuffer.isView(object2) || !Number.isSafeInteger(changed) || changed < 0 || i + 2 + changed * 2 > packet.count) throw Error("Invalid sparse material block.");
+          const array = object2;
+          for (let n = 0; n < changed; n++) {
+            const index = numbers[i + 2 + n * 2];
+            if (!Number.isSafeInteger(index) || index < 0 || index >= array.length) throw Error("Invalid sparse material index.");
+            array[index] = numbers[i + 3 + n * 2];
+          }
+          i += changed * 2;
+          continue;
+        }
+        const object = targets[token], k = properties[token];
+        if (!object || k === void 0) throw Error("Unknown numeric column.");
         object[k] = numbers[i + 1];
         if (k === "version" && object.top) object.dirty = true;
       }
@@ -426,12 +456,15 @@ var VFEngine = (() => {
       }
       for (const id of packet.removed) {
         nodes.delete(id);
-        for (const column of owners.get(id) || []) columns[column] = void 0;
+        for (const column of owners.get(id) || []) {
+          targets[column] = void 0;
+          properties[column] = void 0;
+        }
         owners.delete(id);
       }
       return nodes.get(packet.root);
     }
-    return { apply, reset, status: () => ({ version: 2, generation, frame, nodes: nodes.size, keys: keys.size }) };
+    return { apply, reset, status: () => ({ version: 3, generation, frame, nodes: nodes.size, keys: keys.size, scalarColumns: targets.length }) };
   }
 
   // engine/contracts.ts
@@ -16161,7 +16194,7 @@ var VFEngine = (() => {
       if (method === "initialize") {
         if (core) throw Error("Simulation is already initialized.");
         host = VFSimulationHost.create(args[0]);
-        transport = new URLSearchParams(host.search).get("transport") === "packet-v2" ? "packet-v2" : "legacy";
+        transport = ["packet", "packet-v2", "packet-v3"].includes(new URLSearchParams(host.search).get("transport")) ? "packet-v3" : "legacy";
         host.view = (name, args2) => {
           if (name === "queueFleetFailure") rememberEvent(args2[0]);
         };

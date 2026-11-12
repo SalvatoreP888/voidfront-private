@@ -26,7 +26,7 @@ export function workerMain(port=globalThis){
   async function execute(message){
    const {id,method,args=[]}=message;if(!Number.isSafeInteger(id)||id<=sequence)throw Error('Simulation commands must be ordered.');sequence=id;
    if(method==='initialize'){
-    if(core)throw Error('Simulation is already initialized.');host=VFSimulationHost.create(args[0]);transport=new URLSearchParams(host.search).get('transport')==='packet-v2'?'packet-v2':'legacy';host.view=(name,args)=>{if(name==='queueFleetFailure')rememberEvent(args[0]);};host.sound=e=>{if(sounds.length===512)sounds.shift();sounds.push({...e,serial:++soundSerial});};core=VFSimulationCore.create(host);await core.ready;return{sourceHash:VFSimulationCore.sourceHash,kernelHash:VFSimulationCore.kernelHash,transport,documentAvailable:typeof document!=='undefined'};
+    if(core)throw Error('Simulation is already initialized.');host=VFSimulationHost.create(args[0]);transport=['packet','packet-v2','packet-v3'].includes(new URLSearchParams(host.search).get('transport'))?'packet-v3':'legacy';host.view=(name,args)=>{if(name==='queueFleetFailure')rememberEvent(args[0]);};host.sound=e=>{if(sounds.length===512)sounds.shift();sounds.push({...e,serial:++soundSerial});};core=VFSimulationCore.create(host);await core.ready;return{sourceHash:VFSimulationCore.sourceHash,kernelHash:VFSimulationCore.kernelHash,transport,documentAvailable:typeof document!=='undefined'};
    }
    if(!core)throw Error('Simulation has not initialized.');
    if(method==='play'){running=args[0]===true;clearTimeout(timer);core.api.__studio.pause(!running);lastWall=performance.now();debt=0;if(running)timer=setTimeout(pump,0);return running;}

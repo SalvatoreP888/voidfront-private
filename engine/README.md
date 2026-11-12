@@ -11,6 +11,8 @@ ships. Do not regenerate the kernel by slicing the browser entrypoint.
 TypeScript contracts, host ownership, diagnostics and presentation transport use
 strict checks. The retained kernel and worker orchestration are JavaScript behind
 typed declarations; they have not been entirely converted to strict TypeScript.
+The compatibility bootstrap still accepts the former control IDs; a fully
+configuration-based internal core remains an open migration.
 Legacy game-system dependencies are explicitly ordered in `worker/dependencies.json`.
 This is a compatibility boundary, not a claim that every internal dependency is
 an ES module. `ordered-store.ts` provides tested stable handles for future
@@ -35,10 +37,11 @@ assets are required. Full saves retain their original schema and solver state.
 ## Transport and lifetime
 
 The existing transport remains the production default while the performance gate
-is open. `?transport=packet-v2` selects reusable presentation storage. It sends
+is open. `?transport=packet-v3` selects reusable presentation storage. It sends
 Float64 column updates, registers immutable assets once, revisions mutable hulls,
-and keeps selected-system reports on an acknowledged inspection RPC. Numeric
-transport storage is separately owned and recycled; simulation storage is never
+and keeps selected-system reports on an acknowledged inspection RPC. Sparse material blocks avoid a retained decoder binding for each damaged cell.
+The older `packet-v2` query is accepted as an alias for this experimental backend.
+Numeric transport storage is separately owned and recycled; simulation storage is never
 transferred. A generation reset invalidates published identities atomically.
 
 The view store belongs to its host. Renderers and UI consume published data and
