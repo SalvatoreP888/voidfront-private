@@ -31,11 +31,11 @@ const legacy=[1,2].map(format=>{
  assert(data.complete&&data.designs===226&&data.errors.length===0);
  return{...proof(file),format,designs:data.designs,exact:data.cases.every(c=>c.exact&&c.restoreExact),inheritedFreshRestoreDifferences:data.cases.filter(c=>c.inheritedFreshRestoreDifference).map(c=>c.factions)};
 });
-const paired=['paired-projection','paired-numeric','paired-final'].map(name=>{
+const paired=['paired-projection','paired-numeric','paired-final','paired-null'].map(name=>{
  const file=path.join(root,name,'paired.json'),data=read(file);
  assert(data.complete&&data.runs>=5&&!data.instrumented);
  assert.equal(new Set(data.cases.map(c=>c.sha256)).size,1);
- return{...proof(file),commit:data.provenance.commit,dirtyWorktree:data.provenance.dirtyWorktree,runs:data.runs,size:data.size,ticks:data.ticks,orders:data.orders,aggregate:data.aggregate,futureSHA256:data.cases[0].sha256};
+ return{...proof(file),commit:data.provenance.commit,dirtyWorktree:data.provenance.dirtyWorktree,runs:data.runs,size:data.size,ticks:data.ticks,orders:data.orders,method:data.method||'Rejected cohabiting-world timing attempt',timingUsable:data.timingUsable===true,timingUnusableReason:data.timingUnusableReason??(name==='paired-projection'||name==='paired-numeric'?'Comparison worlds cohabited the browser; excluded from optimization decisions.':null),calibration:data.calibration,aggregate:data.aggregate,futureSHA256:data.cases[0].sha256};
 });
 const lifecycle=['main','worker'].map(execution=>{
  const file=path.join(root,'lifecycle-'+execution,'lifecycle.json'),data=read(file);

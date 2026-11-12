@@ -46,9 +46,15 @@ transitions, signed zero, NaN, sparse material and property churn. Six paired,
 unprofiled 1,024-ship comparisons against the frozen oracle and projection had
 one identical complete saved future. Median snapshot time was 185.1 ms for the
 oracle, 157.7 ms for projection and 156.4 ms for the numeric cache. Combined
-p95 was 509.5, 583.8 and 522.5 ms, respectively. These results do not establish
-an end-to-end performance win or meet the publication budget; both new paths
-remain experimental. The separate earlier projection run is retained too.
+p95 was 509.5, 583.8 and 522.5 ms, respectively. These early runs kept the
+comparison worlds open together, a method that the repository's earlier audit
+had found susceptible to memory/foreground bias. They are retained as rejected
+timing attempts; their exact saved-future checks still stand. They cannot
+establish an optimization win. The final runner opens and closes a fresh page
+and worker for every arm, brackets measurement with fixed arithmetic calibration
+and marks timings unusable when CPU drift exceeds the recorded tolerance.
+No experimental path meets the publication budget or is promoted on the
+strength of the earlier median values.
 
 The retained ordered-grid experiment passed 7,200 frozen ordered queries and
 the complete 226-design/2-custom-design oracle before being removed from the
