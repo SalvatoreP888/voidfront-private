@@ -15,7 +15,7 @@ const engine=latest('engine'),core=latest('core');
 if(engine.run.steps.map(s=>s.id).join()!==profiles.engine.join())throw Error('Engine verification must cover the current profile inventory.');
 const provenance=sourceManifest();
 for(const [file,hash] of Object.entries(provenance.source))if(engine.run.sourceHashes[file]!==hash)throw Error('Engine verification predates the current product: '+file);
-const cases=['pairs-final','profile-final','lifecycle-main-final','lifecycle-worker-fixed','oracle-format1-complete','oracle-format2-complete','archives','packet-pixels','packet-standalone-workspace','pixi','pixi-shared','performance-final','stability-legacy','stability-packet','stability-packet-v3','stability-final','material-transport','footage-final','research'];
+const cases=['pairs-final','profile-final','lifecycle-main-final','lifecycle-worker-fixed','lifecycle-worker-final','oracle-format1-complete','oracle-format2-complete','archives','packet-pixels','packet-standalone-workspace','pixi','pixi-shared','performance-final','performance-recovery','stability-legacy','stability-packet','stability-packet-v3','stability-final','completion-diagnostic','material-transport','footage-final','research'];
 for(const name of cases){const source=path.join('_scratch/vf074',name);if(!fs.existsSync(source))throw Error('Missing evidence: '+source);fs.cpSync(source,path.join(target,'verification',name),{recursive:true});}
 fs.cpSync(engine.directory,path.join(target,'verification','engine-profile'),{recursive:true});
 fs.cpSync(core.directory,path.join(target,'verification','core-profile'),{recursive:true});
@@ -44,8 +44,10 @@ credentials or Git metadata. Set CHROME_BIN to the installed browser.
 
 Install with PUPPETEER_SKIP_DOWNLOAD=1 npm ci --prefix tools, then run
 npm run test:engine --prefix tools. The verification folders retain unprofiled
-paired samples, separate instrumented profiles/traces, heap snapshots, actual
-15-minute wall-clock stability runs, screenshots and matched-start footage.
+paired samples, separate instrumented profiles/traces, heap snapshots, completed
+15-minute wall-clock runs, the failed final stability attempt, screenshots and
+matched-start footage. Raw JSON paths refer to the original checkout; their
+files are retained under the corresponding verification folders in this package.
 The pixi-shared folder is a rejected experiment, with its original source;
 it is not the maintained renderer probe. Cloud runs cannot qualify Iris Xe.
 `);
