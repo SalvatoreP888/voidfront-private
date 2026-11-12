@@ -224,6 +224,21 @@ node tools/regress_fleet_portable.mjs
 Historical suites explicitly use format 2 and synchronous execution. Expansion
 suites explicitly use format 3 and exercise the worker. Goldens stay pinned.
 
+The completed release profile and its raw failures remain immutable. To verify
+the strict, versioned optimization-reference dependency and repeat its affected
+assertions against that same frozen runtime, use:
+
+```bash
+node tools/regress_performance_reference.mjs
+node tools/verify_fleet_fixture_repairs.mjs "$(cat _scratch/fleet-warfare/release-report.path)"
+node tools/classify_fleet_goldens.mjs
+```
+
+The supplement requires the original release inputs and selected assertions to
+remain byte-identical. Golden classification compares the complete already
+recorded candidate/predecessor payloads and verifies unchanged pins. It does
+not turn inherited failures into passing tests.
+
 Full presented-frame measurement at 1080p, and two independent stability runs:
 
 ```bash
@@ -242,6 +257,38 @@ duration. Its measured minute uses normal live cinematic 30× execution (one mod
 second per wall second). Passing cloud runs cannot qualify the named
 reference laptop. `tools/record_fleet_warfare.mjs` records actual before/after
 seeded battles; footage is presentation evidence, not a performance benchmark.
+
+All final measurements record the version and SHA-256 of the shared armada
+fixture, plus the benchmark script hash. Each side has the same ordered stock
+composition: 8 cruisers, 24 destroyers, 80 frigates and 400 fighters at 1,024
+ships, doubled at 2,048. Adjacent identical entries are split at the existing
+100-ships-per-scene-entry limit. Every actor remains active. The original
+1,024-ship scene configuration is unchanged. Earlier completed measurements
+and the rejected, zero-case 2,048-ship setup are retained under
+`pre-split-fixture/`; they are diagnostics, not a completed stability run.
+
+After the timed runs, record with `node tools/record_fleet_warfare.mjs` and
+encode with `node tools/encode_fleet_footage.mjs`. Recording expects frozen
+`905b642` under `_scratch/fleet-warfare/baseline/`, served from the repository
+root on port 8745, alongside the candidate modular server on 8742. It verifies
+both source hashes. The encoder requires the completed measurement reports and
+preserves recording duration. Distributed 30 FPS MP4s are viewing artifacts;
+raw WebMs and their metadata remain available. The comparison labels its
+different rosters and uses the expansion's audio.
+
+The root server command is `VF_SERVE_ROOT=. node tools/serve.mjs 8745`.
+The baseline recording URL names `modular/index.html` explicitly because the
+static server does not resolve index files inside nested directories.
+
+Package the completed evidence and portable build with:
+
+```bash
+VF_RELEASE_REPORT="$(cat _scratch/fleet-warfare/release-report.path)" node tools/package_fleet_warfare.mjs
+```
+
+Packaging verifies current runtime, fixture, assertion, recording and report
+provenance. It preserves the original failed release result, inherited
+comparisons and separate successful fixture-repair evidence.
 
 ## Compatibility and rollback
 

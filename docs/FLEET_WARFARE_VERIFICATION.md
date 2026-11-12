@@ -57,11 +57,70 @@ mutable and publish their real material revisions.
 
 ## Final presented frames and stability
 
-Final 1,024-ship frame and progress measurements: pending.
+The final full-frame runs use a 1920 × 1080 viewport, Auto presentation,
+normal cinematic 30× (model rate 1), actual paid combat and the frozen release
+inputs. Both fail the complete-frame and real-time simulation gates.
 
-Two separate 2,048-ship stability runs, each at least 900 actual wall seconds:
-pending. Accelerated test steps do not count toward either duration. Stability
-is reported separately from simulation throughput and reference qualification.
+| 1,024-ship fixture | Wall seconds | Model seconds | Physical ticks / wall second | Model progress | Frame median / p95 / max, ms | Missed 60 Hz budgets / intervals |
+| --- | --- | --- | --- | --- | --- | --- |
+| Fresh | 60.088 | 2.733 | 2.729 | 4.55% | 33.4 / 99.9 / 266.6 | 1,132 / 1,360 |
+| Damaged, after 600 paid ticks | 60.384 | 2.583 | 2.567 | 4.28% | 33.4 / 100.0 / 633.4 | 1,123 / 1,243 |
+
+The late warmup is excluded from the timed minute. It starts with 755 live
+ships, 376 with damaged material, and ends with 686 live ships and 165 wrecks.
+The fresh run ends with 988 live ships, 78 wrecks and 537 active rounds. Retained
+destroyed bodies, live ships, wrecks and projectiles remain finite; neither
+run reports a browser or execution error. Auto reaches 0.65 resolution, with
+a 1047 × 605 battle backing surface inside the full viewport. The simulation
+and active physical actors are unchanged by that presentation choice.
+
+| Fixture | Main / worker heap, MiB | Worker backing, MiB | Browser PSS / RSS, GiB |
+| --- | --- | --- | --- |
+| Fresh | 90.0 / 291.9 | 31.8 | 1.167 / 1.440 |
+| Damaged | 82.8 / 344.9 | 31.2 | 1.666 / 1.942 |
+
+These are maxima among samples, not continuous memory peaks. RSS double-counts
+shared browser pages; PSS apportions them. Main animation-callback p95 is
+39.5 ms fresh and 40.9 ms damaged; complete presented intervals above also
+include time outside that callback. Raw intervals and per-sample worker,
+transport, resource and memory observations are retained.
+
+All final frame/stability reports record fixture version
+`fleet-warfare-armada-v2`, SHA-256
+`2120e45dcea0b861a06de854c4e900edd7a1a3f2a7b5efb93123e89cd0534f72`.
+An earlier 2,048-ship setup failed validation before simulation because one
+scene entry exceeded the existing 100-ship limit. Adjacent identical entries
+are now split legally; all 2,048 ships remain. The original 1,024-ship scene
+configuration is identical. Earlier completed 1,024 measurements and the
+zero-case setup failure are preserved in `pre-split-fixture/`, including the
+exact old scripts. Repeating the complete set after this fixture-only repair
+does not establish a performance improvement.
+
+Both independent 2,048-ship battles completed at least 900 actual wall seconds
+with all 2,048 initially deployed, finite sampled motion throughout, no browser
+errors and no execution failure. These are completed stability runs, **not**
+real-time simulation or frame-rate passes. They use the same stock Aegis/Veyra
+composition and seed 1048576 in separate fresh worlds, sequentially in one
+browser. No accelerated steps contribute to either measured duration.
+
+| Run | Wall seconds | Model seconds | Physical ticks / wall second | Model progress | Frame median / p95 / max, ms | Missed 60 Hz budgets / intervals | Final live ships / wrecks |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 900.129 | 18.067 | 1.204 | 2.01% | 50.0 / 183.3 / 11616.1 | 11,463 / 11,591 | 1,088 / 219 |
+| 2 | 900.119 | 26.250 | 1.750 | 2.92% | 50.0 / 116.7 / 2966.5 | 14,717 / 15,059 | 920 / 119 |
+
+| Run | Main / worker heap, MiB | Worker backing, MiB | Browser PSS / RSS, GiB |
+| --- | --- | --- | --- |
+| 1 | 133.1 / 752.5 | 64.6 | 1.805 / 2.083 |
+| 2 | 131.3 / 783.7 | 59.3 | 1.815 / 2.091 |
+
+Memory values have the same sampled scope as the 1,024-ship table. The two runs
+end with 21,134 and 24,015 recorded component shots, respectively. They reach
+only 18.07 and 26.25 model seconds during their fifteen wall minutes; neither
+qualifies fifteen minutes of real-time physical combat. Different completed
+physical workloads and large stalls also prevent a performance-improvement
+claim between these two runs. Other 2,048-ship faction combinations and the
+named reference laptop remain untested. Stability, deterministic continuation
+and throughput are separate results.
 
 ## Correctness and compatibility
 
@@ -123,8 +182,37 @@ and one pinned historical-reference audit failed. The overall runner result is
 **failed**, not a blanket compatibility pass. All new expansion worker, damage,
 cinematic, naval-clock, player-flow and portable checks passed; the dedicated
 standalone repeats also passed. Current-engine versus ordered-JavaScript scale
-checks passed at 1,000 and 2,000 ships. Actual predecessor comparisons for the
-legacy failures are running; an unmatched failure still requires repair.
+checks passed at 1,000 and 2,000 ships.
+
+All 84 failed browser steps were replayed against actual frozen `905b642`.
+Seventy-nine reproduce the candidate's named assertions or fatal message.
+Three golden scripts use JSON rather than named `FAIL` lines: their complete
+reported payloads, observed fingerprints and RNG detail match the predecessor
+exactly, while both versions fail the same older pins. These are **82 inherited
+failed steps**, not 82 passing tests. `inherited/inherited.json` preserves the
+original comparison, and `inherited/golden-failure-evidence.json` interprets the
+unchanged golden logs without rewriting either report or expectation.
+
+The two remaining failures were modular and standalone `render_parity` fixture
+construction: old strict source substitutions no longer recognized expansion
+dispatch and mount-angle branches. A versioned fixture now reverses those exact
+forms while retaining the new mechanics. Its contract proves that reference
+outputs for frozen `905b642` remain byte-identical for every module, current
+reversals compile, and missing or duplicate source blocks still reject.
+The unchanged full-image tests then **passed in both distributions**, including
+uncropped Canvas images, complete saves/RNG, HUD, ARIA and focus at fractions
+0, 0.5 and 1, multiple zooms, reduced effects and a live physical-failure fixture.
+The affected pure catastrophe-presentation suite also passed again.
+
+This is an explicit supplement to the original red run. Every originally
+captured runtime input, standalone byte, selected assertion file and golden
+remains unchanged. Only the reference-construction dependency changed; its
+before/after hashes, original bytes, contract and retest logs are retained in
+`fixture-repairs/`. No failed result is silently converted to a pass. The other
+two separate failure categories are the inherited steering-WASM embed check
+(compiler custom metadata differs; the embedded module is byte-identical to
+`905b642`, and executable sections match the local rebuild) and the pinned
+historical-reference audit. Neither is repinned or claimed as a passing gate.
 
 The legacy mixed-fleet soak completed 900.29 actual wall seconds with finite
 state and correct rosters at every sampled boundary. Its post-run 120-tick
@@ -133,7 +221,10 @@ stopped after 540.06 wall seconds with `A mounted salvo lost its reserved
 physical supply.` It is an aborted run, not a completed 15-minute pass. Format 3
 already queries ammunition in the active mount's service network; formats 1 and
 2 retain the preceding global-reserve path. The raw reports, failure checkpoint
-and candidate logs are preserved for comparison with actual `905b642`.
+and candidate logs are preserved. Actual `905b642` reproduces the same
+mounted-salvo supply error after 780.07 wall seconds and also fails the mixed
+soak's complete-continuation assertion. These legacy failures are not claimed
+as successful expansion stability or continuation tests.
 
 Archived source-extraction fixtures now declare their original version flags
 and transient mount caches and execute the real refactored aim/camera helpers.
@@ -165,8 +256,9 @@ chasing one passing fighter, and engagement spacing based on an intact but
 power-isolated long-range gun. Capitals now retain pressure on observed fleet
 assets; nearby escorts handle craft. Range and role planning use surviving
 powered, supplied equipment. A damaged Martian cruiser now closes and fires
-roughly 376 short-range shots instead of three. Its mirror still times out;
-restoring firing does not make that duel a pacing pass.
+roughly 376 short-range shots instead of three in a **pre-cinematic diagnostic**.
+That diagnostic mirror still timed out; its earlier tuning is separate from
+the released matrix below. Restoring firing alone was not a pacing pass.
 
 All **904/904** paid trials completed with zero nonfinite states and zero layout
 audit findings. There were 520 disabled-ship endpoints, 52 hull-loss endpoints
@@ -230,9 +322,24 @@ The single HTML embeds canonical worker dependencies and WASM. Transferable
 buffers require neither SharedArrayBuffer nor special server headers. Modular
 and standalone checks retain their actual distribution identity.
 
-Before/after footage uses the frozen merge and expansion First contact with
-seed 54054, actual live wall-clock execution and no inserted damage or sped-up
-simulation. It is presentation evidence and does not qualify performance.
+Before/after footage records one actual wall minute of First contact from the
+frozen merge and the released expansion, both at seed 54054. The predecessor
+uses 1× and the expansion cinematic 30×; both request model rate 1. They advance
+58.68 and 59.98 model seconds during capture, respectively, with finite state
+and no browser errors. No damage is inserted and no playback time is shortened.
+
+Both battles start with 48 ships. Per side, the preceding roster has two
+cruisers, three destroyers, three frigates and sixteen fighters; the expansion
+has one battleship, two cruisers, three destroyers, four frigates and fourteen
+fighters. Mechanics, formations and physical workloads differ. This is a
+qualitative presentation comparison, not a controlled performance comparison.
+The labeled comparison uses expansion audio only. Distributed MP4 cadence is
+resampled to 30 FPS without changing duration; raw WebMs, source hashes,
+rosters, timing and encoder commands remain in the verification package.
+Streaming WebM duration is measured from packet timestamps when its container
+has no finalized duration header; the exported MP4 duration is checked against
+that measured span. The initial export's metadata error and corrected export
+log are retained separately; neither changes the underlying recordings.
 
 Rollback uses the frozen baseline. Formats 1 and 2 remain portable there;
 format-3 saves require the expansion. To recover an archived rule set for new

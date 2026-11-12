@@ -1,6 +1,6 @@
 # Voidfront current status
 
-Updated 2026-11-11. This is the current navigation/index document. Source
+Updated 2026-11-12. This is the current navigation/index document. Source
 capabilities below are verified against the present modules; completed test
 results belong to the pinned verification reports, not this overview.
 

@@ -28,7 +28,7 @@ is the source; `tools/` holds the builder, harness and gates; `docs/` holds
 reference docs and dated verification records. Historical evidence bundles now
 ship as Release assets instead of tracked files.
 
-> **Status (2026-11-11):** private pre-release. Fleet Warfare's 1,024 ships at
+> **Status (2026-11-12):** private pre-release. Fleet Warfare's 1,024 ships at
 > real-time 60 Hz and 60 FPS goal remains **unqualified** on the reference
 > Core i5-1135G7 / Iris Xe / 16 GB laptop. A responsive renderer while simulation
 > falls behind does not pass. Performance evidence uses

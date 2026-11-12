@@ -1,6 +1,6 @@
 # Voidfront — Changelog
 
-## 2026-11-11 — Fleet Warfare expansion
+## 2026-11-12 — Fleet Warfare expansion
 
 - Rebased the expansion to naval mission time after the 30× playback request.
   One model second represents 30 mission seconds: 1× unfolds slowly and 30× is
@@ -45,8 +45,16 @@
 - Keep live equipment output consistent with finite battery stores and reactor
   intervention. Saved withdrawal, exotic contact events and staged hull failures
   continue exactly; paired control darts reject anchors whose material is gone.
-- Reference-laptop 1,024-ship real-time 60 FPS qualification remains pending.
-  See [verification and limits](docs/FLEET_WARFARE_VERIFICATION.md).
+- Complete 904 paid mirrored calibration trials and retain the pacing outliers.
+  Preserve the original 213-step release report, exact predecessor failure
+  comparisons, and explicit passing supplements for the versioned render
+  fixture. No historical expectations are repinned.
+- Complete two actual 15-minute 2,048-ship stability runs with finite sampled
+  motion and no reported errors. Preserve their slow physical progress and
+  frame stalls as failures of the performance goal, separately from stability.
+- Reference-laptop 1,024-ship real-time 60 FPS qualification remains pending;
+  completed cloud fresh and damaged-fleet measurements fail the required
+  frame and simulation budgets. See [verification and limits](docs/FLEET_WARFARE_VERIFICATION.md).
 
 ## 2026-11-10 — Clean Combat: firing, impacts and progressive damage
 
