@@ -15,7 +15,7 @@ const engine=latest('engine'),core=latest('core');
 if(engine.run.steps.map(s=>s.id).join()!==profiles.engine.join())throw Error('Engine verification must cover the current profile inventory.');
 const provenance=sourceManifest();
 for(const [file,hash] of Object.entries(provenance.source))if(engine.run.sourceHashes[file]!==hash)throw Error('Engine verification predates the current product: '+file);
-const cases=['pairs-final','profile-final','lifecycle-main-final','lifecycle-worker-fixed','oracle-format1-complete','oracle-format2-complete','archives','packet-pixels','packet-standalone-workspace','pixi','pixi-shared','performance-final','stability-legacy','stability-packet','stability-packet-v3','material-transport','footage-final','research'];
+const cases=['pairs-final','profile-final','lifecycle-main-final','lifecycle-worker-fixed','oracle-format1-complete','oracle-format2-complete','archives','packet-pixels','packet-standalone-workspace','pixi','pixi-shared','performance-final','stability-legacy','stability-packet','stability-packet-v3','stability-final','material-transport','footage-final','research'];
 for(const name of cases){const source=path.join('_scratch/vf074',name);if(!fs.existsSync(source))throw Error('Missing evidence: '+source);fs.cpSync(source,path.join(target,'verification',name),{recursive:true});}
 fs.cpSync(engine.directory,path.join(target,'verification','engine-profile'),{recursive:true});
 fs.cpSync(core.directory,path.join(target,'verification','core-profile'),{recursive:true});

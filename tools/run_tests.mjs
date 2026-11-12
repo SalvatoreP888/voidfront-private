@@ -174,7 +174,11 @@ export async function runProfile(profile, {env = process.env} = {}) {
     record.urls = urls;
     for (const step of selected) {
       if (interrupted) {resultCode = 130; break;}
-      const {env:childEnv, settings} = childSettings(step, {urls, directory, chrome:prerequisites.chrome, env});
+      // Engine suites include comparison variants of the same browser test.
+      // Their default image/report names overlap, so preserve each raw result.
+      const stepDirectory = profile === 'engine' ? path.join(directory, step.id) : directory;
+      fs.mkdirSync(stepDirectory, {recursive:true});
+      const {env:childEnv, settings} = childSettings(step, {urls, directory:stepDirectory, chrome:prerequisites.chrome, env});
       const executable = step.executable === 'python' ? prerequisites.python : process.execPath;
       const logFile = path.join(directory, `${step.id}.log`);
       const startedAt = new Date().toISOString();
