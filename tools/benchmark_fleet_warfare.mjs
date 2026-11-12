@@ -3,7 +3,7 @@
 import fs from 'node:fs';import path from 'node:path';import os from 'node:os';import crypto from 'node:crypto';import {performance} from 'node:perf_hooks';
 import {execFileSync} from 'node:child_process';
 import {launchBrowser,openAppPage,gotoApp,waitAppReady,resolveBaseUrl,readBackendStatus,probeAdapter} from './harness.mjs';
-import {prepareFleetBattle} from './fleet_warfare_fixture.mjs';
+import {prepareFleetBattle,fleetBenchmarkFixtureVersion} from './fleet_warfare_fixture.mjs';
 const size=Number(process.env.VF_FLEET_SHIPS||1024),seconds=Number(process.env.VF_FLEET_SECONDS||60),runs=Number(process.env.VF_FLEET_RUNS||1),warmupTicks=Number(process.env.VF_FLEET_WARMUP_TICKS||0),out=process.env.VF_EVIDENCE_DIR||'_scratch/fleet-warfare/presented';
 if(![1024,2048].includes(size)||!Number.isFinite(seconds)||seconds<10||seconds>1800||!Number.isInteger(runs)||runs<1||runs>2||!Number.isInteger(warmupTicks)||warmupTicks<0||warmupTicks>3600)throw Error('Invalid fleet benchmark settings');
 fs.mkdirSync(out,{recursive:true});const protocolTimeoutMs=Math.max(180000,warmupTicks*1000),{browser,args}=await launchBrowser([],{protocolTimeout:protocolTimeoutMs});
@@ -22,6 +22,7 @@ if(os.platform()==='linux'){
 }
 report.sampling='Schedule each next sample from actual elapsed wall time; never replay missed sampling deadlines after a blocked callback. The final boundary can be shorter. Frame stalls and all elapsed wall time remain in the measured results.';
 report.buildManifest=JSON.parse(fs.readFileSync('tools/build_manifest.json','utf8'));
+report.fixture={version:fleetBenchmarkFixtureVersion,file:'tools/fleet_warfare_fixture.mjs',sha256:crypto.createHash('sha256').update(fs.readFileSync(new URL('./fleet_warfare_fixture.mjs',import.meta.url))).digest('hex'),layout:'All actors retained; adjacent identical blueprint entries split at the existing 100-ship scene limit. Stock composition, ordered spawning and interleaved firing lanes are unchanged.'};
 report.harnessSHA256=crypto.createHash('sha256').update(fs.readFileSync(new URL(import.meta.url))).digest('hex');try{report.commit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();report.dirtyWorktree=!!execFileSync('git',['status','--porcelain'],{encoding:'utf8'}).trim();}catch{report.commit=null;}
 const persist=()=>fs.writeFileSync(path.join(out,'benchmark.json'),JSON.stringify(report,null,2)+'\n');
 try{for(let run=1;run<=runs;run++){
