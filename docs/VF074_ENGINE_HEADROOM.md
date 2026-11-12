@@ -91,6 +91,12 @@ submission time. GPU timer queries were unavailable on the software backend.
 Screenshots were inspected for placement, orientation, hulls and moving combat
 information. This does **not** satisfy the GPU adoption gate. No production
 WebGPU-to-WebGL replacement is enabled.
+A separate shared-atlas trial reduced opening/damaged draw calls from 260/960 to
+101/485 in one 16 MiB atlas, but lost the paused text overlay and retained a
+4.72-second tail stall. Its source, screenshots and raw measurements are retained
+as a rejected experiment; it is not the maintained renderer probe or shipping
+backend. The established renderer's existing shared atlas remains in use.
+
 
 ## Correctness, memory and compatibility
 
@@ -107,6 +113,14 @@ The candidate accepts that valid save and continues identically to the frozen
 uninterrupted simulation. This repaired inherited failure is recorded explicitly;
 it does not repin a historical result. The new timing regression checks 480
 class/weapon combinations, invalid numeric values and worker validator assembly.
+
+The expanded rules-1/rules-2 matrix also reproduces an inherited
+history-dependent Frontier/Dominion fresh-versus-restored worker divergence.
+Candidate main and candidate worker each match their independently executed
+frozen counterparts, including all saved fields, RNG and solver state. This is
+recorded separately from format-3 main/worker parity; it is not relabeled as a
+legacy fresh/restore parity pass. The historical archive continuation/pixel
+checks remain unchanged.
 
 Twenty main-fallback lifecycle cycles exercised real starts, loads, deployments,
 trial/retry/return and host replacement. Retained main heap stayed near 30 MB

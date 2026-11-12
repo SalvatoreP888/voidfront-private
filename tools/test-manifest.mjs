@@ -231,9 +231,11 @@ const engine = [
   node('engine-build','tools/build_engine.mjs',{args:['tools/build_engine.mjs','--check']}),
   node('engine-boundary','tools/regress_engine_boundary.cjs'),
   node('frame-packet','tools/regress_frame_packet.cjs'),
+  node('presentation-contract','tools/regress_presentation_contract.cjs'),
   node('renderer-storage','tools/regress_renderer_storage.cjs'),
   node('fleet-save-timing','tools/regress_fleet_save_timing.cjs'),
   browser('engine-worker-packet','tools/regress_simulation_worker.mjs',{env:{VF_FLEET_TRANSPORT:'packet-v2'}}),
+  browser('engine-view-packet','tools/regress_worker_execution.mjs',{env:{VF_RULES_FORMAT:'3',VF_APP_PATH:'?transport=packet-v2'}}),
   browser('engine-oracle','tools/regress_engine_oracle.mjs',{env:{VF_RULES_FORMAT:'3'}}),
   'simulation-worker','worker-execution','battle-workspace','fleet-portable',
 ];

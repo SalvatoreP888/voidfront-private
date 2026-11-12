@@ -25,29 +25,31 @@ try{
  const [baseline,candidate]=pages.map(p=>p.page);
  const catalog=await baseline.evaluate(()=>vf().__v3.factions().map(f=>({key:f.key,classes:f.classes})));
  const selected=process.env.VF_ORACLE_FACTIONS?.split(',');const factions=selected?catalog.filter(f=>selected.includes(f.key)):catalog;
- await candidate.evaluate(async()=>{const r=document.getElementById('space').getBoundingClientRect(),controls=Object.fromEntries([...document.querySelectorAll('[id]')].map(e=>[e.id,{value:e.value||'',checked:e.checked||false,options:e.options?[...e.options].map(o=>({value:o.value,textContent:o.textContent})):[]}]));globalThis.__engineOracleWorker=await VFSimulationWorker.create({controls,viewport:{width:r.width,height:r.height}});});
+ for(const page of [baseline,candidate])await page.evaluate(async()=>{const r=document.getElementById('space').getBoundingClientRect(),controls=Object.fromEntries([...document.querySelectorAll('[id]')].map(e=>[e.id,{value:e.value||'',checked:e.checked||false,options:e.options?[...e.options].map(o=>({value:o.value,textContent:o.textContent})):[]}]));globalThis.__engineOracleWorker=await VFSimulationWorker.create({controls,viewport:{width:r.width,height:r.height}});});
  for(let index=0;index<factions.length;index+=2){
   const a=factions[index],b=factions[index+1]||a;
   const config=await baseline.evaluate(({a,b,format})=>{const g=vf(),rules={...g.__v3.defaultRules(),format};if(format===3){Object.assign(rules,{physics:VFLivingPhysics.VERSION,systems:VFShipSystems.VERSION,components:true,catastrophe:VFDestruction.VERSION,weaponFeel:VFWeaponFeel.VERSION,fleetWarfare:VFFleetBalance.VERSION,effects:'effects-v4',stances:['balanced','balanced']});delete rules.hullEndurance;}if(format<3){delete rules.fleetWarfare;delete rules.stances;rules.effects=format===2?'effects-v3':'effects-v2';if(format===1){delete rules.weaponFeel;delete rules.hullEndurance;}else{rules.weaponFeel='weapon-feel-v1';rules.hullEndurance='progressive-hull-v1';}}return{...g.__v3.configuration(),rules,map:'open-space',defender:a.key,attacker:b.key,seed:74074,production:false,reinforceDefender:false,reinforceAttacker:false,scene:{version:1,formation:'line',distance:1000,teams:[a,b].map(f=>f.classes.map(type=>({blueprint:g.__shipyard.presetForRules(f.key,type,rules),count:1})))}};},{a,b,format});
   const initial=[];for(const page of [baseline,candidate])initial.push(await page.evaluate(async config=>{await vf().__v3.start(config);vf().__studio.pause(true);return vf().__v3.capture();},config));
   compare(initial[0],initial[1],a.key+'/'+b.key+' initialization');
-  await candidate.evaluate(save=>__engineOracleWorker.load(save),initial[0]);
+  for(const page of [baseline,candidate])await page.evaluate(save=>__engineOracleWorker.load(save),initial[0]);
   const row={factions:[a.key,b.key],designs:config.scene.teams.map(t=>t.length),checkpoints:[]};report.cases.push(row);
   for(const ticks of [60,180]){
-   const expected=await baseline.evaluate(async ticks=>{vf().__test.step(ticks);return vf().__v3.capture();},ticks);
+   const expected=await baseline.evaluate(async ticks=>{vf().__test.step(ticks);await __engineOracleWorker.advance(ticks);await __engineOracleWorker.snapshot();return{main:await vf().__v3.capture(),worker:await __engineOracleWorker.capture()};},ticks);
    const actual=await candidate.evaluate(async ticks=>{vf().__test.step(ticks);await __engineOracleWorker.advance(ticks);await __engineOracleWorker.snapshot();return{main:await vf().__v3.capture(),worker:await __engineOracleWorker.capture()};},ticks);
-   compare(expected,actual.main,a.key+'/'+b.key+' main');compare(expected,actual.worker,a.key+'/'+b.key+' worker');
-   row.checkpoints.push({tick:expected.savedAt.tick,sha256:sha256(serial(expected))});persist();
+   compare(expected.main,actual.main,a.key+'/'+b.key+' main');compare(expected.worker,actual.worker,a.key+'/'+b.key+' worker');
+   const mainHash=sha256(serial(expected.main)),workerHash=sha256(serial(expected.worker));if(mainHash!==workerHash){assert(format<3,'Format-3 main/worker must match the same complete future.');row.inheritedFreshRestoreDifference=true;}
+   row.checkpoints.push({tick:expected.main.savedAt.tick,sha256:mainHash,workerSHA256:workerHash});persist();
   }
   const save=await baseline.evaluate(()=>vf().__v3.capture());
   const restored=[];for(const page of [baseline,candidate])restored.push(await page.evaluate(async save=>{try{await vf().__v3.load(save);return{ok:true};}catch(e){return{ok:false,message:e.message};}},save));
+  const frozenWorkerRestore=await baseline.evaluate(async save=>{try{await __engineOracleWorker.load(save);return{ok:true};}catch(e){return{ok:false,message:e.message};}},save);
   const workerRestore=await candidate.evaluate(async save=>{try{await __engineOracleWorker.load(save);return{ok:true};}catch(e){return{ok:false,message:e.message};}},save);
-  if(restored[0].ok){assert.deepEqual(restored[1],restored[0]);assert.deepEqual(workerRestore,restored[0]);}
+  if(restored[0].ok){assert.deepEqual(restored[1],restored[0]);assert.deepEqual(workerRestore,frozenWorkerRestore);}
   else{assert.match(restored[0].message,/VF_SAVE_SCI_FI.*stingDartCannon.*Free Worlds mount/);assert(restored[1].ok&&workerRestore.ok,'The diagnosed inherited salvo-validation rejection is repaired.');row.inheritedRestoreFailure=restored[0].message;row.fixedInheritedRestore=true;fs.writeFileSync(path.join(out,'inherited-'+a.key+'-'+b.key+'.json'),JSON.stringify(save));console.log('FIXED inherited frozen restore rejection: '+row.inheritedRestoreFailure);}
-  const resumed=await baseline.evaluate(async()=>{vf().__test.step(60);return vf().__v3.capture();});
+  const resumed=await baseline.evaluate(async()=>{vf().__test.step(60);await __engineOracleWorker.advance(60);await __engineOracleWorker.snapshot();return{main:await vf().__v3.capture(),worker:await __engineOracleWorker.capture()};});
   const continued=await candidate.evaluate(async()=>{vf().__test.step(60);await __engineOracleWorker.advance(60);await __engineOracleWorker.snapshot();return{main:await vf().__v3.capture(),worker:await __engineOracleWorker.capture()};});
-  compare(resumed,continued.main,a.key+'/'+b.key+' restored main');compare(resumed,continued.worker,a.key+'/'+b.key+' restored worker');
-  row.continuationSHA256=sha256(serial(resumed));row.exact=true;row.restoreExact=true;persist();console.log('PASS frozen oracle '+a.key+'/'+b.key+' ('+row.designs.join('+')+' designs): main, worker, publication and restore'+(row.fixedInheritedRestore?' (fixed inherited validator; compared to uninterrupted oracle)':''));
+  compare(resumed.main,continued.main,a.key+'/'+b.key+' restored main');compare(resumed.worker,continued.worker,a.key+'/'+b.key+' restored worker');
+  row.continuationSHA256=sha256(serial(resumed.main));row.workerContinuationSHA256=sha256(serial(resumed.worker));row.exact=true;row.restoreExact=true;if(row.inheritedFreshRestoreDifference)console.log('INHERITED legacy fresh/restore difference: '+a.key+'/'+b.key+'; each candidate runtime matches its frozen counterpart.');persist();console.log('PASS frozen oracle '+a.key+'/'+b.key+' ('+row.designs.join('+')+' designs): main, worker, publication and restore'+(row.fixedInheritedRestore?' (fixed inherited validator; compared to uninterrupted oracle)':''));
  }
  for(const p of pages)report.errors.push(...p.errors);assert.deepEqual(report.errors,[]);report.designs=factions.reduce((n,f)=>n+f.classes.length,0);report.complete=true;persist();
 }catch(error){report.failure=error.stack;persist();throw error;}finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
