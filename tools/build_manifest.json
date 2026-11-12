@@ -67,7 +67,7 @@
     "modular/js/51-simulation-core.js": "5e6905f63e9de4ab5150b2a9e1e820ee3b7d224812c0823d916e1bea7f71f624",
     "modular/js/52-simulation-host.js": "901fc379430dbf1d825fff8c95328cf469ebbda5e09a3ef5e3ad02355ece04fb",
     "modular/js/54-frame-wire.js": "23fdf53448e8fbcc477de1f862f7a1843a8da50080ac41b9aa4b1208f85968c5",
-    "modular/js/53-simulation-worker.js": "bad6847ff512dff00579e7b369a1ffea97a3ec16c5765392ff9ffb52b9d32190",
+    "modular/js/53-simulation-worker.js": "71313a39415c5c236ef0761d8d67043d004b276f5aa6497c71c58f413ab7706d",
     "modular/js/03-main.js": "cd8053588b12e6a323d690124df2bb96c0ab19d0885684b72aefda9ed171fc90",
     "modular/js/08-v2-ui.js": "11dd0c5efb86b30de54b4550083c4c9071019b90e9b19aad53f8bc4375fd9606",
     "modular/js/11-shipyard-ui.js": "8ef3454ffbe69d789027794ef9c6df1648921bd02a61c41f85c5770116a1a01a",
@@ -103,7 +103,7 @@
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "f4b917ef680c2d8aaa60a08168b73aade43af59fb40bc6145d2f3ccc2985fb87",
-    "chars": 7090769
+    "sha256": "dde73c116460f753ba2a90040f34d5ebe84f78aaa877ab11cc84f4fe89fcfb6a",
+    "chars": 7090777
   }
 }

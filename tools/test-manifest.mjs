@@ -231,6 +231,7 @@ const engine = [
   node('engine-build','tools/build_engine.mjs',{args:['tools/build_engine.mjs','--check']}),
   node('engine-boundary','tools/regress_engine_boundary.cjs'),
   node('engine-rpc','tools/regress_engine_rpc.cjs'),
+  node('worker-failure-ownership','tools/regress_worker_failure_ownership.cjs'),
   node('kernel-facade','tools/regress_kernel_facade.cjs'),
   node('grid-storage','tools/regress_grid_storage.cjs'),
   node('frame-packet','tools/regress_frame_packet.cjs'),

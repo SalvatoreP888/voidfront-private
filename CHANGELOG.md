@@ -10,6 +10,9 @@
 - Move request ownership into a strict TypeScript RPC client. Corrupt snapshot
   replies reject every pending request, including the request being decoded;
   close and send failures release their timers and listeners.
+- Terminate the owned worker or fallback core after a fatal channel/decode
+  failure, rather than leaving an unreachable simulation running behind a
+  paused view. Verify failure shutdown and idempotent release for both hosts.
 - Add explicit committed-tick queries and lightweight command barriers shared
   by worker and main-thread execution, without publishing a full world.
 - Correct equipment-health and nested-failure revision publication. Bound

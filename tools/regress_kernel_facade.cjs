@@ -13,5 +13,8 @@ const {kernelFacade}=moduleRecord.exports;
  assert.deepEqual(core.inspect(3),{id:3});const stamps=[];core.stamp((object,revision)=>stamps.push([object,revision]));assert.deepEqual(stamps,[[actor,7]]);assert.equal(core.physicsStatus().backend,'pinned');
  await assert.rejects(core.call('__unknown.start',[]),/Unknown/);assert.equal(core.state().tick,2);
  core.dispose();core.dispose();assert.equal(disposed,1);assert.deepEqual(Reflect.ownKeys(api),['marker']);assert.equal(api.marker,'owned host');assert.throws(()=>core.state(),/disposed/);assert.throws(()=>core.api,/disposed/);assert.throws(()=>core.step(1),/disposed/);
+ const failedApi={marker:'retained'},failedHost={api:failedApi},failedBefore=Object.getOwnPropertyDescriptors(failedApi);let released=0;failedApi.world=actor;
+ const failedCore=kernelFacade({...legacy,api:failedApi,dispose(){throw Error('Physics disposal failed');}},failedHost,failedBefore,()=>released++);
+ assert.throws(()=>failedCore.dispose(),/Physics disposal failed/);assert.equal(released,1);assert.deepEqual(failedApi,{marker:'retained'});assert.throws(()=>failedCore.state(),/disposed/);failedCore.dispose();assert.equal(released,1);
  console.log('PASS typed authority ports, ordered argument identity, input compatibility, host-root release and terminal disposal');
 })().catch(error=>{console.error(error);process.exitCode=1;});

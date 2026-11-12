@@ -18,7 +18,7 @@
   const rpc=new VFEngine.RpcClient(worker,{
    decode:value=>value?.packet?decode(value.packet,value.metadata):value,
    frame:data=>{const state=decode(data.packet,data.metadata,true);options.onFrame?.(state,{...data.metadata,sent:data.sent,received:performance.timeOrigin+performance.now()});},
-   error:error=>{if(!initializing)options.onError?.(error);}
+   error:error=>{close();if(!initializing)options.onError?.(error);}
   });
   const call=(method,...args)=>rpc.call(method,...args);
   function close(){if(closed)return;closed=true;rpc.close();try{shutdown?.();}finally{shutdown=null;worker.terminate?.();worker.close?.();decoders.packet.reset();decoders.legacy.reset();}}
