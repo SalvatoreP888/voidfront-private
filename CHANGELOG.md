@@ -1,5 +1,21 @@
 # Voidfront — Changelog
 
+## 2026-11-12 — Engine transport continuation (VF-075)
+
+- Move request ownership into a strict TypeScript RPC client. Corrupt snapshot
+  replies reject every pending request, including the request being decoded;
+  close and send failures release their timers and listeners.
+- Add explicit committed-tick queries and lightweight command barriers shared
+  by worker and main-thread execution, without publishing a full world.
+- Correct equipment-health and nested-failure revision publication. Bound
+  refresh traversal and retain unchanged shared assets across fresh containers.
+- Add a separately selectable `projection-v1` presentation contract derived
+  from renderer/UI readers. Keep full saves and detailed inspection authoritative.
+  Preserve the legacy default pending complete correctness and performance gates.
+- Add real MessageChannel failure checks, projection/revision coverage and
+  balanced benchmark ordering. Research sources and measurements accompany the
+  continuation; no hardware frame-rate qualification is claimed.
+
 ## 2026-11-12 — Engine headroom foundations (VF-074)
 
 - Promote the authoritative kernel and shared worker/fallback runtime into

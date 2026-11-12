@@ -2,6 +2,9 @@
 export type EntityId = number;
 export type Generation = number;
 export interface CommittedTick { tick: number; sim: number; rng: number }
+export interface ExecutionStatus extends CommittedTick {
+ paused:boolean;running:boolean;inFlight:number;debtSeconds:number;sequence:number;
+}
 export interface SimulationCore<State = unknown, Save = unknown> {
  readonly ready: Promise<unknown>;
  state(): State;
@@ -15,7 +18,8 @@ export interface EngineHost<State = unknown, Save = unknown> {
  load(save: Save): Promise<unknown>;
  capture(): Promise<Save>;
  advance(ticks: number): Promise<CommittedTick>;
- barrier(): Promise<unknown>;
+ barrier(): Promise<CommittedTick>;
+ committed(): Promise<ExecutionStatus>;
  inspect(id: EntityId): Promise<unknown>;
  snapshot(): Promise<State>;
  close(): void;

@@ -2,6 +2,7 @@
  * updates use recycled Float64 storage, and live records are walked by a flat
  * field program. Unlike the old recursive world encoder, references to an
  * existing record never rescan that record or its immutable descendants. */
+import actorContract from '../presentation/actor-fields.json';
 type Source = Record<string, unknown>;
 type Encoded = unknown;
 type Kind = 'object' | 'array' | 'map' | 'set' | string;
@@ -15,6 +16,7 @@ interface Row {
  shell?:boolean; shellLength?:number;
  sourceGeneration?:unknown;
  stamped?:boolean; stamp?:unknown; nextStamp?:unknown; refresh?:boolean;
+ queuedFrame?:number; refreshedFrame?:number;
 }
 export interface FramePacket {
  version:2|3; generation:number; frame:number; root:number;
@@ -30,13 +32,15 @@ const ignored=new Set(['sprite','__packed','canvas','pic','pristineSprite','view
 // These records are deliberately presentation contracts, not save records.
 // Selected network/store inspection has its own acknowledged cold RPC.
 const roundFields=new Set(('x y px py vx vy ivx ivy team source damage kind age fuse maxAge color weapon r blastRadius fragment fighterRound trail guided path pd extraWeapon ramDrone biter ancientSpear veyraDisc orbitSide exotic sciFi sporehost conclave physical mass warp transit _impactId _gen _gone _intercepted velocityEvents lastVelocityReason').split(' '));
-function fields(object:Source){
+const actorFields=new Set(actorContract.fields);
+function fields(object:Source,presentationOnly:boolean){
+ if(presentationOnly&&object.model&&object.d&&Number.isSafeInteger(object.id)&&typeof object.alive==='boolean')return Object.keys(object).filter(k=>actorFields.has(k));
  if(typeof object.kind==='string'&&typeof object.damage==='number'&&typeof object.vx==='number')return [...roundFields].filter(k=>own(object,k));
  if(object.initial&&Array.isArray(object.health)&&Array.isArray(object.mounts)&&object.routes)return Object.keys(object).filter(k=>k!=='routes');
  return Object.keys(object);
 }
 const own=(object:object,key:string)=>Object.prototype.hasOwnProperty.call(object,key);
-export function encoder({omitUndefined=false,generation=1}: {omitUndefined?:boolean;generation?:number}={}){
+export function encoder({omitUndefined=false,generation=1,presentationOnly=false}: {omitUndefined?:boolean;generation?:number;presentationOnly?:boolean}={}){
  let identities=new WeakMap<object,Row>(),nodes=new Map<number,Row>(),next=1,frame=0,keySerial=0,rootId=0,nextColumn=1,lastBytes=32768;
  const keys=new Map<string,number>(),pool:ArrayBuffer[]=[],work:Row[]=[];
  let stamps=new WeakMap<object,unknown>();
@@ -57,6 +61,7 @@ export function encoder({omitUndefined=false,generation=1}: {omitUndefined?:bool
  function edge(row:Row,k:string,id:number){const old=row.edges.get(k);if(old===id)return;const child=nodes.get(id);if(child)child.refs++;row.edges.set(k,id);if(old!==undefined)release(old);}
  function clearEdge(row:Row,k:string){const old=row.edges.get(k);if(old!==undefined){row.edges.delete(k);release(old);}}
  function reference(value:object,stable=false,refresh=false,shell=false):number{
+  let refreshDescendants=refresh;
   const sourceGeneration=(value as Source)._gen??(value as Source)._impactId;
   let row=identities.get(value);if(row&&(!nodes.has(row.id)||row.sourceGeneration!==sourceGeneration))row=undefined;
   if(!row){
@@ -66,12 +71,12 @@ export function encoder({omitUndefined=false,generation=1}: {omitUndefined?:bool
    identities.set(value,row);nodes.set(row.id,row);
    if(typed[kind]){
     const array=value as unknown as {slice():ArrayLike<number>&{buffer:ArrayBuffer};length:number};
-    const copy=array.slice();row.bytes=array.slice();created.push([row.id,kind,array.length,copy.buffer]);transfers.push(copy.buffer);row.seen=frame;return row.id;
+    const copy=array.slice();row.bytes=array.slice();created.push([row.id,kind,array.length,copy.buffer]);transfers.push(copy.buffer);row.seen=frame;row.refreshedFrame=frame;return row.id;
    }
    created.push([row.id,kind]);refresh=true;
   }
-  if(row.stamped&&!Object.is(row.stamp,row.nextStamp)){refresh=true;row.stamp=row.nextStamp;row.refresh=true;}
-  if(row.seen===frame&&!refresh)return row.id;
+  if(row.stamped&&!Object.is(row.stamp,row.nextStamp)){refresh=true;refreshDescendants=true;row.stamp=row.nextStamp;}
+  if(row.seen===frame&&(!refresh||row.refreshedFrame===frame))return row.id;
   // Compiled mount slot arrays retain their structure until a refit replaces
   // the array. Visit occupied slots, not hundreds of immutable null entries.
   if(row.shell&&row.seen&&!refresh&&row.source.length===row.shellLength){
@@ -81,7 +86,7 @@ export function encoder({omitUndefined=false,generation=1}: {omitUndefined?:bool
   // Static graph edges own their descendants. No per-frame immutable walk.
   if(row.stable&&row.seen&&!refresh)return row.id;
   if(row.volume&&row.revision===row.source.version){row.seen=frame;return row.id;}
-  if(row.seen!==frame||refresh){row.seen=frame;work.push(row);}
+  if(row.seen!==frame||refresh){row.seen=frame;if(refreshDescendants)row.refresh=true;if(row.queuedFrame!==frame){row.queuedFrame=frame;work.push(row);}}
   return row.id;
  }
  function value(v:unknown,row:Row,k:string,stable=false,refresh=false):Encoded{
@@ -91,6 +96,7 @@ export function encoder({omitUndefined=false,generation=1}: {omitUndefined?:bool
  }
  function scan(row:Row){
   const object=row.source,refresh=row.refresh||row.volume&&row.revision!==object.version;row.refresh=false;
+  row.queuedFrame=0;if(refresh)row.refreshedFrame=frame;
   if(row.volume)row.revision=object.version;
   if(row.shell)row.shellLength=object.length as number;
   if(typed[row.kind]){
@@ -108,7 +114,7 @@ export function encoder({omitUndefined=false,generation=1}: {omitUndefined?:bool
    for(const k of row.edges.keys())if(Number(k.slice(1))>=index)clearEdge(row,k);
    const signature=JSON.stringify(entries);if(row.fields.get('entries')!==signature){sets.push([row.id,0,entries]);row.fields.set('entries',signature);}return;
   }
-  const properties=fields(object);if(row.kind==='array')properties.push('length');
+  const properties=fields(object,presentationOnly);if(row.kind==='array')properties.push('length');
   let layout=row.layout;
   if(!layout||layout.keys.length!==properties.length||properties.some((k,i)=>k!==layout?.keys[i])){
    const previous=layout,old=new Map(previous?.keys.map((k,i)=>[k,i]));
@@ -123,6 +129,9 @@ export function encoder({omitUndefined=false,generation=1}: {omitUndefined?:bool
     if(present){deleted.push([row.id,code]);layout.present[slot]=false;layout.values[slot]=undefined;clearEdge(row,k);}continue;
    }
    if(v&&typeof v==='object'){
+    // Equipment health is mutable when its owning component revision changes.
+    // It must not inherit an unversioned immutable-array lifetime.
+    if(k==='health'&&Array.isArray(object.mounts)&&object.initial&&Number.isInteger(object.revision))stamp(v,object.revision);
     const stable=row.stable||row.volume||stableKeys.has(k)||k==='health'&&(Array.isArray(object.mounts)&&!!object.initial&&Number.isInteger(object.revision)||Array.isArray(object.cells));
     const id=reference(v,stable,refresh&&!stableKeys.has(k),k==='mounts'&&!!object.initial),previousId=row.edges.get(k);edge(row,k,id);
     if(previous!==v||!present||previousId!==id){sets.push([row.id,code,['r',id]]);layout.values[slot]=v;layout.present[slot]=true;}
@@ -145,7 +154,7 @@ export function encoder({omitUndefined=false,generation=1}: {omitUndefined?:bool
   return{packet,transfer:[buffer,...transfers]};
  }
  function diagnostic(){const groups=new Map<string,{count:number;fields:number;example:string[]}>();for(const row of work){const keys=row.layout?.keys||[],shape=row.kind+':'+keys.slice(0,8).join(','),g=groups.get(shape)||{count:0,fields:0,example:keys.slice(0,30)};g.count++;g.fields+=keys.length;groups.set(shape,g);}return [...groups].map(([shape,row])=>({shape,...row})).sort((a,b)=>b.fields-a.fields).slice(0,30);}
- return{encode,recycle,reset,stamp,diagnostic,status:()=>({version:3,generation,nodes:nodes.size,keys:keys.size,buffers:pool.length,fieldsRead,scalarColumns:nextColumn-1,freeColumns:freeColumns.length,numericBytes:count*8})};
+ return{encode,recycle,reset,stamp,diagnostic,status:()=>({version:3,projection:presentationOnly?'presentation-v1':'compatibility',generation,nodes:nodes.size,keys:keys.size,buffers:pool.length,fieldsRead,scalarColumns:nextColumn-1,freeColumns:freeColumns.length,numericBytes:count*8})};
 }
 export function decoder(){
  let nodes=new Map<number,Source>(),keys=new Map<number,string>(),generation=0,frame=0;

@@ -19,4 +19,16 @@ assert(e.status().nodes<20,'Replaced assets retire with their last owner.');asse
 const churnEncoder=W.encoder(),churnDecoder=W.decoder(),record={x:0};
 for(let i=0;i<1000;i++)for(const present of [true,false]){if(present)record.transient=i;else delete record.transient;const f=churnEncoder.encode(record),packet=structuredClone(f.packet,{transfer:f.transfer}),view=churnDecoder.apply(packet);churnEncoder.recycle(packet.numbers);assert.equal(Object.hasOwn(view,'transient'),present);}
 assert(churnEncoder.status().scalarColumns<8,'A deleted/readded scalar reuses its original binding.');
+const equipment={initial:{power:1},health:[1,1],mounts:[null,{angle:0}],revision:0,routes:{energy:[1,1]}},healthEncoder=W.encoder(),healthDecoder=W.decoder();
+const publishHealth=()=>{const frame=healthEncoder.encode({equipment}),packet=structuredClone(frame.packet,{transfer:frame.transfer}),view=healthDecoder.apply(packet);healthEncoder.recycle(packet.numbers);return view.equipment.health;};
+const health=publishHealth();equipment.health[1]=.2;equipment.revision++;assert.equal(publishHealth(),health);assert.deepEqual(health,[1,.2],'Equipment damage revisions update the existing published array.');
+equipment.health[1]=.8;equipment.revision++;publishHealth();assert.deepEqual(health,[1,.8],'Repair revisions update health without replacing its visible identity.');
+const failureEncoder=W.encoder(),failureDecoder=W.decoder(),failures={reactors:[{state:{charge:10,status:'operational'}}]},failureRoot={failures};
+const publishFailure=()=>{const f=failureEncoder.encode(failureRoot),p=structuredClone(f.packet,{transfer:f.transfer}),r=failureDecoder.apply(p);failureEncoder.recycle(p.numbers);return r;};
+failureEncoder.stamp(failures,0);publishFailure();failures.reactors[0].state.charge=3;failures.reactors[0].state.status='failing';failureEncoder.stamp(failures,1);
+assert.deepEqual(publishFailure().failures.reactors[0].state,{charge:3,status:'failing'},'A changed parent revision refreshes nested failure records.');
+const cyclic={child:{value:1}};cyclic.child.parent=cyclic;failureRoot.failures=cyclic;failureEncoder.stamp(cyclic,0);publishFailure();cyclic.child.value=2;failureEncoder.stamp(cyclic,1);const cycleView=publishFailure().failures;
+assert.equal(cycleView.child.parent,cycleView);assert.equal(cycleView.child.value,2);assert(failureEncoder.status().fieldsRead<30,'A cyclic refresh scans each record a bounded number of times.');
+const sharedAsset={values:Array.from({length:10000},(_,i)=>i)},sharedEncoder=W.encoder(),sharedDecoder=W.decoder();sharedEncoder.stamp(sharedAsset,0);
+for(let i=0;i<3;i++){const frame=sharedEncoder.encode({newContainer:[sharedAsset]}),packet=structuredClone(frame.packet,{transfer:frame.transfer});sharedDecoder.apply(packet);sharedEncoder.recycle(packet.numbers);if(i)assert(sharedEncoder.status().fieldsRead<10,'A fresh container does not refresh unchanged shared descendants.');}
 console.log('PASS packet-v3 generation, ordering, immutable scan, material revision and asset lifetime');
