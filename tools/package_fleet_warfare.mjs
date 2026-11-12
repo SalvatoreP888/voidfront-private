@@ -49,6 +49,18 @@ for(const name of ['docs/FLEET_WARFARE.md','docs/FLEET_WARFARE_VERIFICATION.md',
 for(const name of ['tools/run_tests.mjs','tools/test-manifest.mjs','tools/harness.mjs','tools/evidence.mjs','tools/package.json','tools/package-lock.json'])copy(name,name);
 copy(releaseFile,'release/summary.json');
 for(const step of release.steps||[])if(step.logFile&&fs.existsSync(step.logFile))copy(step.logFile,'release/'+path.basename(step.logFile));
+// Keep the underlying reports and failure checkpoints as well as console logs.
+// Frozen source archives are reproducible from Git and are deliberately excluded.
+function copyReports(directory,prefix,relative=''){
+ for(const entry of fs.readdirSync(path.join(directory,relative),{withFileTypes:true})){
+  if(entry.name==='references')continue;const name=path.join(relative,entry.name);
+  if(entry.isDirectory())copyReports(directory,prefix,name);
+  else if(entry.isFile()&&entry.name.endsWith('.json'))copy(path.join(directory,name),path.join(prefix,name));
+ }
+}
+copyReports(path.dirname(releaseFile),'release/reports');
+copyReports(root+'/inherited','inherited/reports');
+copy(root+'/release-final/resident-step9-recovery-modular.json','release/reports/resident-step9-recovery-modular.json');
 const result={title:'Voidfront — Fleet Warfare',createdAt:new Date().toISOString(),baseline:'905b6428ceda46454863c5248bd9f7496f490353',sourceCommit,canonicalSourceSHA256:hash('modular/js/03-main.js'),standaloneSHA256:hash('Voidfront_Ancients_Ascendant.html'),referenceHardwareQualified:false,calibration:{complete:calibration.complete,trials:calibration.trials.length,summary:'calibration-final/summary.json'},presented:[presented,late].flatMap(report=>report.cases.map(c=>({warmupTicks:report.warmupTicks||0,wallSeconds:c.wallSeconds,simulationRate:c.simulationRate,p95FrameMs:c.frames.intervalMs.p95,performancePass:c.performancePass}))),stability:stability.cases.map(c=>({run:c.run,wallSeconds:c.wallSeconds,simulationSeconds:c.simulationSeconds,simulationRate:c.simulationRate,finite:c.final.finite,complete:c.complete})),release:{result:release.result,summary:'release/summary.json'},files};
 fs.writeFileSync(path.join(stage,'verification.json'),JSON.stringify(result,null,2)+'\n');
 fs.writeFileSync(path.join(stage,'README.md'),`# Voidfront — Fleet Warfare verification\n\nBaseline: 905b642. Candidate: ${sourceCommit}.\n\nCloud software evidence does not qualify the named i5/Iris Xe laptop. Read docs/FLEET_WARFARE_VERIFICATION.md for measured failures, inherited failures and untested combinations. Raw frame intervals, simulation progress, resource-paid calibration and test logs are included.\n\nClone the private repository at the candidate commit, install tools with npm ci --prefix tools, and use the exact commands in docs/FLEET_WARFARE.md. tools/build_manifest.json identifies every standalone input. verification.json hashes this package's files.\n`);

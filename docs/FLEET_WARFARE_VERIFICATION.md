@@ -118,7 +118,22 @@ Blob worker and a deliberately unavailable-worker main fallback. Direct local
 file navigation remains unverified in this managed browser. This is a browser
 policy limit, not a tested pass or a reason to weaken offline checks.
 
-Final release-runner results and inherited failures: pending.
+The completed release profile ran all **213** steps: **127 passed, 85 failed**
+and one pinned historical-reference audit failed. The overall runner result is
+**failed**, not a blanket compatibility pass. All new expansion worker, damage,
+cinematic, naval-clock, player-flow and portable checks passed; the dedicated
+standalone repeats also passed. Current-engine versus ordered-JavaScript scale
+checks passed at 1,000 and 2,000 ships. Actual predecessor comparisons for the
+legacy failures are running; an unmatched failure still requires repair.
+
+The legacy mixed-fleet soak completed 900.29 actual wall seconds with finite
+state and correct rosters at every sampled boundary. Its post-run 120-tick
+full-continuation check failed. The separate Conclave/Sporehost legacy soak
+stopped after 540.06 wall seconds with `A mounted salvo lost its reserved
+physical supply.` It is an aborted run, not a completed 15-minute pass. Format 3
+already queries ammunition in the active mount's service network; formats 1 and
+2 retain the preceding global-reserve path. The raw reports, failure checkpoint
+and candidate logs are preserved for comparison with actual `905b642`.
 
 Archived source-extraction fixtures now declare their original version flags
 and transient mount caches and execute the real refactored aim/camera helpers.
