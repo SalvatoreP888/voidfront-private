@@ -31,6 +31,12 @@
   inconclusive retained-grid experiment from the shipping dependency graph.
 - Separate published-frame stalls from acknowledged worker progress in live
   benchmarks. Retain both clocks and classify stalls without hiding them.
+- Verify all 26 engine suites, frozen full-roster/custom-design continuations,
+  archived formats, offline distributions and two 20-cycle lifecycle runs.
+  Complete separate 922-second and 901-second 2,048-ship windows; retain their
+  failed progress/frame budgets. Reject final timing comparisons whose CPU
+  calibration and identical-build controls exceed tolerance. Publish the
+  verification package and remaining limits without a speedup/60-FPS claim.
 
 ## 2026-11-12 — Engine headroom foundations (VF-074)
 

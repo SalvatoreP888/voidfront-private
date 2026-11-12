@@ -11,7 +11,7 @@ assert.equal(results.correctness.engine.result,'passed');
 const target=path.resolve(process.env.VF_PACKAGE_DIR||'/workspace/artifacts/vf075-engine-continuation');
 assert(!fs.existsSync(target),'Choose a new package directory; do not overwrite prior evidence.');
 fs.mkdirSync(target,{recursive:true});
-fs.cpSync('_scratch/vf075',path.join(target,'verification'),{recursive:true});
+fs.cpSync('_scratch/vf075',path.join(target,'verification'),{recursive:true,filter:file=>path.basename(file)!=='NEXT.md'});
 for(const profile of ['engine','core']){
  const file=results.correctness[profile].file;
  assert.equal(sha256(fs.readFileSync(file)),results.correctness[profile].sha256);

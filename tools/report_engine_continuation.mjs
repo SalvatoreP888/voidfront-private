@@ -43,11 +43,19 @@ const lifecycle=['main','worker'].map(execution=>{
  assert.deepEqual(data.errors,[]);
  return{...proof(file),execution,cycles:data.cycles.length,memlab:data.memlab,mainRetainedBytes:summary(data.cycles.map(c=>c.main.usedSize)),workerRetainedBytes:summary(data.cycles.map(c=>c.worker?.usedSize)),finalHeap:data.finalHeap};
 });
+function samplingGaps(c){
+ const rows=[{...c.initial,elapsedWallSeconds:0},...c.samples],gaps=[];
+ for(let i=1;i<rows.length;i++){
+  const previous=rows[i-1],current=rows[i],elapsed=current.elapsedWallSeconds-previous.elapsedWallSeconds;
+  if(elapsed>20)gaps.push({fromSeconds:previous.elapsedWallSeconds,toSeconds:current.elapsedWallSeconds,elapsed,publishedTicks:current.tick-previous.tick,committedTicks:current.committed&&previous.committed?current.committed.tick-previous.committed.tick:null});
+ }
+ return gaps;
+}
 function performance(directory){
  const index=path.join(root,directory,'runs.json'),data=read(index);
  return{...proof(index),complete:data.complete,failure:data.failure??null,runs:data.runs.map(row=>{
   const file=path.join(row.directory,'benchmark.json'),r=read(file);
-  return{...proof(file),name:row.name,complete:row.complete,status:row.status,commit:r.commit,instrumented:r.instrumented,failure:r.failure??null,cases:r.cases.map(c=>({complete:c.complete,seconds:c.wallSeconds,initialTick:c.initial.tick,finalTick:c.final?.tick,lastSample:c.samples.at(-1),physicalTicksPerWallSecond:c.physicalTicksPerWallSecond,publishedPhysicalTicksPerWallSecond:c.publishedPhysicalTicksPerWallSecond,simulationRate:c.simulationRate,progressSource:c.progressSource,frames:c.frames?{intervalMs:c.frames.intervalMs,mainCallbackMs:c.frames.mainCallbackMs}:null,workload:c.workloadFinal,memory:c.memory,stalls:c.stalls||[],performancePass:c.performancePass===true,stabilityDuration:c.qualifyingStabilityDuration===true,errors:c.errors,backends:c.backends,trace:c.trace?{file:c.trace.file,presentationSupported:c.trace.presentationSupported,presentedIntervalsMs:c.trace.presentedIntervalsMs}:null}))};
+  return{...proof(file),name:row.name,complete:row.complete,status:row.status,commit:r.commit,instrumented:r.instrumented,failure:r.failure??null,cases:r.cases.map(c=>({complete:c.complete,seconds:c.wallSeconds,initialTick:c.initial.tick,finalTick:c.final?.tick,lastSample:c.samples.at(-1),physicalTicksPerWallSecond:c.physicalTicksPerWallSecond,publishedPhysicalTicksPerWallSecond:c.publishedPhysicalTicksPerWallSecond,simulationRate:c.simulationRate,progressSource:c.progressSource,frames:c.frames?{intervalMs:c.frames.intervalMs,mainCallbackMs:c.frames.mainCallbackMs}:null,workload:c.workloadFinal,memory:c.memory,stalls:c.stalls||[],samplingGaps:samplingGaps(c),performancePass:c.performancePass===true,stabilityDuration:c.qualifyingStabilityDuration===true,errors:c.errors,backends:c.backends,trace:c.trace?{file:c.trace.file,presentationSupported:c.trace.presentationSupported,presentedIntervalsMs:c.trace.presentedIntervalsMs}:null}))};
  })};
 }
 const measured=performance('performance-final'),stability=performance('stability-final');
@@ -56,6 +64,10 @@ assert.equal(footage.baseline,ENGINE_ORACLE);
 assert.equal(footage.cases.length,2);
 assert.equal(footage.cases[0].combatDigest,footage.cases[1].combatDigest);
 const researchFile=path.join(root,'research/sources.json');
+const isolatedFile=path.join(root,'profile-final/milestone.json'),isolated=read(isolatedFile);
+assert(isolated.fullStateExact&&isolated.errors.length===0);
+const rustFile=path.join(root,'rust-metadata.json'),rust=read(rustFile);
+assert(rust.complete&&rust.rustTreeUnchanged&&rust.rows.length===9&&rust.rows.every(row=>row.nonCustomSectionsIdentical));
 const result={
  schema:1,createdAt:new Date().toISOString(),oracle:ENGINE_ORACLE,candidateCommit:product.commit,
  status:'Verified engine continuation; the complete performance contract remains unmet',
@@ -63,6 +75,9 @@ const result={
  product:{buildManifestSHA256:sha256(fs.readFileSync('tools/build_manifest.json')),kernelSHA256:sha256(fs.readFileSync('engine/simulation/kernel.js')),sourceHashes:product.source},
  correctness:{engine:{...proof(engine.file),result:engine.data.result,steps:engine.data.steps.map(s=>({id:s.id,result:s.result}))},core:{...proof(core.file),result:core.data.result,passed:core.data.steps.filter(s=>s.result==='passed').length,failures:core.data.steps.filter(s=>s.result!=='passed').map(s=>({id:s.id,result:s.result}))},oracle:{...proof(oracleFile),stockDesigns:oracle.designs,customDesigns:oracle.customDesigns,factions:26},legacy},
  paired,lifecycle,performance:measured,stability,
+ isolatedSimulation:{...proof(isolatedFile),instrumented:true,ticks:isolated.ticks,fullStateExact:isolated.fullStateExact,workerIdentity:isolated.workerIdentity,workerStepMs:isolated.worker.stepMs,shipsThatFired:isolated.worker.shipsThatFired,peakRounds:isolated.worker.peakRounds,physicsPhases:Object.fromEntries(Object.entries(isolated.worker.physicsPhases).map(([name,values])=>[name,summary(values)]))},
+ inheritedRustMetadata:{...proof(rustFile),rustTreeUnchanged:rust.rustTreeUnchanged,embeds:rust.rows.length,executableSectionsIdentical:true},
+ failedHostOwnershipBeforeFix:proof(path.join(root,'worker-failure-before.log')),
  footage:{...proof(footageFile),seconds:footage.seconds,cases:footage.cases.map(c=>({name:c.name,combatDigest:c.combatDigest,matchedTick:c.matchedTick,initial:c.initial,final:c.final,bytes:c.bytes,errors:c.errors}))},
  research:{...proof(researchFile),...read(researchFile)},
  remaining:[

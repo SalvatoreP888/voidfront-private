@@ -114,6 +114,14 @@ The exact-state checks pass, but the complete performance overhaul remains
 unfinished. Packet v3 is opt-in and Pixi is excluded from the production build.
 See [measurements, failed gates and remaining work](docs/VF074_ENGINE_HEADROOM.md).
 
+**Engine continuation (VF-075)** adds strict worker orchestration, exclusive
+core ownership, complete RPC failure settlement, committed-tick queries and
+equipment-damage publication fixes. All 26 engine suites pass. The full
+performance contract remains unmet; legacy transport stays the default and
+new snapshot paths remain experimental. See
+[verified changes and limits](docs/VF075_ENGINE_CONTINUATION.md) and
+[implementation research](docs/VF075_ENGINE_RESEARCH.md).
+
 **The Cinematic Update rebuilds the battle presentation.** Ships have layered
 armor and faction-specific finishes clipped to their surviving physical hulls.
 Distinct cached projectile sprites, localized impacts, staged explosions and

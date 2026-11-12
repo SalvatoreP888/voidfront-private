@@ -25,6 +25,14 @@ fixed barrel artwork appearing beneath live turrets. Actual desktop/mobile
 launches, reusable presets and both distributions are covered in the
 [bug-fix verification](VF073_BATTLE_FIXES.md).
 
+The [VF-075 engine continuation](VF075_ENGINE_CONTINUATION.md) adds typed worker
+orchestration, explicit core/host lifetime, settled RPC failures, acknowledged
+tick queries and corrected in-place equipment-health publication. All 26 engine
+suites pass; experimental snapshot paths remain opt-in. The numerical kernel,
+Rapier representation, combat outcomes and historical goldens are preserved.
+Full-overhaul and hardware performance gates remain open; the release record
+separates completed checks, rejected timing attempts and measured limits.
+
 The 1,024 ships at real-time 60 Hz / 60 FPS reference-laptop goal remains
 **unqualified**. Cloud software measurements exceed the simulation budget and
 cannot qualify an i5-1135G7 / Iris Xe / 16 GB laptop. Rendering completed states
