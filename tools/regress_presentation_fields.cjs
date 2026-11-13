@@ -1,7 +1,12 @@
 'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const {audit}=require('./presentation_audit.cjs'),current=audit(),contract=require('../engine/presentation/actor-fields.json'),allowed=new Set(contract.fields);
-const missing=current.fields.filter(key=>!allowed.has(key));assert.deepEqual(missing,[],'Review new presentation readers before updating the field contract.');
+// These two reviewed accesses belong to the packed-frame schema and the JS
+// object API. Keep them out of the actor allowlist; any other receiver/file is
+// still an unreviewed presentation reader.
+const nonActor={defineProperty:'Object',format:'frame'};
+const reviewed=key=>Object.hasOwn(nonActor,key)&&current.reads.filter(r=>r.key===key).every(r=>r.file==='modular/js/50-weapon-feel.js'&&r.receiver===nonActor[key]);
+const missing=current.fields.filter(key=>!allowed.has(key)&&!reviewed(key));assert.deepEqual(missing,[],'Review new presentation readers before updating the field contract.');
 vm.runInThisContext(fs.readFileSync(require.resolve('../modular/js/60-engine.js'),'utf8'));
 const source={id:7,type:'frigate',team:0,alive:true,x:10,y:20,bodyMass:100,model:{name:'immutable hull'},d:{hp:100},componentState:{health:[1],initial:{power:1},mounts:[null],revision:0},componentBasis:{privateGrid:new Float64Array(1000)},aiVel:{x:3,y:4}};
 const encoder=VFEngine.FramePacket.encoder({presentationOnly:true}),decoder=VFEngine.FramePacket.decoder();

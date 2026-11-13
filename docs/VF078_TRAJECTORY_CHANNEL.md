@@ -45,9 +45,27 @@ checkpoint plus 1, 19, 40 and 60 additional paid ticks, cumulatively. Simultaneo
 worlds in this test are correctness-only and supply no timing evidence.
 
 Full-image worker handoff, manual orders, read-only inspection/rendering and
-fallback execution pass the targeted checks. A separate live-image differential
-exercises actual trajectory samples after stepping both transports; handoff
-images alone are insufficient because restore clears transient samples.
+fallback execution pass the targeted checks. The live-image test uses isolated
+pages and the public load/activate/advance APIs. It compares full saved state and
+native Canvas images at five interpolation fractions for mixed and heavy-ordnance
+fleets, at ticks 21, 60 and 120. Draw-call counts prove that 4–10 active traces
+and up to four consumed traces are actually visible. Fractional pixels change
+while authoritative state remains unchanged.
+
+The first image fixture put the camera between firing lanes and supplied weak
+coverage. Framing actual projectiles then exposed a mismatch in a driver that
+manually reused one renderer for two worlds. An A/A control using two lane worlds
+reproduces the exact same mismatch. That driver is unsuitable for channel pixel
+comparison; both failures and the A/A script remain archived. Isolated public
+lifecycle images pass all six cases. Handoff images alone are insufficient
+because restore clears transient samples.
+
+The first 43-check profile also rejected two new property reads for review and
+ran its new standalone step in sync mode. The reviewed readers are precisely
+`Object.defineProperty` and the frame's `format` in `50-weapon-feel.js`; the actor
+allowlist is unchanged. The standalone step now explicitly selects worker mode,
+matching the existing portable test. These corrections only change test code;
+production inputs and the measured implementation remain identical.
 
 ## Measurement and adoption
 

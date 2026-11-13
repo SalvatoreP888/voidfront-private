@@ -263,7 +263,7 @@ const engine = [
   browser('engine-view-packed','tools/regress_worker_execution.mjs',{env:{VF_RULES_FORMAT:'3',VF_APP_PATH:'?transport=packed-v1'}}),
   browser('engine-trajectory-pixels','tools/regress_trajectory_pixels.mjs',{env:{VF_RULES_FORMAT:'3'}}),
   browser('engine-packed-graphs','tools/regress_lane_views.mjs',{env:{VF_RULES_FORMAT:'3',VF_VIEW_TRANSPORTS:'lanes-v1,packed-v1'}}),
-  browser('engine-packed-portable','tools/regress_fleet_portable.mjs',{env:{VF_RULES_FORMAT:'3',VF_FLEET_TRANSPORT:'packed-v1'}}),
+  browser('engine-packed-portable','tools/regress_fleet_portable.mjs',{env:{VF_RULES_FORMAT:'3',VF_FLEET_TRANSPORT:'packed-v1',VF_TEST_EXECUTION:'worker'}}),
   browser('engine-lane-graphs','tools/regress_lane_views.mjs',{env:{VF_RULES_FORMAT:'3'}}),
   browser('engine-oracle','tools/regress_engine_oracle.mjs',{env:{VF_RULES_FORMAT:'3'}}),
   'simulation-worker','worker-execution','battle-workspace','fleet-portable',
