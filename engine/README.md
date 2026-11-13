@@ -81,3 +81,10 @@ Unsupported GPU timings or cloud-only results cannot clear the hardware gate.
 
 See [VF-074 verification](../docs/VF074_ENGINE_HEADROOM.md) for evidence and the
 remaining performance and migration limits.
+
+`?transport=packed-v1` adds the `trace-f64-v1` projectile presentation channel
+on protocol 4. `TrajectoryFrameWriter` owns reusable numeric samples; it never
+transfers authority-side sample storage. `50-weapon-feel.js` consumes its values
+directly with the historical interpolation arithmetic. Entry retirement, one-
+encode buffer quarantine and explicit world/dispose reset own the lifecycle.
+Legacy remains the default. See `docs/VF078_TRAJECTORY_CHANNEL.md`.

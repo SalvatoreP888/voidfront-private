@@ -261,6 +261,7 @@ const engine = [
   browser('engine-view-lanes','tools/regress_worker_execution.mjs',{env:{VF_RULES_FORMAT:'3',VF_APP_PATH:'?transport=lanes-v1'}}),
   browser('engine-worker-packed','tools/regress_simulation_worker.mjs',{env:{VF_RULES_FORMAT:'3',VF_FLEET_TRANSPORT:'packed-v1'}}),
   browser('engine-view-packed','tools/regress_worker_execution.mjs',{env:{VF_RULES_FORMAT:'3',VF_APP_PATH:'?transport=packed-v1'}}),
+  browser('engine-trajectory-pixels','tools/regress_trajectory_pixels.mjs',{env:{VF_RULES_FORMAT:'3'}}),
   browser('engine-packed-graphs','tools/regress_lane_views.mjs',{env:{VF_RULES_FORMAT:'3',VF_VIEW_TRANSPORTS:'lanes-v1,packed-v1'}}),
   browser('engine-packed-portable','tools/regress_fleet_portable.mjs',{env:{VF_RULES_FORMAT:'3',VF_FLEET_TRANSPORT:'packed-v1'}}),
   browser('engine-lane-graphs','tools/regress_lane_views.mjs',{env:{VF_RULES_FORMAT:'3'}}),
