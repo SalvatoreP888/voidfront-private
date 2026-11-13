@@ -21,8 +21,9 @@ The earlier worker/main/GPU/memory headroom budgets remain engineering objective
 
 Neither target is currently qualified. Cloud software measurements do not
 qualify the reference device. Existing benchmark `missedBudgets`/pass fields use
-their original 60 Hz threshold; upcoming reports must expose explicit 30/60 Hz
-thresholds instead of silently changing those fields. Test cases, raw outliers,
+their original 60 Hz threshold; live reports now expose explicit 30/60 Hz thresholds in `frameTargets`.
+The legacy `performancePass` stays at 60 Hz and now also requires complete game
+callback pacing. Archived fields and raw results remain unchanged. Test cases, raw outliers,
 source/runtime identity and complete simulation progress remain required.
 
 See [VF-088 evidence](VF088_ASSET_CHANNEL.md) and the

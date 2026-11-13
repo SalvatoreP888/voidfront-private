@@ -1,5 +1,18 @@
 # Voidfront — Changelog
 
+## VF-089 — explicit 30/60 FPS reporting
+
+- Report separate 30/60 Hz budgets for complete game callbacks and actual
+  presented-frame feedback, with unchanged real-time simulation and native
+  resolution requirements. Reject missing/invalid timing and truncated samples.
+- Keep existing single-budget fields at 60 Hz; tighten `performancePass` to
+  require game callback pacing as well as compositor feedback. Historical
+  reports remain unchanged. No simulation, rendering or standalone byte changes.
+- Pass three reporting checks and a native-canvas software integration run.
+  Its slow simulation and frame pacing correctly fail both targets; no FPS
+  qualification or speedup is claimed.
+
+
 ## VF-088 — optional separate asset channel
 
 - Add `?transport=assets-v1`: an independent definition namespace and version-5
