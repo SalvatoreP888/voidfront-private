@@ -2251,15 +2251,15 @@ var VFEngine;
     records = /* @__PURE__ */ new Map();
     definitions = [];
     create(source, properties, code, ignored3) {
-      const keys = [];
-      for (const key of properties) if (!ignored3.has(key) && Object.hasOwn(source, key) && typeof source[key] === "number") keys.push(key);
-      if (!keys.length) return;
-      const signature = JSON.stringify(keys);
+      const keys2 = [];
+      for (const key of properties) if (!ignored3.has(key) && Object.hasOwn(source, key) && typeof source[key] === "number") keys2.push(key);
+      if (!keys2.length) return;
+      const signature = JSON.stringify(keys2);
       let record7 = this.records.get(signature);
       if (!record7) {
         const layouts = [];
-        for (let offset = 0; offset < keys.length; offset += 32) {
-          const block = keys.slice(offset, offset + 32), shape = JSON.stringify(block);
+        for (let offset = 0; offset < keys2.length; offset += 32) {
+          const block = keys2.slice(offset, offset + 32), shape = JSON.stringify(block);
           let layout = this.layouts.get(shape);
           if (!layout) {
             const codes = block.map(code);
@@ -2269,7 +2269,7 @@ var VFEngine;
           }
           layouts.push(layout);
         }
-        record7 = { layouts, fields: new Set(keys) };
+        record7 = { layouts, fields: new Set(keys2) };
         this.records.set(signature, record7);
       }
       return { blocks: record7.layouts.map((layout) => ({ layout, values: new Float64Array(layout.keys.length), kinds: new Uint8Array(layout.keys.length) })), fields: record7.fields };
@@ -2426,9 +2426,9 @@ var VFEngine;
     return Object.keys(object);
   }
   var own = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
-  function encoder({ omitUndefined = false, generation = 1, presentationOnly = false, numericCache = false, retained = false, scalarLanes = false, external } = {}) {
+  function encoder({ omitUndefined = false, generation = 1, presentationOnly = false, numericCache = false, retained = false, scalarLanes = false, external, assertGeneric } = {}) {
     let identities = /* @__PURE__ */ new WeakMap(), nodes = /* @__PURE__ */ new Map(), next = 1, frame = 0, keySerial = 0, rootId = 0, nextColumn = 1, lastBytes = 32768;
-    const keys = /* @__PURE__ */ new Map(), pool = [], work = [];
+    const keys2 = /* @__PURE__ */ new Map(), pool = [], work = [];
     const noEdges = /* @__PURE__ */ new Map(), noBindings = [];
     const numericLayouts = new NumericLayouts();
     const dynamic = [], pendingStamps = /* @__PURE__ */ new Set(), reach = [];
@@ -2457,7 +2457,7 @@ var VFEngine;
       lastBytes = 32768;
       freeColumns.length = 0;
       retiredColumns.length = 0;
-      keys.clear();
+      keys2.clear();
       pool.length = 0;
       work.length = 0;
       dynamic.length = 0;
@@ -2513,10 +2513,10 @@ var VFEngine;
     }
     function key(k) {
       if (/^(0|[1-9]\d*)$/.test(k)) return -Number(k) - 1;
-      let id = keys.get(k);
+      let id = keys2.get(k);
       if (id === void 0) {
         id = ++keySerial;
-        keys.set(k, id);
+        keys2.set(k, id);
         dictionary.push([id, k]);
       }
       return id;
@@ -2593,6 +2593,7 @@ var VFEngine;
           return -id;
         }
       }
+      assertGeneric?.(value2);
       const refreshDescendants = refresh;
       const sourceGeneration = value2._gen ?? value2._impactId;
       let row = identities.get(value2);
@@ -3005,9 +3006,9 @@ var VFEngine;
     function diagnostic() {
       const groups = /* @__PURE__ */ new Map();
       for (const row of retained ? [...nodes.values()].filter((row2) => row2.scannedFrame === frame) : work) {
-        const keys2 = row.layout?.keys || [], shape = row.kind + ":" + keys2.slice(0, 8).join(","), g = groups.get(shape) || { count: 0, fields: 0, example: keys2.slice(0, 30) };
+        const keys3 = row.layout?.keys || [], shape = row.kind + ":" + keys3.slice(0, 8).join(","), g = groups.get(shape) || { count: 0, fields: 0, example: keys3.slice(0, 30) };
         g.count++;
-        g.fields += keys2.length;
+        g.fields += keys3.length;
         groups.set(shape, g);
       }
       return [...groups].map(([shape, row]) => ({ shape, ...row })).sort((a, b) => b.fields - a.fields).slice(0, 30);
@@ -3015,16 +3016,16 @@ var VFEngine;
     return { encode, recycle, reset, stamp, mounts, diagnostic, lookup: (value2) => {
       const row = identities.get(value2);
       return row?.live ? row.id : void 0;
-    }, source: (id) => nodes.get(id)?.source, externalReferences: () => assetRefs, status: () => ({ version: scalarLanes ? 4 : 3, projection: presentationOnly ? "presentation-v1" : "compatibility", numericCache, retained, scalarLanes, numericLayouts: numericLayouts.size, generation, nodes: nodes.size, keys: keys.size, buffers: pool.length, fieldsRead, scalarColumns: nextColumn - 1, freeColumns: freeColumns.length, numericBytes: count * 8, ...external ? { externalAssets: assetRefs.size } : {} }) };
+    }, source: (id) => nodes.get(id)?.source, externalReferences: () => assetRefs, status: () => ({ version: scalarLanes ? 4 : 3, projection: presentationOnly ? "presentation-v1" : "compatibility", numericCache, retained, scalarLanes, numericLayouts: numericLayouts.size, generation, nodes: nodes.size, keys: keys2.size, buffers: pool.length, fieldsRead, scalarColumns: nextColumn - 1, freeColumns: freeColumns.length, numericBytes: count * 8, ...external ? { externalAssets: assetRefs.size } : {} }) };
   }
   function decoder({ programs = false, resolveAsset } = {}) {
     const programsCache = programs ? new ViewPrograms() : void 0;
-    let nodes = /* @__PURE__ */ new Map(), keys = /* @__PURE__ */ new Map(), generation = 0, frame = 0, version = 3;
+    let nodes = /* @__PURE__ */ new Map(), keys2 = /* @__PURE__ */ new Map(), generation = 0, frame = 0, version = 3;
     const schemas = /* @__PURE__ */ new Map();
     const targets = [], properties = [], owners2 = /* @__PURE__ */ new Map();
     function reset() {
       nodes.clear();
-      keys.clear();
+      keys2.clear();
       schemas.clear();
       targets.length = 0;
       properties.length = 0;
@@ -3034,7 +3035,7 @@ var VFEngine;
       version = 3;
       programsCache?.reset();
     }
-    const key = (k) => k < 0 ? String(-k - 1) : keys.get(k);
+    const key = (k) => k < 0 ? String(-k - 1) : keys2.get(k);
     function value(v) {
       if (Array.isArray(v) && v[0] === "a") {
         if (!Number.isSafeInteger(v[1]) || v[1] < 1) throw Error("Invalid presentation asset reference.");
@@ -3058,11 +3059,11 @@ var VFEngine;
       if (packet.frame !== frame + 1) throw Error("Presentation packets must be applied in order.");
       frame = packet.frame;
       version = packet.version;
-      for (const [id, name] of packet.dictionary) keys.set(id, name);
+      for (const [id, name] of packet.dictionary) keys2.set(id, name);
       if (packet.version === 4) {
         if (!Array.isArray(packet.schemas)) throw Error("Missing numeric layouts.");
         for (const [id, codes] of packet.schemas) {
-          if (!Number.isSafeInteger(id) || id < 1 || schemas.has(id) || !Array.isArray(codes) || !codes.length || codes.length > 32 || new Set(codes).size !== codes.length || codes.some((k) => !Number.isSafeInteger(k) || k === 0 || k > 0 && !keys.has(k))) throw Error("Invalid numeric layout.");
+          if (!Number.isSafeInteger(id) || id < 1 || schemas.has(id) || !Array.isArray(codes) || !codes.length || codes.length > 32 || new Set(codes).size !== codes.length || codes.some((k) => !Number.isSafeInteger(k) || k === 0 || k > 0 && !keys2.has(k))) throw Error("Invalid numeric layout.");
           const names = codes.map(key);
           schemas.set(id, names);
           programsCache?.layout(id, names);
@@ -3087,7 +3088,7 @@ var VFEngine;
       }
       for (const [column, id, k] of packet.bindings) {
         targets[column] = nodes.get(id);
-        properties[column] = k < 0 ? -k - 1 : keys.get(k);
+        properties[column] = k < 0 ? -k - 1 : keys2.get(k);
         let list2 = owners2.get(id);
         if (!list2) {
           list2 = [];
@@ -3151,7 +3152,7 @@ var VFEngine;
       }
       return nodes.get(packet.root);
     }
-    return { apply, reset, lookup: (id) => nodes.get(id), status: () => ({ version, generation, frame, nodes: nodes.size, keys: keys.size, numericLayouts: schemas.size, scalarColumns: targets.length, ...programsCache ? { programs: programsCache.status() } : {} }) };
+    return { apply, reset, lookup: (id) => nodes.get(id), status: () => ({ version, generation, frame, nodes: nodes.size, keys: keys2.size, numericLayouts: schemas.size, scalarColumns: targets.length, ...programsCache ? { programs: programsCache.status() } : {} }) };
   }
 
   // engine/contracts.ts
@@ -3332,7 +3333,7 @@ var VFEngine;
     let cleanVisuals = livingDefault;
     const damageSamples = /* @__PURE__ */ new WeakMap();
     function contactPresentationTime() {
-      return sim - DT + (impactTickOpen && impactCurProj && impactCurSeg ? impactCurSeg.end : DT);
+      return sim - DT2 + (impactTickOpen && impactCurProj && impactCurSeg ? impactCurSeg.end : DT2);
     }
     function sampleMount(m) {
       if (!cleanVisuals) return;
@@ -3357,10 +3358,10 @@ var VFEngine;
       if (!cleanVisuals) return;
       const row = beamSamples.get(m);
       if (!e) {
-        if (row) row.released = sim - DT;
+        if (row) row.released = sim - DT2;
         return;
       }
-      beamSamples.set(m, { previous: row?.current, current: e, started: row?.released === void 0 ? row?.started ?? sim - DT : sim - DT });
+      beamSamples.set(m, { previous: row?.current, current: e, started: row?.released === void 0 ? row?.started ?? sim - DT2 : sim - DT2 });
     }
     let rigidEnabled = livingDefault;
     let routedEnabled = livingDefault;
@@ -3463,7 +3464,7 @@ var VFEngine;
     const CX = W / 2;
     const CY = H / 2;
     const TAU = Math.PI * 2;
-    const DT = 1 / 60;
+    const DT2 = 1 / 60;
     let MAX_R = 248;
     const COLORS = ["#81c7e9", "#acd888"];
     const FACTIONS = ["TERRAN AEGIS", "XENOHIVE"];
@@ -3670,7 +3671,7 @@ var VFEngine;
       manualCamera();
       camera.x = camera.tx = b.x + b.w / 2;
       camera.y = camera.ty = b.y + b.h / 2;
-      camera.z = camera.tz = clamp(Math.min(cw / (b.w * base), ch / (b.h * base)) * 0.92, 0.55, 256);
+      camera.z = camera.tz = clamp2(Math.min(cw / (b.w * base), ch / (b.h * base)) * 0.92, 0.55, 256);
       syncZoom();
     }
     try {
@@ -3868,7 +3869,7 @@ var VFEngine;
       return seed / 4294967296;
     }
     const rand = (a, b) => a + (b - a) * rng();
-    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const clamp2 = (v, a, b) => Math.max(a, Math.min(b, v));
     const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
     const angdiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
     let ships = [];
@@ -3906,9 +3907,9 @@ var VFEngine;
     let base = 0.1;
     let accum = 0;
     let camera = { x: CX, y: CY, z: 1.42, tx: CX, ty: CY, tz: 1.42 };
-    let keys = /* @__PURE__ */ new Set();
+    let keys2 = /* @__PURE__ */ new Set();
     let lastLoad = 1;
-    const FULL_ENGINE_SPIN_DAMPING = Math.exp(-DT * 0.8);
+    const FULL_ENGINE_SPIN_DAMPING = Math.exp(-DT2 * 0.8);
     const options = { speed: 0.75, production: true, reinforce: true, reinforceDefender: true, reinforceAttacker: true, interval: 8, xray: false, director: false, shakes: !paused, sound: false, spectacle: true };
     const SPEED_MIN = 0.25;
     const SPEED_MAX = 30;
@@ -3985,7 +3986,7 @@ var VFEngine;
         return;
       }
       if (!cinematic) cinematicRestore = null;
-      options.speed = clamp(Math.round(n / SPEED_STEP) * SPEED_STEP, SPEED_MIN, SPEED_MAX * battleTimeFactor());
+      options.speed = clamp2(Math.round(n / SPEED_STEP) * SPEED_STEP, SPEED_MIN, SPEED_MAX * battleTimeFactor());
       accum = 0;
       lastLoad = 1;
       resetSpeedMeter();
@@ -4211,7 +4212,7 @@ var VFEngine;
       for (let ring = 1; ring <= 45; ring++) {
         const rr = ring * (r * 0.65 + 22), steps = Math.min(80, 12 + ring * 3), offset = rand(0, TAU);
         for (let i = 0; i < steps; i++) {
-          const a = offset + i / steps * TAU, px = clamp(x + Math.cos(a) * rr, r + 16, W - r - 16), py = clamp(y + Math.sin(a) * rr, r + 16, H - r - 16);
+          const a = offset + i / steps * TAU, px = clamp2(x + Math.cos(a) * rr, r + 16, W - r - 16), py = clamp2(y + Math.sin(a) * rr, r + 16, H - r - 16);
           if (clearAt(px, py, r)) return { x: px, y: py };
         }
       }
@@ -4381,7 +4382,7 @@ var VFEngine;
     }
     function debrisOpacity(f) {
       if (catastropheEnabled && catastrophe.activeHazard(f)) return 1;
-      return clamp(Math.min(f.life, debrisTimeRemaining(f)) / debrisFadeSeconds(), 0, 1);
+      return clamp2(Math.min(f.life, debrisTimeRemaining(f)) / debrisFadeSeconds(), 0, 1);
     }
     function discardWreckAt(index) {
       const f = wrecks[index];
@@ -4424,13 +4425,13 @@ var VFEngine;
         deferGameAction(() => setDebrisLifetime(n));
         return;
       }
-      debrisCleanup.seconds = clamp(Math.round(n), 3, 30);
+      debrisCleanup.seconds = clamp2(Math.round(n), 3, 30);
       const reservations = wreckSafetyEnabled() ? debrisReservations() : null;
       for (let i = wrecks.length - 1; i >= 0; i--) {
         const f = wrecks[i];
         if (catastropheEnabled && catastrophe.activeHazard(f) || reservations?.has(debrisBodyKey(f))) {
           if (wreckSafetyEnabled()) f.debrisHoldUntil = sim + debrisFadeSeconds();
-          f.life = Math.max(DT * 2, debrisTimeRemaining(f));
+          f.life = Math.max(DT2 * 2, debrisTimeRemaining(f));
           continue;
         }
         if (!f.alive || f.life <= 1e-7) {
@@ -4635,7 +4636,7 @@ var VFEngine;
       const stock = basis || Components.analyze(customFaction(bp.faction) ? Components.preset("aegis", bp.shipClass, V2Assets) : definitionRules ? componentPresetForRules(bp.faction, bp.shipClass, definitionRules) : componentPreset(bp.faction, bp.shipClass)), draft = Components.analyze(bp), out = Components.outputs(bp), normal = basis || Components.outputs(stock.blueprint);
       const massRatio = draft.mass / Math.max(0.1, stock.mass), thrustRatio = out.thrust / Math.max(1, normal.thrust), turnRatio = out.turn / Math.max(1, normal.turn), model = componentModel(bp, team, compact);
       const radius = model.boundingRadius;
-      const definition = { ...base2, label: bp.name, r: radius, mass: base2.mass * massRatio, hp: Math.max(12, Math.round(base2.hp * draft.hull / stock.hull)), ...base2.combatHP !== void 0 ? { combatHP: Math.max(12, Math.round(base2.combatHP * draft.hull / stock.hull)) } : {}, v: base2.v * clamp(Math.sqrt(thrustRatio / Math.max(0.1, massRatio)), 0.15, 2), a: base2.a * clamp(thrustRatio / Math.max(0.1, massRatio), 0, 3), turn: base2.turn * clamp(turnRatio / Math.max(0.2, massRatio), 0.1, 2.5), sensor: out.sensor ? Math.max(base2.sensor, Math.min(5200, 800 + out.sensor * 400)) : 500, range: Math.max(300, ...bp.parts.map((p) => Components.weapons[p.kind]?.range || 0)), cd: 0.18, shot: 600, damage: 24 };
+      const definition = { ...base2, label: bp.name, r: radius, mass: base2.mass * massRatio, hp: Math.max(12, Math.round(base2.hp * draft.hull / stock.hull)), ...base2.combatHP !== void 0 ? { combatHP: Math.max(12, Math.round(base2.combatHP * draft.hull / stock.hull)) } : {}, v: base2.v * clamp2(Math.sqrt(thrustRatio / Math.max(0.1, massRatio)), 0.15, 2), a: base2.a * clamp2(thrustRatio / Math.max(0.1, massRatio), 0, 3), turn: base2.turn * clamp2(turnRatio / Math.max(0.2, massRatio), 0.1, 2.5), sensor: out.sensor ? Math.max(base2.sensor, Math.min(5200, 800 + out.sensor * 400)) : 500, range: Math.max(300, ...bp.parts.map((p) => Components.weapons[p.kind]?.range || 0)), cd: 0.18, shot: 600, damage: 24 };
       componentDefinitions.set(key, definition);
       return definition;
     }
@@ -4732,7 +4733,7 @@ var VFEngine;
       }
       if (routedEnabled) {
         routed.state(s);
-        routed.tick(s, DT, tick);
+        routed.tick(s, DT2, tick);
       }
     }
     function refreshComponentShip(s, force = false) {
@@ -4760,7 +4761,7 @@ var VFEngine;
         refreshFleetOperations(s, true);
         return;
       }
-      const out = state.output, initial = state.initial, power = out.bridge > 0 ? out.power : 0, ratio = (key) => clamp(out[key] / Math.max(0.01, initial[key]), 0, 1), turrets = [0, 0, 0], weights = [0, 0, 0];
+      const out = state.output, initial = state.initial, power = out.bridge > 0 ? out.power : 0, ratio = (key) => clamp2(out[key] / Math.max(0.01, initial[key]), 0, 1), turrets = [0, 0, 0], weights = [0, 0, 0];
       for (const i of componentWeaponIndices(s)) {
         const role = s.model.partRoles[i], part = s.model.blueprint.parts[i];
         if (role >= 2 && role <= 4) {
@@ -4786,7 +4787,7 @@ var VFEngine;
       const out = state.output, initial = state.initial, power = out.bridge > 0 ? out.power : 0, ammo = out.ammo, hangar = routedEnabled ? routed.systemPower(s, "hangar") : null, previous = fleetOperationCache.get(s);
       if (!force && previous?.state === state && previous.out === out && previous.health === state.health && previous.power === power && previous.ammo === ammo && previous.hangar === hangar) return;
       fleetOperationCache.set(s, { state, out, health: state.health, power, ammo, hangar });
-      const ratio = (key) => clamp(out[key] / Math.max(0.01, initial[key]), 0, 1), turrets = [0, 0, 0], weights = [0, 0, 0];
+      const ratio = (key) => clamp2(out[key] / Math.max(0.01, initial[key]), 0, 1), turrets = [0, 0, 0], weights = [0, 0, 0];
       for (const i of componentWeaponIndices(s)) {
         const role = s.model.partRoles[i], part = s.model.blueprint.parts[i];
         if (role >= 2 && role <= 4) {
@@ -5028,7 +5029,7 @@ var VFEngine;
       });
       exotic = ExoticArsenal.create({
         world: expansionWorld,
-        dt: DT,
+        dt: DT2,
         hull: hullData,
         immediateMaterial: () => fleetWarfareEnabled,
         pose(b, i) {
@@ -5137,7 +5138,7 @@ var VFEngine;
         ensureSciFiRuntime();
         sciFi.update();
       }
-      if (catastropheEnabled) catastrophe.step(DT);
+      if (catastropheEnabled) catastrophe.step(DT2);
       if (!gpuTopologyEnabled) flushDamage();
       if (catastropheEnabled) {
         for (const b of componentActors) if (b.alive && b.componentState && b.catastrophe?.reactors.some((r) => r.status === "safe" || r.status === "spent" || r.status === "failing")) {
@@ -5233,7 +5234,7 @@ var VFEngine;
         break;
       }
       if (typeof gpuBeamEnabled !== "undefined" && gpuBeamEnabled && typeof gpuBeamLastShots !== "undefined" && gpuBeamLastShots.length < 512) gpuBeamLastShots.push({ x, y, ex: end.x, ey: end.y, r: 0.35, selfId: s.id | 0 });
-      return { x0: x, y0: y, x1: end.x, y1: end.y, left: 0.16, ...weapon.refit ? { color: weapon.color || "#f5e7b9", at: sim } : {}, ...cleanVisuals ? { at: sim - DT } : {} };
+      return { x0: x, y0: y, x1: end.x, y1: end.y, left: 0.16, ...weapon.refit ? { color: weapon.color || "#f5e7b9", at: sim } : {}, ...cleanVisuals ? { at: sim - DT2 } : {} };
     }
     const componentTargetQueries = /* @__PURE__ */ new Map();
     let componentTargetBuild = -1;
@@ -5336,8 +5337,8 @@ var VFEngine;
     }
     function updateSaucerMount(s, m, part, index, kit) {
       const state = s.componentState, out = state.output;
-      m.cooldown = Math.max(0, m.cooldown - DT);
-      m.heat = Math.max(0, m.heat - DT * (0.4 + out.cooling * 0.3));
+      m.cooldown = Math.max(0, m.cooldown - DT2);
+      m.heat = Math.max(0, m.heat - DT2 * (0.4 + out.cooling * 0.3));
       if (state.health[index] < 0.25 || out.core <= 0 || out.bridge <= 0 || out.power <= 0) {
         m.charging = false;
         m.charge = 0;
@@ -5351,7 +5352,7 @@ var VFEngine;
       }
       const pose = componentMountPose(s, part), speed = pacedShotSpeed(kit.speed, kit.kind), aim = aimVector(s, target, speed, pose.x, pose.y);
       const tracking = fleetWarfareEnabled ? FleetBalance.tracking(s.type, kit) : 3;
-      m.angle += clamp(angdiff(aim.angle, m.angle), -DT * tracking, DT * tracking);
+      m.angle += clamp2(angdiff(aim.angle, m.angle), -DT2 * tracking, DT2 * tracking);
       if (m.cooldown > 0 || m.heat > 1.4 || state.energy < kit.energy || dist(pose, target) > kit.range + target.r || Math.abs(angdiff(aim.angle, m.angle)) > 0.12) return;
       if (!terranClearLane(s, pose.x, pose.y, target.x + target.vx * aim.time, target.y + target.vy * aim.time, 1)) {
         m.charging = false;
@@ -5364,7 +5365,7 @@ var VFEngine;
           m.charge = kit.charge;
           return;
         }
-        m.charge = Math.max(0, m.charge - DT);
+        m.charge = Math.max(0, m.charge - DT2);
         if (m.charge > 0) return;
       }
       const factor = fleetWarfareEnabled || s.componentCustom ? 1 : Math.max(0.2, s.d.damage / 96) * (s.r >= 20 ? 3 : 1), energy = kit.damage * factor * state.health[index] * out.power, nx = Math.cos(m.angle), ny = Math.sin(m.angle), x = pose.x + nx * s.model.cs * 1.2, y = pose.y + ny * s.model.cs * 1.2;
@@ -5413,7 +5414,7 @@ var VFEngine;
       let target = null, aim = null, pose = null;
       if (kit.arc < Math.PI) m.angle = heading;
       Frontier.updateMount(m, kit, {
-        dt: DT,
+        dt: DT2,
         cooling: 0.4 + out.cooling * 0.3,
         cycle: pacedCycle(s, kit.kind),
         online: state.health[index] >= 0.25 && out.core > 0 && out.bridge > 0 && out.power > 0 && !s.retreating,
@@ -5451,7 +5452,7 @@ var VFEngine;
             if (Math.abs(angdiff(aim.angle, heading)) > kit.arc) return null;
           } else {
             const tracking = fleetWarfareEnabled ? FleetBalance.tracking(s.type, kit, kit.tracking) : kit.tracking;
-            m.angle += clamp(angdiff(aim.angle, m.angle), -tracking * DT, tracking * DT);
+            m.angle += clamp2(angdiff(aim.angle, m.angle), -tracking * DT2, tracking * DT2);
           }
           if (Math.abs(angdiff(aim.angle, m.angle)) > 0.1 || dist(pose, target) > kit.range + (target.r || 0) || !terranClearLane(s, pose.x, pose.y, target.x + (target.vx || 0) * aim.time, target.y + (target.vy || 0) * aim.time, 0.6)) return null;
           return { id: target.id || target._impactId || 1 };
@@ -5496,7 +5497,7 @@ var VFEngine;
           actual += output * owner2.powerScale(s, i);
         }
       }
-      return normal > 0 ? clamp(actual / normal, 0, 1) : 1;
+      return normal > 0 ? clamp2(actual / normal, 0, 1) : 1;
     }
     function sciFiSupported(b, i) {
       const state = b?.componentState;
@@ -5621,7 +5622,7 @@ var VFEngine;
       });
       sciFiHost = {
         world: expansionWorld,
-        dt: () => DT,
+        dt: () => DT2,
         components: Components,
         hull: hullData,
         pose: (b, i) => componentMountPose(b, b.model.blueprint.parts[i]),
@@ -5662,9 +5663,9 @@ var VFEngine;
     }
     function guideSciFiProjectile(p) {
       const guide = p.sciFiGuide, target = shipsById.get(guide.targetId);
-      guide.remainingRange = Math.max(0, guide.remainingRange - Math.hypot(p.vx, p.vy) * DT);
+      guide.remainingRange = Math.max(0, guide.remainingRange - Math.hypot(p.vx, p.vy) * DT2);
       if (guide.remainingRange <= 0 || !target?.alive || target.team === p.team || target.transit || target.warp > 0) return;
-      const angle = Math.atan2(p.vy, p.vx), aim = Math.atan2(target.y - p.y, target.x - p.x), next = angle + clamp(angdiff(aim, angle), -guide.turn * DT, guide.turn * DT), speed = Math.hypot(p.vx, p.vy);
+      const angle = Math.atan2(p.vy, p.vx), aim = Math.atan2(target.y - p.y, target.x - p.x), next = angle + clamp2(angdiff(aim, angle), -guide.turn * DT2, guide.turn * DT2), speed = Math.hypot(p.vx, p.vy);
       changeFlight(p, Math.cos(next) * speed, Math.sin(next) * speed, "powered plasma guidance");
     }
     function componentAimTolerance(target, pose) {
@@ -5675,10 +5676,10 @@ var VFEngine;
       ensureSciFiRuntime();
       const state = s.componentState, out = state.output, heading = s.angle + part.rotation * Math.PI / 2, speed = kit.speed ? pacedShotSpeed(kit.speed, kit.kind) : 1e5;
       let target = null, aim = null, pose = null;
-      if (kit.arc < Math.PI) m.angle = heading + clamp(angdiff(m.angle, heading), -kit.arc, kit.arc);
+      if (kit.arc < Math.PI) m.angle = heading + clamp2(angdiff(m.angle, heading), -kit.arc, kit.arc);
       SciFi.updateMount(m, kit, {
         ship: s,
-        dt: DT,
+        dt: DT2,
         cooling: 0.4 + out.cooling * 0.3,
         cycle: pacedCycle(s, kit.kind),
         online: state.health[index] >= 0.25 && out.core > 0 && out.bridge > 0 && out.power > 0 && (!s.retreating || kit.activeDefense),
@@ -5721,8 +5722,8 @@ var VFEngine;
           aim = aimVector(s, target, speed, pose.x, pose.y);
           if (kit.arc < Math.PI && Math.abs(angdiff(aim.angle, heading)) > kit.arc) return null;
           const tracking = fleetWarfareEnabled ? FleetBalance.tracking(s.type, kit, kit.tracking || 2) : kit.tracking || 2;
-          m.angle += clamp(angdiff(aim.angle, m.angle), -tracking * DT, tracking * DT);
-          if (kit.arc < Math.PI) m.angle = heading + clamp(angdiff(m.angle, heading), -kit.arc, kit.arc);
+          m.angle += clamp2(angdiff(aim.angle, m.angle), -tracking * DT2, tracking * DT2);
+          if (kit.arc < Math.PI) m.angle = heading + clamp2(angdiff(m.angle, heading), -kit.arc, kit.arc);
           if (Math.abs(angdiff(aim.angle, m.angle)) > componentAimTolerance(target, pose) || dist(pose, target) > kit.range + (target.r || 0) || !target.isWreck && !terranClearLane(s, pose.x, pose.y, target.x + (target.vx || 0) * aim.time, target.y + (target.vy || 0) * aim.time, 0.6)) return null;
           return { id: target.id || target._impactId || 1 };
         },
@@ -5784,7 +5785,7 @@ var VFEngine;
         if (!fleetWarfareEnabled && !blasterFighter(s) && !s.componentCustom && s.factionKey !== "veyra" && s.factionKey !== "frontier" && !Expansion.factions[s.factionKey] && !SciFi.moduleForFaction(s.factionKey) || s.transit || s.warp > 0) continue;
         refreshComponentShip(s);
         const state = s.componentState, out = state.output;
-        if (!routedEnabled) state.energy = Math.min(out.battery + 40, state.energy + Math.max(0, out.generation - out.demand) * DT);
+        if (!routedEnabled) state.energy = Math.min(out.battery + 40, state.energy + Math.max(0, out.generation - out.demand) * DT2);
         const target = s.target?.alive && !s.target.transit && s.target.team !== s.team ? s.target : null, bp = s.model.blueprint;
         for (const i of componentWeaponIndices(s)) {
           const update = () => fleetWarfareEnabled ? updateFleetMount(s, i, state, out, target, bp) : updateLivingMount(s, i, state, out, target, bp);
@@ -5807,9 +5808,9 @@ var VFEngine;
     }
     function updateCleanMount(s, i, state, out, target, bp, kit) {
       const m = state.mounts[i], part = bp.parts[i];
-      m.cooldown = Math.max(0, m.cooldown - DT);
-      m.heat = Math.max(0, m.heat - DT * (0.4 + out.cooling * 0.3));
-      if (m.beam) m.beam.left = Math.max(0, m.beam.left - DT);
+      m.cooldown = Math.max(0, m.cooldown - DT2);
+      m.heat = Math.max(0, m.heat - DT2 * (0.4 + out.cooling * 0.3));
+      if (m.beam) m.beam.left = Math.max(0, m.beam.left - DT2);
       let pointDefense = false;
       if (fleetWarfareEnabled && part.kind === "flak" && terranOptions.pointDefense) {
         const pose2 = componentMountPose(s, part);
@@ -5833,7 +5834,7 @@ var VFEngine;
       }
       const pose = componentMountPose(s, part), speed = kit.speed ? pacedShotSpeed(kit.speed, kit.kind) : 1e5, aim = aimVector(s, target, speed, pose.x, pose.y), heading = s.angle + part.rotation * Math.PI / 2;
       const tracking = fleetWarfareEnabled ? FleetBalance.tracking(s.type, kit) : 3;
-      m.angle += clamp(angdiff(aim.angle, m.angle), -DT * tracking, DT * tracking);
+      m.angle += clamp2(angdiff(aim.angle, m.angle), -DT2 * tracking, DT2 * tracking);
       if (m.cycle && !cleanCycleTarget(s, m, target)) {
         delete m.cycle;
         return;
@@ -5950,12 +5951,12 @@ var VFEngine;
         const phase = (sim + s.id % 7 * 0.17 - i % 4 * 0.14) % salvo.period;
         if (phase < 0 || phase >= salvo.window) {
           sampleMount(m);
-          m.cooldown = Math.max(0, m.cooldown - DT);
-          m.heat = Math.max(0, m.heat - DT * (0.4 + out.cooling * 0.3));
-          if (m.beam) m.beam.left = Math.max(0, m.beam.left - DT);
+          m.cooldown = Math.max(0, m.cooldown - DT2);
+          m.heat = Math.max(0, m.heat - DT2 * (0.4 + out.cooling * 0.3));
+          if (m.beam) m.beam.left = Math.max(0, m.beam.left - DT2);
           if (target && state.health[i] >= 0.25 && out.core > 0 && out.bridge > 0 && out.power > 0) {
             const pose = componentMountPose(s, part), aim = aimVector(s, target, kit.speed ? pacedShotSpeed(kit.speed, kit.kind) : 1e5, pose.x, pose.y), rate = FleetBalance.tracking(s.type, kit, kit.tracking || 3);
-            m.angle += clamp(angdiff(aim.angle, m.angle), -DT * rate, DT * rate);
+            m.angle += clamp2(angdiff(aim.angle, m.angle), -DT2 * rate, DT2 * rate);
           }
           return;
         }
@@ -5990,12 +5991,12 @@ var VFEngine;
         return;
       }
       if (weaponFeelEnabled) return updateCleanMount(s, i, state, out, target, bp, kit);
-      mount.cooldown = Math.max(0, mount.cooldown - DT);
-      mount.heat = Math.max(0, mount.heat - DT * (0.4 + out.cooling * 0.3));
-      if (mount.beam) mount.beam.left = Math.max(0, mount.beam.left - DT);
+      mount.cooldown = Math.max(0, mount.cooldown - DT2);
+      mount.heat = Math.max(0, mount.heat - DT2 * (0.4 + out.cooling * 0.3));
+      if (mount.beam) mount.beam.left = Math.max(0, mount.beam.left - DT2);
       if (!target || state.health[i] < 0.25 || out.core <= 0 || out.bridge <= 0 || out.power <= 0) return;
       const pose = componentMountPose(s, part), aim = aimVector(s, target, speed, pose.x, pose.y), heading = s.angle + part.rotation * Math.PI / 2;
-      mount.angle += clamp(angdiff(aim.angle, mount.angle), -DT * 3, DT * 3);
+      mount.angle += clamp2(angdiff(aim.angle, mount.angle), -DT2 * 3, DT2 * 3);
       if (kit.arc < Math.PI && Math.abs(angdiff(aim.angle, heading)) > kit.arc) return;
       if (mount.cooldown > 0 || mount.heat > 1.4 || state.energy < kit.energy || dist(pose, target) > kit.range || Math.abs(angdiff(aim.angle, mount.angle)) > 0.1 || part.kind !== "laser" && !kit.energyOnly && out.ammo <= 0) return;
       if (lineBlocked(pose.x, pose.y, target.x, target.y, 1)) return;
@@ -6085,13 +6086,13 @@ var VFEngine;
           if (lo > hi) return null;
         }
       }
-      let t = Math.max(0, lo), x = clamp(Math.floor(ax + dx * (t + 1e-8)), 0, v.nx - 1), y = clamp(Math.floor(ay + dy * (t + 1e-8)), 0, v.ny - 1);
+      let t = Math.max(0, lo), x = clamp2(Math.floor(ax + dx * (t + 1e-8)), 0, v.nx - 1), y = clamp2(Math.floor(ay + dy * (t + 1e-8)), 0, v.ny - 1);
       const sx = Math.sign(dx), sy = Math.sign(dy), dtx = sx ? Math.abs(1 / dx) : Infinity, dty = sy ? Math.abs(1 / dy) : Infinity;
       let tx = sx ? ((sx > 0 ? x + 1 : x) - ax) / dx : Infinity, ty = sy ? ((sy > 0 ? y + 1 : y) - ay) / dy : Infinity;
       for (let k = 0; k < v.nx + v.ny + 4; k++) {
         if (x < 0 || x >= v.nx || y < 0 || y >= v.ny || t > hi + 1e-9) return null;
         const top = v.top[x + y * v.nx];
-        if (top >= 0) return { t: clamp(t, 0, 1), i: x + y * v.nx + top * v.plane, x, y, z: top };
+        if (top >= 0) return { t: clamp2(t, 0, 1), i: x + y * v.nx + top * v.plane, x, y, z: top };
         if (tx < ty) {
           t = tx;
           tx += dtx;
@@ -6164,7 +6165,7 @@ var VFEngine;
         model.componentRawMass = model.componentDensity.reduce((n, m) => n + m, 0);
       }
       const cx = thrusterPhysics && s.componentState ? s.x + c * (s.comX || 0) - a * (s.comY || 0) : s.x, cy = thrusterPhysics && s.componentState ? s.y + a * (s.comX || 0) + c * (s.comY || 0) : s.y;
-      const f = { id: ++fractureSerial, x, y, px: x, py: y, vx: s.vx - (s.omega || 0) * (y - cy) + Math.cos(dir) * vel, vy: s.vy + (s.omega || 0) * (x - cx) + Math.sin(dir) * vel, angle: s.angle, w: clamp((lx * Math.sin(dir) - ly * Math.cos(dir)) / (r + 1) * 0.33, -0.45, 0.45) + (prand(fractureSerial) - 0.5) * 0.12, r, team: s.team, model, vox: model, alive: true, life: Math.max(0, debrisLifeSeconds(true) - inheritedDebrisAge(s)), age: 0, debrisAge: inheritedDebrisAge(s), source: s.id, type: s.type, isWreck: true, hot: 1, d: { hp: (s.d?.hp || 1e3) * indices.length / Math.max(1, s.model.count) }, damageSites: [] };
+      const f = { id: ++fractureSerial, x, y, px: x, py: y, vx: s.vx - (s.omega || 0) * (y - cy) + Math.cos(dir) * vel, vy: s.vy + (s.omega || 0) * (x - cx) + Math.sin(dir) * vel, angle: s.angle, w: clamp2((lx * Math.sin(dir) - ly * Math.cos(dir)) / (r + 1) * 0.33, -0.45, 0.45) + (prand(fractureSerial) - 0.5) * 0.12, r, team: s.team, model, vox: model, alive: true, life: Math.max(0, debrisLifeSeconds(true) - inheritedDebrisAge(s)), age: 0, debrisAge: inheritedDebrisAge(s), source: s.id, type: s.type, isWreck: true, hot: 1, d: { hp: (s.d?.hp || 1e3) * indices.length / Math.max(1, s.model.count) }, damageSites: [] };
       if (fleetWarfareEnabled) {
         f.d.hp = s.d.hp * model.totalHP / s.model.totalHP;
         f.hp = f.d.hp;
@@ -6588,7 +6589,7 @@ var VFEngine;
         }
         return placeRamDrones(n, x, y, team);
       }
-      n = clamp(Math.round(n) || 1, 1, 50);
+      n = clamp2(Math.round(n) || 1, 1, 50);
       if (arenaActive()) {
         const result = deployArenaAt(team, type, n, x, y);
         notice(result.ids.length + " / " + result.requested + " reinforcement ships warping in.");
@@ -6697,7 +6698,7 @@ var VFEngine;
           time = t1 > 0 && t2 > 0 ? Math.min(t1, t2) : Math.max(t1, t2);
         }
       }
-      time = clamp(time, 0, battlePacing ? 120 : 40);
+      time = clamp2(time, 0, battlePacing ? 120 : 40);
       const a = Math.atan2(dy + rvy * time, dx + rvx * time);
       return { angle: a, time };
     }
@@ -6734,7 +6735,7 @@ var VFEngine;
       o.connect(g);
       if (audio.createStereoPanner) {
         const p = audio.createStereoPanner();
-        p.pan.value = clamp(pan, -1, 1);
+        p.pan.value = clamp2(pan, -1, 1);
         g.connect(p);
         p.connect(audio.destination);
       } else g.connect(audio.destination);
@@ -6818,7 +6819,7 @@ var VFEngine;
           s.order = { kind: "attack", id: target.id };
           s.target = target;
         } else {
-          const dx = (i % cols - (cols - 1) / 2) * spacing, dy = (Math.floor(i / cols) - (Math.ceil(ss.length / cols) - 1) / 2) * spacing, bounds = arenaBounds(), px = arenaActive() ? clamp(x + dx, bounds.x + s.r + 20, bounds.x + bounds.w - s.r - 20) : clamp(x + dx, s.r + 20, W - s.r - 20), py = arenaActive() ? clamp(y + dy, bounds.y + s.r + 20, bounds.y + bounds.h - s.r - 20) : clamp(y + dy, s.r + 20, H - s.r - 20), p = safePoint(px, py, s.r);
+          const dx = (i % cols - (cols - 1) / 2) * spacing, dy = (Math.floor(i / cols) - (Math.ceil(ss.length / cols) - 1) / 2) * spacing, bounds = arenaBounds(), px = arenaActive() ? clamp2(x + dx, bounds.x + s.r + 20, bounds.x + bounds.w - s.r - 20) : clamp2(x + dx, s.r + 20, W - s.r - 20), py = arenaActive() ? clamp2(y + dy, bounds.y + s.r + 20, bounds.y + bounds.h - s.r - 20) : clamp2(y + dy, s.r + 20, H - s.r - 20), p = safePoint(px, py, s.r);
           s.order = { kind: "move", x: p ? p.x : px, y: p ? p.y : py };
         }
         s.route = null;
@@ -7092,12 +7093,12 @@ var VFEngine;
       return updateSystemTransfer(s);
     }
     function captureSites() {
-      const step2 = DT * 12;
+      const step2 = DT2 * 12;
       siteThreats();
       for (const n of sites) {
         const a = n.strength[0], b = n.strength[1], diff = a - b;
         if (diff && (!a || !b || Math.abs(diff) > Math.min(a, b) * 0.2)) {
-          n.capture = clamp(n.capture + Math.sign(diff) * Math.min(10, Math.sqrt(Math.abs(diff)) * 1.7) * step2, -100, 100);
+          n.capture = clamp2(n.capture + Math.sign(diff) * Math.min(10, Math.sqrt(Math.abs(diff)) * 1.7) * step2, -100, 100);
         }
         const old = n.owner;
         if (n.owner === 0 && n.capture <= 0 || n.owner === 1 && n.capture >= 0) n.owner = -1;
@@ -7124,10 +7125,10 @@ var VFEngine;
           n.recoil = 0;
           continue;
         }
-        n.timer -= DT;
-        n.recoil = Math.max(0, n.recoil - DT * 1.5);
+        n.timer -= DT2;
+        n.recoil = Math.max(0, n.recoil - DT2 * 1.5);
         if (n.owner < 0) continue;
-        n.scan -= DT;
+        n.scan -= DT2;
         if (n.scan <= 0) {
           let best = null, bd = Infinity;
           for (const s of tactical.near(n.x, n.y, n.range + 250, strategicScratch)) {
@@ -7146,7 +7147,7 @@ var VFEngine;
         const t = n.target;
         if (!t || !t.alive || t.transit || dist(n, t) > n.range) continue;
         const speed = pacedShotSpeed(460, "fort"), aim = aimVector({ x: n.x, y: n.y, vx: 0, vy: 0 }, t, speed);
-        n.angle += clamp(angdiff(aim.angle, n.angle), -0.65 * DT, 0.65 * DT);
+        n.angle += clamp2(angdiff(aim.angle, n.angle), -0.65 * DT2, 0.65 * DT2);
         if (n.timer <= 0 && Math.abs(angdiff(aim.angle, n.angle)) < 0.07) {
           const nx = Math.cos(n.angle), ny = Math.sin(n.angle), x = n.x + nx * (n.r + 12), y = n.y + ny * (n.r + 12);
           if (lineBlocked(x, y, t.x, t.y, 2)) {
@@ -7169,14 +7170,14 @@ var VFEngine;
         const profile = faction(t);
         if (!reinforcementsEnabled(t)) continue;
         if (customFaction(factionChoice[t])) {
-          homeTimer[t] -= DT;
+          homeTimer[t] -= DT2;
           if (homeTimer[t] <= 0) {
             customFleet(t, sites[t ? 16 : 0], true);
             homeTimer[t] = customFaction(factionChoice[t]).period;
           }
           continue;
         }
-        homeTimer[t] -= DT;
+        homeTimer[t] -= DT2;
         if (homeTimer[t] <= 0) {
           if (t === 1) warWave++;
           const n = sites[t ? 16 : 0], x = n.x + (t ? -1 : 1) * 1150, y = n.y + rand(-900, 900), start = ships.length;
@@ -7199,13 +7200,13 @@ var VFEngine;
           }
           if ((t === 1 || profile.behavior) && (profile.bomberEvery && warWave % profile.bomberEvery === 0 || profile.behavior === "machine")) squad(t, "bomber", x - 500, y + 600, profile.bomberWave || 8, true);
           for (let i = start; i < ships.length; i++) ships[i].objective = frontFor(t).id;
-          homeTimer[t] = (t === 1 ? SOLAR.wavePeriod : profile.reliefPeriod || 86) * clamp(1 - (siteCounts[t] - 4) * 0.022, 0.7, 1.15);
+          homeTimer[t] = (t === 1 ? SOLAR.wavePeriod : profile.reliefPeriod || 86) * clamp2(1 - (siteCounts[t] - 4) * 0.022, 0.7, 1.15);
           log(t === 1 ? profile.name.toUpperCase() + " \xB7 attack wave " + warWave + " inbound" : FACTIONS[0].toUpperCase() + " \xB7 relief task force launched", t);
         }
       }
       for (const n of sites) {
         if (n.owner < 0 || !n.supply[n.owner] || n.type !== "shipyard" || !reinforcementsEnabled(n.owner)) continue;
-        n.build -= DT;
+        n.build -= DT2;
         if (n.build > 0) continue;
         const t = n.owner, profile = faction(t), front = frontFor(t);
         if (customFaction(factionChoice[t])) {
@@ -7252,7 +7253,7 @@ var VFEngine;
         return;
       }
       if (dist(s, n) < n.zone && n.force[1 - s.team] < 3 && !s.target) {
-        s.refit += DT * (s.componentState ? 1 + s.componentState.output.repair * 0.5 * s.componentState.output.power : 1);
+        s.refit += DT2 * (s.componentState ? 1 + s.componentState.output.repair * 0.5 * s.componentState.output.power : 1);
         s.aiMode = "DOCKYARD REFIT " + Math.floor(s.refit) + "/18";
         if (s.refit >= 18) {
           repairHull(s);
@@ -7267,8 +7268,8 @@ var VFEngine;
     }
     function solarStep() {
       if (labMode || arenaActive()) return;
-      campaignClock += DT;
-      brainTimer -= DT;
+      campaignClock += DT2;
+      brainTimer -= DT2;
       if (tick % 12 === 0) {
         tactical.build(ships);
         captureSites();
@@ -7327,10 +7328,10 @@ var VFEngine;
         s.route = null;
         return { x: gx, y: gy };
       }
-      const a = hit.o, R = a.r + s.r + 110, theta = Math.atan2(s.y - a.y, s.x - a.x), arc = clamp(520 / R, 0.2, 0.85);
+      const a = hit.o, R = a.r + s.r + 110, theta = Math.atan2(s.y - a.y, s.x - a.x), arc = clamp2(520 / R, 0.2, 0.85);
       let best = null, cost = Infinity;
       for (const side of [s.side, -s.side]) {
-        const angle = theta + arc * side, px = clamp(a.x + Math.cos(angle) * R, s.r + 30, W - s.r - 30), py = clamp(a.y + Math.sin(angle) * R, s.r + 30, H - s.r - 30);
+        const angle = theta + arc * side, px = clamp2(a.x + Math.cos(angle) * R, s.r + 30, W - s.r - 30), py = clamp2(a.y + Math.sin(angle) * R, s.r + 30, H - s.r - 30);
         let score = Math.hypot(px - s.x, py - s.y) + Math.hypot(gx - px, gy - py) + (side !== s.side ? 45 : 0);
         for (const o of rg.near(px, py, s.r + 180, goalScratch)) if (o !== a && Math.hypot(px - o.x, py - o.y) < o.r + s.r + 35) score += 8e3;
         if (score < cost) {
@@ -7357,7 +7358,7 @@ var VFEngine;
       if (MAJOR_HULLS.has(s.type) && s.structure < 0.85 && (!s.componentState || s.componentState.output.repair > 0)) {
         const w = debrisGrid.near(s.x, s.y, 600, reclaimScratch).find((w2) => w2.alive && w2.life > 1);
         if (w) {
-          s.reclaimT = (s.reclaimT || 0) + DT;
+          s.reclaimT = (s.reclaimT || 0) + DT2;
           s.aiMode = "RECLAIMING MASS " + Math.ceil(MACHINE_RECLAIM.channel - s.reclaimT) + "s";
           if (s.reclaimT >= MACHINE_RECLAIM.channel) {
             s.reclaimT = 0;
@@ -7367,7 +7368,7 @@ var VFEngine;
         } else s.reclaimT = 0;
       }
       if (!CARRIER_CLASSES.has(s.type) || s.componentState && s.systems.hangar <= 0.16) return;
-      s.construct = (s.construct ?? rand(40, 70)) - DT * (s.type === "bastion" ? 0.7 : 1);
+      s.construct = (s.construct ?? rand(40, 70)) - DT2 * (s.type === "bastion" ? 0.7 : 1);
       if (s.construct > 0) return;
       const objective = sites[s.objective] || sites[s.team ? 16 : 0];
       let near = 0;
@@ -7767,7 +7768,7 @@ var VFEngine;
       const lane = p.side * (capital ? Math.min(30, t.r * 0.12) : Math.min(9, dd * 0.025)) * (doctrine?.leadScale || 1);
       const x = t.x + t.vx * lead - Math.sin(a) * lane, y = t.y + t.vy * lead + Math.cos(a) * lane, bearing = Math.atan2(y - s.y, x - s.x);
       if (dd < t.r + (capital ? 320 : 300) && Math.abs(angdiff(bearing, s.angle)) < 0.42) {
-        const duration = (capital ? 1.25 : 1.05) * clamp(doctrine?.passScale || 1, 0.75, 1.6), reach = t.r + Math.max(110, d.v * duration);
+        const duration = (capital ? 1.25 : 1.05) * clamp2(doctrine?.passScale || 1, 0.75, 1.6), reach = t.r + Math.max(110, d.v * duration);
         p.phase = "Attack run";
         p.phaseUntil = sim + duration;
         p.bearing = bearing;
@@ -7882,7 +7883,7 @@ var VFEngine;
         }
         p.phase = "Intercept";
         p.reason = s.type === "bomber" ? "Leading a capital strike with a clear withdrawal lane." : "Leading the target instead of chasing its current position.";
-        const lead = gameEdition !== "v1" ? V2Core.interceptTime(t.x - s.x, t.y - s.y, t.vx, t.vy, d.v) : clamp(dd / (d.v + 40), 0.15, 1.5), a = Math.atan2(t.y - s.y, t.x - s.x), offset = p.side * (s.type === "bomber" ? 65 : warshipCombat && t.r >= 20 ? 90 : 28) * (doctrine?.leadScale || 1);
+        const lead = gameEdition !== "v1" ? V2Core.interceptTime(t.x - s.x, t.y - s.y, t.vx, t.vy, d.v) : clamp2(dd / (d.v + 40), 0.15, 1.5), a = Math.atan2(t.y - s.y, t.x - s.x), offset = p.side * (s.type === "bomber" ? 65 : warshipCombat && t.r >= 20 ? 90 : 28) * (doctrine?.leadScale || 1);
         s.aiMode = p.role.toUpperCase() + " / LEAD INTERCEPT";
         return { x: t.x + t.vx * lead - Math.sin(a) * offset, y: t.y + t.vy * lead + Math.cos(a) * offset };
       }
@@ -7993,7 +7994,7 @@ var VFEngine;
         if (d2 < (safe + 180) ** 2) {
           const rvx = s.vx - o.vx, rvy = s.vy - o.vy, rv2 = rvx * rvx + rvy * rvy;
           if (rv2 > 1) {
-            const tau = clamp(-(ox * rvx + oy * rvy) / rv2, 0, 2.3), xx = ox + rvx * tau, yy = oy + rvy * tau, dd2 = xx * xx + yy * yy;
+            const tau = clamp2(-(ox * rvx + oy * rvy) / rv2, 0, 2.3), xx = ox + rvx * tau, yy = oy + rvy * tau, dd2 = xx * xx + yy * yy;
             if (tau > 0.08 && dd2 < safe * safe) {
               const close = Math.sqrt(dd2) || 1, f = (1 - Math.min(1, close / safe)) * (fighter ? 0.6 : 0.45);
               sepX += (close > 1 ? xx / close : -dy / dd) * f;
@@ -8068,7 +8069,7 @@ var VFEngine;
         vx = avoid.x;
         vy = avoid.y;
       }
-      if (gameEdition !== "v1" && fighter && tacticalPilot && experience.agileFighters) return V2Core.fighterVelocity(s, shipPilot(s), vx, vy, sim, DT * 3, flightTurn(s) * (0.35 + 0.65 * s.systems.engine), evasive || closeObstacle || !!s.order || s.retreating);
+      if (gameEdition !== "v1" && fighter && tacticalPilot && experience.agileFighters) return V2Core.fighterVelocity(s, shipPilot(s), vx, vy, sim, DT2 * 3, flightTurn(s) * (0.35 + 0.65 * s.systems.engine), evasive || closeObstacle || !!s.order || s.retreating);
       return { vx, vy };
     }
     function fighterAttackGoal(s, t, d) {
@@ -8077,7 +8078,7 @@ var VFEngine;
     function moveShip(s) {
       if (hasComponentShips && s.componentState) refreshComponentShip(s);
       if (routedEnabled && s.componentState) {
-        routed.tick(s, DT, tick);
+        routed.tick(s, DT2, tick);
         s.systems.hangar = routed.systemPower(s, "hangar");
         if (fleetWarfareEnabled) refreshFleetOperations(s);
       }
@@ -8085,11 +8086,11 @@ var VFEngine;
       updateHullEffects(s);
       if (updateTransfer(s)) return;
       if (s.warp > 0) {
-        s.warp = Math.max(0, s.warp - DT);
+        s.warp = Math.max(0, s.warp - DT2);
         return;
       }
       const d = s.d, small = s.r < 20;
-      s.scan -= DT;
+      s.scan -= DT2;
       if (arenaActive() && !s.order && (!s.target?.alive || s.target.sciFiDecoy || s.target.team === s.team)) s.target = arenaTarget(s);
       if (s.scan <= 0) {
         if (!s.order || s.order.kind !== "attack") {
@@ -8101,7 +8102,7 @@ var VFEngine;
       }
       if (s.target && (!s.target.alive || s.target.transit || !arenaActive() && dist(s, s.target) > sensorRange(s) * 1.22)) s.target = null;
       s.battle = !!s.target;
-      const hull = s.structure, engine = s.systems.engine, cripple = clamp((0.14 + 0.86 * engine) * (0.65 + 0.35 * hull), 0.07, 1);
+      const hull = s.structure, engine = s.systems.engine, cripple = clamp2((0.14 + 0.86 * engine) * (0.65 + 0.35 * hull), 0.07, 1);
       const serviceGoal = sciFiEnabled && s.sciFiDrone ? sciFi.controllers.conclave.droneGoal(s) : null;
       let goal = serviceGoal || (experience.pilots === "tactical" && s.target && !s.order && !s.retreating && !(s.homeStart && sim < s.departAt) ? null : goalFor(s)), cruise = d.v * cripple;
       if (serviceGoal) s.aiMode = "CONCLAVE / SALVAGE REPAIR";
@@ -8126,7 +8127,7 @@ var VFEngine;
               s.aiMode = "BREAK / REFORM";
               warCounters.formationRegroups++;
             } else {
-              const predict = clamp(dd / (d.v + 20), 0.3, 2.2), a = Math.atan2(t.y - s.y, t.x - s.x);
+              const predict = clamp2(dd / (d.v + 20), 0.3, 2.2), a = Math.atan2(t.y - s.y, t.x - s.x);
               goal = { x: t.x + t.vx * predict - Math.sin(a) * s.side * 75, y: t.y + t.vy * predict + Math.cos(a) * s.side * 75 };
               s.aiMode = s.type === "bomber" ? "BOMBING RUN" : "INTERCEPT / ATTACK PASS";
             }
@@ -8159,13 +8160,13 @@ var VFEngine;
       if (rigidEnabled && s.componentState) integrateLivingThrusters(s, s.aiVel, pilotBroadsideAngle(s));
       else if (thrusterPhysics && s.componentState) {
         integrateThrusters(s, s.aiVel, pilotBroadsideAngle(s));
-        moveSafe(s, s.vx * DT, s.vy * DT);
+        moveSafe(s, s.vx * DT2, s.vy * DT2);
       } else integrateInertial(s);
       let firingDistance;
       const firingAim = s.target ? aimVector(s, s.target, shellSpeed(s)) : null;
-      if (firingAim) s.turret += clamp(angdiff(firingAim.angle, s.turret), -DT * 1.2, DT * 1.2);
-      s.reload -= DT;
-      s.recoil = Math.max(0, s.recoil - DT * 2.7);
+      if (firingAim) s.turret += clamp2(angdiff(firingAim.angle, s.turret), -DT2 * 1.2, DT2 * 1.2);
+      s.reload -= DT2;
+      s.recoil = Math.max(0, s.recoil - DT2 * 2.7);
       if (!isHumanInterceptor(s) && (!s.arsenal || !terranOptions.enabled) && s.target && s.reload <= 0 && (firingDistance = dist(s, s.target)) < d.range) {
         const tgtDist = firingDistance;
         const facing = small ? s.type === "fighter" ? Math.abs(angdiff(firingAim.angle, s.angle)) < 0.18 + (s.target.r < 20 ? 0.08 : 0) : Math.abs(angdiff(firingAim.angle, s.angle)) < 0.3 : true;
@@ -8179,7 +8180,7 @@ var VFEngine;
         const impSwarm = s.factionKey === "imperium";
         const launchDelay = (s.type === "flagship" ? options.interval * 0.8 : s.type === "bastion" ? options.interval * 1.3 : options.interval) * (hiveSwarm ? 0.85 : 1);
         const packet = s.type === "flagship" ? hiveSwarm ? 14 : impSwarm ? 12 : 10 : s.type === "bastion" ? hiveSwarm ? 8 : impSwarm ? 8 : 6 : hiveSwarm ? 10 : impSwarm ? 10 : 8;
-        s.launch -= DT * (0.2 + 0.8 * s.systems.hangar);
+        s.launch -= DT2 * (0.2 + 0.8 * s.systems.hangar);
         if (s.launch <= 0) {
           if (fighterCount[s.team] < (s.team === 1 ? 1e3 : 500)) {
             const gr = newGroup(s.team, "fighter");
@@ -8528,8 +8529,8 @@ var VFEngine;
     }
     function moveSafe(s, dx, dy, velocity = true) {
       if (Math.abs(dx) + Math.abs(dy) <= 1e-5) {
-        s.x = clamp(s.x, s.r + 1, W - s.r - 1);
-        s.y = clamp(s.y, s.r + 1, H - s.r - 1);
+        s.x = clamp2(s.x, s.r + 1, W - s.r - 1);
+        s.y = clamp2(s.y, s.r + 1, H - s.r - 1);
         return;
       }
       const emptyRegion = contactRegions.get(s), ex = s.x + dx, ey = s.y + dy;
@@ -8538,8 +8539,8 @@ var VFEngine;
           s.x += dx;
           s.y += dy;
         }
-        s.x = clamp(s.x, s.r + 1, W - s.r - 1);
-        s.y = clamp(s.y, s.r + 1, H - s.r - 1);
+        s.x = clamp2(s.x, s.r + 1, W - s.r - 1);
+        s.y = clamp2(s.y, s.r + 1, H - s.r - 1);
         return;
       }
       for (let k = 0; k < 4 && Math.abs(dx) + Math.abs(dy) > 1e-5; k++) {
@@ -8580,8 +8581,8 @@ var VFEngine;
           }
         }
       }
-      s.x = clamp(s.x, s.r + 1, W - s.r - 1);
-      s.y = clamp(s.y, s.r + 1, H - s.r - 1);
+      s.x = clamp2(s.x, s.r + 1, W - s.r - 1);
+      s.y = clamp2(s.y, s.r + 1, H - s.r - 1);
     }
     const performanceOverlay = { enabled: false, lastUpdate: 0, previousFrame: null, recorder: Object.assign(Object.create(perfRecorder), { enabled: false, cap: 240, stats: /* @__PURE__ */ new Map() }) };
     function recordTiming(name, ms) {
@@ -8726,7 +8727,7 @@ var VFEngine;
       fleetTickOpen = fleetWarfareEnabled;
       try {
         const t0 = performance.now();
-        sim += DT;
+        sim += DT2;
         tick++;
         updateStudioTrial();
         if (warshipCombat && experience.pilots === "tactical" && experience.agileFighters && unitRoster.fighters[0] + unitRoster.fighters[1] > 0) {
@@ -8807,9 +8808,9 @@ var VFEngine;
         arenaFinish();
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
-          p.life -= DT;
-          p.x += (p.vx || 0) * DT;
-          p.y += (p.vy || 0) * DT;
+          p.life -= DT2;
+          p.x += (p.vx || 0) * DT2;
+          p.y += (p.vy || 0) * DT2;
           if (p.life <= 0) {
             particles[i] = particles[particles.length - 1];
             particles.pop();
@@ -9074,10 +9075,10 @@ var VFEngine;
       s.vx += jx / mass;
       s.vy += jy / mass;
       const torque = ((x - cx) * jy - (y - cy) * jx) / I;
-      if (s.isWreck) s.w = clamp((s.w || 0) + torque, -2, 2);
+      if (s.isWreck) s.w = clamp2((s.w || 0) + torque, -2, 2);
       else {
         const old = s.impactSpin || 0;
-        s.impactSpin = clamp(old + torque, -1.4, 1.4);
+        s.impactSpin = clamp2(old + torque, -1.4, 1.4);
         if ((catastropheEnabled || exoticsEnabled) && !(thrusterPhysics && s.componentState)) {
           const delta = s.impactSpin - old;
           s.vx += delta * (cy - s.y);
@@ -9104,7 +9105,7 @@ var VFEngine;
     }
     function updateShield(s) {
       if (!s.shieldBanks || !s.alive || s.transit || s.warp > 0) return;
-      const power = clamp(s.systems?.core ?? 1, 0, 1) * (routedEnabled && s.componentState ? routed.systemPower(s, "shield") : 1), focused = { forward: 0, aft: 2, port: 3, starboard: 1 }[s.shieldFocus];
+      const power = clamp2(s.systems?.core ?? 1, 0, 1) * (routedEnabled && s.componentState ? routed.systemPower(s, "shield") : 1), focused = { forward: 0, aft: 2, port: 3, starboard: 1 }[s.shieldFocus];
       for (let i = 0; i < 4; i++) {
         const b = s.shieldBanks[i];
         if (power < 0.09) {
@@ -9112,7 +9113,7 @@ var VFEngine;
           continue;
         }
         const rate = s.shieldRegen / 4 * (focused == null ? 1 : focused === i ? 2.2 : 0.6) * power * (sim < (s.fedModUntil || 0) ? 2.5 : 1);
-        if (sim - b.lastHit >= s.shieldDelay && sim >= b.rebootUntil && b.energy < b.cap) b.energy = Math.min(b.cap, b.energy + rate * DT);
+        if (sim - b.lastHit >= s.shieldDelay && sim >= b.rebootUntil && b.energy < b.cap) b.energy = Math.min(b.cap, b.energy + rate * DT2);
         if (!b.online && sim >= b.rebootUntil && b.energy >= b.cap * 0.15) b.online = true;
       }
       syncShieldTotal(s);
@@ -9546,7 +9547,7 @@ var VFEngine;
       const v = hullData(s), ca = Math.cos(s.angle), sa = Math.sin(s.angle), px = (s.px ?? s.x) + (s.x - (s.px ?? s.x)) * t0, py = (s.py ?? s.y) + (s.y - (s.py ?? s.y)) * t0, qx = (s.px ?? s.x) + (s.x - (s.px ?? s.x)) * t1, qy = (s.py ?? s.y) + (s.y - (s.py ?? s.y)) * t1;
       const ax = ((p.x - px) * ca + (p.y - py) * sa) / v.cs + v.nx / 2, ay = (-(p.x - px) * sa + (p.y - py) * ca) / v.cs + v.ny / 2, bx = ((ex - qx) * ca + (ey - qy) * sa) / v.cs + v.nx / 2, by = (-(ex - qx) * sa + (ey - qy) * ca) / v.cs + v.ny / 2, r = (p.r || 0) / v.cs;
       if (Math.max(ax, bx) + r < 0 || Math.min(ax, bx) - r > v.nx || Math.max(ay, by) + r < 0 || Math.min(ay, by) - r > v.ny) return null;
-      const x0 = clamp(Math.floor(Math.min(ax, bx) - r), 0, v.nx - 1), x1 = clamp(Math.floor(Math.max(ax, bx) + r), 0, v.nx - 1), y0 = clamp(Math.floor(Math.min(ay, by) - r), 0, v.ny - 1), y1 = clamp(Math.floor(Math.max(ay, by) + r), 0, v.ny - 1);
+      const x0 = clamp2(Math.floor(Math.min(ax, bx) - r), 0, v.nx - 1), x1 = clamp2(Math.floor(Math.max(ax, bx) + r), 0, v.nx - 1), y0 = clamp2(Math.floor(Math.min(ay, by) - r), 0, v.ny - 1), y1 = clamp2(Math.floor(Math.max(ay, by) + r), 0, v.ny - 1);
       let best = null;
       if ((x1 - x0 + 1) * (y1 - y0 + 1) < 64) {
         for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
@@ -9649,14 +9650,14 @@ var VFEngine;
       }
       const v = editableHull(s), q = toHull(s, wx, wy), ca = Math.cos(s.angle), sa = Math.sin(s.angle), vl = Math.hypot(dx, dy) || 1, nx = (dx * ca + dy * sa) / vl, ny = (-dx * sa + dy * ca) / vl;
       const cut = kind === "cut", internal = kind === "internal", AP = !!opts.penetrating, reinforced = warshipCombat && !s.isWreck && s.model.componentVersion && !!Combat.hullFactors[s.type];
-      let localRadius = clamp(1 + Math.sqrt(energy) * 0.13, 1.2, 8.5);
+      let localRadius = clamp2(1 + Math.sqrt(energy) * 0.13, 1.2, 8.5);
       if (s.model.componentVersion && (reinforced || kind === "glance" || internal)) localRadius = Math.max(0.75, localRadius * Components.widths[s.type] / (V2Assets.describe(s.model.blueprint.faction, s.type)?.nx || Components.widths[s.type]));
       const overmatch = gameEdition !== "v1" && !s.isWreck && !cut && energy >= s.d.hp * 0.5;
       let R = cut ? Math.max(0.7, energy / v.cs) : localRadius;
       if (overmatch) {
         const shockRadius = Math.max(localRadius, Math.min(Math.hypot(v.nx, v.ny), v.nx * 0.5 * Math.sqrt(energy / s.d.hp)));
         if (s.type === "fighter" || s.type === "bomber") {
-          const t = kind === "glance" || internal ? 0 : clamp(energy / s.d.hp * 2 - 1, 0, 1), spread = t * t * (3 - 2 * t);
+          const t = kind === "glance" || internal ? 0 : clamp2(energy / s.d.hp * 2 - 1, 0, 1), spread = t * t * (3 - 2 * t);
           R = spread === 1 ? shockRadius : localRadius + (shockRadius - localRadius) * spread;
         } else R = shockRadius;
       }
@@ -9781,7 +9782,7 @@ var VFEngine;
       if (!s.dotHits?.length) return;
       for (let i = s.dotHits.length - 1; i >= 0; i--) {
         const d = s.dotHits[i];
-        d.left -= DT;
+        d.left -= DT2;
         if (d.left <= 0) {
           s.dotHits.splice(i, 1);
           continue;
@@ -10058,7 +10059,7 @@ var VFEngine;
       if (p.improvedSeeker) wingUpgradeStats.seekerHits++;
       if (p.ramDrone) recordRamImpact(p);
       primerInteraction(p, s);
-      const point = hullWorld(s, h.x + 0.5, h.y + 0.5), motion = expansionPointVelocity(s, point), rvx = p.vx - motion.x, rvy = p.vy - motion.y, speed = Math.hypot(rvx, rvy) || 1, normal = localSurfaceNormal(s, h, rvx, rvy), cos = clamp(-(rvx * normal.nx + rvy * normal.ny) / speed, 0, 1), material = hullData(s).mat[h.i], incoming = p.damage, weapon = p.weapon;
+      const point = hullWorld(s, h.x + 0.5, h.y + 0.5), motion = expansionPointVelocity(s, point), rvx = p.vx - motion.x, rvy = p.vy - motion.y, speed = Math.hypot(rvx, rvy) || 1, normal = localSurfaceNormal(s, h, rvx, rvy), cos = clamp2(-(rvx * normal.nx + rvy * normal.ny) / speed, 0, 1), material = hullData(s).mat[h.i], incoming = p.damage, weapon = p.weapon;
       if (weapon.ricochet && material === VX.ARMOR && cos < 0.27 && p.bounces < 1 && p.penLeft < 2.5) {
         const dot = rvx * normal.nx + rvy * normal.ny, nx = (rvx - 2 * dot * normal.nx) * 0.68 + motion.x, ny = (rvy - 2 * dot * normal.ny) * 0.68 + motion.y;
         damageHull(s, point.x, point.y, incoming * (1 - 0.68 * 0.68), rvx, rvy, "glance", p.team, { defer: true, bypassShield: true, layerContact: true, spall: false, sourceId: p.source });
@@ -10200,7 +10201,7 @@ var VFEngine;
       if (p.improvedSeeker) wingUpgradeStats.seekerHits++;
       if (p.ramDrone) recordRamImpact(p);
       primerInteraction(p, s);
-      const physical = catastropheEnabled || exoticsEnabled, contactPoint = physical ? hullWorld(s, h.x + 0.5, h.y + 0.5) : null, contactVelocity = physical ? expansionPointVelocity(s, contactPoint) : { x: s.vx, y: s.vy }, rvx = p.vx - contactVelocity.x, rvy = p.vy - contactVelocity.y, speed = Math.hypot(rvx, rvy) || 1, n = localSurfaceNormal(s, h, rvx, rvy), cos = clamp(-(rvx * n.nx + rvy * n.ny) / speed, 0, 1), v = hullData(s), material = v.mat[h.i], weapon = p.weapon;
+      const physical = catastropheEnabled || exoticsEnabled, contactPoint = physical ? hullWorld(s, h.x + 0.5, h.y + 0.5) : null, contactVelocity = physical ? expansionPointVelocity(s, contactPoint) : { x: s.vx, y: s.vy }, rvx = p.vx - contactVelocity.x, rvy = p.vy - contactVelocity.y, speed = Math.hypot(rvx, rvy) || 1, n = localSurfaceNormal(s, h, rvx, rvy), cos = clamp2(-(rvx * n.nx + rvy * n.ny) / speed, 0, 1), v = hullData(s), material = v.mat[h.i], weapon = p.weapon;
       const solidContact = gameEdition !== "v1" || p.improvedSeeker || p.ramDrone ? hullWorld(s, h.x + 0.5, h.y + 0.5) : null;
       const mx = solidContact ? solidContact.x : p.x, my = solidContact ? solidContact.y : p.y;
       const ricochet = weapon.ricochet && material === VX.ARMOR && cos < 0.27 && p.bounces < 1 && p.penLeft < 2.5;
@@ -10560,7 +10561,7 @@ var VFEngine;
     function ballisticSweep() {
       let checks = 0, mismatches = 0, skipped = 0, deterministic = 0, compared = 0;
       const notes = [];
-      const left = DT, flat = (c) => c.map((e) => [e.t, e.obj ? e.obj.id ?? -1 : -1, e.shieldHit ? 1 : 0, e.rock ? 1 : 0, e.contact ? e.contact.index ?? e.contact.i ?? -1 : -1]);
+      const left = DT2, flat = (c) => c.map((e) => [e.t, e.obj ? e.obj.id ?? -1 : -1, e.shieldHit ? 1 : 0, e.rock ? 1 : 0, e.contact ? e.contact.index ?? e.contact.i ?? -1 : -1]);
       for (const p of rounds) {
         if (p._gone || p._intercepted) continue;
         if (!isPlainBallistic(p)) continue;
@@ -10689,7 +10690,7 @@ var VFEngine;
         if (!isPlainBallistic(p) || !p.physical) continue;
         idx.push(p);
         const ord = rounds.length - 1 - i;
-        segs.push(p.x, p.y, p.x + p.vx * DT, p.y + p.vy * DT, p.r, 0, 0, 0);
+        segs.push(p.x, p.y, p.x + p.vx * DT2, p.y + p.vy * DT2, p.r, 0, 0, 0);
         segU.push(ord, 0, p.source | 0, p.sourceKind === "wreck" ? 1 : 0, p.siteSource == null ? -1 : p.siteSource | 0, 0, 0, 0);
       }
       const tf = [], tu = [], slots = [];
@@ -10816,7 +10817,7 @@ var VFEngine;
         segments++;
       }
       if (!segments) return { segments: 0, records: 0, validated: 0, discarded: 0, overflows: 0 };
-      const left = DT, elapsed = 0;
+      const left = DT2, elapsed = 0;
       let ord = 0;
       let recs = [], counts = [];
       for (const p of rounds) {
@@ -11091,7 +11092,7 @@ var VFEngine;
                 const p = shots[s];
                 if (p._gone || p._intercepted) continue;
                 if (!isPlainBallistic(p)) continue;
-                const ex = p.x + p.vx * DT, ey = p.y + p.vy * DT, mx = (p.x + ex) / 2, my = (p.y + ey) / 2, travel = Math.hypot(ex - p.x, ey - p.y);
+                const ex = p.x + p.vx * DT2, ey = p.y + p.vy * DT2, mx = (p.x + ex) / 2, my = (p.y + ey) / 2, travel = Math.hypot(ex - p.x, ey - p.y);
                 let swept = 0;
                 for (const o of gpuShadowExhaustiveSweep ? gpuShadowShipList : gpuShadowShipGrid.near(mx, my, gpuShadowShipReach + travel / 2 + p.r, gpuShadowShipHits)) {
                   gpuImpacts.parityChecks++;
@@ -11133,7 +11134,7 @@ var VFEngine;
           let ord = 0;
           for (const p of rounds) {
             if (!p.pd || p._gone || p._intercepted) continue;
-            const left = DT, elapsed = 0, ex = p.x + p.vx * left, ey = p.y + p.vy * left;
+            const left = DT2, elapsed = 0, ex = p.x + p.vx * left, ey = p.y + p.vy * left;
             const ref = interceptCandidate(p, ex, ey, elapsed, left);
             gpuPd.parityChecks++;
             if (ref === null) {
@@ -11196,12 +11197,12 @@ var VFEngine;
         p.px = p.x;
         p.py = p.y;
         if (cleanVisuals) {
-          const owner2 = p.age === 0 ? shipsById.get(p.source) : null, view = owner2 ? Visual.pose(owner2, 0, DT) : null, da = view ? view.angle - owner2.angle : 0, dx = owner2 ? p.x - owner2.x : 0, dy = owner2 ? p.y - owner2.y : 0;
-          const anchor = birthMuzzles.get(p), birth = anchor?.time === sim ? WeaponFeel.mountedMuzzle(Visual.pose(anchor.owner, 0, DT), anchor.center, anchor.sample.angle, anchor.mount.angle, anchor.length, anchor.offset, 0, anchor.mount.feelShots ? WeaponFeel.recoilTrain(anchor.kind, sim, anchor.mount.feelShots) * anchor.owner.model.cs : 0) : view ? { x: view.x + Math.cos(da) * dx - Math.sin(da) * dy, y: view.y + Math.sin(da) * dx + Math.cos(da) * dy } : null;
+          const owner2 = p.age === 0 ? shipsById.get(p.source) : null, view = owner2 ? Visual.pose(owner2, 0, DT2) : null, da = view ? view.angle - owner2.angle : 0, dx = owner2 ? p.x - owner2.x : 0, dy = owner2 ? p.y - owner2.y : 0;
+          const anchor = birthMuzzles.get(p), birth = anchor?.time === sim ? WeaponFeel.mountedMuzzle(Visual.pose(anchor.owner, 0, DT2), anchor.center, anchor.sample.angle, anchor.mount.angle, anchor.length, anchor.offset, 0, anchor.mount.feelShots ? WeaponFeel.recoilTrain(anchor.kind, sim, anchor.mount.feelShots) * anchor.owner.model.cs : 0) : view ? { x: view.x + Math.cos(da) * dx - Math.sin(da) * dy, y: view.y + Math.sin(da) * dx + Math.cos(da) * dy } : null;
           combatSamples.start(p, sim, birth);
           birthMuzzles.delete(p);
         }
-        let left = DT, elapsed = 0, alive = true, contacts = 0;
+        let left = DT2, elapsed = 0, alive = true, contacts = 0;
         while (left > 1e-7 && alive && (fleetWarfareEnabled || contacts < 6)) {
           const ex = p.x + p.vx * left, ey = p.y + p.vy * left, mx = (p.x + ex) / 2, my = (p.y + ey) / 2, travel = Math.hypot(ex - p.x, ey - p.y);
           let best = 1.000001, obj = null, contact = null, shieldHit = false, interceptHit = false, proximityHit = false, droneHit = null, biterHit = null;
@@ -11215,14 +11216,14 @@ var VFEngine;
           for (const s of sg.nearHull(mx, my, travel / 2 + MAX_R * 1.3 + 24, travel / 2 + p.r + 8, scratch)) {
             if (!s.alive || p.sourceKind !== "wreck" && s.id === p.source || s.warp > 0 || s.transit) continue;
             if (Math.hypot(s.x - mx, s.y - my) > s.r * 1.25 + travel / 2 + p.r + 8) continue;
-            const sh = rayShield(s, p, ex, ey, elapsed / DT, (elapsed + left) / DT);
+            const sh = rayShield(s, p, ex, ey, elapsed / DT2, (elapsed + left) / DT2);
             if (sh && sh.t < best) {
               best = sh.t;
               obj = s;
               contact = sh;
               shieldHit = true;
             }
-            const h = traceHullWide(s, p, ex, ey, elapsed / DT, (elapsed + left) / DT);
+            const h = traceHullWide(s, p, ex, ey, elapsed / DT2, (elapsed + left) / DT2);
             if (h && h.t < best) {
               best = h.t;
               obj = s;
@@ -11232,7 +11233,7 @@ var VFEngine;
           }
           for (const f of debrisGrid.near(mx, my, travel / 2 + MAX_R + 80, debrisTraceScratch)) {
             if (!f.alive || p.sourceKind === "wreck" && f.id === p.source || f.age < 0.1 || Math.hypot(f.x - mx, f.y - my) > f.r + travel / 2 + p.r + 8) continue;
-            const h = traceHullWide(f, p, ex, ey, elapsed / DT, (elapsed + left) / DT);
+            const h = traceHullWide(f, p, ex, ey, elapsed / DT2, (elapsed + left) / DT2);
             if (h && h.t < best) {
               best = h.t;
               obj = f;
@@ -11285,7 +11286,7 @@ var VFEngine;
             left = 0;
             break;
           }
-          const t = clamp(best, 0, 1);
+          const t = clamp2(best, 0, 1);
           p.x += p.vx * left * t;
           p.y += p.vy * left * t;
           const used = left * t;
@@ -11339,7 +11340,7 @@ var VFEngine;
             p.damage = absorbBank(obj, contact.index, p.damage, p.weapon, p.x, p.y);
             const f = 1 - p.damage / Math.max(0.01, before);
             if (catastropheEnabled || exoticsEnabled) {
-              const vx = p.vx, vy = p.vy, factor = p.damage < 0.01 ? 0 : Math.sqrt(clamp(p.damage / Math.max(0.01, before), 0, 1));
+              const vx = p.vx, vy = p.vy, factor = p.damage < 0.01 ? 0 : Math.sqrt(clamp2(p.damage / Math.max(0.01, before), 0, 1));
               impactImpulse(obj, p.x, p.y, vx * p.mass * (1 - factor), vy * p.mass * (1 - factor));
               if (factor > 0 && factor < 1) changeFlight(p, vx * factor, vy * factor, "shield absorption");
             } else impactImpulse(obj, p.x, p.y, p.vx * p.mass * f * 0.25, p.vy * p.mass * f * 0.25);
@@ -11382,14 +11383,14 @@ var VFEngine;
         }
         if (contacts >= 6) alive = false;
         if (cleanVisuals) combatSamples.end(p, sim, !alive, elapsed);
-        p.age += DT;
-        p.fuse -= DT;
+        p.age += DT2;
+        p.fuse -= DT2;
         if (p.fuse <= 0 && alive) {
           detonate(p);
           alive = false;
         }
         if (p.x < 0 || p.y < 0 || p.x > W || p.y > H || p.age > (p.maxAge || 25)) alive = false;
-        if (cleanVisuals && (!alive || p._intercepted)) combatSamples.end(p, sim, true, Math.min(DT, elapsed));
+        if (cleanVisuals && (!alive || p._intercepted)) combatSamples.end(p, sim, true, Math.min(DT2, elapsed));
         if (!alive) {
           if (p.biter && !p.biter.ended) endBiter(p, p.age >= p.maxAge ? "expired" : "collision");
           if (p.ramDrone && p.age > p.maxAge && !p.ramDrone.committed) endRamDrone(p, "expired");
@@ -11515,18 +11516,18 @@ var VFEngine;
       for (let i = wrecks.length - 1; i >= 0; i--) {
         const f = wrecks[i];
         if (fleetWarfareEnabled) updateHullEffects(f);
-        f.debrisAge = (f.debrisAge ?? f.age ?? 0) + DT;
-        f.age += DT;
+        f.debrisAge = (f.debrisAge ?? f.age ?? 0) + DT2;
+        f.age += DT2;
         if (wreckSafetyEnabled()) {
           const hazard = catastropheEnabled && catastrophe.activeHazard(f) || fleetWarfareEnabled && f.dotHits?.some((d) => d.left > 0 && d.remaining > 0);
           if (hazard || debrisTimeRemaining(f) <= debrisFadeSeconds()) {
             if (!hazard) reservations ??= debrisReservations();
             if (hazard || reservations.has(debrisBodyKey(f))) f.debrisHoldUntil = sim + debrisFadeSeconds();
           }
-          if (f.debrisHoldUntil > sim) f.life = Math.max(f.life, f.debrisHoldUntil - sim + DT);
+          if (f.debrisHoldUntil > sim) f.life = Math.max(f.life, f.debrisHoldUntil - sim + DT2);
         }
-        f.life = Math.min(f.life - DT, debrisTimeRemaining(f));
-        if (catastropheEnabled && catastrophe.activeHazard(f) || fleetWarfareEnabled && f.dotHits?.some((d) => d.left > 0 && d.remaining > 0)) f.life = Math.max(f.life, DT * 2);
+        f.life = Math.min(f.life - DT2, debrisTimeRemaining(f));
+        if (catastropheEnabled && catastrophe.activeHazard(f) || fleetWarfareEnabled && f.dotHits?.some((d) => d.left > 0 && d.remaining > 0)) f.life = Math.max(f.life, DT2 * 2);
         if (f.life <= 1e-7 || !f.alive) {
           discardWreckAt(i);
           continue;
@@ -11536,9 +11537,9 @@ var VFEngine;
           f.px = f.x;
           f.py = f.y;
         }
-        f.hot = Math.max(0, f.hot - DT * 0.1);
+        f.hot = Math.max(0, f.hot - DT2 * 0.1);
         if (!rigidEnabled) {
-          const steps = clamp(Math.ceil(Math.max(Math.hypot(f.vx, f.vy) * DT / Math.max(2, f.r * 0.3), Math.abs(f.w) * DT / 0.035)), 1, 8), dt = DT / steps;
+          const steps = clamp2(Math.ceil(Math.max(Math.hypot(f.vx, f.vy) * DT2 / Math.max(2, f.r * 0.3), Math.abs(f.w) * DT2 / 0.035)), 1, 8), dt = DT2 / steps;
           for (let k = 0; k < steps; k++) {
             if (catastropheEnabled || exoticsEnabled) {
               const c = Math.cos(f.angle), a = Math.sin(f.angle), cx = f.x + c * (f.comX || 0) - a * (f.comY || 0), cy = f.y + a * (f.comX || 0) + c * (f.comY || 0);
@@ -11559,18 +11560,18 @@ var VFEngine;
       debrisGrid.build(wrecks);
       for (let i = chips.length - 1; i >= 0; i--) {
         const f = chips[i];
-        f.debrisAge = (f.debrisAge || 0) + DT;
-        f.life = Math.min(f.life - DT, debrisTimeRemaining(f));
-        f.angle += f.w * DT;
-        f.x += f.vx * DT;
-        f.y += f.vy * DT;
+        f.debrisAge = (f.debrisAge || 0) + DT2;
+        f.life = Math.min(f.life - DT2, debrisTimeRemaining(f));
+        f.angle += f.w * DT2;
+        f.x += f.vx * DT2;
+        f.y += f.vy * DT2;
         if (f.life <= 1e-7) {
           chips[i] = chips[chips.length - 1];
           chips.pop();
         }
       }
       for (let i = hitEffects.length - 1; i >= 0; i--) {
-        hitEffects[i].life -= DT;
+        hitEffects[i].life -= DT2;
         if (hitEffects[i].life <= 0) {
           hitEffects[i] = hitEffects[hitEffects.length - 1];
           hitEffects.pop();
@@ -11706,7 +11707,7 @@ var VFEngine;
         rangeTarget.scan = 1e3;
       }
       if (!rangeTarget?.alive || !rangeShooter?.alive) return;
-      rangeTimer -= DT;
+      rangeTimer -= DT2;
       if (rangeTimer > 0) return;
       rangeTimer = 0.95;
       rangeShooter.factionKey = $("rangeWeapon").value;
@@ -11908,7 +11909,7 @@ var VFEngine;
         ax *= acceleration / length;
         ay *= acceleration / length;
       }
-      const heading = Number.isFinite(facing) ? facing : Math.hypot(velocity.vx, velocity.vy) > 0.3 ? Math.atan2(velocity.vy, velocity.vx) : s.angle, error = angdiff(heading, s.angle), alpha = control.angularAcceleration, wanted = Math.sign(error) * Math.min(turn, Math.sqrt(2 * alpha * Math.abs(error))), angular = clamp((wanted - (s.driveOmega || 0)) / control.angularResponse, -alpha, alpha);
+      const heading = Number.isFinite(facing) ? facing : Math.hypot(velocity.vx, velocity.vy) > 0.3 ? Math.atan2(velocity.vy, velocity.vx) : s.angle, error = angdiff(heading, s.angle), alpha = control.angularAcceleration, wanted = Math.sign(error) * Math.min(turn, Math.sqrt(2 * alpha * Math.abs(error))), angular = clamp2((wanted - (s.driveOmega || 0)) / control.angularResponse, -alpha, alpha);
       const drive = cached.drive, fx = (ax * ca + ay * sa) * mass, fy = (-ax * sa + ay * ca) * mass, torque = angular * inertia, solve = (fraction) => routedEnabled ? routed.solveDrive(s, drive, fx * fraction, fy * fraction, torque) : Components.solvePropulsion(drive, fx * fraction, fy * fraction, torque, state.output.bridge > 0 ? state.output.power : 0);
       let force = solve(1);
       const tolerance = alpha * inertia * 0.25, errorTorque = Math.abs(force.torque - torque);
@@ -11951,7 +11952,7 @@ var VFEngine;
         ax *= acceleration / len;
         ay *= acceleration / len;
       }
-      const heading = Number.isFinite(facing) ? facing : Math.hypot(velocity.vx, velocity.vy) > 0.3 ? Math.atan2(velocity.vy, velocity.vx) : s.angle, wanted = clamp(angdiff(heading, s.angle) * (s.r >= 20 ? 2.2 : 4), -turn, turn), torque = (wanted - (s.driveOmega || 0)) * inertia * 4;
+      const heading = Number.isFinite(facing) ? facing : Math.hypot(velocity.vx, velocity.vy) > 0.3 ? Math.atan2(velocity.vy, velocity.vx) : s.angle, wanted = clamp2(angdiff(heading, s.angle) * (s.r >= 20 ? 2.2 : 4), -turn, turn), torque = (wanted - (s.driveOmega || 0)) * inertia * 4;
       const drive = cached.drive, force = routedEnabled ? routed.solveDrive(s, drive, (ax * ca + ay * sa) * mass, (-ax * sa + ay * ca) * mass, torque) : Components.solvePropulsion(drive, (ax * ca + ay * sa) * mass, (-ax * sa + ay * ca) * mass, torque, state.output.bridge > 0 ? state.output.power : 0);
       ensureRigid().force(s, force.x * ca - force.y * sa, force.x * sa + force.y * ca, force.torque);
       Visual.rememberDrive(s, drive, fleetWarfareEnabled);
@@ -11999,7 +12000,7 @@ var VFEngine;
           s.angle,
           velocity.vx,
           velocity.vy,
-          DT,
+          DT2,
           acceleration,
           turn,
           mass,
@@ -12026,7 +12027,7 @@ var VFEngine;
           force.torque,
           mass,
           inertia,
-          DT,
+          DT2,
           s.driveOmega || 0,
           s.impactSpin || 0,
           s.systems.engine,
@@ -12065,8 +12066,8 @@ var VFEngine;
         componentDrives.set(s, cached);
       }
       const mass = Math.max(physicalFloor(s, 0.08), s.bodyMass), inertia = Math.max(physicalFloor(s, 0.04), s.bodyInertia), ca = Math.cos(s.angle), sa = Math.sin(s.angle);
-      const response = refinedFlight ? s.r >= 20 ? 2.2 : 5.8 : 1 / DT;
-      let ax = refinedFlight ? (velocity.vx - s.vx) * response : (velocity.vx - s.vx) / DT, ay = refinedFlight ? (velocity.vy - s.vy) * response : (velocity.vy - s.vy) / DT;
+      const response = refinedFlight ? s.r >= 20 ? 2.2 : 5.8 : 1 / DT2;
+      let ax = refinedFlight ? (velocity.vx - s.vx) * response : (velocity.vx - s.vx) / DT2, ay = refinedFlight ? (velocity.vy - s.vy) * response : (velocity.vy - s.vy) / DT2;
       const length = Math.hypot(ax, ay);
       if (length > acceleration) {
         ax *= acceleration / length;
@@ -12076,14 +12077,14 @@ var VFEngine;
       let torque;
       if (refinedFlight) torque = Visual.flight(s.angle, heading, driveOmega, turn, inertia, cached.drive.torqueScale, s.r >= 20);
       else {
-        const control = battlePacing && Pacing.profiles[s.type]?.hull >= 1.8 ? Pacing.angularControl(s.angle, velocity.vx, velocity.vy, facing, s.d.v, turn, s.type, agile) : null, wantedOmega = control ? control.omega : clamp(angdiff(heading, s.angle) * (agile ? 5 : 3), -turn, turn);
+        const control = battlePacing && Pacing.profiles[s.type]?.hull >= 1.8 ? Pacing.angularControl(s.angle, velocity.vx, velocity.vy, facing, s.d.v, turn, s.type, agile) : null, wantedOmega = control ? control.omega : clamp2(angdiff(heading, s.angle) * (agile ? 5 : 3), -turn, turn);
         torque = (wantedOmega - driveOmega) * (control ? control.damping : 4) * inertia;
       }
       const power = state.output.bridge > 0 ? state.output.power : 0, force = Components.solvePropulsion(cached.drive, (ax * ca + ay * sa) * mass, (-ax * sa + ay * ca) * mass, torque, power), oldAngle = s.angle;
       Visual.rememberDrive(s, cached.drive);
-      const vx = s.vx + (force.x * ca - force.y * sa) / mass * DT, vy = s.vy + (force.x * sa + force.y * ca) / mass * DT;
-      const spin = driveOmega + force.torque / inertia * DT, impactSpin = (s.impactSpin || 0) * (s.systems.engine === 1 ? FULL_ENGINE_SPIN_DAMPING : Math.exp(-DT * 0.8 * s.systems.engine));
-      const angle = s.angle + (spin + impactSpin) * DT, omega = angdiff(angle, oldAngle) / DT;
+      const vx = s.vx + (force.x * ca - force.y * sa) / mass * DT2, vy = s.vy + (force.x * sa + force.y * ca) / mass * DT2;
+      const spin = driveOmega + force.torque / inertia * DT2, impactSpin = (s.impactSpin || 0) * (s.systems.engine === 1 ? FULL_ENGINE_SPIN_DAMPING : Math.exp(-DT2 * 0.8 * s.systems.engine));
+      const angle = s.angle + (spin + impactSpin) * DT2, omega = angdiff(angle, oldAngle) / DT2;
       const nc = Math.cos(angle), ns = Math.sin(angle), cx = s.comX || 0, cy = s.comY || 0;
       return [vx, vy, spin, impactSpin, angle, omega, (ca - nc) * cx - (sa - ns) * cy, (sa - ns) * cx + (ca - nc) * cy, force.effort];
     }
@@ -12096,7 +12097,7 @@ var VFEngine;
       s.angle = r[4];
       s.omega = r[5];
       if (catastropheEnabled || exoticsEnabled) s.omegaImpactSpin = r[3] || 0;
-      moveSafe(s, s.vx * DT, s.vy * DT);
+      moveSafe(s, s.vx * DT2, s.vy * DT2);
     }
     function inertialNumbers(s) {
       if (!tickEngineReady()) return inertialTailJS(s);
@@ -12111,7 +12112,7 @@ var VFEngine;
           flightAcceleration(s),
           engine,
           flightTurn(s),
-          DT,
+          DT2,
           FULL_ENGINE_SPIN_DAMPING,
           s.impactSpin || 0,
           facing === null ? 0 : facing,
@@ -12129,21 +12130,21 @@ var VFEngine;
     function inertialTailJS(s) {
       const engine = s.systems.engine;
       const v = s.aiVel;
-      let ax = v.vx - s.vx, ay = v.vy - s.vy, al = Math.hypot(ax, ay), max = flightAcceleration(s) * (0.18 + 0.82 * engine) * DT;
+      let ax = v.vx - s.vx, ay = v.vy - s.vy, al = Math.hypot(ax, ay), max = flightAcceleration(s) * (0.18 + 0.82 * engine) * DT2;
       if (al > max) {
         ax = ax / al * max;
         ay = ay / al * max;
       }
       s.vx += ax;
       s.vy += ay;
-      s.flame = clamp((al <= max ? al : Math.hypot(ax, ay)) / (max || 1), 0.12, 1);
+      s.flame = clamp2((al <= max ? al : Math.hypot(ax, ay)) / (max || 1), 0.12, 1);
       const oldAngle = s.angle, sp = Math.hypot(s.vx, s.vy);
-      s.impactSpin = (s.impactSpin || 0) * (s.systems.engine === 1 ? FULL_ENGINE_SPIN_DAMPING : Math.exp(-DT * 0.8 * s.systems.engine));
-      s.angle += s.impactSpin * DT;
+      s.impactSpin = (s.impactSpin || 0) * (s.systems.engine === 1 ? FULL_ENGINE_SPIN_DAMPING : Math.exp(-DT2 * 0.8 * s.systems.engine));
+      s.angle += s.impactSpin * DT2;
       const facing = pilotBroadsideAngle(s);
-      if (facing !== null) s.angle += clamp(angdiff(facing, s.angle), -flightTurn(s) * (0.35 + 0.65 * engine) * DT, flightTurn(s) * (0.35 + 0.65 * engine) * DT);
-      else if (sp > 0.3) s.angle += clamp(angdiff(Math.atan2(s.vy, s.vx), s.angle), -flightTurn(s) * (0.35 + 0.65 * engine) * DT, flightTurn(s) * (0.35 + 0.65 * engine) * DT);
-      s.omega = angdiff(s.angle, oldAngle) / DT;
+      if (facing !== null) s.angle += clamp2(angdiff(facing, s.angle), -flightTurn(s) * (0.35 + 0.65 * engine) * DT2, flightTurn(s) * (0.35 + 0.65 * engine) * DT2);
+      else if (sp > 0.3) s.angle += clamp2(angdiff(Math.atan2(s.vy, s.vx), s.angle), -flightTurn(s) * (0.35 + 0.65 * engine) * DT2, flightTurn(s) * (0.35 + 0.65 * engine) * DT2);
+      s.omega = angdiff(s.angle, oldAngle) / DT2;
       if (catastropheEnabled || exoticsEnabled) s.omegaImpactSpin = s.impactSpin || 0;
       return [s.vx, s.vy, s.flame, s.impactSpin, s.angle, s.omega];
     }
@@ -12609,7 +12610,7 @@ var VFEngine;
       m.beamVisual = null;
     }
     function traceTerranBeam(s, m, energy) {
-      return routedEnabled ? routed.withMount(s, m.componentPart, () => traceTerranBeamLegacy(s, m, energy), (Components.weapons[s.model.blueprint.parts[m.componentPart]?.kind]?.energy || 0) * DT) : traceTerranBeamLegacy(s, m, energy);
+      return routedEnabled ? routed.withMount(s, m.componentPart, () => traceTerranBeamLegacy(s, m, energy), (Components.weapons[s.model.blueprint.parts[m.componentPart]?.kind]?.energy || 0) * DT2) : traceTerranBeamLegacy(s, m, energy);
     }
     function traceTerranBeamLegacy(s, m, energy) {
       if (fleetWarfareEnabled) energy *= FleetBalance.damageScale("beam", s.type);
@@ -12694,7 +12695,7 @@ var VFEngine;
     function updateBeam(s, m, power) {
       const cfg = s.arsenal.cfg;
       if (m.state === "cooling") {
-        m.timer = Math.max(0, m.timer - DT);
+        m.timer = Math.max(0, m.timer - DT2);
         if (m.timer <= 0) {
           m.state = "ready";
           m.target = null;
@@ -12718,7 +12719,7 @@ var VFEngine;
           coolBeam(m, cfg);
           return;
         }
-        m.timer -= DT;
+        m.timer -= DT2;
         if (m.timer <= 0) {
           m.state = "firing";
           m.timer = cfg.beamOn;
@@ -12727,7 +12728,7 @@ var VFEngine;
           s.lastShot = sim;
         }
       } else if (m.state === "firing") {
-        const duration = Math.min(DT, Math.max(0, m.timer));
+        const duration = Math.min(DT2, Math.max(0, m.timer));
         m.timer = Math.max(0, m.timer - duration);
         if (m.timer < 1e-7) m.timer = 0;
         m.beamEnergy += cfg.beamDps * power * duration;
@@ -12781,8 +12782,8 @@ var VFEngine;
           for (const m of a?.mounts || []) if (m.cycle) delete m.cycle;
         }
         if (blasterFighter(s) || !a || !s.alive || s.warp > 0 || s.transit || labMode && !humanTrial) continue;
-        const power = sim < (s.godJammedUntil || 0) ? 0 : clamp(s.systems.core, 0, 1);
-        a.scan -= DT;
+        const power = sim < (s.godJammedUntil || 0) ? 0 : clamp2(s.systems.core, 0, 1);
+        a.scan -= DT2;
         if (a.scan <= 0) {
           a.nearby = tactical.near(s.x, s.y, Math.max(s.d.range, a.cfg.beamRange || 0, a.cfg.pdRange) + MAX_R, a.nearby);
           let n = 0;
@@ -12793,8 +12794,8 @@ var VFEngine;
         for (const m of a.mounts) {
           sampleMount(m);
           if (weaponFeelEnabled && m.cycle && (s.transit || s.warp > 0)) delete m.cycle;
-          m.cooldown = Math.max(0, m.cooldown - DT);
-          m.recoil = Math.max(0, m.recoil - DT * (m.kind === "pd" ? 7 : 2.5));
+          m.cooldown = Math.max(0, m.cooldown - DT2);
+          m.recoil = Math.max(0, m.recoil - DT2 * (m.kind === "pd" ? 7 : 2.5));
           m.healthNow = mountIntegrity(s, m);
           const off = m.healthNow < 0.22 || power < 0.12;
           if (off && !m.disabled) terranStats.disabledMounts++;
@@ -12804,7 +12805,7 @@ var VFEngine;
             if (m.kind === "beam") updateBeam(s, m, power);
             continue;
           }
-          m.scan -= DT;
+          m.scan -= DT2;
           let targetValid = null;
           if (m.state === "ready" || m.kind !== "beam") {
             if (m.scan <= 0 || m.target && !(targetValid = mountTargetValid(s, m, m.target))) {
@@ -12817,7 +12818,7 @@ var VFEngine;
             const p = terranMountPose(s, m), weapon = armamentFor(s, s.model.blueprint?.parts[m.componentPart]), speed = m.kind === "pd" ? pacedShotSpeed(2500, "pd") : weapon.refit ? pacedShotSpeed(s.d.shot * weapon.speed * (s.type === "frigate" ? 1.2 : 1.08), weapon.kind) : shellSpeed(s) * (battlePacing && s.type === "frigate" ? 1.2 : 1.08);
             const angle = m.kind === "beam" || m.kind === "main" && weapon.beam ? Math.atan2(m.target.y - p.y, m.target.x - p.x) : aimVector(s, m.target, speed, p.x, p.y).angle;
             const tracking = m.kind === "pd" ? 5.2 : m.kind === "beam" ? m.state === "firing" ? 0.58 : 0.92 : 1.1;
-            m.angle += clamp(angdiff(angle, m.angle), -tracking * DT, tracking * DT);
+            m.angle += clamp2(angdiff(angle, m.angle), -tracking * DT2, tracking * DT2);
           }
           if (m.kind === "beam") {
             updateBeam(s, m, power);
@@ -12882,7 +12883,7 @@ var VFEngine;
       for (const s of ships) {
         if (s.nukeInbound) {
           const n = s.nukeInbound;
-          n.t -= DT;
+          n.t -= DT2;
           if (tick % 30 === s.id % 30) flash(n.x, n.y, 60, "marker", -1);
           if (n.t <= 0) {
             s.nukeInbound = null;
@@ -12894,7 +12895,7 @@ var VFEngine;
         if (!s.alive || s.team !== 0 || s.factionKey === "veyra" || s.factionKey === "frontier" || Expansion.factions[s.factionKey] || SciFi.moduleForFaction(s.factionKey) || s.type !== "flagship" || s.warp > 0 || s.transit || s.retreating) continue;
         if (hasComponentShips && (s.componentCustom || s.componentState && (s.systems.weapons < 0.18 || s.systems.bridge < 0.18))) continue;
         if (s.nukeCd === void 0) s.nukeCd = 20;
-        s.nukeCd -= DT;
+        s.nukeCd -= DT2;
         if (s.nukeCd > 0) continue;
         const t = s.target && s.target.alive && !s.target.transit && s.target.team !== s.team && s.target.r >= 20 && dist(s, s.target) < NUKE.range ? s.target : nearestNukeTarget(s);
         if (!t || !nukeShotClear(s, t)) continue;
@@ -12933,7 +12934,7 @@ var VFEngine;
       combatEffect("spark", p.x, p.y, q._pdHP <= 0 ? 13 : 5, "#c2eaff");
       if (q._pdHP <= 0) {
         if (cleanVisuals && impactTickOpen && Number.isFinite(q._pdX + q._pdY + q._pdVx + q._pdVy)) {
-          const at = Math.min(DT, impactCurSeg.end), view = { ...q, x: q._pdX + q._pdVx * at, y: q._pdY + q._pdVy * at };
+          const at = Math.min(DT2, impactCurSeg.end), view = { ...q, x: q._pdX + q._pdVx * at, y: q._pdY + q._pdVy * at };
           combatSamples.start(view, sim, { x: q._pdX, y: q._pdY });
           combatSamples.end(view, sim, true, at);
         }
@@ -13301,7 +13302,7 @@ var VFEngine;
         const vx = Math.cos(a) * speed + (launch ? launch.vx : s.vx), vy = Math.sin(a) * speed + (launch ? launch.vy : s.vy), r = g.role === "pd" ? 0.65 : g.role === "screen" ? 1.1 : g.shape === "sac" ? 3.7 : 2.1;
         const fuse = g.cluster ? Math.max(0.14, aim.time - 0.22) : Infinity;
         const p = pooledRound({ x, y, px: x, py: y, vx, vy, ivx: vx, ivy: vy, team: s.team, source: s.id, factionKey: s.factionKey, damage, r, kind: weapon.kind, color: weapon.color, weapon, blastRadius: g.splash || 0, age: 0, fuse, maxAge: (escalationRange(s, m) + s.r * 2) / speed * 1.6, pd: g.role === "pd", extraWeapon: m.weapon, hardpoint: m.index, bioPrimer: ammoKey === "primer", bioRupture: m.weapon === "rupture" && ammoKey !== "primer", cluster: g.cluster || null, children: g.children || 0 });
-        if (g.shape === "sac" || g.shape === "rack") p._pdHP = clamp(damage * 0.16, 18, 58);
+        if (g.shape === "sac" || g.shape === "rack") p._pdHP = clamp2(damage * 0.16, 18, 58);
         initRound(p);
         rounds.push(p);
         recordProjectileRecoil(launch, p);
@@ -13447,7 +13448,7 @@ var VFEngine;
           a.integrityRef = s.vox;
           a.integrityVersion = integrityVersion;
         }
-        a.scan -= DT;
+        a.scan -= DT2;
         if (a.scan <= 0) {
           let range = -Infinity;
           for (const m of a.mounts) range = Math.max(range, escalationRange(s, m));
@@ -13457,12 +13458,12 @@ var VFEngine;
           a.nearby.length = n;
           a.scan = 0.42 + s.id % 5 * 0.035;
         }
-        const power = sim < (s.godJammedUntil || 0) ? 0 : clamp(s.systems.core, 0, 1);
+        const power = sim < (s.godJammedUntil || 0) ? 0 : clamp2(s.systems.core, 0, 1);
         for (const m of a.mounts) {
           const g = ESC_GUNS[m.weapon];
           m.disabled = m.healthNow < 0.22 || power < 0.12;
-          m.recoil = Math.max(0, m.recoil - DT * 3);
-          m.scan -= DT;
+          m.recoil = Math.max(0, m.recoil - DT2 * 3);
+          m.scan -= DT2;
           if (m.disabled || s.retreating) {
             if (m.state === "charging" || m.state === "burst" || m.state === "firing") {
               coolEscalation(m, 1, s);
@@ -13471,7 +13472,7 @@ var VFEngine;
             continue;
           }
           if (m.state === "cooling") {
-            m.timer = Math.max(0, m.timer - DT);
+            m.timer = Math.max(0, m.timer - DT2);
             m.heat = m.timer / (g.cool * (!g.beam ? pacedCycle(s, g.role) : 1));
             if (m.timer === 0) {
               m.state = "ready";
@@ -13481,7 +13482,7 @@ var VFEngine;
             }
             continue;
           }
-          m.cooldown = Math.max(0, m.cooldown - DT);
+          m.cooldown = Math.max(0, m.cooldown - DT2);
           if (m.state === "ready" && m.cooldown > 0) continue;
           let targetValid = null;
           if (m.state === "ready" && (m.scan <= 0 || !(targetValid = escalationValid(s, m)))) {
@@ -13497,7 +13498,7 @@ var VFEngine;
             continue;
           }
           const pos = terranMountPose(s, m), aim = g.beam ? Math.atan2(m.target.y - pos.y, m.target.x - pos.x) : aimVector(s, m.target, pacedShotSpeed(g.speed, g.role === "pd" ? "pd" : ESC_AMMO[g.ammo].kind), pos.x, pos.y).angle;
-          m.angle += clamp(angdiff(aim, m.angle), -g.tracking * DT, g.tracking * DT);
+          m.angle += clamp2(angdiff(aim, m.angle), -g.tracking * DT2, g.tracking * DT2);
           if (m.state === "ready") {
             if (Math.abs(angdiff(aim, m.angle)) > 0.055 || !terranClearLane(s, pos.x, pos.y, m.target.x, m.target.y, 1)) continue;
             m.state = "charging";
@@ -13507,7 +13508,7 @@ var VFEngine;
             m.left = g.burst;
             m.serial++;
           } else if (m.state === "charging") {
-            m.timer = Math.max(0, m.timer - DT * Math.max(0.2, power));
+            m.timer = Math.max(0, m.timer - DT2 * Math.max(0.2, power));
             m.heat = g.charge > 0 ? 1 - m.timer / g.charge : 1;
             if (m.timer <= 0) {
               m.state = g.beam ? "firing" : "burst";
@@ -13532,9 +13533,9 @@ var VFEngine;
               }
             }
           } else if (m.state === "firing") {
-            const dt = Math.min(DT, m.timer), before = 1 + g.ramp * clamp(m.focus / g.on, 0, 1);
+            const dt = Math.min(DT2, m.timer), before = 1 + g.ramp * clamp2(m.focus / g.on, 0, 1);
             m.focus += dt;
-            const after = 1 + g.ramp * clamp(m.focus / g.on, 0, 1);
+            const after = 1 + g.ramp * clamp2(m.focus / g.on, 0, 1);
             m.timer = Math.max(0, m.timer - dt);
             m.beamEnergy += g.damage * (ESC_SIZE[s.type] || 1) * power * dt * (before + after) / 2;
             if (!m.beamVisual || sim - m.beamVisual.at >= 0.1 - 1e-6 || m.timer < 1e-7) {
@@ -13719,7 +13720,7 @@ var VFEngine;
       for (const team of [0, 1]) log(FACTIONS[team] + " \xB7 " + homeAssembly[team].count + " craft assembled at " + homeAssembly[team].home.name, team);
     }
     function fighterPower(s) {
-      return sim < (s.godJammedUntil || 0) ? 0 : clamp(s.systems.core, 0, 1);
+      return sim < (s.godJammedUntil || 0) ? 0 : clamp2(s.systems.core, 0, 1);
     }
     function fighterMuzzle(s) {
       const m = s.model.guns[0], x = m?.x || s.r * 0.4, y = m?.y || 0, co = Math.cos(s.angle), si = Math.sin(s.angle);
@@ -13846,8 +13847,8 @@ var VFEngine;
       for (const s of ships) {
         const a = s.interceptor;
         if (blasterFighter(s) || !a || !s.alive) continue;
-        a.missileTimer = Math.max(0, a.missileTimer - DT);
-        a.salvoTimer = Math.max(0, a.salvoTimer - DT);
+        a.missileTimer = Math.max(0, a.missileTimer - DT2);
+        a.salvoTimer = Math.max(0, a.salvoTimer - DT2);
         const power = fighterPower(s), mount = s.model.guns[0], functional = mount && mount.n && s.systems.turrets[0] >= 0.18 && s.systems.weapons > 0.12 && power > 0.12;
         if (!functional && !a.disabled) flightStats.disabled++;
         a.disabled = !functional;
@@ -13861,7 +13862,7 @@ var VFEngine;
           a.lock = 0;
           a.salvo = 0;
           if (a.state === "cooling") {
-            a.timer = Math.max(0, a.timer - DT);
+            a.timer = Math.max(0, a.timer - DT2);
             if (!a.timer) a.state = "ready";
           }
           continue;
@@ -13870,7 +13871,7 @@ var VFEngine;
         const dd = valid ? Math.hypot(t.x - s.x, t.y - s.y) : Infinity;
         const aim = valid ? Math.atan2(t.y - s.y, t.x - s.x) : s.angle, cone = Math.abs(angdiff(aim, s.angle));
         if (a.state === "cooling") {
-          a.timer = Math.max(0, a.timer - DT);
+          a.timer = Math.max(0, a.timer - DT2);
           if (a.timer <= 0) a.state = "ready";
         }
         if (a.state === "ready" && valid && dd < FLIGHT_KIT.range + Math.min(t.r * 0.65, 90) && dd > t.r + s.r + 8 && cone < 0.18) {
@@ -13882,11 +13883,11 @@ var VFEngine;
           flightStats.bursts++;
         }
         if (a.state === "firing") {
-          const duration = Math.min(DT, a.timer);
+          const duration = Math.min(DT2, a.timer);
           a.timer = Math.max(0, a.timer - duration);
           a.energy += FLIGHT_KIT.dps * power * duration;
           if (sim >= a.pulseUntil || a.timer <= 1e-8) {
-            const angle = s.angle + (valid ? clamp(angdiff(aim, s.angle), -0.15, 0.15) : 0);
+            const angle = s.angle + (valid ? clamp2(angdiff(aim, s.angle), -0.15, 0.15) : 0);
             traceInterceptorBeam(s, angle, a.energy);
             a.energy = 0;
             a.pulseUntil = sim + 0.1;
@@ -13910,7 +13911,7 @@ var VFEngine;
               a.lockedId = t.id;
               a.lock = 0;
             }
-            a.lock += DT;
+            a.lock += DT2;
             if (a.lock >= FLIGHT_KIT.lock) {
               a.salvo = 2;
               a.salvoTimer = 0;
@@ -13918,7 +13919,7 @@ var VFEngine;
               a.lock = 0;
             }
           } else {
-            a.lock = Math.max(0, a.lock - DT * 2);
+            a.lock = Math.max(0, a.lock - DT2 * 2);
             if (!valid) a.lockedId = 0;
           }
         }
@@ -13948,8 +13949,8 @@ var VFEngine;
         return null;
       }
       if (!GOD_KIT[kind] || ![x, y, ex, ey].every(Number.isFinite)) return null;
-      const opt = settings || { target: $("godTargets").value, radius: Number($("godRadius").value) }, radius = clamp(Number(opt.radius) || 650, 150, 1800);
-      const e = { id: ++godSerial, kind, x: clamp(x, 0, W), y: clamp(y, 0, H), ex: clamp(ex, 0, W), ey: clamp(ey, 0, H), target: ["human", "alien", "all"].includes(opt.target) ? opt.target : "alien", radius, age: 0, acc: 0, hits: /* @__PURE__ */ new Set(), started: false, charge: GOD_KIT[kind].charge, duration: GOD_KIT[kind].duration };
+      const opt = settings || { target: $("godTargets").value, radius: Number($("godRadius").value) }, radius = clamp2(Number(opt.radius) || 650, 150, 1800);
+      const e = { id: ++godSerial, kind, x: clamp2(x, 0, W), y: clamp2(y, 0, H), ex: clamp2(ex, 0, W), ey: clamp2(ey, 0, H), target: ["human", "alien", "all"].includes(opt.target) ? opt.target : "alien", radius, age: 0, acc: 0, hits: /* @__PURE__ */ new Set(), started: false, charge: GOD_KIT[kind].charge, duration: GOD_KIT[kind].duration };
       if (godFields.length >= 16) {
         notice("16 strikes are active. Let them finish, or clear god effects.");
         return null;
@@ -13960,12 +13961,12 @@ var VFEngine;
       return e;
     }
     function scytheCut(e) {
-      const dx = e.ex - e.x, dy = e.ey - e.y, ll = dx * dx + dy * dy, halfWidth = clamp(e.radius * 0.035, 5, 45);
+      const dx = e.ex - e.x, dy = e.ey - e.y, ll = dx * dx + dy * dy, halfWidth = clamp2(e.radius * 0.035, 5, 45);
       for (const s of ships) {
         if (!godTarget(s, e.target)) continue;
-        const u = ll ? clamp(((s.x - e.x) * dx + (s.y - e.y) * dy) / ll, 0, 1) : 0, dist2 = Math.hypot(s.x - e.x - u * dx, s.y - e.y - u * dy);
+        const u = ll ? clamp2(((s.x - e.x) * dx + (s.y - e.y) * dy) / ll, 0, 1) : 0, dist2 = Math.hypot(s.x - e.x - u * dx, s.y - e.y - u * dy);
         if (dist2 > s.r + halfWidth) continue;
-        const length = Math.sqrt(ll) || 1, range = (s.r + halfWidth) / length, lo = clamp(u - range, 0, 1), hi = clamp(u + range, 0, 1), steps = Math.max(1, Math.ceil((hi - lo) * length / Math.max(4, halfWidth * 0.7)));
+        const length = Math.sqrt(ll) || 1, range = (s.r + halfWidth) / length, lo = clamp2(u - range, 0, 1), hi = clamp2(u + range, 0, 1), steps = Math.max(1, Math.ceil((hi - lo) * length / Math.max(4, halfWidth * 0.7)));
         for (let i = 0; i <= Math.min(150, steps) && s.alive; i++) {
           const t = lo + (hi - lo) * i / steps;
           damageHull(s, e.x + dx * t, e.y + dy * t, halfWidth, 0, 0, "cut", -1, { defer: true, bypassShield: true });
@@ -13977,7 +13978,7 @@ var VFEngine;
     function updateGodArsenal() {
       for (let i = godFields.length - 1; i >= 0; i--) {
         const e = godFields[i];
-        e.age += DT;
+        e.age += DT2;
         if (e.age >= e.charge + e.duration) {
           godFields.splice(i, 1);
           continue;
@@ -13985,7 +13986,7 @@ var VFEngine;
         if (e.age < e.charge) continue;
         const active = e.age - e.charge, first = !e.started;
         e.started = true;
-        e.acc += DT;
+        e.acc += DT2;
         if (e.kind === "scythe") {
           if (first) scytheCut(e);
           continue;
@@ -14015,10 +14016,10 @@ var VFEngine;
             if (!godTarget(s, e.target)) continue;
             const dx = e.x - s.x, dy = e.y - s.y, dd = Math.hypot(dx, dy);
             if (dd > e.radius || dd < 0.01) continue;
-            const force = clamp(130 * (1 - dd / e.radius), 0, 120), strength = force * DT;
+            const force = clamp2(130 * (1 - dd / e.radius), 0, 120), strength = force * DT2;
             s.vx += dx / dd * strength;
             s.vy += dy / dd * strength;
-            s.impactSpin = (s.impactSpin || 0) + 0.045 * DT;
+            s.impactSpin = (s.impactSpin || 0) + 0.045 * DT2;
             s.lastDanger = sim;
             if (e.acc >= 0.2 && dd < e.radius * 0.16 + s.r * 0.3) godDamage(s, e, (s.d.combatHP ?? s.d.hp) * 0.08 + 22);
           }
@@ -14026,8 +14027,8 @@ var VFEngine;
             if (!f.alive || e.target !== "all" && f.team !== (e.target === "human" ? 0 : 1)) continue;
             const dx = e.x - f.x, dy = e.y - f.y, d = Math.hypot(dx, dy);
             if (d > 0.01 && d < e.radius) {
-              f.vx += dx / d * 80 * (1 - d / e.radius) * DT;
-              f.vy += dy / d * 80 * (1 - d / e.radius) * DT;
+              f.vx += dx / d * 80 * (1 - d / e.radius) * DT2;
+              f.vy += dy / d * 80 * (1 - d / e.radius) * DT2;
             }
           }
           if (e.acc >= 0.2) e.acc -= 0.2;
@@ -14039,7 +14040,7 @@ var VFEngine;
             if (!godTarget(s, e.target)) continue;
             const dd = Math.hypot(s.x - e.x, s.y - e.y);
             if (dd > e.radius + s.r) continue;
-            const strength = 0.3 + 0.7 * clamp(1 - dd / (e.radius + s.r), 0, 1);
+            const strength = 0.3 + 0.7 * clamp2(1 - dd / (e.radius + s.r), 0, 1);
             godDamage(s, e, ((s.d.combatHP ?? s.d.hp) * 0.13 + 80) * strength);
           }
           if (visible(e.x, e.y, e.radius)) shake = Math.max(shake, 1.3);
@@ -14276,7 +14277,7 @@ var VFEngine;
       const p = s.transit ? { x: s.transit.x0, y: s.transit.y0 } : s, targetScale = (s.r < 20 ? 14 : 96) / Math.max(1, s.r);
       camera.x = camera.tx = p.x;
       camera.y = camera.ty = p.y;
-      camera.z = camera.tz = clamp(targetScale / base, 1, 1024);
+      camera.z = camera.tz = clamp2(targetScale / base, 1, 1024);
       syncZoom();
       selectCommandTab("fleet");
       updateHUD();
@@ -14303,7 +14304,7 @@ var VFEngine;
       if (!s) return;
       camera.x = camera.tx = s.x;
       camera.y = camera.ty = s.y;
-      camera.z = camera.tz = clamp(cw / (2300 * base), 1, 256);
+      camera.z = camera.tz = clamp2(cw / (2300 * base), 1, 256);
       focusSite = 0;
       filmSubject = { id: s.id };
       filmNext = 9;
@@ -14559,7 +14560,7 @@ var VFEngine;
       if (arenaActive()) {
         const b = arenaBounds();
         for (const s of ships) if (s.alive) {
-          const x = clamp(s.x, b.x + s.r, b.x + b.w - s.r), y = clamp(s.y, b.y + s.r, b.y + b.h - s.r);
+          const x = clamp2(s.x, b.x + s.r, b.x + b.w - s.r), y = clamp2(s.y, b.y + s.r, b.y + b.h - s.r);
           if (x !== s.x || y !== s.y) {
             if (x !== s.x) s.vx = 0;
             if (y !== s.y) s.vy = 0;
@@ -14701,12 +14702,12 @@ var VFEngine;
         }
         return true;
       }
-      t.phaseTime += DT;
-      t.remaining -= DT;
-      t.left = Math.max(0, t.left - DT);
+      t.phaseTime += DT2;
+      t.remaining -= DT2;
+      t.left = Math.max(0, t.left - DT2);
       if (t.phase === "charging") {
         const chargeTurn = battlePacing ? Math.min(0.65, flightTurn(s)) : 0.65;
-        s.angle += clamp(angdiff(t.departureHeading, s.angle), -DT * chargeTurn, DT * chargeTurn);
+        s.angle += clamp2(angdiff(t.departureHeading, s.angle), -DT2 * chargeTurn, DT2 * chargeTurn);
         s.turret = s.angle;
         if (t.remaining <= 0) {
           t.phase = "cruise";
@@ -14793,7 +14794,7 @@ var VFEngine;
           warCounters.formationRegroups++;
           return { x: s.passX, y: s.passY };
         }
-        const predict = clamp(dd / (d.v + 50), 0.1, 1.35), standOff = t.r + (s.factionKey === "imperium" ? 90 : 170), lane = (s.id % 4 - 1.5) * 18;
+        const predict = clamp2(dd / (d.v + 50), 0.1, 1.35), standOff = t.r + (s.factionKey === "imperium" ? 90 : 170), lane = (s.id % 4 - 1.5) * 18;
         s.aiMode = "VANGUARD / OFFSET STRAFING RUN";
         return { x: t.x + t.vx * predict - Math.cos(a) * standOff - Math.sin(a) * lane, y: t.y + t.vy * predict - Math.sin(a) * standOff + Math.cos(a) * lane };
       }
@@ -14807,7 +14808,7 @@ var VFEngine;
         warCounters.formationRegroups++;
         return { x: s.passX, y: s.passY };
       }
-      const prediction = clamp(dd / (d.v + Math.hypot(t.vx, t.vy) * 0.5 + 50), 0.1, 1.1), offset = (s.id % 2 ? 1 : -1) * Math.min(36, dd * 0.1);
+      const prediction = clamp2(dd / (d.v + Math.hypot(t.vx, t.vy) * 0.5 + 50), 0.1, 1.1), offset = (s.id % 2 ? 1 : -1) * Math.min(36, dd * 0.1);
       s.aiMode = t.type === "bomber" ? "VANGUARD / BOMBER INTERCEPT" : "VANGUARD / LEAD PURSUIT";
       return { x: t.x + t.vx * prediction - Math.sin(a) * offset, y: t.y + t.vy * prediction + Math.cos(a) * offset };
     }
@@ -14957,8 +14958,8 @@ var VFEngine;
     function updatePriorSeekerRound(p) {
       const t = p.seekerTarget, valid = t && t.alive && !t.transit && t.warp <= 0 && t.team !== p.team;
       if (valid && p.age > 0.07) {
-        const dx = t.x - p.x, dy = t.y - p.y, range = Math.hypot(dx, dy), lead = clamp(range / Math.max(80, Math.hypot(p.vx, p.vy)), 0, 0.55), desired = Math.atan2(dy + t.vy * lead, dx + t.vx * lead), current = Math.atan2(p.vy, p.vx);
-        const delta = clamp(angdiff(desired, current), -FLIGHT_KIT.missileTurn * DT, FLIGHT_KIT.missileTurn * DT), speed = Math.min(pacedShotSpeed(FLIGHT_KIT.missileSpeed, "seeker"), Math.hypot(p.vx, p.vy) + pacedShotSpeed(160, "seeker") * DT), angle = current + delta;
+        const dx = t.x - p.x, dy = t.y - p.y, range = Math.hypot(dx, dy), lead = clamp2(range / Math.max(80, Math.hypot(p.vx, p.vy)), 0, 0.55), desired = Math.atan2(dy + t.vy * lead, dx + t.vx * lead), current = Math.atan2(p.vy, p.vx);
+        const delta = clamp2(angdiff(desired, current), -FLIGHT_KIT.missileTurn * DT2, FLIGHT_KIT.missileTurn * DT2), speed = Math.min(pacedShotSpeed(FLIGHT_KIT.missileSpeed, "seeker"), Math.hypot(p.vx, p.vy) + pacedShotSpeed(160, "seeker") * DT2), angle = current + delta;
         changeFlight(p, Math.cos(angle) * speed, Math.sin(angle) * speed, "guided seeker thrust");
         p.seekerAngle = angle;
         flightStats.guidanceTurns++;
@@ -14998,7 +14999,7 @@ var VFEngine;
           else if (t1 > 0) time = t1;
         }
       } else if (b < -1e-3) time = -c / b;
-      time = clamp(time, 0, maxLead);
+      time = clamp2(time, 0, maxLead);
       return { x: t.x + vx * time, y: t.y + vy * time };
     }
     function projectileTargetValid(p, t) {
@@ -15009,7 +15010,7 @@ var VFEngine;
       if (!fighterBalance.enabled) return priorLaunchSeeker(s, t);
       if (!t || !t.alive || t.transit || t.warp > 0 || !s.alive || s.transit || s.warp > 0 || !humanFaction(s.factionKey) || !s.interceptor) return false;
       const a = s.interceptor, side = a.salvo % 2 ? 1 : -1, baseAngle = s.angle, aim = predictivePoint(s, t, pacedShotSpeed(520, "seeker"), 1.15), aimAngle = Math.atan2(aim.y - s.y, aim.x - s.x);
-      const angle = baseAngle + clamp(angdiff(aimAngle, baseAngle), -0.52, 0.52) + side * 0.045, co = Math.cos(s.angle), si = Math.sin(s.angle), x = s.x + co * (s.r + 2) - si * side * s.r * 0.35, y = s.y + si * (s.r + 2) + co * side * s.r * 0.35;
+      const angle = baseAngle + clamp2(angdiff(aimAngle, baseAngle), -0.52, 0.52) + side * 0.045, co = Math.cos(s.angle), si = Math.sin(s.angle), x = s.x + co * (s.r + 2) - si * side * s.r * 0.35, y = s.y + si * (s.r + 2) + co * side * s.r * 0.35;
       if (staticHit(s.x, s.y, x, y, 0.9) || lineBlocked(x, y, t.x, t.y, 0.8)) return false;
       for (const friend of sg.near(x, y, 50 + MAX_R, [])) {
         if (friend === s || !friend.alive || friend.team !== s.team || friend.transit || friend.warp > 0) continue;
@@ -15059,7 +15060,7 @@ var VFEngine;
         if (!p.guided || p._gone || p._intercepted) continue;
         if (p.veyraDisc) {
           const t2 = p.seekerTarget;
-          const turn = projectileTargetValid(p, t2) ? Veyra.guide(p, t2, DT) : null;
+          const turn = projectileTargetValid(p, t2) ? Veyra.guide(p, t2, DT2) : null;
           if (turn) {
             changeFlight(p, turn.vx, turn.vy, "Veyra lens convergence");
             p.seekerAngle = turn.angle;
@@ -15084,7 +15085,7 @@ var VFEngine;
             delta = angdiff(desired, Math.atan2(p.vy, p.vx));
           }
           const desiredSpeed = pacedShotSpeed(valid && dd < 190 && Math.abs(delta) > 0.7 ? 330 : AERO_KIT.missileSpeed, "seeker");
-          const nextSpeed = speed + clamp(desiredSpeed - speed, -pacedShotSpeed(370, "seeker") * DT, pacedShotSpeed(310, "seeker") * DT), angle = Math.atan2(p.vy, p.vx) + clamp(delta, -AERO_KIT.missileTurn * DT, AERO_KIT.missileTurn * DT);
+          const nextSpeed = speed + clamp2(desiredSpeed - speed, -pacedShotSpeed(370, "seeker") * DT2, pacedShotSpeed(310, "seeker") * DT2), angle = Math.atan2(p.vy, p.vx) + clamp2(delta, -AERO_KIT.missileTurn * DT2, AERO_KIT.missileTurn * DT2);
           changeFlight(p, Math.cos(angle) * nextSpeed, Math.sin(angle) * nextSpeed, "guided seeker thrust");
           p.seekerAngle = angle;
           flightStats.guidanceTurns++;
@@ -15099,7 +15100,7 @@ var VFEngine;
       if (!p.improvedSeeker || p.age < 0.14 || p.fuzed) return null;
       const t = p.seekerTarget;
       if (!projectileTargetValid(p, t) || t.r >= 20) return null;
-      const x0 = t.px + (t.x - t.px) * (elapsed / DT), y0 = t.py + (t.y - t.py) * (elapsed / DT), x1 = t.px + (t.x - t.px) * ((elapsed + left) / DT), y1 = t.py + (t.y - t.py) * ((elapsed + left) / DT);
+      const x0 = t.px + (t.x - t.px) * (elapsed / DT2), y0 = t.py + (t.y - t.py) * (elapsed / DT2), x1 = t.px + (t.x - t.px) * ((elapsed + left) / DT2), y1 = t.py + (t.y - t.py) * ((elapsed + left) / DT2);
       const rx = p.x - x0, ry = p.y - y0, dx = ex - x1 - rx, dy = ey - y1 - ry, v2 = dx * dx + dy * dy;
       if (v2 < 1e-12) return null;
       const closest = -(rx * dx + ry * dy) / v2;
@@ -15115,8 +15116,8 @@ var VFEngine;
       for (const s of ships) {
         const a = s.interceptor;
         if (blasterFighter(s) || !a || !s.alive) continue;
-        a.missileTimer = Math.max(0, a.missileTimer - DT);
-        a.salvoTimer = Math.max(0, a.salvoTimer - DT);
+        a.missileTimer = Math.max(0, a.missileTimer - DT2);
+        a.salvoTimer = Math.max(0, a.salvoTimer - DT2);
         const power = fighterPower(s), mount = s.model.guns[0], functional = mount && mount.n && s.systems.turrets[0] >= 0.18 && s.systems.weapons > 0.12 && power > 0.12;
         if (!functional && !a.disabled) flightStats.disabled++;
         a.disabled = !functional;
@@ -15130,7 +15131,7 @@ var VFEngine;
           a.lock = 0;
           a.salvo = 0;
           if (a.state === "cooling") {
-            a.timer = Math.max(0, a.timer - DT);
+            a.timer = Math.max(0, a.timer - DT2);
             if (!a.timer) a.state = "ready";
           }
           continue;
@@ -15139,7 +15140,7 @@ var VFEngine;
         const dd = valid ? Math.hypot(t.x - s.x, t.y - s.y) : Infinity;
         const aim = valid ? Math.atan2(t.y - s.y, t.x - s.x) : s.angle, cone = Math.abs(angdiff(aim, s.angle));
         if (a.state === "cooling") {
-          a.timer = Math.max(0, a.timer - DT);
+          a.timer = Math.max(0, a.timer - DT2);
           if (a.timer <= 0) a.state = "ready";
         }
         if (a.state === "ready" && valid && dd < AERO_KIT.range + Math.min(t.r * 0.65, 90) && dd > t.r + s.r + 8 && cone < 0.24) {
@@ -15151,11 +15152,11 @@ var VFEngine;
           flightStats.bursts++;
         }
         if (a.state === "firing") {
-          const duration = Math.min(DT, a.timer);
+          const duration = Math.min(DT2, a.timer);
           a.timer = Math.max(0, a.timer - duration);
           a.energy += AERO_KIT.dps * power * duration;
           if (sim >= a.pulseUntil || a.timer <= 1e-8) {
-            const angle = s.angle + (valid ? clamp(angdiff(aim, s.angle), -0.22, 0.22) : 0);
+            const angle = s.angle + (valid ? clamp2(angdiff(aim, s.angle), -0.22, 0.22) : 0);
             traceInterceptorBeam(s, angle, a.energy);
             a.energy = 0;
             a.pulseUntil = sim + 0.075;
@@ -15182,7 +15183,7 @@ var VFEngine;
               a.lockedId = t.id;
               a.lock = 0;
             }
-            a.lock = Math.min(AERO_KIT.lock, a.lock + DT);
+            a.lock = Math.min(AERO_KIT.lock, a.lock + DT2);
             if (a.lock >= AERO_KIT.lock && a.missileTimer <= 0) {
               a.salvo = 2;
               a.salvoTimer = 0;
@@ -15190,7 +15191,7 @@ var VFEngine;
               a.lock = 0;
             }
           } else {
-            a.lock = Math.max(0, a.lock - DT * 1.2);
+            a.lock = Math.max(0, a.lock - DT2 * 1.2);
             if (!valid) a.lockedId = 0;
           }
         }
@@ -15247,7 +15248,7 @@ var VFEngine;
       if (fighterBalance.drones) {
         for (const s of ships) {
           if (!validDroneHost(s) || labMode && !humanTrial && !combatRange) continue;
-          s._ramReload = Math.max(0, (s._ramReload ?? 1.7 + s.id % 9 * 0.27) - DT);
+          s._ramReload = Math.max(0, (s._ramReload ?? 1.7 + s.id % 9 * 0.27) - DT2);
           if (s._ramReload > 0) continue;
           const t = ramTarget(s);
           if (!t) {
@@ -15277,12 +15278,12 @@ var VFEngine;
         p.warp = 0;
         p.transit = null;
         p.systemId = p.originSystemId ?? p.systemId;
-        if (!labMode && !insideDroneSystem(p.x + p.vx * DT, p.y + p.vy * DT, p.systemId)) {
+        if (!labMode && !insideDroneSystem(p.x + p.vx * DT2, p.y + p.vy * DT2, p.systemId)) {
           endRamDrone(p, "expired");
           ramDrones.splice(i, 1);
           continue;
         }
-        d.scan -= DT;
+        d.scan -= DT2;
         if (!projectileTargetValid(p, d.target) && d.scan <= 0) {
           d.target = ramTarget(null, p);
           d.scan = 0.3;
@@ -15294,8 +15295,8 @@ var VFEngine;
             const goal = predictivePoint(p, d.target, Math.max(pacedShotSpeed(180, "ramdrone"), Math.hypot(p.vx, p.vy)), 1.1);
             delta = angdiff(Math.atan2(goal.y - p.y, goal.x - p.x), Math.atan2(p.vy, p.vx));
           }
-          const angle = Math.atan2(p.vy, p.vx) + clamp(delta, -RAM_DRONE.turn * DT, RAM_DRONE.turn * DT), wanted = pacedShotSpeed(d.manual && !valid ? 0 : valid && Math.abs(delta) > 1 && Math.hypot(d.target.x - p.x, d.target.y - p.y) < 160 ? 190 : RAM_DRONE.speed, "ramdrone");
-          const speed = Math.hypot(p.vx, p.vy) + clamp(wanted - Math.hypot(p.vx, p.vy), -pacedShotSpeed(220, "ramdrone") * DT, pacedShotSpeed(RAM_DRONE.acceleration, "ramdrone") * DT);
+          const angle = Math.atan2(p.vy, p.vx) + clamp2(delta, -RAM_DRONE.turn * DT2, RAM_DRONE.turn * DT2), wanted = pacedShotSpeed(d.manual && !valid ? 0 : valid && Math.abs(delta) > 1 && Math.hypot(d.target.x - p.x, d.target.y - p.y) < 160 ? 190 : RAM_DRONE.speed, "ramdrone");
+          const speed = Math.hypot(p.vx, p.vy) + clamp2(wanted - Math.hypot(p.vx, p.vy), -pacedShotSpeed(220, "ramdrone") * DT2, pacedShotSpeed(RAM_DRONE.acceleration, "ramdrone") * DT2);
           changeFlight(p, Math.cos(angle) * speed, Math.sin(angle) * speed, "ram drone thrust");
           d.angle = angle;
         }
@@ -15453,7 +15454,7 @@ var VFEngine;
         deferGameAction(() => placeRamDrones(n, x, y, team));
         return [];
       }
-      const count = clamp(Math.round(Number(n)) || 1, 1, 50), system = nearestSystem(x, y), created = [];
+      const count = clamp2(Math.round(Number(n)) || 1, 1, 50), system = nearestSystem(x, y), created = [];
       if (!Number.isFinite(x) || !Number.isFinite(y) || !insideDroneSystem(x, y, system)) {
         notice("Place drones inside Sol, Alpha Centauri, or Nidus. Drones cannot travel between systems.");
         return created;
@@ -15494,7 +15495,7 @@ var VFEngine;
       manualCamera();
       camera.x = camera.tx = center.x;
       camera.y = camera.ty = center.y;
-      camera.z = camera.tz = clamp(Math.max(camera.z, 1.6 / base), 0.55, 1024);
+      camera.z = camera.tz = clamp2(Math.max(camera.z, 1.6 / base), 0.55, 1024);
       syncZoom();
       updateHUD();
     }
@@ -15776,7 +15777,7 @@ var VFEngine;
     function damageBiter(p, energy) {
       return energy > 0 && Number.isFinite(energy) ? endBiter(p, "shot") : false;
     }
-    function biterBlockContact(p, ex, ey, elapsed = 0, left = DT, beam = false) {
+    function biterBlockContact(p, ex, ey, elapsed = 0, left = DT2, beam = false) {
       if (!biters.length) return null;
       let best = 1.000001, out = null;
       const reach = Math.hypot(ex - p.x, ey - p.y) / 2 + 12;
@@ -15846,7 +15847,7 @@ var VFEngine;
       if (biterOptions.enabled) for (const s of ships) {
         if (!isBiterBroodship(s) || !options.production && !biterTrial || labMode && !humanTrial && !combatRange && !biterTrial) continue;
         const b = s.brood;
-        b.scan -= DT;
+        b.scan -= DT2;
         if (!hatchOnline(s)) {
           b.pending = 0;
           b.next = Math.max(b.next, sim + 1);
@@ -15865,7 +15866,7 @@ var VFEngine;
           biterStats.waves++;
         }
         if (b.pending > 0) {
-          b.emit += DT;
+          b.emit += DT2;
           let emitted = 0;
           while (b.emit >= BITER.broodTime / BITER.burst && b.pending > 0 && emitted < 3) {
             b.emit -= BITER.broodTime / BITER.burst;
@@ -15892,7 +15893,7 @@ var VFEngine;
           indexChanged = true;
           continue;
         }
-        if (!Number.isFinite(p.x) || !Number.isFinite(p.y) || !Number.isFinite(p.vx) || !Number.isFinite(p.vy) || !Number.isFinite(b.angle) || p.age >= BITER.life || !labMode && !insideDroneSystem(p.x + p.vx * DT, p.y + p.vy * DT, p.originSystemId)) {
+        if (!Number.isFinite(p.x) || !Number.isFinite(p.y) || !Number.isFinite(p.vx) || !Number.isFinite(p.vy) || !Number.isFinite(b.angle) || p.age >= BITER.life || !labMode && !insideDroneSystem(p.x + p.vx * DT2, p.y + p.vy * DT2, p.originSystemId)) {
           endBiter(p, "expired");
           biters[i] = biters.at(-1);
           biters.pop();
@@ -15902,7 +15903,7 @@ var VFEngine;
         p.warp = 0;
         p.transit = null;
         p.systemId = p.originSystemId;
-        b.scan -= DT;
+        b.scan -= DT2;
         if ((!biterTargetValid(p, b.target) || Math.hypot(b.target.x - p.x, b.target.y - p.y) > BITER.range * 1.2) && b.scan <= 0) {
           b.target = pickBiterTarget(p);
           b.scan = 0.35 + b.id % 7 * 0.035;
@@ -15911,7 +15912,7 @@ var VFEngine;
         let desired = b.angle, cruise = BITER.speed, dd = Infinity;
         if (valid) {
           dd = Math.hypot(t.x - p.x, t.y - p.y);
-          const lead = clamp(dd / Math.max(150, speed) * 0.54, 0, 0.85), a = Math.atan2(t.y - p.y, t.x - p.x), fan = dd > t.r + 220 ? b.lane * 27 * Math.min(1, dd / 700) : 0;
+          const lead = clamp2(dd / Math.max(150, speed) * 0.54, 0, 0.85), a = Math.atan2(t.y - p.y, t.x - p.x), fan = dd > t.r + 220 ? b.lane * 27 * Math.min(1, dd / 700) : 0;
           desired = Math.atan2(t.y + t.vy * lead + Math.cos(a) * fan - p.y, t.x + t.vx * lead - Math.sin(a) * fan - p.x);
         } else {
           const host2 = shipsById.get(p.source);
@@ -15987,9 +15988,9 @@ var VFEngine;
         }
         desired = Math.atan2(vy, vx);
         const turn = angdiff(desired, b.angle);
-        b.angle += clamp(turn, -BITER.turn * DT, BITER.turn * DT);
+        b.angle += clamp2(turn, -BITER.turn * DT2, BITER.turn * DT2);
         if (valid && dd < 160 && Math.abs(turn) > 0.85) cruise = 150;
-        const next = speed + clamp(cruise - speed, -240 * DT, BITER.accel * DT);
+        const next = speed + clamp2(cruise - speed, -240 * DT2, BITER.accel * DT2);
         changeFlight(p, Math.cos(b.angle) * next, Math.sin(b.angle) * next, "biter swarm thrust");
         p._biterTick = tick;
         p._biterX = p.x;
@@ -16083,7 +16084,7 @@ var VFEngine;
       sg.build(ships);
       tactical.build(ships);
       followId = null;
-      const trialZoom = clamp(cw / (2150 * base), 1, 256);
+      const trialZoom = clamp2(cw / (2150 * base), 1, 256);
       camera = { x: CX, y: CY, z: trialZoom, tx: CX, ty: CY, tz: trialZoom };
       syncZoom();
       mode = "observe";
@@ -16186,7 +16187,7 @@ var VFEngine;
       tactical.build(ships);
       selected.add(host2.id);
       followId = null;
-      const trialZoom = clamp(cw / (2150 * base), 1, 256);
+      const trialZoom = clamp2(cw / (2150 * base), 1, 256);
       camera = { x: CX, y: CY, z: trialZoom, tx: CX, ty: CY, tz: trialZoom };
       syncZoom();
       mode = "observe";
@@ -16469,7 +16470,7 @@ var VFEngine;
       m.pulse = 0;
     }
     function traceAncientBeam(s, m, energy) {
-      return routedEnabled ? routed.withMount(s, m.componentPart, () => traceAncientBeamLegacy(s, m, energy), (Components.weapons[s.model.blueprint.parts[m.componentPart]?.kind]?.energy || 0) * DT) : traceAncientBeamLegacy(s, m, energy);
+      return routedEnabled ? routed.withMount(s, m.componentPart, () => traceAncientBeamLegacy(s, m, energy), (Components.weapons[s.model.blueprint.parts[m.componentPart]?.kind]?.energy || 0) * DT2) : traceAncientBeamLegacy(s, m, energy);
     }
     function traceAncientBeamLegacy(s, m, energy) {
       if (fleetWarfareEnabled) energy *= FleetBalance.damageScale("beam", s.type);
@@ -16581,7 +16582,7 @@ var VFEngine;
         syncShieldTotal(s);
         return;
       }
-      a.serviceElapsed = (a.serviceElapsed || 0) + DT;
+      a.serviceElapsed = (a.serviceElapsed || 0) + DT2;
       if (a.serviceElapsed < 0.25 - 1e-8) return;
       const elapsed = a.serviceElapsed;
       a.serviceElapsed = 0;
@@ -16605,7 +16606,7 @@ var VFEngine;
       }
       s.shieldCap = s.shieldBanks.reduce((n, b) => n + b.cap, 0);
       syncShieldTotal(s);
-      const reactor = clamp(s.systems.core, 0, 1), jammed = sim < Math.max(s.godJammedUntil || 0, a.wardJammedUntil || 0);
+      const reactor = clamp2(s.systems.core, 0, 1), jammed = sim < Math.max(s.godJammedUntil || 0, a.wardJammedUntil || 0);
       const siege = a.mainActive || sim < (a.exposedUntil || 0), baseRate = d.shieldRegen * healthy.reduce((n, v2) => n + v2, 0) / 4 * (siege ? ANCIENT_WARD.siegeRegen : 1) * (jammed ? 0 : 1);
       s.shieldRegen = baseRate * (1 - ANCIENT_WARD.sustained);
       if (jammed || reactor < 0.12) return;
@@ -16678,7 +16679,7 @@ var VFEngine;
     function updateAncients() {
       if (!ancientNodes.length || fleetWarfareEnabled) return;
       ancientClaims.clear();
-      ancientNetworkClock -= DT;
+      ancientNetworkClock -= DT2;
       for (const s of ancientNodes) if (s.alive && !s.transit && s.warp <= 0) {
         for (const m of s.ancient?.mounts || []) if ((m.phase === "charging" || m.phase === "firing") && ancientTargetValid(s, m)) {
           const key = m.targetKind === "ship" ? m.target.id : m.target;
@@ -16690,14 +16691,14 @@ var VFEngine;
         const a = s.ancient;
         if (!a || s.transit || s.warp > 0) continue;
         serviceAncientShields(s);
-        const power = clamp(s.systems.core, 0, 1);
-        a.energy = Math.min(a.energyMax, a.energy + DT * (a.energyMax * 0.15) * power);
+        const power = clamp2(s.systems.core, 0, 1);
+        a.energy = Math.min(a.energyMax, a.energy + DT2 * (a.energyMax * 0.15) * power);
         a.mainActive = false;
         for (const m of a.mounts) {
           const spec = ANCIENT_WEAPONS[m.kind];
-          m.scan -= DT;
+          m.scan -= DT2;
           if (m.phase === "cooling") {
-            m.timer = Math.max(0, m.timer - DT);
+            m.timer = Math.max(0, m.timer - DT2);
             m.heat = m.timer / spec.cool;
             if (m.timer <= 0) {
               m.phase = "idle";
@@ -16712,12 +16713,12 @@ var VFEngine;
           }
           if (labMode && !ancientTrial) continue;
           if (m.phase === "idle") {
-            m.timer = Math.max(0, m.timer - DT);
+            m.timer = Math.max(0, m.timer - DT2);
             if (m.timer > 0) continue;
             if (m.scan <= 0 || !ancientTargetValid(s, m)) ancientTarget(s, m);
             if (!ancientTargetValid(s, m)) continue;
             const pos = terranMountPose(s, m), t = m.target, desired = Math.atan2(t.y - pos.y, t.x - pos.x);
-            m.angle += clamp(angdiff(desired, m.angle), -spec.turn * DT, spec.turn * DT);
+            m.angle += clamp2(angdiff(desired, m.angle), -spec.turn * DT2, spec.turn * DT2);
             const tolerance = m.kind === "judgement" ? 0.055 : m.kind === "corona" ? 0.12 : 0.1;
             const defenseBudget = m.kind === "corona" ? 0 : a.energyMax * 0.18;
             if (Math.abs(angdiff(desired, m.angle)) > tolerance || a.energy < spec.cost + defenseBudget) continue;
@@ -16737,8 +16738,8 @@ var VFEngine;
               continue;
             }
             const t = m.target, pos = terranMountPose(s, m), desired = Math.atan2(t.y - pos.y, t.x - pos.x);
-            m.angle += clamp(angdiff(desired, m.angle), -spec.turn * DT, spec.turn * DT);
-            m.timer = Math.max(0, m.timer - DT);
+            m.angle += clamp2(angdiff(desired, m.angle), -spec.turn * DT2, spec.turn * DT2);
+            m.timer = Math.max(0, m.timer - DT2);
             m.heat = 1 - m.timer / spec.charge;
             if (m.kind === "judgement") a.mainActive = true;
             if (m.timer <= 0) {
@@ -16755,13 +16756,13 @@ var VFEngine;
             const t = m.target;
             if (ancientTargetValid(s, m)) {
               const pos = terranMountPose(s, m), desired = Math.atan2(t.y - pos.y, t.x - pos.x);
-              m.angle += clamp(angdiff(desired, m.angle), -spec.turn * DT, spec.turn * DT);
+              m.angle += clamp2(angdiff(desired, m.angle), -spec.turn * DT2, spec.turn * DT2);
             } else if (m.kind === "corona") {
               ancientCooldown(m, true);
               continue;
             }
             if (m.kind === "judgement") a.mainActive = true;
-            const dt = Math.min(DT, m.timer);
+            const dt = Math.min(DT2, m.timer);
             m.timer -= dt;
             m.pulse += spec.dps * (s.type === "flagship" ? 1.45 : 1) * dt * power;
             if (!m.visual || sim - m.visual.at > (m.kind === "corona" ? 0.04 : 0.09) || m.timer <= 1e-7) {
@@ -16772,7 +16773,7 @@ var VFEngine;
           }
         }
         if (!(labMode && !ancientTrial) && !s.retreating && power > 0.2 && sim >= (s.godJammedUntil || 0)) {
-          a.nextSpear -= DT;
+          a.nextSpear -= DT2;
           if (a.nextSpear <= 0 && a.energy >= 12 + a.energyMax * 0.18) {
             let target = s.target;
             if (!target?.alive || target.transit || target.warp > 0 || target.team === s.team || dist(s, target) > s.d.range) {
@@ -16937,16 +16938,16 @@ var VFEngine;
     }
     function flightAcceleration(s) {
       const a = s.d.a * (!fleetWarfareEnabled && fighterAgility(s) ? 1.6 : 1);
-      return hasComponentShips && s.componentState ? a * clamp(s.systems.engine, 0, 1) : a;
+      return hasComponentShips && s.componentState ? a * clamp2(s.systems.engine, 0, 1) : a;
     }
     function flightTurn(s) {
       const turn = s.d.turn * (!fleetWarfareEnabled && fighterAgility(s) ? 1.45 : 1);
-      return hasComponentShips && s.componentState ? turn * clamp((0.15 * s.systems.engine + 0.85 * s.componentState.output.turn / Math.max(1, s.componentState.initial.turn) * s.componentState.output.power) * (s.componentState.output.bridge > 0 ? 1 : 0), 0, 1) : turn;
+      return hasComponentShips && s.componentState ? turn * clamp2((0.15 * s.systems.engine + 0.85 * s.componentState.output.turn / Math.max(1, s.componentState.initial.turn) * s.componentState.output.power) * (s.componentState.output.bridge > 0 ? 1 : 0), 0, 1) : turn;
     }
     function sensorRange(s) {
       if (!hasComponentShips || !s.componentState) return s.d.sensor;
       const state = s.componentState;
-      return Math.min(s.d.sensor, 500 + Math.max(0, s.d.sensor - 500) * clamp(state.output.sensor / Math.max(1, state.initial.sensor) * state.output.power, 0, 1));
+      return Math.min(s.d.sensor, 500 + Math.max(0, s.d.sensor - 500) * clamp2(state.output.sensor / Math.max(1, state.initial.sensor) * state.output.power, 0, 1));
     }
     function setSandboxOption(key, value) {
       const routedCommand = routeSimulationAction("setSandboxOption", arguments);
@@ -18086,6 +18087,9 @@ var VFEngine;
       if (savedClaims !== void 0 && (!Array.isArray(savedClaims) || savedClaims.some((e) => !Array.isArray(e) || e.length !== 2 || !Number.isSafeInteger(e[0]) || e[0] < 1 || !Number.isFinite(e[1]) || e[1] < 0))) throw new Error("The saved target reservations are incomplete.");
       return doc;
     }
+    root.__projectilePresentation = { read() {
+      return { drones: ramDrones, biters, pool: roundPool, retired: roundsRetired, wingStats: wingUpgradeStats, biterStats, lastPlacedDroneIds: dronePlacement.lastIds };
+    } };
     root.__wingSupport = { stats: wingUpgradeStats };
     root.__v2 = {
       version: 1,
@@ -18200,7 +18204,7 @@ var VFEngine;
           closeInterior();
           particles.length = 0;
           events.length = 0;
-          keys.clear();
+          keys2.clear();
           clearRosterRows();
           rosterPage = 0;
           const player = doc.globals.extras?.player;
@@ -18288,9 +18292,9 @@ var VFEngine;
       visitCamera(point) {
         if (!point || !["x", "y", "z"].every((k) => Number.isFinite(point[k])) || point.z <= 0) throw new Error("Invalid camera bookmark.");
         manualCamera();
-        camera.x = camera.tx = clamp(point.x, -W * 0.3, W * 1.3);
-        camera.y = camera.ty = clamp(point.y, -H * 0.3, H * 1.3);
-        camera.z = camera.tz = clamp(point.z, 0.55, 1024);
+        camera.x = camera.tx = clamp2(point.x, -W * 0.3, W * 1.3);
+        camera.y = camera.ty = clamp2(point.y, -H * 0.3, H * 1.3);
+        camera.z = camera.tz = clamp2(point.z, 0.55, 1024);
         syncZoom();
       },
       contributors() {
@@ -18458,7 +18462,7 @@ var VFEngine;
       filmNext = 0;
       camera.x = camera.tx = 71e3;
       camera.y = camera.ty = 42e3;
-      camera.z = camera.tz = clamp(cw / (base * (scene.distance + 1400)), 1, 100);
+      camera.z = camera.tz = clamp2(cw / (base * (scene.distance + 1400)), 1, 100);
       log("SANDBOX \xB7 " + order + " player-selected ships deployed.");
     }
     function trialStatus() {
@@ -18616,7 +18620,7 @@ var VFEngine;
     };
     root.__battleTime = { factor: battleTimeFactor, modelRate: (speed = options.speed) => speed / battleTimeFactor(), missionTime: (time = sim) => time * battleTimeFactor(), recommendedSpeed: () => fleetWarfareEnabled ? FleetBalance.clock.cinematicSpeed : 1, status() {
       const factor = battleTimeFactor();
-      return { missionSecondsPerModelSecond: factor, modelSeconds: sim, missionSeconds: sim * factor, viewingSpeed: options.speed, modelRate: options.speed / factor, physicsStep: DT };
+      return { missionSecondsPerModelSecond: factor, modelSeconds: sim, missionSeconds: sim * factor, viewingSpeed: options.speed, modelRate: options.speed / factor, physicsStep: DT2 };
     } };
     root.__physics = { ready: () => !!rigidRuntime, enabled: () => rigidEnabled, status: () => rigidEnabled ? rigidWorld?.status() || { version: VFLivingPhysics.VERSION, ready: !!rigidRuntime, bodies: 0 } : { version: "legacy", ready: true }, capture: () => rigidEnabled ? ensureRigid().capture() : null };
     root.__shipSystems = {
@@ -18881,17 +18885,322 @@ var VFEngine;
     }
   }
 
+  // engine/presentation/numeric-arena.ts
+  var integer = (value, label) => {
+    if (!Number.isSafeInteger(value) || value < 0) throw RangeError("Invalid numeric arena " + label);
+    return value;
+  };
+  var aligned = (offset) => integer(Math.ceil(offset / 8) * 8, "aligned offset");
+  function layoutNumericArena(specs) {
+    const names = /* @__PURE__ */ new Set(), lanes = [];
+    let byteLength = 0;
+    for (const spec of specs) {
+      if (typeof spec.name !== "string" || !spec.name || names.has(spec.name)) throw Error("Invalid or duplicate numeric lane name.");
+      if (spec.kind !== "f64" && spec.kind !== "u32") throw Error("Unsupported numeric lane.");
+      names.add(spec.name);
+      const length = integer(spec.length, "lane length"), byteOffset = aligned(byteLength);
+      byteLength = integer(byteOffset + integer(length * (spec.kind === "f64" ? 8 : 4), "lane bytes"), "layout bytes");
+      lanes.push({ name: spec.name, kind: spec.kind, length, byteOffset });
+    }
+    return { byteLength: aligned(byteLength), lanes };
+  }
+  function bindNumericArena(buffer, layout) {
+    if (!(buffer instanceof ArrayBuffer) || buffer.byteLength < layout.byteLength) throw Error("Numeric arena buffer is too small.");
+    const canonical = layoutNumericArena(layout.lanes);
+    if (canonical.byteLength !== layout.byteLength || canonical.lanes.some((lane, i) => lane.byteOffset !== layout.lanes[i]?.byteOffset)) throw Error("Invalid numeric arena layout.");
+    const views = /* @__PURE__ */ new Map();
+    for (const lane of canonical.lanes) views.set(lane.name, lane.kind === "f64" ? new Float64Array(buffer, lane.byteOffset, lane.length) : new Uint32Array(buffer, lane.byteOffset, lane.length));
+    return views;
+  }
+  var NumericArenaPool = class {
+    /** Three returned buffers cover the normal previous/current/in-flight path.
+     * Extra explicit captures may allocate; this never limits actors or samples. */
+    constructor(retainedLimit = 3, minimumCapacity = 32768) {
+      this.retainedLimit = retainedLimit;
+      this.minimumCapacity = minimumCapacity;
+      integer(retainedLimit, "retained limit");
+      integer(minimumCapacity, "minimum capacity");
+      if (retainedLimit < 1 || minimumCapacity < 8) throw Error("Invalid numeric arena pool configuration.");
+    }
+    retainedLimit;
+    minimumCapacity;
+    generation = 1;
+    ticket = 0;
+    available = [];
+    outstanding = /* @__PURE__ */ new Map();
+    allocated = 0;
+    reused = 0;
+    grown = 0;
+    acquire(specs) {
+      const layout = layoutNumericArena(specs);
+      let index = -1;
+      for (let i = 0; i < this.available.length; i++) {
+        const buffer2 = this.available[i];
+        if (buffer2.byteLength >= layout.byteLength && (index < 0 || buffer2.byteLength < this.available[index].byteLength)) index = i;
+      }
+      let buffer;
+      if (index >= 0) {
+        buffer = this.available.splice(index, 1)[0];
+        this.reused++;
+      } else {
+        if (this.available.length) {
+          this.available.pop();
+          this.grown++;
+        }
+        const requested = Math.max(this.minimumCapacity, layout.byteLength), capacity = integer(2 ** Math.ceil(Math.log2(requested)), "capacity");
+        buffer = new ArrayBuffer(capacity);
+        this.allocated++;
+      }
+      if (!Number.isSafeInteger(this.ticket + 1)) throw Error("Numeric arena lease identity overflow.");
+      const ticket = ++this.ticket;
+      this.outstanding.set(ticket, buffer.byteLength);
+      const release = { generation: this.generation, ticket, capacity: buffer.byteLength };
+      return { buffer, layout, release, views: bindNumericArena(buffer, layout) };
+    }
+    recycle(buffer, release) {
+      if (release.generation !== this.generation) return false;
+      const capacity = this.outstanding.get(release.ticket);
+      if (capacity === void 0) return false;
+      if (!(buffer instanceof ArrayBuffer) || buffer.byteLength !== capacity || release.capacity !== capacity) throw Error("Invalid numeric arena release.");
+      this.outstanding.delete(release.ticket);
+      if (this.available.length < this.retainedLimit) this.available.push(buffer);
+      return true;
+    }
+    reset() {
+      if (!Number.isSafeInteger(this.generation + 1)) throw Error("Numeric arena world identity overflow.");
+      this.available.length = 0;
+      this.outstanding.clear();
+      this.generation++;
+      this.ticket = 0;
+      this.allocated = this.reused = this.grown = 0;
+    }
+    status() {
+      let retainedBytes = 0, outstandingBytes = 0;
+      for (const buffer of this.available) retainedBytes += buffer.byteLength;
+      for (const bytes of this.outstanding.values()) outstandingBytes += bytes;
+      return { generation: this.generation, retainedBuffers: this.available.length, outstandingBuffers: this.outstanding.size, retainedBytes, outstandingBytes, allocated: this.allocated, reused: this.reused, grown: this.grown };
+    }
+  };
+
+  // engine/presentation/projectile-visual-schema.ts
+  var visualNumbers = ["x", "y", "px", "py", "vx", "vy", "r", "age", "maxAge", "systemId", "droneAngle", "droneBlock0", "droneBlock1", "droneId", "biterAngle", "biterId"];
+  var visualFlags = ["fragment", "fighterRound", "guided", "pd", "extraWeapon", "ancientSpear", "veyraDisc", "_gone", "_intercepted", "ramDrone", "biter", "droneManual"];
+  var sourceRecord = (value) => !!value && typeof value === "object";
+  var isRoundShape = (value) => {
+    const p = value;
+    return typeof p.kind === "string" && typeof p.damage === "number" && typeof p.vx === "number";
+  };
+
+  // engine/presentation/projectile-visual-store.ts
+  var DT = 1 / 60;
+  var clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  var visibleNumbers = visualNumbers.slice(0, 10);
+  var keys = /* @__PURE__ */ new Set([...visibleNumbers, ...visualFlags.filter((k) => k !== "droneManual"), "kind", "color", "ramDrone", "biter", "visualKey", "pathCount"]);
+  var ProjectileVisualStore = class {
+    constructor(checked = true) {
+      this.checked = checked;
+    }
+    checked;
+    entries = /* @__PURE__ */ new Map();
+    packet;
+    generation = 0;
+    frame = 0;
+    active = [];
+    terminal = [];
+    droneRows = [];
+    biterRows = [];
+    consumer = Object.freeze({ live: () => this.live(), count: () => this.count(), drones: () => this.drones(), biters: () => this.biters(), path: (key) => this.path(key), sample: (key, fraction) => this.sample(key, fraction), linear: (key, fraction) => this.linear(key, fraction), terminals: (fraction) => this.terminals(fraction), status: () => this.status() });
+    readonly(data) {
+      if (!this.checked) return data;
+      return new Proxy(data, { get: (target, key, receiver) => {
+        if (this.checked && typeof key === "string" && !keys.has(key) && !["toJSON", "constructor", "toString"].includes(key)) throw Error("Unmigrated projectile visual read: " + key);
+        return Reflect.get(target, key, receiver);
+      }, set() {
+        throw Error("Projectile views are readonly.");
+      }, deleteProperty() {
+        throw Error("Projectile views are readonly.");
+      }, defineProperty() {
+        throw Error("Projectile views are readonly.");
+      } });
+    }
+    begin(packet) {
+      if (packet.version !== "projectile-visual-v1") throw Error("Unknown projectile visual packet.");
+      if (packet.generation !== this.generation) {
+        if (packet.frame !== 1) throw Error("Missing first projectile visual frame.");
+        this.reset();
+        this.generation = packet.generation;
+      }
+      if (packet.frame !== this.frame + 1) throw Error("Out-of-order projectile visual frame.");
+      const required = new Map(["keys", "active", "terminal", "drones", "biters", "numbers", "traces", "points", "paths", "pathPoints"].map((name) => [name, "f64"]));
+      required.set("present", "u32");
+      required.set("flags", "u32");
+      if (packet.arena.layout.lanes.length !== required.size || packet.arena.layout.lanes.some((lane) => required.get(lane.name) !== lane.kind)) throw Error("Projectile visual arena lane set differs.");
+      const lanes = bindNumericArena(packet.arena.buffer, packet.arena.layout);
+      for (const [name, lane] of lanes) {
+        const actual = packet[name];
+        if (!(required.get(name) === "f64" ? actual instanceof Float64Array : actual instanceof Uint32Array) || !ArrayBuffer.isView(actual) || actual.buffer !== packet.arena.buffer || actual.byteOffset !== lane.byteOffset || actual.byteLength !== lane.byteLength) throw Error("Projectile visual arena aliases differ.");
+      }
+      const n = packet.keys.length;
+      if (packet.numbers.length !== n * visualNumbers.length || packet.present.length !== n || packet.flags.length !== n || packet.kinds.length !== n || packet.colors.length !== n || packet.traces.length !== n * 4 || packet.paths.length !== n * 2 || packet.points.length % 5 || packet.pathPoints.length % 2) throw Error("Invalid projectile visual columns.");
+      const seen = /* @__PURE__ */ new Set();
+      for (let index = 0; index < n; index++) {
+        const key = packet.keys[index];
+        if (!Number.isSafeInteger(key) || key < 1 || seen.has(key)) throw Error("Invalid projectile visual identity.");
+        seen.add(key);
+        const offset = packet.traces[index * 4], count = packet.traces[index * 4 + 1], pathOffset = packet.paths[index * 2], pathCount = packet.paths[index * 2 + 1];
+        if (![offset, count, pathOffset, pathCount].every((v) => Number.isSafeInteger(v) && v >= 0) || (offset + count) * 5 > packet.points.length || (pathOffset + pathCount) * 2 > packet.pathPoints.length) throw Error("Invalid projectile visual span.");
+        let entry = this.entries.get(key);
+        if (!entry) {
+          const data2 = { visualKey: key, pathCount: 0 }, interpolated = { visualKey: key, pathCount: 0 };
+          entry = { data: data2, view: this.readonly(data2), interpolated, sample: this.readonly(interpolated), index };
+          this.entries.set(key, entry);
+        }
+        entry.index = index;
+        const data = entry.data, present = packet.present[index], flags = packet.flags[index];
+        for (let slot = 0; slot < visibleNumbers.length; slot++) data[visibleNumbers[slot]] = present & 1 << slot ? packet.numbers[index * visualNumbers.length + slot] : void 0;
+        for (let slot = 0; slot < visualFlags.length; slot++) {
+          const name = visualFlags[slot];
+          if (name !== "ramDrone" && name !== "biter" && name !== "droneManual") data[name] = !!(flags & 1 << slot);
+        }
+        const number = (slot) => present & 1 << slot ? packet.numbers[index * visualNumbers.length + slot] : void 0;
+        data.ramDrone = flags & 1 << 9 ? Object.freeze({ angle: number(10), blocks: Object.freeze([number(11), number(12)]), id: number(13), manual: !!(flags & 1 << 11) }) : void 0;
+        data.biter = flags & 1 << 10 ? Object.freeze({ angle: number(14), id: number(15) }) : void 0;
+        data.kind = packet.kinds[index];
+        data.color = packet.colors[index];
+        data.pathCount = pathCount;
+        Object.assign(entry.interpolated, data);
+      }
+      this.packet = packet;
+      this.frame = packet.frame;
+      const resolve = (key) => {
+        const row = this.entries.get(key);
+        if (!row || !seen.has(key)) throw Error("Unresolved projectile visual order key.");
+        return row.view;
+      };
+      this.active = Object.freeze(Array.from(packet.active, resolve));
+      this.terminal = Object.freeze(Array.from(packet.terminal, resolve));
+      this.droneRows = Object.freeze(Array.from(packet.drones, resolve));
+      this.biterRows = Object.freeze(Array.from(packet.biters, resolve));
+    }
+    finish() {
+      const keep = new Set(this.packet?.keys);
+      for (const key of this.entries.keys()) if (!keep.has(key)) this.entries.delete(key);
+    }
+    lookup(key) {
+      return this.entries.get(key)?.view;
+    }
+    live() {
+      return this.active;
+    }
+    count() {
+      return this.active.length;
+    }
+    drones() {
+      return this.droneRows;
+    }
+    biters() {
+      return this.biterRows;
+    }
+    path(key) {
+      const p = this.packet, e = this.entries.get(key);
+      if (!p || !e) throw Error("Missing projectile path owner.");
+      const offset = p.paths[e.index * 2] * 2, count = p.paths[e.index * 2 + 1];
+      const read = (index, axis) => {
+        if (this.packet !== p) throw Error("Expired projectile path view.");
+        if (!Number.isInteger(index) || index < 0 || index >= count) throw Error("Projectile path index.");
+        return p.pathPoints[offset + index * 2 + axis];
+      };
+      return Object.freeze({ count, x: (index) => read(index, 0), y: (index) => read(index, 1) });
+    }
+    sample(key, fraction) {
+      const p = this.packet, e = this.entries.get(key);
+      if (!p || !e) throw Error("Missing projectile sample owner.");
+      const row = e.data, index = e.index * 4, count = p.traces[index + 1];
+      if (!count || p.traces[index + 2] !== p.time) return e.view;
+      const t = clamp(fraction, 0, 1) * DT;
+      if (t > p.traces[index + 3] + 1e-9) return null;
+      const points = p.points, offset = p.traces[index] * 5;
+      let a = offset, b = offset + (count - 1) * 5;
+      for (let i = 1; i < count; i++) {
+        b = offset + i * 5;
+        if (points[b] >= t) break;
+        a = b;
+      }
+      const f = points[b] > points[a] ? clamp((t - points[a]) / (points[b] - points[a]), 0, 1) : 1, view = e.interpolated;
+      view.x = points[a + 1] + (points[b + 1] - points[a + 1]) * f;
+      view.y = points[a + 2] + (points[b + 2] - points[a + 2]) * f;
+      view.vx = points[a + 3] + (points[b + 3] - points[a + 3]) * f;
+      view.vy = points[a + 4] + (points[b + 4] - points[a + 4]) * f;
+      view.age = Math.max(0, (row.age || 0) - (1 - fraction) * DT);
+      return e.sample;
+    }
+    linear(key, fraction) {
+      const e = this.entries.get(key);
+      if (!e) throw Error("Missing projectile linear pose.");
+      const p = e.data;
+      if (!Number.isFinite(p.px + p.py)) return e.view;
+      e.interpolated.vx = p.vx;
+      e.interpolated.vy = p.vy;
+      e.interpolated.age = p.age;
+      e.interpolated.x = p.px + (p.x - p.px) * fraction;
+      e.interpolated.y = p.py + (p.y - p.py) * fraction;
+      return e.sample;
+    }
+    terminals(fraction) {
+      const out = [];
+      for (const row of this.terminal) {
+        const p = this.sample(row.visualKey, fraction);
+        if (p) out.push(p);
+      }
+      return out;
+    }
+    reset() {
+      this.entries.clear();
+      this.packet = void 0;
+      this.generation = this.frame = 0;
+      this.active = [];
+      this.terminal = [];
+      this.droneRows = [];
+      this.biterRows = [];
+    }
+    status() {
+      return { generation: this.generation, frame: this.frame, active: this.active.length, terminal: this.terminal.length, rows: this.entries.size, checked: this.checked };
+    }
+  };
+
   // engine/view-store.ts
   var ViewStore = class {
     wire;
+    projectileChecks;
     assets;
+    visuals;
     generation = 0;
     version = 0;
     state;
     constructor(options = {}) {
-      this.wire = decoder({ ...options, resolveAsset: (id) => this.assets?.lookup(id) });
+      this.projectileChecks = options.projectileChecks !== false;
+      this.wire = decoder({ ...options, resolveAsset: (id) => this.visuals?.lookup(id) || this.assets?.lookup(id) });
     }
     apply(packet) {
+      if (packet.version === 7) {
+        const lease = packet.visuals?.arena?.release, arena = packet.visuals?.arena?.buffer;
+        if (!Number.isSafeInteger(packet.generation) || packet.generation < 1 || !Number.isSafeInteger(packet.frame) || packet.frame < 1 || !Number.isSafeInteger(packet.count) || packet.count < 0 || !(packet.numbers instanceof ArrayBuffer) || !(arena instanceof ArrayBuffer) || !lease || lease.generation !== packet.generation || !Number.isSafeInteger(lease.ticket) || lease.ticket < 1 || lease.capacity !== arena.byteLength || !arena.byteLength) throw Error("Invalid projectile visual counters or ownership.");
+        if (packet.graph.generation !== packet.generation || packet.graph.frame !== packet.frame || packet.visuals.generation !== packet.generation || packet.visuals.frame !== packet.frame || packet.graph.numbers !== packet.numbers || packet.graph.count !== packet.count || packet.visuals.arena.buffer === packet.numbers) throw Error("Invalid projectile visual envelope.");
+        if (packet.generation !== this.generation) {
+          if (packet.frame !== 1) throw Error("Missing projectile visual generation start.");
+          this.reset();
+          this.generation = packet.generation;
+        }
+        const visuals = this.visuals ??= new ProjectileVisualStore(this.projectileChecks);
+        visuals.begin(packet.visuals);
+        const state = this.wire.apply(packet.graph);
+        if (!state) throw Error("Missing projectile visual root.");
+        visuals.finish();
+        if (state.projectileVisuals !== visuals.consumer) Object.defineProperty(state, "projectileVisuals", { value: visuals.consumer, enumerable: true, configurable: true });
+        this.state = state;
+        this.version = 7;
+        return this.state;
+      }
       if (packet.version === 5) {
         if (packet.graph.generation !== packet.generation || packet.graph.frame !== packet.frame || packet.graph.numbers !== packet.numbers || packet.graph.count !== packet.count) throw Error("Invalid asset frame envelope.");
         if (packet.generation !== this.generation) {
@@ -18908,6 +19217,8 @@ var VFEngine;
       return this.state;
     }
     reset() {
+      this.visuals?.reset();
+      this.visuals = void 0;
       this.wire.reset();
       this.assets?.reset();
       this.assets = void 0;
@@ -18916,9 +19227,228 @@ var VFEngine;
     }
     status() {
       const status = this.wire.status();
+      if (this.version === 7) return { ...status, version: 7, projectileVisuals: this.visuals.status() };
       return this.version === 5 ? { ...status, version: 5 } : status;
     }
   };
+
+  // engine/presentation/projectile-visual-producer.ts
+  var ProjectileVisualProducer = class {
+    arena = new NumericArenaPool();
+    recycle(buffer, release) {
+      return this.arena.recycle(buffer, release);
+    }
+    status() {
+      return { rows: this.entries.size, active: this.active.length, terminal: this.terminal.length, storage: this.arena.status() };
+    }
+    identities = /* @__PURE__ */ new WeakMap();
+    entries = /* @__PURE__ */ new Map();
+    next = 1;
+    frame = 0;
+    generation = 1;
+    active = [];
+    terminal = [];
+    traces = /* @__PURE__ */ new Map();
+    time = -1;
+    known = /* @__PURE__ */ new WeakSet();
+    drones = [];
+    biters = [];
+    register(source) {
+      const p = source, generation = p._gen ?? p._impactId;
+      let entry = this.identities.get(source);
+      if (!entry || !this.entries.has(entry.key) || entry.sourceGeneration !== generation) {
+        if (!Number.isSafeInteger(this.next)) throw Error("Projectile visual identity overflow.");
+        entry = { key: this.next++, source: p, sourceGeneration: generation };
+        this.identities.set(source, entry);
+        this.entries.set(entry.key, entry);
+      }
+      return entry.key;
+    }
+    begin(rounds, trace, specialists = { drones: [], biters: [], pool: [], retired: [] }) {
+      this.frame++;
+      for (const list2 of [rounds, specialists.drones, specialists.biters, specialists.pool, specialists.retired]) for (const p of list2) this.known.add(p);
+      this.drones = specialists.drones.map((p) => this.register(p));
+      this.biters = specialists.biters.map((p) => this.register(p));
+      this.active = rounds.map((p) => this.register(p));
+      this.traces.clear();
+      this.terminal = [];
+      this.time = trace.time;
+      for (const [owner, row] of trace.rows) this.traces.set(this.register(owner), row);
+      for (const terminal of trace.terminal) {
+        const key = this.register(terminal.round);
+        this.terminal.push(key);
+        this.traces.set(key, terminal.row);
+      }
+    }
+    /** Explicit semantic admission for pooled/minimal mount targets. */
+    target(source) {
+      this.known.add(source);
+      return this.register(source);
+    }
+    isSource(source) {
+      return this.known.has(source);
+    }
+    assertGeneric(source) {
+      if (this.isSource(source) || isRoundShape(source)) throw Error("Authoritative or unclassified round reached the generic graph.");
+    }
+    reference(source) {
+      if (this.known.has(source)) return this.register(source);
+      return void 0;
+    }
+    numeric(value, label) {
+      if (value === void 0) return void 0;
+      if (typeof value !== "number") throw Error("Unmapped projectile visual numeric read: " + label);
+      return value;
+    }
+    string(value, label) {
+      if (value === void 0) return void 0;
+      if (typeof value !== "string") throw Error("Unmapped projectile visual string read: " + label);
+      return value;
+    }
+    capture(p, trace, previous) {
+      const drone = sourceRecord(p.ramDrone) ? p.ramDrone : void 0, biter = sourceRecord(p.biter) ? p.biter : void 0, values = previous?.values ?? new Float64Array(visualNumbers.length);
+      let flags = 0, present = 0, slot = 0;
+      for (const field of visualNumbers) {
+        let value;
+        if (field === "droneAngle") value = drone?.angle;
+        else if (field === "droneBlock0") value = Array.isArray(drone?.blocks) ? drone.blocks[0] : void 0;
+        else if (field === "droneBlock1") value = Array.isArray(drone?.blocks) ? drone.blocks[1] : void 0;
+        else if (field === "droneId") value = drone?.id;
+        else if (field === "biterAngle") value = biter?.angle;
+        else if (field === "biterId") value = biter?.id;
+        else value = p[field];
+        const number = this.numeric(value, field);
+        if (number !== void 0) {
+          values[slot] = number;
+          present |= 1 << slot;
+        }
+        slot++;
+      }
+      for (let slot2 = 0; slot2 < visualFlags.length; slot2++) {
+        const field = visualFlags[slot2];
+        if (field === "droneManual" ? drone?.manual : p[field]) flags |= 1 << slot2;
+      }
+      const path = previous?.path ?? [], points = previous?.points ?? [];
+      path.length = points.length = 0;
+      if (p.guided && !p.veyraDisc && !Array.isArray(p.path)) throw Error("Unmapped guided projectile path.");
+      if (p.path !== void 0) {
+        if (!Array.isArray(p.path)) throw Error("Unmapped projectile path.");
+        for (const q of p.path) {
+          if (!sourceRecord(q) || typeof q.x !== "number" || typeof q.y !== "number") throw Error("Unmapped projectile path point.");
+          path.push(q.x, q.y);
+        }
+      }
+      if (trace) for (const q of trace.points) points.push(q.t, q.x, q.y, q.vx, q.vy);
+      const kind = this.string(p.kind, "kind"), color = this.string(p.color, "color"), time = trace?.time ?? -1, end = trace?.end ?? 0;
+      if (previous) {
+        previous.present = present;
+        previous.flags = flags;
+        previous.kind = kind;
+        previous.color = color;
+        previous.time = time;
+        previous.end = end;
+        return previous;
+      }
+      return { values, present, flags, kind, color, path, points, time, end };
+    }
+    finish(externalReferences) {
+      const needed = /* @__PURE__ */ new Set([...this.active, ...this.terminal, ...this.drones, ...this.biters, ...externalReferences.keys()]), keys2 = [...needed], count = keys2.length;
+      let pointValues = 0, pathValues = 0;
+      for (const key of keys2) {
+        const entry = this.entries.get(key);
+        if (!entry) throw Error("Missing projectile visual key.");
+        const p = entry.source;
+        if (entry.sourceGeneration === (p._gen ?? p._impactId)) entry.snapshot = this.capture(p, this.traces.get(entry.key), entry.snapshot);
+        if (!entry.snapshot) throw Error("Missing retained projectile visual generation.");
+        pointValues += entry.snapshot.points.length;
+        pathValues += entry.snapshot.path.length;
+      }
+      const specs = [["keys", count], ["active", this.active.length], ["terminal", this.terminal.length], ["drones", this.drones.length], ["biters", this.biters.length], ["numbers", count * visualNumbers.length], ["traces", count * 4], ["points", pointValues], ["paths", count * 2], ["pathPoints", pathValues]].map(([name, length]) => ({ name, kind: "f64", length }));
+      const lease = this.arena.acquire([...specs, { name: "present", kind: "u32", length: count }, { name: "flags", kind: "u32", length: count }]);
+      const f64 = (name) => lease.views.get(name), numbers = f64("numbers"), present = lease.views.get("present"), flags = lease.views.get("flags"), traces = f64("traces"), paths = f64("paths"), points = f64("points"), pathPoints = f64("pathPoints");
+      const kinds = [], colors = [];
+      let pointOffset = 0, pathOffset = 0;
+      present.fill(0);
+      flags.fill(0);
+      for (let i = 0; i < count; i++) {
+        const row = this.entries.get(keys2[i]).snapshot;
+        for (let slot = 0; slot < visualNumbers.length; slot++) if (row.present & 1 << slot) {
+          present[i] = (present[i] || 0) | 1 << slot;
+          numbers[i * visualNumbers.length + slot] = row.values[slot];
+        }
+        flags[i] = row.flags;
+        kinds.push(row.kind);
+        colors.push(row.color);
+        paths[i * 2] = pathOffset / 2;
+        paths[i * 2 + 1] = row.path.length / 2;
+        pathPoints.set(row.path, pathOffset);
+        pathOffset += row.path.length;
+        traces[i * 4] = pointOffset / 5;
+        traces[i * 4 + 1] = row.points.length / 5;
+        traces[i * 4 + 2] = row.time;
+        traces[i * 4 + 3] = row.end;
+        points.set(row.points, pointOffset);
+        pointOffset += row.points.length;
+      }
+      for (const key of this.entries.keys()) if (!needed.has(key)) this.entries.delete(key);
+      f64("keys").set(keys2);
+      f64("active").set(this.active);
+      f64("terminal").set(this.terminal);
+      f64("drones").set(this.drones);
+      f64("biters").set(this.biters);
+      const packet = { version: "projectile-visual-v1", generation: this.generation, frame: this.frame, time: this.time, arena: { buffer: lease.buffer, release: lease.release, layout: lease.layout }, keys: f64("keys"), active: f64("active"), terminal: f64("terminal"), drones: f64("drones"), biters: f64("biters"), numbers, present, flags, kinds, colors, traces, points, paths, pathPoints };
+      return { packet, transfer: [lease.buffer] };
+    }
+    reset() {
+      this.arena.reset();
+      this.identities = /* @__PURE__ */ new WeakMap();
+      this.entries.clear();
+      this.next = 1;
+      this.frame = 0;
+      this.generation++;
+      this.active = [];
+      this.terminal = [];
+      this.traces.clear();
+      this.known = /* @__PURE__ */ new WeakSet();
+      this.drones = [];
+      this.biters = [];
+    }
+  };
+
+  // engine/presentation/projectile-visual-frame.ts
+  function projectileVisualEncoder() {
+    const producer = new ProjectileVisualProducer(), wire = encoder({ omitUndefined: true, presentationOnly: true, numericCache: true, retained: true, scalarLanes: true, external: (value) => producer.reference(value), assertGeneric: (value) => producer.assertGeneric(value) });
+    return {
+      prepare(rounds, trace, specialists, bodies) {
+        producer.begin(rounds, trace, specialists);
+        for (const body of bodies) for (const name of ["arsenal", "extraArsenal", "ancient", "componentState"]) {
+          const owner = body[name];
+          for (const value of owner?.mounts || []) {
+            const mount = value;
+            const target = mount?.target;
+            if (target && typeof target === "object" && !("model" in target) && ("targetGen" in mount || mount?.targetType === "round" || mount?.targetKind === "round") && ("_gen" in target || "_impactId" in target)) producer.target(target);
+          }
+        }
+      },
+      encode(source) {
+        const result = wire.encode(source), graph = result.packet, visual = producer.finish(wire.externalReferences());
+        const packet = { version: 7, generation: graph.generation, frame: graph.frame, numbers: graph.numbers, count: graph.count, graph, visuals: visual.packet, created: graph.created, removed: graph.removed };
+        return { packet, transfer: [...result.transfer, ...visual.transfer] };
+      },
+      reset() {
+        wire.reset();
+        producer.reset();
+      },
+      recycle: (buffer) => wire.recycle(buffer),
+      recycleVisual: (buffer, release) => producer.recycle(buffer, release),
+      stamp: wire.stamp,
+      mounts: wire.mounts,
+      lookup: wire.lookup,
+      externalReferences: wire.externalReferences,
+      diagnostic: wire.diagnostic,
+      status: () => ({ ...wire.status(), version: 7, projectileVisuals: producer.status() })
+    };
+  }
 
   // engine/presentation/mount-schemas.ts
   var record2 = (value) => !!value && typeof value === "object";
@@ -19367,7 +19897,7 @@ var VFEngine;
   function workerMain(port = globalThis, libraries = runtimeLibraries()) {
     let core = null, queue = Promise.resolve(), sequence = 0, wire = null, running = false, initialized = false;
     let timer, lastWall = 0, debt = 0, inFlight = 0, transport = "legacy";
-    const view = {}, DT = 1 / 60, sounds = [], critical = /* @__PURE__ */ new Map(), eventSeen = /* @__PURE__ */ new Set();
+    const view = {}, DT2 = 1 / 60, sounds = [], critical = /* @__PURE__ */ new Map(), eventSeen = /* @__PURE__ */ new Set();
     let soundSerial = 0, eventSerial = 0, worldRevision = null, freshPublication = false;
     const mountSchemas = new MountSchemas(libraries.VFComponents.weapons);
     const publicationCache = new PublicationCache(), trajectoryWriter = new TrajectoryFrameWriter();
@@ -19384,12 +19914,13 @@ var VFEngine;
       }
     }
     function snapshot() {
-      const engine = world(), assetMode = transport === "assets-v1", packed = transport === "packed-v1" || assetMode, retained = transport === "retained-v1" || transport === "lanes-v1" || packed, retainContainers = retained || transport.startsWith("legacy") && !freshPublication;
-      wire ??= (transport.startsWith("legacy") ? libraries.VFFrameWire : libraries.VFEngine.FramePacket).encoder({ omitUndefined: true, presentationOnly: ["projection-v1", "numeric-v1", "retained-v1", "lanes-v1", "packed-v1", "assets-v1"].includes(transport), numericCache: transport === "numeric-v1" || retained, retained, scalarLanes: transport === "lanes-v1" || packed, lazyRecords: transport !== "legacy-eager", compactBuffers: retainContainers, ...assetMode ? { external: (value) => definitions().lookup(value) } : {} });
+      const engine = world(), assetMode = transport === "assets-v1", visualMode = transport === "projectile-visual-v1", packed = transport === "packed-v1" || assetMode || visualMode, retained = transport === "retained-v1" || transport === "lanes-v1" || packed, retainContainers = retained || transport.startsWith("legacy") && !freshPublication;
+      wire ??= visualMode ? projectileVisualEncoder() : (transport.startsWith("legacy") ? libraries.VFFrameWire : libraries.VFEngine.FramePacket).encoder({ omitUndefined: true, presentationOnly: ["projection-v1", "numeric-v1", "retained-v1", "lanes-v1", "packed-v1", "assets-v1"].includes(transport), numericCache: transport === "numeric-v1" || retained, retained, scalarLanes: transport === "lanes-v1" || packed, lazyRecords: transport !== "legacy-eager", compactBuffers: retainContainers, ...assetMode ? { external: (value) => definitions().lookup(value) } : {} });
       const state = engine.state();
       for (const key of Object.keys(view)) if (!["physics", "execution", "presentation"].includes(key) && !Object.hasOwn(state, key)) delete view[key];
-      for (const [key, value] of Object.entries(state)) if (!["camera", "selected", "mode", "paused"].includes(key)) view[key] = value;
-      const physics = engine.physicsStatus(), execution = { debtSeconds: debt, requestedSpeed: state.options.speed, modelRate: engine.modelRate(), missionSecondsPerModelSecond: engine.missionFactor(), missionTime: engine.missionTime(), running, tickSeconds: DT };
+      for (const [key, value] of Object.entries(state)) if (!["camera", "selected", "mode", "paused"].includes(key) && (!visualMode || key !== "rounds")) view[key] = value;
+      if (visualMode) delete view.rounds;
+      const physics = engine.physicsStatus(), execution = { debtSeconds: debt, requestedSpeed: state.options.speed, modelRate: engine.modelRate(), missionSecondsPerModelSecond: engine.missionFactor(), missionTime: engine.missionTime(), running, tickSeconds: DT2 };
       const readAt = performance.now(), presentation = engine.frameSource();
       const revision = presentation.runtime.worldRevision;
       let reset = false;
@@ -19412,8 +19943,14 @@ var VFEngine;
       const recent = new Set(presentation.committed.map((event) => event.id));
       for (const id of eventSeen) if (!recent.has(id) && !critical.has(id)) eventSeen.delete(id);
       presentation.committed = Array.from(critical.values(), (row) => row.event);
+      const specialists = visualMode ? engine.api.__projectilePresentation.read() : void 0;
+      if (specialists) wire.prepare(state.rounds, presentation.projectiles, specialists, [...state.ships, ...state.wrecks]);
       const published = retainContainers ? publicationCache.publish(presentation) : presentation;
-      if (packed) published.projectiles = trajectoryWriter.write(presentation.projectiles);
+      if (packed && !visualMode) published.projectiles = trajectoryWriter.write(presentation.projectiles);
+      if (specialists) {
+        delete published.projectiles;
+        published.projectileHud = { wingStats: { ...specialists.wingStats }, biterStats: { ...specialists.biterStats }, lastPlacedDroneIds: specialists.lastPlacedDroneIds.slice() };
+      }
       view.presentation = published;
       const encodeAt = performance.now();
       const assets = assetMode ? definitions().prepare(view, presentation, { lookup: (value) => wire.lookup(value), externalReferences: () => wire.externalReferences() }) : void 0;
@@ -19442,13 +19979,13 @@ var VFEngine;
         lastWall = now;
         const started = now;
         let steps = 0;
-        while (debt >= DT && steps < 8 && !core.isPaused() && performance.now() - started < 12) {
+        while (debt >= DT2 && steps < 8 && !core.isPaused() && performance.now() - started < 12) {
           core.step(1);
-          debt -= DT;
+          debt -= DT2;
           steps++;
         }
         if (steps) publish();
-        timer = setTimeout(pump, Math.max(0, (DT - debt) * 1e3 / (core.missionFactor() > 1 ? Math.max(1e-4, core.modelRate()) : 1)));
+        timer = setTimeout(pump, Math.max(0, (DT2 - debt) * 1e3 / (core.missionFactor() > 1 ? Math.max(1e-4, core.modelRate()) : 1)));
       } catch (error) {
         running = false;
         port.postMessage({ type: "fatal", error: fault(error) });
@@ -19482,7 +20019,7 @@ var VFEngine;
         if (initialized) throw Error("Simulation is already initialized.");
         initialized = true;
         const host = libraries.VFSimulationHost.create(args[0]), requested = new URLSearchParams(host.search).get("transport");
-        transport = ["legacy-eager", "projection-v1", "numeric-v1", "retained-v1", "lanes-v1", "packed-v1", "assets-v1"].includes(requested || "") ? requested : ["packet", "packet-v2", "packet-v3"].includes(requested || "") ? "packet-v3" : "legacy";
+        transport = ["legacy-eager", "projection-v1", "numeric-v1", "retained-v1", "lanes-v1", "packed-v1", "assets-v1", "projectile-visual-v1"].includes(requested || "") ? requested : ["packet", "packet-v2", "packet-v3"].includes(requested || "") ? "packet-v3" : "legacy";
         freshPublication = new URLSearchParams(host.search).get("publication") === "fresh";
         host.view = (name, args2) => {
           if (name === "queueFleetFailure") rememberEvent(args2[0]);
@@ -19512,6 +20049,11 @@ var VFEngine;
       }
       if (method === "snapshot") return snapshot();
       if (method === "transportDiagnostic") return wire?.diagnostic?.() || null;
+      if (method === "invariants") {
+        const test = engine.api.__test;
+        if (!record5(test) || typeof test.invariants !== "function") throw Error("Missing physical diagnostics.");
+        return Reflect.apply(test.invariants, test, []);
+      }
       if (method === "inspect") {
         const id2 = args[0];
         if (!Number.isSafeInteger(id2)) throw Error("Invalid inspection actor.");
@@ -19546,6 +20088,10 @@ var VFEngine;
       return engine.call(method, args);
     }
     port.onmessage = ({ data }) => {
+      if (record5(data) && data.releaseVisual instanceof ArrayBuffer) {
+        if (transport === "projectile-visual-v1") wire?.recycleVisual(data.releaseVisual, data.visualLease);
+        return;
+      }
       if (record5(data) && data.release instanceof ArrayBuffer) {
         wire?.recycle(data.release);
         if (data.releaseAssets instanceof ArrayBuffer) assetRegistry?.recycle(data.releaseAssets);

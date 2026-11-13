@@ -6009,6 +6009,7 @@ function v2ValidateBattleBody(input,importLimits){
  const savedClaims=doc.globals.extras?.player?.claims;if(savedClaims!==undefined&&(!Array.isArray(savedClaims)||savedClaims.some(e=>!Array.isArray(e)||e.length!==2||!Number.isSafeInteger(e[0])||e[0]<1||!Number.isFinite(e[1])||e[1]<0)))throw new Error('The saved target reservations are incomplete.');
  return doc;
 }
+root.__projectilePresentation={read(){return{drones:ramDrones,biters,pool:roundPool,retired:roundsRetired,wingStats:wingUpgradeStats,biterStats,lastPlacedDroneIds:dronePlacement.lastIds};}};
 root.__wingSupport={stats:wingUpgradeStats};
 root.__v2={
  version:1,

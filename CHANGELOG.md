@@ -1,5 +1,19 @@
 # Voidfront — Changelog
 
+## VF-091 — optional projectile presentation store
+
+- Add `?transport=projectile-visual-v1`: ordered Float64 projectile, trajectory
+  and specialist presentation data, with generation-safe reusable numeric arenas.
+  Migrate rendering, interpolation, counts, drone focus and HUD off rich rounds.
+- Preserve combat, saves and pinned physics; verify frozen stock/player futures,
+  paid 1,024-ship continuation, pixels, worker/fallback and portable distributions.
+  Retain initial failures and targeted fixes; historical goldens are unchanged.
+- Reuse private Snapshot records: 2,880 identities become 27 in an isolated
+  equal-packet fixture. Timing calibration still fails, so no CPU/FPS speedup
+  or default promotion is claimed. Reference-hardware qualification remains open.
+- Document source scopes, inherited Rust metadata failure and remaining engine
+  gates in `docs/VF091_PROJECTILE_VISUALS.md`.
+
 ## VF-090 — private projectile-record experiments
 
 - Preserve two unadopted prototypes, their exact codec/full-game/save/load/pool

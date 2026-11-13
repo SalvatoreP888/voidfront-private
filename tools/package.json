@@ -11,7 +11,8 @@
     "test:release": "node run_tests.mjs release",
     "typecheck": "tsc -p ../engine/tsconfig.json",
     "build:engine": "node build_engine.mjs",
-    "test:engine": "node run_tests.mjs engine"
+    "test:engine": "node run_tests.mjs engine",
+    "test:projectile-visuals": "node run_tests.mjs projectileVisuals"
   },
   "keywords": [],
   "author": "",

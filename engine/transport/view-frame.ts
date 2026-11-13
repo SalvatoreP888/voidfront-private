@@ -13,4 +13,4 @@ export interface ViewFramePacket {
  created:unknown[][];
  removed:number[];
 }
-export type PublishedPacket=FramePacket|ViewFramePacket;
+export type PublishedPacket=FramePacket|ViewFramePacket|import('../presentation/projectile-visual-frame').VisualEnvelope;
