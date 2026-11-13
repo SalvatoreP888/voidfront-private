@@ -1,5 +1,14 @@
 # Voidfront — Changelog
 
+## VF-087 — publication research
+
+- Reject direct-link and immutable-reachability prototypes after exact codec
+  checks and two five-pair combat comparisons. Preserve sources and raw evidence
+  outside production; all runtime/standalone bytes remain verified VF-086.
+- Audit actor reads across all 226 stock designs with identical instrumented
+  pixels and unchanged authoritative saves. No field or actor coverage is cut.
+
+
 ## VF-086 — optional presentation programs
 
 - Add bounded, generation-owned numeric writers and predeclared presentation
