@@ -246,6 +246,7 @@ const engine = [
   node('asset-references','tools/regress_asset_references.cjs'),
   node('asset-registry','tools/regress_asset_registry.cjs'),
   node('trajectory-transport','tools/regress_trajectory_transport.cjs'),
+  node('projectile-visuals','tools/regress_projectile_visuals.cjs'),
   node('publication-scratch','tools/regress_publication_scratch.cjs'),
   node('mount-schemas','tools/regress_mount_schemas.cjs'),
   node('publication-cache','tools/regress_publication_cache.cjs'),
@@ -294,8 +295,16 @@ const engine = [
   'simulation-worker','worker-execution','battle-workspace','fleet-portable',
 ];
 const performanceTools=[node('trace-storage','tools/regress_trace_storage.mjs'),node('frame-targets','tools/regress_frame_targets.mjs'),browser('runtime-identity','tools/regress_runtime_identity.mjs')];
+const projectileVisuals=[
+  ...engine.filter(id=>['engine-types','engine-build','inspection-ownership','snapshot-replacement','presentation-contract','presentation-fields','projectile-visuals'].includes(id)),
+  browser('visual-worker','tools/regress_simulation_worker.mjs',{env:{VF_RULES_FORMAT:'3',VF_FLEET_TRANSPORT:'projectile-visual-v1'}}),
+  browser('visual-view','tools/regress_worker_execution.mjs',{env:{VF_RULES_FORMAT:'3',VF_APP_PATH:'?transport=projectile-visual-v1'}}),
+  browser('visual-trusted-view','tools/regress_worker_execution.mjs',{env:{VF_RULES_FORMAT:'3',VF_APP_PATH:'?transport=projectile-visual-v1&projectileView=trusted-v1'}}),
+  browser('visual-standalone','tools/regress_worker_execution.mjs',{app:'standalone',env:{VF_RULES_FORMAT:'3',VF_APP_PATH:'Voidfront_Ancients_Ascendant.html?transport=projectile-visual-v1&projectileView=trusted-v1'}}),
+  browser('visual-portable','tools/regress_fleet_portable.mjs',{env:{VF_RULES_FORMAT:'3',VF_FLEET_TRANSPORT:'projectile-visual-v1',VF_PROJECTILE_VIEW_MODE:'trusted-v1',VF_TEST_EXECUTION:'worker'}})
+];
 export const tests = Object.fromEntries(steps.map(step => [step.id, step]));
-export const profiles = {core, smoke, projectile, compatibility, engine, performanceTools, release:[...new Set([...engine, ...performanceTools, ...smoke, ...compatibility, ...releaseOther, ...releaseComparisons])]};
+export const profiles = {core, smoke, projectile, compatibility, engine, projectileVisuals, performanceTools, release:[...new Set([...engine, ...projectileVisuals, ...performanceTools, ...smoke, ...compatibility, ...releaseOther, ...releaseComparisons])]};
 
 export function profileSteps(profile, {requireGpu = false} = {}) {
   if (!Object.hasOwn(profiles, profile)) throw new Error(`Unknown profile "${profile}"; choose ${Object.keys(profiles).join(', ')}`);

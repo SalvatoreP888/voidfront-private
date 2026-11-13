@@ -49,7 +49,7 @@ function fields(object:Source,presentationOnly:boolean){
  return Object.keys(object);
 }
 const own=(object:object,key:string)=>Object.prototype.hasOwnProperty.call(object,key);
-export function encoder({omitUndefined=false,generation=1,presentationOnly=false,numericCache=false,retained=false,scalarLanes=false,external}: {omitUndefined?:boolean;generation?:number;presentationOnly?:boolean;numericCache?:boolean;retained?:boolean;scalarLanes?:boolean;external?:(value:object)=>number|undefined}={}){
+export function encoder({omitUndefined=false,generation=1,presentationOnly=false,numericCache=false,retained=false,scalarLanes=false,external,assertGeneric}: {omitUndefined?:boolean;generation?:number;presentationOnly?:boolean;numericCache?:boolean;retained?:boolean;scalarLanes?:boolean;external?:(value:object)=>number|undefined;assertGeneric?:(value:object)=>void}={}){
  let identities=new WeakMap<object,Row>(),nodes=new Map<number,Row>(),next=1,frame=0,keySerial=0,rootId=0,nextColumn=1,lastBytes=32768;
  const keys=new Map<string,number>(),pool:ArrayBuffer[]=[],work:Row[]=[];
  const noEdges=new Map<string,number>(),noBindings:number[]=[];
@@ -84,6 +84,7 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
  function clearEdge(row:Row,k:string){const old=row.edges.get(k);if(old!==undefined){graphChanged=true;row.edges.delete(k);release(old);}}
  function reference(value:object,stable=false,refresh=false):number{
   if(external){const id=external(value);if(id!==undefined){if(!Number.isSafeInteger(id)||id<1)throw Error('Invalid presentation asset identity.');return-id;}}
+  assertGeneric?.(value);
   const refreshDescendants=refresh;
   const sourceGeneration=(value as Source)._gen??(value as Source)._impactId;
   let row=identities.get(value);if(row&&(!row.live||row.sourceGeneration!==sourceGeneration))row=undefined;

@@ -1,3 +1,5 @@
+import {projectileVisualEncoder} from '../presentation/projectile-visual-frame';
+import type {SpecialistSource,TraceFrameSource} from '../presentation/projectile-visual-schema';
 import type {Kernel} from '../simulation/core';
 import {MountSchemas} from '../presentation/mount-schemas';
 import {PublicationCache} from '../presentation/publication-cache';
@@ -27,13 +29,14 @@ export function workerMain(port:WorkerPort=globalThis as unknown as WorkerPort,l
  const world=()=>{if(!core)throw Error('Simulation has not initialized.');return core;};
  function rememberEvent(event:unknown){if(record(event)&&event.id&&!eventSeen.has(event.id)){eventSeen.add(event.id);critical.set(event.id,{serial:++eventSerial,event});}}
  function snapshot():EncodedFrame {
-  const engine=world(),assetMode=transport==='assets-v1',packed=transport==='packed-v1'||assetMode,retained=transport==='retained-v1'||transport==='lanes-v1'||packed,retainContainers=retained||transport.startsWith('legacy')&&!freshPublication;
-  wire??=(transport.startsWith('legacy')?libraries.VFFrameWire:libraries.VFEngine.FramePacket).encoder({omitUndefined:true,presentationOnly:['projection-v1','numeric-v1','retained-v1','lanes-v1','packed-v1','assets-v1'].includes(transport),numericCache:transport==='numeric-v1'||retained,retained,scalarLanes:transport==='lanes-v1'||packed,lazyRecords:transport!=='legacy-eager',compactBuffers:retainContainers,...(assetMode?{external:(value:object)=>definitions().lookup(value)}:{})});
+  const engine=world(),assetMode=transport==='assets-v1',visualMode=transport==='projectile-visual-v1',packed=transport==='packed-v1'||assetMode||visualMode,retained=transport==='retained-v1'||transport==='lanes-v1'||packed,retainContainers=retained||transport.startsWith('legacy')&&!freshPublication;
+  wire??=visualMode?projectileVisualEncoder():(transport.startsWith('legacy')?libraries.VFFrameWire:libraries.VFEngine.FramePacket).encoder({omitUndefined:true,presentationOnly:['projection-v1','numeric-v1','retained-v1','lanes-v1','packed-v1','assets-v1'].includes(transport),numericCache:transport==='numeric-v1'||retained,retained,scalarLanes:transport==='lanes-v1'||packed,lazyRecords:transport!=='legacy-eager',compactBuffers:retainContainers,...(assetMode?{external:(value:object)=>definitions().lookup(value)}:{})});
   const state=engine.state();
   // A rules/load replacement can omit optional state from the preceding
   // world. The published root owns no authority and must drop those aliases.
   for(const key of Object.keys(view))if(!['physics','execution','presentation'].includes(key)&&!Object.hasOwn(state,key))delete view[key];
-  for(const [key,value]of Object.entries(state))if(!['camera','selected','mode','paused'].includes(key))view[key]=value;
+  for(const [key,value]of Object.entries(state))if(!['camera','selected','mode','paused'].includes(key)&&(!visualMode||key!=='rounds'))view[key]=value;
+  if(visualMode)delete view.rounds;
   const physics=engine.physicsStatus(),execution={debtSeconds:debt,requestedSpeed:state.options.speed,modelRate:engine.modelRate(),missionSecondsPerModelSecond:engine.missionFactor(),missionTime:engine.missionTime(),running,tickSeconds:DT};
   const readAt=performance.now(),presentation=engine.frameSource();
   const revision=presentation.runtime.worldRevision;let reset=false;
@@ -44,8 +47,11 @@ export function workerMain(port:WorkerPort=globalThis as unknown as WorkerPort,l
   for(const event of presentation.committed)rememberEvent(event);
   const recent=new Set(presentation.committed.map(event=>event.id));for(const id of eventSeen)if(!recent.has(id)&&!critical.has(id))eventSeen.delete(id);
   presentation.committed=Array.from(critical.values(),row=>row.event);
+  const specialists=visualMode?(engine.api.__projectilePresentation as {read():SpecialistSource&{wingStats:Record<string,number>;biterStats:Record<string,number>;lastPlacedDroneIds:number[]}}).read():undefined;
+  if(specialists)(wire as ReturnType<typeof projectileVisualEncoder>).prepare(state.rounds as object[],presentation.projectiles as TraceFrameSource,specialists,[...(state.ships as Record<string,unknown>[]),...(state.wrecks as Record<string,unknown>[])]);
   const published:Record<string,unknown>=retainContainers?publicationCache.publish(presentation):presentation;
-  if(packed)published.projectiles=trajectoryWriter.write(presentation.projectiles);
+  if(packed&&!visualMode)published.projectiles=trajectoryWriter.write(presentation.projectiles);
+  if(specialists){delete published.projectiles;published.projectileHud={wingStats:{...specialists.wingStats},biterStats:{...specialists.biterStats},lastPlacedDroneIds:specialists.lastPlacedDroneIds.slice()};}
   view.presentation=published;
   const encodeAt=performance.now();
   const assets=assetMode?definitions().prepare(view,presentation,{lookup:value=>wire!.lookup!(value),externalReferences:()=>wire!.externalReferences!()}):undefined;
@@ -73,7 +79,7 @@ export function workerMain(port:WorkerPort=globalThis as unknown as WorkerPort,l
   if(method==='initialize'){
    if(initialized)throw Error('Simulation is already initialized.');initialized=true;
    const host=libraries.VFSimulationHost.create(args[0]),requested=new URLSearchParams(host.search).get('transport');
-   transport=['legacy-eager','projection-v1','numeric-v1','retained-v1','lanes-v1','packed-v1','assets-v1'].includes(requested||'')?requested as string:['packet','packet-v2','packet-v3'].includes(requested||'')?'packet-v3':'legacy';
+   transport=['legacy-eager','projection-v1','numeric-v1','retained-v1','lanes-v1','packed-v1','assets-v1','projectile-visual-v1'].includes(requested||'')?requested as string:['packet','packet-v2','packet-v3'].includes(requested||'')?'packet-v3':'legacy';
    freshPublication=new URLSearchParams(host.search).get('publication')==='fresh';
    host.view=(name,args)=>{if(name==='queueFleetFailure')rememberEvent(args[0]);};
    host.sound=event=>{if(!record(event))throw Error('Invalid presentation sound.');if(sounds.length===512)sounds.shift();sounds.push({...event,serial:++soundSerial});};
@@ -85,6 +91,7 @@ export function workerMain(port:WorkerPort=globalThis as unknown as WorkerPort,l
   if(method==='play'){running=args[0]===true;clearTimeout(timer);engine.pause(!running);lastWall=performance.now();debt=0;if(running)timer=setTimeout(pump,0);return running;}
   if(method==='snapshot')return snapshot();
   if(method==='transportDiagnostic')return wire?.diagnostic?.()||null;
+  if(method==='invariants'){const test=engine.api.__test;if(!record(test)||typeof test.invariants!=='function')throw Error('Missing physical diagnostics.');return Reflect.apply(test.invariants,test,[]);}
   if(method==='inspect'){const id=args[0];if(!Number.isSafeInteger(id))throw Error('Invalid inspection actor.');return{tick:engine.state().tick,id,systems:engine.inspect(id as number)};}
   if(method==='command'){
    engine.input(args[3]);const result=engine.invoke(args[0] as string,args[1] as unknown[],args[2] as number[]|undefined);
@@ -97,6 +104,7 @@ export function workerMain(port:WorkerPort=globalThis as unknown as WorkerPort,l
   return engine.call(method,args);
  }
  port.onmessage=({data})=>{
+  if(record(data)&&data.releaseVisual instanceof ArrayBuffer){if(transport==='projectile-visual-v1')(wire as ReturnType<typeof projectileVisualEncoder>)?.recycleVisual(data.releaseVisual,data.visualLease as import('../presentation/numeric-arena').ArenaRelease);return;}
   if(record(data)&&data.release instanceof ArrayBuffer){wire?.recycle(data.release);if(data.releaseAssets instanceof ArrayBuffer)assetRegistry?.recycle(data.releaseAssets);if(data.frameCredit)inFlight=Math.max(0,inFlight-1);if(Number.isSafeInteger(data.eventsAck))for(const [id,row]of critical)if(row.serial<=(data.eventsAck as number))critical.delete(id);return;}
   queue=queue.then(async()=>{try{const message=command(data),value=await execute(message);if(encoded(value))port.postMessage({id:message.id,value:{packet:value.packet,metadata:value.metadata}},value.transfer);else port.postMessage({id:message.id,value});}catch(error){port.postMessage({id:record(data)?data.id:undefined,error:fault(error)});}});
  };
