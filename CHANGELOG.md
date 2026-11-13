@@ -1,5 +1,18 @@
 # Voidfront — Changelog
 
+## VF-094 — native headless host
+
+- Run the actual game worker in native Node threads through the shipping RPC,
+  decoder and transferable-buffer bridge. Add reproducible native battle tooling.
+- Support workers without a document or OffscreenCanvas; preserve original
+  browser branches and make the optional source provider startup-only.
+- Verify paid 1,024-ship continuation in both transports, the full stock/player
+  roster, ordered commands, inspection, rejected-load atomicity and disposal.
+  Retain the independently reproduced inherited format-2 restore discrepancy.
+- Test real browser workers without OffscreenCanvas in both distributions,
+  including standalone offline. No CPU/FPS or reference-hardware gain is claimed.
+
+
 ## VF-093 — ordered spatial core extraction
 
 - Move canonical Grid into a strict ES2022-only TypeScript module with two

@@ -7,7 +7,7 @@
  }
  function createHost({controls,storage={},viewport,search='',reducedMotion=false,view}={}){
   const records=createRecords(controls),values=new Map(Object.entries(storage));records.api.isConnected=true;
-  return{...records,viewport,search,reducedMotion,view,storage:{getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,String(v)),removeItem:k=>values.delete(k)},surface:(w,h)=>{if(typeof OffscreenCanvas!=='undefined')return new OffscreenCanvas(Math.max(1,w|0),Math.max(1,h|0));const c=document.createElement('canvas');c.width=w;c.height=h;return c;},Event:class{constructor(type,options){this.type=type;this.detail=options?.detail;}}};
+  return{...records,viewport,search,reducedMotion,view,storage:{getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,String(v)),removeItem:k=>values.delete(k)},surface:(w,h)=>{if(typeof OffscreenCanvas!=='undefined')return new OffscreenCanvas(Math.max(1,w|0),Math.max(1,h|0));if(typeof document!=='undefined'){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}return{width:Math.max(1,w|0),height:Math.max(1,h|0),hasPointerCapture(){return false;},releasePointerCapture(){}};},Event:class{constructor(type,options){this.type=type;this.detail=options?.detail;}}};
  }
  root.VFSimulationHost={create:createHost};
 })(globalThis);
