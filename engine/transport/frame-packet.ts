@@ -15,7 +15,7 @@ interface Row {
  fixed?:readonly string[];
  lanes?:NumericRecord;lanesInitialized?:boolean;
  revision:unknown; seen:number; refs:number;
- entriesSignature?:string;edges:Map<string,number>;bytes?:ArrayLike<number>;
+ entriesSignature?:string;edges:Map<string,Row>;bytes?:ArrayLike<number>;
  layout?:{keys:readonly string[];codes:number[];values:unknown[];present:boolean[];columns:number[];numeric?:Float64Array;types?:Uint8Array;children?:(Row|undefined)[]};
  bindings:number[];
  spareColumns?:Map<string,number>;
@@ -52,7 +52,7 @@ const own=(object:object,key:string)=>Object.prototype.hasOwnProperty.call(objec
 export function encoder({omitUndefined=false,generation=1,presentationOnly=false,numericCache=false,retained=false,scalarLanes=false}: {omitUndefined?:boolean;generation?:number;presentationOnly?:boolean;numericCache?:boolean;retained?:boolean;scalarLanes?:boolean}={}){
  let identities=new WeakMap<object,Row>(),nodes=new Map<number,Row>(),next=1,frame=0,keySerial=0,rootId=0,nextColumn=1,lastBytes=32768;
  const keys=new Map<string,number>(),pool:ArrayBuffer[]=[],work:Row[]=[];
- const noEdges=new Map<string,number>(),noBindings:number[]=[];
+ const noEdges=new Map<string,Row>(),noBindings:number[]=[];
  const numericLayouts=new NumericLayouts();
  const dynamic:Row[]=[],pendingStamps=new Set<Row>(),reach:Row[]=[];let graphChanged=true;
  let stamps=new WeakMap<object,unknown>();
@@ -77,8 +77,8 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
   numbers[count++]=column;numbers[count++]=value;return column;
  }
  function reserve(size:number){if(count+size>numbers.length){const larger=new Float64Array(Math.max(count+size,4096,numbers.length*2));larger.set(numbers.subarray(0,count));buffer=larger.buffer;numbers=larger;}}
- function release(id:number){const row=nodes.get(id);if(!row)return;row.refs--;graphChanged=true;if(!retained&&row.stable&&row.refs===0){row.live=false;nodes.delete(id);removed.push(id);for(const column of row.bindings)retiredColumns.push(column);for(const child of row.edges.values())release(child);}}
- function edge(row:Row,k:string,id:number){const old=row.edges.get(k);if(old===id)return;graphChanged=true;const child=nodes.get(id);if(child)child.refs++;if(row.edges===noEdges)row.edges=new Map();row.edges.set(k,id);if(old!==undefined)release(old);}
+ function release(row:Row|undefined){if(!row?.live)return;row.refs--;graphChanged=true;if(!retained&&row.stable&&row.refs===0){row.live=false;nodes.delete(row.id);removed.push(row.id);for(const column of row.bindings)retiredColumns.push(column);for(const child of row.edges.values())release(child);}}
+ function edge(row:Row,k:string,id:number){const old=row.edges.get(k);if(old?.id===id)return;graphChanged=true;const child=nodes.get(id) as Row;child.refs++;if(row.edges===noEdges)row.edges=new Map();row.edges.set(k,child);if(old!==undefined)release(old);}
  function clearEdge(row:Row,k:string){const old=row.edges.get(k);if(old!==undefined){graphChanged=true;row.edges.delete(k);release(old);}}
  function reference(value:object,stable=false,refresh=false):number{
   const refreshDescendants=refresh;
@@ -101,7 +101,7 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
  function shellUnchanged(row:Row){
   if(!row.shell||!row.seen||row.shellChanged||row.source.length!==row.shellLength)return false;
   const slots=row.shellSlots as readonly number[];
-  for(let i=0;i<slots.length;i++){const k=String(slots[i]),value=row.source[k],child=nodes.get(row.edges.get(k) as number);if(!Object.is(value,row.shellValues?.[i])||own(row.source,k)!==row.shellPresent?.[i]||value&&typeof value==='object'&&child?.sourceGeneration!==((value as Source)._gen??(value as Source)._impactId))return false;}
+  for(let i=0;i<slots.length;i++){const k=String(slots[i]),value=row.source[k],link=row.edges.get(k),child=link?.live?link:undefined;if(!Object.is(value,row.shellValues?.[i])||own(row.source,k)!==row.shellPresent?.[i]||value&&typeof value==='object'&&child?.sourceGeneration!==((value as Source)._gen??(value as Source)._impactId))return false;}
   return true;
  }
  function visit(row:Row,refresh=false,refreshDescendants=refresh):number {
@@ -109,7 +109,7 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
   if(row.seen===frame&&(!refresh||row.refreshedFrame===frame))return row.id;
   // The blueprint lists every writable weapon slot, including inactive ones.
   // Unregistered arrays use the general path: occupancy is not a schema.
-  if(!refresh&&shellUnchanged(row)){row.seen=frame;if(!retained)for(const id of row.edges.values()){const child=nodes.get(id);if(child)reference(child.source);}return row.id;}
+  if(!refresh&&shellUnchanged(row)){row.seen=frame;if(!retained)for(const child of row.edges.values())if(child.live)reference(child.source);return row.id;}
   // Static graph edges own their descendants. No per-frame immutable walk.
   if(row.stable&&row.seen&&!refresh)return row.id;
   if(row.volume&&row.revision===row.source.version){row.seen=frame;return row.id;}
@@ -217,7 +217,7 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
     // neither another identity lookup nor a second visit of their child.
     if(retained&&same&&!refresh)continue;
     const id=same?visit(cached as Row,refresh&&!stableKeys.has(k)):reference(v,stable,refresh&&!stableKeys.has(k)),previousId=row.edges.get(k);edge(row,k,id);if(layout.children)layout.children[slot]=nodes.get(id);
-    if(previous!==v||!present||previousId!==id){sets.push([row.id,code,['r',id]]);layout.values[slot]=v;layout.present[slot]=true;}
+    if(previous!==v||!present||previousId?.id!==id){sets.push([row.id,code,['r',id]]);layout.values[slot]=v;layout.present[slot]=true;}
    }else{
     if(!Object.is(previous,v)||!present){if(previous&&typeof previous==='object')clearEdge(row,k);if(typeof v==='number'&&!row.stable)layout.columns[slot]=numeric(row,code,v,layout.columns[slot]);else sets.push([row.id,code,v===undefined?['u']:v]);layout.values[slot]=v;layout.present[slot]=true;}
    }
@@ -225,17 +225,19 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
  }
  function collect(){
   if(!graphChanged)return;
-  reach.length=0;const root=nodes.get(rootId);if(root)reach.push(root);
-  for(let index=0;index<reach.length;index++){const row=reach[index] as Row;if(row.marked===frame)continue;row.marked=frame;for(const id of row.edges.values()){const child=nodes.get(id);if(child&&child.marked!==frame)reach.push(child);}}
+  reach.length=0;const root=nodes.get(rootId);if(root){root.marked=frame;reach.push(root);}
+  // Links already own child records. Mark on enqueue so shared assets and
+  // actor cycles enter the reusable traversal queue only once per collection.
+  for(let index=0;index<reach.length;index++)for(const child of (reach[index] as Row).edges.values())if(child.live&&child.marked!==frame){child.marked=frame;reach.push(child);}
   const dead:Row[]=[];for(const row of nodes.values())if(row.marked!==frame)dead.push(row);
   for(const row of dead){row.live=false;nodes.delete(row.id);if(identities.get(row.source)===row)identities.delete(row.source);removed.push(row.id);for(const column of row.bindings)retiredColumns.push(column);}
-  for(const row of dead)for(const id of row.edges.values()){const child=nodes.get(id);if(child)child.refs--;}
+  for(const row of dead)for(const child of row.edges.values())if(child.live)child.refs--;
   reach.length=0;graphChanged=false;
  }
  function encode(object:object){
   frame++;created=[];sets=[];deleted=[];removed=[];dictionary=[];transfers=[];bindings=[];count=0;fieldsRead=0;work.length=0;
   buffer=pool.pop()??new ArrayBuffer(lastBytes);if(buffer.byteLength>Math.max(131072,lastBytes*4))buffer=new ArrayBuffer(lastBytes);numbers=new Float64Array(buffer);
-  const id=reference(object);if(rootId!==id){graphChanged=true;(nodes.get(id) as Row).refs++;if(rootId)release(rootId);rootId=id;}
+  const id=reference(object);if(rootId!==id){graphChanged=true;(nodes.get(id) as Row).refs++;if(rootId)release(nodes.get(rootId));rootId=id;}
   // Index traversal also sees records discovered by a preceding scan. There
   // is no recursion on the steady-state publication path.
   if(retained){

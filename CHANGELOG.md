@@ -1,5 +1,13 @@
 # Voidfront — Changelog
 
+## VF-087 — presentation graph links
+
+- Retain direct child-record references within the optional packet encoder and
+  enqueue each reachable record once during collection. Numeric wire identities,
+  canonical retirement order and authoritative simulation remain unchanged.
+- Check complete packet bytes and getter-read order against the exact merged
+  predecessor, including pooled generations, shared assets, cycles and reset.
+
 ## VF-086 — optional presentation programs
 
 - Add bounded, generation-owned numeric writers and predeclared presentation

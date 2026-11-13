@@ -15452,27 +15452,26 @@ var VFEngine;
         numbers = larger;
       }
     }
-    function release(id) {
-      const row = nodes.get(id);
-      if (!row) return;
+    function release(row) {
+      if (!row?.live) return;
       row.refs--;
       graphChanged = true;
       if (!retained && row.stable && row.refs === 0) {
         row.live = false;
-        nodes.delete(id);
-        removed.push(id);
+        nodes.delete(row.id);
+        removed.push(row.id);
         for (const column of row.bindings) retiredColumns.push(column);
         for (const child of row.edges.values()) release(child);
       }
     }
     function edge(row, k, id) {
       const old = row.edges.get(k);
-      if (old === id) return;
+      if (old?.id === id) return;
       graphChanged = true;
       const child = nodes.get(id);
-      if (child) child.refs++;
+      child.refs++;
       if (row.edges === noEdges) row.edges = /* @__PURE__ */ new Map();
-      row.edges.set(k, id);
+      row.edges.set(k, child);
       if (old !== void 0) release(old);
     }
     function clearEdge(row, k) {
@@ -15517,7 +15516,7 @@ var VFEngine;
       if (!row.shell || !row.seen || row.shellChanged || row.source.length !== row.shellLength) return false;
       const slots = row.shellSlots;
       for (let i = 0; i < slots.length; i++) {
-        const k = String(slots[i]), value2 = row.source[k], child = nodes.get(row.edges.get(k));
+        const k = String(slots[i]), value2 = row.source[k], link = row.edges.get(k), child = link?.live ? link : void 0;
         if (!Object.is(value2, row.shellValues?.[i]) || own(row.source, k) !== row.shellPresent?.[i] || value2 && typeof value2 === "object" && child?.sourceGeneration !== (value2._gen ?? value2._impactId)) return false;
       }
       return true;
@@ -15531,9 +15530,8 @@ var VFEngine;
       if (row.seen === frame && (!refresh || row.refreshedFrame === frame)) return row.id;
       if (!refresh && shellUnchanged(row)) {
         row.seen = frame;
-        if (!retained) for (const id of row.edges.values()) {
-          const child = nodes.get(id);
-          if (child) reference(child.source);
+        if (!retained) {
+          for (const child of row.edges.values()) if (child.live) reference(child.source);
         }
         return row.id;
       }
@@ -15779,7 +15777,7 @@ var VFEngine;
           const id = same ? visit(cached, refresh && !stableKeys.has(k)) : reference(v, stable, refresh && !stableKeys.has(k)), previousId = row.edges.get(k);
           edge(row, k, id);
           if (layout.children) layout.children[slot] = nodes.get(id);
-          if (previous !== v || !present || previousId !== id) {
+          if (previous !== v || !present || previousId?.id !== id) {
             sets.push([row.id, code, ["r", id]]);
             layout.values[slot] = v;
             layout.present[slot] = true;
@@ -15799,15 +15797,13 @@ var VFEngine;
       if (!graphChanged) return;
       reach.length = 0;
       const root = nodes.get(rootId);
-      if (root) reach.push(root);
-      for (let index = 0; index < reach.length; index++) {
-        const row = reach[index];
-        if (row.marked === frame) continue;
-        row.marked = frame;
-        for (const id of row.edges.values()) {
-          const child = nodes.get(id);
-          if (child && child.marked !== frame) reach.push(child);
-        }
+      if (root) {
+        root.marked = frame;
+        reach.push(root);
+      }
+      for (let index = 0; index < reach.length; index++) for (const child of reach[index].edges.values()) if (child.live && child.marked !== frame) {
+        child.marked = frame;
+        reach.push(child);
       }
       const dead = [];
       for (const row of nodes.values()) if (row.marked !== frame) dead.push(row);
@@ -15818,10 +15814,7 @@ var VFEngine;
         removed.push(row.id);
         for (const column of row.bindings) retiredColumns.push(column);
       }
-      for (const row of dead) for (const id of row.edges.values()) {
-        const child = nodes.get(id);
-        if (child) child.refs--;
-      }
+      for (const row of dead) for (const child of row.edges.values()) if (child.live) child.refs--;
       reach.length = 0;
       graphChanged = false;
     }
@@ -15844,7 +15837,7 @@ var VFEngine;
       if (rootId !== id) {
         graphChanged = true;
         nodes.get(id).refs++;
-        if (rootId) release(rootId);
+        if (rootId) release(nodes.get(rootId));
         rootId = id;
       }
       if (retained) {

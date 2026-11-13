@@ -241,6 +241,7 @@ const engine = [
   node('frame-packet','tools/regress_frame_packet.cjs'),
   node('numeric-transport','tools/regress_numeric_transport.cjs'),
   node('retained-transport','tools/regress_retained_transport.cjs'),
+  node('graph-links','tools/regress_graph_links.cjs'),
   node('lane-transport','tools/regress_lane_transport.cjs'),
   node('view-programs','tools/regress_view_programs.cjs'),
   node('trajectory-transport','tools/regress_trajectory_transport.cjs'),
