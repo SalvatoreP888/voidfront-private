@@ -2289,6 +2289,116 @@ var VFEngine;
     }
   };
 
+  // engine/transport/view-programs.ts
+  var ViewPrograms = class {
+    factories = /* @__PURE__ */ new Map();
+    writers = /* @__PURE__ */ new Map();
+    blocked = false;
+    shaped = 0;
+    writes = 0;
+    reset() {
+      this.factories.clear();
+      this.writers.clear();
+      this.blocked = false;
+      this.shaped = 0;
+      this.writes = 0;
+    }
+    layout(id, names) {
+      if (this.blocked || this.writers.size >= 256) return;
+      const body = names.map((name, slot) => {
+        const bit = 1 << slot, key = JSON.stringify(name);
+        return `if(dirty&${bit}){if(cursor>=limit)throw Error('Truncated numeric record block.');object[${key}]=numbers[cursor++];${name === "version" ? "if(object.top)object.dirty=true;" : ""}}else if(missing&${bit})delete object[${key}];`;
+      }).join("");
+      try {
+        this.writers.set(id, new Function("object", "numbers", "cursor", "limit", "dirty", "missing", body + "return cursor;"));
+      } catch {
+        this.blocked = true;
+        this.factories.clear();
+        this.writers.clear();
+      }
+    }
+    write(id, object, numbers, cursor, limit, dirty, missing) {
+      const write = this.writers.get(id);
+      if (!write) return;
+      this.writes++;
+      return write(object, numbers, cursor, limit, dirty, missing);
+    }
+    /** Match first property insertion order: graph sets precede numeric writes.
+     * Only large ordinary objects without deletion/derived dirty writes qualify.
+     * An unsupported/malformed prepass simply uses ordinary object allocation;
+     * validation and application remain the decoder's responsibility. */
+    shapes(packet, key, schemas) {
+      if (this.blocked || packet.version !== 4 || !packet.created.length) return;
+      try {
+        const rows = /* @__PURE__ */ new Map(), skip = /* @__PURE__ */ new Set();
+        for (const [id, kind] of packet.created) if (kind === "object") rows.set(id, /* @__PURE__ */ new Set());
+        if (!rows.size) return;
+        const add = (id, name) => {
+          rows.get(id)?.add(name);
+        };
+        for (const [id, code] of packet.sets) if (code) add(id, key(code));
+        for (const [id] of packet.deleted) skip.add(id);
+        const columns = /* @__PURE__ */ new Map();
+        for (const [column, id, code] of packet.bindings) if (rows.has(id)) columns.set(column, [id, key(code)]);
+        const numbers = new Float64Array(packet.numbers);
+        if (!Number.isSafeInteger(packet.count) || packet.count < 0 || packet.count > numbers.length) return;
+        for (let i = 0; i < packet.count; ) {
+          const token = numbers[i], changed = numbers[i + 1];
+          if (i + 1 >= packet.count) return;
+          if (token >= 0) {
+            const column = columns.get(token);
+            if (column) add(...column);
+            i += 2;
+            continue;
+          }
+          if (changed >= 0) {
+            if (!Number.isSafeInteger(changed) || i + 2 + changed * 2 > packet.count) return;
+            i += 2 + changed * 2;
+            continue;
+          }
+          const names = schemas.get(-changed), dirty = numbers[i + 2], missing = numbers[i + 3];
+          if (!names || i + 4 > packet.count) return;
+          if (missing) skip.add(-token);
+          let count = 0;
+          for (let slot = 0; slot < names.length; slot++) if (dirty & 1 << slot) {
+            add(-token, names[slot]);
+            count++;
+          }
+          i += 4 + count;
+          if (i > packet.count) return;
+        }
+        const planned = /* @__PURE__ */ new Map();
+        for (const [id, fields2] of rows) {
+          if (skip.has(id) || fields2.size < 24 || fields2.size > 128 || [...fields2].some((name) => !name || name === "__proto__" || name === "version" || name === "top" || name === "dirty" || /^(0|[1-9]\d*)$/.test(name))) continue;
+          const names = [...fields2], signature = JSON.stringify(names);
+          let create = this.factories.get(signature);
+          if (!create && this.factories.size < 128) {
+            try {
+              create = new Function("return {" + names.map((name) => JSON.stringify(name) + ":0").join(",") + "};");
+              this.factories.set(signature, create);
+            } catch {
+              this.blocked = true;
+              this.factories.clear();
+              this.writers.clear();
+              return;
+            }
+          }
+          if (create) planned.set(id, create);
+        }
+        return planned;
+      } catch {
+        return;
+      }
+    }
+    create(factory) {
+      this.shaped++;
+      return factory();
+    }
+    status() {
+      return { backend: this.blocked ? "generic-csp-fallback" : "schema-v1", factories: this.factories.size, writers: this.writers.size, shaped: this.shaped, writes: this.writes };
+    }
+  };
+
   // engine/transport/frame-packet.ts
   var typed = {
     Uint8Array,
@@ -2877,7 +2987,8 @@ var VFEngine;
     }
     return { encode, recycle, reset, stamp, mounts, diagnostic, status: () => ({ version: scalarLanes ? 4 : 3, projection: presentationOnly ? "presentation-v1" : "compatibility", numericCache, retained, scalarLanes, numericLayouts: numericLayouts.size, generation, nodes: nodes.size, keys: keys.size, buffers: pool.length, fieldsRead, scalarColumns: nextColumn - 1, freeColumns: freeColumns.length, numericBytes: count * 8 }) };
   }
-  function decoder() {
+  function decoder({ programs = false } = {}) {
+    const programsCache = programs ? new ViewPrograms() : void 0;
     let nodes = /* @__PURE__ */ new Map(), keys = /* @__PURE__ */ new Map(), generation = 0, frame = 0, version = 3;
     const schemas = /* @__PURE__ */ new Map();
     const targets = [], properties = [], owners2 = /* @__PURE__ */ new Map();
@@ -2891,6 +3002,7 @@ var VFEngine;
       generation = 0;
       frame = 0;
       version = 3;
+      programsCache?.reset();
     }
     const key = (k) => k < 0 ? String(-k - 1) : keys.get(k);
     function value(v) {
@@ -2915,14 +3027,17 @@ var VFEngine;
         if (!Array.isArray(packet.schemas)) throw Error("Missing numeric layouts.");
         for (const [id, codes] of packet.schemas) {
           if (!Number.isSafeInteger(id) || id < 1 || schemas.has(id) || !Array.isArray(codes) || !codes.length || codes.length > 32 || new Set(codes).size !== codes.length || codes.some((k) => !Number.isSafeInteger(k) || k === 0 || k > 0 && !keys.has(k))) throw Error("Invalid numeric layout.");
-          schemas.set(id, codes.map(key));
+          const names = codes.map(key);
+          schemas.set(id, names);
+          programsCache?.layout(id, names);
         }
       }
+      const shapes = programsCache?.shapes(packet, key, schemas);
       for (const row of packet.created) {
         const [id, kind, length, buffer] = row;
         if (nodes.has(id)) throw Error("Duplicate presentation identity.");
-        const type = typed[kind];
-        nodes.set(id, type ? new type(buffer, 0, length) : kind === "array" ? [] : kind === "map" ? /* @__PURE__ */ new Map() : kind === "set" ? /* @__PURE__ */ new Set() : {});
+        const type = typed[kind], create = shapes?.get(id);
+        nodes.set(id, type ? new type(buffer, 0, length) : kind === "array" ? [] : kind === "map" ? /* @__PURE__ */ new Map() : kind === "set" ? /* @__PURE__ */ new Set() : create ? programsCache.create(create) : {});
       }
       for (const [id, k, v] of packet.sets) {
         const object = nodes.get(id);
@@ -2955,6 +3070,11 @@ var VFEngine;
             const names = schemas.get(-changed), dirty = numbers[i + 2], missing = numbers[i + 3];
             if (!object2 || ArrayBuffer.isView(object2) || !names || i + 4 > packet.count || !Number.isInteger(dirty) || dirty < -2147483648 || dirty > 4294967295 || !Number.isInteger(missing) || missing < -2147483648 || missing > 4294967295 || (dirty | missing) >>> 0 > (names.length === 32 ? 4294967295 : 2 ** names.length - 1) || (dirty & missing) !== 0) throw Error("Invalid numeric record block.");
             let cursor = i + 4;
+            const written = programsCache?.write(-changed, object2, numbers, cursor, packet.count, dirty, missing);
+            if (written !== void 0) {
+              i = written - 2;
+              continue;
+            }
             for (let slot = 0; slot < names.length; slot++) {
               const k2 = names[slot], bit = 1 << slot;
               if (dirty & bit) {
@@ -2995,7 +3115,7 @@ var VFEngine;
       }
       return nodes.get(packet.root);
     }
-    return { apply, reset, status: () => ({ version, generation, frame, nodes: nodes.size, keys: keys.size, numericLayouts: schemas.size, scalarColumns: targets.length }) };
+    return { apply, reset, status: () => ({ version, generation, frame, nodes: nodes.size, keys: keys.size, numericLayouts: schemas.size, scalarColumns: targets.length, ...programsCache ? { programs: programsCache.status() } : {} }) };
   }
 
   // engine/contracts.ts
@@ -18727,8 +18847,11 @@ var VFEngine;
 
   // engine/view-store.ts
   var ViewStore = class {
-    wire = decoder();
+    wire;
     state;
+    constructor(options = {}) {
+      this.wire = decoder(options);
+    }
     apply(packet) {
       this.state = this.wire.apply(packet);
       return this.state;

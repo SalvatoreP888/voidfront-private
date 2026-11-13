@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';import fs from 'node:fs';import path fro
 import {launchBrowser,openAppPage,gotoApp,waitAppReady,resolveBaseUrl} from './harness.mjs';
 import {createStaticServer} from './serve.mjs';
 const out=process.env.VF_EVIDENCE_DIR||'_scratch/fleet-warfare/portable';fs.mkdirSync(out,{recursive:true});const {browser}=await launchBrowser(),report={checks:[]},check=name=>{report.checks.push(name);console.log('PASS '+name);};
-const server=createStaticServer({root:path.resolve('.')});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const transport=process.env.VF_FLEET_TRANSPORT,variant=input=>{const url=new URL(input);if(transport)url.searchParams.set('transport',transport);return url.href;},bundleURL=variant('http://127.0.0.1:'+server.address().port+'/Voidfront_Ancients_Ascendant.html');let fileBlocked=false;
+const server=createStaticServer({root:path.resolve('.')});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const transport=process.env.VF_FLEET_TRANSPORT,variant=input=>{const url=new URL(input);if(transport)url.searchParams.set('transport',transport);if(process.env.VF_VIEW_PROGRAMS)url.searchParams.set('view',process.env.VF_VIEW_PROGRAMS);return url.href;},bundleURL=variant('http://127.0.0.1:'+server.address().port+'/Voidfront_Ancients_Ascendant.html');let fileBlocked=false;
 try{
  for(const execution of ['worker','blocked']){const {page,errors}=await openAppPage(browser);await page.setViewport({width:1280,height:800});await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
   if(execution==='blocked')await page.evaluateOnNewDocument(()=>{globalThis.Worker=class{constructor(){throw Error('Worker deliberately unavailable in this test');}};});

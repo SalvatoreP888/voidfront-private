@@ -5,6 +5,7 @@
  * Optional v4 layouts batch changed numeric slots into masked record blocks. */
 import actorContract from '../presentation/actor-fields.json';
 import {NumericLayouts,type NumericRecord} from './numeric-layouts';
+import {ViewPrograms} from './view-programs';
 type Source = Record<string, unknown>;
 type Encoded = unknown;
 type Kind = 'object' | 'array' | 'map' | 'set' | string;
@@ -257,11 +258,12 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
  function diagnostic(){const groups=new Map<string,{count:number;fields:number;example:string[]}>();for(const row of retained?[...nodes.values()].filter(row=>row.scannedFrame===frame):work){const keys=row.layout?.keys||[],shape=row.kind+':'+keys.slice(0,8).join(','),g=groups.get(shape)||{count:0,fields:0,example:keys.slice(0,30)};g.count++;g.fields+=keys.length;groups.set(shape,g);}return [...groups].map(([shape,row])=>({shape,...row})).sort((a,b)=>b.fields-a.fields).slice(0,30);}
  return{encode,recycle,reset,stamp,mounts,diagnostic,status:()=>({version:scalarLanes?4:3,projection:presentationOnly?'presentation-v1':'compatibility',numericCache,retained,scalarLanes,numericLayouts:numericLayouts.size,generation,nodes:nodes.size,keys:keys.size,buffers:pool.length,fieldsRead,scalarColumns:nextColumn-1,freeColumns:freeColumns.length,numericBytes:count*8})};
 }
-export function decoder(){
+export function decoder({programs=false}:{programs?:boolean}={}){
+ const programsCache=programs?new ViewPrograms():undefined;
  let nodes=new Map<number,Source>(),keys=new Map<number,string>(),generation=0,frame=0,version=3;
  const schemas=new Map<number,string[]>();
  const targets:(Source|undefined)[]=[],properties:(string|number|undefined)[]=[],owners=new Map<number,number[]>();
- function reset(){nodes.clear();keys.clear();schemas.clear();targets.length=0;properties.length=0;owners.clear();generation=0;frame=0;version=3;}
+ function reset(){nodes.clear();keys.clear();schemas.clear();targets.length=0;properties.length=0;owners.clear();generation=0;frame=0;version=3;programsCache?.reset();}
  const key=(k:number)=>k<0?String(-k-1):keys.get(k) as string;
  function value(v:unknown):unknown{
   if(Array.isArray(v)&&v[0]==='r'){if(!nodes.has(v[1]))throw Error('Unknown presentation reference.');return nodes.get(v[1]);}
@@ -274,9 +276,10 @@ export function decoder(){
   for(const [id,name]of packet.dictionary)keys.set(id,name);
   if(packet.version===4){
    if(!Array.isArray(packet.schemas))throw Error('Missing numeric layouts.');
-   for(const [id,codes]of packet.schemas){if(!Number.isSafeInteger(id)||id<1||schemas.has(id)||!Array.isArray(codes)||!codes.length||codes.length>32||new Set(codes).size!==codes.length||codes.some(k=>!Number.isSafeInteger(k)||k===0||k>0&&!keys.has(k)))throw Error('Invalid numeric layout.');schemas.set(id,codes.map(key));}
+   for(const [id,codes]of packet.schemas){if(!Number.isSafeInteger(id)||id<1||schemas.has(id)||!Array.isArray(codes)||!codes.length||codes.length>32||new Set(codes).size!==codes.length||codes.some(k=>!Number.isSafeInteger(k)||k===0||k>0&&!keys.has(k)))throw Error('Invalid numeric layout.');const names=codes.map(key);schemas.set(id,names);programsCache?.layout(id,names);}
   }
-  for(const row of packet.created){const [id,kind,length,buffer]=row as [number,string,number,ArrayBuffer];if(nodes.has(id))throw Error('Duplicate presentation identity.');const type=typed[kind];nodes.set(id,(type?new type(buffer,0,length):kind==='array'?[]:kind==='map'?new Map():kind==='set'?new Set():{}) as Source);}
+  const shapes=programsCache?.shapes(packet,key,schemas);
+  for(const row of packet.created){const [id,kind,length,buffer]=row as [number,string,number,ArrayBuffer];if(nodes.has(id))throw Error('Duplicate presentation identity.');const type=typed[kind],create=shapes?.get(id);nodes.set(id,(type?new type(buffer,0,length):kind==='array'?[]:kind==='map'?new Map():kind==='set'?new Set():create?programsCache!.create(create):{}) as Source);}
   for(const [id,k,v]of packet.sets as [number,number,unknown][]){const object=nodes.get(id) as Source;if(k===0){(object as unknown as Map<unknown,unknown>).clear();for(const entry of v as unknown[])if(object instanceof Map){const pair=entry as unknown[];object.set(value(pair[0]),value(pair[1]));}else(object as unknown as Set<unknown>).add(value(entry));}else object[key(k)]=value(v);}
   for(const [column,id,k]of packet.bindings){targets[column]=nodes.get(id);properties[column]=k<0?-k-1:keys.get(k);let list=owners.get(id);if(!list){list=[];owners.set(id,list);}list.push(column);}
   const numbers=new Float64Array(packet.numbers);if(!Number.isSafeInteger(packet.count)||packet.count<0||packet.version!==4&&packet.count%2||packet.count>numbers.length)throw Error('Invalid presentation numeric payload.');
@@ -287,6 +290,8 @@ export function decoder(){
      const names=schemas.get(-changed),dirty=numbers[i+2] as number,missing=numbers[i+3] as number;
      if(!object||ArrayBuffer.isView(object)||!names||i+4>packet.count||!Number.isInteger(dirty)||dirty< -2147483648||dirty>4294967295||!Number.isInteger(missing)||missing< -2147483648||missing>4294967295||((dirty|missing)>>>0)>(names.length===32?4294967295:2**names.length-1)||(dirty&missing)!==0)throw Error('Invalid numeric record block.');
      let cursor=i+4;
+     const written=programsCache?.write(-changed,object,numbers,cursor,packet.count,dirty,missing);
+     if(written!==undefined){i=written-2;continue;}
      for(let slot=0;slot<names.length;slot++){const k=names[slot] as string,bit=1<<slot;if(dirty&bit){if(cursor>=packet.count)throw Error('Truncated numeric record block.');object[k]=numbers[cursor++];if(k==='version'&&object.top)object.dirty=true;}else if(missing&bit)delete object[k];}
      i=cursor-2;continue;
     }
@@ -296,5 +301,5 @@ export function decoder(){
   for(const [id,k]of packet.deleted){const object=nodes.get(id as number);if(object)delete object[key(k as number)];}for(const id of packet.removed){nodes.delete(id);for(const column of owners.get(id)||[]){targets[column]=undefined;properties[column]=undefined;}owners.delete(id);}
   return nodes.get(packet.root);
  }
- return{apply,reset,status:()=>({version,generation,frame,nodes:nodes.size,keys:keys.size,numericLayouts:schemas.size,scalarColumns:targets.length})};
+ return{apply,reset,status:()=>({version,generation,frame,nodes:nodes.size,keys:keys.size,numericLayouts:schemas.size,scalarColumns:targets.length,...(programsCache?{programs:programsCache.status()}:{})})};
 }

@@ -35,7 +35,9 @@ const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Obje
 const hash=v=>sha256(JSON.stringify(canonical(v))),persist=()=>fs.writeFileSync(path.join(out,'paired.json'),JSON.stringify(report,null,2)+'\n');
 const baselineURL=`http://127.0.0.1:${server.address().port}/`;
 const freshURL=new URL(resolveBaseUrl());freshURL.searchParams.set('publication','fresh');
+const schemaURL=new URL(resolveBaseUrl());schemaURL.searchParams.set('view','schema-v1');
 const available=[['fresh',freshURL.href,'legacy'],['baseline',baselineURL,'legacy'],['packet',resolveBaseUrl(),'packet-v3'],['legacy',resolveBaseUrl(),'legacy'],['eager',resolveBaseUrl(),'legacy-eager'],['control',resolveBaseUrl(),'legacy'],['projection',resolveBaseUrl(),'projection-v1'],['numeric',resolveBaseUrl(),'numeric-v1'],['retained',resolveBaseUrl(),'retained-v1'],['lanes',resolveBaseUrl(),'lanes-v1'],['packed',resolveBaseUrl(),'packed-v1']];
+available.push(['schema',schemaURL.href,'packed-v1']);
 if(predecessor)available.push(['predecessor',`http://127.0.0.1:${parentServer.address().port}/`,parentTransport]);
 const requested=(process.env.VF_PAIR_CASES||'baseline,packet').split(',');
 try{assert(requested.length>=2&&new Set(requested).size===requested.length&&requested.every(name=>available.some(row=>row[0]===name)),'Choose at least two unique known comparison arms.');}catch(error){await dispose();throw error;}
@@ -81,7 +83,7 @@ try{
     await mainClient.send('HeapProfiler.collectGarbage');await workerClient.send('HeapProfiler.collectGarbage');
     const workerHeapBefore=await workerClient.send('Runtime.getHeapUsage');
     const result=await page.evaluate(async({ticks,method})=>{
-     const w=__pairedWorker,step=[],publication=[],combined=[],encodes=[],transportSamples=[];
+     const w=__pairedWorker,step=[],publication=[],combined=[],encodes=[],transportSamples=[],decodes=[],viewSamples=[];
      const calibrate=()=>{let a=1;const at=performance.now();for(let i=0;i<3e6;i++)a=a*1.0000001+1e-9;return{ms:performance.now()-at,sink:a};};
      calibrate();const before=calibrate();
      for(let i=0;i<ticks;i++){const at=performance.now();await w.advance(1);step.push(performance.now()-at);}
@@ -89,12 +91,13 @@ try{
      // Preserve its catch-up cost, rather than silently treating that first
      // large graph replacement as a steady per-tick publication sample.
      let catchup=null;if(method==='steady-v2'){const at=performance.now();await w.snapshot();catchup={roundTripMs:performance.now()-at,publication:w.metadata?.publication,transport:w.metadata?.transport};}
-     for(let i=0;i<16;i++){const at=performance.now();await w.advance(1);const publishedAt=performance.now();await w.snapshot();publication.push(performance.now()-publishedAt);combined.push(performance.now()-at);if(w.metadata?.publication)encodes.push(w.metadata.publication);if(w.metadata?.transport)transportSamples.push(w.metadata.transport);}
-     const after=calibrate();return{step,publication,combined,encodes,transportSamples,catchup,calibration:{before,after},save:await w.capture()};
+     for(let i=0;i<16;i++){const at=performance.now();await w.advance(1);const publishedAt=performance.now();await w.snapshot();publication.push(performance.now()-publishedAt);combined.push(performance.now()-at);if(w.metadata?.publication)encodes.push(w.metadata.publication);if(w.metadata?.transport)transportSamples.push(w.metadata.transport);decodes.push(w.metadata.decodeMs);if(w.metadata.viewPrograms)viewSamples.push(w.metadata.viewPrograms);}
+     const after=calibrate();return{step,publication,combined,encodes,transportSamples,decodes,viewSamples,catchup,calibration:{before,after},save:await w.capture()};
     },{ticks,method});
     await workerClient.send('HeapProfiler.collectGarbage');const workerHeapAfter=await workerClient.send('Runtime.getHeapUsage');await mainClient.send('HeapProfiler.collectGarbage');const mainHeapAfter=await mainClient.send('Runtime.getHeapUsage');
     if(name==='fresh')assert(result.transportSamples.every(row=>row.containerStorage==='fresh'&&row.bufferPolicy==='legacy'),'The fresh control must retain its original container and buffer policies.');
     if(name==='legacy')assert(result.transportSamples.every(row=>row.containerStorage==='retained'&&row.bufferPolicy==='bounded'),'The default candidate must use both publication ownership improvements.');
+    if(name==='schema')assert(result.viewSamples.length===16&&result.viewSamples.every(row=>row.backend==='schema-v1'&&row.shaped>0&&row.writes>0),'The schema arm must actually use compiled presentation programs.');
     const digest=hash(result.save);expected??=digest;assert.equal(digest,expected,'Every saved field, solver and RNG agree across all arms and replicates.');delete result.save;assert.deepEqual(errors,[]);
     const row={pair,name,identity,workerHeapBefore,workerHeapAfter,mainHeapAfter,memoryScope:'Main VM retains the paused source world and decoded view; not a whole-game presented memory qualification',sha256:digest,...result,stepMs:summary(result.step),publicationMs:summary(result.publication),combinedMs:summary(result.combined)};
     report.cases.push(row);persist();console.log(JSON.stringify({pair,name,stepMs:row.stepMs.median,publicationMs:row.publicationMs.median,combinedMs:row.combinedMs.median,calibration:row.calibration}));

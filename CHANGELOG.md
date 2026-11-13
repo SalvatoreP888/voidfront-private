@@ -1,5 +1,14 @@
 # Voidfront — Changelog
 
+## VF-086 — optional presentation programs
+
+- Add bounded, generation-owned numeric writers and predeclared presentation
+  objects behind `?transport=packed-v1&view=schema-v1`. CSP rejection retains
+  the generic decoder; simulation, packet format and defaults remain unchanged.
+- Compare complete decoded graphs, property order/descriptors, mixed numeric
+  fields, material revisions, reset, cache growth, fallback and combat pixels.
+- Record decoder identity/timing alongside real paid-combat paired comparisons.
+
 ## VF-085 — rejected combat-packing experiment
 
 - Retain a byte-exact Float64 indexing experiment outside the shipping graph.
