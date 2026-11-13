@@ -6,33 +6,36 @@ import path from 'node:path';
 import {launchBrowser,openAppPage,gotoApp,waitAppReady,resolveBaseUrl} from './harness.mjs';
 import {prepareFleetBattle} from './fleet_warfare_fixture.mjs';
 import {sourceManifest} from './engine_evidence.mjs';
+const transports=process.env.VF_VIEW_TRANSPORTS?.split(',')||['retained-v1','lanes-v1'];assert.equal(transports.length,2);
 const out=process.env.VF_EVIDENCE_DIR||'_scratch/vf077/view-graphs',size=Number(process.env.VF_FLEET_SHIPS||1024);fs.mkdirSync(out,{recursive:true});
 const {browser}=await launchBrowser([],{protocolTimeout:600000}),report={label:'Exact decoded graph differential; simultaneous worlds are correctness-only',provenance:sourceManifest(),cases:[],complete:false};
 try{
  const {page,errors}=await openAppPage(browser);await page.setViewport({width:1280,height:800});await page.evaluateOnNewDocument(()=>{requestAnimationFrame=()=>0;});
  const url=new URL(resolveBaseUrl());url.searchParams.set('execution','sync');await gotoApp(page,url.href);await waitAppReady(page);report.fixture=await page.evaluate(prepareFleetBattle,size);
- report.identities=await page.evaluate(async()=>{
+ report.identities=await page.evaluate(async transports=>{
   vf().__test.step(20);const save=await vf().__v3.capture(),r=document.getElementById('space').getBoundingClientRect(),controls=Object.fromEntries([...document.querySelectorAll('[id]')].map(e=>[e.id,{value:e.value||'',checked:e.checked||false,options:e.options?[...e.options].map(o=>({value:o.value,textContent:o.textContent})):[]}]));
-  globalThis.__viewWorkers=[];for(const transport of ['retained-v1','lanes-v1']){const w=await VFSimulationWorker.create({controls,viewport:{width:r.width,height:r.height},search:'?transport='+transport});await w.load(save);__viewWorkers.push(w);}return __viewWorkers.map(w=>w.ready);
- });
- assert.equal(report.identities[0].transport,'retained-v1');assert.equal(report.identities[1].transport,'lanes-v1');
+  globalThis.__viewWorkers=[];for(const transport of transports){const w=await VFSimulationWorker.create({controls,viewport:{width:r.width,height:r.height},search:'?transport='+transport});await w.load(save);__viewWorkers.push(w);}return __viewWorkers.map(w=>w.ready);
+ },transports);
+ assert.equal(report.identities[0].transport,transports[0]);assert.equal(report.identities[1].transport,transports[1]);
  for(const ticks of [0,1,19,40,60]){
   const row=await page.evaluate(async ticks=>{
-   const [a,b]=__viewWorkers;if(ticks){await a.advance(ticks);await b.advance(ticks);}const roots=[await a.snapshot(),await b.snapshot()],seen=[new WeakMap(),new WeakMap()],work=[[roots[0],roots[1],'$']];let nodes=0,fields=0;
+   const [a,b]=__viewWorkers;if(ticks){await a.advance(ticks);await b.advance(ticks);}const roots=[await a.snapshot(),await b.snapshot()],seen=[new WeakMap(),new WeakMap()],work=[[roots[0],roots[1],'$']];let nodes=0,fields=0,trajectoryValues=0;
+   const traces=roots[1].presentation.projectiles,packed=traces.format==='trace-f64-v1',traceRows=new WeakSet(),tracePoints=new WeakMap();if(packed)for(const row of [...traces.rows.map(pair=>pair[1]),...traces.terminal.map(t=>t.row)]){traceRows.add(row);tracePoints.set(row.points,row.count);}
    const fail=(path,reason,x,y)=>({path,reason,a:typeof x==='object'?x?.constructor?.name:String(x),b:typeof y==='object'?y?.constructor?.name:String(y)});
    while(work.length){
     const [x,y,p]=work.pop();if(p==='$.physics')continue;if(Object.is(x,y))continue;fields++;
     if(typeof x!==typeof y||!x||!y||typeof x!=='object')return{ticks,failure:fail(p,'value',x,y)};
     if(seen[0].has(x)||seen[1].has(y)){if(seen[0].get(x)!==y||seen[1].get(y)!==x)return{ticks,failure:fail(p,'alias identity',x,y)};continue;}
     seen[0].set(x,y);seen[1].set(y,x);nodes++;
+    if(tracePoints.has(y)){const count=tracePoints.get(y);if(!Array.isArray(x)||x.length!==count||!(y instanceof Float64Array)||y.length<count*5)return{ticks,failure:fail(p,'trajectory shape',x,y)};for(let i=0;i<count;i++){const names=['t','x','y','vx','vy'];if(Object.keys(x[i]).sort().join(',')!=='t,vx,vy,x,y')return{ticks,failure:fail(p,'point fields',x[i],y)};for(let j=0;j<5;j++){trajectoryValues++;if(!Object.is(x[i][names[j]],y[i*5+j]))return{ticks,failure:fail(p+'['+i+'].'+names[j],'trajectory value',x[i][names[j]],y[i*5+j])};}}continue;}
     if(x.constructor!==y.constructor)return{ticks,failure:fail(p,'constructor',x,y)};
     if(ArrayBuffer.isView(x)){if(x.length!==y.length)return{ticks,failure:fail(p,'typed length',x,y)};for(let i=0;i<x.length;i++)if(!Object.is(x[i],y[i]))return{ticks,failure:fail(p+'['+i+']','material',x[i],y[i])};continue;}
     if(Array.isArray(x)&&x.length!==y.length)return{ticks,failure:fail(p,'array length',x,y)};
     if(x instanceof Map||x instanceof Set){const left=[...x],right=[...y];if(left.length!==right.length)return{ticks,failure:fail(p,'collection size',x,y)};for(let i=0;i<left.length;i++)work.push([left[i],right[i],p+'['+i+']']);continue;}
-    const left=Object.keys(x).sort(),right=Object.keys(y).sort();if(left.join('\0')!==right.join('\0'))return{ticks,failure:{path:p,reason:'keys',left,right}};
+    const left=Object.keys(x).sort(),right=Object.keys(y).filter(k=>!(packed&&y===traces&&k==='format')&&!(traceRows.has(y)&&k==='count')).sort();if(left.join('\0')!==right.join('\0'))return{ticks,failure:{path:p,reason:'keys',left,right}};
     for(const k of left)work.push([x[k],y[k],p+'.'+k]);
    }
-   return{ticks,nodes,fields,rounds:roots[0].rounds.length,ships:roots[0].ships.length,transports:__viewWorkers.map(w=>w.metadata.transport)};
+   return{ticks,nodes,fields,trajectoryValues,rounds:roots[0].rounds.length,ships:roots[0].ships.length,transports:__viewWorkers.map(w=>w.metadata.transport)};
   },ticks);
   report.cases.push(row);assert(!row.failure,JSON.stringify(row.failure));console.log('PASS '+size+'-ship presentation graph, aliases and material after '+ticks+' paid ticks; '+row.nodes+' nodes');
  }

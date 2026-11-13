@@ -27,6 +27,7 @@ var VFEngine = (() => {
     OrderedStore: () => OrderedStore,
     PublicationCache: () => PublicationCache,
     RpcClient: () => RpcClient,
+    TrajectoryFrameWriter: () => TrajectoryFrameWriter,
     ViewStore: () => ViewStore,
     battleRules: () => battleRules,
     createSimulation: () => createSimulation,
@@ -18877,6 +18878,112 @@ var VFEngine = (() => {
     }
   };
 
+  // engine/presentation/trajectory-frame.ts
+  var TrajectoryFrameWriter = class {
+    active = /* @__PURE__ */ new Map();
+    terminals = /* @__PURE__ */ new Map();
+    bins = /* @__PURE__ */ new Map();
+    retired = [];
+    pooledBytes = 0;
+    serial = 0;
+    output = { format: "trace-f64-v1", time: -1, rows: [], terminal: [] };
+    take(count) {
+      const size = 2 ** Math.ceil(Math.log2(Math.max(1, count * 5))), bin = this.bins.get(size), array = bin?.pop();
+      if (array) {
+        this.pooledBytes -= array.byteLength;
+        return array;
+      }
+      return new Float64Array(size);
+    }
+    promote() {
+      for (const array of this.retired) {
+        if (this.pooledBytes + array.byteLength > 4 * 1024 * 1024) continue;
+        let bin = this.bins.get(array.length);
+        if (!bin) {
+          bin = [];
+          this.bins.set(array.length, bin);
+        }
+        bin.push(array);
+        this.pooledBytes += array.byteLength;
+      }
+      this.retired.length = 0;
+    }
+    create(source) {
+      return { time: source.time, end: source.end, count: 0, points: this.take(source.points.length) };
+    }
+    copy(source, target) {
+      if (target.points.length < source.points.length * 5) {
+        this.retired.push(target.points);
+        target.points = this.take(source.points.length);
+      }
+      target.time = source.time;
+      target.end = source.end;
+      target.count = source.points.length;
+      for (let i = 0; i < source.points.length; i++) {
+        const p = source.points[i], offset = i * 5;
+        target.points[offset] = p.t;
+        target.points[offset + 1] = p.x;
+        target.points[offset + 2] = p.y;
+        target.points[offset + 3] = p.vx;
+        target.points[offset + 4] = p.vy;
+      }
+    }
+    write(source) {
+      this.promote();
+      const serial = ++this.serial, out = this.output;
+      out.time = source.time;
+      out.rows.length = source.rows.length;
+      for (let i = 0; i < source.rows.length; i++) {
+        const [owner, sample] = source.rows[i];
+        let entry = this.active.get(owner);
+        if (!entry) {
+          const row = this.create(sample);
+          entry = { row, pair: [owner, row], seen: serial };
+          this.active.set(owner, entry);
+        }
+        entry.seen = serial;
+        this.copy(sample, entry.row);
+        out.rows[i] = entry.pair;
+      }
+      out.terminal.length = source.terminal.length;
+      for (let i = 0; i < source.terminal.length; i++) {
+        const terminal = source.terminal[i];
+        let entry = this.terminals.get(terminal);
+        if (!entry) {
+          const row = this.create(terminal.row);
+          entry = { row, view: { round: terminal.round, row }, seen: serial };
+          this.terminals.set(terminal, entry);
+        }
+        entry.seen = serial;
+        this.copy(terminal.row, entry.row);
+        out.terminal[i] = entry.view;
+      }
+      for (const [owner, entry] of this.active) if (entry.seen !== serial) {
+        this.active.delete(owner);
+        this.retired.push(entry.row.points);
+      }
+      for (const [source2, entry] of this.terminals) if (entry.seen !== serial) {
+        this.terminals.delete(source2);
+        this.retired.push(entry.row.points);
+      }
+      return out;
+    }
+    reset() {
+      this.active.clear();
+      this.terminals.clear();
+      this.bins.clear();
+      this.retired = [];
+      this.pooledBytes = 0;
+      this.serial = 0;
+      this.output.time = -1;
+      this.output.rows.length = 0;
+      this.output.terminal.length = 0;
+    }
+    status() {
+      return { active: this.active.size, terminal: this.terminals.size, pooledBytes: this.pooledBytes, quarantined: this.retired.length };
+    }
+  };
+
   // engine/worker/diagnostics.js
   async function runDiagnostic(core, method, args) {
     if (method === "combatTrial") {
@@ -18967,7 +19074,7 @@ var VFEngine = (() => {
     const view = {}, DT = 1 / 60, sounds = [], critical = /* @__PURE__ */ new Map(), eventSeen = /* @__PURE__ */ new Set();
     let soundSerial = 0, eventSerial = 0, worldRevision = null;
     const mountSchemas = new MountSchemas(libraries.VFComponents.weapons);
-    const publicationCache = new PublicationCache();
+    const publicationCache = new PublicationCache(), trajectoryWriter = new TrajectoryFrameWriter();
     const world = () => {
       if (!core) throw Error("Simulation has not initialized.");
       return core;
@@ -18979,8 +19086,8 @@ var VFEngine = (() => {
       }
     }
     function snapshot() {
-      const engine = world(), retained = transport === "retained-v1" || transport === "lanes-v1";
-      wire ??= (transport.startsWith("legacy") ? libraries.VFFrameWire : libraries.VFEngine.FramePacket).encoder({ omitUndefined: true, presentationOnly: ["projection-v1", "numeric-v1", "retained-v1", "lanes-v1"].includes(transport), numericCache: transport === "numeric-v1" || retained, retained, scalarLanes: transport === "lanes-v1", lazyRecords: transport !== "legacy-eager" });
+      const engine = world(), retained = transport === "retained-v1" || transport === "lanes-v1" || transport === "packed-v1";
+      wire ??= (transport.startsWith("legacy") ? libraries.VFFrameWire : libraries.VFEngine.FramePacket).encoder({ omitUndefined: true, presentationOnly: ["projection-v1", "numeric-v1", "retained-v1", "lanes-v1", "packed-v1"].includes(transport), numericCache: transport === "numeric-v1" || retained, retained, scalarLanes: transport === "lanes-v1" || transport === "packed-v1", lazyRecords: transport !== "legacy-eager" });
       const state = engine.state();
       for (const key of Object.keys(view)) if (!["physics", "execution", "presentation"].includes(key) && !Object.hasOwn(state, key)) delete view[key];
       for (const [key, value] of Object.entries(state)) if (!["camera", "selected", "mode", "paused"].includes(key)) view[key] = value;
@@ -18992,6 +19099,7 @@ var VFEngine = (() => {
         wire.reset();
         mountSchemas.reset();
         publicationCache.reset();
+        trajectoryWriter.reset();
         critical.clear();
         eventSeen.clear();
         reset = true;
@@ -19005,9 +19113,11 @@ var VFEngine = (() => {
       const recent = new Set(presentation.committed.map((event) => event.id));
       for (const id of eventSeen) if (!recent.has(id) && !critical.has(id)) eventSeen.delete(id);
       presentation.committed = Array.from(critical.values(), (row) => row.event);
-      view.presentation = retained ? publicationCache.publish(presentation) : presentation;
+      const published = retained ? publicationCache.publish(presentation) : presentation;
+      if (transport === "packed-v1") published.projectiles = trajectoryWriter.write(presentation.projectiles);
+      view.presentation = published;
       const encodeAt = performance.now(), frame = wire.encode(view), encodedAt = performance.now();
-      frame.metadata = { reset, eventSerial, damage: presentation.damage, publication: { readMs: encodeAt - readAt, encodeMs: encodedAt - encodeAt }, transport: { ...wire.status(), numericBytes: frame.packet.count * 8, transferredBytes: frame.transfer.reduce((n, b) => n + b.byteLength, 0) }, sounds: sounds.splice(0) };
+      frame.metadata = { reset, eventSerial, damage: presentation.damage, publication: { readMs: encodeAt - readAt, encodeMs: encodedAt - encodeAt }, transport: { ...wire.status(), ...transport === "packed-v1" ? { trajectory: trajectoryWriter.status() } : {}, numericBytes: frame.packet.count * 8, transferredBytes: frame.transfer.reduce((n, b) => n + b.byteLength, 0) }, sounds: sounds.splice(0) };
       return frame;
     }
     function publish() {
@@ -19047,6 +19157,7 @@ var VFEngine = (() => {
         wire = null;
         mountSchemas.reset();
         publicationCache.reset();
+        trajectoryWriter.reset();
         critical.clear();
         eventSeen.clear();
         sounds.length = 0;
@@ -19061,7 +19172,7 @@ var VFEngine = (() => {
         if (initialized) throw Error("Simulation is already initialized.");
         initialized = true;
         const host = libraries.VFSimulationHost.create(args[0]), requested = new URLSearchParams(host.search).get("transport");
-        transport = ["legacy-eager", "projection-v1", "numeric-v1", "retained-v1", "lanes-v1"].includes(requested || "") ? requested : ["packet", "packet-v2", "packet-v3"].includes(requested || "") ? "packet-v3" : "legacy";
+        transport = ["legacy-eager", "projection-v1", "numeric-v1", "retained-v1", "lanes-v1", "packed-v1"].includes(requested || "") ? requested : ["packet", "packet-v2", "packet-v3"].includes(requested || "") ? "packet-v3" : "legacy";
         host.view = (name, args2) => {
           if (name === "queueFleetFailure") rememberEvent(args2[0]);
         };

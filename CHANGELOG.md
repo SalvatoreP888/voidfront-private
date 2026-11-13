@@ -1,5 +1,15 @@
 # Voidfront — Changelog
 
+## VF-078 — packed projectile presentation channel
+
+- Added an opt-in `packed-v1` channel that copies every committed projectile
+  trajectory point into reusable Float64 arrays, avoiding per-point graph records.
+  Physics, damage, ammunition, RNG, sample counts and interpolation arithmetic
+  are unchanged. The default transport remains legacy.
+- Presentation now owns its terminal interpolation cache and supports frozen
+  published terminal rows without adding fields to them.
+- Added trajectory, lifetime, channel equivalence and offline execution coverage.
+
 ## 2026-11-13 — Numeric publication lanes (VF-077)
 
 - Add experimental protocol-4 Float64 record deltas selected by `lanes-v1`.

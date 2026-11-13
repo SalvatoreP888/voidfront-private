@@ -1,6 +1,7 @@
 import type {Kernel} from '../simulation/core';
 import {MountSchemas} from '../presentation/mount-schemas';
 import {PublicationCache} from '../presentation/publication-cache';
+import {TrajectoryFrameWriter} from '../presentation/trajectory-frame';
 import {runDiagnostic} from './diagnostics.js';
 import {runtimeLibraries,type RuntimeLibraries,type WorkerPort,type WireEncoder,type EncodedFrame} from './runtime-types';
 const record=(value:unknown):value is Record<string,unknown>=>!!value&&typeof value==='object';
@@ -18,11 +19,11 @@ export function workerMain(port:WorkerPort=globalThis as unknown as WorkerPort,l
  const view:Record<string,unknown>={},DT=1/60,sounds:Record<string,unknown>[]=[],critical=new Map<unknown,{serial:number;event:Record<string,unknown>}>(),eventSeen=new Set<unknown>();
  let soundSerial=0,eventSerial=0,worldRevision:unknown=null;
  const mountSchemas=new MountSchemas(libraries.VFComponents.weapons);
- const publicationCache=new PublicationCache();
+ const publicationCache=new PublicationCache(),trajectoryWriter=new TrajectoryFrameWriter();
  const world=()=>{if(!core)throw Error('Simulation has not initialized.');return core;};
  function rememberEvent(event:unknown){if(record(event)&&event.id&&!eventSeen.has(event.id)){eventSeen.add(event.id);critical.set(event.id,{serial:++eventSerial,event});}}
  function snapshot():EncodedFrame {
-  const engine=world(),retained=transport==='retained-v1'||transport==='lanes-v1';wire??=(transport.startsWith('legacy')?libraries.VFFrameWire:libraries.VFEngine.FramePacket).encoder({omitUndefined:true,presentationOnly:['projection-v1','numeric-v1','retained-v1','lanes-v1'].includes(transport),numericCache:transport==='numeric-v1'||retained,retained,scalarLanes:transport==='lanes-v1',lazyRecords:transport!=='legacy-eager'});
+  const engine=world(),retained=transport==='retained-v1'||transport==='lanes-v1'||transport==='packed-v1';wire??=(transport.startsWith('legacy')?libraries.VFFrameWire:libraries.VFEngine.FramePacket).encoder({omitUndefined:true,presentationOnly:['projection-v1','numeric-v1','retained-v1','lanes-v1','packed-v1'].includes(transport),numericCache:transport==='numeric-v1'||retained,retained,scalarLanes:transport==='lanes-v1'||transport==='packed-v1',lazyRecords:transport!=='legacy-eager'});
   const state=engine.state();
   // A rules/load replacement can omit optional state from the preceding
   // world. The published root owns no authority and must drop those aliases.
@@ -31,16 +32,18 @@ export function workerMain(port:WorkerPort=globalThis as unknown as WorkerPort,l
   const physics=engine.physicsStatus(),execution={debtSeconds:debt,requestedSpeed:state.options.speed,modelRate:engine.modelRate(),missionSecondsPerModelSecond:engine.missionFactor(),missionTime:engine.missionTime(),running,tickSeconds:DT};
   const readAt=performance.now(),presentation=engine.frameSource();
   const revision=presentation.runtime.worldRevision;let reset=false;
-  if(worldRevision!==null&&worldRevision!==revision){wire.reset();mountSchemas.reset();publicationCache.reset();critical.clear();eventSeen.clear();reset=true;}worldRevision=revision;
+  if(worldRevision!==null&&worldRevision!==revision){wire.reset();mountSchemas.reset();publicationCache.reset();trajectoryWriter.reset();critical.clear();eventSeen.clear();reset=true;}worldRevision=revision;
   view.physics=retained?publicationCache.record('physics',physics):physics;view.execution=retained?publicationCache.record('execution',execution):execution;
   mountSchemas.prepare(state,wire);
   if(wire.stamp)engine.stamp(wire.stamp);
   for(const event of presentation.committed)rememberEvent(event);
   const recent=new Set(presentation.committed.map(event=>event.id));for(const id of eventSeen)if(!recent.has(id)&&!critical.has(id))eventSeen.delete(id);
   presentation.committed=Array.from(critical.values(),row=>row.event);
-  view.presentation=retained?publicationCache.publish(presentation):presentation;
+  const published:Record<string,unknown>=retained?publicationCache.publish(presentation):presentation;
+  if(transport==='packed-v1')published.projectiles=trajectoryWriter.write(presentation.projectiles);
+  view.presentation=published;
   const encodeAt=performance.now(),frame=wire.encode(view),encodedAt=performance.now();
-  frame.metadata={reset,eventSerial,damage:presentation.damage,publication:{readMs:encodeAt-readAt,encodeMs:encodedAt-encodeAt},transport:{...wire.status(),numericBytes:frame.packet.count*8,transferredBytes:frame.transfer.reduce((n,b)=>n+b.byteLength,0)},sounds:sounds.splice(0)};
+  frame.metadata={reset,eventSerial,damage:presentation.damage,publication:{readMs:encodeAt-readAt,encodeMs:encodedAt-encodeAt},transport:{...wire.status(),...(transport==='packed-v1'?{trajectory:trajectoryWriter.status()}:{}),numericBytes:frame.packet.count*8,transferredBytes:frame.transfer.reduce((n,b)=>n+b.byteLength,0)},sounds:sounds.splice(0)};
   return frame;
  }
  function publish(){if(inFlight>=3)return;const frame=snapshot();inFlight++;port.postMessage({type:'frame',packet:frame.packet,metadata:frame.metadata,sent:performance.timeOrigin+performance.now()},frame.transfer);}
@@ -54,14 +57,14 @@ export function workerMain(port:WorkerPort=globalThis as unknown as WorkerPort,l
  }
  function dispose(){
   running=false;clearTimeout(timer);
-  try{core?.dispose();}finally{core=null;wire?.reset();wire=null;mountSchemas.reset();publicationCache.reset();critical.clear();eventSeen.clear();sounds.length=0;for(const key of Object.keys(view))delete view[key];}
+  try{core?.dispose();}finally{core=null;wire?.reset();wire=null;mountSchemas.reset();publicationCache.reset();trajectoryWriter.reset();critical.clear();eventSeen.clear();sounds.length=0;for(const key of Object.keys(view))delete view[key];}
  }
  async function execute(message:Command):Promise<unknown>{
   const {id,method,args}=message;if(id<=sequence)throw Error('Simulation commands must be ordered.');sequence=id;
   if(method==='initialize'){
    if(initialized)throw Error('Simulation is already initialized.');initialized=true;
    const host=libraries.VFSimulationHost.create(args[0]),requested=new URLSearchParams(host.search).get('transport');
-   transport=['legacy-eager','projection-v1','numeric-v1','retained-v1','lanes-v1'].includes(requested||'')?requested as string:['packet','packet-v2','packet-v3'].includes(requested||'')?'packet-v3':'legacy';
+   transport=['legacy-eager','projection-v1','numeric-v1','retained-v1','lanes-v1','packed-v1'].includes(requested||'')?requested as string:['packet','packet-v2','packet-v3'].includes(requested||'')?'packet-v3':'legacy';
    host.view=(name,args)=>{if(name==='queueFleetFailure')rememberEvent(args[0]);};
    host.sound=event=>{if(!record(event))throw Error('Invalid presentation sound.');if(sounds.length===512)sounds.shift();sounds.push({...event,serial:++soundSerial});};
    core=libraries.VFSimulationCore.create(host);await core.ready;

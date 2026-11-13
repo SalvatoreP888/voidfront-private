@@ -1,7 +1,9 @@
 import type {Kernel,KernelHost,LegacyKernel} from './core';
+import type {TraceFrame} from '../presentation/trajectory-frame';
 export interface SimulationState extends Record<string,unknown> {tick:number;sim:number;options:{speed:number}}
 export interface PublicationSource extends Record<string,unknown> {
  runtime:{worldRevision:unknown};
+ projectiles:TraceFrame;
  committed:Record<string,unknown>[];
  damage:unknown;
 }
