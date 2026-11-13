@@ -23,7 +23,11 @@ export function workerMain(port:WorkerPort=globalThis as unknown as WorkerPort,l
  function rememberEvent(event:unknown){if(record(event)&&event.id&&!eventSeen.has(event.id)){eventSeen.add(event.id);critical.set(event.id,{serial:++eventSerial,event});}}
  function snapshot():EncodedFrame {
   const engine=world();wire??=(transport==='legacy'?libraries.VFFrameWire:libraries.VFEngine.FramePacket).encoder({omitUndefined:true,presentationOnly:['projection-v1','numeric-v1','retained-v1'].includes(transport),numericCache:transport==='numeric-v1'||transport==='retained-v1',retained:transport==='retained-v1'});
-  const state=engine.state();for(const [key,value]of Object.entries(state))if(!['camera','selected','mode','paused'].includes(key))view[key]=value;
+  const state=engine.state();
+  // A rules/load replacement can omit optional state from the preceding
+  // world. The published root owns no authority and must drop those aliases.
+  for(const key of Object.keys(view))if(!['physics','execution','presentation'].includes(key)&&!Object.hasOwn(state,key))delete view[key];
+  for(const [key,value]of Object.entries(state))if(!['camera','selected','mode','paused'].includes(key))view[key]=value;
   const physics=engine.physicsStatus(),execution={debtSeconds:debt,requestedSpeed:state.options.speed,modelRate:engine.modelRate(),missionSecondsPerModelSecond:engine.missionFactor(),missionTime:engine.missionTime(),running,tickSeconds:DT};
   const readAt=performance.now(),presentation=engine.frameSource();
   const revision=presentation.runtime.worldRevision;let reset=false;

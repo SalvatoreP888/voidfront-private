@@ -14,6 +14,9 @@
 - Add differential lifetime/generation tests, publication CPU profiling and
   explicit transport identity checks in frozen-oracle comparisons. Keep the
   legacy production default while correctness and performance gates are open.
+- Remove retired optional world fields from published snapshots after load or
+  deletion. Verify current-world ownership across legacy, packet and retained
+  transports without changing authoritative state.
 - Retain failed comparisons and CPU drift measurements. The initial five-pair
   experiment did not establish a speedup; no hardware qualification is claimed.
 

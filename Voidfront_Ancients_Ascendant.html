@@ -30379,6 +30379,7 @@ var VFEngine = (() => {
       const engine = world();
       wire ??= (transport === "legacy" ? libraries.VFFrameWire : libraries.VFEngine.FramePacket).encoder({ omitUndefined: true, presentationOnly: ["projection-v1", "numeric-v1", "retained-v1"].includes(transport), numericCache: transport === "numeric-v1" || transport === "retained-v1", retained: transport === "retained-v1" });
       const state = engine.state();
+      for (const key of Object.keys(view)) if (!["physics", "execution", "presentation"].includes(key) && !Object.hasOwn(state, key)) delete view[key];
       for (const [key, value] of Object.entries(state)) if (!["camera", "selected", "mode", "paused"].includes(key)) view[key] = value;
       const physics = engine.physicsStatus(), execution = { debtSeconds: debt, requestedSpeed: state.options.speed, modelRate: engine.modelRate(), missionSecondsPerModelSecond: engine.missionFactor(), missionTime: engine.missionTime(), running, tickSeconds: DT };
       const readAt = performance.now(), presentation = engine.frameSource();

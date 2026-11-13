@@ -30,6 +30,11 @@ It now forwards the query and asserts the worker's reported transport identity.
 Previous correctness evidence remains unchanged; it is not relabeled as having
 exercised the new worker transport.
 
+An additional boundary regression reproduced stale optional world fields after
+replacement in the default legacy transport. The worker now drops root keys
+which the current core no longer publishes. Legacy, packet and retained paths
+share this fix; deleted fields disappear without changing authoritative state.
+
 ## Research applied
 
 - [Flecs cached queries](https://github.com/SanderMertens/flecs/blob/master/docs/Queries.md)
