@@ -14,11 +14,12 @@ if(!Number.isInteger(runs)||runs<5||!Number.isInteger(ticks)||ticks<30||!Number.
 fs.mkdirSync(out,{recursive:true});
 // Verify the current build before any browser/server owner is created.
 const provenance=sourceManifest();
+const parentTransport=process.env.VF_PAIR_PREDECESSOR_TRANSPORT||'legacy';assert(['legacy','legacy-eager','packet-v3','projection-v1','numeric-v1','retained-v1','lanes-v1','packed-v1'].includes(parentTransport),'Choose a canonical predecessor transport.');
 const parentCommit=process.env.VF_PAIR_PREDECESSOR,parentRoot=path.join(out,'predecessor-source');let predecessor=null,parentServer=null;
 if(parentCommit){
  assert(/^[a-f0-9]{40}$/.test(parentCommit),'Use an exact predecessor commit.');
  if(!fs.existsSync(parentRoot)){fs.mkdirSync(parentRoot,{recursive:true});const archive=execFileSync('git',['archive',parentCommit],{maxBuffer:128*1024*1024});execFileSync('tar',['-xf','-','-C',parentRoot],{input:archive});}
- predecessor=verifyRevision(parentCommit,parentRoot);
+ predecessor={...verifyRevision(parentCommit,parentRoot),transport:parentTransport};
 }
 const frozen=verifyOracle(path.resolve('_scratch/vf074/oracle'));
 const server=createStaticServer({root:path.resolve('_scratch/vf074/oracle/modular')});
@@ -34,7 +35,7 @@ const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Obje
 const hash=v=>sha256(JSON.stringify(canonical(v))),persist=()=>fs.writeFileSync(path.join(out,'paired.json'),JSON.stringify(report,null,2)+'\n');
 const baselineURL=`http://127.0.0.1:${server.address().port}/`;
 const available=[['baseline',baselineURL,'legacy'],['packet',resolveBaseUrl(),'packet-v3'],['legacy',resolveBaseUrl(),'legacy'],['eager',resolveBaseUrl(),'legacy-eager'],['control',resolveBaseUrl(),'legacy'],['projection',resolveBaseUrl(),'projection-v1'],['numeric',resolveBaseUrl(),'numeric-v1'],['retained',resolveBaseUrl(),'retained-v1'],['lanes',resolveBaseUrl(),'lanes-v1'],['packed',resolveBaseUrl(),'packed-v1']];
-if(predecessor)available.push(['predecessor',`http://127.0.0.1:${parentServer.address().port}/`,'legacy']);
+if(predecessor)available.push(['predecessor',`http://127.0.0.1:${parentServer.address().port}/`,parentTransport]);
 const requested=(process.env.VF_PAIR_CASES||'baseline,packet').split(',');
 try{assert(requested.length>=2&&new Set(requested).size===requested.length&&requested.every(name=>available.some(row=>row[0]===name)),'Choose at least two unique known comparison arms.');}catch(error){await dispose();throw error;}
 const arms=available.filter(([name])=>requested.includes(name));

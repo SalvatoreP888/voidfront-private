@@ -14691,7 +14691,7 @@ var VFEngine;
       }
     }
     function scan(row) {
-      const object = row.source, refresh = row.refresh || row.volume && row.revision !== object.version;
+      const object = row.source, wasFixed = row.fixed, refresh = row.refresh || row.volume && row.revision !== object.version;
       row.refresh = false;
       if (retained) row.fixed = typeof object.kind === "string" && typeof object.damage === "number" && typeof object.vx === "number" ? roundFieldNames : void 0;
       row.seen = frame;
@@ -14757,7 +14757,18 @@ var VFEngine;
       }
       if (row.lanes) {
         scanLanes(row, !!refresh);
-        properties = properties.filter((k) => !row.lanes?.fields.has(k));
+        if (row.fixed && wasFixed === row.fixed && row.layout) properties = row.layout.keys;
+        else if (row.fixed) properties = properties.filter((k) => !row.lanes?.fields.has(k));
+        else {
+          const owned = properties;
+          let size = 0;
+          for (let i = 0; i < owned.length; i++) {
+            const k = owned[i];
+            if (!row.lanes.fields.has(k)) owned[size++] = k;
+          }
+          owned.length = size;
+          properties = owned;
+        }
       }
       if (row.lanes && !properties.length && (!row.layout || !row.layout.keys.length)) return;
       let layout = row.layout;

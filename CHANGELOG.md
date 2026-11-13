@@ -1,5 +1,14 @@
 # Voidfront — Changelog
 
+## VF-080 — snapshot scratch allocation
+
+- Reused residual key layouts while the fixed projectile schema remains active;
+  compacted freshly owned generic key lists in place. No transport version,
+  packet contents, gameplay, source values or default backend is changed.
+- Added a byte-exact 1,282-frame differential against VF-079, including schema
+  changes, getter read order, cycles, material, buffer recycling and generation
+  reset. The fixed synthetic window eliminates 56,560 filter calls.
+
 ## VF-079 — strict connected-room simulation module
 
 - Moved power, ammunition, connectivity, service refits and drive allocation into

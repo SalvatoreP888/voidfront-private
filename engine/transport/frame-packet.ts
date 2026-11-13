@@ -146,7 +146,7 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
   }
  }
  function scan(row:Row){
-  const object=row.source,refresh=row.refresh||row.volume&&row.revision!==object.version;row.refresh=false;
+  const object=row.source,wasFixed=row.fixed,refresh=row.refresh||row.volume&&row.revision!==object.version;row.refresh=false;
   if(retained)row.fixed=typeof object.kind==='string'&&typeof object.damage==='number'&&typeof object.vx==='number'?roundFieldNames:undefined;
   row.seen=frame;row.scannedFrame=frame;
   row.queuedFrame=0;if(refresh)row.refreshedFrame=frame;
@@ -169,7 +169,15 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
   }
   let properties=row.fixed||fields(object,presentationOnly);if(row.kind==='array'){if(row.fixed)properties=[...properties];(properties as string[]).push('length');}
   if(scalarLanes&&!row.lanesInitialized){row.lanesInitialized=true;if(!row.stable)row.lanes=numericLayouts.create(object,properties,key,ignored);}
-  if(row.lanes){scanLanes(row,!!refresh);properties=properties.filter(k=>!row.lanes?.fields.has(k));}
+  if(row.lanes){
+   scanLanes(row,!!refresh);
+   // Fixed projectile schemas have the same residual keys throughout their
+   // fixed lifetime. Generic keys are freshly owned Object.keys/filter output,
+   // so compact that scratch in place rather than allocating another array.
+   if(row.fixed&&wasFixed===row.fixed&&row.layout)properties=row.layout.keys;
+   else if(row.fixed)properties=properties.filter(k=>!row.lanes?.fields.has(k));
+   else{const owned=properties as string[];let size=0;for(let i=0;i<owned.length;i++){const k=owned[i] as string;if(!row.lanes.fields.has(k))owned[size++]=k;}owned.length=size;properties=owned;}
+  }
   if(row.lanes&&!properties.length&&(!row.layout||!row.layout.keys.length))return;
   let layout=row.layout;
   if(!layout||layout.keys.length!==properties.length||properties.some((k,i)=>k!==layout?.keys[i])){

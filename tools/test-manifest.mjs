@@ -241,6 +241,7 @@ const engine = [
   node('retained-transport','tools/regress_retained_transport.cjs'),
   node('lane-transport','tools/regress_lane_transport.cjs'),
   node('trajectory-transport','tools/regress_trajectory_transport.cjs'),
+  node('publication-scratch','tools/regress_publication_scratch.cjs'),
   node('mount-schemas','tools/regress_mount_schemas.cjs'),
   node('publication-cache','tools/regress_publication_cache.cjs'),
   node('snapshot-replacement','tools/regress_snapshot_replacement.cjs'),
