@@ -15,8 +15,10 @@ export interface WireEncoder {
  stamp?(object:object,revision:unknown):void;
  mounts?(source:unknown[],slots:readonly number[]|null):void;
  diagnostic?():unknown;
+ lookup?(value:object):number|undefined;
+ externalReferences?():ReadonlyMap<number,number>;
 }
-export interface EncoderFactory {encoder(options:{omitUndefined:boolean;presentationOnly:boolean;numericCache?:boolean;retained?:boolean;scalarLanes?:boolean;lazyRecords?:boolean;compactBuffers?:boolean}):WireEncoder}
+export interface EncoderFactory {encoder(options:{omitUndefined:boolean;presentationOnly:boolean;numericCache?:boolean;retained?:boolean;scalarLanes?:boolean;lazyRecords?:boolean;compactBuffers?:boolean;external?:(value:object)=>number|undefined}):WireEncoder}
 export interface RuntimeLibraries {
  VFSimulationHost:{create(options:unknown):KernelHost};
  VFSimulationCore:{create(host:KernelHost):Kernel;sourceHash:string;kernelHash:string};

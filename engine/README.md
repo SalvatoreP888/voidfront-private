@@ -117,3 +117,12 @@ when CSP blocks runtime compilation. Five real 1,024-ship pairs retain
 CPU calibration fails; the path remains opt-in. This does not remove the
 compatibility graph or pass a CPU/FPS budget. See
 [VF-086 evidence and research](../docs/VF086_VIEW_PROGRAMS.md).
+
+`?transport=assets-v1` adds a version-5 envelope with separate immutable
+presentation-definition ownership. Blueprints, definitions, initial ratings and
+drive axes leave the hot graph; mutable material and actor state remain live.
+`ViewStore` resolves cross-namespace aliases and resets both owners on replacement.
+The registry stays internal to the worker, preserving the historical script API.
+The legacy default remains in place: final paired results do not clear timing or
+memory adoption gates. See [VF-088](../docs/VF088_ASSET_CHANNEL.md) and the
+[independent Astra review](../docs/VF088_ASTRA_REVIEW.md).

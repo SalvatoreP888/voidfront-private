@@ -15163,13 +15163,13 @@ var VFEngine;
     layouts = /* @__PURE__ */ new Map();
     records = /* @__PURE__ */ new Map();
     definitions = [];
-    create(source, properties, code, ignored2) {
+    create(source, properties, code, ignored3) {
       const keys = [];
-      for (const key of properties) if (!ignored2.has(key) && Object.hasOwn(source, key) && typeof source[key] === "number") keys.push(key);
+      for (const key of properties) if (!ignored3.has(key) && Object.hasOwn(source, key) && typeof source[key] === "number") keys.push(key);
       if (!keys.length) return;
       const signature = JSON.stringify(keys);
-      let record6 = this.records.get(signature);
-      if (!record6) {
+      let record7 = this.records.get(signature);
+      if (!record7) {
         const layouts = [];
         for (let offset = 0; offset < keys.length; offset += 32) {
           const block = keys.slice(offset, offset + 32), shape = JSON.stringify(block);
@@ -15182,10 +15182,10 @@ var VFEngine;
           }
           layouts.push(layout);
         }
-        record6 = { layouts, fields: new Set(keys) };
-        this.records.set(signature, record6);
+        record7 = { layouts, fields: new Set(keys) };
+        this.records.set(signature, record7);
       }
-      return { blocks: record6.layouts.map((layout) => ({ layout, values: new Float64Array(layout.keys.length), kinds: new Uint8Array(layout.keys.length) })), fields: record6.fields };
+      return { blocks: record7.layouts.map((layout) => ({ layout, values: new Float64Array(layout.keys.length), kinds: new Uint8Array(layout.keys.length) })), fields: record7.fields };
     }
     take() {
       const definitions = this.definitions;
@@ -15339,13 +15339,14 @@ var VFEngine;
     return Object.keys(object);
   }
   var own = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
-  function encoder({ omitUndefined = false, generation = 1, presentationOnly = false, numericCache = false, retained = false, scalarLanes = false } = {}) {
+  function encoder({ omitUndefined = false, generation = 1, presentationOnly = false, numericCache = false, retained = false, scalarLanes = false, external } = {}) {
     let identities = /* @__PURE__ */ new WeakMap(), nodes = /* @__PURE__ */ new Map(), next = 1, frame = 0, keySerial = 0, rootId = 0, nextColumn = 1, lastBytes = 32768;
     const keys = /* @__PURE__ */ new Map(), pool = [], work = [];
     const noEdges = /* @__PURE__ */ new Map(), noBindings = [];
     const numericLayouts = new NumericLayouts();
     const dynamic = [], pendingStamps = /* @__PURE__ */ new Set(), reach = [];
     let graphChanged = true;
+    const assetRefs = /* @__PURE__ */ new Map();
     let stamps = /* @__PURE__ */ new WeakMap();
     let mountPrograms = /* @__PURE__ */ new WeakMap();
     let created = [], sets = [], deleted = [], removed = [], dictionary = [], transfers = [], bindings = [];
@@ -15360,6 +15361,7 @@ var VFEngine;
       stamps = /* @__PURE__ */ new WeakMap();
       mountPrograms = /* @__PURE__ */ new WeakMap();
       numericLayouts.reset();
+      assetRefs.clear();
       next = 1;
       frame = 0;
       keySerial = 0;
@@ -15452,7 +15454,17 @@ var VFEngine;
         numbers = larger;
       }
     }
+    function releaseAsset(id) {
+      const count2 = assetRefs.get(-id);
+      if (count2 === void 0) throw Error("Unknown presentation asset owner.");
+      if (count2 === 1) assetRefs.delete(-id);
+      else assetRefs.set(-id, count2 - 1);
+    }
     function release(id) {
+      if (id < 0) {
+        releaseAsset(id);
+        return;
+      }
       const row = nodes.get(id);
       if (!row) return;
       row.refs--;
@@ -15469,8 +15481,11 @@ var VFEngine;
       const old = row.edges.get(k);
       if (old === id) return;
       graphChanged = true;
-      const child = nodes.get(id);
-      if (child) child.refs++;
+      if (id < 0) assetRefs.set(-id, (assetRefs.get(-id) || 0) + 1);
+      else {
+        const child = nodes.get(id);
+        if (child) child.refs++;
+      }
       if (row.edges === noEdges) row.edges = /* @__PURE__ */ new Map();
       row.edges.set(k, id);
       if (old !== void 0) release(old);
@@ -15484,6 +15499,13 @@ var VFEngine;
       }
     }
     function reference(value2, stable = false, refresh = false) {
+      if (external) {
+        const id = external(value2);
+        if (id !== void 0) {
+          if (!Number.isSafeInteger(id) || id < 1) throw Error("Invalid presentation asset identity.");
+          return -id;
+        }
+      }
       const refreshDescendants = refresh;
       const sourceGeneration = value2._gen ?? value2._impactId;
       let row = identities.get(value2);
@@ -15563,7 +15585,7 @@ var VFEngine;
       }
       const id = reference(v, stable, refresh);
       edge(row, k, id);
-      return ["r", id];
+      return id < 0 ? ["a", -id] : ["r", id];
     }
     function scanLanes(row, refresh) {
       const object = row.source;
@@ -15780,7 +15802,7 @@ var VFEngine;
           edge(row, k, id);
           if (layout.children) layout.children[slot] = nodes.get(id);
           if (previous !== v || !present || previousId !== id) {
-            sets.push([row.id, code, ["r", id]]);
+            sets.push([row.id, code, id < 0 ? ["a", -id] : ["r", id]]);
             layout.values[slot] = v;
             layout.present[slot] = true;
           }
@@ -15818,7 +15840,8 @@ var VFEngine;
         removed.push(row.id);
         for (const column of row.bindings) retiredColumns.push(column);
       }
-      for (const row of dead) for (const id of row.edges.values()) {
+      for (const row of dead) for (const id of row.edges.values()) if (id < 0) releaseAsset(id);
+      else {
         const child = nodes.get(id);
         if (child) child.refs--;
       }
@@ -15841,6 +15864,7 @@ var VFEngine;
       if (buffer.byteLength > Math.max(131072, lastBytes * 4)) buffer = new ArrayBuffer(lastBytes);
       numbers = new Float64Array(buffer);
       const id = reference(object);
+      if (id < 0) throw Error("Presentation root cannot be an external asset.");
       if (rootId !== id) {
         graphChanged = true;
         nodes.get(id).refs++;
@@ -15901,9 +15925,12 @@ var VFEngine;
       }
       return [...groups].map(([shape, row]) => ({ shape, ...row })).sort((a, b) => b.fields - a.fields).slice(0, 30);
     }
-    return { encode, recycle, reset, stamp, mounts, diagnostic, status: () => ({ version: scalarLanes ? 4 : 3, projection: presentationOnly ? "presentation-v1" : "compatibility", numericCache, retained, scalarLanes, numericLayouts: numericLayouts.size, generation, nodes: nodes.size, keys: keys.size, buffers: pool.length, fieldsRead, scalarColumns: nextColumn - 1, freeColumns: freeColumns.length, numericBytes: count * 8 }) };
+    return { encode, recycle, reset, stamp, mounts, diagnostic, lookup: (value2) => {
+      const row = identities.get(value2);
+      return row?.live ? row.id : void 0;
+    }, source: (id) => nodes.get(id)?.source, externalReferences: () => assetRefs, status: () => ({ version: scalarLanes ? 4 : 3, projection: presentationOnly ? "presentation-v1" : "compatibility", numericCache, retained, scalarLanes, numericLayouts: numericLayouts.size, generation, nodes: nodes.size, keys: keys.size, buffers: pool.length, fieldsRead, scalarColumns: nextColumn - 1, freeColumns: freeColumns.length, numericBytes: count * 8, ...external ? { externalAssets: assetRefs.size } : {} }) };
   }
-  function decoder({ programs = false } = {}) {
+  function decoder({ programs = false, resolveAsset } = {}) {
     const programsCache = programs ? new ViewPrograms() : void 0;
     let nodes = /* @__PURE__ */ new Map(), keys = /* @__PURE__ */ new Map(), generation = 0, frame = 0, version = 3;
     const schemas = /* @__PURE__ */ new Map();
@@ -15922,6 +15949,12 @@ var VFEngine;
     }
     const key = (k) => k < 0 ? String(-k - 1) : keys.get(k);
     function value(v) {
+      if (Array.isArray(v) && v[0] === "a") {
+        if (!Number.isSafeInteger(v[1]) || v[1] < 1) throw Error("Invalid presentation asset reference.");
+        const asset = resolveAsset?.(v[1]);
+        if (!asset) throw Error("Unknown presentation asset reference.");
+        return asset;
+      }
       if (Array.isArray(v) && v[0] === "r") {
         if (!nodes.has(v[1])) throw Error("Unknown presentation reference.");
         return nodes.get(v[1]);
@@ -16031,7 +16064,7 @@ var VFEngine;
       }
       return nodes.get(packet.root);
     }
-    return { apply, reset, status: () => ({ version, generation, frame, nodes: nodes.size, keys: keys.size, numericLayouts: schemas.size, scalarColumns: targets.length, ...programsCache ? { programs: programsCache.status() } : {} }) };
+    return { apply, reset, lookup: (id) => nodes.get(id), status: () => ({ version, generation, frame, nodes: nodes.size, keys: keys.size, numericLayouts: schemas.size, scalarColumns: targets.length, ...programsCache ? { programs: programsCache.status() } : {} }) };
   }
 
   // engine/contracts.ts
@@ -31764,12 +31797,24 @@ var VFEngine;
   // engine/view-store.ts
   var ViewStore = class {
     wire;
+    assets;
+    generation = 0;
+    version = 0;
     state;
     constructor(options = {}) {
-      this.wire = decoder(options);
+      this.wire = decoder({ ...options, resolveAsset: (id) => this.assets?.lookup(id) });
     }
     apply(packet) {
-      this.state = this.wire.apply(packet);
+      if (packet.version === 5) {
+        if (packet.graph.generation !== packet.generation || packet.graph.frame !== packet.frame || packet.graph.numbers !== packet.numbers || packet.graph.count !== packet.count) throw Error("Invalid asset frame envelope.");
+        if (packet.generation !== this.generation) {
+          this.reset();
+          this.generation = packet.generation;
+        }
+        if (packet.assets) (this.assets ??= decoder()).apply(packet.assets);
+        this.state = this.wire.apply(packet.graph);
+      } else this.state = this.wire.apply(packet);
+      this.version = packet.version;
       return this.state;
     }
     read() {
@@ -31777,10 +31822,14 @@ var VFEngine;
     }
     reset() {
       this.wire.reset();
+      this.assets?.reset();
+      this.assets = void 0;
+      this.generation = this.version = 0;
       this.state = void 0;
     }
     status() {
-      return this.wire.status();
+      const status = this.wire.status();
+      return this.version === 5 ? { ...status, version: 5 } : status;
     }
   };
 
@@ -32030,6 +32079,120 @@ var VFEngine;
     }
   };
 
+  // engine/presentation/asset-registry.ts
+  var record4 = (v) => !!v && typeof v === "object";
+  var ignored2 = /* @__PURE__ */ new Set(["sprite", "__packed", "canvas", "pic", "pristineSprite", "view", "spare", "contactProxy"]);
+  var AssetRegistry = class {
+    wire = encoder({ omitUndefined: true, retained: true, numericCache: true, scalarLanes: true });
+    root = { assets: [] };
+    rejected = /* @__PURE__ */ new WeakSet();
+    seen = /* @__PURE__ */ new Set();
+    probeSeen = /* @__PURE__ */ new Set();
+    probe = [];
+    next = [];
+    initialized = false;
+    publications = 0;
+    skipped = 0;
+    fallbacks = 0;
+    lookup(value) {
+      return this.wire.lookup(value);
+    }
+    recycle(buffer) {
+      this.wire.recycle(buffer);
+    }
+    admissible(value, hot) {
+      if (this.wire.lookup(value) !== void 0) return true;
+      if (this.rejected.has(value)) return false;
+      this.probe.length = 0;
+      this.probeSeen.clear();
+      this.probe.push(value);
+      const reject = () => {
+        this.rejected.add(value);
+        this.fallbacks++;
+        this.probe.length = 0;
+        this.probeSeen.clear();
+        return false;
+      };
+      for (let i = 0; i < this.probe.length; i++) {
+        const item = this.probe[i];
+        if (this.probeSeen.has(item)) continue;
+        this.probeSeen.add(item);
+        if (this.wire.lookup(item) !== void 0) continue;
+        if (hot.lookup(item) !== void 0) return reject();
+        if (ArrayBuffer.isView(item)) continue;
+        const proto = Object.getPrototypeOf(item);
+        if (!Array.isArray(item) && proto !== Object.prototype && proto !== null) return reject();
+        const properties = Object.getOwnPropertyDescriptors(item);
+        if (typeof properties.alive?.value === "boolean" && Number.isSafeInteger(properties.id?.value) && properties.model?.value && properties.d?.value) return reject();
+        for (const key of Object.keys(properties)) {
+          if (ignored2.has(key)) continue;
+          const property = properties[key];
+          if (!property || !("value" in property)) return reject();
+          const child = property.value;
+          if (record4(child)) this.probe.push(child);
+        }
+      }
+      this.probe.length = 0;
+      this.probeSeen.clear();
+      return true;
+    }
+    /** Rebuild the active root list from installed definitions and the preceding
+     * committed hot references. The latter retain shared children and one-frame
+     * interpolation ownership after their original definition stops being used. */
+    prepare(state, presentation, hot) {
+      this.next.length = 0;
+      this.seen.clear();
+      const add = (value) => {
+        if (!record4(value) || this.seen.has(value)) return;
+        this.seen.add(value);
+        if (!this.admissible(value, hot)) return;
+        if (this.wire.lookup(value) === void 0) this.wire.stamp(value, 0);
+        this.next.push(value);
+      };
+      for (const list2 of [state.ships, state.wrecks]) if (Array.isArray(list2)) for (const body of list2) {
+        if (!record4(body)) continue;
+        add(body.d);
+        if (record4(body.model)) add(body.model.blueprint);
+        if (record4(body.componentState)) add(body.componentState.initial);
+        const visual = body.driveVisual;
+        if (record4(visual) && record4(visual.drive)) add(visual.drive.axes);
+      }
+      if (Array.isArray(presentation.drives)) for (const pair of presentation.drives) {
+        const visual = Array.isArray(pair) ? pair[1] : null;
+        if (record4(visual) && record4(visual.drive)) add(visual.drive.axes);
+      }
+      for (const id of hot.externalReferences().keys()) add(this.wire.source(id));
+      const current = this.root.assets, changed = current.length !== this.next.length || current.some((v, i) => v !== this.next[i]);
+      if (!this.initialized || changed) {
+        current.length = this.next.length;
+        for (let i = 0; i < this.next.length; i++) current[i] = this.next[i];
+        this.next.length = 0;
+        this.seen.clear();
+        this.initialized = true;
+        this.publications++;
+        return this.wire.encode(this.root);
+      }
+      this.next.length = 0;
+      this.seen.clear();
+      this.skipped++;
+      return;
+    }
+    reset() {
+      this.wire.reset();
+      this.root.assets.length = 0;
+      this.rejected = /* @__PURE__ */ new WeakSet();
+      this.seen.clear();
+      this.probeSeen.clear();
+      this.probe.length = 0;
+      this.next.length = 0;
+      this.initialized = false;
+      this.publications = this.skipped = this.fallbacks = 0;
+    }
+    status() {
+      return { publications: this.publications, skipped: this.skipped, fallbacks: this.fallbacks, roots: this.root.assets.length, ...this.wire.status() };
+    }
+  };
+
   // engine/worker/diagnostics.js
   async function runDiagnostic(core, method, args) {
     if (method === "combatTrial") {
@@ -32105,14 +32268,14 @@ var VFEngine;
   }
 
   // engine/worker/runtime.ts
-  var record4 = (value) => !!value && typeof value === "object";
+  var record5 = (value) => !!value && typeof value === "object";
   var fault = (reason) => reason instanceof Error ? { message: reason.message, stack: reason.stack } : { message: String(reason) };
   function command(value) {
-    if (!record4(value) || !Number.isSafeInteger(value.id) || typeof value.method !== "string" || value.args !== void 0 && !Array.isArray(value.args)) throw Error("Invalid simulation command.");
+    if (!record5(value) || !Number.isSafeInteger(value.id) || typeof value.method !== "string" || value.args !== void 0 && !Array.isArray(value.args)) throw Error("Invalid simulation command.");
     return { id: value.id, method: value.method, args: value.args || [] };
   }
   function encoded(value) {
-    return record4(value) && record4(value.packet) && Array.isArray(value.transfer);
+    return record5(value) && record5(value.packet) && Array.isArray(value.transfer);
   }
   function workerMain(port = globalThis, libraries = runtimeLibraries()) {
     let core = null, queue = Promise.resolve(), sequence = 0, wire = null, running = false, initialized = false;
@@ -32121,19 +32284,21 @@ var VFEngine;
     let soundSerial = 0, eventSerial = 0, worldRevision = null, freshPublication = false;
     const mountSchemas = new MountSchemas(libraries.VFComponents.weapons);
     const publicationCache = new PublicationCache(), trajectoryWriter = new TrajectoryFrameWriter();
+    let assetRegistry = null;
+    const definitions = () => assetRegistry ??= new AssetRegistry();
     const world = () => {
       if (!core) throw Error("Simulation has not initialized.");
       return core;
     };
     function rememberEvent(event) {
-      if (record4(event) && event.id && !eventSeen.has(event.id)) {
+      if (record5(event) && event.id && !eventSeen.has(event.id)) {
         eventSeen.add(event.id);
         critical.set(event.id, { serial: ++eventSerial, event });
       }
     }
     function snapshot() {
-      const engine = world(), retained = transport === "retained-v1" || transport === "lanes-v1" || transport === "packed-v1", retainContainers = retained || transport.startsWith("legacy") && !freshPublication;
-      wire ??= (transport.startsWith("legacy") ? libraries.VFFrameWire : libraries.VFEngine.FramePacket).encoder({ omitUndefined: true, presentationOnly: ["projection-v1", "numeric-v1", "retained-v1", "lanes-v1", "packed-v1"].includes(transport), numericCache: transport === "numeric-v1" || retained, retained, scalarLanes: transport === "lanes-v1" || transport === "packed-v1", lazyRecords: transport !== "legacy-eager", compactBuffers: retainContainers });
+      const engine = world(), assetMode = transport === "assets-v1", packed = transport === "packed-v1" || assetMode, retained = transport === "retained-v1" || transport === "lanes-v1" || packed, retainContainers = retained || transport.startsWith("legacy") && !freshPublication;
+      wire ??= (transport.startsWith("legacy") ? libraries.VFFrameWire : libraries.VFEngine.FramePacket).encoder({ omitUndefined: true, presentationOnly: ["projection-v1", "numeric-v1", "retained-v1", "lanes-v1", "packed-v1", "assets-v1"].includes(transport), numericCache: transport === "numeric-v1" || retained, retained, scalarLanes: transport === "lanes-v1" || packed, lazyRecords: transport !== "legacy-eager", compactBuffers: retainContainers, ...assetMode ? { external: (value) => definitions().lookup(value) } : {} });
       const state = engine.state();
       for (const key of Object.keys(view)) if (!["physics", "execution", "presentation"].includes(key) && !Object.hasOwn(state, key)) delete view[key];
       for (const [key, value] of Object.entries(state)) if (!["camera", "selected", "mode", "paused"].includes(key)) view[key] = value;
@@ -32146,6 +32311,7 @@ var VFEngine;
         mountSchemas.reset();
         publicationCache.reset();
         trajectoryWriter.reset();
+        assetRegistry?.reset();
         critical.clear();
         eventSeen.clear();
         reset = true;
@@ -32160,10 +32326,19 @@ var VFEngine;
       for (const id of eventSeen) if (!recent.has(id) && !critical.has(id)) eventSeen.delete(id);
       presentation.committed = Array.from(critical.values(), (row) => row.event);
       const published = retainContainers ? publicationCache.publish(presentation) : presentation;
-      if (transport === "packed-v1") published.projectiles = trajectoryWriter.write(presentation.projectiles);
+      if (packed) published.projectiles = trajectoryWriter.write(presentation.projectiles);
       view.presentation = published;
-      const encodeAt = performance.now(), frame = wire.encode(view), encodedAt = performance.now();
-      frame.metadata = { reset, eventSerial, damage: presentation.damage, publication: { readMs: encodeAt - readAt, encodeMs: encodedAt - encodeAt }, transport: { ...wire.status(), containerStorage: retainContainers ? "retained" : "fresh", recordsCreated: frame.packet.created?.length, recordsRemoved: frame.packet.removed?.length, ...transport === "packed-v1" ? { trajectory: trajectoryWriter.status() } : {}, numericBytes: frame.packet.count * 8, transferredBytes: frame.transfer.reduce((n, b) => n + b.byteLength, 0) }, sounds: sounds.splice(0) };
+      const encodeAt = performance.now();
+      const assets = assetMode ? definitions().prepare(view, presentation, { lookup: (value) => wire.lookup(value), externalReferences: () => wire.externalReferences() }) : void 0;
+      const frame = wire.encode(view);
+      if (assetMode) {
+        const graph = frame.packet;
+        const packet = { version: 5, generation: graph.generation, frame: graph.frame, numbers: graph.numbers, count: graph.count, graph, ...assets ? { assets: assets.packet } : {}, created: graph.created, removed: graph.removed };
+        frame.packet = packet;
+        if (assets) frame.transfer.push(...assets.transfer);
+      }
+      const encodedAt = performance.now();
+      frame.metadata = { reset, eventSerial, damage: presentation.damage, publication: { readMs: encodeAt - readAt, encodeMs: encodedAt - encodeAt }, transport: { ...wire.status(), ...assetMode ? { version: 5, assets: { ...definitions().status(), published: !!assets, numericBytes: assets ? assets.packet.count * 8 : 0 } } : {}, containerStorage: retainContainers ? "retained" : "fresh", recordsCreated: frame.packet.created?.length, recordsRemoved: frame.packet.removed?.length, ...packed ? { trajectory: trajectoryWriter.status() } : {}, numericBytes: frame.packet.count * 8, transferredBytes: frame.transfer.reduce((n, b) => n + b.byteLength, 0) }, sounds: sounds.splice(0) };
       return frame;
     }
     function publish() {
@@ -32204,6 +32379,8 @@ var VFEngine;
         mountSchemas.reset();
         publicationCache.reset();
         trajectoryWriter.reset();
+        assetRegistry?.reset();
+        assetRegistry = null;
         critical.clear();
         eventSeen.clear();
         sounds.length = 0;
@@ -32218,13 +32395,13 @@ var VFEngine;
         if (initialized) throw Error("Simulation is already initialized.");
         initialized = true;
         const host = libraries.VFSimulationHost.create(args[0]), requested = new URLSearchParams(host.search).get("transport");
-        transport = ["legacy-eager", "projection-v1", "numeric-v1", "retained-v1", "lanes-v1", "packed-v1"].includes(requested || "") ? requested : ["packet", "packet-v2", "packet-v3"].includes(requested || "") ? "packet-v3" : "legacy";
+        transport = ["legacy-eager", "projection-v1", "numeric-v1", "retained-v1", "lanes-v1", "packed-v1", "assets-v1"].includes(requested || "") ? requested : ["packet", "packet-v2", "packet-v3"].includes(requested || "") ? "packet-v3" : "legacy";
         freshPublication = new URLSearchParams(host.search).get("publication") === "fresh";
         host.view = (name, args2) => {
           if (name === "queueFleetFailure") rememberEvent(args2[0]);
         };
         host.sound = (event) => {
-          if (!record4(event)) throw Error("Invalid presentation sound.");
+          if (!record5(event)) throw Error("Invalid presentation sound.");
           if (sounds.length === 512) sounds.shift();
           sounds.push({ ...event, serial: ++soundSerial });
         };
@@ -32282,8 +32459,9 @@ var VFEngine;
       return engine.call(method, args);
     }
     port.onmessage = ({ data }) => {
-      if (record4(data) && data.release instanceof ArrayBuffer) {
+      if (record5(data) && data.release instanceof ArrayBuffer) {
         wire?.recycle(data.release);
+        if (data.releaseAssets instanceof ArrayBuffer) assetRegistry?.recycle(data.releaseAssets);
         if (data.frameCredit) inFlight = Math.max(0, inFlight - 1);
         if (Number.isSafeInteger(data.eventsAck)) {
           for (const [id, row] of critical) if (row.serial <= data.eventsAck) critical.delete(id);
@@ -32296,7 +32474,7 @@ var VFEngine;
           if (encoded(value)) port.postMessage({ id: message.id, value: { packet: value.packet, metadata: value.metadata } }, value.transfer);
           else port.postMessage({ id: message.id, value });
         } catch (error) {
-          port.postMessage({ id: record4(data) ? data.id : void 0, error: fault(error) });
+          port.postMessage({ id: record5(data) ? data.id : void 0, error: fault(error) });
         }
       });
     };
@@ -32383,9 +32561,9 @@ var VFEngine;
   }
 
   // engine/rpc-client.ts
-  var record5 = (value) => !!value && typeof value === "object";
+  var record6 = (value) => !!value && typeof value === "object";
   function remoteError(value) {
-    if (!record5(value) || typeof value.message !== "string") return Error("Invalid simulation error response.");
+    if (!record6(value) || typeof value.message !== "string") return Error("Invalid simulation error response.");
     const error = Error(value.message);
     if (typeof value.stack === "string") error.stack = value.stack;
     return error;
@@ -32422,7 +32600,7 @@ var VFEngine;
     receive(value) {
       if (this.closed || this.failure) return;
       try {
-        if (!record5(value)) throw Error("Invalid simulation response.");
+        if (!record6(value)) throw Error("Invalid simulation response.");
         if (value.type === "frame") {
           this.callbacks.frame(value);
           return;
@@ -32605,8 +32783,8 @@ var VFEngine;
   if(execution==='main'){const channel=new MessageChannel();worker=channel.port1;shutdown=workerMain(channel.port2);}
   const viewPrograms=new URLSearchParams(options.search??location.search).get('view')==='schema-v1';
   const decoders={legacy:VFFrameWire.decoder(),packet:new VFEngine.ViewStore({programs:viewPrograms})};let closed=false,initializing=true,lastMetadata={};
-  const release=(packet,frameCredit)=>{if(!closed)worker.postMessage({release:packet.numbers,frameCredit,eventsAck:lastMetadata.eventSerial},[packet.numbers]);};
-  function decode(packet,metadata,frameCredit=false){lastMetadata=metadata||{};const compact=packet.version===2||packet.version===3||packet.version===4;if(lastMetadata.reset&&!compact)decoders.legacy.reset();options.onBeforeFrame?.(lastMetadata);const at=performance.now(),state=(compact?decoders.packet:decoders.legacy).apply(packet);lastMetadata.decodeMs=performance.now()-at;if(viewPrograms)lastMetadata.viewPrograms=compact?decoders.packet.status().programs:{backend:'legacy'};release(packet,frameCredit);return state;}
+  const release=(packet,frameCredit)=>{if(!closed){const assets=packet.version===5?packet.assets?.numbers:undefined;worker.postMessage({release:packet.numbers,...(assets?{releaseAssets:assets}:{}),frameCredit,eventsAck:lastMetadata.eventSerial},[packet.numbers,...(assets?[assets]:[])]);}};
+  function decode(packet,metadata,frameCredit=false){lastMetadata=metadata||{};const compact=packet.version===2||packet.version===3||packet.version===4||packet.version===5;if(lastMetadata.reset&&!compact)decoders.legacy.reset();options.onBeforeFrame?.(lastMetadata);const at=performance.now(),state=(compact?decoders.packet:decoders.legacy).apply(packet);lastMetadata.decodeMs=performance.now()-at;if(viewPrograms)lastMetadata.viewPrograms=compact?decoders.packet.status().programs:{backend:'legacy'};release(packet,frameCredit);return state;}
   const rpc=new VFEngine.RpcClient(worker,{
    decode:value=>value?.packet?decode(value.packet,value.metadata):value,
    frame:data=>{const state=decode(data.packet,data.metadata,true);options.onFrame?.(state,{...data.metadata,sent:data.sent,received:performance.timeOrigin+performance.now()});},
