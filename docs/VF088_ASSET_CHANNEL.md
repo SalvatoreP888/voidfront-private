@@ -28,6 +28,33 @@ completion: compact actor records and further consumer migration remain.
 Save format 3, `fleet-warfare-v1`, historical rules and Rapier 0.21.0 remain.
 No combat arithmetic, order, cadence, actor count or projectile is removed.
 
+## Paired performance evidence
+
+Five fresh-page comparisons load the same paid 1,024-ship checkpoint into the
+same-build `packed-v1` control and `assets-v1` candidate. All ten complete saved
+futures, RNG states and solver states match. The candidate actually uses the
+version-5 namespace; metadata includes publications, skipped unchanged snapshots,
+active assets, hot records and transferred bytes.
+
+Raw snapshot round-trip median is 329.7 ms for the control and 195.6 ms for
+the candidate; combined p95 is 1,798.6 and 868.5 ms. Each pair has a lower raw
+candidate snapshot median. Calibration spread is 302.7% against the unchanged
+18% limit. These timings do not establish a CPU speedup, causal regression or
+budget pass. All samples and outliers remain in the package.
+
+The candidate retains more heap in all five pairs: 398,528–1,644,256 worker
+bytes and 74,632–600,420 main-VM bytes. The separate registry has an ownership
+cost, and moving records out of a hot graph does not remove those records from
+the whole game. The main VM also retains a paused source world. These are scoped
+post-GC measurements, not the whole-game memory qualification.
+
+The opening hot graph has 50,895 records instead of 61,911. At the final damaged
+checkpoint it has 71,314 instead of 81,537, plus 15,329 cold records. The latter
+includes anchors awaiting committed-reference retirement. Combat creates and
+retires definitions, so those sampled damaged frames still publish asset deltas.
+Unchanged paused/movement-only definitions can skip publication; no claim is made
+that every combat frame skips the registry. The default remains unchanged.
+
 ## Verification status
 
 Targeted codec and registry regressions pass 812 and 207 frames respectively.
@@ -65,3 +92,42 @@ Earlier source reviews and rejected experiments remain in
 [VF-087](VF087_PUBLICATION_RESEARCH.md). External performance claims do not
 qualify Voidfront. Cloud software measurements cannot qualify the named Core
 i5-1135G7/Iris Xe/native-1080p target.
+
+## Reproduction and remaining work
+
+Install pinned dependencies and build both distributions, then run one suite
+or benchmark at a time with unchanged production inputs:
+
+```sh
+PUPPETEER_SKIP_DOWNLOAD=1 npm ci --prefix tools
+python3 tools/build_monolith.py --manifest tools/build_manifest.json
+node tools/serve.mjs 8742
+```
+
+From another terminal:
+
+```sh
+node tools/regress_asset_references.cjs
+node tools/regress_asset_registry.cjs
+CHROME_BIN=/usr/bin/chromium VF_RULES_FORMAT=3 VF_PAIR_CASES=packed,assets VF_FLEET_SHIPS=1024 VF_PAIR_RUNS=5 VF_PAIR_TICKS=30 VF_EVIDENCE_DIR=_scratch/vf088/paired node tools/benchmark_engine_pairs.mjs
+CHROME_BIN=/usr/bin/chromium node tools/run_tests.mjs engine
+CHROME_BIN=/usr/bin/chromium VF_RULES_FORMAT=3 VF_FLEET_TRANSPORT=assets-v1 VF_APP_PATH='?transport=assets-v1' VF_LIFECYCLE_CACHED_INSPECTION=1 VF_TEST_EXECUTION=worker VF_EVIDENCE_DIR=_scratch/vf088/lifecycle-worker node tools/regress_engine_lifecycle.mjs
+```
+
+The fallback lifecycle adds `VF_LIFECYCLE_EXECUTION=main` and a separate output
+directory. Keep legacy transport available as rollback. Minimal actor/material
+transport, further consumer migration, the internal core/data work, qualified
+rendering, native reference-device budgets and final sustained runs remain open.
+
+## Initial verification attempt
+
+The first full engine run passes 67/68 checks. `engine-trajectory-pixels`
+times out during fresh-page navigation before it compares images. The cause
+is unconfirmed. Host snapshots show no OOM kill or process-limit denial;
+the original attempt, full profile and diagnostics are retained.
+
+The image harness now uses the repository's existing isolated browser-context
+helper and closes each context after use. This gives heavy image worlds
+explicit renderer/resource ownership, matching the harness's documented Chrome
+resource-exhaustion precaution. Production inputs and images are unchanged.
+A complete fresh suite, rather than only the failed step, must pass before merge.

@@ -1,17 +1,17 @@
 // Isolated render worlds; simultaneous pages are correctness-only, never timing.
 import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';
-import {launchBrowser,openAppPage,gotoApp,waitAppReady,resolveBaseUrl} from './harness.mjs';
+import {launchBrowser,openIsolatedSample,gotoApp,waitAppReady,resolveBaseUrl} from './harness.mjs';
 import {prepareFleetBattle} from './fleet_warfare_fixture.mjs';import {sourceManifest,sha256} from './engine_evidence.mjs';
 const transports=process.env.VF_PIXEL_TRANSPORTS?.split(',')||['lanes-v1','packed-v1'],publications=process.env.VF_PIXEL_PUBLICATIONS?.split(',')||['default','default'];assert.equal(transports.length,2);assert.equal(publications.length,2);assert(publications.every(v=>['default','fresh'].includes(v)));
 const views=process.env.VF_PIXEL_VIEWS?.split(',')||['generic','generic'];assert.equal(views.length,2);assert(views.every(v=>['generic','schema-v1'].includes(v)));
 const out=process.env.VF_EVIDENCE_DIR||'_scratch/vf078/trajectory-pixels';fs.mkdirSync(out,{recursive:true});
 const {browser}=await launchBrowser([],{protocolTimeout:600000}),report={provenance:sourceManifest(),transports,publications,views,label:'Isolated native Canvas worlds at identical live projectile ticks; correctness only',cases:[],complete:false};
 async function open(transport='legacy',publication='default',view='generic'){
- const {page,errors}=await openAppPage(browser);await page.setViewport({width:1280,height:800});await page.evaluateOnNewDocument(()=>{requestAnimationFrame=()=>0;});const url=new URL(resolveBaseUrl());url.searchParams.set('execution','sync');url.searchParams.set('transport',transport);if(publication==='fresh')url.searchParams.set('publication','fresh');if(view==='schema-v1')url.searchParams.set('view',view);await gotoApp(page,url.href);await waitAppReady(page);return{page,errors};
+ const errors=[],{context,page}=await openIsolatedSample(browser,errors);await page.evaluateOnNewDocument(()=>{requestAnimationFrame=()=>0;});const url=new URL(resolveBaseUrl());url.searchParams.set('execution','sync');url.searchParams.set('transport',transport);if(publication==='fresh')url.searchParams.set('publication','fresh');if(view==='schema-v1')url.searchParams.set('view',view);await gotoApp(page,url.href);await waitAppReady(page);return{context,page,errors};
 }
 try{
  for(const kind of ['mixed','ordnance']){
-  const setup=await open(),fixture=await setup.page.evaluate(prepareFleetBattle,{size:256,kind}),save=await setup.page.evaluate(async()=>{vf().__test.step(20);return vf().__v3.capture();});assert.deepEqual(setup.errors,[]);await setup.page.close();
+  const setup=await open(),fixture=await setup.page.evaluate(prepareFleetBattle,{size:256,kind}),save=await setup.page.evaluate(async()=>{vf().__test.step(20);return vf().__v3.capture();});assert.deepEqual(setup.errors,[]);await setup.context.close();
   const worlds=[];
   for(let i=0;i<transports.length;i++){
    const transport=transports[i],publication=publications[i],view=views[i],world=await open(transport,publication,view);world.transport=transport;world.label=(publication==='default'?transport:transport+'-'+publication)+'-'+view;await world.page.evaluate(async save=>{
@@ -39,7 +39,7 @@ try{
    }
    report.cases.push({kind,ticks,bookmark,arms});assert.equal(arms[1].stateSHA256,arms[0].stateSHA256,'Matched full saves include RNG and solver state.');assert.deepEqual(arms[1].draws,arms[0].draws);assert.deepEqual(arms[1].images,arms[0].images,kind+' full live trajectory pixels differ');console.log('PASS '+kind+' tick '+arms[0].tick+': '+arms[0].activeSamples+' active, '+arms[0].terminals+' consumed traces; identical full images in isolated render worlds');
   }
-  for(const world of worlds){assert.deepEqual(world.errors,[]);await world.page.close();}
+  for(const world of worlds){assert.deepEqual(world.errors,[]);await world.context.close();}
  }
  assert(report.cases.some(row=>new Set(row.arms[0].images).size>1),'Fractional presentation visibly moves.');assert(report.cases.some(row=>row.arms[0].draws.some(draw=>draw.terminal>0)),'Consumed traces are visibly drawn.');report.complete=true;
 }catch(error){report.failure=error.stack;throw error;}
