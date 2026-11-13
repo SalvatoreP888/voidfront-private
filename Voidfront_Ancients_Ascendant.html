@@ -13812,7 +13812,7 @@ var VFEngine = (() => {
             const codes = block.map(code);
             layout = { id: this.layouts.size + 1, keys: block, codes, fields: new Set(block) };
             this.layouts.set(shape, layout);
-            this.definitions.push([layout.id, codes]);
+            this.definitions.push([layout.id, [...codes]]);
           }
           layouts.push(layout);
         }

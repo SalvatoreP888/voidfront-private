@@ -24,7 +24,7 @@ export class NumericLayouts {
   const signature=JSON.stringify(keys);let record=this.records.get(signature);
   if(!record){
    const layouts:NumericLayout[]=[];
-   for(let offset=0;offset<keys.length;offset+=32){const block=keys.slice(offset,offset+32),shape=JSON.stringify(block);let layout=this.layouts.get(shape);if(!layout){const codes=block.map(code);layout={id:this.layouts.size+1,keys:block,codes,fields:new Set(block)};this.layouts.set(shape,layout);this.definitions.push([layout.id,codes]);}layouts.push(layout);}
+   for(let offset=0;offset<keys.length;offset+=32){const block=keys.slice(offset,offset+32),shape=JSON.stringify(block);let layout=this.layouts.get(shape);if(!layout){const codes=block.map(code);layout={id:this.layouts.size+1,keys:block,codes,fields:new Set(block)};this.layouts.set(shape,layout);this.definitions.push([layout.id,[...codes]]);}layouts.push(layout);}
    record={layouts,fields:new Set(keys)};this.records.set(signature,record);
   }
   return{blocks:record.layouts.map(layout=>({layout,values:new Float64Array(layout.keys.length),kinds:new Uint8Array(layout.keys.length)})),fields:record.fields};

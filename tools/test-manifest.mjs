@@ -257,6 +257,7 @@ const engine = [
   browser('engine-view-retained','tools/regress_worker_execution.mjs',{env:{VF_RULES_FORMAT:'3',VF_APP_PATH:'?transport=retained-v1'}}),
   browser('engine-worker-lanes','tools/regress_simulation_worker.mjs',{env:{VF_RULES_FORMAT:'3',VF_FLEET_TRANSPORT:'lanes-v1'}}),
   browser('engine-view-lanes','tools/regress_worker_execution.mjs',{env:{VF_RULES_FORMAT:'3',VF_APP_PATH:'?transport=lanes-v1'}}),
+  browser('engine-lane-graphs','tools/regress_lane_views.mjs',{env:{VF_RULES_FORMAT:'3'}}),
   browser('engine-oracle','tools/regress_engine_oracle.mjs',{env:{VF_RULES_FORMAT:'3'}}),
   'simulation-worker','worker-execution','battle-workspace','fleet-portable',
 ];

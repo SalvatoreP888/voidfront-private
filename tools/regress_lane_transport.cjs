@@ -36,5 +36,6 @@ assert(encoders[1].status().scalarColumns<32,'Batched records do not retain a bi
 const bad=(edit)=>{const e=W.encoder(),d=W.decoder(),f=e.encode({a:1,b:2}),p=structuredClone(f.packet,{transfer:f.transfer});edit(p);assert.throws(()=>d.apply(p));};
 bad(p=>p.schemas=[]);bad(p=>p.schemas[0][0]=0);bad(p=>p.schemas[0][1].push(p.schemas[0][1][0]));
 bad(p=>{new Float64Array(p.numbers)[2]=8;});bad(p=>{new Float64Array(p.numbers)[3]=1;});bad(p=>p.count=4);
+const owned=W.encoder(),ownedDecoder=W.decoder(),source={a:1},first=owned.encode(source),copy=structuredClone(first.packet,{transfer:first.transfer});ownedDecoder.apply(copy);first.packet.schemas[0][1][0]=999999;source.a='text';const second=owned.encode(source);assert.equal(ownedDecoder.apply(structuredClone(second.packet,{transfer:second.transfer})).a,'text','A returned schema never aliases the encoder private program.');
 encoders.forEach(e=>e.reset());decoders.forEach(d=>d.reset());send();assert.equal(decoders[1].status().version,4);
 console.log('PASS numeric lanes: historical contracts, 1600 differential views, 32-bit masks, type/presence changes, material, churn, reset and invalid packets');
