@@ -19,6 +19,14 @@ Then restore private sources into the expected ignored prefix:
 node tools/experiments/vf090-projectile-records/bootstrap.mjs
 ```
 
+The paired harness also needs the independent frozen oracle. In a fresh clone,
+prepare it once without editing any reference:
+
+```sh
+mkdir -p _scratch/vf074/oracle
+git archive aeb706cfe7e7d76f2c8e523bd017262df9c926ba | tar -x -C _scratch/vf074/oracle
+```
+
 Existing results are never overwritten. Measured originals remain intact;
 `.replay.mjs`/`.replay.cjs` copies normalize only the known quoted full-game paths,
 with both hashes recorded in `REPLAY_COPIES.json`. Read the two restored README
