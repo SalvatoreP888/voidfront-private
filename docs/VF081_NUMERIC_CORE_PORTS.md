@@ -56,8 +56,36 @@ All four complete factory bodies and their free dependencies match the
 preceding build after strict type erasure. Existing targeted checks pass:
 29 rigid-body/routed-system checks, 830 material-budget/obstruction/failure
 checks, 93 planner/manual-order/withdrawal/balance checks and 480 salvo/save
-validation bounds. Final roster, distribution and lifecycle verification is
-recorded separately before merge.
+validation bounds.
+
+## Final verification
+
+The 47-step engine inventory passes on implementation
+`3952285d47ab74ba54a678d00145afa39bbf92bf`. The default and explicitly selected
+packed workers match the frozen roster: 26 factions, 226 stock designs and two
+custom designs, including complete saved futures, solver state and RNG.
+Historical schema-3 rigid and schema-2 legacy archives preserve full load,
+continuation, RNG and rendered pixels in both distributions.
+
+Both default-transport lifecycle runs finish 20 start/load/refit/trial/disposal
+cycles with zero MemLab leak clusters and no browser errors. Worker execution
+retains one worker; fallback retains none. Main V8 used heap after GC is
+13.81 → 14.53 MiB (14.12 after reset) for worker execution and
+22.56 → 23.71 MiB (22.13 after reset) for fallback. These small-fixture values
+exclude complete external buffer/WASM storage and textures.
+
+The first engine attempt hit the unchanged 90-second navigation timeout when
+starting the offline standalone fallback. Its other standalone case passed.
+The identical portable test passed in isolation, then all 47 checks passed in
+a complete repeat with identical production inputs. No timeout, quality or
+source change was used to obtain the pass. The initial failed profile remains
+in the package; no reproducible application failure was established.
+
+Core verification passes 77 of 78 checks, with only the inherited Rust custom
+metadata mismatch. All nine historical embeds remain unchanged and rebuilt
+executable sections match. No binary or historical golden was repinned.
+Trace/profiling storage checks pass. Exact hashes, commands, attempts and
+results are in [VF081_CORE_RESULTS.json](evidence/VF081_CORE_RESULTS.json).
 
 ## Limits
 
@@ -84,7 +112,25 @@ node tools/regress_living_core.mjs
 node tools/regress_layered_damage.cjs
 node tools/regress_fleet_tactics.cjs
 node tools/regress_fleet_save_timing.cjs
+CHROME_BIN=/usr/bin/chromium node tools/run_tests.mjs engine
+CHROME_BIN=/usr/bin/chromium VF_RULES_FORMAT=3 VF_FLEET_TRANSPORT=packed-v1 \
+  VF_EVIDENCE_DIR=_scratch/vf081/reproduced-oracle node tools/regress_engine_oracle.mjs
+CHROME_BIN=/usr/bin/chromium VF_RULES_FORMAT=3 VF_FLEET_TRANSPORT=legacy \
+  VF_EVIDENCE_DIR=_scratch/vf081/reproduced-worker node tools/regress_engine_lifecycle.mjs
+CHROME_BIN=/usr/bin/chromium VF_RULES_FORMAT=3 VF_FLEET_TRANSPORT=legacy \
+  VF_LIFECYCLE_EXECUTION=main VF_EVIDENCE_DIR=_scratch/vf081/reproduced-main \
+  node tools/regress_engine_lifecycle.mjs
+CHROME_BIN=/usr/bin/chromium node tools/run_tests.mjs core
+CHROME_BIN=/usr/bin/chromium node tools/run_tests.mjs performanceTools
 ```
+
+Direct browser scripts use the modular server (`node tools/serve.mjs 8742`).
+For the archive comparison, run `VF_TEST_EXECUTION=sync node
+tools/regress_clean_archives.mjs`; standalone uses a root server
+(`VF_SERVE_ROOT=. node tools/serve.mjs 8745`) and
+`VF_BASE_URL=http://127.0.0.1:8745/ VF_APP_PATH=Voidfront_Ancients_Ascendant.html
+VF_TEST_EXECUTION=sync node tools/regress_clean_archives.mjs`. Start servers
+in separate terminals. Full profiles own their servers automatically.
 
 Run one suite at a time. Generated scripts, maps and standalone are rebuilt
 from maintained sources. Reverting this milestone restores the preceding
