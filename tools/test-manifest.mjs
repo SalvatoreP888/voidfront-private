@@ -280,7 +280,7 @@ const engine = [
   browser('engine-schema-pixels','tools/regress_trajectory_pixels.mjs',{env:{VF_RULES_FORMAT:'3',VF_PIXEL_TRANSPORTS:'packed-v1,packed-v1',VF_PIXEL_VIEWS:'generic,schema-v1'}}),
   browser('engine-schema-view','tools/regress_worker_execution.mjs',{env:{VF_RULES_FORMAT:'3',VF_APP_PATH:'?transport=packed-v1&view=schema-v1'}}),
   browser('engine-schema-standalone','tools/regress_worker_execution.mjs',{app:'standalone',env:{VF_RULES_FORMAT:'3',VF_APP_PATH:'Voidfront_Ancients_Ascendant.html?transport=packed-v1&view=schema-v1'}}),
-  browser('engine-schema-portable','tools/regress_fleet_portable.mjs',{env:{VF_RULES_FORMAT:'3',VF_FLEET_TRANSPORT:'packed-v1',VF_VIEW_PROGRAMS:'schema-v1'}}),
+  browser('engine-schema-portable','tools/regress_fleet_portable.mjs',{env:{VF_RULES_FORMAT:'3',VF_FLEET_TRANSPORT:'packed-v1',VF_VIEW_PROGRAMS:'schema-v1',VF_TEST_EXECUTION:'worker'}}),
   browser('engine-schema-csp','tools/regress_view_csp.mjs',{env:{VF_RULES_FORMAT:'3'}}),
   browser('engine-oracle','tools/regress_engine_oracle.mjs',{env:{VF_RULES_FORMAT:'3'}}),
   'simulation-worker','worker-execution','battle-workspace','fleet-portable',

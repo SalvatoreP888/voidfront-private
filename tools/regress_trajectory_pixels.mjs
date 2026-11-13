@@ -23,7 +23,7 @@ try{
   }
   for(const ticks of [1,39,60]){
    for(const world of worlds)await world.page.evaluate(n=>vf().__execution.advance(n),ticks);
-   const bookmark=await worlds[0].page.evaluate(()=>{const traces=__trajectoryFrame.presentation.projectiles,t=traces.terminal[0],p=t?t.row.points.at(-1):(traces.rows.find(([p])=>!p.fighterRound)||traces.rows[0])?.[0];if(!p)throw Error('Require an actual trajectory.');return{x:p.x,y:p.y,z:180};});
+   const bookmark=await worlds[0].page.evaluate(()=>{const traces=__trajectoryFrame.presentation.projectiles,t=traces.terminal[0];let p;if(t){if(traces.format==='trace-f64-v1'){if(!Number.isSafeInteger(t.row.count)||t.row.count<1)throw Error('Require an actual packed terminal point.');const index=(t.row.count-1)*5;p={x:t.row.points[index+1],y:t.row.points[index+2]};}else p=t.row.points.at(-1);}else p=(traces.rows.find(([p])=>!p.fighterRound)||traces.rows[0])?.[0];if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y))throw Error('Require an actual trajectory.');return{x:p.x,y:p.y,z:180};});
    const arms=[];
    for(const world of worlds){
     const row=await world.page.evaluate(async bookmark=>{
