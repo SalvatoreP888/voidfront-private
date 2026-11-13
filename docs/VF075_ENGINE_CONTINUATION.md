@@ -94,8 +94,10 @@ interpolation, input and live-frame checks supply separate evidence.
 
 ## Measurements and decisions
 
-The final live software diagnostics use acknowledged authoritative ticks. These
-are complete game-callback intervals, **not measured display presentation**:
+The first live software diagnostics used a 1920×1080 window with a **1610×930
+battle canvas beside the HUD**, at 1:1 backing resolution. They use acknowledged
+authoritative ticks. These are complete game-callback intervals, **not measured
+display presentation or full-canvas 1080p qualification**:
 
 | Workload | Wall seconds | Physical ticks / wall second | Callback p95 ms | Callback max ms |
 | --- | ---: | ---: | ---: | ---: |
@@ -109,7 +111,32 @@ reported game errors and finite sampled motion. Both endurance windows exceed
 15 minutes; both fail real-time progress and frame pacing. The long callback
 and sampling gaps remain in the raw results. Their cause is not established by
 the timing data alone. No sample deletion, speed substitution or adaptive
-resolution is used to make these native-1080p/high-quality diagnostics pass.
+resolution is used to make these windowed/high-quality diagnostics pass.
+The follow-up native-canvas records are separate. Qualification mode now
+requires an actual 1920×1080 backing/CSS canvas, origin-aligned and visible at
+DPR 1 and full render resolution, rather than inferring that from window size.
+It also enables display tracing; `VF_HEADED=1` supports headed collection on the
+reference machine. Missing display feedback still cannot pass.
+
+The initial full-canvas setup attempt stalled in the headless fullscreen API
+before timing began and is retained as failed/incomplete evidence. The verified
+path exercises the game's Expand fallback and Cinema controls, then asserts
+the actual canvas dimensions and bounds. Trace events stream to disk and are
+summarized after the measurement window, avoiding a retained graph of trace
+objects in the controller. Stream/JSON/statistics and CDP failure-cleanup tests
+pass in the separate `performanceTools` profile.
+
+| Actual 1920×1080 canvas, DPR 1 | Wall seconds | Physical ticks / wall second | Callback p95 ms |
+| --- | ---: | ---: | ---: |
+| 1,024 opening | 15.99 | 2.00 | 183.3 |
+| 1,024 after 600 paid damage ticks | 15.41 | 2.92 | 200.0 |
+| 1,024 with streamed tracing | 15.40 | 2.47 | 150.0 |
+
+All three pass the canvas size/bounds gate and have no reported game errors;
+all fail performance. The trace contains 126,787 events and compositor feedback,
+which does not qualify a physical display or the named GPU in headless software.
+These tool follow-ups change no game inputs: the product remains covered by the
+26-suite engine gate, with separate trace-tool and native-browser verification.
 
 Earlier `paired-projection` and `paired-numeric` runs each performed six
 replicates with exact full saved-future checks. Their timings are **excluded
@@ -178,14 +205,19 @@ VF_PAIR_CASES=legacy,control VF_PAIR_RUNS=6 VF_PAIR_TICKS=30 VF_EVIDENCE_DIR=_sc
 VF_WORKER_TICKS=120 VF_EVIDENCE_DIR=_scratch/vf075/profile-final node tools/profile_fleet_worker.mjs
 node tools/analyze_engine_profile.mjs _scratch/vf075/profile-final
 VF_EVIDENCE_DIR=_scratch/vf075/performance-final node tools/run_engine_performance.mjs diagnostic
+VF_FLEET_NATIVE_CANVAS=1 VF_PERF_CASES=scale-1024,damaged-1024,trace-1024 VF_EVIDENCE_DIR=_scratch/vf075/native-verified node tools/run_engine_performance.mjs diagnostic
 VF_EVIDENCE_DIR=_scratch/vf075/stability-final node tools/run_engine_performance.mjs stability
+node tools/run_tests.mjs performanceTools
 node tools/report_engine_continuation.mjs
 node tools/package_engine_continuation.mjs
 ```
 
 Run suites sequentially and use new evidence directories when retaining an
 earlier attempt. `qualification` mode provides the three five-minute fixture
-runs for actual reference hardware; running it in the cloud does not qualify
+runs with native-canvas assertions and tracing. On the reference machine use
+`VF_HEADED=1 VF_HARDWARE=1` for headed collection without the software-rendering
+override; that mode has not been validated on the named device here. Running
+qualification in the cloud does not qualify
 that hardware. Full capture, exact continuation and the frame budget must all
 pass before a new default can replace legacy transport.
 

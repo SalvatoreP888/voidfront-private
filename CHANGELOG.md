@@ -37,6 +37,11 @@
   failed progress/frame budgets. Reject final timing comparisons whose CPU
   calibration and identical-build controls exceed tolerance. Publish the
   verification package and remaining limits without a speedup/60-FPS claim.
+- Distinguish the 1080p window from its HUD-sized battle canvas. Add full
+  1920×1080 canvas/bounds checks, a headed collection option, streamed traces
+  and trace failure-cleanup tests. Preserve the failed headless fullscreen
+  setup and complete separate native-canvas opening/damaged/trace diagnostics;
+  their simulation and frame budgets still fail.
 
 ## 2026-11-12 — Engine headroom foundations (VF-074)
 

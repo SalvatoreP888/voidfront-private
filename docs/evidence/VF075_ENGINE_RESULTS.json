@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "createdAt": "2026-11-12T23:39:45.614Z",
+  "createdAt": "2026-11-12T23:59:50.080Z",
   "oracle": "aeb706cfe7e7d76f2c8e523bd017262df9c926ba",
-  "candidateCommit": "936248a6adf1ddc2acd9642c11a9371d544a30bc",
+  "candidateCommit": "d6df01b27d8322b4149a58e968cc86d1c6c54256",
   "status": "Verified engine continuation; the complete performance contract remains unmet",
   "fullPerformanceContractMet": false,
   "referenceHardwareQualified": false,
@@ -240,6 +240,17 @@
         {
           "id": "rust-kernel-build",
           "result": "failed"
+        }
+      ]
+    },
+    "performanceTools": {
+      "file": "_scratch/vf059/test-runs/2026-11-12T23-48-06-425Z-282353/run.json",
+      "sha256": "bcfd874c8616e982c984a73390f3cd9b7b3f9edc32d8c642df7f5e41faed4804",
+      "result": "passed",
+      "steps": [
+        {
+          "id": "trace-storage",
+          "result": "passed"
         }
       ]
     },
@@ -945,6 +956,12 @@
         },
         "commit": "328c8537b0e73ea8bd10e4a2ded0e4d035496e71",
         "instrumented": false,
+        "viewport": {
+          "width": 1920,
+          "height": 1080,
+          "deviceScaleFactor": 1
+        },
+        "nativeCanvasRequested": false,
         "failure": null,
         "cases": [
           {
@@ -1061,6 +1078,21 @@
                 "publicationLagUpperBoundTicks": 2
               }
             },
+            "initialResolution": {
+              "width": 1610,
+              "height": 930,
+              "cssWidth": 1610,
+              "cssHeight": 930,
+              "dpr": 1
+            },
+            "finalResolution": {
+              "width": 1610,
+              "height": 930,
+              "cssWidth": 1610,
+              "cssHeight": 930,
+              "dpr": 1
+            },
+            "nativeCanvasPass": false,
             "physicalTicksPerWallSecond": 60.004665136206654,
             "publishedPhysicalTicksPerWallSecond": 60.004665136206654,
             "simulationRate": 1.0000777522701327,
@@ -1183,6 +1215,12 @@
         },
         "commit": "328c8537b0e73ea8bd10e4a2ded0e4d035496e71",
         "instrumented": false,
+        "viewport": {
+          "width": 1920,
+          "height": 1080,
+          "deviceScaleFactor": 1
+        },
+        "nativeCanvasRequested": false,
         "failure": null,
         "cases": [
           {
@@ -1299,6 +1337,21 @@
                 "publicationLagUpperBoundTicks": 1
               }
             },
+            "initialResolution": {
+              "width": 1610,
+              "height": 930,
+              "cssWidth": 1610,
+              "cssHeight": 930,
+              "dpr": 1
+            },
+            "finalResolution": {
+              "width": 1610,
+              "height": 930,
+              "cssWidth": 1610,
+              "cssHeight": 930,
+              "dpr": 1
+            },
+            "nativeCanvasPass": false,
             "physicalTicksPerWallSecond": 37.63221711579196,
             "publishedPhysicalTicksPerWallSecond": 37.63221711579196,
             "simulationRate": 0.6272036185965361,
@@ -1421,6 +1474,12 @@
         },
         "commit": "328c8537b0e73ea8bd10e4a2ded0e4d035496e71",
         "instrumented": false,
+        "viewport": {
+          "width": 1920,
+          "height": 1080,
+          "deviceScaleFactor": 1
+        },
+        "nativeCanvasRequested": false,
         "failure": null,
         "cases": [
           {
@@ -1537,6 +1596,21 @@
                 "publicationLagUpperBoundTicks": 1
               }
             },
+            "initialResolution": {
+              "width": 1610,
+              "height": 930,
+              "cssWidth": 1610,
+              "cssHeight": 930,
+              "dpr": 1
+            },
+            "finalResolution": {
+              "width": 1610,
+              "height": 930,
+              "cssWidth": 1610,
+              "cssHeight": 930,
+              "dpr": 1
+            },
+            "nativeCanvasPass": false,
             "physicalTicksPerWallSecond": 14.11695462588984,
             "publishedPhysicalTicksPerWallSecond": 14.11695462588984,
             "simulationRate": 0.23528257709816347,
@@ -1659,6 +1733,12 @@
         },
         "commit": "328c8537b0e73ea8bd10e4a2ded0e4d035496e71",
         "instrumented": false,
+        "viewport": {
+          "width": 1920,
+          "height": 1080,
+          "deviceScaleFactor": 1
+        },
+        "nativeCanvasRequested": false,
         "failure": null,
         "cases": [
           {
@@ -1775,6 +1855,21 @@
                 "publicationLagUpperBoundTicks": 2
               }
             },
+            "initialResolution": {
+              "width": 1610,
+              "height": 930,
+              "cssWidth": 1610,
+              "cssHeight": 930,
+              "dpr": 1
+            },
+            "finalResolution": {
+              "width": 1610,
+              "height": 930,
+              "cssWidth": 1610,
+              "cssHeight": 930,
+              "dpr": 1
+            },
+            "nativeCanvasPass": false,
             "physicalTicksPerWallSecond": 5.081658016027635,
             "publishedPhysicalTicksPerWallSecond": 5.081658016027635,
             "simulationRate": 0.08469430026712725,
@@ -1897,6 +1992,12 @@
         },
         "commit": "f2b2c50c926c632a05123f8f2a17f871b0e4e7a7",
         "instrumented": false,
+        "viewport": {
+          "width": 1920,
+          "height": 1080,
+          "deviceScaleFactor": 1
+        },
+        "nativeCanvasRequested": false,
         "failure": null,
         "cases": [
           {
@@ -2013,6 +2114,21 @@
                 "publicationLagUpperBoundTicks": 1
               }
             },
+            "initialResolution": {
+              "width": 1610,
+              "height": 930,
+              "cssWidth": 1610,
+              "cssHeight": 930,
+              "dpr": 1
+            },
+            "finalResolution": {
+              "width": 1610,
+              "height": 930,
+              "cssWidth": 1610,
+              "cssHeight": 930,
+              "dpr": 1
+            },
+            "nativeCanvasPass": false,
             "physicalTicksPerWallSecond": 3.345722990350953,
             "publishedPhysicalTicksPerWallSecond": 3.345722990350953,
             "simulationRate": 0.05576204983918262,
@@ -2135,6 +2251,12 @@
         },
         "commit": "f2b2c50c926c632a05123f8f2a17f871b0e4e7a7",
         "instrumented": false,
+        "viewport": {
+          "width": 1920,
+          "height": 1080,
+          "deviceScaleFactor": 1
+        },
+        "nativeCanvasRequested": false,
         "failure": null,
         "cases": [
           {
@@ -2251,6 +2373,21 @@
                 "publicationLagUpperBoundTicks": 1
               }
             },
+            "initialResolution": {
+              "width": 1610,
+              "height": 930,
+              "cssWidth": 1610,
+              "cssHeight": 930,
+              "dpr": 1
+            },
+            "finalResolution": {
+              "width": 1610,
+              "height": 930,
+              "cssWidth": 1610,
+              "cssHeight": 930,
+              "dpr": 1
+            },
+            "nativeCanvasPass": false,
             "physicalTicksPerWallSecond": 1.6843478596218069,
             "publishedPhysicalTicksPerWallSecond": 1.6843478596218069,
             "simulationRate": 0.028072464327030113,
@@ -2373,6 +2510,12 @@
         },
         "commit": "f2b2c50c926c632a05123f8f2a17f871b0e4e7a7",
         "instrumented": false,
+        "viewport": {
+          "width": 1920,
+          "height": 1080,
+          "deviceScaleFactor": 1
+        },
+        "nativeCanvasRequested": false,
         "failure": null,
         "cases": [
           {
@@ -2489,6 +2632,21 @@
                 "publicationLagUpperBoundTicks": 1
               }
             },
+            "initialResolution": {
+              "width": 1610,
+              "height": 930,
+              "cssWidth": 1610,
+              "cssHeight": 930,
+              "dpr": 1
+            },
+            "finalResolution": {
+              "width": 1610,
+              "height": 930,
+              "cssWidth": 1610,
+              "cssHeight": 930,
+              "dpr": 1
+            },
+            "nativeCanvasPass": false,
             "physicalTicksPerWallSecond": 2.441371342351164,
             "publishedPhysicalTicksPerWallSecond": 2.441371342351164,
             "simulationRate": 0.040689522372519424,
@@ -2611,6 +2769,12 @@
         },
         "commit": "f2b2c50c926c632a05123f8f2a17f871b0e4e7a7",
         "instrumented": false,
+        "viewport": {
+          "width": 1920,
+          "height": 1080,
+          "deviceScaleFactor": 1
+        },
+        "nativeCanvasRequested": false,
         "failure": null,
         "cases": [
           {
@@ -2727,6 +2891,21 @@
                 "publicationLagUpperBoundTicks": 1
               }
             },
+            "initialResolution": {
+              "width": 1610,
+              "height": 930,
+              "cssWidth": 1610,
+              "cssHeight": 930,
+              "dpr": 1
+            },
+            "finalResolution": {
+              "width": 1610,
+              "height": 930,
+              "cssWidth": 1610,
+              "cssHeight": 930,
+              "dpr": 1
+            },
+            "nativeCanvasPass": false,
             "physicalTicksPerWallSecond": 1.437277849366377,
             "publishedPhysicalTicksPerWallSecond": 1.437277849366377,
             "simulationRate": 0.023954630822772948,
@@ -2849,6 +3028,12 @@
         },
         "commit": "f2b2c50c926c632a05123f8f2a17f871b0e4e7a7",
         "instrumented": false,
+        "viewport": {
+          "width": 1920,
+          "height": 1080,
+          "deviceScaleFactor": 1
+        },
+        "nativeCanvasRequested": false,
         "failure": null,
         "cases": [
           {
@@ -2965,6 +3150,21 @@
                 "publicationLagUpperBoundTicks": 1
               }
             },
+            "initialResolution": {
+              "width": 1610,
+              "height": 930,
+              "cssWidth": 1610,
+              "cssHeight": 930,
+              "dpr": 1
+            },
+            "finalResolution": {
+              "width": 1610,
+              "height": 930,
+              "cssWidth": 1610,
+              "cssHeight": 930,
+              "dpr": 1
+            },
+            "nativeCanvasPass": false,
             "physicalTicksPerWallSecond": 3.2969625387644856,
             "publishedPhysicalTicksPerWallSecond": 3.2969625387644856,
             "simulationRate": 0.05494937564607483,
@@ -3087,6 +3287,12 @@
         },
         "commit": "f2b2c50c926c632a05123f8f2a17f871b0e4e7a7",
         "instrumented": false,
+        "viewport": {
+          "width": 1920,
+          "height": 1080,
+          "deviceScaleFactor": 1
+        },
+        "nativeCanvasRequested": false,
         "failure": null,
         "cases": [
           {
@@ -3203,6 +3409,21 @@
                 "publicationLagUpperBoundTicks": 1
               }
             },
+            "initialResolution": {
+              "width": 1610,
+              "height": 930,
+              "cssWidth": 1610,
+              "cssHeight": 930,
+              "dpr": 1
+            },
+            "finalResolution": {
+              "width": 1610,
+              "height": 930,
+              "cssWidth": 1610,
+              "cssHeight": 930,
+              "dpr": 1
+            },
+            "nativeCanvasPass": false,
             "physicalTicksPerWallSecond": 3.095233130430842,
             "publishedPhysicalTicksPerWallSecond": 3.095233130430842,
             "simulationRate": 0.0515872188405166,
@@ -3326,6 +3547,12 @@
         },
         "commit": "f2b2c50c926c632a05123f8f2a17f871b0e4e7a7",
         "instrumented": true,
+        "viewport": {
+          "width": 1920,
+          "height": 1080,
+          "deviceScaleFactor": 1
+        },
+        "nativeCanvasRequested": false,
         "failure": null,
         "cases": [
           {
@@ -3442,6 +3669,21 @@
                 "publicationLagUpperBoundTicks": 1
               }
             },
+            "initialResolution": {
+              "width": 1610,
+              "height": 930,
+              "cssWidth": 1610,
+              "cssHeight": 930,
+              "dpr": 1
+            },
+            "finalResolution": {
+              "width": 1610,
+              "height": 930,
+              "cssWidth": 1610,
+              "cssHeight": 930,
+              "dpr": 1
+            },
+            "nativeCanvasPass": false,
             "physicalTicksPerWallSecond": 3.246467863887576,
             "publishedPhysicalTicksPerWallSecond": 3.246467863887576,
             "simulationRate": 0.05410779773145966,
@@ -3584,6 +3826,12 @@
         },
         "commit": "f2b2c50c926c632a05123f8f2a17f871b0e4e7a7",
         "instrumented": false,
+        "viewport": {
+          "width": 1920,
+          "height": 1080,
+          "deviceScaleFactor": 1
+        },
+        "nativeCanvasRequested": false,
         "failure": null,
         "cases": [
           {
@@ -3700,6 +3948,21 @@
                 "publicationLagUpperBoundTicks": 1
               }
             },
+            "initialResolution": {
+              "width": 1610,
+              "height": 930,
+              "cssWidth": 1610,
+              "cssHeight": 930,
+              "dpr": 1
+            },
+            "finalResolution": {
+              "width": 1610,
+              "height": 930,
+              "cssWidth": 1610,
+              "cssHeight": 930,
+              "dpr": 1
+            },
+            "nativeCanvasPass": false,
             "physicalTicksPerWallSecond": 1.1093487818748362,
             "publishedPhysicalTicksPerWallSecond": 1.1093487818748362,
             "simulationRate": 0.018489146364580943,
@@ -3837,6 +4100,12 @@
         },
         "commit": "f2b2c50c926c632a05123f8f2a17f871b0e4e7a7",
         "instrumented": false,
+        "viewport": {
+          "width": 1920,
+          "height": 1080,
+          "deviceScaleFactor": 1
+        },
+        "nativeCanvasRequested": false,
         "failure": null,
         "cases": [
           {
@@ -3953,6 +4222,21 @@
                 "publicationLagUpperBoundTicks": 1
               }
             },
+            "initialResolution": {
+              "width": 1610,
+              "height": 930,
+              "cssWidth": 1610,
+              "cssHeight": 930,
+              "dpr": 1
+            },
+            "finalResolution": {
+              "width": 1610,
+              "height": 930,
+              "cssWidth": 1610,
+              "cssHeight": 930,
+              "dpr": 1
+            },
+            "nativeCanvasPass": false,
             "physicalTicksPerWallSecond": 1.5264790210477293,
             "publishedPhysicalTicksPerWallSecond": 1.5264790210477293,
             "simulationRate": 0.02544131701746213,
@@ -4080,6 +4364,888 @@
         ]
       }
     ]
+  },
+  "nativeCanvasPerformance": {
+    "file": "_scratch/vf075/native-verified/runs.json",
+    "sha256": "055e0640627ae8f4bbb829f7527ea972031f651c0b784ee7c98afd29071775e5",
+    "complete": true,
+    "failure": null,
+    "runs": [
+      {
+        "file": "/workspace/voidfront-private/_scratch/vf075/native-verified/scale-1024/benchmark.json",
+        "sha256": "ce3d506b7703e215430b48e0c8bb8cac6d058e82bdb2530211f50c6731749767",
+        "name": "scale-1024",
+        "complete": true,
+        "status": {
+          "code": 0,
+          "signal": null
+        },
+        "commit": "d6df01b27d8322b4149a58e968cc86d1c6c54256",
+        "instrumented": false,
+        "viewport": {
+          "width": 1920,
+          "height": 1080,
+          "deviceScaleFactor": 1
+        },
+        "nativeCanvasRequested": true,
+        "harnessDependencies": {
+          "tools/engine_evidence.mjs": "d1d925f1ff133aceca5934cf1f4dd57a7246f291a04038c76ef9ffe447d22707",
+          "tools/harness.mjs": "d5b9383c747ae20e9506f7b1116b85bc046dfbcdb2504c8f148db9f9a590dcb9"
+        },
+        "failure": null,
+        "cases": [
+          {
+            "complete": true,
+            "seconds": 15.989111484,
+            "initialTick": 0,
+            "finalTick": 32,
+            "lastSample": {
+              "wall": 22040.60000000894,
+              "tick": 30,
+              "sim": 0.49999999999999994,
+              "clock": {
+                "missionSecondsPerModelSecond": 30,
+                "modelSeconds": 0.49999999999999994,
+                "missionSeconds": 14.999999999999998,
+                "viewingSpeed": 30,
+                "modelRate": 1,
+                "physicsStep": 0.016666666666666666
+              },
+              "paused": false,
+              "visible": 1024,
+              "resolution": {
+                "x": 0,
+                "y": 0,
+                "viewportWidth": 1920,
+                "viewportHeight": 1080,
+                "outerWidth": 1920,
+                "outerHeight": 1080,
+                "visible": true,
+                "width": 1920,
+                "height": 1080,
+                "cssWidth": 1920,
+                "cssHeight": 1080,
+                "dpr": 1
+              },
+              "alive": 1024,
+              "damaged": 46,
+              "rounds": 805,
+              "wrecks": 0,
+              "shots": 963,
+              "finite": true,
+              "heap": 67143123,
+              "execution": {
+                "active": true,
+                "execution": "worker",
+                "tick": 30,
+                "lastError": null,
+                "sourceHash": "cd8053588b12e6a323d690124df2bb96c0ab19d0885684b72aefda9ed171fc90",
+                "running": true,
+                "debtSeconds": 13.928099999994036,
+                "requestedSpeed": 30,
+                "modelRate": 1,
+                "missionSecondsPerModelSecond": 30,
+                "missionTime": 14.999999999999998,
+                "tickSeconds": 0.016666666666666666
+              },
+              "transport": {
+                "nodes": 74501,
+                "keys": 590,
+                "buffers": 0,
+                "numericBytes": 1301904,
+                "transferredBytes": 2181536,
+                "publication": {
+                  "readMs": 2.2999999970197678,
+                  "encodeMs": 328.5
+                },
+                "decodeMs": 16.100000008940697
+              },
+              "quality": {
+                "mode": "high",
+                "level": 2,
+                "resolution": 1,
+                "detail": true,
+                "width": 1920,
+                "height": 1080
+              },
+              "physics": {
+                "version": "rigid-v2",
+                "runtime": "0.21.0",
+                "solverMs": null,
+                "publishMs": null,
+                "contactMs": null,
+                "ready": true,
+                "steps": 30,
+                "bodies": 1024,
+                "colliders": 6135,
+                "contacts": 0,
+                "collisionDamage": 0,
+                "shapeBuilds": 1070,
+                "stepMs": 7.0999999940395355,
+                "awake": 1024
+              },
+              "committed": {
+                "tick": 31,
+                "sim": 0.5166666666666666,
+                "rng": 807293315,
+                "paused": false,
+                "running": true,
+                "inFlight": 1,
+                "debtSeconds": 14.47913333333035,
+                "sequence": 7
+              },
+              "committedReceivedWall": 22849.29999999702,
+              "workerHeap": {
+                "usedSize": 216846064,
+                "totalSize": 268435456,
+                "embedderHeapUsedSize": 1302192,
+                "backingStorageSize": 8967733
+              },
+              "browserMemory": {
+                "scope": "Owned browser process tree; RSS double-counts shared pages, PSS apportions them",
+                "processes": 9,
+                "rssBytes": 1342484480,
+                "pssBytes": 1029806080
+              },
+              "elapsedWallSeconds": 15.962981071999998,
+              "progress": {
+                "publishedTicks": 8,
+                "committedTicks": 7,
+                "inspectionMs": 808.6999999880791,
+                "publicationLagUpperBoundTicks": 1
+              }
+            },
+            "initialResolution": {
+              "x": 0,
+              "y": 0,
+              "viewportWidth": 1920,
+              "viewportHeight": 1080,
+              "outerWidth": 1920,
+              "outerHeight": 1080,
+              "visible": true,
+              "width": 1920,
+              "height": 1080,
+              "cssWidth": 1920,
+              "cssHeight": 1080,
+              "dpr": 1
+            },
+            "finalResolution": {
+              "x": 0,
+              "y": 0,
+              "viewportWidth": 1920,
+              "viewportHeight": 1080,
+              "outerWidth": 1920,
+              "outerHeight": 1080,
+              "visible": true,
+              "width": 1920,
+              "height": 1080,
+              "cssWidth": 1920,
+              "cssHeight": 1080,
+              "dpr": 1
+            },
+            "nativeCanvasPass": true,
+            "physicalTicksPerWallSecond": 2.0013619913790577,
+            "publishedPhysicalTicksPerWallSecond": 2.0013619913790577,
+            "simulationRate": 0.03335603318965096,
+            "progressSource": "acknowledged-authoritative-ticks",
+            "frames": {
+              "intervalMs": {
+                "count": 239,
+                "median": 50,
+                "p95": 183.29999999999927,
+                "p99": 433.2999999999993,
+                "max": 566.6000000000004,
+                "total": 15999.3,
+                "missedBudgets": 223
+              },
+              "mainCallbackMs": {
+                "count": 240,
+                "median": 17.600000008940697,
+                "p95": 82.79999999701977,
+                "p99": 181.20000000298023,
+                "max": 382.09999999403954,
+                "total": 6794.899999901652,
+                "missedBudgets": 129
+              }
+            },
+            "workload": {
+              "actors": 1024,
+              "mounts": 1472,
+              "materialCells": 197343,
+              "colliders": 6135,
+              "projectiles": 800
+            },
+            "memory": {
+              "label": "Sampled JS heaps and browser process tree; sampling does not establish a continuous memory peak",
+              "mainPeakSampledBytes": 92742133,
+              "workerPeakSampledBytes": 216846064,
+              "workerBackingPeakSampledBytes": 25744949,
+              "browserPeakSampledPSSBytes": 1033066496,
+              "browserPeakSampledRSSBytes": 1345875968
+            },
+            "stalls": [],
+            "samplingGaps": [],
+            "performancePass": false,
+            "stabilityDuration": false,
+            "errors": [],
+            "backends": {
+              "compute": {
+                "active": "cpu",
+                "preference": "auto",
+                "checking": false,
+                "inFlight": false,
+                "reason": "Canonical CPU simulation · Rapier2D WASM",
+                "stats": {
+                  "gpuTicks": 0,
+                  "cpuRecoveryTicks": 0,
+                  "safetyCorrections": 0,
+                  "topologyVolumes": 0,
+                  "queuedCommands": 0,
+                  "lastTickMs": 0,
+                  "safetyScans": 0,
+                  "safetyIslands": 0,
+                  "safetyIslandShips": 0,
+                  "safetyFallbacks": 0
+                },
+                "performanceTrial": {
+                  "samples": [],
+                  "decision": null,
+                  "reprobing": false
+                },
+                "errors": [],
+                "lossGuard": {
+                  "count": 0,
+                  "first": 0
+                },
+                "device": null,
+                "execution": "worker"
+              },
+              "graphics": {
+                "preference": "auto",
+                "active": "canvas",
+                "checking": false,
+                "reason": "WebGPU could not start: No WebGPU adapter was available. Canvas 2D remains active.",
+                "errors": [
+                  "No WebGPU adapter was available. Canvas 2D remains active."
+                ],
+                "secureContext": true,
+                "apiAvailable": true,
+                "stats": null,
+                "adapter": null,
+                "contextId": null,
+                "lossGuard": {
+                  "count": 0,
+                  "first": 0
+                }
+              },
+              "dom": {
+                "rendererStatusText": "CANVAS 2D ACTIVE",
+                "rendererBackend": "canvas",
+                "rendererDetail": "WebGPU could not start: No WebGPU adapter was available. Canvas 2D remains active.",
+                "rendererBadge": "CANVAS 2D",
+                "simulationStatusText": "RIGID BODY SIMULATION",
+                "simulationEngine": "cpu",
+                "simulationCoverage": "Hull contacts, mass, inertia and mounted thrusters use Rapier2D. Power and ammunition follow connected rooms.",
+                "simulationBadge": "RIGID PHYSICS",
+                "simulationDetail": "Rigid-body physics · Rapier2D WASM. WebGPU rendering remains independent.",
+                "simulationTests": "DEVICE TESTS NOT YET RUN"
+              }
+            },
+            "trace": null
+          }
+        ]
+      },
+      {
+        "file": "/workspace/voidfront-private/_scratch/vf075/native-verified/damaged-1024/benchmark.json",
+        "sha256": "25a180bb621c7d008f5de0347cea48966a606b9c92c27bf4a55cd7bdaf15a8de",
+        "name": "damaged-1024",
+        "complete": true,
+        "status": {
+          "code": 0,
+          "signal": null
+        },
+        "commit": "d6df01b27d8322b4149a58e968cc86d1c6c54256",
+        "instrumented": false,
+        "viewport": {
+          "width": 1920,
+          "height": 1080,
+          "deviceScaleFactor": 1
+        },
+        "nativeCanvasRequested": true,
+        "harnessDependencies": {
+          "tools/engine_evidence.mjs": "d1d925f1ff133aceca5934cf1f4dd57a7246f291a04038c76ef9ffe447d22707",
+          "tools/harness.mjs": "d5b9383c747ae20e9506f7b1116b85bc046dfbcdb2504c8f148db9f9a590dcb9"
+        },
+        "failure": null,
+        "cases": [
+          {
+            "complete": true,
+            "seconds": 15.414740707999998,
+            "initialTick": 600,
+            "finalTick": 645,
+            "lastSample": {
+              "wall": 113646.89999999106,
+              "tick": 642,
+              "sim": 10.700000000000111,
+              "clock": {
+                "missionSecondsPerModelSecond": 30,
+                "modelSeconds": 10.700000000000111,
+                "missionSeconds": 321.00000000000335,
+                "viewingSpeed": 30,
+                "modelRate": 1,
+                "physicsStep": 0.016666666666666666
+              },
+              "paused": false,
+              "visible": 735,
+              "resolution": {
+                "x": 0,
+                "y": 0,
+                "viewportWidth": 1920,
+                "viewportHeight": 1080,
+                "outerWidth": 1920,
+                "outerHeight": 1080,
+                "visible": true,
+                "width": 1920,
+                "height": 1080,
+                "cssWidth": 1920,
+                "cssHeight": 1080,
+                "dpr": 1
+              },
+              "alive": 735,
+              "damaged": 370,
+              "rounds": 550,
+              "wrecks": 173,
+              "shots": 9197,
+              "finite": true,
+              "heap": 83189026,
+              "execution": {
+                "active": true,
+                "execution": "worker",
+                "tick": 642,
+                "lastError": null,
+                "sourceHash": "cd8053588b12e6a323d690124df2bb96c0ab19d0885684b72aefda9ed171fc90",
+                "running": true,
+                "debtSeconds": 13.775700000002967,
+                "requestedSpeed": 30,
+                "modelRate": 1,
+                "missionSecondsPerModelSecond": 30,
+                "missionTime": 321.00000000000335,
+                "tickSeconds": 0.016666666666666666
+              },
+              "transport": {
+                "nodes": 71742,
+                "keys": 609,
+                "buffers": 1,
+                "numericBytes": 1054272,
+                "transferredBytes": 2097663,
+                "publication": {
+                  "readMs": 2.7000000029802322,
+                  "encodeMs": 201.79999999701977
+                },
+                "decodeMs": 11.5
+              },
+              "quality": {
+                "mode": "high",
+                "level": 2,
+                "resolution": 1,
+                "detail": true,
+                "width": 1920,
+                "height": 1080
+              },
+              "physics": {
+                "version": "rigid-v2",
+                "runtime": "0.21.0",
+                "solverMs": null,
+                "publishMs": null,
+                "contactMs": null,
+                "ready": true,
+                "steps": 642,
+                "bodies": 908,
+                "colliders": 4879,
+                "contacts": 0,
+                "collisionDamage": 0,
+                "shapeBuilds": 5625,
+                "stepMs": 5.5999999940395355,
+                "awake": 907
+              },
+              "committed": {
+                "tick": 644,
+                "sim": 10.733333333333446,
+                "rng": 3906319680,
+                "paused": false,
+                "running": true,
+                "inFlight": 2,
+                "debtSeconds": 14.292866666669632,
+                "sequence": 11
+              },
+              "committedReceivedWall": 113897,
+              "workerHeap": {
+                "usedSize": 214731524,
+                "totalSize": 345292800,
+                "embedderHeapUsedSize": 765520,
+                "backingStorageSize": 32619695
+              },
+              "browserMemory": {
+                "scope": "Owned browser process tree; RSS double-counts shared pages, PSS apportions them",
+                "processes": 9,
+                "rssBytes": 2925539328,
+                "pssBytes": 2605292544
+              },
+              "elapsedWallSeconds": 15.385642189000006,
+              "progress": {
+                "publishedTicks": 16,
+                "committedTicks": 17,
+                "inspectionMs": 250.1000000089407,
+                "publicationLagUpperBoundTicks": 2
+              }
+            },
+            "initialResolution": {
+              "x": 0,
+              "y": 0,
+              "viewportWidth": 1920,
+              "viewportHeight": 1080,
+              "outerWidth": 1920,
+              "outerHeight": 1080,
+              "visible": true,
+              "width": 1920,
+              "height": 1080,
+              "cssWidth": 1920,
+              "cssHeight": 1080,
+              "dpr": 1
+            },
+            "finalResolution": {
+              "x": 0,
+              "y": 0,
+              "viewportWidth": 1920,
+              "viewportHeight": 1080,
+              "outerWidth": 1920,
+              "outerHeight": 1080,
+              "visible": true,
+              "width": 1920,
+              "height": 1080,
+              "cssWidth": 1920,
+              "cssHeight": 1080,
+              "dpr": 1
+            },
+            "nativeCanvasPass": true,
+            "physicalTicksPerWallSecond": 2.919283616405285,
+            "publishedPhysicalTicksPerWallSecond": 2.919283616405285,
+            "simulationRate": 0.04865472694009051,
+            "progressSource": "acknowledged-authoritative-ticks",
+            "frames": {
+              "intervalMs": {
+                "count": 167,
+                "median": 66.69999999999709,
+                "p95": 200,
+                "p99": 866.5999999999913,
+                "max": 1216.699999999997,
+                "total": 15416,
+                "missedBudgets": 167
+              },
+              "mainCallbackMs": {
+                "count": 168,
+                "median": 22.700000002980232,
+                "p95": 60.599999994039536,
+                "p99": 670.5,
+                "max": 1163.699999988079,
+                "total": 6910.399999976158,
+                "missedBudgets": 137
+              }
+            },
+            "workload": {
+              "actors": 967,
+              "mounts": 1240,
+              "materialCells": 136716,
+              "colliders": 4871,
+              "projectiles": 549
+            },
+            "memory": {
+              "label": "Sampled JS heaps and browser process tree; sampling does not establish a continuous memory peak",
+              "mainPeakSampledBytes": 84778003,
+              "workerPeakSampledBytes": 214731524,
+              "workerBackingPeakSampledBytes": 34731855,
+              "browserPeakSampledPSSBytes": 2696828928,
+              "browserPeakSampledRSSBytes": 3017072640
+            },
+            "stalls": [],
+            "samplingGaps": [],
+            "performancePass": false,
+            "stabilityDuration": false,
+            "errors": [],
+            "backends": {
+              "compute": {
+                "active": "cpu",
+                "preference": "auto",
+                "checking": false,
+                "inFlight": false,
+                "reason": "Canonical CPU simulation · Rapier2D WASM",
+                "stats": {
+                  "gpuTicks": 0,
+                  "cpuRecoveryTicks": 0,
+                  "safetyCorrections": 0,
+                  "topologyVolumes": 0,
+                  "queuedCommands": 0,
+                  "lastTickMs": 0,
+                  "safetyScans": 0,
+                  "safetyIslands": 0,
+                  "safetyIslandShips": 0,
+                  "safetyFallbacks": 0,
+                  "cpuTickMs": 7.100000008940697
+                },
+                "performanceTrial": {
+                  "samples": [],
+                  "decision": null,
+                  "reprobing": false
+                },
+                "errors": [],
+                "lossGuard": {
+                  "count": 0,
+                  "first": 0
+                },
+                "device": null,
+                "execution": "worker"
+              },
+              "graphics": {
+                "preference": "auto",
+                "active": "canvas",
+                "checking": false,
+                "reason": "WebGPU could not start: No WebGPU adapter was available. Canvas 2D remains active.",
+                "errors": [
+                  "No WebGPU adapter was available. Canvas 2D remains active."
+                ],
+                "secureContext": true,
+                "apiAvailable": true,
+                "stats": null,
+                "adapter": null,
+                "contextId": null,
+                "lossGuard": {
+                  "count": 0,
+                  "first": 0
+                }
+              },
+              "dom": {
+                "rendererStatusText": "CANVAS 2D ACTIVE",
+                "rendererBackend": "canvas",
+                "rendererDetail": "WebGPU could not start: No WebGPU adapter was available. Canvas 2D remains active.",
+                "rendererBadge": "CANVAS 2D",
+                "simulationStatusText": "RIGID BODY SIMULATION",
+                "simulationEngine": "cpu",
+                "simulationCoverage": "Hull contacts, mass, inertia and mounted thrusters use Rapier2D. Power and ammunition follow connected rooms.",
+                "simulationBadge": "RIGID PHYSICS",
+                "simulationDetail": "Rigid-body physics · Rapier2D WASM. WebGPU rendering remains independent.",
+                "simulationTests": "DEVICE TESTS NOT YET RUN"
+              }
+            },
+            "trace": null
+          }
+        ]
+      },
+      {
+        "file": "/workspace/voidfront-private/_scratch/vf075/native-verified/trace-1024/benchmark.json",
+        "sha256": "c4c0788a3b7c3567afe17ede8be91c80903193c153fd23a37ebcedb4a3400d6f",
+        "name": "trace-1024",
+        "complete": true,
+        "status": {
+          "code": 0,
+          "signal": null
+        },
+        "commit": "d6df01b27d8322b4149a58e968cc86d1c6c54256",
+        "instrumented": true,
+        "viewport": {
+          "width": 1920,
+          "height": 1080,
+          "deviceScaleFactor": 1
+        },
+        "nativeCanvasRequested": true,
+        "harnessDependencies": {
+          "tools/engine_evidence.mjs": "d1d925f1ff133aceca5934cf1f4dd57a7246f291a04038c76ef9ffe447d22707",
+          "tools/harness.mjs": "d5b9383c747ae20e9506f7b1116b85bc046dfbcdb2504c8f148db9f9a590dcb9"
+        },
+        "failure": null,
+        "cases": [
+          {
+            "complete": true,
+            "seconds": 15.401969094999998,
+            "initialTick": 0,
+            "finalTick": 38,
+            "lastSample": {
+              "wall": 22336.5,
+              "tick": 36,
+              "sim": 0.6000000000000002,
+              "clock": {
+                "missionSecondsPerModelSecond": 30,
+                "modelSeconds": 0.6000000000000002,
+                "missionSeconds": 18.000000000000007,
+                "viewingSpeed": 30,
+                "modelRate": 1,
+                "physicsStep": 0.016666666666666666
+              },
+              "paused": false,
+              "visible": 1024,
+              "resolution": {
+                "x": 0,
+                "y": 0,
+                "viewportWidth": 1920,
+                "viewportHeight": 1080,
+                "outerWidth": 1920,
+                "outerHeight": 1080,
+                "visible": true,
+                "width": 1920,
+                "height": 1080,
+                "cssWidth": 1920,
+                "cssHeight": 1080,
+                "dpr": 1
+              },
+              "alive": 1024,
+              "damaged": 49,
+              "rounds": 1232,
+              "wrecks": 0,
+              "shots": 1421,
+              "finite": true,
+              "heap": 81029191,
+              "execution": {
+                "active": true,
+                "execution": "worker",
+                "tick": 36,
+                "lastError": null,
+                "sourceHash": "cd8053588b12e6a323d690124df2bb96c0ab19d0885684b72aefda9ed171fc90",
+                "running": true,
+                "debtSeconds": 13.576499999999985,
+                "requestedSpeed": 30,
+                "modelRate": 1,
+                "missionSecondsPerModelSecond": 30,
+                "missionTime": 18.000000000000007,
+                "tickSeconds": 0.016666666666666666
+              },
+              "transport": {
+                "nodes": 77983,
+                "keys": 592,
+                "buffers": 0,
+                "numericBytes": 1650792,
+                "transferredBytes": 2150720,
+                "publication": {
+                  "readMs": 6,
+                  "encodeMs": 164.70000000298023
+                },
+                "decodeMs": 18.200000002980232
+              },
+              "quality": {
+                "mode": "high",
+                "level": 2,
+                "resolution": 1,
+                "detail": true,
+                "width": 1920,
+                "height": 1080
+              },
+              "physics": {
+                "version": "rigid-v2",
+                "runtime": "0.21.0",
+                "solverMs": null,
+                "publishMs": null,
+                "contactMs": null,
+                "ready": true,
+                "steps": 36,
+                "bodies": 1024,
+                "colliders": 6135,
+                "contacts": 0,
+                "collisionDamage": 0,
+                "shapeBuilds": 1073,
+                "stepMs": 7.299999997019768,
+                "awake": 1024
+              },
+              "committed": {
+                "tick": 37,
+                "sim": 0.6166666666666669,
+                "rng": 156666388,
+                "paused": false,
+                "running": true,
+                "inFlight": 1,
+                "debtSeconds": 13.958233333324378,
+                "sequence": 7
+              },
+              "committedReceivedWall": 22487.29999999702,
+              "workerHeap": {
+                "usedSize": 246957296,
+                "totalSize": 289746944,
+                "embedderHeapUsedSize": 1292616,
+                "backingStorageSize": 9099903
+              },
+              "browserMemory": {
+                "scope": "Owned browser process tree; RSS double-counts shared pages, PSS apportions them",
+                "processes": 10,
+                "rssBytes": 1420386304,
+                "pssBytes": 1080039424
+              },
+              "elapsedWallSeconds": 15.367877333000003,
+              "progress": {
+                "publishedTicks": 11,
+                "committedTicks": 11,
+                "inspectionMs": 150.79999999701977,
+                "publicationLagUpperBoundTicks": 1
+              }
+            },
+            "initialResolution": {
+              "x": 0,
+              "y": 0,
+              "viewportWidth": 1920,
+              "viewportHeight": 1080,
+              "outerWidth": 1920,
+              "outerHeight": 1080,
+              "visible": true,
+              "width": 1920,
+              "height": 1080,
+              "cssWidth": 1920,
+              "cssHeight": 1080,
+              "dpr": 1
+            },
+            "finalResolution": {
+              "x": 0,
+              "y": 0,
+              "viewportWidth": 1920,
+              "viewportHeight": 1080,
+              "outerWidth": 1920,
+              "outerHeight": 1080,
+              "visible": true,
+              "width": 1920,
+              "height": 1080,
+              "cssWidth": 1920,
+              "cssHeight": 1080,
+              "dpr": 1
+            },
+            "nativeCanvasPass": true,
+            "physicalTicksPerWallSecond": 2.4672170009960666,
+            "publishedPhysicalTicksPerWallSecond": 2.4672170009960666,
+            "simulationRate": 0.041120283349934464,
+            "progressSource": "acknowledged-authoritative-ticks",
+            "frames": {
+              "intervalMs": {
+                "count": 244,
+                "median": 50,
+                "p95": 150,
+                "p99": 383.3000000000011,
+                "max": 649.8999999999996,
+                "total": 15399.4,
+                "missedBudgets": 223
+              },
+              "mainCallbackMs": {
+                "count": 245,
+                "median": 19,
+                "p95": 57,
+                "p99": 147.29999999701977,
+                "max": 349.90000000596046,
+                "total": 6068.900000065565,
+                "missedBudgets": 148
+              }
+            },
+            "workload": {
+              "actors": 1024,
+              "mounts": 1472,
+              "materialCells": 197331,
+              "colliders": 6138,
+              "projectiles": 1246
+            },
+            "memory": {
+              "label": "Sampled JS heaps and browser process tree; sampling does not establish a continuous memory peak",
+              "mainPeakSampledBytes": 103272363,
+              "workerPeakSampledBytes": 254568108,
+              "workerBackingPeakSampledBytes": 33094471,
+              "browserPeakSampledPSSBytes": 1103546368,
+              "browserPeakSampledRSSBytes": 1445666816
+            },
+            "stalls": [],
+            "samplingGaps": [],
+            "performancePass": false,
+            "stabilityDuration": false,
+            "errors": [],
+            "backends": {
+              "compute": {
+                "active": "cpu",
+                "preference": "auto",
+                "checking": false,
+                "inFlight": false,
+                "reason": "Canonical CPU simulation · Rapier2D WASM",
+                "stats": {
+                  "gpuTicks": 0,
+                  "cpuRecoveryTicks": 0,
+                  "safetyCorrections": 0,
+                  "topologyVolumes": 0,
+                  "queuedCommands": 0,
+                  "lastTickMs": 0,
+                  "safetyScans": 0,
+                  "safetyIslands": 0,
+                  "safetyIslandShips": 0,
+                  "safetyFallbacks": 0
+                },
+                "performanceTrial": {
+                  "samples": [],
+                  "decision": null,
+                  "reprobing": false
+                },
+                "errors": [],
+                "lossGuard": {
+                  "count": 0,
+                  "first": 0
+                },
+                "device": null,
+                "execution": "worker"
+              },
+              "graphics": {
+                "preference": "auto",
+                "active": "canvas",
+                "checking": false,
+                "reason": "WebGPU could not start: No WebGPU adapter was available. Canvas 2D remains active.",
+                "errors": [
+                  "No WebGPU adapter was available. Canvas 2D remains active."
+                ],
+                "secureContext": true,
+                "apiAvailable": true,
+                "stats": null,
+                "adapter": null,
+                "contextId": null,
+                "lossGuard": {
+                  "count": 0,
+                  "first": 0
+                }
+              },
+              "dom": {
+                "rendererStatusText": "CANVAS 2D ACTIVE",
+                "rendererBackend": "canvas",
+                "rendererDetail": "WebGPU could not start: No WebGPU adapter was available. Canvas 2D remains active.",
+                "rendererBadge": "CANVAS 2D",
+                "simulationStatusText": "RIGID BODY SIMULATION",
+                "simulationEngine": "cpu",
+                "simulationCoverage": "Hull contacts, mass, inertia and mounted thrusters use Rapier2D. Power and ammunition follow connected rooms.",
+                "simulationBadge": "RIGID PHYSICS",
+                "simulationDetail": "Rigid-body physics · Rapier2D WASM. WebGPU rendering remains independent.",
+                "simulationTests": "DEVICE TESTS NOT YET RUN"
+              }
+            },
+            "trace": {
+              "file": "/workspace/voidfront-private/_scratch/vf075/native-verified/trace-1024/run-1.trace.json",
+              "presentationSupported": true,
+              "presentedIntervalsMs": {
+                "count": 254,
+                "median": 48.869000002741814,
+                "p95": 141.22400000691414,
+                "p99": 363.3859999924898,
+                "max": 637.4120000004768,
+                "total": 16321.136000007391,
+                "missedBudgets": 252
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "nativeCanvasSetupAttempt": {
+    "file": "_scratch/vf075/native-final/runs.json",
+    "sha256": "7ba420a1da200a35653b4b8c29a2997f469ecf4dfdc5b609631a46aa05c960fc",
+    "stop": {
+      "file": "_scratch/vf075/native-initial-stop.json",
+      "sha256": "ef81455ee5f2adb70dacd5e2ef803800b8d32318eb664dc7f29a623aa19df646"
+    },
+    "qualified": false
   },
   "isolatedSimulation": {
     "file": "_scratch/vf075/profile-final/milestone.json",

@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import {execFileSync} from 'node:child_process';
+import {createInterface} from 'node:readline';
 export const ENGINE_ORACLE='aeb706cfe7e7d76f2c8e523bd017262df9c926ba';
 export const sha256=value=>crypto.createHash('sha256').update(value).digest('hex');
 export function verifyOracle(root){
@@ -35,21 +36,28 @@ export function summary(values){
  return{count:a.length,median:at(.5),p95:at(.95),p99:at(.99),max:a.at(-1)??null,total:a.reduce((n,v)=>n+v,0),missedBudgets:a.filter(n=>n>1000/60+.05).length};
 }
 export class BrowserTrace{
- constructor(client,file){this.client=client;this.file=file;this.events=[];this.started=false;}
+ constructor(client,file){this.client=client;this.file=file;this.started=false;this.fd=null;this.first=true;}
  async start(){
-  if(this.started)throw Error('Trace already started.');this.started=true;
-  this.listener=({value})=>this.events.push(...value);this.client.on('Tracing.dataCollected',this.listener);
-  await this.client.send('Tracing.start',{categories:'toplevel,devtools.timeline,disabled-by-default-devtools.timeline.frame,blink.user_timing,cc,gpu,benchmark',options:'record-as-much-as-possible',transferMode:'ReportEvents'});
+  if(this.started)throw Error('Trace already started.');
+  this.fd=fs.openSync(this.file,'wx');fs.writeSync(this.fd,'{"traceEvents":[\n');this.first=true;this.started=true;
+  // Keep trace objects out of the timed window's retained controller heap.
+  // Each CDP chunk is written immediately; statistics are computed after stop.
+  this.listener=({value})=>{if(!value.length)return;fs.writeSync(this.fd,(this.first?'':',\n')+value.map(event=>JSON.stringify(event)).join(',\n'));this.first=false;};
+  this.client.on('Tracing.dataCollected',this.listener);
+  try{await this.client.send('Tracing.start',{categories:'toplevel,devtools.timeline,disabled-by-default-devtools.timeline.frame,blink.user_timing,cc,gpu,benchmark',options:'record-as-much-as-possible',transferMode:'ReportEvents'});}
+  catch(error){this.client.off('Tracing.dataCollected',this.listener);fs.writeSync(this.fd,'\n]}\n');fs.closeSync(this.fd);this.fd=null;this.started=false;throw error;}
  }
  async stop(){
-  if(!this.started)return null;const complete=new Promise(resolve=>this.client.once('Tracing.tracingComplete',resolve));
-  await this.client.send('Tracing.end');await complete;this.client.off('Tracing.dataCollected',this.listener);this.started=false;
-  fs.writeFileSync(this.file,JSON.stringify({traceEvents:this.events}));
-  const counts={},durations={};for(const e of this.events){counts[e.name]=(counts[e.name]||0)+1;if(e.ph==='X'&&Number.isFinite(e.dur))(durations[e.name]??=[]).push(e.dur/1000);}
-  const presented=this.events.filter(e=>['FramePresented','Display::FrameDisplayed','PresentationFeedback'].includes(e.name)).map(e=>e.ts/1000).sort((a,b)=>a-b);
-  const result={file:this.file,eventCount:this.events.length,eventCounts:counts,durations:Object.fromEntries(Object.entries(durations).map(([k,v])=>[k,summary(v)])),
+  if(!this.started)return null;let onComplete;const complete=new Promise(resolve=>{onComplete=resolve;this.client.once('Tracing.tracingComplete',onComplete);});
+  try{await this.client.send('Tracing.end');await complete;}
+  finally{this.client.off('Tracing.dataCollected',this.listener);this.client.off('Tracing.tracingComplete',onComplete);this.started=false;fs.writeSync(this.fd,'\n]}\n');fs.closeSync(this.fd);this.fd=null;}
+  const counts={},durations={},presented=[];let eventCount=0;
+  const lines=createInterface({input:fs.createReadStream(this.file),crlfDelay:Infinity});
+  for await(const raw of lines){const line=raw.trim();if(!line||line==='{"traceEvents":['||line===']}')continue;const e=JSON.parse(line.endsWith(',')?line.slice(0,-1):line);eventCount++;counts[e.name]=(counts[e.name]||0)+1;if(e.ph==='X'&&Number.isFinite(e.dur))(durations[e.name]??=[]).push(e.dur/1000);if(['FramePresented','Display::FrameDisplayed','PresentationFeedback'].includes(e.name))presented.push(e.ts/1000);}
+  presented.sort((a,b)=>a-b);
+  const result={file:this.file,eventCount,eventCounts:counts,durations:Object.fromEntries(Object.entries(durations).map(([k,v])=>[k,summary(v)])),
    presentedIntervalsMs:summary(presented.slice(1).map((at,i)=>at-presented[i])),presentationSupported:presented.length>1,
    note:'DrawFrame and requestAnimationFrame are submission diagnostics, not proof of display presentation. Missing presentation feedback cannot pass a presented-frame hardware gate.'};
-  this.events.length=0;return result;
+  return result;
  }
 }

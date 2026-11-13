@@ -87,7 +87,7 @@ export async function launchBrowser(extraArgs = [], {protocolTimeout} = {}) {
   const executablePath = resolveChrome();
   const args = [...(hardwareFlags() ? HARDWARE_ARGS : DEFAULT_ARGS), ...extraArgs];
   const swiftShader = args.some((a) => /swiftshader/i.test(a));
-  const browser = await puppeteer.launch({ executablePath, headless: 'new', args, ...(protocolTimeout === undefined ? {} : {protocolTimeout}) });
+  const browser = await puppeteer.launch({ executablePath, headless: process.env.VF_HEADED==='1'?false:'new', args, ...(protocolTimeout === undefined ? {} : {protocolTimeout}) });
   return { browser, executablePath, args, swiftShader };
 }
 

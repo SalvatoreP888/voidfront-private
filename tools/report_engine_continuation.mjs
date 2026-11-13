@@ -19,8 +19,9 @@ function latest(profile){
  }
  throw Error('Missing completed '+profile+' profile.');
 }
-const product=sourceManifest(),engine=latest('engine'),core=latest('core');
+const product=sourceManifest(),engine=latest('engine'),core=latest('core'),performanceTools=latest('performanceTools');
 assert.equal(engine.data.result,'passed');
+assert.equal(performanceTools.data.result,'passed');
 assert.deepEqual(engine.data.steps.map(s=>s.id),profiles.engine);
 for(const [file,hash]of Object.entries(product.source))assert.equal(engine.data.sourceHashes[file],hash,'Engine checks predate '+file);
 const oracleFile=path.join(engine.data.steps.find(s=>s.id==='engine-oracle').settings.VF_EVIDENCE_DIR,'oracle-parity.json');
@@ -55,10 +56,12 @@ function performance(directory){
  const index=path.join(root,directory,'runs.json'),data=read(index);
  return{...proof(index),complete:data.complete,failure:data.failure??null,runs:data.runs.map(row=>{
   const file=path.join(row.directory,'benchmark.json'),r=read(file);
-  return{...proof(file),name:row.name,complete:row.complete,status:row.status,commit:r.commit,instrumented:r.instrumented,failure:r.failure??null,cases:r.cases.map(c=>({complete:c.complete,seconds:c.wallSeconds,initialTick:c.initial.tick,finalTick:c.final?.tick,lastSample:c.samples.at(-1),physicalTicksPerWallSecond:c.physicalTicksPerWallSecond,publishedPhysicalTicksPerWallSecond:c.publishedPhysicalTicksPerWallSecond,simulationRate:c.simulationRate,progressSource:c.progressSource,frames:c.frames?{intervalMs:c.frames.intervalMs,mainCallbackMs:c.frames.mainCallbackMs}:null,workload:c.workloadFinal,memory:c.memory,stalls:c.stalls||[],samplingGaps:samplingGaps(c),performancePass:c.performancePass===true,stabilityDuration:c.qualifyingStabilityDuration===true,errors:c.errors,backends:c.backends,trace:c.trace?{file:c.trace.file,presentationSupported:c.trace.presentationSupported,presentedIntervalsMs:c.trace.presentedIntervalsMs}:null}))};
+  return{...proof(file),name:row.name,complete:row.complete,status:row.status,commit:r.commit,instrumented:r.instrumented,viewport:r.viewport,nativeCanvasRequested:r.nativeCanvasRequested===true,harnessDependencies:r.harnessDependencies,failure:r.failure??null,cases:r.cases.map(c=>({complete:c.complete,seconds:c.wallSeconds,initialTick:c.initial.tick,finalTick:c.final?.tick,lastSample:c.samples.at(-1),initialResolution:c.initial.resolution,finalResolution:c.final?.resolution,nativeCanvasPass:c.nativeCanvasPass===true,physicalTicksPerWallSecond:c.physicalTicksPerWallSecond,publishedPhysicalTicksPerWallSecond:c.publishedPhysicalTicksPerWallSecond,simulationRate:c.simulationRate,progressSource:c.progressSource,frames:c.frames?{intervalMs:c.frames.intervalMs,mainCallbackMs:c.frames.mainCallbackMs}:null,workload:c.workloadFinal,memory:c.memory,stalls:c.stalls||[],samplingGaps:samplingGaps(c),performancePass:c.performancePass===true,stabilityDuration:c.qualifyingStabilityDuration===true,errors:c.errors,backends:c.backends,trace:c.trace?{file:c.trace.file,presentationSupported:c.trace.presentationSupported,presentedIntervalsMs:c.trace.presentedIntervalsMs}:null}))};
  })};
 }
 const measured=performance('performance-final'),stability=performance('stability-final');
+const native=performance('native-verified');
+assert(native.complete&&native.runs.length===3&&native.runs.every(r=>r.cases.length===1&&r.cases.every(c=>c.complete&&c.nativeCanvasPass&&c.errors.length===0)));
 const footageFile=path.join(root,'footage-final/footage.json'),footage=read(footageFile);
 assert.equal(footage.baseline,ENGINE_ORACLE);
 assert.equal(footage.cases.length,2);
@@ -73,8 +76,9 @@ const result={
  status:'Verified engine continuation; the complete performance contract remains unmet',
  fullPerformanceContractMet:false,referenceHardwareQualified:false,defaultTransport:'legacy',experimentalTransports:['packet-v3','projection-v1','numeric-v1'],pixiAdopted:false,historicalGoldensChanged:false,
  product:{buildManifestSHA256:sha256(fs.readFileSync('tools/build_manifest.json')),kernelSHA256:sha256(fs.readFileSync('engine/simulation/kernel.js')),sourceHashes:product.source},
- correctness:{engine:{...proof(engine.file),result:engine.data.result,steps:engine.data.steps.map(s=>({id:s.id,result:s.result}))},core:{...proof(core.file),result:core.data.result,passed:core.data.steps.filter(s=>s.result==='passed').length,failures:core.data.steps.filter(s=>s.result!=='passed').map(s=>({id:s.id,result:s.result}))},oracle:{...proof(oracleFile),stockDesigns:oracle.designs,customDesigns:oracle.customDesigns,factions:26},legacy},
- paired,lifecycle,performance:measured,stability,
+ correctness:{engine:{...proof(engine.file),result:engine.data.result,steps:engine.data.steps.map(s=>({id:s.id,result:s.result}))},core:{...proof(core.file),result:core.data.result,passed:core.data.steps.filter(s=>s.result==='passed').length,failures:core.data.steps.filter(s=>s.result!=='passed').map(s=>({id:s.id,result:s.result}))},performanceTools:{...proof(performanceTools.file),result:performanceTools.data.result,steps:performanceTools.data.steps.map(s=>({id:s.id,result:s.result}))},oracle:{...proof(oracleFile),stockDesigns:oracle.designs,customDesigns:oracle.customDesigns,factions:26},legacy},
+ paired,lifecycle,performance:measured,stability,nativeCanvasPerformance:native,
+ nativeCanvasSetupAttempt:{...proof(path.join(root,'native-final/runs.json')),stop:proof(path.join(root,'native-initial-stop.json')),qualified:false},
  isolatedSimulation:{...proof(isolatedFile),instrumented:true,ticks:isolated.ticks,fullStateExact:isolated.fullStateExact,workerIdentity:isolated.workerIdentity,workerStepMs:isolated.worker.stepMs,shipsThatFired:isolated.worker.shipsThatFired,peakRounds:isolated.worker.peakRounds,physicsPhases:Object.fromEntries(Object.entries(isolated.worker.physicsPhases).map(([name,values])=>[name,summary(values)]))},
  inheritedRustMetadata:{...proof(rustFile),rustTreeUnchanged:rust.rustTreeUnchanged,embeds:rust.rows.length,executableSectionsIdentical:true},
  failedHostOwnershipBeforeFix:proof(path.join(root,'worker-failure-before.log')),
