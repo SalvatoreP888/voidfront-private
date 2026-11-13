@@ -5,6 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {launchBrowser,openAppPage,gotoApp,waitAppReady,resolveBaseUrl,readBackendStatus,probeAdapter} from './harness.mjs';
 import {prepareFleetBattle,fleetBenchmarkFixtureVersion} from './fleet_warfare_fixture.mjs';
 import {sourceManifest,BrowserTrace,summary as summarize,browserRuntimeIdentity} from './engine_evidence.mjs';
+import {evaluateFrameTargets,frameTargetPolicy} from './frame_targets.mjs';
 const size=Number(process.env.VF_FLEET_SHIPS||1024),seconds=Number(process.env.VF_FLEET_SECONDS||60),runs=Number(process.env.VF_FLEET_RUNS||1),warmupTicks=Number(process.env.VF_FLEET_WARMUP_TICKS||0),out=process.env.VF_EVIDENCE_DIR||'_scratch/fleet-warfare/presented';
 if(![64,128,256,512,1024,2048,4096].includes(size)||!Number.isFinite(seconds)||seconds<10||seconds>1800||!Number.isInteger(runs)||runs<1||runs>20||!Number.isInteger(warmupTicks)||warmupTicks<0||warmupTicks>3600)throw Error('Invalid fleet benchmark settings');
 fs.mkdirSync(out,{recursive:true});const protocolTimeoutMs=Math.max(180000,warmupTicks*1000),{browser,args}=await launchBrowser(process.env.VF_FLEET_NATIVE_CANVAS==='1'?['--window-size=1920,1080','--start-fullscreen']:[],{protocolTimeout:protocolTimeoutMs});
@@ -22,10 +23,11 @@ if(os.platform()==='linux'){
  report.host.cgroup={cpuMax,memoryMax,cpuQuotaCores:cpuParts?.[0]!=='max'&&Number(cpuParts?.[1])>0?Number(cpuParts[0])/Number(cpuParts[1]):null,memoryLimitBytes:memoryMax&&memoryMax!=='max'?Number(memoryMax):null};
 }
 report.sampling='Schedule each next sample from actual elapsed wall time; never replay missed sampling deadlines after a blocked callback. The final boundary can be shorter. Frame stalls and all elapsed wall time remain in the measured results.';
+report.frameTargetPolicy=frameTargetPolicy;
 report.buildManifest=JSON.parse(fs.readFileSync('tools/build_manifest.json','utf8'));
 report.provenance=sourceManifest();report.instrumented=process.env.VF_FLEET_PROFILE==='1'||process.env.VF_FLEET_TRACE==='1';report.fixtureKind=process.env.VF_FLEET_FIXTURE||'mixed';report.quality=process.env.VF_FLEET_QUALITY||'high';
 report.nativeCanvasRequested=process.env.VF_FLEET_NATIVE_CANVAS==='1';report.headed=process.env.VF_HEADED==='1';
-report.harnessDependencies=Object.fromEntries(['tools/engine_evidence.mjs','tools/harness.mjs'].map(file=>[file,crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')]));
+report.harnessDependencies=Object.fromEntries(['tools/engine_evidence.mjs','tools/harness.mjs','tools/frame_targets.mjs'].map(file=>[file,crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')]));
 report.fixture={version:fleetBenchmarkFixtureVersion,file:'tools/fleet_warfare_fixture.mjs',sha256:crypto.createHash('sha256').update(fs.readFileSync(new URL('./fleet_warfare_fixture.mjs',import.meta.url))).digest('hex'),layout:'All actors retained; adjacent identical blueprint entries split at the existing 100-ship scene limit. Stock composition, ordered spawning and interleaved firing lanes are unchanged.'};
 report.harnessSHA256=crypto.createHash('sha256').update(fs.readFileSync(new URL(import.meta.url))).digest('hex');try{report.commit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();report.dirtyWorktree=!!execFileSync('git',['status','--porcelain'],{encoding:'utf8'}).trim();}catch{report.commit=null;}
 const persist=()=>fs.writeFileSync(path.join(out,'benchmark.json'),JSON.stringify(report,null,2)+'\n');
@@ -72,6 +74,7 @@ try{report.browserRuntime=await browserRuntimeIdentity(browser);for(let run=1;ru
  current.callbackBudgetPass=current.frames.intervalMs.p95<=1000/60;
  current.presentedBudgetPass=current.trace?.presentationSupported===true&&current.trace.presentedIntervalsMs.p95<=1000/60;
  current.nativeCanvasPass=[current.initial,...current.samples,current.final].every(s=>s.resolution.x===0&&s.resolution.y===0&&s.resolution.viewportWidth===1920&&s.resolution.viewportHeight===1080&&s.resolution.visible&&(!report.headed||s.resolution.outerWidth>=1920&&s.resolution.outerHeight>=1080)&&s.resolution.width===1920&&s.resolution.height===1080&&s.resolution.cssWidth===1920&&s.resolution.cssHeight===1080&&s.resolution.dpr===1&&s.quality.resolution===1);
- current.performancePass=current.simulationBudgetPass&&current.presentedBudgetPass&&current.nativeCanvasPass;current.complete=true;current.qualifyingStabilityDuration=size===2048&&current.wallSeconds>=900;
+ current.frameTargets=evaluateFrameTargets({callbackSummary:current.frames.intervalMs,trace:current.trace,simulationBudgetPass:current.simulationBudgetPass,nativeCanvasPass:current.nativeCanvasPass,samplingTruncated:frameSamples.truncated});
+ current.performancePass=current.frameTargets.fps60.completeFrameBudgetPass;current.complete=true;current.qualifyingStabilityDuration=size===2048&&current.wallSeconds>=900;
  await page.screenshot({path:path.join(out,'run-'+run+'-late.png')});current.backendsAfter=await readBackendStatus(page);persist();await page.close();
  }}catch(error){report.failure=error.stack;persist();throw error;}finally{await browser.close();persist();}

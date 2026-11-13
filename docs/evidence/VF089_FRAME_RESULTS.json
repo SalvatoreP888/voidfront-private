@@ -1,0 +1,81 @@
+{
+  "workItem": "VF-089",
+  "createdAt": "2026-11-13T17:25:06.942449+00:00",
+  "status": "Verified reporting change; no speedup or FPS qualification",
+  "baseline": "f3afd7d314733c2d9337f55b47e805f79986e23e",
+  "sourceHashes": {
+    "tools/frame_targets.mjs": "fde233fa6186df4bd3239d48636cefa7abbf88580672f7f00772f56aece30093",
+    "tools/regress_frame_targets.mjs": "af8ebfe522ed40eb6f5e0a4ff7ba63e1768cfabdb2eb875f41f4514a04c89568",
+    "tools/benchmark_fleet_warfare.mjs": "3dc660e966c84917bf93347b86b039433c21be4dbdd53a77bfa12e32772192a5",
+    "tools/test-manifest.mjs": "206b8ea67257736687f27f2a6bc9e8432632af7e17a02d5a7f5ce06221ca6558"
+  },
+  "productionInputsUnchanged": 125,
+  "standaloneUnchanged": {
+    "path": "Voidfront_Ancients_Ascendant.html",
+    "sha256": "88a4083b63bc2c977ff2a01e638a86cf9435a20e0ad2443f5f4e2c952aaae0b9",
+    "chars": 7154023
+  },
+  "correctness": {
+    "performanceTools": {
+      "file": "_scratch/vf059/test-runs/2026-11-13T17-22-14-616Z-487208/run.json",
+      "sha256": "56fe3a8ee081dfabc2182584c3be956770724f3f7cd24108b20f41cb59b51b13",
+      "steps": 3
+    },
+    "engineEvidenceCarriedForward": {
+      "file": "_scratch/vf059/test-runs/2026-11-13T16-09-50-718Z-469947/run.json",
+      "sha256": "6b615b0d305da989889ed6883a48a51c0117d302001b10305a83b43a2e5842a9",
+      "steps": 68,
+      "reason": "All 125 production inputs and standalone unchanged; engine profile inventory unchanged"
+    }
+  },
+  "integration": {
+    "file": "_scratch/vf089/live-report-final/benchmark.json",
+    "sha256": "edf3a8fa475637e29a669a2224d417f9cd19b7781ec64440421c49e453b55685",
+    "ships": 64,
+    "software": true,
+    "nativeCanvasPass": true,
+    "gameCallbackP95Ms": 249.90000000000146,
+    "presentedP95Ms": 249.86699998378754,
+    "physicalTicksPerSecond": 24.000117008861373,
+    "simulationRate": 0.40000195014768863,
+    "frameTargets": {
+      "fps30": {
+        "fps": 30,
+        "p95BudgetMs": 33.333333333333336,
+        "callbackBudgetPass": false,
+        "presentedBudgetPass": false,
+        "samplingComplete": true,
+        "simulationBudgetPass": false,
+        "nativeCanvasPass": true,
+        "completeFrameBudgetPass": false
+      },
+      "fps60": {
+        "fps": 60,
+        "p95BudgetMs": 16.666666666666668,
+        "callbackBudgetPass": false,
+        "presentedBudgetPass": false,
+        "samplingComplete": true,
+        "simulationBudgetPass": false,
+        "nativeCanvasPass": true,
+        "completeFrameBudgetPass": false
+      }
+    },
+    "scope": "10second software report-wiring integration; not capacity, comparative performance or reference hardware qualification"
+  },
+  "earlierIntegration": {
+    "file": "_scratch/vf089/live-report/benchmark.json",
+    "sha256": "600ea9396417b8102e1f51f6661908ef0fb5c913c8d3864d6b977ad2a2bd9c7e",
+    "scope": "Pre zero-summary input-hardening diagnostic; retained separately; no speedup or qualification"
+  },
+  "policy": {
+    "nextFPS": 30,
+    "stretchFPS": 60,
+    "physicalTicksPerSecondAt30x": 60,
+    "progressToleranceFraction": 0.01,
+    "historicalThresholdsUnchanged": true,
+    "currentPerformancePassStill60FPS": true,
+    "currentPerformancePassNowRequiresGameCallbacks": true
+  },
+  "referenceHardwareQualified": false,
+  "gameplayChanged": false
+}
