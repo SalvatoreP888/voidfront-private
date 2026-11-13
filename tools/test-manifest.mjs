@@ -236,6 +236,9 @@ const engine = [
   node('grid-storage','tools/regress_grid_storage.cjs'),
   node('frame-packet','tools/regress_frame_packet.cjs'),
   node('numeric-transport','tools/regress_numeric_transport.cjs'),
+  node('retained-transport','tools/regress_retained_transport.cjs'),
+  node('mount-schemas','tools/regress_mount_schemas.cjs'),
+  node('publication-cache','tools/regress_publication_cache.cjs'),
   node('legacy-health','tools/regress_legacy_health.cjs'),
   node('presentation-contract','tools/regress_presentation_contract.cjs'),
   node('presentation-fields','tools/regress_presentation_fields.cjs'),
@@ -248,6 +251,8 @@ const engine = [
   browser('engine-view-projection','tools/regress_worker_execution.mjs',{env:{VF_RULES_FORMAT:'3',VF_APP_PATH:'?transport=projection-v1'}}),
   browser('engine-worker-numeric','tools/regress_simulation_worker.mjs',{env:{VF_RULES_FORMAT:'3',VF_FLEET_TRANSPORT:'numeric-v1'}}),
   browser('engine-view-numeric','tools/regress_worker_execution.mjs',{env:{VF_RULES_FORMAT:'3',VF_APP_PATH:'?transport=numeric-v1'}}),
+  browser('engine-worker-retained','tools/regress_simulation_worker.mjs',{env:{VF_RULES_FORMAT:'3',VF_FLEET_TRANSPORT:'retained-v1'}}),
+  browser('engine-view-retained','tools/regress_worker_execution.mjs',{env:{VF_RULES_FORMAT:'3',VF_APP_PATH:'?transport=retained-v1'}}),
   browser('engine-oracle','tools/regress_engine_oracle.mjs',{env:{VF_RULES_FORMAT:'3'}}),
   'simulation-worker','worker-execution','battle-workspace','fleet-portable',
 ];

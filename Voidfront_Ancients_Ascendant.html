@@ -11561,7 +11561,9 @@ var VFEngine = (() => {
   __export(index_exports, {
     Diagnostics: () => Diagnostics,
     FramePacket: () => frame_packet_exports,
+    MountSchemas: () => MountSchemas,
     OrderedStore: () => OrderedStore,
+    PublicationCache: () => PublicationCache,
     RpcClient: () => RpcClient,
     ViewStore: () => ViewStore,
     battleRules: () => battleRules,
@@ -13804,7 +13806,8 @@ var VFEngine = (() => {
   };
   var stableKeys = /* @__PURE__ */ new Set(["d", "weapon", "blueprint", "initial", "axes", "indices", "cells"]);
   var ignored = /* @__PURE__ */ new Set(["sprite", "__packed", "canvas", "pic", "pristineSprite", "view", "spare", "contactProxy"]);
-  var roundFields = new Set("x y px py vx vy ivx ivy team source damage kind age fuse maxAge color weapon r blastRadius fragment fighterRound trail guided path pd extraWeapon ramDrone biter ancientSpear veyraDisc orbitSide exotic sciFi sporehost conclave physical mass warp transit _impactId _gen _gone _intercepted velocityEvents lastVelocityReason".split(" "));
+  var roundFieldNames = "x y px py vx vy ivx ivy team source damage kind age fuse maxAge color weapon r blastRadius fragment fighterRound trail guided path pd extraWeapon ramDrone biter ancientSpear veyraDisc orbitSide exotic sciFi sporehost conclave physical mass warp transit _impactId _gen _gone _intercepted velocityEvents lastVelocityReason".split(" ");
+  var roundFields = new Set(roundFieldNames);
   var actorFields = new Set(actor_fields_default.fields);
   function fields(object, presentationOnly) {
     if (presentationOnly && object.model && object.d && Number.isSafeInteger(object.id) && typeof object.alive === "boolean") return Object.keys(object).filter((k) => actorFields.has(k));
@@ -13813,10 +13816,13 @@ var VFEngine = (() => {
     return Object.keys(object);
   }
   var own = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
-  function encoder({ omitUndefined = false, generation = 1, presentationOnly = false, numericCache = false } = {}) {
+  function encoder({ omitUndefined = false, generation = 1, presentationOnly = false, numericCache = false, retained = false } = {}) {
     let identities = /* @__PURE__ */ new WeakMap(), nodes = /* @__PURE__ */ new Map(), next = 1, frame = 0, keySerial = 0, rootId = 0, nextColumn = 1, lastBytes = 32768;
     const keys = /* @__PURE__ */ new Map(), pool = [], work = [];
+    const dynamic = [], pendingStamps = /* @__PURE__ */ new Set(), reach = [];
+    let graphChanged = true;
     let stamps = /* @__PURE__ */ new WeakMap();
+    let mountPrograms = /* @__PURE__ */ new WeakMap();
     let created = [], sets = [], deleted = [], removed = [], dictionary = [], transfers = [], bindings = [];
     const freeColumns = [], retiredColumns = [];
     let buffer = new ArrayBuffer(32768), numbers = new Float64Array(buffer), count = 0, fieldsRead = 0;
@@ -13827,6 +13833,7 @@ var VFEngine = (() => {
       identities = /* @__PURE__ */ new WeakMap();
       nodes = /* @__PURE__ */ new Map();
       stamps = /* @__PURE__ */ new WeakMap();
+      mountPrograms = /* @__PURE__ */ new WeakMap();
       next = 1;
       frame = 0;
       keySerial = 0;
@@ -13838,6 +13845,10 @@ var VFEngine = (() => {
       keys.clear();
       pool.length = 0;
       work.length = 0;
+      dynamic.length = 0;
+      reach.length = 0;
+      pendingStamps.clear();
+      graphChanged = true;
       created = [];
       sets = [];
       deleted = [];
@@ -13851,13 +13862,38 @@ var VFEngine = (() => {
       fieldsRead = 0;
       generation++;
     }
+    function mounts(source, slots) {
+      if (slots === null) {
+        mountPrograms.delete(source);
+        const row2 = identities.get(source);
+        if (row2) {
+          row2.shell = false;
+          row2.shellSlots = void 0;
+          row2.shellValues = void 0;
+          row2.shellPresent = void 0;
+          row2.shellChanged = true;
+        }
+        return;
+      }
+      if (!Array.isArray(source) || slots.some((index, i) => !Number.isSafeInteger(index) || index < 0 || index >= source.length || i > 0 && index <= slots[i - 1])) throw Error("Invalid presentation mount schema.");
+      if (mountPrograms.get(source)?.input === slots) return;
+      const program = { input: slots, slots: [...slots] };
+      mountPrograms.set(source, program);
+      const row = identities.get(source);
+      if (row) {
+        row.shell = true;
+        row.shellSlots = program.slots;
+        row.shellChanged = true;
+      }
+    }
     function stamp(object, revision) {
       stamps.set(object, revision);
       const row = identities.get(object);
       if (row) {
         row.stamped = true;
-        row.stable = true;
+        row.stable = retained ? !row.volume : true;
         row.nextStamp = revision;
+        if (retained && !Object.is(row.stamp, revision)) pendingStamps.add(row);
       }
     }
     function key(k) {
@@ -13893,7 +13929,9 @@ var VFEngine = (() => {
       const row = nodes.get(id);
       if (!row) return;
       row.refs--;
-      if (row.stable && row.refs === 0) {
+      graphChanged = true;
+      if (!retained && row.stable && row.refs === 0) {
+        row.live = false;
         nodes.delete(id);
         removed.push(id);
         for (const column of row.bindings) retiredColumns.push(column);
@@ -13903,6 +13941,7 @@ var VFEngine = (() => {
     function edge(row, k, id) {
       const old = row.edges.get(k);
       if (old === id) return;
+      graphChanged = true;
       const child = nodes.get(id);
       if (child) child.refs++;
       row.edges.set(k, id);
@@ -13911,22 +13950,26 @@ var VFEngine = (() => {
     function clearEdge(row, k) {
       const old = row.edges.get(k);
       if (old !== void 0) {
+        graphChanged = true;
         row.edges.delete(k);
         release(old);
       }
     }
-    function reference(value2, stable = false, refresh = false, shell = false) {
-      let refreshDescendants = refresh;
+    function reference(value2, stable = false, refresh = false) {
+      const refreshDescendants = refresh;
       const sourceGeneration = value2._gen ?? value2._impactId;
       let row = identities.get(value2);
-      if (row && (!nodes.has(row.id) || row.sourceGeneration !== sourceGeneration)) row = void 0;
+      if (row && (!row.live || row.sourceGeneration !== sourceGeneration)) row = void 0;
       if (!row) {
         const source = value2, kind = ArrayBuffer.isView(value2) ? value2.constructor.name : Array.isArray(value2) ? "array" : value2 instanceof Map ? "map" : value2 instanceof Set ? "set" : "object";
         const volume = !!source.top && !!source.hp && !!source.mat && Number.isFinite(source.version);
+        const program = mountPrograms.get(value2);
         const stamped = stamps.has(value2);
-        row = { id: next++, source, kind, stable: (stable || stamped) && !volume, volume, revision: void 0, seen: 0, refs: 0, fields: /* @__PURE__ */ new Map(), edges: /* @__PURE__ */ new Map(), shell: shell && kind === "array", shellLength: source.length, sourceGeneration, stamped, nextStamp: stamps.get(value2), bindings: [] };
+        row = { id: next++, source, kind, live: true, stable: (stable || stamped) && !volume, volume, revision: void 0, seen: 0, refs: 0, fields: /* @__PURE__ */ new Map(), edges: /* @__PURE__ */ new Map(), shell: kind === "array" && !!program, shellSlots: program?.slots, shellLength: source.length, sourceGeneration, stamped, nextStamp: stamps.get(value2), bindings: [] };
         identities.set(value2, row);
         nodes.set(row.id, row);
+        graphChanged = true;
+        if (retained && !row.stable) dynamic.push(row);
         if (typed[kind]) {
           const array = value2;
           const copy = array.slice();
@@ -13940,29 +13983,31 @@ var VFEngine = (() => {
         created.push([row.id, kind]);
         refresh = true;
       }
+      return visit(row, refresh, refreshDescendants);
+    }
+    function shellUnchanged(row) {
+      if (!row.shell || !row.seen || row.shellChanged || row.source.length !== row.shellLength) return false;
+      const slots = row.shellSlots;
+      for (let i = 0; i < slots.length; i++) {
+        const k = String(slots[i]), value2 = row.source[k], child = nodes.get(row.edges.get(k));
+        if (!Object.is(value2, row.shellValues?.[i]) || own(row.source, k) !== row.shellPresent?.[i] || value2 && typeof value2 === "object" && child?.sourceGeneration !== (value2._gen ?? value2._impactId)) return false;
+      }
+      return true;
+    }
+    function visit(row, refresh = false, refreshDescendants = refresh) {
       if (row.stamped && !Object.is(row.stamp, row.nextStamp)) {
         refresh = true;
         refreshDescendants = true;
         row.stamp = row.nextStamp;
       }
       if (row.seen === frame && (!refresh || row.refreshedFrame === frame)) return row.id;
-      if (row.shell && row.seen && !refresh && row.source.length === row.shellLength) {
-        let changed = false;
-        for (const [k, id] of row.edges) {
-          const child = nodes.get(id), current = row.source[k];
-          if (!child || child.source !== current) {
-            changed = true;
-            break;
-          }
+      if (!refresh && shellUnchanged(row)) {
+        row.seen = frame;
+        if (!retained) for (const id of row.edges.values()) {
+          const child = nodes.get(id);
+          if (child) reference(child.source);
         }
-        if (!changed) {
-          row.seen = frame;
-          for (const id of row.edges.values()) {
-            const child = nodes.get(id);
-            if (child) reference(child.source);
-          }
-          return row.id;
-        }
+        return row.id;
       }
       if (row.stable && row.seen && !refresh) return row.id;
       if (row.volume && row.revision === row.source.version) {
@@ -13972,7 +14017,7 @@ var VFEngine = (() => {
       if (row.seen !== frame || refresh) {
         row.seen = frame;
         if (refreshDescendants) row.refresh = true;
-        if (row.queuedFrame !== frame) {
+        if ((!retained || row.stable || row.scannedFrame === frame && refresh) && row.queuedFrame !== frame) {
           row.queuedFrame = frame;
           work.push(row);
         }
@@ -13995,10 +14040,18 @@ var VFEngine = (() => {
     function scan(row) {
       const object = row.source, refresh = row.refresh || row.volume && row.revision !== object.version;
       row.refresh = false;
+      if (retained) row.fixed = typeof object.kind === "string" && typeof object.damage === "number" && typeof object.vx === "number" ? roundFieldNames : void 0;
+      row.seen = frame;
+      row.scannedFrame = frame;
       row.queuedFrame = 0;
       if (refresh) row.refreshedFrame = frame;
       if (row.volume) row.revision = object.version;
-      if (row.shell) row.shellLength = object.length;
+      if (row.shell) {
+        row.shellLength = object.length;
+        row.shellChanged = false;
+        row.shellValues = row.shellSlots.map((index) => object[String(index)]);
+        row.shellPresent = row.shellSlots.map((index) => own(object, String(index)));
+      }
       if (typed[row.kind]) {
         const array = object, bytes = row.bytes;
         let block = -1, changed = 0;
@@ -14040,21 +14093,23 @@ var VFEngine = (() => {
         }
         return;
       }
-      const properties = fields(object, presentationOnly);
+      const properties = row.fixed || fields(object, presentationOnly);
       if (row.kind === "array") properties.push("length");
       let layout = row.layout;
       if (!layout || layout.keys.length !== properties.length || properties.some((k, i) => k !== layout?.keys[i])) {
         const previous = layout, old = new Map(previous?.keys.map((k, i) => [k, i]));
-        layout = { keys: properties, codes: properties.map(key), values: new Array(properties.length), present: new Array(properties.length).fill(false), columns: row.stable ? [] : new Array(properties.length).fill(0), numeric: numericCache ? new Float64Array(properties.length) : void 0, types: numericCache ? new Uint8Array(properties.length) : void 0 };
+        const hot = numericCache && (!retained || !row.stable);
+        layout = { keys: properties, codes: properties.map(key), values: new Array(properties.length), present: new Array(properties.length).fill(false), columns: row.stable ? [] : new Array(properties.length).fill(0), numeric: hot ? new Float64Array(properties.length) : void 0, types: hot ? new Uint8Array(properties.length) : void 0, children: retained ? new Array(properties.length) : void 0 };
         for (let i = 0; i < properties.length; i++) {
           const k = properties[i], prior = old.get(k);
           if (prior !== void 0 && previous) {
             layout.values[i] = previous.values[prior];
             layout.present[i] = previous.present[prior];
+            if (layout.children) layout.children[i] = previous.children?.[prior];
             if (layout.numeric && layout.types && previous.numeric && previous.types) {
               layout.numeric[i] = previous.numeric[prior];
               layout.types[i] = previous.types[prior];
-            }
+            } else if (previous.types?.[prior] === 1) layout.values[i] = previous.numeric?.[prior];
             if (!row.stable) layout.columns[i] = previous.columns[prior] || 0;
           } else if (!row.stable) layout.columns[i] = row.spareColumns?.get(k) || 0;
         }
@@ -14074,6 +14129,18 @@ var VFEngine = (() => {
         if (ignored.has(k)) continue;
         const v = object[k], wasNumeric = layout.types?.[slot] === 1, previous = wasNumeric ? layout.numeric?.[slot] : layout.values[slot], present = layout.present[slot], code = layout.codes[slot];
         fieldsRead++;
+        if (row.fixed && !own(object, k)) {
+          if (present) {
+            deleted.push([row.id, code]);
+            clearEdge(row, k);
+            layout.present[slot] = false;
+            layout.values[slot] = void 0;
+            if (layout.types) layout.types[slot] = 0;
+          }
+          if (layout.children) layout.children[slot] = void 0;
+          continue;
+        }
+        if (layout.children && (!v || typeof v !== "object")) layout.children[slot] = void 0;
         if (layout.numeric && layout.types && typeof v === "number") {
           if (!wasNumeric || !Object.is(layout.numeric[slot], v) || !present) {
             if (!wasNumeric && previous && typeof previous === "object") clearEdge(row, k);
@@ -14091,6 +14158,7 @@ var VFEngine = (() => {
           layout.values[slot] = previous;
         }
         if (omitUndefined && v === void 0 || typeof v === "function" || typeof v === "symbol" || v && typeof v.getContext === "function") {
+          if (layout.children) layout.children[slot] = void 0;
           if (present) {
             deleted.push([row.id, code]);
             layout.present[slot] = false;
@@ -14102,8 +14170,11 @@ var VFEngine = (() => {
         if (v && typeof v === "object") {
           if (k === "health" && Array.isArray(object.mounts) && object.initial && Number.isInteger(object.revision)) stamp(v, object.revision);
           const stable = row.stable || row.volume || stableKeys.has(k) || k === "health" && (Array.isArray(object.mounts) && !!object.initial && Number.isInteger(object.revision) || Array.isArray(object.cells));
-          const id = reference(v, stable, refresh && !stableKeys.has(k), k === "mounts" && !!object.initial), previousId = row.edges.get(k);
+          const cached = layout.children?.[slot], same = cached?.live && previous === v && cached.sourceGeneration === (v._gen ?? v._impactId);
+          if (retained && same && !refresh) continue;
+          const id = same ? visit(cached, refresh && !stableKeys.has(k)) : reference(v, stable, refresh && !stableKeys.has(k)), previousId = row.edges.get(k);
           edge(row, k, id);
+          if (layout.children) layout.children[slot] = nodes.get(id);
           if (previous !== v || !present || previousId !== id) {
             sets.push([row.id, code, ["r", id]]);
             layout.values[slot] = v;
@@ -14119,6 +14190,36 @@ var VFEngine = (() => {
           }
         }
       }
+    }
+    function collect() {
+      if (!graphChanged) return;
+      reach.length = 0;
+      const root = nodes.get(rootId);
+      if (root) reach.push(root);
+      for (let index = 0; index < reach.length; index++) {
+        const row = reach[index];
+        if (row.marked === frame) continue;
+        row.marked = frame;
+        for (const id of row.edges.values()) {
+          const child = nodes.get(id);
+          if (child && child.marked !== frame) reach.push(child);
+        }
+      }
+      const dead = [];
+      for (const row of nodes.values()) if (row.marked !== frame) dead.push(row);
+      for (const row of dead) {
+        row.live = false;
+        nodes.delete(row.id);
+        if (identities.get(row.source) === row) identities.delete(row.source);
+        removed.push(row.id);
+        for (const column of row.bindings) retiredColumns.push(column);
+      }
+      for (const row of dead) for (const id of row.edges.values()) {
+        const child = nodes.get(id);
+        if (child) child.refs--;
+      }
+      reach.length = 0;
+      graphChanged = false;
     }
     function encode(object) {
       frame++;
@@ -14137,18 +14238,48 @@ var VFEngine = (() => {
       numbers = new Float64Array(buffer);
       const id = reference(object);
       if (rootId !== id) {
+        graphChanged = true;
         nodes.get(id).refs++;
         if (rootId) release(rootId);
         rootId = id;
       }
-      for (let i = 0; i < work.length; i++) scan(work[i]);
-      const dead = [];
-      for (const row of nodes.values()) if (!row.stable && row.seen !== frame) dead.push(row);
-      for (const row of dead) {
-        if (!nodes.delete(row.id)) continue;
-        removed.push(row.id);
-        for (const column of row.bindings) retiredColumns.push(column);
-        for (const child of row.edges.values()) release(child);
+      if (retained) {
+        let cursor = 0, queued = 0;
+        while (cursor < dynamic.length || queued < work.length || pendingStamps.size) {
+          if (pendingStamps.size) {
+            const changed = [...pendingStamps];
+            pendingStamps.clear();
+            for (const row of changed) if (row.live) visit(row);
+          }
+          while (cursor < dynamic.length) {
+            const row = dynamic[cursor++];
+            if (!row.live || row.stable || row.sourceGeneration !== (row.source._gen ?? row.source._impactId)) continue;
+            if (!row.refresh && (row.volume && row.revision === row.source.version || shellUnchanged(row))) {
+              row.seen = frame;
+              continue;
+            }
+            scan(row);
+          }
+          while (queued < work.length) {
+            const row = work[queued++];
+            if (row.live) scan(row);
+          }
+        }
+        collect();
+        let count2 = 0;
+        for (const row of dynamic) if (row.live && !row.stable) dynamic[count2++] = row;
+        dynamic.length = count2;
+      } else {
+        for (let i = 0; i < work.length; i++) scan(work[i]);
+        const dead = [];
+        for (const row of nodes.values()) if (!row.stable && row.seen !== frame) dead.push(row);
+        for (const row of dead) {
+          if (!nodes.delete(row.id)) continue;
+          row.live = false;
+          removed.push(row.id);
+          for (const column of row.bindings) retiredColumns.push(column);
+          for (const child of row.edges.values()) release(child);
+        }
       }
       for (const column of retiredColumns) freeColumns.push(column);
       retiredColumns.length = 0;
@@ -14158,7 +14289,7 @@ var VFEngine = (() => {
     }
     function diagnostic() {
       const groups = /* @__PURE__ */ new Map();
-      for (const row of work) {
+      for (const row of retained ? [...nodes.values()].filter((row2) => row2.scannedFrame === frame) : work) {
         const keys2 = row.layout?.keys || [], shape = row.kind + ":" + keys2.slice(0, 8).join(","), g = groups.get(shape) || { count: 0, fields: 0, example: keys2.slice(0, 30) };
         g.count++;
         g.fields += keys2.length;
@@ -14166,7 +14297,7 @@ var VFEngine = (() => {
       }
       return [...groups].map(([shape, row]) => ({ shape, ...row })).sort((a, b) => b.fields - a.fields).slice(0, 30);
     }
-    return { encode, recycle, reset, stamp, diagnostic, status: () => ({ version: 3, projection: presentationOnly ? "presentation-v1" : "compatibility", numericCache, generation, nodes: nodes.size, keys: keys.size, buffers: pool.length, fieldsRead, scalarColumns: nextColumn - 1, freeColumns: freeColumns.length, numericBytes: count * 8 }) };
+    return { encode, recycle, reset, stamp, mounts, diagnostic, status: () => ({ version: 3, projection: presentationOnly ? "presentation-v1" : "compatibility", numericCache, retained, generation, nodes: nodes.size, keys: keys.size, buffers: pool.length, fieldsRead, scalarColumns: nextColumn - 1, freeColumns: freeColumns.length, numericBytes: count * 8 }) };
   }
   function decoder() {
     let nodes = /* @__PURE__ */ new Map(), keys = /* @__PURE__ */ new Map(), generation = 0, frame = 0;
@@ -14217,12 +14348,12 @@ var VFEngine = (() => {
       for (const [column, id, k] of packet.bindings) {
         targets[column] = nodes.get(id);
         properties[column] = k < 0 ? -k - 1 : keys.get(k);
-        let list = owners2.get(id);
-        if (!list) {
-          list = [];
-          owners2.set(id, list);
+        let list2 = owners2.get(id);
+        if (!list2) {
+          list2 = [];
+          owners2.set(id, list2);
         }
-        list.push(column);
+        list2.push(column);
       }
       const numbers = new Float64Array(packet.numbers);
       if (!Number.isSafeInteger(packet.count) || packet.count < 0 || packet.count % 2 || packet.count > numbers.length) throw Error("Invalid presentation numeric payload.");
@@ -19616,8 +19747,8 @@ var VFEngine = (() => {
     }
     function staticHit(x, y, ex, ey, r) {
       let time = Infinity, hit = null;
-      const list = staticSweptCandidates(x, y, ex, ey, r, hitScratch);
-      for (const q of list) {
+      const list2 = staticSweptCandidates(x, y, ex, ey, r, hitScratch);
+      for (const q of list2) {
         const t = segCircle(x, y, ex, ey, q.x, q.y, q.r + r + 0.6);
         if (t < time) {
           time = t;
@@ -19702,8 +19833,8 @@ var VFEngine = (() => {
       let region = contactRegions.get(s);
       const revision = rg.revision, r = s.r;
       if (!region || region.revision !== revision || region.r !== r || s.x < region.x0 || s.x > region.x1 || s.y < region.y0 || s.y > region.y1) {
-        const valid = Number.isFinite(s.x) && Number.isFinite(s.y) && Number.isFinite(r) && r >= 0, list = valid ? rg.near(s.x, s.y, r + 1026, contactRegionScratch).slice() : [], empty = valid && list.length === 0;
-        region = { revision, r, x0: s.x - 1024, x1: s.x + 1024, y0: s.y - 1024, y1: s.y + 1024, empty, statics: list };
+        const valid = Number.isFinite(s.x) && Number.isFinite(s.y) && Number.isFinite(r) && r >= 0, list2 = valid ? rg.near(s.x, s.y, r + 1026, contactRegionScratch).slice() : [], empty = valid && list2.length === 0;
+        region = { revision, r, x0: s.x - 1024, x1: s.x + 1024, y0: s.y - 1024, y1: s.y + 1024, empty, statics: list2 };
         contactRegions.set(s, region);
       }
       return region;
@@ -20411,11 +20542,11 @@ var VFEngine = (() => {
       return tickKernelStatus();
     }
     instantiateTick();
-    function tickRockBest(list, p, ex, ey) {
-      if (!tickEngineReady()) return rockBestJS(list, p, ex, ey);
+    function tickRockBest(list2, p, ex, ey) {
+      if (!tickEngineReady()) return rockBestJS(list2, p, ex, ey);
       try {
         let m = 0;
-        for (const a of list) {
+        for (const a of list2) {
           if (a.station && a.id === p.siteSource) continue;
           tickKeep[m++] = a;
         }
@@ -20434,12 +20565,12 @@ var VFEngine = (() => {
         if (index < 0) return null;
         return { a: tickKeep[index], t: v[TK_OUT / 8] };
       } catch (error) {
-        return tickDecline(error, () => rockBestJS(list, p, ex, ey));
+        return tickDecline(error, () => rockBestJS(list2, p, ex, ey));
       }
     }
-    function rockBestJS(list, p, ex, ey) {
+    function rockBestJS(list2, p, ex, ey) {
       let best = 1.000001, obj = null;
-      for (const a of list) {
+      for (const a of list2) {
         if (a.station && a.id === p.siteSource) continue;
         const t = segCircle(p.x, p.y, ex, ey, a.x, a.y, a.r + p.r);
         if (t < best) {
@@ -21219,7 +21350,7 @@ var VFEngine = (() => {
     function fleetBlastClear(x, y, point, target, ignoreStatic) {
       if (!blastLineClear(x, y, point.x, point.y, ignoreStatic)) return false;
       const distance = Math.hypot(point.x - x, point.y - y), mx = (x + point.x) / 2, my = (y + point.y) / 2;
-      for (const list of [sg.near(mx, my, distance * 0.5 + MAX_R, []), debrisGrid.near(mx, my, distance * 0.5 + MAX_R, [])]) for (const cover of list) {
+      for (const list2 of [sg.near(mx, my, distance * 0.5 + MAX_R, []), debrisGrid.near(mx, my, distance * 0.5 + MAX_R, [])]) for (const cover of list2) {
         if (cover === target || !cover.alive || cover.transit || cover.warp > 0) continue;
         const hit = traceHullWide(cover, { x, y, r: 0 }, point.x, point.y, 1, 1);
         if (hit && hit.t < 0.99999) return false;
@@ -21246,7 +21377,7 @@ var VFEngine = (() => {
       if (radius > 0 && budget > 0) {
         const victims = [];
         let weights = 0;
-        for (const list of [sg.near(p.x, p.y, radius + MAX_R + 20, []), debrisGrid.near(p.x, p.y, radius + MAX_R + 20, [])]) for (const s of list) {
+        for (const list2 of [sg.near(p.x, p.y, radius + MAX_R + 20, []), debrisGrid.near(p.x, p.y, radius + MAX_R + 20, [])]) for (const s of list2) {
           if (!s.alive || s.transit || s.warp > 0 || s.team === p.team) continue;
           const dd = Math.hypot(s.x - p.x, s.y - p.y);
           if (dd > s.r + radius) continue;
@@ -29857,7 +29988,7 @@ var VFEngine = (() => {
       if (fleetPlanPublication) publish(fleetPlanPublication, 0);
       if (battleScene) publish(battleScene, 0);
       if (activeFactionPublication) publish(activeFactionPublication, 0);
-      for (const list of [ships, wrecks]) for (const b of list) if (b.catastrophe) publish(b.catastrophe, catastrophe.publicationRevision(b) + ":" + b.catastrophe.safety);
+      for (const list2 of [ships, wrecks]) for (const b of list2) if (b.catastrophe) publish(b.catastrophe, catastrophe.publicationRevision(b) + ":" + b.catastrophe.safety);
     };
     root.__fleetWarfare = { version: FleetBalance.VERSION, fresh: () => fleetDefault, enabled: () => fleetWarfareEnabled, stances: () => fleetStances.slice(), setStance: setFleetStance, planner: () => publishedFleet ? structuredClone(publishedFleet.planner) : fleetPlanner.capture(), inspect: (id2) => publishedFleet ? publishedFleet.planner.states.find((row) => row[0] === id2)?.[1] || null : fleetPlanner.inspect(id2), condition: LayeredDamage.condition, profile: (type) => FleetBalance.profiles[type], stats: () => ({ ...publishedFleet?.stats || fleetStats }) };
     installStockCatalog();
@@ -30009,6 +30140,140 @@ var VFEngine = (() => {
     }
   };
 
+  // engine/presentation/mount-schemas.ts
+  var record2 = (value) => !!value && typeof value === "object";
+  var MountSchemas = class {
+    models = /* @__PURE__ */ new WeakMap();
+    registered = /* @__PURE__ */ new WeakMap();
+    weapons;
+    constructor(weapons) {
+      this.weapons = new Set(Object.keys(weapons));
+    }
+    prepare(state, wire) {
+      if (!wire.mounts) return;
+      for (const list2 of [state.ships, state.wrecks]) {
+        if (!Array.isArray(list2)) continue;
+        for (const body of list2) {
+          if (!record2(body) || !record2(body.componentState) || !Array.isArray(body.componentState.mounts)) continue;
+          const mounts = body.componentState.mounts, model = body.model, blueprint = record2(model) ? model.blueprint : null;
+          if (!record2(model) || !record2(blueprint) || !Array.isArray(blueprint.parts)) {
+            this.forget(mounts, wire);
+            continue;
+          }
+          const parts = blueprint.parts;
+          if (mounts.length !== parts.length) {
+            this.forget(mounts, wire);
+            continue;
+          }
+          let schema = this.models.get(model);
+          if (!schema || schema.parts !== parts || schema.count !== parts.length) {
+            const slots = [];
+            for (let index = 0; index < parts.length; index++) {
+              const part = parts[index];
+              if (record2(part) && typeof part.kind === "string" && this.weapons.has(part.kind)) slots.push(index);
+            }
+            schema = { parts, count: parts.length, slots };
+            this.models.set(model, schema);
+          }
+          if (this.registered.get(mounts) !== schema.slots) {
+            wire.mounts(mounts, schema.slots);
+            this.registered.set(mounts, schema.slots);
+          }
+        }
+      }
+    }
+    forget(mounts, wire) {
+      if (this.registered.delete(mounts)) wire.mounts?.(mounts, null);
+    }
+    reset() {
+      this.models = /* @__PURE__ */ new WeakMap();
+      this.registered = /* @__PURE__ */ new WeakMap();
+    }
+  };
+
+  // engine/presentation/publication-cache.ts
+  var record3 = (value) => !!value && typeof value === "object" && !Array.isArray(value) && !ArrayBuffer.isView(value);
+  function assign(target, source) {
+    for (const key of Object.keys(target)) if (!Object.hasOwn(source, key)) delete target[key];
+    for (const key of Object.keys(source)) target[key] = source[key];
+    return target;
+  }
+  function list(target, source) {
+    target.length = source.length;
+    for (let i = 0; i < source.length; i++) target[i] = source[i];
+    return target;
+  }
+  var PublicationCache = class {
+    root = {};
+    records = /* @__PURE__ */ new Map();
+    arrays = /* @__PURE__ */ new Map();
+    pairs = /* @__PURE__ */ new Map();
+    record(name, source) {
+      let target = this.records.get(name);
+      if (!target) {
+        target = {};
+        this.records.set(name, target);
+      }
+      return assign(target, source);
+    }
+    array(name, source) {
+      let target = this.arrays.get(name);
+      if (!target) {
+        target = [];
+        this.arrays.set(name, target);
+      }
+      return list(target, source);
+    }
+    pairList(name, source) {
+      let pairs = this.pairs.get(name);
+      if (!pairs) {
+        pairs = /* @__PURE__ */ new WeakMap();
+        this.pairs.set(name, pairs);
+      }
+      const target = this.array(name, source);
+      for (let i = 0; i < source.length; i++) {
+        const row = source[i];
+        if (!Array.isArray(row) || !row[0] || typeof row[0] !== "object") continue;
+        const owner = row[0];
+        let pair = pairs.get(owner);
+        if (!pair) {
+          pair = [];
+          pairs.set(owner, pair);
+        }
+        target[i] = list(pair, row);
+      }
+      return target;
+    }
+    publish(source) {
+      assign(this.root, source);
+      for (const name of ["networks", "drives", "events", "committed"]) if (Array.isArray(source[name])) this.root[name] = this.array(name, source[name]);
+      for (const name of ["mounts", "beams"]) if (Array.isArray(source[name])) this.root[name] = this.pairList(name, source[name]);
+      for (const name of ["studio", "fleetWarfare"]) if (record3(source[name])) this.root[name] = this.record(name, source[name]);
+      const runtime = this.record("runtime", source.runtime);
+      this.root.runtime = runtime;
+      if (record3(runtime.battleView)) {
+        const view = this.record("battleView", runtime.battleView);
+        runtime.battleView = view;
+        if (Array.isArray(view.selected)) view.selected = this.array("selected", view.selected);
+      }
+      if (record3(runtime.rules)) {
+        const rules = this.record("rules", runtime.rules);
+        runtime.rules = rules;
+        for (const key of Object.keys(rules)) {
+          if (Array.isArray(rules[key])) rules[key] = this.array("rules." + key, rules[key]);
+          else if (record3(rules[key])) rules[key] = this.record("rules." + key, rules[key]);
+        }
+      }
+      return this.root;
+    }
+    reset() {
+      this.root = {};
+      this.records.clear();
+      this.arrays.clear();
+      this.pairs.clear();
+    }
+  };
+
   // engine/worker/diagnostics.js
   async function runDiagnostic(core, method, args) {
     if (method === "combatTrial") {
@@ -30079,58 +30344,64 @@ var VFEngine = (() => {
   // engine/worker/runtime-types.ts
   function runtimeLibraries() {
     const libraries = globalThis;
-    if (!libraries.VFSimulationHost || !libraries.VFSimulationCore || !libraries.VFFrameWire || !libraries.VFEngine?.FramePacket) throw Error("Missing simulation runtime dependencies.");
+    if (!libraries.VFSimulationHost || !libraries.VFSimulationCore || !libraries.VFFrameWire || !libraries.VFEngine?.FramePacket || !libraries.VFComponents?.weapons) throw Error("Missing simulation runtime dependencies.");
     return libraries;
   }
 
   // engine/worker/runtime.ts
-  var record2 = (value) => !!value && typeof value === "object";
+  var record4 = (value) => !!value && typeof value === "object";
   var fault = (reason) => reason instanceof Error ? { message: reason.message, stack: reason.stack } : { message: String(reason) };
   function command(value) {
-    if (!record2(value) || !Number.isSafeInteger(value.id) || typeof value.method !== "string" || value.args !== void 0 && !Array.isArray(value.args)) throw Error("Invalid simulation command.");
+    if (!record4(value) || !Number.isSafeInteger(value.id) || typeof value.method !== "string" || value.args !== void 0 && !Array.isArray(value.args)) throw Error("Invalid simulation command.");
     return { id: value.id, method: value.method, args: value.args || [] };
   }
   function encoded(value) {
-    return record2(value) && record2(value.packet) && Array.isArray(value.transfer);
+    return record4(value) && record4(value.packet) && Array.isArray(value.transfer);
   }
   function workerMain(port = globalThis, libraries = runtimeLibraries()) {
     let core = null, queue = Promise.resolve(), sequence = 0, wire = null, running = false, initialized = false;
     let timer, lastWall = 0, debt = 0, inFlight = 0, transport = "legacy";
     const view = {}, DT = 1 / 60, sounds = [], critical = /* @__PURE__ */ new Map(), eventSeen = /* @__PURE__ */ new Set();
     let soundSerial = 0, eventSerial = 0, worldRevision = null;
+    const mountSchemas = new MountSchemas(libraries.VFComponents.weapons);
+    const publicationCache = new PublicationCache();
     const world = () => {
       if (!core) throw Error("Simulation has not initialized.");
       return core;
     };
     function rememberEvent(event) {
-      if (record2(event) && event.id && !eventSeen.has(event.id)) {
+      if (record4(event) && event.id && !eventSeen.has(event.id)) {
         eventSeen.add(event.id);
         critical.set(event.id, { serial: ++eventSerial, event });
       }
     }
     function snapshot() {
       const engine = world();
-      wire ??= (transport === "legacy" ? libraries.VFFrameWire : libraries.VFEngine.FramePacket).encoder({ omitUndefined: true, presentationOnly: transport === "projection-v1" || transport === "numeric-v1", numericCache: transport === "numeric-v1" });
+      wire ??= (transport === "legacy" ? libraries.VFFrameWire : libraries.VFEngine.FramePacket).encoder({ omitUndefined: true, presentationOnly: ["projection-v1", "numeric-v1", "retained-v1"].includes(transport), numericCache: transport === "numeric-v1" || transport === "retained-v1", retained: transport === "retained-v1" });
       const state = engine.state();
       for (const [key, value] of Object.entries(state)) if (!["camera", "selected", "mode", "paused"].includes(key)) view[key] = value;
-      view.physics = engine.physicsStatus();
-      view.execution = { debtSeconds: debt, requestedSpeed: state.options.speed, modelRate: engine.modelRate(), missionSecondsPerModelSecond: engine.missionFactor(), missionTime: engine.missionTime(), running, tickSeconds: DT };
+      const physics = engine.physicsStatus(), execution = { debtSeconds: debt, requestedSpeed: state.options.speed, modelRate: engine.modelRate(), missionSecondsPerModelSecond: engine.missionFactor(), missionTime: engine.missionTime(), running, tickSeconds: DT };
       const readAt = performance.now(), presentation = engine.frameSource();
-      view.presentation = presentation;
       const revision = presentation.runtime.worldRevision;
       let reset = false;
       if (worldRevision !== null && worldRevision !== revision) {
         wire.reset();
+        mountSchemas.reset();
+        publicationCache.reset();
         critical.clear();
         eventSeen.clear();
         reset = true;
       }
       worldRevision = revision;
+      view.physics = transport === "retained-v1" ? publicationCache.record("physics", physics) : physics;
+      view.execution = transport === "retained-v1" ? publicationCache.record("execution", execution) : execution;
+      mountSchemas.prepare(state, wire);
       if (wire.stamp) engine.stamp(wire.stamp);
       for (const event of presentation.committed) rememberEvent(event);
       const recent = new Set(presentation.committed.map((event) => event.id));
       for (const id of eventSeen) if (!recent.has(id) && !critical.has(id)) eventSeen.delete(id);
       presentation.committed = Array.from(critical.values(), (row) => row.event);
+      view.presentation = transport === "retained-v1" ? publicationCache.publish(presentation) : presentation;
       const encodeAt = performance.now(), frame = wire.encode(view), encodedAt = performance.now();
       frame.metadata = { reset, eventSerial, damage: presentation.damage, publication: { readMs: encodeAt - readAt, encodeMs: encodedAt - encodeAt }, transport: { ...wire.status(), numericBytes: frame.packet.count * 8, transferredBytes: frame.transfer.reduce((n, b) => n + b.byteLength, 0) }, sounds: sounds.splice(0) };
       return frame;
@@ -30170,6 +30441,8 @@ var VFEngine = (() => {
         core = null;
         wire?.reset();
         wire = null;
+        mountSchemas.reset();
+        publicationCache.reset();
         critical.clear();
         eventSeen.clear();
         sounds.length = 0;
@@ -30184,12 +30457,12 @@ var VFEngine = (() => {
         if (initialized) throw Error("Simulation is already initialized.");
         initialized = true;
         const host = libraries.VFSimulationHost.create(args[0]), requested = new URLSearchParams(host.search).get("transport");
-        transport = requested === "projection-v1" || requested === "numeric-v1" ? requested : ["packet", "packet-v2", "packet-v3"].includes(requested || "") ? "packet-v3" : "legacy";
+        transport = ["projection-v1", "numeric-v1", "retained-v1"].includes(requested || "") ? requested : ["packet", "packet-v2", "packet-v3"].includes(requested || "") ? "packet-v3" : "legacy";
         host.view = (name, args2) => {
           if (name === "queueFleetFailure") rememberEvent(args2[0]);
         };
         host.sound = (event) => {
-          if (!record2(event)) throw Error("Invalid presentation sound.");
+          if (!record4(event)) throw Error("Invalid presentation sound.");
           if (sounds.length === 512) sounds.shift();
           sounds.push({ ...event, serial: ++soundSerial });
         };
@@ -30247,7 +30520,7 @@ var VFEngine = (() => {
       return engine.call(method, args);
     }
     port.onmessage = ({ data }) => {
-      if (record2(data) && data.release instanceof ArrayBuffer) {
+      if (record4(data) && data.release instanceof ArrayBuffer) {
         wire?.recycle(data.release);
         if (data.frameCredit) inFlight = Math.max(0, inFlight - 1);
         if (Number.isSafeInteger(data.eventsAck)) {
@@ -30261,7 +30534,7 @@ var VFEngine = (() => {
           if (encoded(value)) port.postMessage({ id: message.id, value: { packet: value.packet, metadata: value.metadata } }, value.transfer);
           else port.postMessage({ id: message.id, value });
         } catch (error) {
-          port.postMessage({ id: record2(data) ? data.id : void 0, error: fault(error) });
+          port.postMessage({ id: record4(data) ? data.id : void 0, error: fault(error) });
         }
       });
     };
@@ -30348,9 +30621,9 @@ var VFEngine = (() => {
   }
 
   // engine/rpc-client.ts
-  var record3 = (value) => !!value && typeof value === "object";
+  var record5 = (value) => !!value && typeof value === "object";
   function remoteError(value) {
-    if (!record3(value) || typeof value.message !== "string") return Error("Invalid simulation error response.");
+    if (!record5(value) || typeof value.message !== "string") return Error("Invalid simulation error response.");
     const error = Error(value.message);
     if (typeof value.stack === "string") error.stack = value.stack;
     return error;
@@ -30387,7 +30660,7 @@ var VFEngine = (() => {
     receive(value) {
       if (this.closed || this.failure) return;
       try {
-        if (!record3(value)) throw Error("Invalid simulation response.");
+        if (!record5(value)) throw Error("Invalid simulation response.");
         if (value.type === "frame") {
           this.callbacks.frame(value);
           return;

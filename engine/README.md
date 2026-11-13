@@ -41,6 +41,12 @@ is open. `?transport=packet-v3` selects reusable presentation storage. It sends
 Float64 column updates, registers immutable assets once, revisions mutable hulls,
 and keeps selected-system reports on an acknowledged inspection RPC. Sparse material blocks avoid a retained decoder binding for each damaged cell.
 The older `packet-v2` query is accepted as an alias for this experimental backend.
+`?transport=retained-v1` selects the experimental ordered active-record scan.
+It caches child references, compiles projectile field programs, reuses publication
+containers and collects detached asset cycles. Its blueprint mount programs
+include inactive weapon slots and are revoked on incomplete/refitted layouts.
+The first five paired runs did not clear the adoption gate; no speedup or
+publication-budget claim follows from passing its correctness checks.
 Numeric transport storage is separately owned and recycled; simulation storage is never
 transferred. A generation reset invalidates published identities atomically.
 

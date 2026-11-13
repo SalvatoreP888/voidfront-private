@@ -5,7 +5,7 @@ import path from 'node:path';
 import {SourceMap} from 'node:module';
 import {sha256} from './engine_evidence.mjs';
 const directory=process.argv[2]||'_scratch/fleet-warfare/engine-milestone';
-const report=JSON.parse(fs.readFileSync(path.join(directory,'milestone.json'),'utf8'));
+const report=JSON.parse(fs.readFileSync(path.join(directory,process.argv[3]||'milestone.json'),'utf8'));
 const profile=JSON.parse(fs.readFileSync(path.join(directory,'worker.cpuprofile'),'utf8'));
 const catalogue=JSON.parse(fs.readFileSync('engine/worker/dependencies.json','utf8'));
 for(const file of ['engine/worker/dependencies.json','modular/js/53-simulation-worker.js'])if(sha256(fs.readFileSync(file,'utf8').replace(/\r\n?/g,'\n'))!==report.provenance.source[file])throw Error('Worker assembly no longer matches the profile: '+file);

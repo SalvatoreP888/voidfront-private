@@ -9,3 +9,5 @@ export {workerMain as runWorker} from './worker/runtime';
 export {default as workerModules} from './worker/dependencies.json';
 export {engineHost} from './host';
 export {RpcClient} from './rpc-client';
+export {MountSchemas} from './presentation/mount-schemas';
+export {PublicationCache} from './presentation/publication-cache';

@@ -1,5 +1,22 @@
 # Voidfront — Changelog
 
+## 2026-11-13 — Retained publication investigation (VF-076)
+
+- Reproduce and fix inactive weapon slots disappearing from packet updates.
+  Compile mount programs from every installed weapon slot, including empty
+  slots; revoke programs when layout assumptions no longer hold.
+- Add an opt-in `retained-v1` transport with ordered mutable-record scanning,
+  cached references, fixed projectile fields and reusable publication containers.
+  Retire detached immutable cycles as well as ordinary actor graphs.
+- Keep full captures, selected inspection and committed command barriers on
+  their existing authority interfaces. Preserve the numerical kernel byte for
+  byte, Rapier 0.21.0 and all historical goldens.
+- Add differential lifetime/generation tests, publication CPU profiling and
+  explicit transport identity checks in frozen-oracle comparisons. Keep the
+  legacy production default while correctness and performance gates are open.
+- Retain failed comparisons and CPU drift measurements. The initial five-pair
+  experiment did not establish a speedup; no hardware qualification is claimed.
+
 ## 2026-11-12 — Engine transport continuation (VF-075)
 
 - Replace the worker's JavaScript orchestration with strict TypeScript and an

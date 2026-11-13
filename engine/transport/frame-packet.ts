@@ -8,12 +8,15 @@ type Encoded = unknown;
 type Kind = 'object' | 'array' | 'map' | 'set' | string;
 interface Row {
  id:number; source:Source; kind:Kind; stable:boolean; volume:boolean;
+ live:boolean;marked?:number;scannedFrame?:number;
+ fixed?:readonly string[];
  revision:unknown; seen:number; refs:number;
  fields:Map<string,unknown>; edges:Map<string,number>; bytes?:ArrayLike<number>;
- layout?:{keys:string[];codes:number[];values:unknown[];present:boolean[];columns:number[];numeric?:Float64Array;types?:Uint8Array};
+ layout?:{keys:readonly string[];codes:number[];values:unknown[];present:boolean[];columns:number[];numeric?:Float64Array;types?:Uint8Array;children?:(Row|undefined)[]};
  bindings:number[];
  spareColumns?:Map<string,number>;
  shell?:boolean; shellLength?:number;
+ shellSlots?:readonly number[];shellValues?:unknown[];shellPresent?:boolean[];shellChanged?:boolean;
  sourceGeneration?:unknown;
  stamped?:boolean; stamp?:unknown; nextStamp?:unknown; refresh?:boolean;
  queuedFrame?:number; refreshedFrame?:number;
@@ -31,7 +34,8 @@ const stableKeys=new Set(['d','weapon','blueprint','initial','axes','indices','c
 const ignored=new Set(['sprite','__packed','canvas','pic','pristineSprite','view','spare','contactProxy']);
 // These records are deliberately presentation contracts, not save records.
 // Selected network/store inspection has its own acknowledged cold RPC.
-const roundFields=new Set(('x y px py vx vy ivx ivy team source damage kind age fuse maxAge color weapon r blastRadius fragment fighterRound trail guided path pd extraWeapon ramDrone biter ancientSpear veyraDisc orbitSide exotic sciFi sporehost conclave physical mass warp transit _impactId _gen _gone _intercepted velocityEvents lastVelocityReason').split(' '));
+const roundFieldNames=('x y px py vx vy ivx ivy team source damage kind age fuse maxAge color weapon r blastRadius fragment fighterRound trail guided path pd extraWeapon ramDrone biter ancientSpear veyraDisc orbitSide exotic sciFi sporehost conclave physical mass warp transit _impactId _gen _gone _intercepted velocityEvents lastVelocityReason').split(' ');
+const roundFields=new Set(roundFieldNames);
 const actorFields=new Set(actorContract.fields);
 function fields(object:Source,presentationOnly:boolean){
  if(presentationOnly&&object.model&&object.d&&Number.isSafeInteger(object.id)&&typeof object.alive==='boolean')return Object.keys(object).filter(k=>actorFields.has(k));
@@ -40,16 +44,25 @@ function fields(object:Source,presentationOnly:boolean){
  return Object.keys(object);
 }
 const own=(object:object,key:string)=>Object.prototype.hasOwnProperty.call(object,key);
-export function encoder({omitUndefined=false,generation=1,presentationOnly=false,numericCache=false}: {omitUndefined?:boolean;generation?:number;presentationOnly?:boolean;numericCache?:boolean}={}){
+export function encoder({omitUndefined=false,generation=1,presentationOnly=false,numericCache=false,retained=false}: {omitUndefined?:boolean;generation?:number;presentationOnly?:boolean;numericCache?:boolean;retained?:boolean}={}){
  let identities=new WeakMap<object,Row>(),nodes=new Map<number,Row>(),next=1,frame=0,keySerial=0,rootId=0,nextColumn=1,lastBytes=32768;
  const keys=new Map<string,number>(),pool:ArrayBuffer[]=[],work:Row[]=[];
+ const dynamic:Row[]=[],pendingStamps=new Set<Row>(),reach:Row[]=[];let graphChanged=true;
  let stamps=new WeakMap<object,unknown>();
+ let mountPrograms=new WeakMap<object,{input:readonly number[];slots:readonly number[]}>();
  let created:unknown[][]=[],sets:unknown[][]=[],deleted:number[][]=[],removed:number[]=[],dictionary:[number,string][]=[],transfers:ArrayBuffer[]=[],bindings:[number,number,number][]=[];
  const freeColumns:number[]=[],retiredColumns:number[]=[];
  let buffer=new ArrayBuffer(32768),numbers=new Float64Array(buffer),count=0,fieldsRead=0;
  function recycle(value:ArrayBuffer){if(value instanceof ArrayBuffer&&value.byteLength&&pool.length<3)pool.push(value);}
- function reset(){identities=new WeakMap();nodes=new Map();stamps=new WeakMap();next=1;frame=0;keySerial=0;rootId=0;nextColumn=1;lastBytes=32768;freeColumns.length=0;retiredColumns.length=0;keys.clear();pool.length=0;work.length=0;created=[];sets=[];deleted=[];removed=[];dictionary=[];transfers=[];bindings=[];buffer=new ArrayBuffer(0);numbers=new Float64Array(buffer);count=0;fieldsRead=0;generation++;}
- function stamp(object:object,revision:unknown){stamps.set(object,revision);const row=identities.get(object);if(row){row.stamped=true;row.stable=true;row.nextStamp=revision;}}
+ function reset(){identities=new WeakMap();nodes=new Map();stamps=new WeakMap();mountPrograms=new WeakMap();next=1;frame=0;keySerial=0;rootId=0;nextColumn=1;lastBytes=32768;freeColumns.length=0;retiredColumns.length=0;keys.clear();pool.length=0;work.length=0;dynamic.length=0;reach.length=0;pendingStamps.clear();graphChanged=true;created=[];sets=[];deleted=[];removed=[];dictionary=[];transfers=[];bindings=[];buffer=new ArrayBuffer(0);numbers=new Float64Array(buffer);count=0;fieldsRead=0;generation++;}
+ function mounts(source:unknown[],slots:readonly number[]|null){
+  if(slots===null){mountPrograms.delete(source);const row=identities.get(source);if(row){row.shell=false;row.shellSlots=undefined;row.shellValues=undefined;row.shellPresent=undefined;row.shellChanged=true;}return;}
+  if(!Array.isArray(source)||slots.some((index,i)=>!Number.isSafeInteger(index)||index<0||index>=source.length||i>0&&index<=(slots[i-1] as number)))throw Error('Invalid presentation mount schema.');
+  if(mountPrograms.get(source)?.input===slots)return;
+  const program={input:slots,slots:[...slots]};mountPrograms.set(source,program);
+  const row=identities.get(source);if(row){row.shell=true;row.shellSlots=program.slots;row.shellChanged=true;}
+ }
+ function stamp(object:object,revision:unknown){stamps.set(object,revision);const row=identities.get(object);if(row){row.stamped=true;row.stable=retained?!row.volume:true;row.nextStamp=revision;if(retained&&!Object.is(row.stamp,revision))pendingStamps.add(row);}}
  function key(k:string){if(/^(0|[1-9]\d*)$/.test(k))return-Number(k)-1;let id=keys.get(k);if(id===undefined){id=++keySerial;keys.set(k,id);dictionary.push([id,k]);}return id;}
  function numeric(row:Row,k:string|number,value:number,column=0){
   if(!column){column=freeColumns.pop()??nextColumn++;bindings.push([column,row.id,typeof k==='number'?k:key(k)]);row.bindings.push(column);}
@@ -57,36 +70,43 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
   numbers[count++]=column;numbers[count++]=value;return column;
  }
  function reserve(size:number){if(count+size>numbers.length){const larger=new Float64Array(Math.max(count+size,4096,numbers.length*2));larger.set(numbers.subarray(0,count));buffer=larger.buffer;numbers=larger;}}
- function release(id:number){const row=nodes.get(id);if(!row)return;row.refs--;if(row.stable&&row.refs===0){nodes.delete(id);removed.push(id);for(const column of row.bindings)retiredColumns.push(column);for(const child of row.edges.values())release(child);}}
- function edge(row:Row,k:string,id:number){const old=row.edges.get(k);if(old===id)return;const child=nodes.get(id);if(child)child.refs++;row.edges.set(k,id);if(old!==undefined)release(old);}
- function clearEdge(row:Row,k:string){const old=row.edges.get(k);if(old!==undefined){row.edges.delete(k);release(old);}}
- function reference(value:object,stable=false,refresh=false,shell=false):number{
-  let refreshDescendants=refresh;
+ function release(id:number){const row=nodes.get(id);if(!row)return;row.refs--;graphChanged=true;if(!retained&&row.stable&&row.refs===0){row.live=false;nodes.delete(id);removed.push(id);for(const column of row.bindings)retiredColumns.push(column);for(const child of row.edges.values())release(child);}}
+ function edge(row:Row,k:string,id:number){const old=row.edges.get(k);if(old===id)return;graphChanged=true;const child=nodes.get(id);if(child)child.refs++;row.edges.set(k,id);if(old!==undefined)release(old);}
+ function clearEdge(row:Row,k:string){const old=row.edges.get(k);if(old!==undefined){graphChanged=true;row.edges.delete(k);release(old);}}
+ function reference(value:object,stable=false,refresh=false):number{
+  const refreshDescendants=refresh;
   const sourceGeneration=(value as Source)._gen??(value as Source)._impactId;
-  let row=identities.get(value);if(row&&(!nodes.has(row.id)||row.sourceGeneration!==sourceGeneration))row=undefined;
+  let row=identities.get(value);if(row&&(!row.live||row.sourceGeneration!==sourceGeneration))row=undefined;
   if(!row){
    const source=value as Source,kind=ArrayBuffer.isView(value)?value.constructor.name:Array.isArray(value)?'array':value instanceof Map?'map':value instanceof Set?'set':'object';
    const volume=!!source.top&&!!source.hp&&!!source.mat&&Number.isFinite(source.version);
-   const stamped=stamps.has(value);row={id:next++,source,kind,stable:(stable||stamped)&&!volume,volume,revision:undefined,seen:0,refs:0,fields:new Map(),edges:new Map(),shell:shell&&kind==='array',shellLength:source.length as number,sourceGeneration,stamped,nextStamp:stamps.get(value),bindings:[]};
-   identities.set(value,row);nodes.set(row.id,row);
+   const program=mountPrograms.get(value);
+   const stamped=stamps.has(value);row={id:next++,source,kind,live:true,stable:(stable||stamped)&&!volume,volume,revision:undefined,seen:0,refs:0,fields:new Map(),edges:new Map(),shell:kind==='array'&&!!program,shellSlots:program?.slots,shellLength:source.length as number,sourceGeneration,stamped,nextStamp:stamps.get(value),bindings:[]};
+   identities.set(value,row);nodes.set(row.id,row);graphChanged=true;if(retained&&!row.stable)dynamic.push(row);
    if(typed[kind]){
     const array=value as unknown as {slice():ArrayLike<number>&{buffer:ArrayBuffer};length:number};
     const copy=array.slice();row.bytes=array.slice();created.push([row.id,kind,array.length,copy.buffer]);transfers.push(copy.buffer);row.seen=frame;row.refreshedFrame=frame;return row.id;
    }
    created.push([row.id,kind]);refresh=true;
   }
+  return visit(row,refresh,refreshDescendants);
+ }
+ function shellUnchanged(row:Row){
+  if(!row.shell||!row.seen||row.shellChanged||row.source.length!==row.shellLength)return false;
+  const slots=row.shellSlots as readonly number[];
+  for(let i=0;i<slots.length;i++){const k=String(slots[i]),value=row.source[k],child=nodes.get(row.edges.get(k) as number);if(!Object.is(value,row.shellValues?.[i])||own(row.source,k)!==row.shellPresent?.[i]||value&&typeof value==='object'&&child?.sourceGeneration!==((value as Source)._gen??(value as Source)._impactId))return false;}
+  return true;
+ }
+ function visit(row:Row,refresh=false,refreshDescendants=refresh):number {
   if(row.stamped&&!Object.is(row.stamp,row.nextStamp)){refresh=true;refreshDescendants=true;row.stamp=row.nextStamp;}
   if(row.seen===frame&&(!refresh||row.refreshedFrame===frame))return row.id;
-  // Compiled mount slot arrays retain their structure until a refit replaces
-  // the array. Visit occupied slots, not hundreds of immutable null entries.
-  if(row.shell&&row.seen&&!refresh&&row.source.length===row.shellLength){
-   let changed=false;for(const [k,id]of row.edges){const child=nodes.get(id),current=row.source[k];if(!child||child.source!==current){changed=true;break;}}
-   if(!changed){row.seen=frame;for(const id of row.edges.values()){const child=nodes.get(id);if(child)reference(child.source);}return row.id;}
-  }
+  // The blueprint lists every writable weapon slot, including inactive ones.
+  // Unregistered arrays use the general path: occupancy is not a schema.
+  if(!refresh&&shellUnchanged(row)){row.seen=frame;if(!retained)for(const id of row.edges.values()){const child=nodes.get(id);if(child)reference(child.source);}return row.id;}
   // Static graph edges own their descendants. No per-frame immutable walk.
   if(row.stable&&row.seen&&!refresh)return row.id;
   if(row.volume&&row.revision===row.source.version){row.seen=frame;return row.id;}
-  if(row.seen!==frame||refresh){row.seen=frame;if(refreshDescendants)row.refresh=true;if(row.queuedFrame!==frame){row.queuedFrame=frame;work.push(row);}}
+  if(row.seen!==frame||refresh){row.seen=frame;if(refreshDescendants)row.refresh=true;if((!retained||row.stable||row.scannedFrame===frame&&refresh)&&row.queuedFrame!==frame){row.queuedFrame=frame;work.push(row);}}
   return row.id;
  }
  function value(v:unknown,row:Row,k:string,stable=false,refresh=false):Encoded{
@@ -96,9 +116,11 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
  }
  function scan(row:Row){
   const object=row.source,refresh=row.refresh||row.volume&&row.revision!==object.version;row.refresh=false;
+  if(retained)row.fixed=typeof object.kind==='string'&&typeof object.damage==='number'&&typeof object.vx==='number'?roundFieldNames:undefined;
+  row.seen=frame;row.scannedFrame=frame;
   row.queuedFrame=0;if(refresh)row.refreshedFrame=frame;
   if(row.volume)row.revision=object.version;
-  if(row.shell)row.shellLength=object.length as number;
+  if(row.shell){row.shellLength=object.length as number;row.shellChanged=false;row.shellValues=(row.shellSlots as readonly number[]).map(index=>object[String(index)]);row.shellPresent=(row.shellSlots as readonly number[]).map(index=>own(object,String(index)));}
   if(typed[row.kind]){
    const array=object as unknown as ArrayLike<number>,bytes=row.bytes as unknown as {[index:number]:number};
    // A damaged voxel must not create a persistent decoder column. Negative
@@ -114,17 +136,23 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
    for(const k of row.edges.keys())if(Number(k.slice(1))>=index)clearEdge(row,k);
    const signature=JSON.stringify(entries);if(row.fields.get('entries')!==signature){sets.push([row.id,0,entries]);row.fields.set('entries',signature);}return;
   }
-  const properties=fields(object,presentationOnly);if(row.kind==='array')properties.push('length');
+  const properties=row.fixed||fields(object,presentationOnly);if(row.kind==='array')(properties as string[]).push('length');
   let layout=row.layout;
   if(!layout||layout.keys.length!==properties.length||properties.some((k,i)=>k!==layout?.keys[i])){
    const previous=layout,old=new Map(previous?.keys.map((k,i)=>[k,i]));
-   layout={keys:properties,codes:properties.map(key),values:new Array(properties.length),present:new Array(properties.length).fill(false),columns:row.stable?[]:new Array(properties.length).fill(0),numeric:numericCache?new Float64Array(properties.length):undefined,types:numericCache?new Uint8Array(properties.length):undefined};
-   for(let i=0;i<properties.length;i++){const k=properties[i] as string,prior=old.get(k);if(prior!==undefined&&previous){layout.values[i]=previous.values[prior];layout.present[i]=previous.present[prior] as boolean;if(layout.numeric&&layout.types&&previous.numeric&&previous.types){layout.numeric[i]=previous.numeric[prior] as number;layout.types[i]=previous.types[prior] as number;}if(!row.stable)layout.columns[i]=previous.columns[prior]||0;}else if(!row.stable)layout.columns[i]=row.spareColumns?.get(k)||0;}
+   const hot=numericCache&&(!retained||!row.stable);
+   layout={keys:properties,codes:properties.map(key),values:new Array(properties.length),present:new Array(properties.length).fill(false),columns:row.stable?[]:new Array(properties.length).fill(0),numeric:hot?new Float64Array(properties.length):undefined,types:hot?new Uint8Array(properties.length):undefined,children:retained?new Array(properties.length):undefined};
+   for(let i=0;i<properties.length;i++){const k=properties[i] as string,prior=old.get(k);if(prior!==undefined&&previous){layout.values[i]=previous.values[prior];layout.present[i]=previous.present[prior] as boolean;if(layout.children)layout.children[i]=previous.children?.[prior];if(layout.numeric&&layout.types&&previous.numeric&&previous.types){layout.numeric[i]=previous.numeric[prior] as number;layout.types[i]=previous.types[prior] as number;}else if(previous.types?.[prior]===1)layout.values[i]=previous.numeric?.[prior];if(!row.stable)layout.columns[i]=previous.columns[prior]||0;}else if(!row.stable)layout.columns[i]=row.spareColumns?.get(k)||0;}
    if(previous)for(let i=0;i<previous.keys.length;i++){const k=previous.keys[i] as string;if(k!=='length'&&!own(object,k)){deleted.push([row.id,key(k)]);clearEdge(row,k);const column=previous.columns[i];if(column)(row.spareColumns??=new Map()).set(k,column);}}
    row.layout=layout;
   }
   for(let slot=0;slot<properties.length;slot++){
    const k=layout.keys[slot] as string;if(ignored.has(k))continue;const v=object[k],wasNumeric=layout.types?.[slot]===1,previous=wasNumeric?layout.numeric?.[slot]:layout.values[slot],present=layout.present[slot],code=layout.codes[slot] as number;fieldsRead++;
+   if(row.fixed&&!own(object,k)){
+    if(present){deleted.push([row.id,code]);clearEdge(row,k);layout.present[slot]=false;layout.values[slot]=undefined;if(layout.types)layout.types[slot]=0;}
+    if(layout.children)layout.children[slot]=undefined;continue;
+   }
+   if(layout.children&&(!v||typeof v!=='object'))layout.children[slot]=undefined;
    // Keep changing doubles out of a mixed reference array. Assigning each new
    // double into that array otherwise creates a retained HeapNumber per update.
    if(layout.numeric&&layout.types&&typeof v==='number'){
@@ -133,6 +161,7 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
    }
    if(wasNumeric){layout.types![slot]=0;layout.values[slot]=previous;}
    if(omitUndefined&&v===undefined||typeof v==='function'||typeof v==='symbol'||v&&typeof(v as {getContext?:unknown}).getContext==='function'){
+    if(layout.children)layout.children[slot]=undefined;
     if(present){deleted.push([row.id,code]);layout.present[slot]=false;layout.values[slot]=undefined;clearEdge(row,k);}continue;
    }
    if(v&&typeof v==='object'){
@@ -140,28 +169,51 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
     // It must not inherit an unversioned immutable-array lifetime.
     if(k==='health'&&Array.isArray(object.mounts)&&object.initial&&Number.isInteger(object.revision))stamp(v,object.revision);
     const stable=row.stable||row.volume||stableKeys.has(k)||k==='health'&&(Array.isArray(object.mounts)&&!!object.initial&&Number.isInteger(object.revision)||Array.isArray(object.cells));
-    const id=reference(v,stable,refresh&&!stableKeys.has(k),k==='mounts'&&!!object.initial),previousId=row.edges.get(k);edge(row,k,id);
+    const cached=layout.children?.[slot],same=cached?.live&&previous===v&&cached.sourceGeneration===((v as Source)._gen??(v as Source)._impactId);
+    // The ordered active list owns mutable scanning. Unchanged edges need
+    // neither another identity lookup nor a second visit of their child.
+    if(retained&&same&&!refresh)continue;
+    const id=same?visit(cached as Row,refresh&&!stableKeys.has(k)):reference(v,stable,refresh&&!stableKeys.has(k)),previousId=row.edges.get(k);edge(row,k,id);if(layout.children)layout.children[slot]=nodes.get(id);
     if(previous!==v||!present||previousId!==id){sets.push([row.id,code,['r',id]]);layout.values[slot]=v;layout.present[slot]=true;}
    }else{
     if(!Object.is(previous,v)||!present){if(previous&&typeof previous==='object')clearEdge(row,k);if(typeof v==='number'&&!row.stable)layout.columns[slot]=numeric(row,code,v,layout.columns[slot]);else sets.push([row.id,code,v===undefined?['u']:v]);layout.values[slot]=v;layout.present[slot]=true;}
    }
   }
  }
+ function collect(){
+  if(!graphChanged)return;
+  reach.length=0;const root=nodes.get(rootId);if(root)reach.push(root);
+  for(let index=0;index<reach.length;index++){const row=reach[index] as Row;if(row.marked===frame)continue;row.marked=frame;for(const id of row.edges.values()){const child=nodes.get(id);if(child&&child.marked!==frame)reach.push(child);}}
+  const dead:Row[]=[];for(const row of nodes.values())if(row.marked!==frame)dead.push(row);
+  for(const row of dead){row.live=false;nodes.delete(row.id);if(identities.get(row.source)===row)identities.delete(row.source);removed.push(row.id);for(const column of row.bindings)retiredColumns.push(column);}
+  for(const row of dead)for(const id of row.edges.values()){const child=nodes.get(id);if(child)child.refs--;}
+  reach.length=0;graphChanged=false;
+ }
  function encode(object:object){
   frame++;created=[];sets=[];deleted=[];removed=[];dictionary=[];transfers=[];bindings=[];count=0;fieldsRead=0;work.length=0;
   buffer=pool.pop()??new ArrayBuffer(lastBytes);if(buffer.byteLength>Math.max(131072,lastBytes*4))buffer=new ArrayBuffer(lastBytes);numbers=new Float64Array(buffer);
-  const id=reference(object);if(rootId!==id){(nodes.get(id) as Row).refs++;if(rootId)release(rootId);rootId=id;}
+  const id=reference(object);if(rootId!==id){graphChanged=true;(nodes.get(id) as Row).refs++;if(rootId)release(rootId);rootId=id;}
   // Index traversal also sees records discovered by a preceding scan. There
   // is no recursion on the steady-state publication path.
-  for(let i=0;i<work.length;i++)scan(work[i] as Row);
-  const dead:Row[]=[];for(const row of nodes.values())if(!row.stable&&row.seen!==frame)dead.push(row);
-  for(const row of dead){if(!nodes.delete(row.id))continue;removed.push(row.id);for(const column of row.bindings)retiredColumns.push(column);for(const child of row.edges.values())release(child);}
+  if(retained){
+   let cursor=0,queued=0;
+   while(cursor<dynamic.length||queued<work.length||pendingStamps.size){
+    if(pendingStamps.size){const changed=[...pendingStamps];pendingStamps.clear();for(const row of changed)if(row.live)visit(row);}
+    while(cursor<dynamic.length){const row=dynamic[cursor++] as Row;if(!row.live||row.stable||row.sourceGeneration!==(row.source._gen??row.source._impactId))continue;if(!row.refresh&&(row.volume&&row.revision===row.source.version||shellUnchanged(row))){row.seen=frame;continue;}scan(row);}
+    while(queued<work.length){const row=work[queued++] as Row;if(row.live)scan(row);}
+   }
+   collect();let count=0;for(const row of dynamic)if(row.live&&!row.stable)dynamic[count++]=row;dynamic.length=count;
+  }else{
+   for(let i=0;i<work.length;i++)scan(work[i] as Row);
+   const dead:Row[]=[];for(const row of nodes.values())if(!row.stable&&row.seen!==frame)dead.push(row);
+   for(const row of dead){if(!nodes.delete(row.id))continue;row.live=false;removed.push(row.id);for(const column of row.bindings)retiredColumns.push(column);for(const child of row.edges.values())release(child);}
+  }
   for(const column of retiredColumns)freeColumns.push(column);retiredColumns.length=0;lastBytes=Math.max(32768,2**Math.ceil(Math.log2(Math.max(1,count*8))));
   const packet:FramePacket={version:3,generation,frame,root:rootId,created,sets,deleted,removed,dictionary,bindings,numbers:buffer,count};
   return{packet,transfer:[buffer,...transfers]};
  }
- function diagnostic(){const groups=new Map<string,{count:number;fields:number;example:string[]}>();for(const row of work){const keys=row.layout?.keys||[],shape=row.kind+':'+keys.slice(0,8).join(','),g=groups.get(shape)||{count:0,fields:0,example:keys.slice(0,30)};g.count++;g.fields+=keys.length;groups.set(shape,g);}return [...groups].map(([shape,row])=>({shape,...row})).sort((a,b)=>b.fields-a.fields).slice(0,30);}
- return{encode,recycle,reset,stamp,diagnostic,status:()=>({version:3,projection:presentationOnly?'presentation-v1':'compatibility',numericCache,generation,nodes:nodes.size,keys:keys.size,buffers:pool.length,fieldsRead,scalarColumns:nextColumn-1,freeColumns:freeColumns.length,numericBytes:count*8})};
+ function diagnostic(){const groups=new Map<string,{count:number;fields:number;example:string[]}>();for(const row of retained?[...nodes.values()].filter(row=>row.scannedFrame===frame):work){const keys=row.layout?.keys||[],shape=row.kind+':'+keys.slice(0,8).join(','),g=groups.get(shape)||{count:0,fields:0,example:keys.slice(0,30)};g.count++;g.fields+=keys.length;groups.set(shape,g);}return [...groups].map(([shape,row])=>({shape,...row})).sort((a,b)=>b.fields-a.fields).slice(0,30);}
+ return{encode,recycle,reset,stamp,mounts,diagnostic,status:()=>({version:3,projection:presentationOnly?'presentation-v1':'compatibility',numericCache,retained,generation,nodes:nodes.size,keys:keys.size,buffers:pool.length,fieldsRead,scalarColumns:nextColumn-1,freeColumns:freeColumns.length,numericBytes:count*8})};
 }
 export function decoder(){
  let nodes=new Map<number,Source>(),keys=new Map<number,string>(),generation=0,frame=0;
