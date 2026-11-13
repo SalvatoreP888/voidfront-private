@@ -1,0 +1,603 @@
+{
+  "schema": 1,
+  "workItem": "VF-082",
+  "createdAt": "2026-11-13T09:39:52.375197+00:00",
+  "status": "Verified runtime provenance tooling; Node canonical backend rejected; full engine overhaul incomplete",
+  "oracle": "aeb706cfe7e7d76f2c8e523bd017262df9c926ba",
+  "product": {
+    "implementationCommit": "d29a74bae9475029bfdc3c0580eb4a82c6aba9a5",
+    "productionBaselineCommit": "820cc3238e58c3b77f03b8d84b91fef8c2fedc01",
+    "sourceHashes": {
+      "modular/index.html": "38baca0df0678cf211055c44be805c2885a7d917c611e9c16d61b1663380e0df",
+      "modular/css/05-fleet-warfare.css": "bb7f4cc7047e543ecc81183f502840130822e3456f754884900e636377e9490c",
+      "modular/css/01-voidfront.css": "11885524a0b1deaf416e1c475b5eb6f43a286c48bc62168691c9d08897264d1c",
+      "modular/css/02-living-fleets.css": "d593a398dd986eabb888e3e3fc255da7e334c397d4ff1cf066ddd29e00fdd64f",
+      "modular/css/03-v2.css": "0c270f0ce70c3f471b9be587b621531c99e27485b725a3ea8c89ca09cd351a36",
+      "modular/css/04-shipyard.css": "5085cb39108bde00770799384ef8e1fba8004eca7848ca8ab7cd3bda74c77823",
+      "modular/css/05-fleet-studio.css": "4bc69cdc1401a2318f38652af53f1aca537208c41d4e2f4810a037b2844fabc7",
+      "modular/css/06-catastrophe.css": "fade9f6a7ebda1ec5ae4f0f4765bd5c434dd7ed19e066546a75c597ce11969f8",
+      "modular/css/07-observatory.css": "10b884300615da7c5498821bae8552f247ab6696bd27701bb7ed9983a1f2ba2c",
+      "modular/css/08-living-fleets.css": "c871f092887c92162bc2230ca26b6068664df44c9326b305907e7c2f30cd5e1a",
+      "modular/js/01-compute.js": "b7b6c38a2ad47aaa062c1bd63803d71125a418477b0691b07366f689de29b933",
+      "modular/js/02-renderer.js": "6f6fcd9cc335af830ce3bd7f38f4cce26b598fb145d27db06c3ff484a221bdd3",
+      "modular/js/04-engine-core.js": "cdaecf2e14a18c72e49423a652a89f14d2b33dc069b3962eefeac17bef452d9e",
+      "modular/js/06-v2-core.js": "50b96b40d133b2374b7bea88391612ae7d698db79df334b3efe34d14ff21e63b",
+      "modular/js/24-faction-expansion.js": "a93df7a6446e38393532f77e9b7e1223c7fc1e2b01356d46afe2809753d2165a",
+      "modular/js/27-frontier-fleet.js": "f80849846d43a2c0772da7e0f9c3d3082dc99e2f671ba789459bd8b3d8a294be",
+      "modular/js/28-prismatic-synod.js": "3a3059d36e9d559ca25b0c1bb65c37ecf056de6bc0836a3651ed1b1606228ebd",
+      "modular/js/29-obsidian-dominion.js": "97c76e31d2ec760cf475bfcb156032d22d2ac154b90fec7b70e626340d0f0865",
+      "modular/js/30-free-worlds.js": "8fd9ef9cea4e96a5b62a81b62d05a0ec22603cf421def822b3fa3c05e9f148b3",
+      "modular/js/31-sporehost-communion.js": "1cfd16fd25a7e07b8a21cf453fe439e145253f30f572ab51552d22daecae05a2",
+      "modular/js/32-assimilation-conclave.js": "aa9998e715c50235767246496e8e4561eac4a945640f5a032f5e521d9ba9925a",
+      "modular/js/41-grave-tide.js": "cc8e45763093c69bb2676f8fddaba6a75775df35a13fcec12788f39831c5343f",
+      "modular/js/33-sci-fi-fleets.js": "14e007e41d3e3a090904d39eb43999242029769d7323e44fa5627b22f0c51c8a",
+      "modular/js/05-save-codec.js": "86a16af8c570c1303cd819195413f03385e7090a29cc8177cec7146f31ffd0ab",
+      "modular/js/07-v2-assets.js": "6edf5e9194ac1ded61b0e54dfd49d96a3cf705a38e772cfe2a637a7040208903",
+      "modular/js/09-performance-core.js": "f5e17cf97925f5c527cd2060a1b0581df022f6cd93f51e795ba8da9c5ff9f657",
+      "modular/js/38-fleet-hulls.js": "554c2d29bf5752a0d9c93a1101356534d49fbb0d44dc892d6123f354ef6a343c",
+      "modular/js/10-component-core.js": "534f4f5f2f5a776fc37f2648f82d3770c9a9b850cd9880b93cada44c3d24d5ec",
+      "modular/js/12-battle-pacing.js": "4b18f3c0747b6ef7df6e9e4af94c2a9faba5a3b786418aeeee9b1b9a0452f99b",
+      "modular/js/13-combat-refinement.js": "400121652c0d3db5d35815a8da2023e7e12f5d8789affdb5224d9a24725f3305",
+      "modular/js/14-veyra.js": "3eb6fbef958b42377eb4a75775c0baa89370d29f4279ebca7ab69f25569e1bbc",
+      "modular/js/15-frontline.js": "1a9aa280e7887842b1b96410dbf460a708ee5628251d90052b896fc2c63b494f",
+      "modular/js/16-damage-presentation.js": "37844753fdf4c3b6258908a5702f2f65355a6267438fb9a798d6cb8b084fdac0",
+      "modular/js/17-fleet-teamwork.js": "1a30ea6318265ec95802fa5a2dae540cf2bf65b61c57b2810a44355f20345039",
+      "modular/js/18-input-controller.js": "3b83a912e95be68dd1b20d963a305e73c70962e259daae3b700d9510741a686e",
+      "modular/js/19-hud-metrics.js": "92bbc28504de60023a887b7cd02101a60d36a467e1a6d4fa47969933a2adb9cf",
+      "modular/js/20-custom-factions.js": "d66eb1822efc46377f596063e6c896f1123c07303d61e199a2c101f7d3642a7f",
+      "modular/js/21-combat-presentation.js": "245ae8da0966bc6576407be7a62ef38cf43d5c2d68845a4d650bae730eddac41",
+      "modular/js/22-asset-recipes.js": "00f52d0755469d9c3d2121dba7c962d713ddf01eb8ba31a36481c0d536f1c11a",
+      "modular/js/23-art-pipeline.js": "376f892e290a4968ba8353c4a2fc4611e201982469179e2a69a904855fcda7c5",
+      "modular/js/24-recipe-loader.js": "389a2741bbbfcfd38f9a5dd5aada804202123e8dd5d495f21087ff1ec1599b71",
+      "modular/js/22d-militia-fighters.js": "39c64e05c4f5c3fdcf46b39b1135b81e6f354cb9dca246de4c1fc720abb70d10",
+      "modular/js/23-destruction-core.js": "45490f41f73f42d1ccadd841af97c0772fdd6b9249ff3116347e60e9fcbdba5f",
+      "modular/js/25-exotic-arsenal.js": "4342600a93b08a8c2bd5548c10f88a875a32471e8fd3db9e43a6cede860e4e0d",
+      "modular/js/26-catastrophe-presentation.js": "f07d32fb0b7c1dde6c850ff0009c58095c9aad1f2c0a80be2517b7a28ff61cc4",
+      "modular/js/34-sci-fi-arsenal.js": "63abd1f3410e70aff69ca464390d143f7b2db56618b3853d5388af5a1205f818",
+      "modular/js/35-sci-fi-presentation.js": "d6d7dfb6e7ac72b9bf5d845cebaef3a384f062f65d7c72a8432565a9b48bd576",
+      "modular/js/36-sci-fi-resource-host.js": "0124827d5b3c45a70a6aeeefcffeaf7d9d57970d149a643ba1520694161e24a7",
+      "modular/js/37-sci-fi-inspector.js": "45c234bdb7bb5e003669e120eb7c6a353d3cfc21195fbe2b590702dc2948514e",
+      "modular/js/39-capital-tactics.js": "e476da0cb1c736c7f19ed3c4343fda6cad35a9fc40350ff46fa34b552788cbc1",
+      "modular/js/40-arena-armadas.js": "b99c06d2823a29681e051f4792eccf1fb27c00f0426ff7076156105e6a4fdab2",
+      "modular/js/43-cinematic-art.js": "2f573d73850acdc32cf6574b70375a4534ac4aa3eed8440918c416cade587650",
+      "modular/js/44-battle-audio.js": "8a3b0ececcb27f700b6f39b83b69794d07115f147a08d82ab5bf041f73ba6bd4",
+      "modular/js/45-cinematic-engine.js": "58ca50969195fe91cadd6c997037a0aeda6899bc333e998daeefa9ba87369a60",
+      "modular/js/vendor/rapier2d-0.21.0.js": "8f7d5f6513487c9aa7806030d91af93367e03294f7e379f7825a5b22dc912a79",
+      "modular/js/46-living-physics.js": "bd0369696491940e15dc527a154925d7e95f507d8a9a0649f5386dcc5b47886d",
+      "modular/js/47-routed-systems.js": "612599cbeae04a3a45d470aaedd9ed1aff972f578ff2e0f379799c0f914c170a",
+      "modular/js/48-room-art.js": "9bd8a5c00f23aaa28e39ddd1f39000c140fe0ba1a3ae6d859a39547f76f72028",
+      "modular/js/50-weapon-feel.js": "be276c7b7d3b0e67ae2da1d6586612cb30443eb537191f799588fef69755f081",
+      "modular/js/55-layered-damage.js": "947b0f21c4e19f9dfb5b4aa1c6da6bc0410b0d4fafbdb81227f85031a8648b95",
+      "modular/js/56-fleet-tactics.js": "a9fb9624f8db535fdaba92e3502985922f252ac27d05be2d8878505b36236930",
+      "modular/js/57-fleet-balance.js": "5b1e200083223ab498997e9b298aa7bcc341da804543ad0810bc03e1f96ed90f",
+      "modular/js/60-engine.js": "c16b31554be65f91dd13c76350fb3afec8cc663635cb0b7649cb7998e3f066a5",
+      "modular/js/51-simulation-core.js": "5e6905f63e9de4ab5150b2a9e1e820ee3b7d224812c0823d916e1bea7f71f624",
+      "modular/js/52-simulation-host.js": "901fc379430dbf1d825fff8c95328cf469ebbda5e09a3ef5e3ad02355ece04fb",
+      "modular/js/54-frame-wire.js": "385955ed5a8a81b99a7d72ddd5fc059864b4030b1c20f4934ab8ff2db10df5b6",
+      "modular/js/53-simulation-worker.js": "5b3e8ecd9c2ceeebade08a5ebcaf4bda2f7fcc3fbd19673b2f1ca93fba5d35da",
+      "modular/js/03-main.js": "cd8053588b12e6a323d690124df2bb96c0ab19d0885684b72aefda9ed171fc90",
+      "modular/js/08-v2-ui.js": "11dd0c5efb86b30de54b4550083c4c9071019b90e9b19aad53f8bc4375fd9606",
+      "modular/js/11-shipyard-ui.js": "8ef3454ffbe69d789027794ef9c6df1648921bd02a61c41f85c5770116a1a01a",
+      "modular/js/22-fleet-studio-ui.js": "befd1bfaef3ad8b16a7b8d4fc04a528d10eb70380699f80364c417e2b28d790f",
+      "modular/js/42-observatory.js": "424204bcb4575fba89007ae6c577fdcdd2ba063d0f0046846336530125d7aa5a",
+      "modular/js/49-living-ui.js": "23215ad6db8045c5246bd76986856d8054346078e93de1b3df1fe7db1e3b9fee",
+      "modular/js/58-fleet-warfare-ui.js": "1b6dd6c60cfaaf1989f84b7087708c1bd85546593c1758558a8f85e8b2da5c8b",
+      "modular/js/59-worker-execution.js": "aae10f7380dedcdcf77ffef05c5fb63645058b6fa4615246559ec69dc9503dfb",
+      "engine/compat/engine-entry.ts": "8133205ef2c0707548b40c86932f9a8fdfbb560e3ed5408ca30d846bb58408b1",
+      "engine/compat/fleet-balance-entry.ts": "ac75106307c47a2ffe7b1dd24642a3c98c2512262563a5b5a37ab3063829c0e3",
+      "engine/compat/fleet-tactics-entry.ts": "60d2de76fff3ac73b51f60642368130aadc4f69e0318529cd0e6628f8e75bd81",
+      "engine/compat/layered-damage-entry.ts": "d84773a83fdfd05ecb51355e80a32c2e4451fab4e7d6bb1664aabc37a56db8ef",
+      "engine/compat/physics-entry.ts": "861a8030c10947f6696ba5b0d158b540fa69d0f600bb194bca81b2ca3b37f0e3",
+      "engine/compat/routed-entry.ts": "1100aa0cfda63979c2ab6b00ef0c6dc67603c0f327d2a6fb778c176db554d334",
+      "engine/contracts.ts": "2c66831ccf596b5395cc4e965b729263fa727308724ed4af562f522a6de6afc6",
+      "engine/diagnostics.ts": "9c52873a66a717947e99369d28f778504e921f3a533d69b0d7769ed6b74792e9",
+      "engine/host.ts": "cf80ebf6309cbd785cbe3e447b4ef6471b4126117c924a2819e6e1d2895b8794",
+      "engine/index.ts": "998195f7ea0221c005cdb32d6a3bd6e1466759407c9e34f8858accf39ad23319",
+      "engine/ordered-store.ts": "087a7f8865e84651cc7be05d457d389d7dbfcbd442912e82e18a5c658feb4c3c",
+      "engine/presentation/actor-fields.json": "17a41075107bc9b2652a65d0c460a41f9d6fbca667f1979cdd61dba20af14c94",
+      "engine/presentation/mount-schemas.ts": "960b9f4892ce21a6cbda51904c776ca45de37ce7e0cd2b744226185c6e78f1c7",
+      "engine/presentation/publication-cache.ts": "79edadf35f78a154f8907ca8e0f7ca72608cf212fa657b4862b32d2467b27cd2",
+      "engine/presentation/trajectory-frame.ts": "4db6034a91c1d244079dcfb47aabce47683e01fc17ff80515b4a0f2502ab8162",
+      "engine/render/pixi-probe.ts": "5e4c620bc1d2b8e245282d7d58f9c9807d6d855e77311e867709caf7c51ff36b",
+      "engine/rpc-client.ts": "b5ab85ea295fd3ab164f7313e9ef2e779ac22eb3871fa4b63ab769ab098c870c",
+      "engine/simulation/core.ts": "4f2d66f6cbbd71f1fe438d797510a0271491250753f45aa20b90dc80a9639ed0",
+      "engine/simulation/facade.ts": "9d5c30e286001e20edee316786905e67a63b9fb5a877e5f484578c5b98f2ee0b",
+      "engine/simulation/fleet-balance-types.ts": "82a78fe254a67a02038c71cb2d1bc773726793830be6c31e3e394b28d417825c",
+      "engine/simulation/fleet-balance.ts": "671bd34ffe9bf21c7948837042a513f68918f5119cbe5b5849931a4198376098",
+      "engine/simulation/fleet-tactics-types.ts": "a51523a600dafc33a93e79908fc5970b1b217d984b383ac2d43ea3fcb53b7d55",
+      "engine/simulation/fleet-tactics.ts": "00ed664692a4f3cf326f27af409c06f669a94ddd43e1bcb7f86ac08404ac70f2",
+      "engine/simulation/kernel.d.ts": "e388adcfa2bc7a98a47b0d60aaa38c64a7b276c4c1ef70231254b348048c43d6",
+      "engine/simulation/kernel.js": "8c7ca4e7e4d1b3acaa07ad729ce58dc13141aaae476c93cf9f55e13ce65dc114",
+      "engine/simulation/layered-damage-types.ts": "ec7430db744f7b1ef4f10b17511cbef687ea768f44955cad1f6250f960085f0a",
+      "engine/simulation/layered-damage.ts": "27723085034b0a4b5e3fdb5f0f3723a7139b811dbd80f8ed39bd1f6741617037",
+      "engine/simulation/physics-types.ts": "78ecdb8ab265ab5d24542cea0c94bf941342acc1fa5f3209ed7c31a3a423e5b7",
+      "engine/simulation/physics.ts": "52d21f8115f5d0f347acbbdb249260dffc0eb45c4887742358a0b9c9cd3450ed",
+      "engine/simulation/routed-systems.ts": "dc6b4188f9d763f6e979f0cafddc22ebb8abd7104bb69aea985f328b9653074e",
+      "engine/simulation/routed-types.ts": "76de7ac92e47db3a0294ebceb9d52639df6261b33f9da0e6effa1c5cdaa9aaa0",
+      "engine/simulation/tsconfig.numeric.json": "406fd96ddbddaeaf150eeb800b45b69b67d8d499d95c3a018321e8347ce73c52",
+      "engine/simulation/tsconfig.routed.json": "1529610224a218ceb575d46ddd3b2581a902332e3f1e336e2ea0201eff4bba57",
+      "engine/transport/frame-packet.ts": "a24fdf352213791d7bcdce16ab3d2601de557b6b23fab70c5c924eaf4593d58e",
+      "engine/transport/numeric-layouts.ts": "fb1da2f9baa20d4ddf9053037e4e99c2f2cce2af5617c87f477f8de9ec97cad0",
+      "engine/tsconfig.json": "eed637e14eb84d975e23de9635058d2da3b2224d72ee313d5b790af6ce4169a9",
+      "engine/view-store.ts": "2df0dacee8cc3150451a0bd4c0b7909c9b2c02b3d39a96a25446329329ad4f5f",
+      "engine/worker/dependencies.json": "280a5ec93b005d66afa732c67ec2c4a30c3917a574488f2433c98cb34f1131ec",
+      "engine/worker/diagnostics.d.ts": "2cc33cc88573e99be654c610d9f1d75341d8ed69427b58064c0fdc514aa0a7d1",
+      "engine/worker/diagnostics.js": "aec98a6339183fdeb3f676dc6eca6b0108f5a835ee7b6dc3338be26d4b7fbd7b",
+      "engine/worker/runtime-types.ts": "e62d6891edaa561ac859adcda2ca2441077b7a4aeed9f87804e68d1784d3cdf1",
+      "engine/worker/runtime.ts": "7344cf757f74fa7ec56b4b0e4f92d357a5481ef82fae2bbdec12359c1e4bc571",
+      "tools/build_engine.mjs": "835bbf405ce15381f262c81b492751afbe27380b22aec0d3c161537249e9f2ba",
+      "tools/build_simulation_core.cjs": "006fca8166fecd7eb15d43a189b378d50950c69b01584294dc20c68cf53b559d",
+      "tools/package-lock.json": "432fa13a11614d20f68ae8dd10bf01fa6c365d87e730e50271b944583568fedd",
+      "tools/package.json": "32b55dad1dec88a889273e674084d8b9bb6e01ad0240fae0e4ab0c27f652ef0b",
+      "tools/engine_build_manifest.json": "beaf250008b6244945bcac7dafe3b69b96241a189efef86e329b46742d7c990a"
+    },
+    "standalone": {
+      "path": "Voidfront_Ancients_Ascendant.html",
+      "sha256": "ea011a28a834d62b43e7ee994e0952d0660a45899bffe4c84cab152a938e28ea",
+      "chars": 7137608
+    },
+    "productionInputsUnchanged": true,
+    "defaultTransport": "legacy",
+    "physicsRuntime": "0.21.0",
+    "nodeBackendEnabled": false
+  },
+  "correctness": {
+    "engine": {
+      "file": "_scratch/vf059/test-runs/2026-11-13T08-25-26-530Z-380410/run.json",
+      "sha256": "01bad9ad86d2014044f84c6d6f11f056fd09e5471084e17c0c78ca381007b4a7",
+      "result": "passed",
+      "steps": 47,
+      "carriedForward": true,
+      "reason": "All 122 production hashes and output are unchanged; engine inventory is unchanged."
+    },
+    "core": {
+      "file": "_scratch/vf059/test-runs/2026-11-13T08-42-51-941Z-386846/run.json",
+      "sha256": "b4728808cb94d0c46d001669e4096d76aacc98a6139dbc3e7ba0866d02b06c00",
+      "result": "inherited Rust metadata mismatch",
+      "passedSteps": 77,
+      "totalSteps": 78,
+      "failures": [
+        "rust-kernel-build"
+      ],
+      "carriedForward": true
+    },
+    "performanceTools": {
+      "file": "_scratch/vf059/test-runs/2026-11-13T09-31-09-399Z-392651/run.json",
+      "sha256": "0d17a6b9b55f59e5e7d562b58dd33d27762a7399d3daf0176bf407044f7fd6ce",
+      "result": "passed",
+      "steps": 2
+    },
+    "runtimeIdentity": {
+      "file": "_scratch/vf059/test-runs/2026-11-13T09-31-09-399Z-392651/runtime-identity.json",
+      "sha256": "22c78bc87e9873b2fc4487cdfb84cbe6713f9e1e5ae10b1e3e1c025881802870",
+      "result": "passed"
+    },
+    "priorGameVerification": {
+      "file": "_scratch/vf082/carried-forward/VF081_CORE_RESULTS.json",
+      "sha256": "f47f92946b049ea0dcd04899690e494c4fb09789b4687e618f854b320467305a",
+      "result": "passed",
+      "carriedForward": true,
+      "fullPriorPackage": "vf081-engine-verification.tar.gz",
+      "fullPriorPackageSHA256": "064f7c76d1dc1a2737e5142bd32098152fddf043fa8fed80164f6862837afa94"
+    },
+    "testRunner": {
+      "file": "_scratch/vf082/final-logs/vf082-test-runner.log",
+      "sha256": "4b1de983be07854c8262dcc787c55ff54345a48eb17609041b01c6bff3798149",
+      "result": "passed"
+    }
+  },
+  "runtime": {
+    "actual": {
+      "schema": 1,
+      "engine": "chromium-v8",
+      "protocolVersion": "1.3",
+      "product": "Chrome/156.0.8078.79",
+      "revision": "@a21ce95c24ce3964416f09ae1862f53f319eb4d0",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+      "jsVersion": "15.6.75.27",
+      "controller": {
+        "node": "v24.22.1",
+        "v8": "13.6.233.17-node.58"
+      }
+    },
+    "mathProbe": {
+      "file": "_scratch/vf082/math-fingerprint/fingerprint.json",
+      "sha256": "5ab94b125faba17aa072fc96fc08b1bf91475006a1172b4c0c28628fa3f52b2b",
+      "result": "measurement complete; runtimes differ",
+      "inputs": 8192,
+      "functions": {
+        "sin": {
+          "mismatches": 247,
+          "maxULP": "1",
+          "examples": [
+            {
+              "index": 2,
+              "input": [
+                518209.609375,
+                -744695.7119140625
+              ],
+              "chrome": -0.6886116670616859,
+              "node": -0.6886116670616858,
+              "chromeBits": "bfe6091b55b59141",
+              "nodeBits": "bfe6091b55b59140",
+              "ulp": "1"
+            },
+            {
+              "index": 4,
+              "input": [
+                -659610.931640625,
+                -989584.66015625
+              ],
+              "chrome": -0.8433567461489964,
+              "node": -0.8433567461489965,
+              "chromeBits": "bfeafcc7497244ec",
+              "nodeBits": "bfeafcc7497244ed",
+              "ulp": "1"
+            },
+            {
+              "index": 25,
+              "input": [
+                626570.900390625,
+                -1918056.56640625
+              ],
+              "chrome": -0.786308977689597,
+              "node": -0.7863089776895971,
+              "chromeBits": "bfe9297171f74be1",
+              "nodeBits": "bfe9297171f74be2",
+              "ulp": "1"
+            },
+            {
+              "index": 88,
+              "input": [
+                224834.75390625,
+                -1181043.8984375
+              ],
+              "chrome": -0.38246881181931686,
+              "node": -0.3824688118193168,
+              "chromeBits": "bfd87a5e77a0409f",
+              "nodeBits": "bfd87a5e77a0409e",
+              "ulp": "1"
+            }
+          ]
+        },
+        "cos": {
+          "mismatches": 283,
+          "maxULP": "1",
+          "examples": [
+            {
+              "index": 18,
+              "input": [
+                -1288801.0634765625,
+                -1145523.6728515625
+              ],
+              "chrome": 0.9299743749517054,
+              "node": 0.9299743749517053,
+              "chromeBits": "3fedc2599ed123c5",
+              "nodeBits": "3fedc2599ed123c4",
+              "ulp": "1"
+            },
+            {
+              "index": 40,
+              "input": [
+                -817901.703125,
+                -1548336.1162109375
+              ],
+              "chrome": 0.812636959961316,
+              "node": 0.8126369599613161,
+              "chromeBits": "3fea011f39d1c037",
+              "nodeBits": "3fea011f39d1c038",
+              "ulp": "1"
+            },
+            {
+              "index": 65,
+              "input": [
+                -644416.78125,
+                1603668.0263671875
+              ],
+              "chrome": 0.745324397646416,
+              "node": 0.7453243976464159,
+              "chromeBits": "3fe7d9b28d19ac15",
+              "nodeBits": "3fe7d9b28d19ac14",
+              "ulp": "1"
+            },
+            {
+              "index": 79,
+              "input": [
+                -1610134.939453125,
+                -1851894.8740234375
+              ],
+              "chrome": 0.9169014397990745,
+              "node": 0.9169014397990746,
+              "chromeBits": "3fed5741b032f46e",
+              "nodeBits": "3fed5741b032f46f",
+              "ulp": "1"
+            }
+          ]
+        },
+        "tan": {
+          "mismatches": 292,
+          "maxULP": "1",
+          "examples": [
+            {
+              "index": 28,
+              "input": [
+                1874790.0732421875,
+                -295454.0380859375
+              ],
+              "chrome": 0.8002860327900035,
+              "node": 0.8002860327900034,
+              "chromeBits": "3fe99bf17448eab1",
+              "nodeBits": "3fe99bf17448eab0",
+              "ulp": "1"
+            },
+            {
+              "index": 37,
+              "input": [
+                1348085.1064453125,
+                -1285239.7421875
+              ],
+              "chrome": -0.648818156016069,
+              "node": -0.6488181560160691,
+              "chromeBits": "bfe4c31e4b247b39",
+              "nodeBits": "bfe4c31e4b247b3a",
+              "ulp": "1"
+            },
+            {
+              "index": 40,
+              "input": [
+                -817901.703125,
+                -1548336.1162109375
+              ],
+              "chrome": -0.7171348150968905,
+              "node": -0.7171348150968904,
+              "chromeBits": "bfe6f2c4b63540bb",
+              "nodeBits": "bfe6f2c4b63540ba",
+              "ulp": "1"
+            },
+            {
+              "index": 100,
+              "input": [
+                -528240.41015625,
+                -1683985.6640625
+              ],
+              "chrome": -0.48925045080422463,
+              "node": -0.4892504508042247,
+              "chromeBits": "bfdf4fe11f707945",
+              "nodeBits": "bfdf4fe11f707946",
+              "ulp": "1"
+            }
+          ]
+        },
+        "atan2": {
+          "mismatches": 1440,
+          "maxULP": "1",
+          "examples": [
+            {
+              "index": 5,
+              "input": [
+                1875627.9736328125,
+                -667289.775390625
+              ],
+              "chrome": -0.3418047242833384,
+              "node": -0.34180472428333847,
+              "chromeBits": "bfd5e020ec1a9338",
+              "nodeBits": "bfd5e020ec1a9339",
+              "ulp": "1"
+            },
+            {
+              "index": 12,
+              "input": [
+                -1207.6494140625,
+                589599.1005859375
+              ],
+              "chrome": 1.572844579114192,
+              "node": 1.5728445791141923,
+              "chromeBits": "3ff92a5f13cfc80c",
+              "nodeBits": "3ff92a5f13cfc80d",
+              "ulp": "1"
+            },
+            {
+              "index": 14,
+              "input": [
+                -279720.015625,
+                -401611.4130859375
+              ],
+              "chrome": -2.179165520883679,
+              "node": -2.1791655208836787,
+              "chromeBits": "c0016eee55262131",
+              "nodeBits": "c0016eee55262130",
+              "ulp": "1"
+            },
+            {
+              "index": 31,
+              "input": [
+                -170986.322265625,
+                386802.9267578125
+              ],
+              "chrome": 1.9870195874491703,
+              "node": 1.9870195874491705,
+              "chromeBits": "3fffcad50d09b088",
+              "nodeBits": "3fffcad50d09b089",
+              "ulp": "1"
+            }
+          ]
+        },
+        "hypot": {
+          "mismatches": 0,
+          "maxULP": "0",
+          "examples": []
+        },
+        "sqrt": {
+          "mismatches": 0,
+          "maxULP": "0",
+          "examples": []
+        },
+        "pow": {
+          "mismatches": 0,
+          "maxULP": "0",
+          "examples": []
+        }
+      },
+      "nodeV8": "13.6.233.17-node.58",
+      "chromeV8": "15.6.75.27"
+    }
+  },
+  "rejectedExperiments": {
+    "nodeCanonicalParity": {
+      "file": "_scratch/vf082/first-pair-v2/node-oracle.json",
+      "sha256": "586cf029a874e355f4298e349bec88d3fe21b0edfc54f86ff5bc203838010760",
+      "result": "rejected exact-parity failure",
+      "initialLoadMatched": true,
+      "failureTick": 60,
+      "fullRigidSnapshotMatchedAtFailure": true,
+      "fullCanonicalSaveMatched": false,
+      "remainingRosterNotRun": true,
+      "nodeV8": "13.6.233.17-node.58",
+      "expected": {
+        "file": "_scratch/vf082/first-pair-v2/expected.json",
+        "sha256": "62f97065a3b2a0956369353230ebe70e29fec5aabd281f9e2780441eaf7edb4c",
+        "result": "frozen worker save"
+      },
+      "actual": {
+        "file": "_scratch/vf082/first-pair-v2/actual.json",
+        "sha256": "d6b7b2731a62c9631779d1693eabe91429b8c260d85ce4e1e36dfcd367f72300",
+        "result": "rejected Node save"
+      },
+      "sourceSnapshot": "verification/rejected-node-source",
+      "decision": "Keep Chrome canonical. No tolerance relaxation, math shim or production arithmetic change."
+    },
+    "initialAdapterError": {
+      "file": "_scratch/vf082/first-pair/node-oracle.json",
+      "sha256": "af68e6d22911cc9c7edd0998bb0b340e0d0b6f81028151ecbb0016bb479cde7b",
+      "result": "Rapier version read before init; fixed before the genuine parity failure"
+    }
+  },
+  "performance": {
+    "purpose": "64-ship metadata pipeline smoke only; no optimization adoption or hardware qualification",
+    "pairedSmoke": {
+      "file": "_scratch/vf082/paired-smoke/paired.json",
+      "sha256": "c0fefba067fb49d06f339374b93abd42e4d86a21a4c32c6397f5086d878b36b9",
+      "result": "smoke completed; timing evidence rejected",
+      "arms": 10,
+      "ships": 64,
+      "fullSavedFutureExact": true,
+      "runtime": {
+        "schema": 1,
+        "engine": "chromium-v8",
+        "protocolVersion": "1.3",
+        "product": "Chrome/156.0.8078.79",
+        "revision": "@a21ce95c24ce3964416f09ae1862f53f319eb4d0",
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "jsVersion": "15.6.75.27",
+        "controller": {
+          "node": "v24.22.1",
+          "v8": "13.6.233.17-node.58"
+        }
+      },
+      "timingUsable": false,
+      "calibration": {
+        "values": [
+          7.4000000059604645,
+          7.199999988079071,
+          8.800000011920929,
+          9.5,
+          8.299999982118607,
+          19.799999982118607,
+          9,
+          6.399999976158142,
+          7.399999976158142,
+          12.5,
+          12.900000005960464,
+          8.800000011920929,
+          17.899999976158142,
+          7.600000023841858,
+          6.4000000059604645,
+          11.200000017881393,
+          7.5999999940395355,
+          10,
+          8.300000011920929,
+          9.700000017881393
+        ],
+        "median": 8.800000011920929,
+        "spreadFraction": 1.5227272713418343,
+        "toleranceFraction": 0.18
+      },
+      "reason": "CPU calibration drift exceeds tolerance; retain correctness and raw data, make no speedup claim."
+    },
+    "presentedSmoke": {
+      "file": "_scratch/vf082/presented-smoke/benchmark.json",
+      "sha256": "1b5e6dc16a1f3620bb58dbf7117c6e6c227ef9d131c32060b295e583573e26ef",
+      "result": "passed",
+      "ships": 64,
+      "cases": 1,
+      "runtime": {
+        "schema": 1,
+        "engine": "chromium-v8",
+        "protocolVersion": "1.3",
+        "product": "Chrome/156.0.8078.79",
+        "revision": "@a21ce95c24ce3964416f09ae1862f53f319eb4d0",
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "jsVersion": "15.6.75.27",
+        "controller": {
+          "node": "v24.22.1",
+          "v8": "13.6.233.17-node.58"
+        }
+      },
+      "performancePass": [
+        false
+      ],
+      "nativeCanvasPass": [
+        false
+      ]
+    },
+    "instrumentedPublicationSmoke": {
+      "file": "_scratch/vf082/publication-smoke/publication-profile.json",
+      "sha256": "57786a039dde06232e17a7390389ee146a8f5a761f9ed599c8c324a9c0030a89",
+      "result": "passed",
+      "ships": 64,
+      "instrumented": true,
+      "runtime": {
+        "schema": 1,
+        "engine": "chromium-v8",
+        "protocolVersion": "1.3",
+        "product": "Chrome/156.0.8078.79",
+        "revision": "@a21ce95c24ce3964416f09ae1862f53f319eb4d0",
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "jsVersion": "15.6.75.27",
+        "controller": {
+          "node": "v24.22.1",
+          "v8": "13.6.233.17-node.58"
+        }
+      },
+      "publicationPreservesCompleteCapture": true
+    },
+    "speedupClaim": false
+  },
+  "research": {
+    "runtimeSources": {
+      "file": "_scratch/vf082/runtime-research/sources.json",
+      "sha256": "9e975e959cc3577cd880fd87b9ad4396acaca10ce6503ab0d651df1eab92756c",
+      "result": "pinned upstream implementations retrieved and inspected"
+    },
+    "decision": "Node V8 retains older fdlibm trig bodies; this Chrome V8 delegates the sampled trig functions to LLVM libc. Runtime identity is correctness-relevant. No library code was copied into production.",
+    "priorResearch": "GitHub/arXiv implementation review retained in VF075/VF076; direct arXiv full text was blocked and not claimed read."
+  },
+  "qualification": {
+    "referenceHardwareQualified": false,
+    "referenceHardware": "Core i5-1135G7 / Iris Xe / 16 GB dual-channel / current Chrome / native 1080p",
+    "reason": "Reference hardware unavailable. Tool metadata smokes cannot qualify game performance; Node fails exact parity and is not adopted.",
+    "newDefaultEnabled": false
+  },
+  "remaining": [
+    "Replace compatibility graph publication with minimal typed presentation contracts and finish consumer migration.",
+    "Complete strict internal simulation-module/data-store migration with frozen-state parity.",
+    "Optimize measured simulation/physics integration floor without changing arithmetic, solver or actor coverage.",
+    "Clear CPU/GPU/frame/memory gates on reference hardware and complete release-candidate sustained stability and footage.",
+    "No full-overhaul completion or 1024-ship/60-FPS claim is made."
+  ],
+  "inheritedFailures": [
+    "Rust rebuild custom-name metadata mismatch; historical embedded binaries and goldens were not repinned.",
+    "Frozen Free Worlds stingDartCannon restore validator rejection is repaired; continuation is compared to the uninterrupted frozen oracle.",
+    "Direct file navigation is restricted by browser policy; offline standalone was verified through local HTTP with outbound networking blocked."
+  ]
+}

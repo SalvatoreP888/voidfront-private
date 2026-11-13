@@ -51,8 +51,21 @@ of having read blocked arXiv full text.
 
 ## Verification and remaining work
 
-The actual browser-runtime identity and cleanup regression passes. Final tool
-profile and benchmark-pipeline checks are recorded separately before merge.
+The actual browser-runtime identity and cleanup regression passes. Both
+performance-tool profile checks pass, alongside the runner-inventory and
+experimental clone checks. A 64-ship, ten-second presented-frame smoke and a
+ten-tick instrumented publication smoke both record the correct runtime
+identities. Five paired 64-ship runs per arm produce one identical saved future
+across ten arms. Their 152.3% arithmetic-calibration spread exceeds the 18%
+tolerance, so timings remain rejected evidence.
+
+All 122 game inputs and the standalone output remain identical to VF-081.
+Its 47-step engine check and historical/core/lifecycle verification are carried
+forward with explicit source-hash checks, rather than represented as new runs.
+The original complete heap evidence remains in the VF-081 package. Current
+raw reports, rejected experiments and hashes are in
+[VF082_RUNTIME_RESULTS.json](evidence/VF082_RUNTIME_RESULTS.json).
+
 The full engine performance overhaul remains incomplete. Minimal presentation
 channels/consumer migration, remaining core/data work, measured simulation and
 rendering improvements, complete memory accounting and reference-device gates
