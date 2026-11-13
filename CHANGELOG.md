@@ -1,5 +1,11 @@
 # Voidfront — Changelog
 
+## VF-085 — rejected combat-packing experiment
+
+- Retain a byte-exact Float64 indexing experiment outside the shipping graph.
+  Both five-pair Chrome timing protocols fail calibration; no optimization is
+  adopted and all production inputs/standalone bytes remain unchanged.
+
 ## VF-084 — inspection request ownership
 
 - Bind cached inspector reports to their execution host, world and committed
