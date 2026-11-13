@@ -22,7 +22,7 @@ export function workerMain(port:WorkerPort=globalThis as unknown as WorkerPort,l
  const world=()=>{if(!core)throw Error('Simulation has not initialized.');return core;};
  function rememberEvent(event:unknown){if(record(event)&&event.id&&!eventSeen.has(event.id)){eventSeen.add(event.id);critical.set(event.id,{serial:++eventSerial,event});}}
  function snapshot():EncodedFrame {
-  const engine=world();wire??=(transport==='legacy'?libraries.VFFrameWire:libraries.VFEngine.FramePacket).encoder({omitUndefined:true,presentationOnly:['projection-v1','numeric-v1','retained-v1'].includes(transport),numericCache:transport==='numeric-v1'||transport==='retained-v1',retained:transport==='retained-v1'});
+  const engine=world(),retained=transport==='retained-v1'||transport==='lanes-v1';wire??=(transport==='legacy'?libraries.VFFrameWire:libraries.VFEngine.FramePacket).encoder({omitUndefined:true,presentationOnly:['projection-v1','numeric-v1','retained-v1','lanes-v1'].includes(transport),numericCache:transport==='numeric-v1'||retained,retained,scalarLanes:transport==='lanes-v1'});
   const state=engine.state();
   // A rules/load replacement can omit optional state from the preceding
   // world. The published root owns no authority and must drop those aliases.
@@ -32,13 +32,13 @@ export function workerMain(port:WorkerPort=globalThis as unknown as WorkerPort,l
   const readAt=performance.now(),presentation=engine.frameSource();
   const revision=presentation.runtime.worldRevision;let reset=false;
   if(worldRevision!==null&&worldRevision!==revision){wire.reset();mountSchemas.reset();publicationCache.reset();critical.clear();eventSeen.clear();reset=true;}worldRevision=revision;
-  view.physics=transport==='retained-v1'?publicationCache.record('physics',physics):physics;view.execution=transport==='retained-v1'?publicationCache.record('execution',execution):execution;
+  view.physics=retained?publicationCache.record('physics',physics):physics;view.execution=retained?publicationCache.record('execution',execution):execution;
   mountSchemas.prepare(state,wire);
   if(wire.stamp)engine.stamp(wire.stamp);
   for(const event of presentation.committed)rememberEvent(event);
   const recent=new Set(presentation.committed.map(event=>event.id));for(const id of eventSeen)if(!recent.has(id)&&!critical.has(id))eventSeen.delete(id);
   presentation.committed=Array.from(critical.values(),row=>row.event);
-  view.presentation=transport==='retained-v1'?publicationCache.publish(presentation):presentation;
+  view.presentation=retained?publicationCache.publish(presentation):presentation;
   const encodeAt=performance.now(),frame=wire.encode(view),encodedAt=performance.now();
   frame.metadata={reset,eventSerial,damage:presentation.damage,publication:{readMs:encodeAt-readAt,encodeMs:encodedAt-encodeAt},transport:{...wire.status(),numericBytes:frame.packet.count*8,transferredBytes:frame.transfer.reduce((n,b)=>n+b.byteLength,0)},sounds:sounds.splice(0)};
   return frame;
@@ -61,7 +61,7 @@ export function workerMain(port:WorkerPort=globalThis as unknown as WorkerPort,l
   if(method==='initialize'){
    if(initialized)throw Error('Simulation is already initialized.');initialized=true;
    const host=libraries.VFSimulationHost.create(args[0]),requested=new URLSearchParams(host.search).get('transport');
-   transport=['projection-v1','numeric-v1','retained-v1'].includes(requested||'')?requested as string:['packet','packet-v2','packet-v3'].includes(requested||'')?'packet-v3':'legacy';
+   transport=['projection-v1','numeric-v1','retained-v1','lanes-v1'].includes(requested||'')?requested as string:['packet','packet-v2','packet-v3'].includes(requested||'')?'packet-v3':'legacy';
    host.view=(name,args)=>{if(name==='queueFleetFailure')rememberEvent(args[0]);};
    host.sound=event=>{if(!record(event))throw Error('Invalid presentation sound.');if(sounds.length===512)sounds.shift();sounds.push({...event,serial:++soundSerial});};
    core=libraries.VFSimulationCore.create(host);await core.ready;

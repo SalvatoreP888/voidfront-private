@@ -18,7 +18,7 @@ const report={oracle:ENGINE_ORACLE,provenance:sourceManifest(),size,runs,ticks,b
 const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
 const hash=v=>sha256(JSON.stringify(canonical(v))),persist=()=>fs.writeFileSync(path.join(out,'paired.json'),JSON.stringify(report,null,2)+'\n');
 const baselineURL=`http://127.0.0.1:${server.address().port}/`;
-const available=[['baseline',baselineURL,'legacy'],['packet',resolveBaseUrl(),'packet-v3'],['legacy',resolveBaseUrl(),'legacy'],['control',resolveBaseUrl(),'legacy'],['projection',resolveBaseUrl(),'projection-v1'],['numeric',resolveBaseUrl(),'numeric-v1'],['retained',resolveBaseUrl(),'retained-v1']];
+const available=[['baseline',baselineURL,'legacy'],['packet',resolveBaseUrl(),'packet-v3'],['legacy',resolveBaseUrl(),'legacy'],['control',resolveBaseUrl(),'legacy'],['projection',resolveBaseUrl(),'projection-v1'],['numeric',resolveBaseUrl(),'numeric-v1'],['retained',resolveBaseUrl(),'retained-v1'],['lanes',resolveBaseUrl(),'lanes-v1']];
 const requested=(process.env.VF_PAIR_CASES||'baseline,packet').split(',');
 assert(requested.length>=2&&new Set(requested).size===requested.length&&requested.every(name=>available.some(row=>row[0]===name)),'Choose at least two unique known comparison arms.');
 const arms=available.filter(([name])=>requested.includes(name));

@@ -1,8 +1,10 @@
-/** Presentation protocol v3. Material/assets are registered once, numeric
+/** Presentation protocols v3/v4. Material/assets are registered once, numeric
  * updates use recycled Float64 storage, and live records are walked by a flat
  * field program. Unlike the old recursive world encoder, references to an
- * existing record never rescan that record or its immutable descendants. */
+ * existing record never rescan that record or its immutable descendants.
+ * Optional v4 layouts batch changed numeric slots into masked record blocks. */
 import actorContract from '../presentation/actor-fields.json';
+import {NumericLayouts,type NumericRecord} from './numeric-layouts';
 type Source = Record<string, unknown>;
 type Encoded = unknown;
 type Kind = 'object' | 'array' | 'map' | 'set' | string;
@@ -10,6 +12,7 @@ interface Row {
  id:number; source:Source; kind:Kind; stable:boolean; volume:boolean;
  live:boolean;marked?:number;scannedFrame?:number;
  fixed?:readonly string[];
+ lanes?:NumericRecord;lanesInitialized?:boolean;
  revision:unknown; seen:number; refs:number;
  fields:Map<string,unknown>; edges:Map<string,number>; bytes?:ArrayLike<number>;
  layout?:{keys:readonly string[];codes:number[];values:unknown[];present:boolean[];columns:number[];numeric?:Float64Array;types?:Uint8Array;children?:(Row|undefined)[]};
@@ -22,10 +25,11 @@ interface Row {
  queuedFrame?:number; refreshedFrame?:number;
 }
 export interface FramePacket {
- version:2|3; generation:number; frame:number; root:number;
+ version:2|3|4; generation:number; frame:number; root:number;
  created:unknown[][]; sets:unknown[][]; deleted:number[][]; removed:number[];
  dictionary:[number,string][]; numbers:ArrayBuffer; count:number;
  bindings:[number,number,number][];
+ schemas?:[number,number[]][];
 }
 const typed: Record<string, {new(buffer:ArrayBuffer,offset?:number,length?:number):ArrayLike<number>}> = {
  Uint8Array,Uint8ClampedArray,Int8Array,Uint16Array,Int16Array,Uint32Array,Int32Array,Float32Array,Float64Array
@@ -44,9 +48,10 @@ function fields(object:Source,presentationOnly:boolean){
  return Object.keys(object);
 }
 const own=(object:object,key:string)=>Object.prototype.hasOwnProperty.call(object,key);
-export function encoder({omitUndefined=false,generation=1,presentationOnly=false,numericCache=false,retained=false}: {omitUndefined?:boolean;generation?:number;presentationOnly?:boolean;numericCache?:boolean;retained?:boolean}={}){
+export function encoder({omitUndefined=false,generation=1,presentationOnly=false,numericCache=false,retained=false,scalarLanes=false}: {omitUndefined?:boolean;generation?:number;presentationOnly?:boolean;numericCache?:boolean;retained?:boolean;scalarLanes?:boolean}={}){
  let identities=new WeakMap<object,Row>(),nodes=new Map<number,Row>(),next=1,frame=0,keySerial=0,rootId=0,nextColumn=1,lastBytes=32768;
  const keys=new Map<string,number>(),pool:ArrayBuffer[]=[],work:Row[]=[];
+ const numericLayouts=new NumericLayouts();
  const dynamic:Row[]=[],pendingStamps=new Set<Row>(),reach:Row[]=[];let graphChanged=true;
  let stamps=new WeakMap<object,unknown>();
  let mountPrograms=new WeakMap<object,{input:readonly number[];slots:readonly number[]}>();
@@ -54,7 +59,7 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
  const freeColumns:number[]=[],retiredColumns:number[]=[];
  let buffer=new ArrayBuffer(32768),numbers=new Float64Array(buffer),count=0,fieldsRead=0;
  function recycle(value:ArrayBuffer){if(value instanceof ArrayBuffer&&value.byteLength&&pool.length<3)pool.push(value);}
- function reset(){identities=new WeakMap();nodes=new Map();stamps=new WeakMap();mountPrograms=new WeakMap();next=1;frame=0;keySerial=0;rootId=0;nextColumn=1;lastBytes=32768;freeColumns.length=0;retiredColumns.length=0;keys.clear();pool.length=0;work.length=0;dynamic.length=0;reach.length=0;pendingStamps.clear();graphChanged=true;created=[];sets=[];deleted=[];removed=[];dictionary=[];transfers=[];bindings=[];buffer=new ArrayBuffer(0);numbers=new Float64Array(buffer);count=0;fieldsRead=0;generation++;}
+ function reset(){identities=new WeakMap();nodes=new Map();stamps=new WeakMap();mountPrograms=new WeakMap();numericLayouts.reset();next=1;frame=0;keySerial=0;rootId=0;nextColumn=1;lastBytes=32768;freeColumns.length=0;retiredColumns.length=0;keys.clear();pool.length=0;work.length=0;dynamic.length=0;reach.length=0;pendingStamps.clear();graphChanged=true;created=[];sets=[];deleted=[];removed=[];dictionary=[];transfers=[];bindings=[];buffer=new ArrayBuffer(0);numbers=new Float64Array(buffer);count=0;fieldsRead=0;generation++;}
  function mounts(source:unknown[],slots:readonly number[]|null){
   if(slots===null){mountPrograms.delete(source);const row=identities.get(source);if(row){row.shell=false;row.shellSlots=undefined;row.shellValues=undefined;row.shellPresent=undefined;row.shellChanged=true;}return;}
   if(!Array.isArray(source)||slots.some((index,i)=>!Number.isSafeInteger(index)||index<0||index>=source.length||i>0&&index<=(slots[i-1] as number)))throw Error('Invalid presentation mount schema.');
@@ -114,6 +119,31 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
   if(v===null||typeof v!=='object'){clearEdge(row,k);return v;}
   const id=reference(v,stable,refresh);edge(row,k,id);return['r',id];
  }
+ function scanLanes(row:Row,refresh:boolean){
+  const object=row.source;
+  for(const lane of (row.lanes as NumericRecord).blocks){const {layout,values,kinds}=lane;let changed=0,absent=0,block=-1;
+  for(let i=0;i<layout.keys.length;i++){
+   const k=layout.keys[i] as string,v=object[k],previous=kinds[i],bit=1<<i;fieldsRead++;
+   if(own(object,k)&&typeof v==='number'){
+    if(previous!==1||!Object.is(values[i],v)){
+     if(previous===2)clearEdge(row,k);
+     if(block<0){reserve(4+layout.keys.length);block=count;count+=4;}
+     changed|=bit;numbers[count++]=v;values[i]=v;kinds[i]=1;if(lane.other)lane.other[i]=undefined;
+    }
+   }else if(!own(object,k)||omitUndefined&&v===undefined||typeof v==='function'||typeof v==='symbol'||v&&typeof(v as {getContext?:unknown}).getContext==='function'){
+    if(previous){if(block<0){reserve(4+layout.keys.length);block=count;count+=4;}absent|=bit;clearEdge(row,k);kinds[i]=0;if(lane.other)lane.other[i]=undefined;}
+   }else{
+    if(k==='health'&&v&&typeof v==='object'&&Array.isArray(object.mounts)&&object.initial&&Number.isInteger(object.revision))stamp(v,object.revision);
+    const stable=row.stable||row.volume||stableKeys.has(k)||k==='health'&&(Array.isArray(object.mounts)&&!!object.initial&&Number.isInteger(object.revision)||Array.isArray(object.cells));
+    const previousId=row.edges.get(k),encoded=value(v,row,k,stable,refresh&&!stableKeys.has(k)),id=row.edges.get(k);
+    if(previous!==2||!Object.is(lane.other?.[i],v)||previousId!==id){sets.push([row.id,layout.codes[i] as number,encoded]);(lane.other??=new Array(layout.keys.length))[i]=v;kinds[i]=2;}
+   }
+  }
+  // A negative layout ID distinguishes this record delta from a material
+  // block. Only changed numeric slots occupy storage, in layout order.
+  if(block>=0){numbers[block]=-row.id;numbers[block+1]=-layout.id;numbers[block+2]=changed;numbers[block+3]=absent;}
+  }
+ }
  function scan(row:Row){
   const object=row.source,refresh=row.refresh||row.volume&&row.revision!==object.version;row.refresh=false;
   if(retained)row.fixed=typeof object.kind==='string'&&typeof object.damage==='number'&&typeof object.vx==='number'?roundFieldNames:undefined;
@@ -136,7 +166,9 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
    for(const k of row.edges.keys())if(Number(k.slice(1))>=index)clearEdge(row,k);
    const signature=JSON.stringify(entries);if(row.fields.get('entries')!==signature){sets.push([row.id,0,entries]);row.fields.set('entries',signature);}return;
   }
-  const properties=row.fixed||fields(object,presentationOnly);if(row.kind==='array')(properties as string[]).push('length');
+  let properties=row.fixed||fields(object,presentationOnly);if(row.kind==='array'){if(row.fixed)properties=[...properties];(properties as string[]).push('length');}
+  if(scalarLanes&&!row.lanesInitialized){row.lanesInitialized=true;if(!row.stable)row.lanes=numericLayouts.create(object,properties,key,ignored);}
+  if(row.lanes){scanLanes(row,!!refresh);properties=properties.filter(k=>!row.lanes?.fields.has(k));}
   let layout=row.layout;
   if(!layout||layout.keys.length!==properties.length||properties.some((k,i)=>k!==layout?.keys[i])){
    const previous=layout,old=new Map(previous?.keys.map((k,i)=>[k,i]));
@@ -209,36 +241,50 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
    for(const row of dead){if(!nodes.delete(row.id))continue;row.live=false;removed.push(row.id);for(const column of row.bindings)retiredColumns.push(column);for(const child of row.edges.values())release(child);}
   }
   for(const column of retiredColumns)freeColumns.push(column);retiredColumns.length=0;lastBytes=Math.max(32768,2**Math.ceil(Math.log2(Math.max(1,count*8))));
-  const packet:FramePacket={version:3,generation,frame,root:rootId,created,sets,deleted,removed,dictionary,bindings,numbers:buffer,count};
+  const packet:FramePacket={version:scalarLanes?4:3,generation,frame,root:rootId,created,sets,deleted,removed,dictionary,bindings,numbers:buffer,count,...(scalarLanes?{schemas:numericLayouts.take()}:{})};
   return{packet,transfer:[buffer,...transfers]};
  }
  function diagnostic(){const groups=new Map<string,{count:number;fields:number;example:string[]}>();for(const row of retained?[...nodes.values()].filter(row=>row.scannedFrame===frame):work){const keys=row.layout?.keys||[],shape=row.kind+':'+keys.slice(0,8).join(','),g=groups.get(shape)||{count:0,fields:0,example:keys.slice(0,30)};g.count++;g.fields+=keys.length;groups.set(shape,g);}return [...groups].map(([shape,row])=>({shape,...row})).sort((a,b)=>b.fields-a.fields).slice(0,30);}
- return{encode,recycle,reset,stamp,mounts,diagnostic,status:()=>({version:3,projection:presentationOnly?'presentation-v1':'compatibility',numericCache,retained,generation,nodes:nodes.size,keys:keys.size,buffers:pool.length,fieldsRead,scalarColumns:nextColumn-1,freeColumns:freeColumns.length,numericBytes:count*8})};
+ return{encode,recycle,reset,stamp,mounts,diagnostic,status:()=>({version:scalarLanes?4:3,projection:presentationOnly?'presentation-v1':'compatibility',numericCache,retained,scalarLanes,numericLayouts:numericLayouts.size,generation,nodes:nodes.size,keys:keys.size,buffers:pool.length,fieldsRead,scalarColumns:nextColumn-1,freeColumns:freeColumns.length,numericBytes:count*8})};
 }
 export function decoder(){
- let nodes=new Map<number,Source>(),keys=new Map<number,string>(),generation=0,frame=0;
+ let nodes=new Map<number,Source>(),keys=new Map<number,string>(),generation=0,frame=0,version=3;
+ const schemas=new Map<number,string[]>();
  const targets:(Source|undefined)[]=[],properties:(string|number|undefined)[]=[],owners=new Map<number,number[]>();
- function reset(){nodes.clear();keys.clear();targets.length=0;properties.length=0;owners.clear();generation=0;frame=0;}
+ function reset(){nodes.clear();keys.clear();schemas.clear();targets.length=0;properties.length=0;owners.clear();generation=0;frame=0;version=3;}
  const key=(k:number)=>k<0?String(-k-1):keys.get(k) as string;
  function value(v:unknown):unknown{
   if(Array.isArray(v)&&v[0]==='r'){if(!nodes.has(v[1]))throw Error('Unknown presentation reference.');return nodes.get(v[1]);}
   return Array.isArray(v)&&v[0]==='u'?undefined:v;
  }
  function apply(packet:FramePacket){
-  if(packet.version!==2&&packet.version!==3)throw Error('Unsupported presentation packet.');
+  if(packet.version!==2&&packet.version!==3&&packet.version!==4)throw Error('Unsupported presentation packet.');
   if(packet.generation!==generation){if(packet.frame!==1)throw Error('Missing first presentation packet.');reset();generation=packet.generation;}
-  if(packet.frame!==frame+1)throw Error('Presentation packets must be applied in order.');frame=packet.frame;
+  if(packet.frame!==frame+1)throw Error('Presentation packets must be applied in order.');frame=packet.frame;version=packet.version;
   for(const [id,name]of packet.dictionary)keys.set(id,name);
+  if(packet.version===4){
+   if(!Array.isArray(packet.schemas))throw Error('Missing numeric layouts.');
+   for(const [id,codes]of packet.schemas){if(!Number.isSafeInteger(id)||id<1||schemas.has(id)||!Array.isArray(codes)||!codes.length||codes.length>32||new Set(codes).size!==codes.length||codes.some(k=>!Number.isSafeInteger(k)||k===0||k>0&&!keys.has(k)))throw Error('Invalid numeric layout.');schemas.set(id,codes.map(key));}
+  }
   for(const row of packet.created){const [id,kind,length,buffer]=row as [number,string,number,ArrayBuffer];if(nodes.has(id))throw Error('Duplicate presentation identity.');const type=typed[kind];nodes.set(id,(type?new type(buffer,0,length):kind==='array'?[]:kind==='map'?new Map():kind==='set'?new Set():{}) as Source);}
   for(const [id,k,v]of packet.sets as [number,number,unknown][]){const object=nodes.get(id) as Source;if(k===0){(object as unknown as Map<unknown,unknown>).clear();for(const entry of v as unknown[])if(object instanceof Map){const pair=entry as unknown[];object.set(value(pair[0]),value(pair[1]));}else(object as unknown as Set<unknown>).add(value(entry));}else object[key(k)]=value(v);}
   for(const [column,id,k]of packet.bindings){targets[column]=nodes.get(id);properties[column]=k<0?-k-1:keys.get(k);let list=owners.get(id);if(!list){list=[];owners.set(id,list);}list.push(column);}
-  const numbers=new Float64Array(packet.numbers);if(!Number.isSafeInteger(packet.count)||packet.count<0||packet.count%2||packet.count>numbers.length)throw Error('Invalid presentation numeric payload.');
+  const numbers=new Float64Array(packet.numbers);if(!Number.isSafeInteger(packet.count)||packet.count<0||packet.version!==4&&packet.count%2||packet.count>numbers.length)throw Error('Invalid presentation numeric payload.');
   for(let i=0;i<packet.count;i+=2){const token=numbers[i] as number;
-   if(token<0){const object=nodes.get(-token),changed=numbers[i+1] as number;if(packet.version!==3||!object||!ArrayBuffer.isView(object)||!Number.isSafeInteger(changed)||changed<0||i+2+changed*2>packet.count)throw Error('Invalid sparse material block.');const array=object as unknown as {[index:number]:number;length:number};for(let n=0;n<changed;n++){const index=numbers[i+2+n*2] as number;if(!Number.isSafeInteger(index)||index<0||index>=array.length)throw Error('Invalid sparse material index.');array[index]=numbers[i+3+n*2] as number;}i+=changed*2;continue;}
+   if(i+1>=packet.count)throw Error('Invalid presentation numeric payload.');
+   if(token<0){const object=nodes.get(-token),changed=numbers[i+1] as number;
+    if(changed<0&&packet.version===4){
+     const names=schemas.get(-changed),dirty=numbers[i+2] as number,missing=numbers[i+3] as number;
+     if(!object||ArrayBuffer.isView(object)||!names||i+4>packet.count||!Number.isInteger(dirty)||dirty< -2147483648||dirty>4294967295||!Number.isInteger(missing)||missing< -2147483648||missing>4294967295||((dirty|missing)>>>0)>(names.length===32?4294967295:2**names.length-1)||(dirty&missing)!==0)throw Error('Invalid numeric record block.');
+     let cursor=i+4;
+     for(let slot=0;slot<names.length;slot++){const k=names[slot] as string,bit=1<<slot;if(dirty&bit){if(cursor>=packet.count)throw Error('Truncated numeric record block.');object[k]=numbers[cursor++];if(k==='version'&&object.top)object.dirty=true;}else if(missing&bit)delete object[k];}
+     i=cursor-2;continue;
+    }
+    if(packet.version!==3&&packet.version!==4||!object||!ArrayBuffer.isView(object)||!Number.isSafeInteger(changed)||changed<0||i+2+changed*2>packet.count)throw Error('Invalid sparse material block.');const array=object as unknown as {[index:number]:number;length:number};for(let n=0;n<changed;n++){const index=numbers[i+2+n*2] as number;if(!Number.isSafeInteger(index)||index<0||index>=array.length)throw Error('Invalid sparse material index.');array[index]=numbers[i+3+n*2] as number;}i+=changed*2;continue;}
    const object=targets[token],k=properties[token];if(!object||k===undefined)throw Error('Unknown numeric column.');object[k]=numbers[i+1];if(k==='version'&&object.top)object.dirty=true;
   }
   for(const [id,k]of packet.deleted){const object=nodes.get(id as number);if(object)delete object[key(k as number)];}for(const id of packet.removed){nodes.delete(id);for(const column of owners.get(id)||[]){targets[column]=undefined;properties[column]=undefined;}owners.delete(id);}
   return nodes.get(packet.root);
  }
- return{apply,reset,status:()=>({version:3,generation,frame,nodes:nodes.size,keys:keys.size,scalarColumns:targets.length})};
+ return{apply,reset,status:()=>({version,generation,frame,nodes:nodes.size,keys:keys.size,numericLayouts:schemas.size,scalarColumns:targets.length})};
 }

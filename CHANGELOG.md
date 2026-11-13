@@ -1,5 +1,16 @@
 # Voidfront — Changelog
 
+## 2026-11-13 — Numeric publication lanes (VF-077)
+
+- Add experimental protocol-4 Float64 record deltas selected by `lanes-v1`.
+  Share numeric layouts across records and transfer only changed slots and
+  explicit deletions, without retaining one decoder binding per numeric field.
+- Preserve reference identity, optional fields, type transitions, sparse hull
+  updates and generation replacement. Keep the fixed numerical kernel, save
+  formats, solver, gameplay and default legacy transport unchanged.
+- Verify the historical packet contracts and differential decoded views, plus
+  live worker saves and complete rendered images before performance comparison.
+
 ## 2026-11-13 — Retained publication investigation (VF-076)
 
 - Reproduce and fix inactive weapon slots disappearing from packet updates.

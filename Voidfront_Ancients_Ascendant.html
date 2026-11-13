@@ -13792,6 +13792,50 @@ var VFEngine = (() => {
     ]
   };
 
+  // engine/transport/numeric-layouts.ts
+  var NumericLayouts = class {
+    layouts = /* @__PURE__ */ new Map();
+    records = /* @__PURE__ */ new Map();
+    definitions = [];
+    create(source, properties, code, ignored2) {
+      const keys = [];
+      for (const key of properties) if (!ignored2.has(key) && Object.hasOwn(source, key) && typeof source[key] === "number") keys.push(key);
+      if (!keys.length) return;
+      const signature = JSON.stringify(keys);
+      let record6 = this.records.get(signature);
+      if (!record6) {
+        const layouts = [];
+        for (let offset = 0; offset < keys.length; offset += 32) {
+          const block = keys.slice(offset, offset + 32), shape = JSON.stringify(block);
+          let layout = this.layouts.get(shape);
+          if (!layout) {
+            const codes = block.map(code);
+            layout = { id: this.layouts.size + 1, keys: block, codes, fields: new Set(block) };
+            this.layouts.set(shape, layout);
+            this.definitions.push([layout.id, codes]);
+          }
+          layouts.push(layout);
+        }
+        record6 = { layouts, fields: new Set(keys) };
+        this.records.set(signature, record6);
+      }
+      return { blocks: record6.layouts.map((layout) => ({ layout, values: new Float64Array(layout.keys.length), kinds: new Uint8Array(layout.keys.length) })), fields: record6.fields };
+    }
+    take() {
+      const definitions = this.definitions;
+      this.definitions = [];
+      return definitions;
+    }
+    reset() {
+      this.layouts.clear();
+      this.records.clear();
+      this.definitions = [];
+    }
+    get size() {
+      return this.layouts.size;
+    }
+  };
+
   // engine/transport/frame-packet.ts
   var typed = {
     Uint8Array,
@@ -13816,9 +13860,10 @@ var VFEngine = (() => {
     return Object.keys(object);
   }
   var own = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
-  function encoder({ omitUndefined = false, generation = 1, presentationOnly = false, numericCache = false, retained = false } = {}) {
+  function encoder({ omitUndefined = false, generation = 1, presentationOnly = false, numericCache = false, retained = false, scalarLanes = false } = {}) {
     let identities = /* @__PURE__ */ new WeakMap(), nodes = /* @__PURE__ */ new Map(), next = 1, frame = 0, keySerial = 0, rootId = 0, nextColumn = 1, lastBytes = 32768;
     const keys = /* @__PURE__ */ new Map(), pool = [], work = [];
+    const numericLayouts = new NumericLayouts();
     const dynamic = [], pendingStamps = /* @__PURE__ */ new Set(), reach = [];
     let graphChanged = true;
     let stamps = /* @__PURE__ */ new WeakMap();
@@ -13834,6 +13879,7 @@ var VFEngine = (() => {
       nodes = /* @__PURE__ */ new Map();
       stamps = /* @__PURE__ */ new WeakMap();
       mountPrograms = /* @__PURE__ */ new WeakMap();
+      numericLayouts.reset();
       next = 1;
       frame = 0;
       keySerial = 0;
@@ -14037,6 +14083,59 @@ var VFEngine = (() => {
       edge(row, k, id);
       return ["r", id];
     }
+    function scanLanes(row, refresh) {
+      const object = row.source;
+      for (const lane of row.lanes.blocks) {
+        const { layout, values, kinds } = lane;
+        let changed = 0, absent = 0, block = -1;
+        for (let i = 0; i < layout.keys.length; i++) {
+          const k = layout.keys[i], v = object[k], previous = kinds[i], bit = 1 << i;
+          fieldsRead++;
+          if (own(object, k) && typeof v === "number") {
+            if (previous !== 1 || !Object.is(values[i], v)) {
+              if (previous === 2) clearEdge(row, k);
+              if (block < 0) {
+                reserve(4 + layout.keys.length);
+                block = count;
+                count += 4;
+              }
+              changed |= bit;
+              numbers[count++] = v;
+              values[i] = v;
+              kinds[i] = 1;
+              if (lane.other) lane.other[i] = void 0;
+            }
+          } else if (!own(object, k) || omitUndefined && v === void 0 || typeof v === "function" || typeof v === "symbol" || v && typeof v.getContext === "function") {
+            if (previous) {
+              if (block < 0) {
+                reserve(4 + layout.keys.length);
+                block = count;
+                count += 4;
+              }
+              absent |= bit;
+              clearEdge(row, k);
+              kinds[i] = 0;
+              if (lane.other) lane.other[i] = void 0;
+            }
+          } else {
+            if (k === "health" && v && typeof v === "object" && Array.isArray(object.mounts) && object.initial && Number.isInteger(object.revision)) stamp(v, object.revision);
+            const stable = row.stable || row.volume || stableKeys.has(k) || k === "health" && (Array.isArray(object.mounts) && !!object.initial && Number.isInteger(object.revision) || Array.isArray(object.cells));
+            const previousId = row.edges.get(k), encoded2 = value(v, row, k, stable, refresh && !stableKeys.has(k)), id = row.edges.get(k);
+            if (previous !== 2 || !Object.is(lane.other?.[i], v) || previousId !== id) {
+              sets.push([row.id, layout.codes[i], encoded2]);
+              (lane.other ??= new Array(layout.keys.length))[i] = v;
+              kinds[i] = 2;
+            }
+          }
+        }
+        if (block >= 0) {
+          numbers[block] = -row.id;
+          numbers[block + 1] = -layout.id;
+          numbers[block + 2] = changed;
+          numbers[block + 3] = absent;
+        }
+      }
+    }
     function scan(row) {
       const object = row.source, refresh = row.refresh || row.volume && row.revision !== object.version;
       row.refresh = false;
@@ -14093,8 +14192,19 @@ var VFEngine = (() => {
         }
         return;
       }
-      const properties = row.fixed || fields(object, presentationOnly);
-      if (row.kind === "array") properties.push("length");
+      let properties = row.fixed || fields(object, presentationOnly);
+      if (row.kind === "array") {
+        if (row.fixed) properties = [...properties];
+        properties.push("length");
+      }
+      if (scalarLanes && !row.lanesInitialized) {
+        row.lanesInitialized = true;
+        if (!row.stable) row.lanes = numericLayouts.create(object, properties, key, ignored);
+      }
+      if (row.lanes) {
+        scanLanes(row, !!refresh);
+        properties = properties.filter((k) => !row.lanes?.fields.has(k));
+      }
       let layout = row.layout;
       if (!layout || layout.keys.length !== properties.length || properties.some((k, i) => k !== layout?.keys[i])) {
         const previous = layout, old = new Map(previous?.keys.map((k, i) => [k, i]));
@@ -14284,7 +14394,7 @@ var VFEngine = (() => {
       for (const column of retiredColumns) freeColumns.push(column);
       retiredColumns.length = 0;
       lastBytes = Math.max(32768, 2 ** Math.ceil(Math.log2(Math.max(1, count * 8))));
-      const packet = { version: 3, generation, frame, root: rootId, created, sets, deleted, removed, dictionary, bindings, numbers: buffer, count };
+      const packet = { version: scalarLanes ? 4 : 3, generation, frame, root: rootId, created, sets, deleted, removed, dictionary, bindings, numbers: buffer, count, ...scalarLanes ? { schemas: numericLayouts.take() } : {} };
       return { packet, transfer: [buffer, ...transfers] };
     }
     function diagnostic() {
@@ -14297,19 +14407,22 @@ var VFEngine = (() => {
       }
       return [...groups].map(([shape, row]) => ({ shape, ...row })).sort((a, b) => b.fields - a.fields).slice(0, 30);
     }
-    return { encode, recycle, reset, stamp, mounts, diagnostic, status: () => ({ version: 3, projection: presentationOnly ? "presentation-v1" : "compatibility", numericCache, retained, generation, nodes: nodes.size, keys: keys.size, buffers: pool.length, fieldsRead, scalarColumns: nextColumn - 1, freeColumns: freeColumns.length, numericBytes: count * 8 }) };
+    return { encode, recycle, reset, stamp, mounts, diagnostic, status: () => ({ version: scalarLanes ? 4 : 3, projection: presentationOnly ? "presentation-v1" : "compatibility", numericCache, retained, scalarLanes, numericLayouts: numericLayouts.size, generation, nodes: nodes.size, keys: keys.size, buffers: pool.length, fieldsRead, scalarColumns: nextColumn - 1, freeColumns: freeColumns.length, numericBytes: count * 8 }) };
   }
   function decoder() {
-    let nodes = /* @__PURE__ */ new Map(), keys = /* @__PURE__ */ new Map(), generation = 0, frame = 0;
+    let nodes = /* @__PURE__ */ new Map(), keys = /* @__PURE__ */ new Map(), generation = 0, frame = 0, version = 3;
+    const schemas = /* @__PURE__ */ new Map();
     const targets = [], properties = [], owners2 = /* @__PURE__ */ new Map();
     function reset() {
       nodes.clear();
       keys.clear();
+      schemas.clear();
       targets.length = 0;
       properties.length = 0;
       owners2.clear();
       generation = 0;
       frame = 0;
+      version = 3;
     }
     const key = (k) => k < 0 ? String(-k - 1) : keys.get(k);
     function value(v) {
@@ -14320,7 +14433,7 @@ var VFEngine = (() => {
       return Array.isArray(v) && v[0] === "u" ? void 0 : v;
     }
     function apply(packet) {
-      if (packet.version !== 2 && packet.version !== 3) throw Error("Unsupported presentation packet.");
+      if (packet.version !== 2 && packet.version !== 3 && packet.version !== 4) throw Error("Unsupported presentation packet.");
       if (packet.generation !== generation) {
         if (packet.frame !== 1) throw Error("Missing first presentation packet.");
         reset();
@@ -14328,7 +14441,15 @@ var VFEngine = (() => {
       }
       if (packet.frame !== frame + 1) throw Error("Presentation packets must be applied in order.");
       frame = packet.frame;
+      version = packet.version;
       for (const [id, name] of packet.dictionary) keys.set(id, name);
+      if (packet.version === 4) {
+        if (!Array.isArray(packet.schemas)) throw Error("Missing numeric layouts.");
+        for (const [id, codes] of packet.schemas) {
+          if (!Number.isSafeInteger(id) || id < 1 || schemas.has(id) || !Array.isArray(codes) || !codes.length || codes.length > 32 || new Set(codes).size !== codes.length || codes.some((k) => !Number.isSafeInteger(k) || k === 0 || k > 0 && !keys.has(k))) throw Error("Invalid numeric layout.");
+          schemas.set(id, codes.map(key));
+        }
+      }
       for (const row of packet.created) {
         const [id, kind, length, buffer] = row;
         if (nodes.has(id)) throw Error("Duplicate presentation identity.");
@@ -14356,12 +14477,28 @@ var VFEngine = (() => {
         list2.push(column);
       }
       const numbers = new Float64Array(packet.numbers);
-      if (!Number.isSafeInteger(packet.count) || packet.count < 0 || packet.count % 2 || packet.count > numbers.length) throw Error("Invalid presentation numeric payload.");
+      if (!Number.isSafeInteger(packet.count) || packet.count < 0 || packet.version !== 4 && packet.count % 2 || packet.count > numbers.length) throw Error("Invalid presentation numeric payload.");
       for (let i = 0; i < packet.count; i += 2) {
         const token = numbers[i];
+        if (i + 1 >= packet.count) throw Error("Invalid presentation numeric payload.");
         if (token < 0) {
           const object2 = nodes.get(-token), changed = numbers[i + 1];
-          if (packet.version !== 3 || !object2 || !ArrayBuffer.isView(object2) || !Number.isSafeInteger(changed) || changed < 0 || i + 2 + changed * 2 > packet.count) throw Error("Invalid sparse material block.");
+          if (changed < 0 && packet.version === 4) {
+            const names = schemas.get(-changed), dirty = numbers[i + 2], missing = numbers[i + 3];
+            if (!object2 || ArrayBuffer.isView(object2) || !names || i + 4 > packet.count || !Number.isInteger(dirty) || dirty < -2147483648 || dirty > 4294967295 || !Number.isInteger(missing) || missing < -2147483648 || missing > 4294967295 || (dirty | missing) >>> 0 > (names.length === 32 ? 4294967295 : 2 ** names.length - 1) || (dirty & missing) !== 0) throw Error("Invalid numeric record block.");
+            let cursor = i + 4;
+            for (let slot = 0; slot < names.length; slot++) {
+              const k2 = names[slot], bit = 1 << slot;
+              if (dirty & bit) {
+                if (cursor >= packet.count) throw Error("Truncated numeric record block.");
+                object2[k2] = numbers[cursor++];
+                if (k2 === "version" && object2.top) object2.dirty = true;
+              } else if (missing & bit) delete object2[k2];
+            }
+            i = cursor - 2;
+            continue;
+          }
+          if (packet.version !== 3 && packet.version !== 4 || !object2 || !ArrayBuffer.isView(object2) || !Number.isSafeInteger(changed) || changed < 0 || i + 2 + changed * 2 > packet.count) throw Error("Invalid sparse material block.");
           const array = object2;
           for (let n = 0; n < changed; n++) {
             const index = numbers[i + 2 + n * 2];
@@ -14390,7 +14527,7 @@ var VFEngine = (() => {
       }
       return nodes.get(packet.root);
     }
-    return { apply, reset, status: () => ({ version: 3, generation, frame, nodes: nodes.size, keys: keys.size, scalarColumns: targets.length }) };
+    return { apply, reset, status: () => ({ version, generation, frame, nodes: nodes.size, keys: keys.size, numericLayouts: schemas.size, scalarColumns: targets.length }) };
   }
 
   // engine/contracts.ts
@@ -30376,8 +30513,8 @@ var VFEngine = (() => {
       }
     }
     function snapshot() {
-      const engine = world();
-      wire ??= (transport === "legacy" ? libraries.VFFrameWire : libraries.VFEngine.FramePacket).encoder({ omitUndefined: true, presentationOnly: ["projection-v1", "numeric-v1", "retained-v1"].includes(transport), numericCache: transport === "numeric-v1" || transport === "retained-v1", retained: transport === "retained-v1" });
+      const engine = world(), retained = transport === "retained-v1" || transport === "lanes-v1";
+      wire ??= (transport === "legacy" ? libraries.VFFrameWire : libraries.VFEngine.FramePacket).encoder({ omitUndefined: true, presentationOnly: ["projection-v1", "numeric-v1", "retained-v1", "lanes-v1"].includes(transport), numericCache: transport === "numeric-v1" || retained, retained, scalarLanes: transport === "lanes-v1" });
       const state = engine.state();
       for (const key of Object.keys(view)) if (!["physics", "execution", "presentation"].includes(key) && !Object.hasOwn(state, key)) delete view[key];
       for (const [key, value] of Object.entries(state)) if (!["camera", "selected", "mode", "paused"].includes(key)) view[key] = value;
@@ -30394,15 +30531,15 @@ var VFEngine = (() => {
         reset = true;
       }
       worldRevision = revision;
-      view.physics = transport === "retained-v1" ? publicationCache.record("physics", physics) : physics;
-      view.execution = transport === "retained-v1" ? publicationCache.record("execution", execution) : execution;
+      view.physics = retained ? publicationCache.record("physics", physics) : physics;
+      view.execution = retained ? publicationCache.record("execution", execution) : execution;
       mountSchemas.prepare(state, wire);
       if (wire.stamp) engine.stamp(wire.stamp);
       for (const event of presentation.committed) rememberEvent(event);
       const recent = new Set(presentation.committed.map((event) => event.id));
       for (const id of eventSeen) if (!recent.has(id) && !critical.has(id)) eventSeen.delete(id);
       presentation.committed = Array.from(critical.values(), (row) => row.event);
-      view.presentation = transport === "retained-v1" ? publicationCache.publish(presentation) : presentation;
+      view.presentation = retained ? publicationCache.publish(presentation) : presentation;
       const encodeAt = performance.now(), frame = wire.encode(view), encodedAt = performance.now();
       frame.metadata = { reset, eventSerial, damage: presentation.damage, publication: { readMs: encodeAt - readAt, encodeMs: encodedAt - encodeAt }, transport: { ...wire.status(), numericBytes: frame.packet.count * 8, transferredBytes: frame.transfer.reduce((n, b) => n + b.byteLength, 0) }, sounds: sounds.splice(0) };
       return frame;
@@ -30458,7 +30595,7 @@ var VFEngine = (() => {
         if (initialized) throw Error("Simulation is already initialized.");
         initialized = true;
         const host = libraries.VFSimulationHost.create(args[0]), requested = new URLSearchParams(host.search).get("transport");
-        transport = ["projection-v1", "numeric-v1", "retained-v1"].includes(requested || "") ? requested : ["packet", "packet-v2", "packet-v3"].includes(requested || "") ? "packet-v3" : "legacy";
+        transport = ["projection-v1", "numeric-v1", "retained-v1", "lanes-v1"].includes(requested || "") ? requested : ["packet", "packet-v2", "packet-v3"].includes(requested || "") ? "packet-v3" : "legacy";
         host.view = (name, args2) => {
           if (name === "queueFleetFailure") rememberEvent(args2[0]);
         };
@@ -30834,7 +30971,7 @@ var VFEngine = (() => {
   if(execution==='main'){const channel=new MessageChannel();worker=channel.port1;shutdown=workerMain(channel.port2);}
   const decoders={legacy:VFFrameWire.decoder(),packet:new VFEngine.ViewStore()};let closed=false,initializing=true,lastMetadata={};
   const release=(packet,frameCredit)=>{if(!closed)worker.postMessage({release:packet.numbers,frameCredit,eventsAck:lastMetadata.eventSerial},[packet.numbers]);};
-  function decode(packet,metadata,frameCredit=false){lastMetadata=metadata||{};const compact=packet.version===2||packet.version===3;if(lastMetadata.reset&&!compact)decoders.legacy.reset();options.onBeforeFrame?.(lastMetadata);const at=performance.now(),state=(compact?decoders.packet:decoders.legacy).apply(packet);lastMetadata.decodeMs=performance.now()-at;release(packet,frameCredit);return state;}
+  function decode(packet,metadata,frameCredit=false){lastMetadata=metadata||{};const compact=packet.version===2||packet.version===3||packet.version===4;if(lastMetadata.reset&&!compact)decoders.legacy.reset();options.onBeforeFrame?.(lastMetadata);const at=performance.now(),state=(compact?decoders.packet:decoders.legacy).apply(packet);lastMetadata.decodeMs=performance.now()-at;release(packet,frameCredit);return state;}
   const rpc=new VFEngine.RpcClient(worker,{
    decode:value=>value?.packet?decode(value.packet,value.metadata):value,
    frame:data=>{const state=decode(data.packet,data.metadata,true);options.onFrame?.(state,{...data.metadata,sent:data.sent,received:performance.timeOrigin+performance.now()});},

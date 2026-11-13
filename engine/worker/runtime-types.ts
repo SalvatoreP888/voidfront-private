@@ -16,7 +16,7 @@ export interface WireEncoder {
  mounts?(source:unknown[],slots:readonly number[]|null):void;
  diagnostic?():unknown;
 }
-export interface EncoderFactory {encoder(options:{omitUndefined:boolean;presentationOnly:boolean;numericCache?:boolean;retained?:boolean}):WireEncoder}
+export interface EncoderFactory {encoder(options:{omitUndefined:boolean;presentationOnly:boolean;numericCache?:boolean;retained?:boolean;scalarLanes?:boolean}):WireEncoder}
 export interface RuntimeLibraries {
  VFSimulationHost:{create(options:unknown):KernelHost};
  VFSimulationCore:{create(host:KernelHost):Kernel;sourceHash:string;kernelHash:string};

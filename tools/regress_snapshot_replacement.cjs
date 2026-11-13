@@ -19,4 +19,4 @@ async function check(transport){
   delete state.newWorld;frame=await call('snapshot');view=decoder.apply(frame.packet);assert(!Object.hasOwn(view,'newWorld'),'Removed state keys disappear without requiring a world replacement: '+transport);
  }finally{close();assert(closed);assert.equal(port.onmessage,null);}
 }
-(async()=>{for(const transport of ['legacy','packet-v3','retained-v1'])await check(transport);console.log('PASS current-world ownership and deleted state fields across all publication backends');})().catch(error=>{console.error(error);process.exitCode=1;});
+(async()=>{for(const transport of ['legacy','packet-v3','retained-v1','lanes-v1'])await check(transport);console.log('PASS current-world ownership and deleted state fields across all publication backends');})().catch(error=>{console.error(error);process.exitCode=1;});

@@ -47,6 +47,12 @@ containers and collects detached asset cycles. Its blueprint mount programs
 include inactive weapon slots and are revoked on incomplete/refitted layouts.
 The first five paired runs did not clear the adoption gate; no speedup or
 publication-budget claim follows from passing its correctness checks.
+`?transport=lanes-v1` adds protocol-4 numeric record blocks. Shared layouts are
+registered once per world generation; changed Float64 slots and explicit
+deletions use masks in reusable transfer storage. References and optional
+mixed-type fields retain the compatibility path. Large records use multiple
+32-slot blocks. Transport version 4 does not change combat rules or save format.
+This remains an experiment pending the same correctness and timing gates.
 Numeric transport storage is separately owned and recycled; simulation storage is never
 transferred. A generation reset invalidates published identities atomically.
 
