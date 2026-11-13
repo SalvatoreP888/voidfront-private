@@ -1,5 +1,16 @@
 # Voidfront — Changelog
 
+## VF-090 — private projectile-record experiments
+
+- Preserve two unadopted prototypes, their exact codec/full-game/save/load/pool
+  checks, profiles, five-pair comparisons and replay sources outside production.
+- Record a pinned producer ownership contract and prespecified main/worker
+  calibration protocol. Failed timing gates and all outliers remain visible.
+- Keep all 125 production inputs/standalone unchanged. The next authorized slice
+  migrates the projectile visual domain into ViewStore and removes its generic
+  graph edges; no CPU/FPS gain or default promotion is claimed here.
+
+
 ## VF-089 — explicit 30/60 FPS reporting
 
 - Report separate 30/60 Hz budgets for complete game callbacks and actual
