@@ -50,8 +50,12 @@ export class ViewPrograms {
     if(changed>=0){if(!Number.isSafeInteger(changed)||i+2+changed*2>packet.count)return;i+=2+changed*2;continue;}
     const names=schemas.get(-changed),dirty=numbers[i+2] as number,missing=numbers[i+3] as number;
     if(!names||i+4>packet.count)return;
-    if(missing)skip.add(-token);
-    let count=0;for(let slot=0;slot<names.length;slot++)if(dirty&(1<<slot)){add(-token,names[slot] as string);count++;}
+    const fields=rows.get(-token);
+    if(fields){if(missing)skip.add(-token);for(let slot=0;slot<names.length;slot++)if(dirty&(1<<slot))fields.add(names[slot] as string);}
+    // Existing records need only a block length, not another property walk.
+    // All arithmetic here is on a presentation mask; no combat value changes.
+    let bits=dirty>>>0;bits-=bits>>>1&0x55555555;bits=(bits&0x33333333)+(bits>>>2&0x33333333);
+    const count=Math.imul((bits+(bits>>>4))&0x0f0f0f0f,0x01010101)>>>24;
     i+=4+count;if(i>packet.count)return;
    }
    const planned=new Map<number,()=>Source>();

@@ -15271,12 +15271,15 @@ var VFEngine;
           }
           const names = schemas.get(-changed), dirty = numbers[i + 2], missing = numbers[i + 3];
           if (!names || i + 4 > packet.count) return;
-          if (missing) skip.add(-token);
-          let count = 0;
-          for (let slot = 0; slot < names.length; slot++) if (dirty & 1 << slot) {
-            add(-token, names[slot]);
-            count++;
+          const fields2 = rows.get(-token);
+          if (fields2) {
+            if (missing) skip.add(-token);
+            for (let slot = 0; slot < names.length; slot++) if (dirty & 1 << slot) fields2.add(names[slot]);
           }
+          let bits = dirty >>> 0;
+          bits -= bits >>> 1 & 1431655765;
+          bits = (bits & 858993459) + (bits >>> 2 & 858993459);
+          const count = Math.imul(bits + (bits >>> 4) & 252645135, 16843009) >>> 24;
           i += 4 + count;
           if (i > packet.count) return;
         }
