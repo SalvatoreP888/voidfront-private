@@ -1,5 +1,15 @@
 # Voidfront — Changelog
 
+## VF-084 — inspection request ownership
+
+- Bind cached inspector reports to their execution host, world and committed
+  publication. Paused commands refresh details without advancing physical time.
+- Give pending requests unique cleanup tokens so obsolete replies and errors
+  cannot replace current details, block a reused ship ID or pause a new battle.
+- Release cached reports and owner references on close, deactivation and world
+  replacement. Add deferred-reply regressions and actual worker/fallback browser
+  checks with a paused reactor SCRAM; combat and save rules remain unchanged.
+
 ## VF-083 — default publication ownership
 
 - Reuse publication-owned containers and mount/sample pairs on the legacy worker

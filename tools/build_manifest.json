@@ -75,7 +75,7 @@
     "modular/js/42-observatory.js": "424204bcb4575fba89007ae6c577fdcdd2ba063d0f0046846336530125d7aa5a",
     "modular/js/49-living-ui.js": "23215ad6db8045c5246bd76986856d8054346078e93de1b3df1fe7db1e3b9fee",
     "modular/js/58-fleet-warfare-ui.js": "1b6dd6c60cfaaf1989f84b7087708c1bd85546593c1758558a8f85e8b2da5c8b",
-    "modular/js/59-worker-execution.js": "aae10f7380dedcdcf77ffef05c5fb63645058b6fa4615246559ec69dc9503dfb",
+    "modular/js/59-worker-execution.js": "cb8db4ac0a2fce2b9d67c7359553f480634e0f51b483fd6de9299d54b9a7b219",
     "engine/compat/engine-entry.ts": "8133205ef2c0707548b40c86932f9a8fdfbb560e3ed5408ca30d846bb58408b1",
     "engine/compat/fleet-balance-entry.ts": "ac75106307c47a2ffe7b1dd24642a3c98c2512262563a5b5a37ab3063829c0e3",
     "engine/compat/fleet-tactics-entry.ts": "60d2de76fff3ac73b51f60642368130aadc4f69e0318529cd0e6628f8e75bd81",
@@ -126,7 +126,7 @@
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "a66e4c6c49fc87a46c5b4acd25562616fcd7ecd3719407d97806b4344589e29b",
-    "chars": 7138793
+    "sha256": "6f8582a73257bed5ceb6f5f6cd939150a420b5cdb0ca2a461a60855d6a04cd15",
+    "chars": 7139714
   }
 }

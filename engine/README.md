@@ -95,3 +95,14 @@ ES2022-only dependency boundary. The single build graph emits the historical
 script/CommonJS API through `compat/routed-entry.ts`, and the engine script API
 through `compat/engine-entry.ts`. Both JS entries and source maps are generated;
 rebuild through the Python distribution builder. See `docs/VF079_ROUTED_CORE.md`.
+
+
+The default legacy publisher reuses its own containers and bounds returned
+numeric-buffer capacity. `?publication=fresh` selects the preceding policies for
+comparison. This remains a compatibility graph, with no 1 ms publication-budget
+claim. See [VF-083](../docs/VF083_PUBLICATION_OWNERSHIP.md).
+
+The viewer inspection bridge binds reports to their host, world and published
+frame. Unique pending-request tokens prevent superseded cleanup or errors from
+interfering with a replacement world; paused commands refresh details without
+advancing simulation. See [VF-084](../docs/VF084_INSPECTION_OWNERSHIP.md).
