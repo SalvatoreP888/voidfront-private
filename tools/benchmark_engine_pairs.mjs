@@ -12,6 +12,8 @@ const out=process.env.VF_EVIDENCE_DIR||'_scratch/vf074/paired',size=Number(proce
 const method=process.env.VF_PAIR_METHOD||'steady-v2';if(!['backlog-v1','steady-v2'].includes(method))throw Error('Choose backlog-v1 or steady-v2 publication measurement.');
 if(!Number.isInteger(runs)||runs<5||!Number.isInteger(ticks)||ticks<30||!Number.isFinite(tolerance)||tolerance<0||tolerance>1)throw Error('At least five pairs and thirty paid ticks are required; calibration tolerance must be in [0,1].');
 fs.mkdirSync(out,{recursive:true});
+// Verify the current build before any browser/server owner is created.
+const provenance=sourceManifest();
 const parentCommit=process.env.VF_PAIR_PREDECESSOR,parentRoot=path.join(out,'predecessor-source');let predecessor=null,parentServer=null;
 if(parentCommit){
  assert(/^[a-f0-9]{40}$/.test(parentCommit),'Use an exact predecessor commit.');
@@ -21,13 +23,13 @@ if(parentCommit){
 const frozen=verifyOracle(path.resolve('_scratch/vf074/oracle'));
 const server=createStaticServer({root:path.resolve('_scratch/vf074/oracle/modular')});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-let browser,args;
+let browser,args,browserVersion;
 async function dispose(){try{await browser?.close();}finally{for(const current of [parentServer,server])if(current?.listening)await new Promise(resolve=>current.close(resolve));}}
 try{
  if(predecessor){parentServer=createStaticServer({root:path.join(parentRoot,'modular')});await new Promise(resolve=>parentServer.listen(0,'127.0.0.1',resolve));}
- ({browser,args}=await launchBrowser([],{protocolTimeout:600000}));
+ ({browser,args}=await launchBrowser([],{protocolTimeout:600000}));browserVersion=await browser.version();
 }catch(error){await dispose();throw error;}
-const report={schema:3,predecessor,oracle:ENGINE_ORACLE,provenance:sourceManifest(),size,runs,ticks,browser:await browser.version(),args,instrumented:false,publicationMethod:method,method:'One fresh game page and one worker per arm; rotated order with direction reversed after each complete rotation; bracketing fixed arithmetic calibration; steady-v2 records catch-up publication separately before continuous publication',label:'Fixed paid combat, includes ordered RPC/transfer/decode; no CPU profiler or display-FPS qualification',cases:[],orders:[],complete:false};
+const report={schema:3,predecessor,oracle:ENGINE_ORACLE,provenance,size,runs,ticks,browser:browserVersion,args,instrumented:false,publicationMethod:method,method:'One fresh game page and one worker per arm; rotated order with direction reversed after each complete rotation; bracketing fixed arithmetic calibration; steady-v2 records catch-up publication separately before continuous publication',label:'Fixed paid combat, includes ordered RPC/transfer/decode; no CPU profiler or display-FPS qualification',cases:[],orders:[],complete:false};
 const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
 const hash=v=>sha256(JSON.stringify(canonical(v))),persist=()=>fs.writeFileSync(path.join(out,'paired.json'),JSON.stringify(report,null,2)+'\n');
 const baselineURL=`http://127.0.0.1:${server.address().port}/`;
