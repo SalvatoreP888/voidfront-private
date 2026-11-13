@@ -56,6 +56,21 @@ implementations were inspected; full paper text was not reviewed. Hashes and raw
 source copies remain in VF-075 evidence. These references do not prove that
 Voidfront meets any performance target.
 
+The current Brax README says that only its training library is actively
+maintained and directs physics users to MJX/MuJoCo Warp. Follow-up inspection
+covered [MuJoCo Warp](https://github.com/google-deepmind/mujoco_warp),
+[NVIDIA Warp](https://github.com/NVIDIA/warp), and the current
+[MuJoCo Playground](https://github.com/google-deepmind/mujoco_playground).
+MuJoCo Warp documents NVIDIA GPU requirements for fast simulation, CPU
+development support, event tracing and nightly per-scene benchmarks. Warp's
+typed-array kernel interfaces and reusable resources are useful architecture
+references. Playground explicitly distinguishes its current framework from
+the RSS 2025 JAX/MJX suite. These are research references, not proposed engine
+dependencies: changing solver/backend would violate the pinned combat contract.
+Parallel-world training or batch-render throughput cannot establish the latency
+of one interacting fleet battle on Iris Xe. Retrieved source bytes and SHA-256
+records are retained under `_scratch/vf076/research`.
+
 ## Initial rejected timing comparison
 
 Five paired unprofiled 1,024-ship runs used one fresh page/worker per arm, the
@@ -71,6 +86,54 @@ before the fixed projectile program, measured encode median 164.8 ms and p95
 342 ms. These values are diagnostic, not paired optimization evidence. Its CPU
 profile still attributed substantial time to generic scanning and graph work.
 No 1 ms publication or 60 FPS claim follows from those results.
+
+## Final comparison and adoption decision
+
+Five fresh-page unprofiled pairs on implementation `505d487` again produced one
+identical complete saved future across all ten arms. Each arm measured 30 paid
+simulation ticks and 16 further paid step/publication pairs. The raw checkpoint,
+browser/build/host identity, heap readings and all samples are preserved in
+`_scratch/vf076/paired-final/paired.json`.
+
+| Diagnostic | Legacy | Retained |
+| --- | ---: | ---: |
+| Snapshot round trip median / p95 | 223.2 / 839.8 ms | 163.5 / 592.2 ms |
+| Paid step + snapshot median / p95 | 393.2 / 1089.7 ms | 287.7 / 698.3 ms |
+| Worker V8 used heap after GC | 98.75–98.81 MiB | 122.51–122.95 MiB |
+
+These observed values **do not establish a validated speedup**. Bracketing
+calibration spread reached 206.6%, above the unchanged 18% tolerance. Even the
+lower observed snapshot times are far above the publication budget, and the
+retained graph costs about 24 MiB more worker V8 heap. Worker `usedSize` does not
+cover the entire game's external buffers, main-thread storage or GPU memory;
+it cannot qualify the complete memory contract. Legacy remains the default.
+The later root-key ownership fix is correctness work, not another measured
+performance candidate. No timing result is relabeled to the later source.
+
+## Correctness and lifecycle
+
+The final engine profile passes all 32 checks, including portable standalone,
+worker/fallback image identity, turret tracking, ordered commands, exact saves,
+schema validation, the frozen roster and optional-root-field replacement.
+The numerical kernel remains SHA-256
+`8c7ca4e7e4d1b3acaa07ad729ce58dc13141aaae476c93cf9f55e13ce65dc114`.
+The final source's explicitly selected retained worker also matches all 26
+factions, 226 stock designs and two custom designs against the frozen complete
+save/RNG/solver oracle, including damage, manual orders and restored futures.
+
+Core verification passes 77 of 78 steps. The inherited Rust rebuild check still
+rejects changed custom metadata. An independent read-only comparison confirms
+that all nine historical embeds remain byte-identical to the frozen oracle and
+all rebuilt non-custom executable sections match. No historical binary or
+golden was repinned. The profiling-storage check also passes.
+
+Both retained-path lifecycle runs complete 20 start/load/refit/trial/disposal
+cycles with no browser errors and zero MemLab retained leak clusters. Worker
+execution retains exactly one worker; fallback retains none. In worker mode,
+main V8 used heap is 13.74 → 14.15 MiB and 13.97 MiB after reset. In fallback,
+it is 27.64 → 27.03 MiB and 26.22 MiB after reset. These bounded small-fixture
+checks do not establish the 1,024-ship whole-game memory gate. Raw snapshots,
+per-cycle readings and retainer analysis are preserved with the evidence.
 
 ## Reproduction
 
