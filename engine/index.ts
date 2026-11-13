@@ -12,4 +12,3 @@ export {RpcClient} from './rpc-client';
 export {MountSchemas} from './presentation/mount-schemas';
 export {PublicationCache} from './presentation/publication-cache';
 export {TrajectoryFrameWriter} from './presentation/trajectory-frame';
-export {AssetRegistry} from './presentation/asset-registry';

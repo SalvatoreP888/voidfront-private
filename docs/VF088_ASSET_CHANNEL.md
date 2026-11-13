@@ -121,8 +121,8 @@ rendering, native reference-device budgets and final sustained runs remain open.
 
 ## Initial verification attempt
 
-The first full engine run passes 67/68 checks. `engine-trajectory-pixels`
-times out during fresh-page navigation before it compares images. The cause
+The first full engine run passes 66/68 checks. `engine-trajectory-pixels`
+times out during fresh-page navigation before it compares images. The navigation cause
 is unconfirmed. Host snapshots show no OOM kill or process-limit denial;
 the original attempt, full profile and diagnostics are retained.
 
@@ -131,3 +131,9 @@ helper and closes each context after use. This gives heavy image worlds
 explicit renderer/resource ownership, matching the harness's documented Chrome
 resource-exhaustion precaution. Production inputs and images are unchanged.
 A complete fresh suite, rather than only the failed step, must pass before merge.
+
+The other failed check catches an accidental public export of the internal
+asset registry. The export is removed; its unit check compiles the maintained
+internal module directly. The frozen API/descriptor reference is unchanged.
+All production sources are rebuilt and the five paired comparisons are repeated
+on that final product before the complete suite rerun.

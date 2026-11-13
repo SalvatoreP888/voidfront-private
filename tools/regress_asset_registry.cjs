@@ -1,7 +1,12 @@
 'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 vm.runInThisContext(fs.readFileSync(require.resolve('../modular/js/60-engine.js'),'utf8'));
-const {FramePacket:W,AssetRegistry,ViewStore}=VFEngine;let frames=0;
+// The registry is internal; compile its maintained module for this unit check
+// without adding it to the historical browser/worker script API.
+const {buildSync}=require('./node_modules/esbuild'),registryModule={exports:{}};
+const registryCode=buildSync({entryPoints:['engine/presentation/asset-registry.ts'],bundle:true,write:false,format:'cjs',platform:'node',target:'es2022',logLevel:'silent'}).outputFiles[0].text;
+new Function('module','exports',registryCode)(registryModule,registryModule.exports);
+const {AssetRegistry}=registryModule.exports,{FramePacket:W,ViewStore}=VFEngine;let frames=0;
 const registry=new AssetRegistry(),hot=W.encoder({retained:true,scalarLanes:true,numericCache:true,external:value=>registry.lookup(value)}),store=new ViewStore(),full=W.encoder({retained:true,scalarLanes:true,numericCache:true}),fullView=W.decoder();
 const blueprint={magic:'VF-SHIP',parts:[{kind:'armor',x:0,y:0}],width:4},initial={power:1,shield:10},axes=[{x:1,y:0,torque:0,positive:true}],model={blueprint,mat:new Uint8Array([1,1]),hp:new Uint8Array([100,100]),top:new Int8Array([0,0])};
 const body={id:1,alive:true,d:{name:'Example'},model,componentState:{initial},driveVisual:{drive:{axes},throttle:new Float64Array([1])},vox:{...model,hp:new Uint8Array([90,100]),version:0},x:0};

@@ -25,7 +25,7 @@
     "engine/contracts.ts": "2c66831ccf596b5395cc4e965b729263fa727308724ed4af562f522a6de6afc6",
     "engine/diagnostics.ts": "9c52873a66a717947e99369d28f778504e921f3a533d69b0d7769ed6b74792e9",
     "engine/host.ts": "cf80ebf6309cbd785cbe3e447b4ef6471b4126117c924a2819e6e1d2895b8794",
-    "engine/index.ts": "6496eaed8f6218ae554e9b503a7e41033a8fdf4c47e5ec9bd97454ae65ee5081",
+    "engine/index.ts": "998195f7ea0221c005cdb32d6a3bd6e1466759407c9e34f8858accf39ad23319",
     "engine/ordered-store.ts": "087a7f8865e84651cc7be05d457d389d7dbfcbd442912e82e18a5c658feb4c3c",
     "engine/presentation/actor-fields.json": "17a41075107bc9b2652a65d0c460a41f9d6fbca667f1979cdd61dba20af14c94",
     "engine/presentation/asset-registry.ts": "10dae2c2cc93419b9bec3980daa6c83720f840f6a83e9329683ba8a4f209d601",

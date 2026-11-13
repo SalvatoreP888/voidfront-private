@@ -11,7 +11,6 @@ var VFEngine;
   // engine/index.ts
   var engine_exports = {};
   __export(engine_exports, {
-    AssetRegistry: () => AssetRegistry,
     Diagnostics: () => Diagnostics,
     FramePacket: () => frame_packet_exports,
     MountSchemas: () => MountSchemas,

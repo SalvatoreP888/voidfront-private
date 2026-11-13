@@ -63,7 +63,7 @@
     "modular/js/55-layered-damage.js": "947b0f21c4e19f9dfb5b4aa1c6da6bc0410b0d4fafbdb81227f85031a8648b95",
     "modular/js/56-fleet-tactics.js": "a9fb9624f8db535fdaba92e3502985922f252ac27d05be2d8878505b36236930",
     "modular/js/57-fleet-balance.js": "5b1e200083223ab498997e9b298aa7bcc341da804543ad0810bc03e1f96ed90f",
-    "modular/js/60-engine.js": "13e3c27e2f6d578d5aec5ad60b12b7e46f4561540d3d09d7fc76f24110873a68",
+    "modular/js/60-engine.js": "3412e2843516a837b45a0abb6161c194e17f6afea33685aadb0772d88b79d7c7",
     "modular/js/51-simulation-core.js": "5e6905f63e9de4ab5150b2a9e1e820ee3b7d224812c0823d916e1bea7f71f624",
     "modular/js/52-simulation-host.js": "901fc379430dbf1d825fff8c95328cf469ebbda5e09a3ef5e3ad02355ece04fb",
     "modular/js/54-frame-wire.js": "3874d9edfa93a7254ea516c987626d0bd828eacb29874966572ebbb4ad25bddd",
@@ -85,7 +85,7 @@
     "engine/contracts.ts": "2c66831ccf596b5395cc4e965b729263fa727308724ed4af562f522a6de6afc6",
     "engine/diagnostics.ts": "9c52873a66a717947e99369d28f778504e921f3a533d69b0d7769ed6b74792e9",
     "engine/host.ts": "cf80ebf6309cbd785cbe3e447b4ef6471b4126117c924a2819e6e1d2895b8794",
-    "engine/index.ts": "6496eaed8f6218ae554e9b503a7e41033a8fdf4c47e5ec9bd97454ae65ee5081",
+    "engine/index.ts": "998195f7ea0221c005cdb32d6a3bd6e1466759407c9e34f8858accf39ad23319",
     "engine/ordered-store.ts": "087a7f8865e84651cc7be05d457d389d7dbfcbd442912e82e18a5c658feb4c3c",
     "engine/presentation/actor-fields.json": "17a41075107bc9b2652a65d0c460a41f9d6fbca667f1979cdd61dba20af14c94",
     "engine/presentation/asset-registry.ts": "10dae2c2cc93419b9bec3980daa6c83720f840f6a83e9329683ba8a4f209d601",
@@ -125,11 +125,11 @@
     "tools/build_simulation_core.cjs": "006fca8166fecd7eb15d43a189b378d50950c69b01584294dc20c68cf53b559d",
     "tools/package-lock.json": "432fa13a11614d20f68ae8dd10bf01fa6c365d87e730e50271b944583568fedd",
     "tools/package.json": "32b55dad1dec88a889273e674084d8b9bb6e01ad0240fae0e4ab0c27f652ef0b",
-    "tools/engine_build_manifest.json": "7ec19342aeeee0a9d743776cd88ee8636683d93a2bc7756899131b3589b39a3e"
+    "tools/engine_build_manifest.json": "e95a8ea18bd339576ce57a296db6ca91ca6d4e40cc8e822c0e548cfee80c542d"
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "ae1e8c92669c78ba3b1a34ce9994901b3af5422ca2968b015afe9e0d34b3157f",
-    "chars": 7154063
+    "sha256": "88a4083b63bc2c977ff2a01e638a86cf9435a20e0ad2443f5f4e2c952aaae0b9",
+    "chars": 7154023
   }
 }
