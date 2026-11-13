@@ -2310,7 +2310,7 @@ var VFEngine;
         return `if(dirty&${bit}){if(cursor>=limit)throw Error('Truncated numeric record block.');object[${key}]=numbers[cursor++];${name === "version" ? "if(object.top)object.dirty=true;" : ""}}else if(missing&${bit})delete object[${key}];`;
       }).join("");
       try {
-        this.writers.set(id, new Function("object", "numbers", "cursor", "limit", "dirty", "missing", body + "return cursor;"));
+        this.writers.set(id, new Function("object", "numbers", "cursor", "limit", "dirty", "missing", '"use strict";' + body + "return cursor;"));
       } catch {
         this.blocked = true;
         this.factories.clear();
@@ -2374,7 +2374,7 @@ var VFEngine;
           let create = this.factories.get(signature);
           if (!create && this.factories.size < 128) {
             try {
-              create = new Function("return {" + names.map((name) => JSON.stringify(name) + ":0").join(",") + "};");
+              create = new Function('"use strict";return {' + names.map((name) => JSON.stringify(name) + ":0").join(",") + "};");
               this.factories.set(signature, create);
             } catch {
               this.blocked = true;

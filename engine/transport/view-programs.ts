@@ -19,7 +19,7 @@ export class ViewPrograms {
    const bit=1<<slot,key=JSON.stringify(name);
    return `if(dirty&${bit}){if(cursor>=limit)throw Error('Truncated numeric record block.');object[${key}]=numbers[cursor++];${name==='version'?'if(object.top)object.dirty=true;':''}}else if(missing&${bit})delete object[${key}];`;
   }).join('');
-  try{this.writers.set(id,new Function('object','numbers','cursor','limit','dirty','missing',body+'return cursor;') as Writer);}
+  try{this.writers.set(id,new Function('object','numbers','cursor','limit','dirty','missing','"use strict";'+body+'return cursor;') as Writer);}
   catch{this.blocked=true;this.factories.clear();this.writers.clear();}
  }
  write(id:number,object:Source,numbers:Float64Array,cursor:number,limit:number,dirty:number,missing:number){
@@ -59,7 +59,7 @@ export class ViewPrograms {
     if(skip.has(id)||fields.size<24||fields.size>128||[...fields].some(name=>!name||name==='__proto__'||name==='version'||name==='top'||name==='dirty'||/^(0|[1-9]\d*)$/.test(name)))continue;
     const names=[...fields],signature=JSON.stringify(names);let create=this.factories.get(signature);
     if(!create&&this.factories.size<128){
-     try{create=new Function('return {'+names.map(name=>JSON.stringify(name)+':0').join(',')+'};') as ()=>Source;this.factories.set(signature,create);}
+     try{create=new Function('"use strict";return {'+names.map(name=>JSON.stringify(name)+':0').join(',')+'};') as ()=>Source;this.factories.set(signature,create);}
      catch{this.blocked=true;this.factories.clear();this.writers.clear();return;}
     }
     if(create)planned.set(id,create);

@@ -45,6 +45,16 @@ for(let i=0;i<3;i++){
  try{globalThis.Function=function(){throw new EvalError('Refused by CSP');};result=cspDecoder.apply(structuredClone(f.packet));}finally{globalThis.Function=NativeFunction;}
  equivalent(expected,result);assert.equal(cspDecoder.status().programs.backend,'generic-csp-fallback');assert.equal(cspDecoder.status().programs.writers,0);cspEncoder.recycle(f.packet.numbers);
 }
+// Generated functions must retain strict assignment/deletion errors if a
+// consumer freezes a published object; silent failure would hide a stale view.
+for(const action of ['write','delete']){
+ const e=W.encoder({scalarLanes:true}),source=actor(7),first=e.encode(source),decoders=[W.decoder(),W.decoder({programs:true})];
+ for(const d of decoders)Object.freeze(d.apply(structuredClone(first.packet)));
+ if(action==='write')source.value0++;else delete source.value31;
+ const next=e.encode(source),errors=[];
+ for(const d of decoders)try{d.apply(structuredClone(next.packet));errors.push(null);}catch(error){errors.push({name:error.name,message:error.message});}
+ assert.equal(errors[0]?.name,'TypeError');assert.deepEqual(errors[1],errors[0]);
+}
 // Unbounded shape churn must not create an unbounded executable-code cache.
 const churn=W.encoder({scalarLanes:true}),left=W.decoder(),right=W.decoder({programs:true}),churnRoot={rows:[]};
 for(let i=0;i<330;i++){const row={};for(let j=0;j<26;j++)row['shape'+i+'_'+j]=j/13;churnRoot.rows.push(row);}
