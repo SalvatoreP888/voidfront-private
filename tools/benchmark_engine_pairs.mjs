@@ -7,7 +7,7 @@ import {execFileSync} from 'node:child_process';
 import {createStaticServer} from './serve.mjs';
 import {launchBrowser,openAppPage,gotoApp,waitAppReady,resolveBaseUrl} from './harness.mjs';
 import {prepareFleetBattle} from './fleet_warfare_fixture.mjs';
-import {ENGINE_ORACLE,sourceManifest,summary,sha256,verifyOracle,verifyRevision} from './engine_evidence.mjs';
+import {ENGINE_ORACLE,sourceManifest,summary,sha256,verifyOracle,verifyRevision,browserRuntimeIdentity} from './engine_evidence.mjs';
 const out=process.env.VF_EVIDENCE_DIR||'_scratch/vf074/paired',size=Number(process.env.VF_FLEET_SHIPS||1024),runs=Number(process.env.VF_PAIR_RUNS||5),ticks=Number(process.env.VF_PAIR_TICKS||60),tolerance=Number(process.env.VF_CALIB_TOLERANCE||.18);
 const method=process.env.VF_PAIR_METHOD||'steady-v2';if(!['backlog-v1','steady-v2'].includes(method))throw Error('Choose backlog-v1 or steady-v2 publication measurement.');
 if(!Number.isInteger(runs)||runs<5||!Number.isInteger(ticks)||ticks<30||!Number.isFinite(tolerance)||tolerance<0||tolerance>1)throw Error('At least five pairs and thirty paid ticks are required; calibration tolerance must be in [0,1].');
@@ -24,13 +24,13 @@ if(parentCommit){
 const frozen=verifyOracle(path.resolve('_scratch/vf074/oracle'));
 const server=createStaticServer({root:path.resolve('_scratch/vf074/oracle/modular')});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-let browser,args,browserVersion;
+let browser,args,browserVersion,browserRuntime;
 async function dispose(){try{await browser?.close();}finally{for(const current of [parentServer,server])if(current?.listening)await new Promise(resolve=>current.close(resolve));}}
 try{
  if(predecessor){parentServer=createStaticServer({root:path.join(parentRoot,'modular')});await new Promise(resolve=>parentServer.listen(0,'127.0.0.1',resolve));}
- ({browser,args}=await launchBrowser([],{protocolTimeout:600000}));browserVersion=await browser.version();
+ ({browser,args}=await launchBrowser([],{protocolTimeout:600000}));browserVersion=await browser.version();browserRuntime=await browserRuntimeIdentity(browser);
 }catch(error){await dispose();throw error;}
-const report={schema:3,predecessor,oracle:ENGINE_ORACLE,provenance,size,runs,ticks,browser:browserVersion,args,instrumented:false,publicationMethod:method,method:'One fresh game page and one worker per arm; rotated order with direction reversed after each complete rotation; bracketing fixed arithmetic calibration; steady-v2 records catch-up publication separately before continuous publication',label:'Fixed paid combat, includes ordered RPC/transfer/decode; no CPU profiler or display-FPS qualification',cases:[],orders:[],complete:false};
+const report={schema:3,predecessor,oracle:ENGINE_ORACLE,provenance,size,runs,ticks,browser:browserVersion,browserRuntime,args,instrumented:false,publicationMethod:method,method:'One fresh game page and one worker per arm; rotated order with direction reversed after each complete rotation; bracketing fixed arithmetic calibration; steady-v2 records catch-up publication separately before continuous publication',label:'Fixed paid combat, includes ordered RPC/transfer/decode; no CPU profiler or display-FPS qualification',cases:[],orders:[],complete:false};
 const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
 const hash=v=>sha256(JSON.stringify(canonical(v))),persist=()=>fs.writeFileSync(path.join(out,'paired.json'),JSON.stringify(report,null,2)+'\n');
 const baselineURL=`http://127.0.0.1:${server.address().port}/`;

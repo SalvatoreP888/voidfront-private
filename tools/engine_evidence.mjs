@@ -30,9 +30,20 @@ export function sourceManifest(root=process.cwd()){
  const read=file=>{try{return fs.readFileSync(file,'utf8').trim();}catch{return null;}};
  const harness=process.argv[1]&&fs.existsSync(process.argv[1])?{path:path.relative(root,process.argv[1]),sha256:sha256(fs.readFileSync(process.argv[1]))}:null;
  return{schema:1,oracle:ENGINE_ORACLE,commit:git('rev-parse','HEAD'),dirtyWorktree:!!git('status','--porcelain'),source:actual,harness,build:manifest,
-  toolchain:{node:process.version,platform:process.platform,arch:process.arch,lockSHA256:sha256(fs.readFileSync(path.join(root,'tools/package-lock.json')))},
+  toolchain:{node:process.version,controllerV8:process.versions.v8,platform:process.platform,arch:process.arch,lockSHA256:sha256(fs.readFileSync(path.join(root,'tools/package-lock.json')))},
   host:{cpu:os.cpus()[0]?.model,logicalCPUs:os.cpus().length,memoryBytes:os.totalmem(),cpuMax:read('/sys/fs/cgroup/cpu.max'),memoryMax:read('/sys/fs/cgroup/memory.max')},
   qualification:{referenceHardware:'Core i5-1135G7 / Iris Xe / 16 GB dual-channel / current Chrome / 1920×1080 DPR 1',qualified:false,reason:'Requires explicit reference-device validation; software/cloud evidence cannot qualify hardware.'}};
+}
+// Read before a timed window. A Node controller and a Chromium simulation may
+// have different transcendental implementations even on the same machine.
+export async function browserRuntimeIdentity(browser){
+ const client=await browser.target().createCDPSession();let failed=false;
+ try{
+  const version=await client.send('Browser.getVersion');
+  for(const key of ['product','revision','jsVersion','protocolVersion'])if(typeof version[key]!=='string'||!version[key].trim())throw Error('Missing browser runtime identity: '+key);
+  return{schema:1,engine:'chromium-v8',...version,controller:{node:process.version,v8:process.versions.v8}};
+ }catch(error){failed=true;throw error;}
+ finally{try{await client.detach();}catch(error){if(!failed)throw error;}}
 }
 export function summary(values){
  const a=values.filter(Number.isFinite).toSorted((a,b)=>a-b),at=p=>a.length?a[Math.min(a.length-1,Math.ceil(a.length*p)-1)]:null;

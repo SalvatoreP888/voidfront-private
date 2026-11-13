@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {createRealmClone} from './node_realm_clone.mjs';
+const context=vm.createContext({ArrayBuffer,DataView,Uint8Array,Uint8ClampedArray,Int8Array,Uint16Array,Int16Array,Uint32Array,Int32Array,Float32Array,Float64Array,BigInt64Array,BigUint64Array});
+const clone=createRealmClone(context),buffer=new ArrayBuffer(40),values=new Float64Array(buffer);values.set([-0,NaN,Infinity,-Infinity,Math.PI]);
+const sparse=new Array(6);sparse[3]=undefined;sparse.extra=values;
+const value={undefinedValue:undefined,zero:-0,nan:NaN,bigint:1234567890123456789n,buffer,values,view:new DataView(buffer,8,16),sparse,map:new Map(),set:new Set(),date:new Date(123456789),regex:/a+/gi};
+value.self=value;value.map.set(value,value.values);value.set.add(value);Object.defineProperty(value,'__proto__',{value:{ordinary:true},enumerable:true});
+const owned=clone(value);context.owned=owned;
+assert(vm.runInContext('Object.getPrototypeOf(owned)===Object.prototype&&owned.map instanceof Map&&owned.set instanceof Set&&owned.sparse instanceof Array&&owned.date instanceof Date&&owned.regex instanceof RegExp',context));
+assert.equal(owned.self,owned);assert.equal(owned.map.get(owned),owned.values);assert(owned.set.has(owned));assert.equal(owned.values.buffer,owned.buffer);assert.equal(owned.view.buffer,owned.buffer);assert.equal(owned.view.byteOffset,8);assert.equal(owned.view.byteLength,16);assert.equal(owned.sparse.extra,owned.values);assert.equal(owned.sparse.length,6);assert(!Object.hasOwn(owned.sparse,0));assert(Object.hasOwn(owned.sparse,3));assert(Object.hasOwn(owned,'undefinedValue'));assert.equal(owned.undefinedValue,undefined);assert(Object.is(owned.zero,-0));assert(Object.is(owned.values[0],-0));assert(Number.isNaN(owned.nan));assert(Number.isNaN(owned.values[1]));assert.equal(owned.values[2],Infinity);assert.equal(owned.values[3],-Infinity);assert.equal(owned.bigint,value.bigint);assert(Object.hasOwn(owned,'__proto__'));assert.equal(owned.__proto__.ordinary,true);assert.equal(Object.getOwnPropertyDescriptor(owned,'__proto__').writable,true);
+owned.values[4]=7;assert.equal(values[4],Math.PI);values[4]=9;assert.equal(owned.values[4],7);
+assert.throws(()=>clone({fn(){}}),{name:'DataCloneError'});assert.throws(()=>clone(new SharedArrayBuffer(8)),/copied buffers/);
+console.log('PASS Node/VM owned clones preserve realm, cycles, aliases, sparse/present fields, signed zero, nonfinite doubles, bigint, views and prototype-named data; shared memory/functions reject.');

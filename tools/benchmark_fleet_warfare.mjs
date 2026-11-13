@@ -4,7 +4,7 @@ import fs from 'node:fs';import path from 'node:path';import os from 'node:os';i
 import {execFileSync} from 'node:child_process';
 import {launchBrowser,openAppPage,gotoApp,waitAppReady,resolveBaseUrl,readBackendStatus,probeAdapter} from './harness.mjs';
 import {prepareFleetBattle,fleetBenchmarkFixtureVersion} from './fleet_warfare_fixture.mjs';
-import {sourceManifest,BrowserTrace,summary as summarize} from './engine_evidence.mjs';
+import {sourceManifest,BrowserTrace,summary as summarize,browserRuntimeIdentity} from './engine_evidence.mjs';
 const size=Number(process.env.VF_FLEET_SHIPS||1024),seconds=Number(process.env.VF_FLEET_SECONDS||60),runs=Number(process.env.VF_FLEET_RUNS||1),warmupTicks=Number(process.env.VF_FLEET_WARMUP_TICKS||0),out=process.env.VF_EVIDENCE_DIR||'_scratch/fleet-warfare/presented';
 if(![64,128,256,512,1024,2048,4096].includes(size)||!Number.isFinite(seconds)||seconds<10||seconds>1800||!Number.isInteger(runs)||runs<1||runs>20||!Number.isInteger(warmupTicks)||warmupTicks<0||warmupTicks>3600)throw Error('Invalid fleet benchmark settings');
 fs.mkdirSync(out,{recursive:true});const protocolTimeoutMs=Math.max(180000,warmupTicks*1000),{browser,args}=await launchBrowser(process.env.VF_FLEET_NATIVE_CANVAS==='1'?['--window-size=1920,1080','--start-fullscreen']:[],{protocolTimeout:protocolTimeoutMs});
@@ -29,7 +29,7 @@ report.harnessDependencies=Object.fromEntries(['tools/engine_evidence.mjs','tool
 report.fixture={version:fleetBenchmarkFixtureVersion,file:'tools/fleet_warfare_fixture.mjs',sha256:crypto.createHash('sha256').update(fs.readFileSync(new URL('./fleet_warfare_fixture.mjs',import.meta.url))).digest('hex'),layout:'All actors retained; adjacent identical blueprint entries split at the existing 100-ship scene limit. Stock composition, ordered spawning and interleaved firing lanes are unchanged.'};
 report.harnessSHA256=crypto.createHash('sha256').update(fs.readFileSync(new URL(import.meta.url))).digest('hex');try{report.commit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();report.dirtyWorktree=!!execFileSync('git',['status','--porcelain'],{encoding:'utf8'}).trim();}catch{report.commit=null;}
 const persist=()=>fs.writeFileSync(path.join(out,'benchmark.json'),JSON.stringify(report,null,2)+'\n');
-try{for(let run=1;run<=runs;run++){
+try{report.browserRuntime=await browserRuntimeIdentity(browser);for(let run=1;run<=runs;run++){
  const {page,errors}=await openAppPage(browser);await page.setViewport(report.viewport);
  const frameSamples={interval:[],work:[],truncated:false};
  const url=new URL(process.env.VF_APP_PATH||'',resolveBaseUrl());url.searchParams.set('execution','sync');if(process.env.VF_FLEET_TRANSPORT)url.searchParams.set('transport',process.env.VF_FLEET_TRANSPORT);await gotoApp(page,url.href);await waitAppReady(page);

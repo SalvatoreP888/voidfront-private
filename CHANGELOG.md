@@ -1,5 +1,14 @@
 # Voidfront — Changelog
 
+## VF-082 — JavaScript runtime provenance
+
+- Record Chromium product/revision/V8/protocol separately from the Node controller
+  V8 in paired, presented-frame and publication reports; validate metadata and
+  dispose its CDP session before timing.
+- Retain a rejected Node canonical-backend experiment. Exact frozen-state and
+  sampled runtime-math comparisons expose one-ULP trig differences across V8
+  versions. No arithmetic shim, solver/game change or tolerance relaxation.
+
 ## VF-081 — strict numeric subsystem boundaries
 
 - Extracted the existing Rapier integration, layered damage, fleet planner and

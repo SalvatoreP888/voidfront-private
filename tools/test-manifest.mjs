@@ -272,7 +272,7 @@ const engine = [
   browser('engine-oracle','tools/regress_engine_oracle.mjs',{env:{VF_RULES_FORMAT:'3'}}),
   'simulation-worker','worker-execution','battle-workspace','fleet-portable',
 ];
-const performanceTools=[node('trace-storage','tools/regress_trace_storage.mjs')];
+const performanceTools=[node('trace-storage','tools/regress_trace_storage.mjs'),browser('runtime-identity','tools/regress_runtime_identity.mjs')];
 export const tests = Object.fromEntries(steps.map(step => [step.id, step]));
 export const profiles = {core, smoke, projectile, compatibility, engine, performanceTools, release:[...new Set([...engine, ...performanceTools, ...smoke, ...compatibility, ...releaseOther, ...releaseComparisons])]};
 
