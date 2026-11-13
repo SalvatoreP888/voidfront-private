@@ -88,3 +88,10 @@ transfers authority-side sample storage. `50-weapon-feel.js` consumes its values
 directly with the historical interpolation arithmetic. Entry retirement, one-
 encode buffer quarantine and explicit world/dispose reset own the lifecycle.
 Legacy remains the default. See `docs/VF078_TRAJECTORY_CHANNEL.md`.
+
+The connected-room simulation now lives in `simulation/routed-systems.ts` with
+explicit design/state/host ports. `simulation/tsconfig.routed.json` verifies its
+ES2022-only dependency boundary. The single build graph emits the historical
+script/CommonJS API through `compat/routed-entry.ts`, and the engine script API
+through `compat/engine-entry.ts`. Both JS entries and source maps are generated;
+rebuild through the Python distribution builder. See `docs/VF079_ROUTED_CORE.md`.

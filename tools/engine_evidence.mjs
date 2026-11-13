@@ -8,14 +8,17 @@ import {execFileSync} from 'node:child_process';
 import {createInterface} from 'node:readline';
 export const ENGINE_ORACLE='aeb706cfe7e7d76f2c8e523bd017262df9c926ba';
 export const sha256=value=>crypto.createHash('sha256').update(value).digest('hex');
-export function verifyOracle(root){
- const manifest=JSON.parse(execFileSync('git',['show',ENGINE_ORACLE+':tools/build_manifest.json'],{encoding:'utf8',maxBuffer:8*1024*1024}));
+export function verifyRevision(commit,root){
+ if(!/^[a-f0-9]{40}$/.test(commit)||execFileSync('git',['rev-parse',commit+'^{commit}'],{encoding:'utf8'}).trim()!==commit)throw Error('A comparison requires an exact commit.');
+ const manifest=JSON.parse(execFileSync('git',['show',commit+':tools/build_manifest.json'],{encoding:'utf8',maxBuffer:8*1024*1024}));
  for(const [file,expected] of Object.entries(manifest.inputs)){
   const actual=sha256(fs.readFileSync(path.join(root,file),'utf8').replace(/\r\n?/g,'\n'));
-  if(actual!==expected)throw Error('Frozen oracle archive differs: '+file);
+  if(actual!==expected)throw Error('Frozen archive '+commit+' differs: '+file);
  }
- return{commit:ENGINE_ORACLE,inputs:manifest.inputs,output:manifest.output};
+ const output=sha256(fs.readFileSync(path.join(root,manifest.output.path),'utf8').replace(/\r\n?/g,'\n'));if(output!==manifest.output.sha256)throw Error('Frozen standalone differs: '+commit);
+ return{commit,inputs:manifest.inputs,output:manifest.output};
 }
+export const verifyOracle=root=>verifyRevision(ENGINE_ORACLE,root);
 export function sourceManifest(root=process.cwd()){
  const git=(...args)=>{try{return execFileSync('git',args,{cwd:root,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();}catch{return null;}};
  const manifest=JSON.parse(fs.readFileSync(path.join(root,'tools/build_manifest.json'),'utf8'));

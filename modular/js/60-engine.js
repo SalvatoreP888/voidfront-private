@@ -1,26 +1,16 @@
 "use strict";
-var VFEngine = (() => {
+var VFEngine;
+"use strict";
+(() => {
   var __defProp = Object.defineProperty;
-  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
-  var __getOwnPropNames = Object.getOwnPropertyNames;
-  var __hasOwnProp = Object.prototype.hasOwnProperty;
   var __export = (target, all) => {
     for (var name in all)
       __defProp(target, name, { get: all[name], enumerable: true });
   };
-  var __copyProps = (to, from, except, desc) => {
-    if (from && typeof from === "object" || typeof from === "function") {
-      for (let key of __getOwnPropNames(from))
-        if (!__hasOwnProp.call(to, key) && key !== except)
-          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
-    }
-    return to;
-  };
-  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
   // engine/index.ts
-  var index_exports = {};
-  __export(index_exports, {
+  var engine_exports = {};
+  __export(engine_exports, {
     Diagnostics: () => Diagnostics,
     FramePacket: () => frame_packet_exports,
     MountSchemas: () => MountSchemas,
@@ -18630,9 +18620,9 @@ var VFEngine = (() => {
 
   // engine/simulation/facade.ts
   var record = (value) => !!value && typeof value === "object";
-  function restoreHostApi(api, before) {
-    for (const key of Reflect.ownKeys(api)) if (!Object.hasOwn(before, key)) Reflect.deleteProperty(api, key);
-    Object.defineProperties(api, before);
+  function restoreHostApi(api2, before) {
+    for (const key of Reflect.ownKeys(api2)) if (!Object.hasOwn(before, key)) Reflect.deleteProperty(api2, key);
+    Object.defineProperties(api2, before);
   }
   function kernelFacade(kernel, host, before, onDispose) {
     let implementation = kernel, currentHost = host;
@@ -18643,7 +18633,7 @@ var VFEngine = (() => {
       return implementation;
     };
     function invoke(owner, name, args = []) {
-      const api = owned().api, group = api[owner];
+      const api2 = owned().api, group = api2[owner];
       if (!record(group) || typeof group[name] !== "function") throw Error("Missing simulation interface: " + owner + "." + name);
       return Reflect.apply(group[name], group, args);
     }
@@ -18697,8 +18687,8 @@ var VFEngine = (() => {
         try {
           implementation.dispose();
         } finally {
-          const api = currentHost?.api;
-          if (api) restoreHostApi(api, before);
+          const api2 = currentHost?.api;
+          if (api2) restoreHostApi(api2, before);
           implementation = null;
           currentHost = null;
           releaseOwner?.();
@@ -19427,5 +19417,10 @@ var VFEngine = (() => {
       return { sequence: this.serial, pending: this.pending.size, closed: this.closed, failed: this.failure?.message ?? null };
     }
   };
-  return __toCommonJS(index_exports);
+
+  // engine/compat/engine-entry.ts
+  var api = {};
+  Object.defineProperty(api, "__esModule", { value: true });
+  for (const name of Object.keys(engine_exports)) Object.defineProperty(api, name, { get: () => engine_exports[name], enumerable: true });
+  globalThis.VFEngine = api;
 })();

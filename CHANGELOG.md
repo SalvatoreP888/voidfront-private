@@ -1,5 +1,16 @@
 # Voidfront — Changelog
 
+## VF-079 — strict connected-room simulation module
+
+- Moved power, ammunition, connectivity, service refits and drive allocation into
+  a shared strict TypeScript module with explicit host/design/state ports and a
+  separate ES2022-only typecheck. Runtime-expression comparison preserves the
+  preceding implementation's arithmetic, getters, stores and iteration order.
+- One pinned esbuild graph now emits both script entries. Browser/worker and
+  CommonJS adapters preserve their existing API ownership and descriptors;
+  source maps and type-only dependencies are included in build provenance.
+- This is an architecture migration with no new gameplay or performance claim.
+
 ## VF-078 — packed projectile presentation channel
 
 - Added an opt-in `packed-v1` channel that copies every committed projectile

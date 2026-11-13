@@ -3,25 +3,38 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import {execFileSync} from 'node:child_process';
 import {createStaticServer} from './serve.mjs';
 import {launchBrowser,openAppPage,gotoApp,waitAppReady,resolveBaseUrl} from './harness.mjs';
 import {prepareFleetBattle} from './fleet_warfare_fixture.mjs';
-import {ENGINE_ORACLE,sourceManifest,summary,sha256,verifyOracle} from './engine_evidence.mjs';
+import {ENGINE_ORACLE,sourceManifest,summary,sha256,verifyOracle,verifyRevision} from './engine_evidence.mjs';
 const out=process.env.VF_EVIDENCE_DIR||'_scratch/vf074/paired',size=Number(process.env.VF_FLEET_SHIPS||1024),runs=Number(process.env.VF_PAIR_RUNS||5),ticks=Number(process.env.VF_PAIR_TICKS||60),tolerance=Number(process.env.VF_CALIB_TOLERANCE||.18);
 const method=process.env.VF_PAIR_METHOD||'steady-v2';if(!['backlog-v1','steady-v2'].includes(method))throw Error('Choose backlog-v1 or steady-v2 publication measurement.');
 if(!Number.isInteger(runs)||runs<5||!Number.isInteger(ticks)||ticks<30||!Number.isFinite(tolerance)||tolerance<0||tolerance>1)throw Error('At least five pairs and thirty paid ticks are required; calibration tolerance must be in [0,1].');
 fs.mkdirSync(out,{recursive:true});
+const parentCommit=process.env.VF_PAIR_PREDECESSOR,parentRoot=path.join(out,'predecessor-source');let predecessor=null,parentServer=null;
+if(parentCommit){
+ assert(/^[a-f0-9]{40}$/.test(parentCommit),'Use an exact predecessor commit.');
+ if(!fs.existsSync(parentRoot)){fs.mkdirSync(parentRoot,{recursive:true});const archive=execFileSync('git',['archive',parentCommit],{maxBuffer:128*1024*1024});execFileSync('tar',['-xf','-','-C',parentRoot],{input:archive});}
+ predecessor=verifyRevision(parentCommit,parentRoot);
+}
 const frozen=verifyOracle(path.resolve('_scratch/vf074/oracle'));
 const server=createStaticServer({root:path.resolve('_scratch/vf074/oracle/modular')});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-const {browser,args}=await launchBrowser([],{protocolTimeout:600000});
-const report={schema:2,oracle:ENGINE_ORACLE,provenance:sourceManifest(),size,runs,ticks,browser:await browser.version(),args,instrumented:false,publicationMethod:method,method:'One fresh game page and one worker per arm; rotated order with direction reversed after each complete rotation; bracketing fixed arithmetic calibration; steady-v2 records catch-up publication separately before continuous publication',label:'Fixed paid combat, includes ordered RPC/transfer/decode; no CPU profiler or display-FPS qualification',cases:[],orders:[],complete:false};
+let browser,args;
+async function dispose(){try{await browser?.close();}finally{for(const current of [parentServer,server])if(current?.listening)await new Promise(resolve=>current.close(resolve));}}
+try{
+ if(predecessor){parentServer=createStaticServer({root:path.join(parentRoot,'modular')});await new Promise(resolve=>parentServer.listen(0,'127.0.0.1',resolve));}
+ ({browser,args}=await launchBrowser([],{protocolTimeout:600000}));
+}catch(error){await dispose();throw error;}
+const report={schema:3,predecessor,oracle:ENGINE_ORACLE,provenance:sourceManifest(),size,runs,ticks,browser:await browser.version(),args,instrumented:false,publicationMethod:method,method:'One fresh game page and one worker per arm; rotated order with direction reversed after each complete rotation; bracketing fixed arithmetic calibration; steady-v2 records catch-up publication separately before continuous publication',label:'Fixed paid combat, includes ordered RPC/transfer/decode; no CPU profiler or display-FPS qualification',cases:[],orders:[],complete:false};
 const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
 const hash=v=>sha256(JSON.stringify(canonical(v))),persist=()=>fs.writeFileSync(path.join(out,'paired.json'),JSON.stringify(report,null,2)+'\n');
 const baselineURL=`http://127.0.0.1:${server.address().port}/`;
 const available=[['baseline',baselineURL,'legacy'],['packet',resolveBaseUrl(),'packet-v3'],['legacy',resolveBaseUrl(),'legacy'],['eager',resolveBaseUrl(),'legacy-eager'],['control',resolveBaseUrl(),'legacy'],['projection',resolveBaseUrl(),'projection-v1'],['numeric',resolveBaseUrl(),'numeric-v1'],['retained',resolveBaseUrl(),'retained-v1'],['lanes',resolveBaseUrl(),'lanes-v1'],['packed',resolveBaseUrl(),'packed-v1']];
+if(predecessor)available.push(['predecessor',`http://127.0.0.1:${parentServer.address().port}/`,'legacy']);
 const requested=(process.env.VF_PAIR_CASES||'baseline,packet').split(',');
-assert(requested.length>=2&&new Set(requested).size===requested.length&&requested.every(name=>available.some(row=>row[0]===name)),'Choose at least two unique known comparison arms.');
+try{assert(requested.length>=2&&new Set(requested).size===requested.length&&requested.every(name=>available.some(row=>row[0]===name)),'Choose at least two unique known comparison arms.');}catch(error){await dispose();throw error;}
 const arms=available.filter(([name])=>requested.includes(name));
 async function open(base,transport){
  const {page,errors}=await openAppPage(browser);
@@ -59,7 +72,7 @@ try{
     // The frozen worker predates backend metadata and always uses legacy wire.
     // Its complete source manifest and worker source hash are independently pinned.
     if(name!=='baseline')assert.equal(identity.transport,transport);
-    assert.equal(identity.sourceHash,name==='baseline'?frozen.inputs['modular/js/03-main.js']:report.provenance.source['modular/js/03-main.js']);
+    assert.equal(identity.sourceHash,name==='baseline'?frozen.inputs['modular/js/03-main.js']:name==='predecessor'?predecessor.inputs['modular/js/03-main.js']:report.provenance.source['modular/js/03-main.js']);
     const workerClient=page.workers()[0].client,mainClient=await page.createCDPSession();
     await mainClient.send('HeapProfiler.collectGarbage');await workerClient.send('HeapProfiler.collectGarbage');
     const workerHeapBefore=await workerClient.send('Runtime.getHeapUsage');
@@ -90,4 +103,4 @@ try{
  report.timingUnusableReason=report.timingUsable?null:'CPU calibration drift exceeds tolerance; retain correctness and raw data, make no speedup claim.';
  report.complete=true;persist();
 }catch(error){report.failure=error.stack;persist();throw error;}
-finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
+finally{await dispose();}
