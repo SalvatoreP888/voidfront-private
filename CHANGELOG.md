@@ -1,5 +1,16 @@
 # Voidfront — Changelog
 
+## VF-088 — optional separate asset channel
+
+- Add `?transport=assets-v1`: an independent definition namespace and version-5
+  presentation envelope. Unchanged definitions require no steady-frame traversal.
+  Dynamic material, transforms, weapon state and committed events remain live.
+- Preserve shared children across asset/hot graph boundaries, retire unused
+  definitions after committed references end, and reset ownership on replacement.
+- Keep the existing default, save rules, pinned physics and offline distribution.
+  Correctness, paired performance and lifecycle results are recorded separately.
+
+
 ## VF-087 — publication research
 
 - Reject direct-link and immutable-reachability prototypes after exact codec
