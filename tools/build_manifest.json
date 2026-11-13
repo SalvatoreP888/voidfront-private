@@ -63,10 +63,10 @@
     "modular/js/55-layered-damage.js": "947b0f21c4e19f9dfb5b4aa1c6da6bc0410b0d4fafbdb81227f85031a8648b95",
     "modular/js/56-fleet-tactics.js": "a9fb9624f8db535fdaba92e3502985922f252ac27d05be2d8878505b36236930",
     "modular/js/57-fleet-balance.js": "5b1e200083223ab498997e9b298aa7bcc341da804543ad0810bc03e1f96ed90f",
-    "modular/js/60-engine.js": "c16b31554be65f91dd13c76350fb3afec8cc663635cb0b7649cb7998e3f066a5",
+    "modular/js/60-engine.js": "ec8ec68b3b17888ef4fab81563d33e75d4e61b8b90f2039074ad5f452109980d",
     "modular/js/51-simulation-core.js": "5e6905f63e9de4ab5150b2a9e1e820ee3b7d224812c0823d916e1bea7f71f624",
     "modular/js/52-simulation-host.js": "901fc379430dbf1d825fff8c95328cf469ebbda5e09a3ef5e3ad02355ece04fb",
-    "modular/js/54-frame-wire.js": "385955ed5a8a81b99a7d72ddd5fc059864b4030b1c20f4934ab8ff2db10df5b6",
+    "modular/js/54-frame-wire.js": "3874d9edfa93a7254ea516c987626d0bd828eacb29874966572ebbb4ad25bddd",
     "modular/js/53-simulation-worker.js": "5b3e8ecd9c2ceeebade08a5ebcaf4bda2f7fcc3fbd19673b2f1ca93fba5d35da",
     "modular/js/03-main.js": "cd8053588b12e6a323d690124df2bb96c0ab19d0885684b72aefda9ed171fc90",
     "modular/js/08-v2-ui.js": "11dd0c5efb86b30de54b4550083c4c9071019b90e9b19aad53f8bc4375fd9606",
@@ -89,7 +89,7 @@
     "engine/ordered-store.ts": "087a7f8865e84651cc7be05d457d389d7dbfcbd442912e82e18a5c658feb4c3c",
     "engine/presentation/actor-fields.json": "17a41075107bc9b2652a65d0c460a41f9d6fbca667f1979cdd61dba20af14c94",
     "engine/presentation/mount-schemas.ts": "960b9f4892ce21a6cbda51904c776ca45de37ce7e0cd2b744226185c6e78f1c7",
-    "engine/presentation/publication-cache.ts": "79edadf35f78a154f8907ca8e0f7ca72608cf212fa657b4862b32d2467b27cd2",
+    "engine/presentation/publication-cache.ts": "146a2d4f956c71a29f6295472a38fee8c704bd042a77a613ffd0b81460adc186",
     "engine/presentation/trajectory-frame.ts": "4db6034a91c1d244079dcfb47aabce47683e01fc17ff80515b4a0f2502ab8162",
     "engine/render/pixi-probe.ts": "5e4c620bc1d2b8e245282d7d58f9c9807d6d855e77311e867709caf7c51ff36b",
     "engine/rpc-client.ts": "b5ab85ea295fd3ab164f7313e9ef2e779ac22eb3871fa4b63ab769ab098c870c",
@@ -116,17 +116,17 @@
     "engine/worker/dependencies.json": "280a5ec93b005d66afa732c67ec2c4a30c3917a574488f2433c98cb34f1131ec",
     "engine/worker/diagnostics.d.ts": "2cc33cc88573e99be654c610d9f1d75341d8ed69427b58064c0fdc514aa0a7d1",
     "engine/worker/diagnostics.js": "aec98a6339183fdeb3f676dc6eca6b0108f5a835ee7b6dc3338be26d4b7fbd7b",
-    "engine/worker/runtime-types.ts": "e62d6891edaa561ac859adcda2ca2441077b7a4aeed9f87804e68d1784d3cdf1",
-    "engine/worker/runtime.ts": "7344cf757f74fa7ec56b4b0e4f92d357a5481ef82fae2bbdec12359c1e4bc571",
+    "engine/worker/runtime-types.ts": "4f964f8bb2ea2c27361ed8c15253393cdc257c793ed1bfc02a5cd4e22f8fa35d",
+    "engine/worker/runtime.ts": "bb96282e56d55e1f5d2df62b353ce2f739974665aec8b2947e0fb8da2044ec50",
     "tools/build_engine.mjs": "835bbf405ce15381f262c81b492751afbe27380b22aec0d3c161537249e9f2ba",
     "tools/build_simulation_core.cjs": "006fca8166fecd7eb15d43a189b378d50950c69b01584294dc20c68cf53b559d",
     "tools/package-lock.json": "432fa13a11614d20f68ae8dd10bf01fa6c365d87e730e50271b944583568fedd",
     "tools/package.json": "32b55dad1dec88a889273e674084d8b9bb6e01ad0240fae0e4ab0c27f652ef0b",
-    "tools/engine_build_manifest.json": "beaf250008b6244945bcac7dafe3b69b96241a189efef86e329b46742d7c990a"
+    "tools/engine_build_manifest.json": "090ffbfd722753b9a92dfc740805bc817b9102b1907973a3df90935c67a46029"
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "ea011a28a834d62b43e7ee994e0952d0660a45899bffe4c84cab152a938e28ea",
-    "chars": 7137608
+    "sha256": "a66e4c6c49fc87a46c5b4acd25562616fcd7ecd3719407d97806b4344589e29b",
+    "chars": 7138793
   }
 }

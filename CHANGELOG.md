@@ -1,5 +1,16 @@
 # Voidfront — Changelog
 
+## VF-083 — default publication ownership
+
+- Reuse publication-owned containers and mount/sample pairs on the legacy worker
+  path; duplicate mount owners keep distinct samples and world replacement
+  releases the cache. `?publication=fresh` retains the preceding comparison path.
+- Bound reusable legacy numeric buffers after a large registration or a smaller
+  world, preserving active wire bytes and authoritative array ownership. Report
+  container/buffer policies and record churn in benchmark metadata.
+- Add full-graph, pixel and growth/shrink coverage. Reject a slower field-value
+  cache after five browser pairs; it is absent from the shipping graph.
+
 ## VF-082 — JavaScript runtime provenance
 
 - Record Chromium product/revision/V8/protocol separately from the Node controller

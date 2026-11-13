@@ -5,12 +5,16 @@
  // Component health is mutable and follows the owning component revision.
  const stableKeys=new Set(['model','d','weapon','blueprint','initial','axes']);
  const ignored=new Set(['sprite','__packed','canvas','pic','pristineSprite','view','spare']);
- function encoder({omitUndefined=false,lazyRecords=true}={}){
-  let identities=new WeakMap(),nodes=new Map(),next=1,frame=0,keySerial=0;const keys=new Map(),pool=[];
-  function recycle(buffer){if(buffer instanceof ArrayBuffer&&buffer.byteLength&&pool.length<3)pool.push(buffer);}
-  function reset(){identities=new WeakMap();nodes=new Map();next=1;frame=0;keys.clear();keySerial=0;pool.length=0;}
+ function encoder({omitUndefined=false,lazyRecords=true,compactBuffers=false}={}){
+  let identities=new WeakMap(),nodes=new Map(),next=1,frame=0,keySerial=0,lastBytes=32768;const keys=new Map(),pool=[];
+  function recycle(buffer){if(buffer instanceof ArrayBuffer&&buffer.byteLength&&pool.length<3&&(!compactBuffers||buffer.byteLength<=Math.max(131072,lastBytes*2)))pool.push(buffer);}
+  function reset(){identities=new WeakMap();nodes=new Map();next=1;frame=0;keys.clear();keySerial=0;lastBytes=32768;pool.length=0;}
   function encode(value){
-   frame++;const created=[],sets=[],deleted=[],removed=[],dictionary=[],buffers=[];let buffer=pool.pop()||new ArrayBuffer(32768),numbers=new Float64Array(buffer),count=0;
+   frame++;const created=[],sets=[],deleted=[],removed=[],dictionary=[],buffers=[];let buffer=pool.pop()||new ArrayBuffer(compactBuffers?lastBytes:32768);
+   // A registration frame can be much larger than steady numeric deltas.
+   // Bound recycled transport capacity without touching authoritative arrays.
+   if(compactBuffers&&buffer.byteLength>Math.max(131072,lastBytes*2))buffer=new ArrayBuffer(lastBytes);
+   let numbers=new Float64Array(buffer),count=0;
    const key=k=>{if(/^(0|[1-9]\d*)$/.test(k))return-Number(k)-1;let id=keys.get(k);if(id===undefined){id=++keySerial;keys.set(k,id);dictionary.push([id,k]);}return id;};
    function number(id,k,v){if(count+3>numbers.length){const larger=new Float64Array(numbers.length*2);larger.set(numbers);buffer=larger.buffer;numbers=larger;}numbers[count++]=id;numbers[count++]=key(k);numbers[count++]=v;}
    function touch(row){const stack=[row];while(stack.length){const r=stack.pop();if(r.seen===frame)continue;r.seen=frame;if(r.children)for(const id of r.children){const child=nodes.get(id);if(child&&child.seen!==frame)stack.push(child);}}}
@@ -52,9 +56,10 @@
    }
    const rootId=visit(value);
    for(const [id,row]of nodes)if(row.seen!==frame){removed.push(id);row.live=false;nodes.delete(id);}
+   if(compactBuffers)lastBytes=Math.max(32768,2**Math.ceil(Math.log2(Math.max(1,count*8))));
    const packet={frame,root:rootId,created,sets,deleted,removed,dictionary,numbers:buffer,count};return{packet,transfer:[buffer,...buffers]};
   }
-  return{encode,recycle,reset,status:()=>({nodes:nodes.size,keys:keys.size,buffers:pool.length,storage:lazyRecords?'lazy':'eager'})};
+  return{encode,recycle,reset,status:()=>({nodes:nodes.size,keys:keys.size,buffers:pool.length,storage:lazyRecords?'lazy':'eager',bufferPolicy:compactBuffers?'bounded':'legacy'})};
  }
  function decoder(){
   let nodes=new Map(),keys=new Map();

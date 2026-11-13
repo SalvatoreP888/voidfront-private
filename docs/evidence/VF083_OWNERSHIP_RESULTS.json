@@ -1,0 +1,688 @@
+{
+  "schema": 1,
+  "workItem": "VF-083",
+  "createdAt": "2026-11-13T10:40:34.153100+00:00",
+  "status": "Verified default publication ownership and memory reduction; CPU timings rejected; full overhaul remains incomplete",
+  "oracle": "aeb706cfe7e7d76f2c8e523bd017262df9c926ba",
+  "product": {
+    "implementationCommit": "f65fcd69909dd3acf9f8cdacb45adf6af9697a5b",
+    "testContinuationCommit": "04d5b8c7e0579868988b1216e961d9b0a84d5cb7",
+    "productionBaselineCommit": "900811ea7ab61a03f8c95dc90bccb68bbadf9437",
+    "sourceHashes": {
+      "modular/index.html": "38baca0df0678cf211055c44be805c2885a7d917c611e9c16d61b1663380e0df",
+      "modular/css/05-fleet-warfare.css": "bb7f4cc7047e543ecc81183f502840130822e3456f754884900e636377e9490c",
+      "modular/css/01-voidfront.css": "11885524a0b1deaf416e1c475b5eb6f43a286c48bc62168691c9d08897264d1c",
+      "modular/css/02-living-fleets.css": "d593a398dd986eabb888e3e3fc255da7e334c397d4ff1cf066ddd29e00fdd64f",
+      "modular/css/03-v2.css": "0c270f0ce70c3f471b9be587b621531c99e27485b725a3ea8c89ca09cd351a36",
+      "modular/css/04-shipyard.css": "5085cb39108bde00770799384ef8e1fba8004eca7848ca8ab7cd3bda74c77823",
+      "modular/css/05-fleet-studio.css": "4bc69cdc1401a2318f38652af53f1aca537208c41d4e2f4810a037b2844fabc7",
+      "modular/css/06-catastrophe.css": "fade9f6a7ebda1ec5ae4f0f4765bd5c434dd7ed19e066546a75c597ce11969f8",
+      "modular/css/07-observatory.css": "10b884300615da7c5498821bae8552f247ab6696bd27701bb7ed9983a1f2ba2c",
+      "modular/css/08-living-fleets.css": "c871f092887c92162bc2230ca26b6068664df44c9326b305907e7c2f30cd5e1a",
+      "modular/js/01-compute.js": "b7b6c38a2ad47aaa062c1bd63803d71125a418477b0691b07366f689de29b933",
+      "modular/js/02-renderer.js": "6f6fcd9cc335af830ce3bd7f38f4cce26b598fb145d27db06c3ff484a221bdd3",
+      "modular/js/04-engine-core.js": "cdaecf2e14a18c72e49423a652a89f14d2b33dc069b3962eefeac17bef452d9e",
+      "modular/js/06-v2-core.js": "50b96b40d133b2374b7bea88391612ae7d698db79df334b3efe34d14ff21e63b",
+      "modular/js/24-faction-expansion.js": "a93df7a6446e38393532f77e9b7e1223c7fc1e2b01356d46afe2809753d2165a",
+      "modular/js/27-frontier-fleet.js": "f80849846d43a2c0772da7e0f9c3d3082dc99e2f671ba789459bd8b3d8a294be",
+      "modular/js/28-prismatic-synod.js": "3a3059d36e9d559ca25b0c1bb65c37ecf056de6bc0836a3651ed1b1606228ebd",
+      "modular/js/29-obsidian-dominion.js": "97c76e31d2ec760cf475bfcb156032d22d2ac154b90fec7b70e626340d0f0865",
+      "modular/js/30-free-worlds.js": "8fd9ef9cea4e96a5b62a81b62d05a0ec22603cf421def822b3fa3c05e9f148b3",
+      "modular/js/31-sporehost-communion.js": "1cfd16fd25a7e07b8a21cf453fe439e145253f30f572ab51552d22daecae05a2",
+      "modular/js/32-assimilation-conclave.js": "aa9998e715c50235767246496e8e4561eac4a945640f5a032f5e521d9ba9925a",
+      "modular/js/41-grave-tide.js": "cc8e45763093c69bb2676f8fddaba6a75775df35a13fcec12788f39831c5343f",
+      "modular/js/33-sci-fi-fleets.js": "14e007e41d3e3a090904d39eb43999242029769d7323e44fa5627b22f0c51c8a",
+      "modular/js/05-save-codec.js": "86a16af8c570c1303cd819195413f03385e7090a29cc8177cec7146f31ffd0ab",
+      "modular/js/07-v2-assets.js": "6edf5e9194ac1ded61b0e54dfd49d96a3cf705a38e772cfe2a637a7040208903",
+      "modular/js/09-performance-core.js": "f5e17cf97925f5c527cd2060a1b0581df022f6cd93f51e795ba8da9c5ff9f657",
+      "modular/js/38-fleet-hulls.js": "554c2d29bf5752a0d9c93a1101356534d49fbb0d44dc892d6123f354ef6a343c",
+      "modular/js/10-component-core.js": "534f4f5f2f5a776fc37f2648f82d3770c9a9b850cd9880b93cada44c3d24d5ec",
+      "modular/js/12-battle-pacing.js": "4b18f3c0747b6ef7df6e9e4af94c2a9faba5a3b786418aeeee9b1b9a0452f99b",
+      "modular/js/13-combat-refinement.js": "400121652c0d3db5d35815a8da2023e7e12f5d8789affdb5224d9a24725f3305",
+      "modular/js/14-veyra.js": "3eb6fbef958b42377eb4a75775c0baa89370d29f4279ebca7ab69f25569e1bbc",
+      "modular/js/15-frontline.js": "1a9aa280e7887842b1b96410dbf460a708ee5628251d90052b896fc2c63b494f",
+      "modular/js/16-damage-presentation.js": "37844753fdf4c3b6258908a5702f2f65355a6267438fb9a798d6cb8b084fdac0",
+      "modular/js/17-fleet-teamwork.js": "1a30ea6318265ec95802fa5a2dae540cf2bf65b61c57b2810a44355f20345039",
+      "modular/js/18-input-controller.js": "3b83a912e95be68dd1b20d963a305e73c70962e259daae3b700d9510741a686e",
+      "modular/js/19-hud-metrics.js": "92bbc28504de60023a887b7cd02101a60d36a467e1a6d4fa47969933a2adb9cf",
+      "modular/js/20-custom-factions.js": "d66eb1822efc46377f596063e6c896f1123c07303d61e199a2c101f7d3642a7f",
+      "modular/js/21-combat-presentation.js": "245ae8da0966bc6576407be7a62ef38cf43d5c2d68845a4d650bae730eddac41",
+      "modular/js/22-asset-recipes.js": "00f52d0755469d9c3d2121dba7c962d713ddf01eb8ba31a36481c0d536f1c11a",
+      "modular/js/23-art-pipeline.js": "376f892e290a4968ba8353c4a2fc4611e201982469179e2a69a904855fcda7c5",
+      "modular/js/24-recipe-loader.js": "389a2741bbbfcfd38f9a5dd5aada804202123e8dd5d495f21087ff1ec1599b71",
+      "modular/js/22d-militia-fighters.js": "39c64e05c4f5c3fdcf46b39b1135b81e6f354cb9dca246de4c1fc720abb70d10",
+      "modular/js/23-destruction-core.js": "45490f41f73f42d1ccadd841af97c0772fdd6b9249ff3116347e60e9fcbdba5f",
+      "modular/js/25-exotic-arsenal.js": "4342600a93b08a8c2bd5548c10f88a875a32471e8fd3db9e43a6cede860e4e0d",
+      "modular/js/26-catastrophe-presentation.js": "f07d32fb0b7c1dde6c850ff0009c58095c9aad1f2c0a80be2517b7a28ff61cc4",
+      "modular/js/34-sci-fi-arsenal.js": "63abd1f3410e70aff69ca464390d143f7b2db56618b3853d5388af5a1205f818",
+      "modular/js/35-sci-fi-presentation.js": "d6d7dfb6e7ac72b9bf5d845cebaef3a384f062f65d7c72a8432565a9b48bd576",
+      "modular/js/36-sci-fi-resource-host.js": "0124827d5b3c45a70a6aeeefcffeaf7d9d57970d149a643ba1520694161e24a7",
+      "modular/js/37-sci-fi-inspector.js": "45c234bdb7bb5e003669e120eb7c6a353d3cfc21195fbe2b590702dc2948514e",
+      "modular/js/39-capital-tactics.js": "e476da0cb1c736c7f19ed3c4343fda6cad35a9fc40350ff46fa34b552788cbc1",
+      "modular/js/40-arena-armadas.js": "b99c06d2823a29681e051f4792eccf1fb27c00f0426ff7076156105e6a4fdab2",
+      "modular/js/43-cinematic-art.js": "2f573d73850acdc32cf6574b70375a4534ac4aa3eed8440918c416cade587650",
+      "modular/js/44-battle-audio.js": "8a3b0ececcb27f700b6f39b83b69794d07115f147a08d82ab5bf041f73ba6bd4",
+      "modular/js/45-cinematic-engine.js": "58ca50969195fe91cadd6c997037a0aeda6899bc333e998daeefa9ba87369a60",
+      "modular/js/vendor/rapier2d-0.21.0.js": "8f7d5f6513487c9aa7806030d91af93367e03294f7e379f7825a5b22dc912a79",
+      "modular/js/46-living-physics.js": "bd0369696491940e15dc527a154925d7e95f507d8a9a0649f5386dcc5b47886d",
+      "modular/js/47-routed-systems.js": "612599cbeae04a3a45d470aaedd9ed1aff972f578ff2e0f379799c0f914c170a",
+      "modular/js/48-room-art.js": "9bd8a5c00f23aaa28e39ddd1f39000c140fe0ba1a3ae6d859a39547f76f72028",
+      "modular/js/50-weapon-feel.js": "be276c7b7d3b0e67ae2da1d6586612cb30443eb537191f799588fef69755f081",
+      "modular/js/55-layered-damage.js": "947b0f21c4e19f9dfb5b4aa1c6da6bc0410b0d4fafbdb81227f85031a8648b95",
+      "modular/js/56-fleet-tactics.js": "a9fb9624f8db535fdaba92e3502985922f252ac27d05be2d8878505b36236930",
+      "modular/js/57-fleet-balance.js": "5b1e200083223ab498997e9b298aa7bcc341da804543ad0810bc03e1f96ed90f",
+      "modular/js/60-engine.js": "ec8ec68b3b17888ef4fab81563d33e75d4e61b8b90f2039074ad5f452109980d",
+      "modular/js/51-simulation-core.js": "5e6905f63e9de4ab5150b2a9e1e820ee3b7d224812c0823d916e1bea7f71f624",
+      "modular/js/52-simulation-host.js": "901fc379430dbf1d825fff8c95328cf469ebbda5e09a3ef5e3ad02355ece04fb",
+      "modular/js/54-frame-wire.js": "3874d9edfa93a7254ea516c987626d0bd828eacb29874966572ebbb4ad25bddd",
+      "modular/js/53-simulation-worker.js": "5b3e8ecd9c2ceeebade08a5ebcaf4bda2f7fcc3fbd19673b2f1ca93fba5d35da",
+      "modular/js/03-main.js": "cd8053588b12e6a323d690124df2bb96c0ab19d0885684b72aefda9ed171fc90",
+      "modular/js/08-v2-ui.js": "11dd0c5efb86b30de54b4550083c4c9071019b90e9b19aad53f8bc4375fd9606",
+      "modular/js/11-shipyard-ui.js": "8ef3454ffbe69d789027794ef9c6df1648921bd02a61c41f85c5770116a1a01a",
+      "modular/js/22-fleet-studio-ui.js": "befd1bfaef3ad8b16a7b8d4fc04a528d10eb70380699f80364c417e2b28d790f",
+      "modular/js/42-observatory.js": "424204bcb4575fba89007ae6c577fdcdd2ba063d0f0046846336530125d7aa5a",
+      "modular/js/49-living-ui.js": "23215ad6db8045c5246bd76986856d8054346078e93de1b3df1fe7db1e3b9fee",
+      "modular/js/58-fleet-warfare-ui.js": "1b6dd6c60cfaaf1989f84b7087708c1bd85546593c1758558a8f85e8b2da5c8b",
+      "modular/js/59-worker-execution.js": "aae10f7380dedcdcf77ffef05c5fb63645058b6fa4615246559ec69dc9503dfb",
+      "engine/compat/engine-entry.ts": "8133205ef2c0707548b40c86932f9a8fdfbb560e3ed5408ca30d846bb58408b1",
+      "engine/compat/fleet-balance-entry.ts": "ac75106307c47a2ffe7b1dd24642a3c98c2512262563a5b5a37ab3063829c0e3",
+      "engine/compat/fleet-tactics-entry.ts": "60d2de76fff3ac73b51f60642368130aadc4f69e0318529cd0e6628f8e75bd81",
+      "engine/compat/layered-damage-entry.ts": "d84773a83fdfd05ecb51355e80a32c2e4451fab4e7d6bb1664aabc37a56db8ef",
+      "engine/compat/physics-entry.ts": "861a8030c10947f6696ba5b0d158b540fa69d0f600bb194bca81b2ca3b37f0e3",
+      "engine/compat/routed-entry.ts": "1100aa0cfda63979c2ab6b00ef0c6dc67603c0f327d2a6fb778c176db554d334",
+      "engine/contracts.ts": "2c66831ccf596b5395cc4e965b729263fa727308724ed4af562f522a6de6afc6",
+      "engine/diagnostics.ts": "9c52873a66a717947e99369d28f778504e921f3a533d69b0d7769ed6b74792e9",
+      "engine/host.ts": "cf80ebf6309cbd785cbe3e447b4ef6471b4126117c924a2819e6e1d2895b8794",
+      "engine/index.ts": "998195f7ea0221c005cdb32d6a3bd6e1466759407c9e34f8858accf39ad23319",
+      "engine/ordered-store.ts": "087a7f8865e84651cc7be05d457d389d7dbfcbd442912e82e18a5c658feb4c3c",
+      "engine/presentation/actor-fields.json": "17a41075107bc9b2652a65d0c460a41f9d6fbca667f1979cdd61dba20af14c94",
+      "engine/presentation/mount-schemas.ts": "960b9f4892ce21a6cbda51904c776ca45de37ce7e0cd2b744226185c6e78f1c7",
+      "engine/presentation/publication-cache.ts": "146a2d4f956c71a29f6295472a38fee8c704bd042a77a613ffd0b81460adc186",
+      "engine/presentation/trajectory-frame.ts": "4db6034a91c1d244079dcfb47aabce47683e01fc17ff80515b4a0f2502ab8162",
+      "engine/render/pixi-probe.ts": "5e4c620bc1d2b8e245282d7d58f9c9807d6d855e77311e867709caf7c51ff36b",
+      "engine/rpc-client.ts": "b5ab85ea295fd3ab164f7313e9ef2e779ac22eb3871fa4b63ab769ab098c870c",
+      "engine/simulation/core.ts": "4f2d66f6cbbd71f1fe438d797510a0271491250753f45aa20b90dc80a9639ed0",
+      "engine/simulation/facade.ts": "9d5c30e286001e20edee316786905e67a63b9fb5a877e5f484578c5b98f2ee0b",
+      "engine/simulation/fleet-balance-types.ts": "82a78fe254a67a02038c71cb2d1bc773726793830be6c31e3e394b28d417825c",
+      "engine/simulation/fleet-balance.ts": "671bd34ffe9bf21c7948837042a513f68918f5119cbe5b5849931a4198376098",
+      "engine/simulation/fleet-tactics-types.ts": "a51523a600dafc33a93e79908fc5970b1b217d984b383ac2d43ea3fcb53b7d55",
+      "engine/simulation/fleet-tactics.ts": "00ed664692a4f3cf326f27af409c06f669a94ddd43e1bcb7f86ac08404ac70f2",
+      "engine/simulation/kernel.d.ts": "e388adcfa2bc7a98a47b0d60aaa38c64a7b276c4c1ef70231254b348048c43d6",
+      "engine/simulation/kernel.js": "8c7ca4e7e4d1b3acaa07ad729ce58dc13141aaae476c93cf9f55e13ce65dc114",
+      "engine/simulation/layered-damage-types.ts": "ec7430db744f7b1ef4f10b17511cbef687ea768f44955cad1f6250f960085f0a",
+      "engine/simulation/layered-damage.ts": "27723085034b0a4b5e3fdb5f0f3723a7139b811dbd80f8ed39bd1f6741617037",
+      "engine/simulation/physics-types.ts": "78ecdb8ab265ab5d24542cea0c94bf941342acc1fa5f3209ed7c31a3a423e5b7",
+      "engine/simulation/physics.ts": "52d21f8115f5d0f347acbbdb249260dffc0eb45c4887742358a0b9c9cd3450ed",
+      "engine/simulation/routed-systems.ts": "dc6b4188f9d763f6e979f0cafddc22ebb8abd7104bb69aea985f328b9653074e",
+      "engine/simulation/routed-types.ts": "76de7ac92e47db3a0294ebceb9d52639df6261b33f9da0e6effa1c5cdaa9aaa0",
+      "engine/simulation/tsconfig.numeric.json": "406fd96ddbddaeaf150eeb800b45b69b67d8d499d95c3a018321e8347ce73c52",
+      "engine/simulation/tsconfig.routed.json": "1529610224a218ceb575d46ddd3b2581a902332e3f1e336e2ea0201eff4bba57",
+      "engine/transport/frame-packet.ts": "a24fdf352213791d7bcdce16ab3d2601de557b6b23fab70c5c924eaf4593d58e",
+      "engine/transport/numeric-layouts.ts": "fb1da2f9baa20d4ddf9053037e4e99c2f2cce2af5617c87f477f8de9ec97cad0",
+      "engine/tsconfig.json": "eed637e14eb84d975e23de9635058d2da3b2224d72ee313d5b790af6ce4169a9",
+      "engine/view-store.ts": "2df0dacee8cc3150451a0bd4c0b7909c9b2c02b3d39a96a25446329329ad4f5f",
+      "engine/worker/dependencies.json": "280a5ec93b005d66afa732c67ec2c4a30c3917a574488f2433c98cb34f1131ec",
+      "engine/worker/diagnostics.d.ts": "2cc33cc88573e99be654c610d9f1d75341d8ed69427b58064c0fdc514aa0a7d1",
+      "engine/worker/diagnostics.js": "aec98a6339183fdeb3f676dc6eca6b0108f5a835ee7b6dc3338be26d4b7fbd7b",
+      "engine/worker/runtime-types.ts": "4f964f8bb2ea2c27361ed8c15253393cdc257c793ed1bfc02a5cd4e22f8fa35d",
+      "engine/worker/runtime.ts": "bb96282e56d55e1f5d2df62b353ce2f739974665aec8b2947e0fb8da2044ec50",
+      "tools/build_engine.mjs": "835bbf405ce15381f262c81b492751afbe27380b22aec0d3c161537249e9f2ba",
+      "tools/build_simulation_core.cjs": "006fca8166fecd7eb15d43a189b378d50950c69b01584294dc20c68cf53b559d",
+      "tools/package-lock.json": "432fa13a11614d20f68ae8dd10bf01fa6c365d87e730e50271b944583568fedd",
+      "tools/package.json": "32b55dad1dec88a889273e674084d8b9bb6e01ad0240fae0e4ab0c27f652ef0b",
+      "tools/engine_build_manifest.json": "090ffbfd722753b9a92dfc740805bc817b9102b1907973a3df90935c67a46029"
+    },
+    "standalone": {
+      "path": "Voidfront_Ancients_Ascendant.html",
+      "sha256": "a66e4c6c49fc87a46c5b4acd25562616fcd7ecd3719407d97806b4344589e29b",
+      "chars": 7138793
+    },
+    "changedProductionInputs": [
+      "modular/js/60-engine.js",
+      "modular/js/54-frame-wire.js",
+      "engine/presentation/publication-cache.ts",
+      "engine/worker/runtime-types.ts",
+      "engine/worker/runtime.ts",
+      "tools/engine_build_manifest.json"
+    ],
+    "defaultTransport": "legacy",
+    "defaultPublication": {
+      "containers": "retained",
+      "numericPool": "bounded",
+      "rollbackQuery": "?publication=fresh"
+    },
+    "physicsRuntime": "0.21.0",
+    "kernelSHA256": "8c7ca4e7e4d1b3acaa07ad729ce58dc13141aaae476c93cf9f55e13ce65dc114",
+    "gameplayChanged": false
+  },
+  "correctness": {
+    "engine": {
+      "file": "_scratch/vf059/test-runs/2026-11-13T10-19-07-072Z-399358/run.json",
+      "sha256": "7372aa83bc8242fe8192d640827a5e83a4a6e009d9c01e87c067a14e3891c99c",
+      "result": "passed",
+      "steps": 50
+    },
+    "core": {
+      "file": "_scratch/vf059/test-runs/2026-11-13T10-34-23-274Z-405504/run.json",
+      "sha256": "44e433a6f696b9cd35e0b5539a81f7e300b7c4b3ab011eaf5fde321525df4279",
+      "result": "77 passed; one inherited Rust custom-metadata failure",
+      "passed": 77,
+      "failed": 1,
+      "inheritedOnly": [
+        "rust-kernel-build"
+      ]
+    },
+    "performanceTools": {
+      "file": "_scratch/vf059/test-runs/2026-11-13T10-36-55-513Z-406572/run.json",
+      "sha256": "064f040223b14c58bd341feab9ecba4ae2b1d814b8abdd644fb2eb11fa5a70d7",
+      "result": "passed",
+      "steps": 2
+    },
+    "wasmBinaryStability": {
+      "file": "_scratch/vf083/rust-metadata.json",
+      "sha256": "7adaf16411ab73b0e5a2aaf09feb1ddb3054b4a91be04da1592b75b7f6a2b922",
+      "result": "passed",
+      "unchangedEmbeds": 9,
+      "rebuiltExecutableSectionsExact": true
+    },
+    "verificationSequence": {
+      "file": "_scratch/vf083/final-verification.json",
+      "sha256": "d307c8598324bacbc048e72be9833dd77b76d0ec30373311a58c3f307978cac8",
+      "result": "passed"
+    },
+    "bufferOwnership": {
+      "file": "_scratch/vf059/test-runs/2026-11-13T10-19-07-072Z-399358/publication-buffers/publication-buffers.json",
+      "sha256": "2dd5a9eece5701587bf80e6a77521615c5e96b3457f197138f5bfec0aeadcd3f",
+      "result": "passed",
+      "frames": 44,
+      "cycles": 6,
+      "activeWireBytesExact": true,
+      "capacityChangeBytes": [
+        4194304,
+        131072
+      ],
+      "lateOversizedReturnAfterReset": true
+    },
+    "publicationGraphs": {
+      "file": "_scratch/vf059/test-runs/2026-11-13T10-19-07-072Z-399358/engine-publication-graphs/view-graphs.json",
+      "sha256": "408b98e49c7d4fc79ebf673b424d15871b559de298fc49f23d593d4aeea1c6d1",
+      "result": "passed",
+      "ships": 1024,
+      "frames": 5,
+      "allValuesAliasesAndMaterialExact": true
+    },
+    "publicationPixels": {
+      "file": "_scratch/vf059/test-runs/2026-11-13T10-19-07-072Z-399358/engine-publication-pixels/trajectory-pixels.json",
+      "sha256": "46056d9781008e5b2a5d83c608d250c8416427e998b79966b21ff8634f95d790",
+      "result": "passed",
+      "cases": 6,
+      "fractionsPerCase": 5,
+      "fullImagesExact": true,
+      "renderingChangesAuthority": false
+    },
+    "fullRosterOracle": {
+      "file": "_scratch/vf059/test-runs/2026-11-13T10-19-07-072Z-399358/engine-oracle/oracle-parity.json",
+      "sha256": "ff9139049bdcde088e4342b705887deba767b73028cdcf0e1d746ac69e8ece67",
+      "result": "passed",
+      "factions": 26,
+      "stockDesigns": 226,
+      "playerDesigns": 2,
+      "fullSavesRNGSolverExact": true
+    },
+    "archivesModular": {
+      "file": "_scratch/vf083/archives-modular/archives.json",
+      "sha256": "c8f58eeca5f801805db49a43b34c3c4f52685c0a8463dfb20352c6bce9c4e9e9",
+      "result": "passed",
+      "cases": [
+        {
+          "schema": 3,
+          "physics": "rigid-v2",
+          "fullLoad": true,
+          "fullContinuation": true,
+          "rng": true,
+          "originalPresentation": true,
+          "pixels": true
+        },
+        {
+          "schema": 2,
+          "physics": "legacy",
+          "fullLoad": true,
+          "fullContinuation": true,
+          "rng": true,
+          "originalPresentation": true,
+          "pixels": true
+        }
+      ]
+    },
+    "archivesStandalone": {
+      "file": "_scratch/vf083/archives-standalone/archives-standalone.json",
+      "sha256": "c8f58eeca5f801805db49a43b34c3c4f52685c0a8463dfb20352c6bce9c4e9e9",
+      "result": "passed",
+      "cases": [
+        {
+          "schema": 3,
+          "physics": "rigid-v2",
+          "fullLoad": true,
+          "fullContinuation": true,
+          "rng": true,
+          "originalPresentation": true,
+          "pixels": true
+        },
+        {
+          "schema": 2,
+          "physics": "legacy",
+          "fullLoad": true,
+          "fullContinuation": true,
+          "rng": true,
+          "originalPresentation": true,
+          "pixels": true
+        }
+      ]
+    },
+    "lifecycleWorker": {
+      "file": "_scratch/vf083/lifecycle-worker/lifecycle.json",
+      "sha256": "830bd870432d3fec6d565644b9556888dd80dcce86d7745ba276c050f4ee93ee",
+      "result": "passed",
+      "cycles": 20,
+      "memlabLeakClusters": 0,
+      "mainHeapRangeBytes": [
+        14377708,
+        15068904
+      ],
+      "resetMainHeapBytes": 14823608,
+      "workersPerCycle": [
+        1
+      ],
+      "scope": "Small mixed fixture; main VM retainer analysis with separate worker samples; not whole-game memory qualification"
+    },
+    "lifecycleMain": {
+      "file": "_scratch/vf083/lifecycle-main/lifecycle.json",
+      "sha256": "015adcf2239384cb5cf3ccc40caf28d25708ede0068be0cae31e6690cfd60141",
+      "result": "passed",
+      "cycles": 20,
+      "memlabLeakClusters": 0,
+      "mainHeapRangeBytes": [
+        23833956,
+        25931872
+      ],
+      "resetMainHeapBytes": 24773664,
+      "workersPerCycle": [
+        0
+      ],
+      "scope": "Small mixed fixture; main VM retainer analysis with separate worker samples; not whole-game memory qualification"
+    }
+  },
+  "performance": {
+    "paired": {
+      "file": "_scratch/vf083/paired/paired.json",
+      "sha256": "962e62fe3ea4f701e9d78dbf7c76f12d51480f365f3d97d45b24e7feb18e506b",
+      "result": "correctness/memory passed; timing rejected",
+      "ships": 1024,
+      "pairs": 5,
+      "arms": 15,
+      "instrumented": false,
+      "fullSavedFutureExact": true,
+      "browserRuntime": {
+        "schema": 1,
+        "engine": "chromium-v8",
+        "protocolVersion": "1.3",
+        "product": "Chrome/156.0.8078.79",
+        "revision": "@a21ce95c24ce3964416f09ae1862f53f319eb4d0",
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "jsVersion": "15.6.75.27",
+        "controller": {
+          "node": "v24.22.1",
+          "v8": "13.6.233.17-node.58"
+        }
+      },
+      "calibration": {
+        "values": [
+          14.699999988079071,
+          8.300000011920929,
+          6.9000000059604645,
+          8.300000011920929,
+          9.799999982118607,
+          12.099999994039536,
+          7.699999988079071,
+          9.100000023841858,
+          12,
+          11.200000017881393,
+          10.699999988079071,
+          58.400000005960464,
+          9.900000005960464,
+          19.30000001192093,
+          10.099999994039536,
+          8.400000005960464,
+          7.0999999940395355,
+          10.199999988079071,
+          18.69999998807907,
+          8.600000023841858,
+          7.799999982118607,
+          10,
+          6.699999988079071,
+          13.400000005960464,
+          8.199999988079071,
+          62.5,
+          9.400000005960464,
+          13.300000011920929,
+          7.300000011920929,
+          9.700000017881393
+        ],
+        "median": 9.799999982118607,
+        "spreadFraction": 5.693877562626061,
+        "toleranceFraction": 0.18
+      },
+      "timingUsable": false,
+      "aggregate": {
+        "fresh": {
+          "stepMs": {
+            "count": 150,
+            "median": 135.19999998807907,
+            "p95": 299.5,
+            "p99": 751.4000000059605,
+            "max": 1338.9000000059605,
+            "total": 24818.40000000596,
+            "missedBudgets": 150
+          },
+          "publicationMs": {
+            "count": 80,
+            "median": 234.60000002384186,
+            "p95": 494.90000000596046,
+            "p99": 1789.300000011921,
+            "max": 1789.300000011921,
+            "total": 23952.199999958277,
+            "missedBudgets": 80
+          },
+          "combinedMs": {
+            "count": 80,
+            "median": 368.40000000596046,
+            "p95": 1047.5,
+            "p99": 1917.800000011921,
+            "max": 1917.800000011921,
+            "total": 37315,
+            "missedBudgets": 80
+          }
+        },
+        "baseline": {
+          "stepMs": {
+            "count": 150,
+            "median": 137.09999999403954,
+            "p95": 248.7000000178814,
+            "p99": 291.40000000596046,
+            "max": 301,
+            "total": 22223.600000023842,
+            "missedBudgets": 150
+          },
+          "publicationMs": {
+            "count": 80,
+            "median": 229.09999999403954,
+            "p95": 314.59999999403954,
+            "p99": 358,
+            "max": 358,
+            "total": 19016.5,
+            "missedBudgets": 80
+          },
+          "combinedMs": {
+            "count": 80,
+            "median": 382,
+            "p95": 476.7999999821186,
+            "p99": 519.9000000059605,
+            "max": 519.9000000059605,
+            "total": 30492.499999970198,
+            "missedBudgets": 80
+          }
+        },
+        "legacy": {
+          "stepMs": {
+            "count": 150,
+            "median": 142.89999997615814,
+            "p95": 287.60000002384186,
+            "p99": 438.59999999403954,
+            "max": 513.2000000178814,
+            "total": 24097.099999964237,
+            "missedBudgets": 150
+          },
+          "publicationMs": {
+            "count": 80,
+            "median": 218.2000000178814,
+            "p95": 364.60000002384186,
+            "p99": 1312.9000000059605,
+            "max": 1312.9000000059605,
+            "total": 20283.899999946356,
+            "missedBudgets": 80
+          },
+          "combinedMs": {
+            "count": 80,
+            "median": 369.90000000596046,
+            "p95": 948.5,
+            "p99": 4733.0999999940395,
+            "max": 4733.0999999940395,
+            "total": 37710.29999998212,
+            "missedBudgets": 80
+          }
+        }
+      },
+      "timingReason": "CPU calibration drift exceeds tolerance; retain correctness and raw data, make no speedup claim.",
+      "largestCandidateCombinedOutlierMs": 4733.0999999940395
+    },
+    "memory": {
+      "pairedSamples": [
+        {
+          "pair": 0,
+          "backingSavedBytes": 12582912,
+          "extraRetainedJSBytes": 83520,
+          "freshFinalTransport": {
+            "nodes": 89759,
+            "keys": 594,
+            "buffers": 0,
+            "storage": "lazy",
+            "bufferPolicy": "legacy",
+            "containerStorage": "fresh",
+            "recordsCreated": 3473,
+            "recordsRemoved": 5636,
+            "numericBytes": 1922832,
+            "transferredBytes": 16797060
+          },
+          "candidateFinalTransport": {
+            "nodes": 89759,
+            "keys": 594,
+            "buffers": 0,
+            "storage": "lazy",
+            "bufferPolicy": "bounded",
+            "containerStorage": "retained",
+            "recordsCreated": 1991,
+            "recordsRemoved": 4154,
+            "numericBytes": 1887216,
+            "transferredBytes": 4214148
+          }
+        },
+        {
+          "pair": 1,
+          "backingSavedBytes": 12582912,
+          "extraRetainedJSBytes": 84668,
+          "freshFinalTransport": {
+            "nodes": 89759,
+            "keys": 594,
+            "buffers": 0,
+            "storage": "lazy",
+            "bufferPolicy": "legacy",
+            "containerStorage": "fresh",
+            "recordsCreated": 3473,
+            "recordsRemoved": 5636,
+            "numericBytes": 1922832,
+            "transferredBytes": 16797060
+          },
+          "candidateFinalTransport": {
+            "nodes": 89759,
+            "keys": 594,
+            "buffers": 0,
+            "storage": "lazy",
+            "bufferPolicy": "bounded",
+            "containerStorage": "retained",
+            "recordsCreated": 1991,
+            "recordsRemoved": 4154,
+            "numericBytes": 1887216,
+            "transferredBytes": 4214148
+          }
+        },
+        {
+          "pair": 2,
+          "backingSavedBytes": 12582912,
+          "extraRetainedJSBytes": 152584,
+          "freshFinalTransport": {
+            "nodes": 89759,
+            "keys": 594,
+            "buffers": 0,
+            "storage": "lazy",
+            "bufferPolicy": "legacy",
+            "containerStorage": "fresh",
+            "recordsCreated": 3473,
+            "recordsRemoved": 5636,
+            "numericBytes": 1922832,
+            "transferredBytes": 16797060
+          },
+          "candidateFinalTransport": {
+            "nodes": 89759,
+            "keys": 594,
+            "buffers": 0,
+            "storage": "lazy",
+            "bufferPolicy": "bounded",
+            "containerStorage": "retained",
+            "recordsCreated": 1991,
+            "recordsRemoved": 4154,
+            "numericBytes": 1887216,
+            "transferredBytes": 4214148
+          }
+        },
+        {
+          "pair": 3,
+          "backingSavedBytes": 12582912,
+          "extraRetainedJSBytes": 136308,
+          "freshFinalTransport": {
+            "nodes": 89759,
+            "keys": 594,
+            "buffers": 0,
+            "storage": "lazy",
+            "bufferPolicy": "legacy",
+            "containerStorage": "fresh",
+            "recordsCreated": 3473,
+            "recordsRemoved": 5636,
+            "numericBytes": 1922832,
+            "transferredBytes": 16797060
+          },
+          "candidateFinalTransport": {
+            "nodes": 89759,
+            "keys": 594,
+            "buffers": 0,
+            "storage": "lazy",
+            "bufferPolicy": "bounded",
+            "containerStorage": "retained",
+            "recordsCreated": 1991,
+            "recordsRemoved": 4154,
+            "numericBytes": 1887216,
+            "transferredBytes": 4214148
+          }
+        },
+        {
+          "pair": 4,
+          "backingSavedBytes": 12582912,
+          "extraRetainedJSBytes": 119032,
+          "freshFinalTransport": {
+            "nodes": 89759,
+            "keys": 594,
+            "buffers": 0,
+            "storage": "lazy",
+            "bufferPolicy": "legacy",
+            "containerStorage": "fresh",
+            "recordsCreated": 3473,
+            "recordsRemoved": 5636,
+            "numericBytes": 1922832,
+            "transferredBytes": 16797060
+          },
+          "candidateFinalTransport": {
+            "nodes": 89759,
+            "keys": 594,
+            "buffers": 0,
+            "storage": "lazy",
+            "bufferPolicy": "bounded",
+            "containerStorage": "retained",
+            "recordsCreated": 1991,
+            "recordsRemoved": 4154,
+            "numericBytes": 1887216,
+            "transferredBytes": 4214148
+          }
+        }
+      ],
+      "workerBackingSavedBytes": 12582912,
+      "memoryScope": "Same-build control vs candidate worker after GC; source page retains a paused source world and view; not game-owned CPU or GPU memory qualification",
+      "numericCapacityBytes": [
+        16777216,
+        4194304
+      ],
+      "speedupClaim": false
+    },
+    "instrumentedBaseline": {
+      "file": "_scratch/vf083/baseline-publication/publication-profile.json",
+      "sha256": "b8616452b2d36d1c19c4005e946b688689b68c51950e5caf66384d126acc741d",
+      "result": "diagnostic; not speed evidence"
+    },
+    "intermediateContainerOnly": {
+      "file": "_scratch/vf083/candidate-publication/publication-profile.json",
+      "sha256": "9aad0661d41dd7f6a1125a5a6fad41bf2643a23b2302cc127245e91288a35bee",
+      "result": "intermediate diagnostic before buffer policy; not release performance evidence"
+    },
+    "speedupClaim": false
+  },
+  "rejectedExperiments": {
+    "previousValueArray": {
+      "file": "_scratch/vf083/prototype/benchmark.json",
+      "sha256": "643bb9ebff91cc13c0627ca05afbcc1557e1ce79e9ffed8aeb6ce95da589d1bf",
+      "result": "slower in all five isolated browser pairs; rejected",
+      "source": "verification/prototype",
+      "exactPacketFrames": 4808,
+      "exactPacketProof": {
+        "file": "_scratch/vf083/prototype/differential-result.json",
+        "sha256": "b2b15c25ba6a0bda1ee686220812475f8f73d484c98c366c891c95b4109f43ff",
+        "result": "passed"
+      },
+      "perSyntheticWarmFrameMapGets": [
+        34818,
+        0
+      ],
+      "productionAdopted": false,
+      "scope": "Isolated synthetic Chrome workers; not game performance or reference hardware qualification"
+    }
+  },
+  "research": {
+    "githubSources": {
+      "file": "_scratch/vf083/research/sources.json",
+      "sha256": "36e54a99a94ee3ca2e13d33ba4ab80d2837c49070c037d82a40ef668cfef0d2c",
+      "result": "retrieved and inspected with content hashes"
+    },
+    "arxivAccess": {
+      "file": "_scratch/vf083/research/arxiv-access.json",
+      "sha256": "7a7d25bb885966c36da69770344d6a58fb1ea0413793870da2baa126e87754a2",
+      "result": "blocked by proxy HTTP 403; no full-text review claimed"
+    },
+    "priorReview": "docs/VF075_ENGINE_RESEARCH.md; docs/VF076_RETAINED_PUBLICATION.md"
+  },
+  "qualification": {
+    "referenceHardwareQualified": false,
+    "referenceHardware": "Core i5-1135G7 / Iris Xe / 16 GB dual-channel / current Chrome / native 1080p",
+    "reason": "Reference hardware unavailable; timing calibration fails and publication/simulation still exceed budgets. Memory capacity reduction is not a 60 FPS pass.",
+    "newDefaultEnabled": false,
+    "defaultPolicyNote": "Legacy publication memory ownership changed; experimental replacement transports/renderers are not promoted."
+  },
+  "remaining": [
+    "Replace compatibility graph publication with minimal typed presentation contracts and finish consumer migration.",
+    "Complete strict internal simulation-module/data-store migration with frozen-state parity.",
+    "Optimize measured simulation/physics integration floor without changing arithmetic, solver or actor coverage.",
+    "Clear CPU/GPU/frame/memory gates on reference hardware and complete release-candidate sustained stability and footage.",
+    "No full-overhaul completion or 1024-ship/60-FPS claim is made."
+  ],
+  "inheritedFailures": [
+    "Rust rebuild custom-name metadata mismatch; historical embedded binaries and goldens were not repinned.",
+    "Frozen Free Worlds stingDartCannon restore validator rejection is repaired; continuation is compared to the uninterrupted frozen oracle.",
+    "Direct file navigation is restricted by browser policy; offline standalone was verified through local HTTP with outbound networking blocked."
+  ]
+}
