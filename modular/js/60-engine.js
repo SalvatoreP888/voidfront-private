@@ -2426,13 +2426,16 @@ var VFEngine;
     return Object.keys(object);
   }
   var own = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
-  function encoder({ omitUndefined = false, generation = 1, presentationOnly = false, numericCache = false, retained = false, scalarLanes = false } = {}) {
+  function encoder({ omitUndefined = false, generation = 1, presentationOnly = false, numericCache = false, retained = false, scalarLanes = false, immutableReach = false } = {}) {
     let identities = /* @__PURE__ */ new WeakMap(), nodes = /* @__PURE__ */ new Map(), next = 1, frame = 0, keySerial = 0, rootId = 0, nextColumn = 1, lastBytes = 32768;
     const keys = /* @__PURE__ */ new Map(), pool = [], work = [];
     const noEdges = /* @__PURE__ */ new Map(), noBindings = [];
     const numericLayouts = new NumericLayouts();
     const dynamic = [], pendingStamps = /* @__PURE__ */ new Set(), reach = [];
     let graphChanged = true;
+    let reachEpoch = 0, reachSerial = 0, reachHits = 0, reachBuilds = 0, reachNodes = 0;
+    let immutableClosures = /* @__PURE__ */ new WeakMap();
+    const reachScratch = [];
     let stamps = /* @__PURE__ */ new WeakMap();
     let mountPrograms = /* @__PURE__ */ new WeakMap();
     let created = [], sets = [], deleted = [], removed = [], dictionary = [], transfers = [], bindings = [];
@@ -2447,6 +2450,9 @@ var VFEngine;
       stamps = /* @__PURE__ */ new WeakMap();
       mountPrograms = /* @__PURE__ */ new WeakMap();
       numericLayouts.reset();
+      immutableClosures = /* @__PURE__ */ new WeakMap();
+      reachEpoch = reachSerial = reachHits = reachBuilds = reachNodes = 0;
+      reachScratch.length = 0;
       next = 1;
       frame = 0;
       keySerial = 0;
@@ -2539,32 +2545,38 @@ var VFEngine;
         numbers = larger;
       }
     }
-    function release(row) {
-      if (!row?.live) return;
+    function release(id) {
+      const row = nodes.get(id);
+      if (!row) return;
       row.refs--;
       graphChanged = true;
       if (!retained && row.stable && row.refs === 0) {
         row.live = false;
-        nodes.delete(row.id);
-        removed.push(row.id);
+        nodes.delete(id);
+        removed.push(id);
         for (const column of row.bindings) retiredColumns.push(column);
         for (const child of row.edges.values()) release(child);
       }
     }
     function edge(row, k, id) {
       const old = row.edges.get(k);
-      if (old?.id === id) return;
+      if (old === id) return;
       graphChanged = true;
+      if (immutableReach && row.immutableMember) reachEpoch++;
       const child = nodes.get(id);
-      child.refs++;
+      if (child) {
+        child.refs++;
+        if (immutableReach && child.stable && stableKeys.has(k)) child.immutableEntry = true;
+      }
       if (row.edges === noEdges) row.edges = /* @__PURE__ */ new Map();
-      row.edges.set(k, child);
+      row.edges.set(k, id);
       if (old !== void 0) release(old);
     }
     function clearEdge(row, k) {
       const old = row.edges.get(k);
       if (old !== void 0) {
         graphChanged = true;
+        if (immutableReach && row.immutableMember) reachEpoch++;
         row.edges.delete(k);
         release(old);
       }
@@ -2603,7 +2615,7 @@ var VFEngine;
       if (!row.shell || !row.seen || row.shellChanged || row.source.length !== row.shellLength) return false;
       const slots = row.shellSlots;
       for (let i = 0; i < slots.length; i++) {
-        const k = String(slots[i]), value2 = row.source[k], link = row.edges.get(k), child = link?.live ? link : void 0;
+        const k = String(slots[i]), value2 = row.source[k], child = nodes.get(row.edges.get(k));
         if (!Object.is(value2, row.shellValues?.[i]) || own(row.source, k) !== row.shellPresent?.[i] || value2 && typeof value2 === "object" && child?.sourceGeneration !== (value2._gen ?? value2._impactId)) return false;
       }
       return true;
@@ -2617,8 +2629,9 @@ var VFEngine;
       if (row.seen === frame && (!refresh || row.refreshedFrame === frame)) return row.id;
       if (!refresh && shellUnchanged(row)) {
         row.seen = frame;
-        if (!retained) {
-          for (const child of row.edges.values()) if (child.live) reference(child.source);
+        if (!retained) for (const id of row.edges.values()) {
+          const child = nodes.get(id);
+          if (child) reference(child.source);
         }
         return row.id;
       }
@@ -2864,7 +2877,7 @@ var VFEngine;
           const id = same ? visit(cached, refresh && !stableKeys.has(k)) : reference(v, stable, refresh && !stableKeys.has(k)), previousId = row.edges.get(k);
           edge(row, k, id);
           if (layout.children) layout.children[slot] = nodes.get(id);
-          if (previous !== v || !present || previousId?.id !== id) {
+          if (previous !== v || !present || previousId !== id) {
             sets.push([row.id, code, ["r", id]]);
             layout.values[slot] = v;
             layout.present[slot] = true;
@@ -2880,17 +2893,56 @@ var VFEngine;
         }
       }
     }
+    function immutableClosure(root) {
+      const cached = immutableClosures.get(root);
+      if (cached?.epoch === reachEpoch) {
+        reachHits++;
+        return cached;
+      }
+      const rows = [], boundary = [], serial = ++reachSerial;
+      reachScratch.length = 0;
+      reachScratch.push(root);
+      for (let i = 0; i < reachScratch.length; i++) {
+        const row = reachScratch[i];
+        if (row.reachVisit === serial) continue;
+        row.reachVisit = serial;
+        if (!row.stable) {
+          boundary.push(row);
+          continue;
+        }
+        row.immutableMember = true;
+        rows.push(row);
+        for (const id of row.edges.values()) {
+          const child = nodes.get(id);
+          if (child && child.reachVisit !== serial) reachScratch.push(child);
+        }
+      }
+      reachScratch.length = 0;
+      const result = { epoch: reachEpoch, rows, boundary };
+      immutableClosures.set(root, result);
+      reachBuilds++;
+      reachNodes += rows.length;
+      return result;
+    }
     function collect() {
       if (!graphChanged) return;
       reach.length = 0;
       const root = nodes.get(rootId);
-      if (root) {
-        root.marked = frame;
-        reach.push(root);
-      }
-      for (let index = 0; index < reach.length; index++) for (const child of reach[index].edges.values()) if (child.live && child.marked !== frame) {
-        child.marked = frame;
-        reach.push(child);
+      if (root) reach.push(root);
+      for (let index = 0; index < reach.length; index++) {
+        const row = reach[index];
+        if (row.marked === frame) continue;
+        if (immutableReach && row.immutableEntry && row.stable && row.edges.size) {
+          const closure = immutableClosure(row);
+          for (const member of closure.rows) member.marked = frame;
+          for (const child of closure.boundary) if (child.marked !== frame) reach.push(child);
+          continue;
+        }
+        row.marked = frame;
+        for (const id of row.edges.values()) {
+          const child = nodes.get(id);
+          if (child && child.marked !== frame) reach.push(child);
+        }
       }
       const dead = [];
       for (const row of nodes.values()) if (row.marked !== frame) dead.push(row);
@@ -2901,7 +2953,10 @@ var VFEngine;
         removed.push(row.id);
         for (const column of row.bindings) retiredColumns.push(column);
       }
-      for (const row of dead) for (const child of row.edges.values()) if (child.live) child.refs--;
+      for (const row of dead) for (const id of row.edges.values()) {
+        const child = nodes.get(id);
+        if (child) child.refs--;
+      }
       reach.length = 0;
       graphChanged = false;
     }
@@ -2924,7 +2979,7 @@ var VFEngine;
       if (rootId !== id) {
         graphChanged = true;
         nodes.get(id).refs++;
-        if (rootId) release(nodes.get(rootId));
+        if (rootId) release(rootId);
         rootId = id;
       }
       if (retained) {
@@ -2981,7 +3036,7 @@ var VFEngine;
       }
       return [...groups].map(([shape, row]) => ({ shape, ...row })).sort((a, b) => b.fields - a.fields).slice(0, 30);
     }
-    return { encode, recycle, reset, stamp, mounts, diagnostic, status: () => ({ version: scalarLanes ? 4 : 3, projection: presentationOnly ? "presentation-v1" : "compatibility", numericCache, retained, scalarLanes, numericLayouts: numericLayouts.size, generation, nodes: nodes.size, keys: keys.size, buffers: pool.length, fieldsRead, scalarColumns: nextColumn - 1, freeColumns: freeColumns.length, numericBytes: count * 8 }) };
+    return { encode, recycle, reset, stamp, mounts, diagnostic, status: () => ({ version: scalarLanes ? 4 : 3, projection: presentationOnly ? "presentation-v1" : "compatibility", numericCache, retained, scalarLanes, numericLayouts: numericLayouts.size, generation, nodes: nodes.size, keys: keys.size, buffers: pool.length, fieldsRead, scalarColumns: nextColumn - 1, freeColumns: freeColumns.length, numericBytes: count * 8, ...immutableReach ? { immutableReach: { epoch: reachEpoch, hits: reachHits, builds: reachBuilds, nodesBuilt: reachNodes } } : {} }) };
   }
   function decoder({ programs = false } = {}) {
     const programsCache = programs ? new ViewPrograms() : void 0;
@@ -19212,8 +19267,8 @@ var VFEngine;
       }
     }
     function snapshot() {
-      const engine = world(), retained = transport === "retained-v1" || transport === "lanes-v1" || transport === "packed-v1", retainContainers = retained || transport.startsWith("legacy") && !freshPublication;
-      wire ??= (transport.startsWith("legacy") ? libraries.VFFrameWire : libraries.VFEngine.FramePacket).encoder({ omitUndefined: true, presentationOnly: ["projection-v1", "numeric-v1", "retained-v1", "lanes-v1", "packed-v1"].includes(transport), numericCache: transport === "numeric-v1" || retained, retained, scalarLanes: transport === "lanes-v1" || transport === "packed-v1", lazyRecords: transport !== "legacy-eager", compactBuffers: retainContainers });
+      const engine = world(), packed = transport === "packed-v1" || transport === "islands-v1", retained = transport === "retained-v1" || transport === "lanes-v1" || packed, retainContainers = retained || transport.startsWith("legacy") && !freshPublication;
+      wire ??= (transport.startsWith("legacy") ? libraries.VFFrameWire : libraries.VFEngine.FramePacket).encoder({ omitUndefined: true, presentationOnly: ["projection-v1", "numeric-v1", "retained-v1", "lanes-v1", "packed-v1", "islands-v1"].includes(transport), numericCache: transport === "numeric-v1" || retained, retained, scalarLanes: transport === "lanes-v1" || packed, lazyRecords: transport !== "legacy-eager", compactBuffers: retainContainers, immutableReach: transport === "islands-v1" });
       const state = engine.state();
       for (const key of Object.keys(view)) if (!["physics", "execution", "presentation"].includes(key) && !Object.hasOwn(state, key)) delete view[key];
       for (const [key, value] of Object.entries(state)) if (!["camera", "selected", "mode", "paused"].includes(key)) view[key] = value;
@@ -19240,10 +19295,10 @@ var VFEngine;
       for (const id of eventSeen) if (!recent.has(id) && !critical.has(id)) eventSeen.delete(id);
       presentation.committed = Array.from(critical.values(), (row) => row.event);
       const published = retainContainers ? publicationCache.publish(presentation) : presentation;
-      if (transport === "packed-v1") published.projectiles = trajectoryWriter.write(presentation.projectiles);
+      if (packed) published.projectiles = trajectoryWriter.write(presentation.projectiles);
       view.presentation = published;
       const encodeAt = performance.now(), frame = wire.encode(view), encodedAt = performance.now();
-      frame.metadata = { reset, eventSerial, damage: presentation.damage, publication: { readMs: encodeAt - readAt, encodeMs: encodedAt - encodeAt }, transport: { ...wire.status(), containerStorage: retainContainers ? "retained" : "fresh", recordsCreated: frame.packet.created?.length, recordsRemoved: frame.packet.removed?.length, ...transport === "packed-v1" ? { trajectory: trajectoryWriter.status() } : {}, numericBytes: frame.packet.count * 8, transferredBytes: frame.transfer.reduce((n, b) => n + b.byteLength, 0) }, sounds: sounds.splice(0) };
+      frame.metadata = { reset, eventSerial, damage: presentation.damage, publication: { readMs: encodeAt - readAt, encodeMs: encodedAt - encodeAt }, transport: { ...wire.status(), containerStorage: retainContainers ? "retained" : "fresh", recordsCreated: frame.packet.created?.length, recordsRemoved: frame.packet.removed?.length, ...packed ? { trajectory: trajectoryWriter.status() } : {}, numericBytes: frame.packet.count * 8, transferredBytes: frame.transfer.reduce((n, b) => n + b.byteLength, 0) }, sounds: sounds.splice(0) };
       return frame;
     }
     function publish() {
@@ -19298,7 +19353,7 @@ var VFEngine;
         if (initialized) throw Error("Simulation is already initialized.");
         initialized = true;
         const host = libraries.VFSimulationHost.create(args[0]), requested = new URLSearchParams(host.search).get("transport");
-        transport = ["legacy-eager", "projection-v1", "numeric-v1", "retained-v1", "lanes-v1", "packed-v1"].includes(requested || "") ? requested : ["packet", "packet-v2", "packet-v3"].includes(requested || "") ? "packet-v3" : "legacy";
+        transport = ["legacy-eager", "projection-v1", "numeric-v1", "retained-v1", "lanes-v1", "packed-v1", "islands-v1"].includes(requested || "") ? requested : ["packet", "packet-v2", "packet-v3"].includes(requested || "") ? "packet-v3" : "legacy";
         freshPublication = new URLSearchParams(host.search).get("publication") === "fresh";
         host.view = (name, args2) => {
           if (name === "queueFleetFailure") rememberEvent(args2[0]);

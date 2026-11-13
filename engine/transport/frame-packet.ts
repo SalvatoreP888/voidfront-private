@@ -15,7 +15,7 @@ interface Row {
  fixed?:readonly string[];
  lanes?:NumericRecord;lanesInitialized?:boolean;
  revision:unknown; seen:number; refs:number;
- entriesSignature?:string;edges:Map<string,Row>;bytes?:ArrayLike<number>;
+ entriesSignature?:string;edges:Map<string,number>;bytes?:ArrayLike<number>;
  layout?:{keys:readonly string[];codes:number[];values:unknown[];present:boolean[];columns:number[];numeric?:Float64Array;types?:Uint8Array;children?:(Row|undefined)[]};
  bindings:number[];
  spareColumns?:Map<string,number>;
@@ -24,6 +24,7 @@ interface Row {
  sourceGeneration?:unknown;
  stamped?:boolean; stamp?:unknown; nextStamp?:unknown; refresh?:boolean;
  queuedFrame?:number; refreshedFrame?:number;
+ immutableEntry?:boolean;immutableMember?:boolean;reachVisit?:number;
 }
 export interface FramePacket {
  version:2|3|4; generation:number; frame:number; root:number;
@@ -49,19 +50,22 @@ function fields(object:Source,presentationOnly:boolean){
  return Object.keys(object);
 }
 const own=(object:object,key:string)=>Object.prototype.hasOwnProperty.call(object,key);
-export function encoder({omitUndefined=false,generation=1,presentationOnly=false,numericCache=false,retained=false,scalarLanes=false}: {omitUndefined?:boolean;generation?:number;presentationOnly?:boolean;numericCache?:boolean;retained?:boolean;scalarLanes?:boolean}={}){
+export function encoder({omitUndefined=false,generation=1,presentationOnly=false,numericCache=false,retained=false,scalarLanes=false,immutableReach=false}: {omitUndefined?:boolean;generation?:number;presentationOnly?:boolean;numericCache?:boolean;retained?:boolean;scalarLanes?:boolean;immutableReach?:boolean}={}){
  let identities=new WeakMap<object,Row>(),nodes=new Map<number,Row>(),next=1,frame=0,keySerial=0,rootId=0,nextColumn=1,lastBytes=32768;
  const keys=new Map<string,number>(),pool:ArrayBuffer[]=[],work:Row[]=[];
- const noEdges=new Map<string,Row>(),noBindings:number[]=[];
+ const noEdges=new Map<string,number>(),noBindings:number[]=[];
  const numericLayouts=new NumericLayouts();
  const dynamic:Row[]=[],pendingStamps=new Set<Row>(),reach:Row[]=[];let graphChanged=true;
+ let reachEpoch=0,reachSerial=0,reachHits=0,reachBuilds=0,reachNodes=0;
+ let immutableClosures=new WeakMap<Row,{epoch:number;rows:Row[];boundary:Row[]}>();
+ const reachScratch:Row[]=[];
  let stamps=new WeakMap<object,unknown>();
  let mountPrograms=new WeakMap<object,{input:readonly number[];slots:readonly number[]}>();
  let created:unknown[][]=[],sets:unknown[][]=[],deleted:number[][]=[],removed:number[]=[],dictionary:[number,string][]=[],transfers:ArrayBuffer[]=[],bindings:[number,number,number][]=[];
  const freeColumns:number[]=[],retiredColumns:number[]=[];
  let buffer=new ArrayBuffer(32768),numbers=new Float64Array(buffer),count=0,fieldsRead=0;
  function recycle(value:ArrayBuffer){if(value instanceof ArrayBuffer&&value.byteLength&&pool.length<3)pool.push(value);}
- function reset(){identities=new WeakMap();nodes=new Map();stamps=new WeakMap();mountPrograms=new WeakMap();numericLayouts.reset();next=1;frame=0;keySerial=0;rootId=0;nextColumn=1;lastBytes=32768;freeColumns.length=0;retiredColumns.length=0;keys.clear();pool.length=0;work.length=0;dynamic.length=0;reach.length=0;pendingStamps.clear();graphChanged=true;created=[];sets=[];deleted=[];removed=[];dictionary=[];transfers=[];bindings=[];buffer=new ArrayBuffer(0);numbers=new Float64Array(buffer);count=0;fieldsRead=0;generation++;}
+ function reset(){identities=new WeakMap();nodes=new Map();stamps=new WeakMap();mountPrograms=new WeakMap();numericLayouts.reset();immutableClosures=new WeakMap();reachEpoch=reachSerial=reachHits=reachBuilds=reachNodes=0;reachScratch.length=0;next=1;frame=0;keySerial=0;rootId=0;nextColumn=1;lastBytes=32768;freeColumns.length=0;retiredColumns.length=0;keys.clear();pool.length=0;work.length=0;dynamic.length=0;reach.length=0;pendingStamps.clear();graphChanged=true;created=[];sets=[];deleted=[];removed=[];dictionary=[];transfers=[];bindings=[];buffer=new ArrayBuffer(0);numbers=new Float64Array(buffer);count=0;fieldsRead=0;generation++;}
  function mounts(source:unknown[],slots:readonly number[]|null){
   if(slots===null){mountPrograms.delete(source);const row=identities.get(source);if(row){row.shell=false;row.shellSlots=undefined;row.shellValues=undefined;row.shellPresent=undefined;row.shellChanged=true;}return;}
   if(!Array.isArray(source)||slots.some((index,i)=>!Number.isSafeInteger(index)||index<0||index>=source.length||i>0&&index<=(slots[i-1] as number)))throw Error('Invalid presentation mount schema.');
@@ -77,9 +81,9 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
   numbers[count++]=column;numbers[count++]=value;return column;
  }
  function reserve(size:number){if(count+size>numbers.length){const larger=new Float64Array(Math.max(count+size,4096,numbers.length*2));larger.set(numbers.subarray(0,count));buffer=larger.buffer;numbers=larger;}}
- function release(row:Row|undefined){if(!row?.live)return;row.refs--;graphChanged=true;if(!retained&&row.stable&&row.refs===0){row.live=false;nodes.delete(row.id);removed.push(row.id);for(const column of row.bindings)retiredColumns.push(column);for(const child of row.edges.values())release(child);}}
- function edge(row:Row,k:string,id:number){const old=row.edges.get(k);if(old?.id===id)return;graphChanged=true;const child=nodes.get(id) as Row;child.refs++;if(row.edges===noEdges)row.edges=new Map();row.edges.set(k,child);if(old!==undefined)release(old);}
- function clearEdge(row:Row,k:string){const old=row.edges.get(k);if(old!==undefined){graphChanged=true;row.edges.delete(k);release(old);}}
+ function release(id:number){const row=nodes.get(id);if(!row)return;row.refs--;graphChanged=true;if(!retained&&row.stable&&row.refs===0){row.live=false;nodes.delete(id);removed.push(id);for(const column of row.bindings)retiredColumns.push(column);for(const child of row.edges.values())release(child);}}
+ function edge(row:Row,k:string,id:number){const old=row.edges.get(k);if(old===id)return;graphChanged=true;if(immutableReach&&row.immutableMember)reachEpoch++;const child=nodes.get(id);if(child){child.refs++;if(immutableReach&&child.stable&&stableKeys.has(k))child.immutableEntry=true;}if(row.edges===noEdges)row.edges=new Map();row.edges.set(k,id);if(old!==undefined)release(old);}
+ function clearEdge(row:Row,k:string){const old=row.edges.get(k);if(old!==undefined){graphChanged=true;if(immutableReach&&row.immutableMember)reachEpoch++;row.edges.delete(k);release(old);}}
  function reference(value:object,stable=false,refresh=false):number{
   const refreshDescendants=refresh;
   const sourceGeneration=(value as Source)._gen??(value as Source)._impactId;
@@ -101,7 +105,7 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
  function shellUnchanged(row:Row){
   if(!row.shell||!row.seen||row.shellChanged||row.source.length!==row.shellLength)return false;
   const slots=row.shellSlots as readonly number[];
-  for(let i=0;i<slots.length;i++){const k=String(slots[i]),value=row.source[k],link=row.edges.get(k),child=link?.live?link:undefined;if(!Object.is(value,row.shellValues?.[i])||own(row.source,k)!==row.shellPresent?.[i]||value&&typeof value==='object'&&child?.sourceGeneration!==((value as Source)._gen??(value as Source)._impactId))return false;}
+  for(let i=0;i<slots.length;i++){const k=String(slots[i]),value=row.source[k],child=nodes.get(row.edges.get(k) as number);if(!Object.is(value,row.shellValues?.[i])||own(row.source,k)!==row.shellPresent?.[i]||value&&typeof value==='object'&&child?.sourceGeneration!==((value as Source)._gen??(value as Source)._impactId))return false;}
   return true;
  }
  function visit(row:Row,refresh=false,refreshDescendants=refresh):number {
@@ -109,7 +113,7 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
   if(row.seen===frame&&(!refresh||row.refreshedFrame===frame))return row.id;
   // The blueprint lists every writable weapon slot, including inactive ones.
   // Unregistered arrays use the general path: occupancy is not a schema.
-  if(!refresh&&shellUnchanged(row)){row.seen=frame;if(!retained)for(const child of row.edges.values())if(child.live)reference(child.source);return row.id;}
+  if(!refresh&&shellUnchanged(row)){row.seen=frame;if(!retained)for(const id of row.edges.values()){const child=nodes.get(id);if(child)reference(child.source);}return row.id;}
   // Static graph edges own their descendants. No per-frame immutable walk.
   if(row.stable&&row.seen&&!refresh)return row.id;
   if(row.volume&&row.revision===row.source.version){row.seen=frame;return row.id;}
@@ -217,27 +221,38 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
     // neither another identity lookup nor a second visit of their child.
     if(retained&&same&&!refresh)continue;
     const id=same?visit(cached as Row,refresh&&!stableKeys.has(k)):reference(v,stable,refresh&&!stableKeys.has(k)),previousId=row.edges.get(k);edge(row,k,id);if(layout.children)layout.children[slot]=nodes.get(id);
-    if(previous!==v||!present||previousId?.id!==id){sets.push([row.id,code,['r',id]]);layout.values[slot]=v;layout.present[slot]=true;}
+    if(previous!==v||!present||previousId!==id){sets.push([row.id,code,['r',id]]);layout.values[slot]=v;layout.present[slot]=true;}
    }else{
     if(!Object.is(previous,v)||!present){if(previous&&typeof previous==='object')clearEdge(row,k);if(typeof v==='number'&&!row.stable)layout.columns[slot]=numeric(row,code,v,layout.columns[slot]);else sets.push([row.id,code,v===undefined?['u']:v]);layout.values[slot]=v;layout.present[slot]=true;}
    }
   }
  }
+ function immutableClosure(root:Row){
+  const cached=immutableClosures.get(root);if(cached?.epoch===reachEpoch){reachHits++;return cached;}
+  const rows:Row[]=[],boundary:Row[]=[],serial=++reachSerial;reachScratch.length=0;reachScratch.push(root);
+  for(let i=0;i<reachScratch.length;i++){
+   const row=reachScratch[i] as Row;if(row.reachVisit===serial)continue;row.reachVisit=serial;
+   if(!row.stable){boundary.push(row);continue;}
+   row.immutableMember=true;rows.push(row);
+   for(const id of row.edges.values()){const child=nodes.get(id);if(child&&child.reachVisit!==serial)reachScratch.push(child);}
+  }
+  reachScratch.length=0;const result={epoch:reachEpoch,rows,boundary};immutableClosures.set(root,result);reachBuilds++;reachNodes+=rows.length;return result;
+ }
  function collect(){
   if(!graphChanged)return;
-  reach.length=0;const root=nodes.get(rootId);if(root){root.marked=frame;reach.push(root);}
-  // Links already own child records. Mark on enqueue so shared assets and
-  // actor cycles enter the reusable traversal queue only once per collection.
-  for(let index=0;index<reach.length;index++)for(const child of (reach[index] as Row).edges.values())if(child.live&&child.marked!==frame){child.marked=frame;reach.push(child);}
+  reach.length=0;const root=nodes.get(rootId);if(root)reach.push(root);
+  for(let index=0;index<reach.length;index++){const row=reach[index] as Row;if(row.marked===frame)continue;
+   if(immutableReach&&row.immutableEntry&&row.stable&&row.edges.size){const closure=immutableClosure(row);for(const member of closure.rows)member.marked=frame;for(const child of closure.boundary)if(child.marked!==frame)reach.push(child);continue;}
+   row.marked=frame;for(const id of row.edges.values()){const child=nodes.get(id);if(child&&child.marked!==frame)reach.push(child);}}
   const dead:Row[]=[];for(const row of nodes.values())if(row.marked!==frame)dead.push(row);
   for(const row of dead){row.live=false;nodes.delete(row.id);if(identities.get(row.source)===row)identities.delete(row.source);removed.push(row.id);for(const column of row.bindings)retiredColumns.push(column);}
-  for(const row of dead)for(const child of row.edges.values())if(child.live)child.refs--;
+  for(const row of dead)for(const id of row.edges.values()){const child=nodes.get(id);if(child)child.refs--;}
   reach.length=0;graphChanged=false;
  }
  function encode(object:object){
   frame++;created=[];sets=[];deleted=[];removed=[];dictionary=[];transfers=[];bindings=[];count=0;fieldsRead=0;work.length=0;
   buffer=pool.pop()??new ArrayBuffer(lastBytes);if(buffer.byteLength>Math.max(131072,lastBytes*4))buffer=new ArrayBuffer(lastBytes);numbers=new Float64Array(buffer);
-  const id=reference(object);if(rootId!==id){graphChanged=true;(nodes.get(id) as Row).refs++;if(rootId)release(nodes.get(rootId));rootId=id;}
+  const id=reference(object);if(rootId!==id){graphChanged=true;(nodes.get(id) as Row).refs++;if(rootId)release(rootId);rootId=id;}
   // Index traversal also sees records discovered by a preceding scan. There
   // is no recursion on the steady-state publication path.
   if(retained){
@@ -258,7 +273,7 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
   return{packet,transfer:[buffer,...transfers]};
  }
  function diagnostic(){const groups=new Map<string,{count:number;fields:number;example:string[]}>();for(const row of retained?[...nodes.values()].filter(row=>row.scannedFrame===frame):work){const keys=row.layout?.keys||[],shape=row.kind+':'+keys.slice(0,8).join(','),g=groups.get(shape)||{count:0,fields:0,example:keys.slice(0,30)};g.count++;g.fields+=keys.length;groups.set(shape,g);}return [...groups].map(([shape,row])=>({shape,...row})).sort((a,b)=>b.fields-a.fields).slice(0,30);}
- return{encode,recycle,reset,stamp,mounts,diagnostic,status:()=>({version:scalarLanes?4:3,projection:presentationOnly?'presentation-v1':'compatibility',numericCache,retained,scalarLanes,numericLayouts:numericLayouts.size,generation,nodes:nodes.size,keys:keys.size,buffers:pool.length,fieldsRead,scalarColumns:nextColumn-1,freeColumns:freeColumns.length,numericBytes:count*8})};
+ return{encode,recycle,reset,stamp,mounts,diagnostic,status:()=>({version:scalarLanes?4:3,projection:presentationOnly?'presentation-v1':'compatibility',numericCache,retained,scalarLanes,numericLayouts:numericLayouts.size,generation,nodes:nodes.size,keys:keys.size,buffers:pool.length,fieldsRead,scalarColumns:nextColumn-1,freeColumns:freeColumns.length,numericBytes:count*8,...(immutableReach?{immutableReach:{epoch:reachEpoch,hits:reachHits,builds:reachBuilds,nodesBuilt:reachNodes}}:{})})};
 }
 export function decoder({programs=false}:{programs?:boolean}={}){
  const programsCache=programs?new ViewPrograms():undefined;
