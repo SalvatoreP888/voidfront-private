@@ -10,6 +10,12 @@
   formats, solver, gameplay and default legacy transport unchanged.
 - Verify the historical packet contracts and differential decoded views, plus
   live worker saves and complete rendered images before performance comparison.
+- Remove unused collection allocations in the default legacy publisher. Keep
+  its wire bytes identical to the preceding source across 1,000 churn snapshots
+  and reset, with an eager-storage control selectable for paired measurements.
+- Avoid empty layouts and redundant scalar caches in numeric lanes; share empty
+  edge/binding storage until a record needs it. Record catch-up publication
+  separately from steady publication in the new declared benchmark method.
 
 ## 2026-11-13 — Retained publication investigation (VF-076)
 

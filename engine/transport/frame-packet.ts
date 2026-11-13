@@ -14,7 +14,7 @@ interface Row {
  fixed?:readonly string[];
  lanes?:NumericRecord;lanesInitialized?:boolean;
  revision:unknown; seen:number; refs:number;
- fields:Map<string,unknown>; edges:Map<string,number>; bytes?:ArrayLike<number>;
+ entriesSignature?:string;edges:Map<string,number>;bytes?:ArrayLike<number>;
  layout?:{keys:readonly string[];codes:number[];values:unknown[];present:boolean[];columns:number[];numeric?:Float64Array;types?:Uint8Array;children?:(Row|undefined)[]};
  bindings:number[];
  spareColumns?:Map<string,number>;
@@ -51,6 +51,7 @@ const own=(object:object,key:string)=>Object.prototype.hasOwnProperty.call(objec
 export function encoder({omitUndefined=false,generation=1,presentationOnly=false,numericCache=false,retained=false,scalarLanes=false}: {omitUndefined?:boolean;generation?:number;presentationOnly?:boolean;numericCache?:boolean;retained?:boolean;scalarLanes?:boolean}={}){
  let identities=new WeakMap<object,Row>(),nodes=new Map<number,Row>(),next=1,frame=0,keySerial=0,rootId=0,nextColumn=1,lastBytes=32768;
  const keys=new Map<string,number>(),pool:ArrayBuffer[]=[],work:Row[]=[];
+ const noEdges=new Map<string,number>(),noBindings:number[]=[];
  const numericLayouts=new NumericLayouts();
  const dynamic:Row[]=[],pendingStamps=new Set<Row>(),reach:Row[]=[];let graphChanged=true;
  let stamps=new WeakMap<object,unknown>();
@@ -70,13 +71,13 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
  function stamp(object:object,revision:unknown){stamps.set(object,revision);const row=identities.get(object);if(row){row.stamped=true;row.stable=retained?!row.volume:true;row.nextStamp=revision;if(retained&&!Object.is(row.stamp,revision))pendingStamps.add(row);}}
  function key(k:string){if(/^(0|[1-9]\d*)$/.test(k))return-Number(k)-1;let id=keys.get(k);if(id===undefined){id=++keySerial;keys.set(k,id);dictionary.push([id,k]);}return id;}
  function numeric(row:Row,k:string|number,value:number,column=0){
-  if(!column){column=freeColumns.pop()??nextColumn++;bindings.push([column,row.id,typeof k==='number'?k:key(k)]);row.bindings.push(column);}
+  if(!column){column=freeColumns.pop()??nextColumn++;bindings.push([column,row.id,typeof k==='number'?k:key(k)]);if(row.bindings===noBindings)row.bindings=[];row.bindings.push(column);}
   reserve(2);
   numbers[count++]=column;numbers[count++]=value;return column;
  }
  function reserve(size:number){if(count+size>numbers.length){const larger=new Float64Array(Math.max(count+size,4096,numbers.length*2));larger.set(numbers.subarray(0,count));buffer=larger.buffer;numbers=larger;}}
  function release(id:number){const row=nodes.get(id);if(!row)return;row.refs--;graphChanged=true;if(!retained&&row.stable&&row.refs===0){row.live=false;nodes.delete(id);removed.push(id);for(const column of row.bindings)retiredColumns.push(column);for(const child of row.edges.values())release(child);}}
- function edge(row:Row,k:string,id:number){const old=row.edges.get(k);if(old===id)return;graphChanged=true;const child=nodes.get(id);if(child)child.refs++;row.edges.set(k,id);if(old!==undefined)release(old);}
+ function edge(row:Row,k:string,id:number){const old=row.edges.get(k);if(old===id)return;graphChanged=true;const child=nodes.get(id);if(child)child.refs++;if(row.edges===noEdges)row.edges=new Map();row.edges.set(k,id);if(old!==undefined)release(old);}
  function clearEdge(row:Row,k:string){const old=row.edges.get(k);if(old!==undefined){graphChanged=true;row.edges.delete(k);release(old);}}
  function reference(value:object,stable=false,refresh=false):number{
   const refreshDescendants=refresh;
@@ -86,7 +87,7 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
    const source=value as Source,kind=ArrayBuffer.isView(value)?value.constructor.name:Array.isArray(value)?'array':value instanceof Map?'map':value instanceof Set?'set':'object';
    const volume=!!source.top&&!!source.hp&&!!source.mat&&Number.isFinite(source.version);
    const program=mountPrograms.get(value);
-   const stamped=stamps.has(value);row={id:next++,source,kind,live:true,stable:(stable||stamped)&&!volume,volume,revision:undefined,seen:0,refs:0,fields:new Map(),edges:new Map(),shell:kind==='array'&&!!program,shellSlots:program?.slots,shellLength:source.length as number,sourceGeneration,stamped,nextStamp:stamps.get(value),bindings:[]};
+   const stamped=stamps.has(value);row={id:next++,source,kind,live:true,stable:(stable||stamped)&&!volume,volume,revision:undefined,seen:0,refs:0,edges:noEdges,shell:kind==='array'&&!!program,shellSlots:program?.slots,shellLength:source.length as number,sourceGeneration,stamped,nextStamp:stamps.get(value),bindings:noBindings};
    identities.set(value,row);nodes.set(row.id,row);graphChanged=true;if(retained&&!row.stable)dynamic.push(row);
    if(typed[kind]){
     const array=value as unknown as {slice():ArrayLike<number>&{buffer:ArrayBuffer};length:number};
@@ -164,15 +165,16 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
    if(row.kind==='map')for(const [k,v]of object as unknown as Map<unknown,unknown>){entries.push([value(k,row,'k'+index,row.stable,refresh),value(v,row,'v'+index,row.stable,refresh)]);index++;}
    else for(const v of object as unknown as Set<unknown>){entries.push(value(v,row,'v'+index,row.stable,refresh));index++;}
    for(const k of row.edges.keys())if(Number(k.slice(1))>=index)clearEdge(row,k);
-   const signature=JSON.stringify(entries);if(row.fields.get('entries')!==signature){sets.push([row.id,0,entries]);row.fields.set('entries',signature);}return;
+   const signature=JSON.stringify(entries);if(row.entriesSignature!==signature){sets.push([row.id,0,entries]);row.entriesSignature=signature;}return;
   }
   let properties=row.fixed||fields(object,presentationOnly);if(row.kind==='array'){if(row.fixed)properties=[...properties];(properties as string[]).push('length');}
   if(scalarLanes&&!row.lanesInitialized){row.lanesInitialized=true;if(!row.stable)row.lanes=numericLayouts.create(object,properties,key,ignored);}
   if(row.lanes){scanLanes(row,!!refresh);properties=properties.filter(k=>!row.lanes?.fields.has(k));}
+  if(row.lanes&&!properties.length&&(!row.layout||!row.layout.keys.length))return;
   let layout=row.layout;
   if(!layout||layout.keys.length!==properties.length||properties.some((k,i)=>k!==layout?.keys[i])){
    const previous=layout,old=new Map(previous?.keys.map((k,i)=>[k,i]));
-   const hot=numericCache&&(!retained||!row.stable);
+   const hot=numericCache&&(!retained||!row.stable)&&!row.lanes;
    layout={keys:properties,codes:properties.map(key),values:new Array(properties.length),present:new Array(properties.length).fill(false),columns:row.stable?[]:new Array(properties.length).fill(0),numeric:hot?new Float64Array(properties.length):undefined,types:hot?new Uint8Array(properties.length):undefined,children:retained?new Array(properties.length):undefined};
    for(let i=0;i<properties.length;i++){const k=properties[i] as string,prior=old.get(k);if(prior!==undefined&&previous){layout.values[i]=previous.values[prior];layout.present[i]=previous.present[prior] as boolean;if(layout.children)layout.children[i]=previous.children?.[prior];if(layout.numeric&&layout.types&&previous.numeric&&previous.types){layout.numeric[i]=previous.numeric[prior] as number;layout.types[i]=previous.types[prior] as number;}else if(previous.types?.[prior]===1)layout.values[i]=previous.numeric?.[prior];if(!row.stable)layout.columns[i]=previous.columns[prior]||0;}else if(!row.stable)layout.columns[i]=row.spareColumns?.get(k)||0;}
    if(previous)for(let i=0;i<previous.keys.length;i++){const k=previous.keys[i] as string;if(k!=='length'&&!own(object,k)){deleted.push([row.id,key(k)]);clearEdge(row,k);const column=previous.columns[i];if(column)(row.spareColumns??=new Map()).set(k,column);}}

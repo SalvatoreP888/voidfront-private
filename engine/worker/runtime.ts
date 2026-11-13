@@ -22,7 +22,7 @@ export function workerMain(port:WorkerPort=globalThis as unknown as WorkerPort,l
  const world=()=>{if(!core)throw Error('Simulation has not initialized.');return core;};
  function rememberEvent(event:unknown){if(record(event)&&event.id&&!eventSeen.has(event.id)){eventSeen.add(event.id);critical.set(event.id,{serial:++eventSerial,event});}}
  function snapshot():EncodedFrame {
-  const engine=world(),retained=transport==='retained-v1'||transport==='lanes-v1';wire??=(transport==='legacy'?libraries.VFFrameWire:libraries.VFEngine.FramePacket).encoder({omitUndefined:true,presentationOnly:['projection-v1','numeric-v1','retained-v1','lanes-v1'].includes(transport),numericCache:transport==='numeric-v1'||retained,retained,scalarLanes:transport==='lanes-v1'});
+  const engine=world(),retained=transport==='retained-v1'||transport==='lanes-v1';wire??=(transport.startsWith('legacy')?libraries.VFFrameWire:libraries.VFEngine.FramePacket).encoder({omitUndefined:true,presentationOnly:['projection-v1','numeric-v1','retained-v1','lanes-v1'].includes(transport),numericCache:transport==='numeric-v1'||retained,retained,scalarLanes:transport==='lanes-v1',lazyRecords:transport!=='legacy-eager'});
   const state=engine.state();
   // A rules/load replacement can omit optional state from the preceding
   // world. The published root owns no authority and must drop those aliases.
@@ -61,7 +61,7 @@ export function workerMain(port:WorkerPort=globalThis as unknown as WorkerPort,l
   if(method==='initialize'){
    if(initialized)throw Error('Simulation is already initialized.');initialized=true;
    const host=libraries.VFSimulationHost.create(args[0]),requested=new URLSearchParams(host.search).get('transport');
-   transport=['projection-v1','numeric-v1','retained-v1','lanes-v1'].includes(requested||'')?requested as string:['packet','packet-v2','packet-v3'].includes(requested||'')?'packet-v3':'legacy';
+   transport=['legacy-eager','projection-v1','numeric-v1','retained-v1','lanes-v1'].includes(requested||'')?requested as string:['packet','packet-v2','packet-v3'].includes(requested||'')?'packet-v3':'legacy';
    host.view=(name,args)=>{if(name==='queueFleetFailure')rememberEvent(args[0]);};
    host.sound=event=>{if(!record(event))throw Error('Invalid presentation sound.');if(sounds.length===512)sounds.shift();sounds.push({...event,serial:++soundSerial});};
    core=libraries.VFSimulationCore.create(host);await core.ready;

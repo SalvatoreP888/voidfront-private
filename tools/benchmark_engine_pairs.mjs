@@ -8,17 +8,18 @@ import {launchBrowser,openAppPage,gotoApp,waitAppReady,resolveBaseUrl} from './h
 import {prepareFleetBattle} from './fleet_warfare_fixture.mjs';
 import {ENGINE_ORACLE,sourceManifest,summary,sha256,verifyOracle} from './engine_evidence.mjs';
 const out=process.env.VF_EVIDENCE_DIR||'_scratch/vf074/paired',size=Number(process.env.VF_FLEET_SHIPS||1024),runs=Number(process.env.VF_PAIR_RUNS||5),ticks=Number(process.env.VF_PAIR_TICKS||60),tolerance=Number(process.env.VF_CALIB_TOLERANCE||.18);
+const method=process.env.VF_PAIR_METHOD||'steady-v2';if(!['backlog-v1','steady-v2'].includes(method))throw Error('Choose backlog-v1 or steady-v2 publication measurement.');
 if(!Number.isInteger(runs)||runs<5||!Number.isInteger(ticks)||ticks<30||!Number.isFinite(tolerance)||tolerance<0||tolerance>1)throw Error('At least five pairs and thirty paid ticks are required; calibration tolerance must be in [0,1].');
 fs.mkdirSync(out,{recursive:true});
 const frozen=verifyOracle(path.resolve('_scratch/vf074/oracle'));
 const server=createStaticServer({root:path.resolve('_scratch/vf074/oracle/modular')});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const {browser,args}=await launchBrowser([],{protocolTimeout:600000});
-const report={oracle:ENGINE_ORACLE,provenance:sourceManifest(),size,runs,ticks,browser:await browser.version(),args,instrumented:false,method:'One fresh game page and one worker per arm; rotated/reversed order; bracketing fixed arithmetic calibration',label:'Fixed paid combat, includes ordered RPC/transfer/decode; no CPU profiler or display-FPS qualification',cases:[],orders:[],complete:false};
+const report={schema:2,oracle:ENGINE_ORACLE,provenance:sourceManifest(),size,runs,ticks,browser:await browser.version(),args,instrumented:false,publicationMethod:method,method:'One fresh game page and one worker per arm; rotated order with direction reversed after each complete rotation; bracketing fixed arithmetic calibration; steady-v2 records catch-up publication separately before continuous publication',label:'Fixed paid combat, includes ordered RPC/transfer/decode; no CPU profiler or display-FPS qualification',cases:[],orders:[],complete:false};
 const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
 const hash=v=>sha256(JSON.stringify(canonical(v))),persist=()=>fs.writeFileSync(path.join(out,'paired.json'),JSON.stringify(report,null,2)+'\n');
 const baselineURL=`http://127.0.0.1:${server.address().port}/`;
-const available=[['baseline',baselineURL,'legacy'],['packet',resolveBaseUrl(),'packet-v3'],['legacy',resolveBaseUrl(),'legacy'],['control',resolveBaseUrl(),'legacy'],['projection',resolveBaseUrl(),'projection-v1'],['numeric',resolveBaseUrl(),'numeric-v1'],['retained',resolveBaseUrl(),'retained-v1'],['lanes',resolveBaseUrl(),'lanes-v1']];
+const available=[['baseline',baselineURL,'legacy'],['packet',resolveBaseUrl(),'packet-v3'],['legacy',resolveBaseUrl(),'legacy'],['eager',resolveBaseUrl(),'legacy-eager'],['control',resolveBaseUrl(),'legacy'],['projection',resolveBaseUrl(),'projection-v1'],['numeric',resolveBaseUrl(),'numeric-v1'],['retained',resolveBaseUrl(),'retained-v1'],['lanes',resolveBaseUrl(),'lanes-v1']];
 const requested=(process.env.VF_PAIR_CASES||'baseline,packet').split(',');
 assert(requested.length>=2&&new Set(requested).size===requested.length&&requested.every(name=>available.some(row=>row[0]===name)),'Choose at least two unique known comparison arms.');
 const arms=available.filter(([name])=>requested.includes(name));
@@ -62,17 +63,21 @@ try{
     const workerClient=page.workers()[0].client,mainClient=await page.createCDPSession();
     await mainClient.send('HeapProfiler.collectGarbage');await workerClient.send('HeapProfiler.collectGarbage');
     const workerHeapBefore=await workerClient.send('Runtime.getHeapUsage');
-    const result=await page.evaluate(async ticks=>{
+    const result=await page.evaluate(async({ticks,method})=>{
      const w=__pairedWorker,step=[],publication=[],combined=[],encodes=[];
      const calibrate=()=>{let a=1;const at=performance.now();for(let i=0;i<3e6;i++)a=a*1.0000001+1e-9;return{ms:performance.now()-at,sink:a};};
      calibrate();const before=calibrate();
      for(let i=0;i<ticks;i++){const at=performance.now();await w.advance(1);step.push(performance.now()-at);}
+     // A simulation-only window leaves the publisher behind by `ticks`.
+     // Preserve its catch-up cost, rather than silently treating that first
+     // large graph replacement as a steady per-tick publication sample.
+     let catchup=null;if(method==='steady-v2'){const at=performance.now();await w.snapshot();catchup={roundTripMs:performance.now()-at,publication:w.metadata?.publication,transport:w.metadata?.transport};}
      for(let i=0;i<16;i++){const at=performance.now();await w.advance(1);const publishedAt=performance.now();await w.snapshot();publication.push(performance.now()-publishedAt);combined.push(performance.now()-at);if(w.metadata?.publication)encodes.push(w.metadata.publication);}
-     const after=calibrate();return{step,publication,combined,encodes,calibration:{before,after},save:await w.capture()};
-    },ticks);
-    await workerClient.send('HeapProfiler.collectGarbage');const workerHeapAfter=await workerClient.send('Runtime.getHeapUsage');
+     const after=calibrate();return{step,publication,combined,encodes,catchup,calibration:{before,after},save:await w.capture()};
+    },{ticks,method});
+    await workerClient.send('HeapProfiler.collectGarbage');const workerHeapAfter=await workerClient.send('Runtime.getHeapUsage');await mainClient.send('HeapProfiler.collectGarbage');const mainHeapAfter=await mainClient.send('Runtime.getHeapUsage');
     const digest=hash(result.save);expected??=digest;assert.equal(digest,expected,'Every saved field, solver and RNG agree across all arms and replicates.');delete result.save;assert.deepEqual(errors,[]);
-    const row={pair,name,identity,workerHeapBefore,workerHeapAfter,sha256:digest,...result,stepMs:summary(result.step),publicationMs:summary(result.publication),combinedMs:summary(result.combined)};
+    const row={pair,name,identity,workerHeapBefore,workerHeapAfter,mainHeapAfter,memoryScope:'Main VM retains the paused source world and decoded view; not a whole-game presented memory qualification',sha256:digest,...result,stepMs:summary(result.step),publicationMs:summary(result.publication),combinedMs:summary(result.combined)};
     report.cases.push(row);persist();console.log(JSON.stringify({pair,name,stepMs:row.stepMs.median,publicationMs:row.publicationMs.median,combinedMs:row.combinedMs.median,calibration:row.calibration}));
     await page.evaluate(()=>__pairedWorker.close());
    }finally{await page.close();}

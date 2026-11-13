@@ -242,6 +242,7 @@ const engine = [
   node('publication-cache','tools/regress_publication_cache.cjs'),
   node('snapshot-replacement','tools/regress_snapshot_replacement.cjs'),
   node('legacy-health','tools/regress_legacy_health.cjs'),
+  node('legacy-storage','tools/regress_legacy_storage.cjs'),
   node('presentation-contract','tools/regress_presentation_contract.cjs'),
   node('presentation-fields','tools/regress_presentation_fields.cjs'),
   node('material-transport','tools/regress_material_transport.cjs'),

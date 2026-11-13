@@ -53,6 +53,10 @@ deletions use masks in reusable transfer storage. References and optional
 mixed-type fields retain the compatibility path. Large records use multiple
 32-slot blocks. Transport version 4 does not change combat rules or save format.
 This remains an experiment pending the same correctness and timing gates.
+The legacy implementation now allocates child/reference sets and value maps only
+when needed. A frozen-codec differential proves byte-identical packets, including
+material revisions and graph churn. `?transport=legacy-eager` retains the eager
+storage control for paired comparisons; it uses the same gameplay and wire data.
 Numeric transport storage is separately owned and recycled; simulation storage is never
 transferred. A generation reset invalidates published identities atomically.
 

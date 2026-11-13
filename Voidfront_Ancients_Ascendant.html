@@ -13863,6 +13863,7 @@ var VFEngine = (() => {
   function encoder({ omitUndefined = false, generation = 1, presentationOnly = false, numericCache = false, retained = false, scalarLanes = false } = {}) {
     let identities = /* @__PURE__ */ new WeakMap(), nodes = /* @__PURE__ */ new Map(), next = 1, frame = 0, keySerial = 0, rootId = 0, nextColumn = 1, lastBytes = 32768;
     const keys = /* @__PURE__ */ new Map(), pool = [], work = [];
+    const noEdges = /* @__PURE__ */ new Map(), noBindings = [];
     const numericLayouts = new NumericLayouts();
     const dynamic = [], pendingStamps = /* @__PURE__ */ new Set(), reach = [];
     let graphChanged = true;
@@ -13956,6 +13957,7 @@ var VFEngine = (() => {
       if (!column) {
         column = freeColumns.pop() ?? nextColumn++;
         bindings.push([column, row.id, typeof k === "number" ? k : key(k)]);
+        if (row.bindings === noBindings) row.bindings = [];
         row.bindings.push(column);
       }
       reserve(2);
@@ -13990,6 +13992,7 @@ var VFEngine = (() => {
       graphChanged = true;
       const child = nodes.get(id);
       if (child) child.refs++;
+      if (row.edges === noEdges) row.edges = /* @__PURE__ */ new Map();
       row.edges.set(k, id);
       if (old !== void 0) release(old);
     }
@@ -14011,7 +14014,7 @@ var VFEngine = (() => {
         const volume = !!source.top && !!source.hp && !!source.mat && Number.isFinite(source.version);
         const program = mountPrograms.get(value2);
         const stamped = stamps.has(value2);
-        row = { id: next++, source, kind, live: true, stable: (stable || stamped) && !volume, volume, revision: void 0, seen: 0, refs: 0, fields: /* @__PURE__ */ new Map(), edges: /* @__PURE__ */ new Map(), shell: kind === "array" && !!program, shellSlots: program?.slots, shellLength: source.length, sourceGeneration, stamped, nextStamp: stamps.get(value2), bindings: [] };
+        row = { id: next++, source, kind, live: true, stable: (stable || stamped) && !volume, volume, revision: void 0, seen: 0, refs: 0, edges: noEdges, shell: kind === "array" && !!program, shellSlots: program?.slots, shellLength: source.length, sourceGeneration, stamped, nextStamp: stamps.get(value2), bindings: noBindings };
         identities.set(value2, row);
         nodes.set(row.id, row);
         graphChanged = true;
@@ -14186,9 +14189,9 @@ var VFEngine = (() => {
         }
         for (const k of row.edges.keys()) if (Number(k.slice(1)) >= index) clearEdge(row, k);
         const signature = JSON.stringify(entries);
-        if (row.fields.get("entries") !== signature) {
+        if (row.entriesSignature !== signature) {
           sets.push([row.id, 0, entries]);
-          row.fields.set("entries", signature);
+          row.entriesSignature = signature;
         }
         return;
       }
@@ -14205,10 +14208,11 @@ var VFEngine = (() => {
         scanLanes(row, !!refresh);
         properties = properties.filter((k) => !row.lanes?.fields.has(k));
       }
+      if (row.lanes && !properties.length && (!row.layout || !row.layout.keys.length)) return;
       let layout = row.layout;
       if (!layout || layout.keys.length !== properties.length || properties.some((k, i) => k !== layout?.keys[i])) {
         const previous = layout, old = new Map(previous?.keys.map((k, i) => [k, i]));
-        const hot = numericCache && (!retained || !row.stable);
+        const hot = numericCache && (!retained || !row.stable) && !row.lanes;
         layout = { keys: properties, codes: properties.map(key), values: new Array(properties.length), present: new Array(properties.length).fill(false), columns: row.stable ? [] : new Array(properties.length).fill(0), numeric: hot ? new Float64Array(properties.length) : void 0, types: hot ? new Uint8Array(properties.length) : void 0, children: retained ? new Array(properties.length) : void 0 };
         for (let i = 0; i < properties.length; i++) {
           const k = properties[i], prior = old.get(k);
@@ -30514,7 +30518,7 @@ var VFEngine = (() => {
     }
     function snapshot() {
       const engine = world(), retained = transport === "retained-v1" || transport === "lanes-v1";
-      wire ??= (transport === "legacy" ? libraries.VFFrameWire : libraries.VFEngine.FramePacket).encoder({ omitUndefined: true, presentationOnly: ["projection-v1", "numeric-v1", "retained-v1", "lanes-v1"].includes(transport), numericCache: transport === "numeric-v1" || retained, retained, scalarLanes: transport === "lanes-v1" });
+      wire ??= (transport.startsWith("legacy") ? libraries.VFFrameWire : libraries.VFEngine.FramePacket).encoder({ omitUndefined: true, presentationOnly: ["projection-v1", "numeric-v1", "retained-v1", "lanes-v1"].includes(transport), numericCache: transport === "numeric-v1" || retained, retained, scalarLanes: transport === "lanes-v1", lazyRecords: transport !== "legacy-eager" });
       const state = engine.state();
       for (const key of Object.keys(view)) if (!["physics", "execution", "presentation"].includes(key) && !Object.hasOwn(state, key)) delete view[key];
       for (const [key, value] of Object.entries(state)) if (!["camera", "selected", "mode", "paused"].includes(key)) view[key] = value;
@@ -30595,7 +30599,7 @@ var VFEngine = (() => {
         if (initialized) throw Error("Simulation is already initialized.");
         initialized = true;
         const host = libraries.VFSimulationHost.create(args[0]), requested = new URLSearchParams(host.search).get("transport");
-        transport = ["projection-v1", "numeric-v1", "retained-v1", "lanes-v1"].includes(requested || "") ? requested : ["packet", "packet-v2", "packet-v3"].includes(requested || "") ? "packet-v3" : "legacy";
+        transport = ["legacy-eager", "projection-v1", "numeric-v1", "retained-v1", "lanes-v1"].includes(requested || "") ? requested : ["packet", "packet-v2", "packet-v3"].includes(requested || "") ? "packet-v3" : "legacy";
         host.view = (name, args2) => {
           if (name === "queueFleetFailure") rememberEvent(args2[0]);
         };
@@ -30883,7 +30887,7 @@ var VFEngine = (() => {
  // Component health is mutable and follows the owning component revision.
  const stableKeys=new Set(['model','d','weapon','blueprint','initial','axes']);
  const ignored=new Set(['sprite','__packed','canvas','pic','pristineSprite','view','spare']);
- function encoder({omitUndefined=false}={}){
+ function encoder({omitUndefined=false,lazyRecords=true}={}){
   let identities=new WeakMap(),nodes=new Map(),next=1,frame=0,keySerial=0;const keys=new Map(),pool=[];
   function recycle(buffer){if(buffer instanceof ArrayBuffer&&buffer.byteLength&&pool.length<3)pool.push(buffer);}
   function reset(){identities=new WeakMap();nodes=new Map();next=1;frame=0;keys.clear();keySerial=0;pool.length=0;}
@@ -30891,11 +30895,11 @@ var VFEngine = (() => {
    frame++;const created=[],sets=[],deleted=[],removed=[],dictionary=[],buffers=[];let buffer=pool.pop()||new ArrayBuffer(32768),numbers=new Float64Array(buffer),count=0;
    const key=k=>{if(/^(0|[1-9]\d*)$/.test(k))return-Number(k)-1;let id=keys.get(k);if(id===undefined){id=++keySerial;keys.set(k,id);dictionary.push([id,k]);}return id;};
    function number(id,k,v){if(count+3>numbers.length){const larger=new Float64Array(numbers.length*2);larger.set(numbers);buffer=larger.buffer;numbers=larger;}numbers[count++]=id;numbers[count++]=key(k);numbers[count++]=v;}
-   function touch(row){const stack=[row];while(stack.length){const r=stack.pop();if(r.seen===frame)continue;r.seen=frame;for(const id of r.children||[]){const child=nodes.get(id);if(child&&child.seen!==frame)stack.push(child);}}}
-   function scalar(v,permanent,parent){if(v===undefined)return['u'];if(v===null||typeof v!=='object')return v;const id=visit(v,permanent);parent?.children.add(id);return['r',id];}
+   function touch(row){const stack=[row];while(stack.length){const r=stack.pop();if(r.seen===frame)continue;r.seen=frame;if(r.children)for(const id of r.children){const child=nodes.get(id);if(child&&child.seen!==frame)stack.push(child);}}}
+   function scalar(v,permanent,parent){if(v===undefined)return['u'];if(v===null||typeof v!=='object')return v;const id=visit(v,permanent);if(parent)(parent.children??=new Set()).add(id);return['r',id];}
    function visit(object,permanent=false){
     let row=identities.get(object);if(row&&!row.live)row=null;
-    if(!row){const id=next++,kind=ArrayBuffer.isView(object)?object.constructor.name:Array.isArray(object)?'array':object instanceof Map?'map':object instanceof Set?'set':'object';row={id,kind,live:true,seen:0,last:new Map(),children:new Set(),permanent,revision:undefined};identities.set(object,row);nodes.set(id,row);
+    if(!row){const id=next++,kind=ArrayBuffer.isView(object)?object.constructor.name:Array.isArray(object)?'array':object instanceof Map?'map':object instanceof Set?'set':'object';row={id,kind,live:true,seen:0,last:lazyRecords?null:new Map(),children:lazyRecords?null:new Set(),permanent,revision:undefined};identities.set(object,row);nodes.set(id,row);
      if(Object.hasOwn(typed,kind)){const copy=object.slice();row.bytes=object.slice();created.push([id,kind,object.length,copy.buffer]);buffers.push(copy.buffer);row.seen=frame;row.permanent=permanent;return id;}
      created.push([id,kind]);
     }
@@ -30908,31 +30912,31 @@ var VFEngine = (() => {
     if(Object.hasOwn(typed,row.kind)){row.seen=frame;
      for(let i=0;i<object.length;i++)if(!Object.is(object[i],row.bytes[i])){number(row.id,String(i),object[i]);row.bytes[i]=object[i];}return row.id;
     }
-    if(row.kind==='map'||row.kind==='set'){row.seen=frame;row.children.clear();
+    if(row.kind==='map'||row.kind==='set'){row.seen=frame;row.children?.clear();
      const entries=row.kind==='map'?[...object].map(([k,v])=>[scalar(k,permanent,row),scalar(v,permanent,row)]):[...object].map(v=>scalar(v,permanent,row)),signature=JSON.stringify(entries);
      if(signature!==row.entries){sets.push([row.id,0,entries]);row.entries=signature;}return row.id;
     }
     if(object.version==='fleet-ai-v2'){if(row.planFrame===object.frame){touch(row);return row.id;}row.planFrame=object.frame;}
     // Hull volumes are immutable between their committed material revisions.
     row.seen=frame;
-    const properties=Object.keys(object);if(Array.isArray(object))properties.push('length');let shapeChanged=!row.properties||row.properties.length!==properties.length,childrenChanged=false;
+    const properties=Object.keys(object);if(Array.isArray(object))properties.push('length');let shapeChanged=!row.properties||row.properties.length!==properties.length,childrenChanged=false,last=row.last;
     // Compare actual values/references. Building string signatures and fresh
     // sets for every unchanged field dominated complete fleet publications.
-    for(let i=0;i<properties.length;i++){const k=properties[i];if(row.properties?.[i]!==k)shapeChanged=true;if(ignored.has(k))continue;const v=object[k],previous=row.last.get(k);
-     if(omitUndefined&&v===undefined||typeof v==='function'||typeof v==='symbol'||v&&typeof v.getContext==='function'){if(row.last.has(k)){deleted.push([row.id,key(k)]);row.last.delete(k);if(previous&&typeof previous==='object')childrenChanged=true;}continue;}
-     if(typeof v==='number'){if(!Object.is(previous,v)){number(row.id,k,v);row.last.set(k,v);if(previous&&typeof previous==='object')childrenChanged=true;}}
-     else if(v&&typeof v==='object'){const health=k==='health'&&Array.isArray(object.mounts)&&!!object.initial&&Number.isInteger(object.revision),healthRow=health&&identities.get(v);if(healthRow?.live&&healthRow.healthRevision!==object.revision){healthRow.permanent=false;healthRow.seen=0;}const id=visit(v,permanent||stableKeys.has(k)||health);if(health)identities.get(v).healthRevision=object.revision;if(previous!==v){sets.push([row.id,key(k),['r',id]]);row.last.set(k,v);childrenChanged=true;}}
-     else if(!Object.is(previous,v)||v===undefined&&!row.last.has(k)){sets.push([row.id,key(k),v===undefined?['u']:v]);row.last.set(k,v);if(previous&&typeof previous==='object')childrenChanged=true;}
+    for(let i=0;i<properties.length;i++){const k=properties[i];if(row.properties?.[i]!==k)shapeChanged=true;if(ignored.has(k))continue;const v=object[k],previous=last?.get(k);
+     if(omitUndefined&&v===undefined||typeof v==='function'||typeof v==='symbol'||v&&typeof v.getContext==='function'){if(last?.has(k)){deleted.push([row.id,key(k)]);last.delete(k);if(previous&&typeof previous==='object')childrenChanged=true;}continue;}
+     if(typeof v==='number'){if(!Object.is(previous,v)){number(row.id,k,v);(last??=new Map()).set(k,v);if(previous&&typeof previous==='object')childrenChanged=true;}}
+     else if(v&&typeof v==='object'){const health=k==='health'&&Array.isArray(object.mounts)&&!!object.initial&&Number.isInteger(object.revision),healthRow=health&&identities.get(v);if(healthRow?.live&&healthRow.healthRevision!==object.revision){healthRow.permanent=false;healthRow.seen=0;}const id=visit(v,permanent||stableKeys.has(k)||health);if(health)identities.get(v).healthRevision=object.revision;if(previous!==v){sets.push([row.id,key(k),['r',id]]);(last??=new Map()).set(k,v);childrenChanged=true;}}
+     else if(!Object.is(previous,v)||v===undefined&&!last?.has(k)){sets.push([row.id,key(k),v===undefined?['u']:v]);(last??=new Map()).set(k,v);if(previous&&typeof previous==='object')childrenChanged=true;}
     }
-    if(shapeChanged)for(const [k,previous]of row.last)if(!Object.hasOwn(object,k)){deleted.push([row.id,key(k)]);row.last.delete(k);if(previous&&typeof previous==='object')childrenChanged=true;}
-    row.properties=properties;if(childrenChanged){row.children.clear();for(const v of row.last.values())if(v&&typeof v==='object'){const child=identities.get(v);if(child?.live)row.children.add(child.id);}}
+    if(shapeChanged&&last)for(const [k,previous]of last)if(!Object.hasOwn(object,k)){deleted.push([row.id,key(k)]);last.delete(k);if(previous&&typeof previous==='object')childrenChanged=true;}
+    row.last=last;row.properties=properties;if(childrenChanged){row.children?.clear();if(last)for(const v of last.values())if(v&&typeof v==='object'){const child=identities.get(v);if(child?.live)(row.children??=new Set()).add(child.id);}}
     return row.id;
    }
    const rootId=visit(value);
    for(const [id,row]of nodes)if(row.seen!==frame){removed.push(id);row.live=false;nodes.delete(id);}
    const packet={frame,root:rootId,created,sets,deleted,removed,dictionary,numbers:buffer,count};return{packet,transfer:[buffer,...buffers]};
   }
-  return{encode,recycle,reset,status:()=>({nodes:nodes.size,keys:keys.size,buffers:pool.length})};
+  return{encode,recycle,reset,status:()=>({nodes:nodes.size,keys:keys.size,buffers:pool.length,storage:lazyRecords?'lazy':'eager'})};
  }
  function decoder(){
   let nodes=new Map(),keys=new Map();
