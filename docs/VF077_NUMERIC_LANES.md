@@ -51,6 +51,20 @@ decoded graph, including aliases, array holes and material bytes, after
 diagnostic record from equality. Its simultaneous worlds are never used to
 make a timing claim.
 
+The final production sources pass all 37 checks in the engine profile. A prior
+attempt passed 36 checks and timed out navigating the packet-worker test before
+its assertions; both the isolated retry and the clean full run passed. The failed
+attempt is retained in the verification package, alongside the clean result.
+
+The final lane path also passes the full frozen-oracle comparison across 26
+factions, 226 stock designs and two custom designs. Both standalone execution
+paths pass offline. Twenty lifecycle cycles per execution path produced zero
+MemLab leak clusters. Main V8 used heap after GC moved from
+13.57 to 13.91 MiB (worker execution), and
+25.86 to 25.68 MiB (fallback); reset and worker samples
+are preserved separately. These bounded runs do not qualify the full memory
+budget or prove that all leaks are absent.
+
 ## Measurements and decision
 
 Implementation `01c5262` ran five rotated unprofiled pairs with a fresh page and
@@ -80,6 +94,30 @@ separately before measuring continuous paid step/publication pairs. It also
 records post-GC main VM usage separately from worker usage. New-method runs are
 not substituted for these earlier values, and cold spikes are not discarded.
 
+The follow-up `steady-v2` run on `19bfbb0` completed five pairs for each of four
+arms: frozen oracle, current eager control, optimized legacy and numeric lanes.
+All 20 saved futures match, using the same checkpoint as the earlier comparison.
+
+| Follow-up diagnostic | Frozen | Eager control | Optimized legacy | Numeric lanes |
+| --- | ---: | ---: | ---: | ---: |
+| Steady snapshot median / p95 | 208.7 / 572.2 ms | 187.8 / 745.9 ms | 186.0 / 386.7 ms | 144.7 / 215.4 ms |
+| Worker V8 used after GC | 98.65–98.73 MiB | 98.75–98.84 MiB | 94.06–94.11 MiB | 102.24–103.65 MiB |
+| Main V8 used after GC | 48.50–48.56 MiB | 48.54–48.63 MiB | 48.42–48.67 MiB | 42.64–42.78 MiB |
+
+Worker heap for optimized legacy is about 4.7 MiB below the eager control,
+larger than the observed per-arm heap spread. Byte-identical packet output and
+constructor counts independently verify the allocation change. Numeric lanes
+now retain substantially less worker heap than their earlier implementation
+and fewer decoder bindings, while retaining more worker heap than legacy.
+Main VM readings include the paused source world and decoded view; none of
+these readings establishes the complete game-owned memory budget.
+
+CPU calibration spread reached 2129.1%, so follow-up wall timings remain unusable
+for a speedup claim. A workspace starting/ready event occurred during the run;
+the processes and files persisted. The full data, cold catch-up samples and
+failed calibration remain in `_scratch/vf077/paired-steady/paired.json`.
+The backend stays legacy; numeric lanes are not promoted.
+
 A separate instrumented 30-tick diagnostic on `f6850a0` measured publication
 encode median 111.3 ms / p95 229.1 ms, with 1,043 ordinary scalar bindings and
 110 numeric layouts at the final sample. These are diagnostic values on an
@@ -92,6 +130,13 @@ and [bitECS](https://github.com/NateTheGreatt/bitECS) separation of data layout
 from iteration informed this experiment. Research source hashes and modern
 MuJoCo/Warp follow-up remain in the VF-075/VF-076 verification packages.
 Direct arXiv access was blocked; full paper text was not reviewed.
+
+The core profile passes 77 of 78 checks. Its sole failure is the inherited Rust
+custom-name metadata mismatch: all nine embedded WASM binaries remain identical
+to the frozen oracle, and all rebuilt noncustom executable sections match.
+Historical goldens are unchanged. Performance-tool regressions pass. Exact run
+paths, source hashes and archived failure records are indexed in
+[`VF077_PUBLICATION_RESULTS.json`](evidence/VF077_PUBLICATION_RESULTS.json).
 
 ## Reproduction
 
