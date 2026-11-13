@@ -10879,129 +10879,464 @@ globalThis.VFRapier=module.exports;})();
 
 </script>
 <script data-vf-module="js/46-living-physics.js">
-/* Versioned rigid-body physics. The host owns AI, weapons and damage; this
- * adapter owns integration, physical contact and restorable solver state. */
-(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.VFLivingPhysics=api;})(globalThis,function(){
- 'use strict';
- const VERSION='rigid-v2',RUNTIME='0.21.0',DT=1/60,ORIGIN={x:72000,y:42000};
- let loading=null;
- function ready(runtime=globalThis.VFRapier){if(!loading)loading=Promise.resolve().then(()=>{if(!runtime)throw Error('Rigid physics runtime is unavailable.');return runtime.init();}).then(()=>runtime);return loading;}
- const identityKeys=new WeakMap();
- const key=b=>{let row=identityKeys.get(b);if(!row||row.id!==b.id||row.wreck!==b.isWreck){row={id:b.id,wreck:b.isWreck,key:(b.isWreck?'wreck:':'ship:')+b.id};identityKeys.set(b,row);}return row.key;};
- const finite=x=>Number.isFinite(x)?x:0;
- function topHash(v){let h=2166136261;for(let i=0;i<v.top.length;i++)h=Math.imul(h^(v.top[i]>=0?1:0),16777619);return h>>>0;}
- const shapes=new WeakMap();
- function geometry(v){
-  let old=shapes.get(v),revision=v.version??-1;if(old&&old.revision===revision)return old;
-  const hash=topHash(v);if(old&&old.hash===hash&&old.mask.every((n,i)=>n===(v.top[i]>=0?1:0))){old.revision=revision;return old;}
-  const rects=[],open=new Map();
-  for(let y=0;y<v.ny;y++){
-   const next=new Map();let start=-1;
-   for(let x=0;x<=v.nx;x++){
-    const occupied=x<v.nx&&v.top[x+y*v.nx]>=0;
-    if(occupied&&start<0)start=x;
-    if(!occupied&&start>=0){const k=start+':'+(x-start);let r=open.get(k);if(r)r.h++;else{r={x:start,y,w:x-start,h:1};rects.push(r);}next.set(k,r);start=-1;}
-   }open.clear();for(const [k,r]of next)open.set(k,r);
+(function(__vfLegacyModule){
+"use strict";
+var VFEngine;
+"use strict";
+(() => {
+  // engine/simulation/physics.ts
+  function createPhysicsApi() {
+    const VERSION = "rigid-v2", RUNTIME = "0.21.0", DT = 1 / 60, ORIGIN = { x: 72e3, y: 42e3 };
+    let loading = null;
+    function ready(runtime = globalThis.VFRapier) {
+      if (!loading)
+        loading = Promise.resolve().then(() => {
+          if (!runtime)
+            throw Error("Rigid physics runtime is unavailable.");
+          return runtime.init();
+        }).then(() => runtime);
+      return loading;
+    }
+    const identityKeys = /* @__PURE__ */ new WeakMap();
+    const key = (b) => {
+      let row = identityKeys.get(b);
+      if (!row || row.id !== b.id || row.wreck !== b.isWreck) {
+        row = { id: b.id, wreck: b.isWreck, key: (b.isWreck ? "wreck:" : "ship:") + b.id };
+        identityKeys.set(b, row);
+      }
+      return row.key;
+    };
+    const finite = (x) => Number.isFinite(x) ? x : 0;
+    function topHash(v) {
+      let h = 2166136261;
+      for (let i = 0; i < v.top.length; i++)
+        h = Math.imul(h ^ (v.top[i] >= 0 ? 1 : 0), 16777619);
+      return h >>> 0;
+    }
+    const shapes = /* @__PURE__ */ new WeakMap();
+    function geometry(v) {
+      let old = shapes.get(v), revision = v.version ?? -1;
+      if (old && old.revision === revision)
+        return old;
+      const hash = topHash(v);
+      if (old && old.hash === hash && old.mask.every((n, i) => n === (v.top[i] >= 0 ? 1 : 0))) {
+        old.revision = revision;
+        return old;
+      }
+      const rects = [], open = /* @__PURE__ */ new Map();
+      for (let y = 0; y < v.ny; y++) {
+        const next = /* @__PURE__ */ new Map();
+        let start = -1;
+        for (let x = 0; x <= v.nx; x++) {
+          const occupied = x < v.nx && v.top[x + y * v.nx] >= 0;
+          if (occupied && start < 0)
+            start = x;
+          if (!occupied && start >= 0) {
+            const k = start + ":" + (x - start);
+            let r = open.get(k);
+            if (r)
+              r.h++;
+            else {
+              r = { x: start, y, w: x - start, h: 1 };
+              rects.push(r);
+            }
+            next.set(k, r);
+            start = -1;
+          }
+        }
+        open.clear();
+        for (const [k, r] of next)
+          open.set(k, r);
+      }
+      old = { revision, hash, rects, mask: Uint8Array.from(v.top, (n) => n >= 0 ? 1 : 0) };
+      shapes.set(v, old);
+      return old;
+    }
+    function encode(bytes) {
+      if (typeof Buffer !== "undefined")
+        return Buffer.from(bytes).toString("base64");
+      let s = "";
+      for (let i = 0; i < bytes.length; i += 16384)
+        s += String.fromCharCode(...bytes.subarray(i, i + 16384));
+      return btoa(s);
+    }
+    function decode(s) {
+      if (typeof s !== "string" || s.length > 9e7)
+        throw Error("Invalid rigid snapshot.");
+      if (typeof Buffer !== "undefined")
+        return new Uint8Array(Buffer.from(s, "base64"));
+      const text = atob(s), out = new Uint8Array(text.length);
+      for (let i = 0; i < text.length; i++)
+        out[i] = text.charCodeAt(i);
+      return out;
+    }
+    function create(R, host = {}) {
+      let world = null, events = null, serial = 0, staticReady = false, disposed = false;
+      const rows = /* @__PURE__ */ new Map(), colliders = /* @__PURE__ */ new Map(), pre = /* @__PURE__ */ new Map(), contactTimes = /* @__PURE__ */ new Map(), liveScratch = /* @__PURE__ */ new Set();
+      const vectorScratch = { x: 0, y: 0 };
+      const stats = { steps: 0, bodies: 0, colliders: 0, contacts: 0, collisionDamage: 0, shapeBuilds: 0, stepMs: 0, solverMs: null, publishMs: null, contactMs: null, awake: 0 };
+      function fresh() {
+        world?.free();
+        events?.free();
+        world = new R.World({ x: 0, y: 0 });
+        world.timestep = DT;
+        world.integrationParameters.numSolverIterations = 6;
+        world.integrationParameters.maxCcdSubsteps = 4;
+        events = new R.EventQueue(true);
+        rows.clear();
+        colliders.clear();
+        pre.clear();
+        contactTimes.clear();
+        staticReady = false;
+        serial = 0;
+        disposed = false;
+      }
+      fresh();
+      function publish(row, position = true) {
+        const b = row.owner, body = row.body, v = body.linvel();
+        b.vx = v.x;
+        b.vy = v.y;
+        if (position) {
+          const p = body.translation();
+          b.x = p.x + ORIGIN.x;
+          b.y = p.y + ORIGIN.y;
+          b.angle = body.rotation();
+        }
+        const w = body.angvel();
+        if (b.isWreck)
+          b.w = w;
+        else {
+          b.driveOmega = w;
+          b.impactSpin = 0;
+          b.omega = w;
+          b.omegaImpactSpin = 0;
+        }
+        row.x = b.x;
+        row.y = b.y;
+        row.angle = b.angle;
+        row.vx = b.vx;
+        row.vy = b.vy;
+        row.w = w;
+      }
+      function setShape(row, g) {
+        for (const h of row.handles) {
+          const c = world.getCollider(h);
+          if (c)
+            world.removeCollider(c, true);
+          colliders.delete(h);
+        }
+        row.handles = [];
+        const b = row.owner, v = host.hull ? host.hull(b) : b.vox || b.model, cs = v.cs;
+        for (const r of g.rects) {
+          const desc = R.ColliderDesc.cuboid(r.w * cs / 2, r.h * cs / 2).setTranslation((r.x + r.w / 2 - v.nx / 2) * cs, (r.y + r.h / 2 - v.ny / 2) * cs).setDensity(0).setFriction(0.35).setRestitution(0.1).setActiveEvents(R.ActiveEvents.COLLISION_EVENTS | R.ActiveEvents.CONTACT_FORCE_EVENTS).setContactForceEventThreshold(0);
+          const c = world.createCollider(desc, row.body);
+          row.handles.push(c.handle);
+          colliders.set(c.handle, row);
+        }
+        row.hash = g.hash;
+        row.volume = v;
+        row.cs = cs;
+        stats.shapeBuilds++;
+      }
+      function ensure(b) {
+        if (!b?.alive || b.transit || b.warp > 0 || !b.model)
+          return null;
+        let row = rows.get(key(b));
+        if (!row) {
+          const body = world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(b.x - ORIGIN.x, b.y - ORIGIN.y).setRotation(finite(b.angle)).setLinvel(finite(b.vx), finite(b.vy)).setAngvel(finite(b.isWreck ? b.w : (b.driveOmega || 0) + (b.impactSpin || 0))).setLinearDamping(0).setAngularDamping(0).setCcdEnabled(true));
+          row = { owner: b, body, handles: [], hash: -1 };
+          rows.set(key(b), row);
+        }
+        row.owner = b;
+        const v = host.hull ? host.hull(b) : b.vox || b.model, g = geometry(v);
+        if (row.hash !== g.hash || row.volume !== v || row.cs !== v.cs)
+          setShape(row, g);
+        const mass = Math.max(1e-7, b.bodyMass || b.d?.mass || 1), inertia = Math.max(1e-8, b.bodyInertia || mass * b.r * b.r * 0.35), cx = finite(b.comX), cy = finite(b.comY);
+        if (row.mass !== mass || row.inertia !== inertia || row.cx !== cx || row.cy !== cy) {
+          row.body.setAdditionalMassProperties(mass, { x: cx, y: cy }, inertia, false);
+          row.body.recomputeMassPropertiesFromColliders();
+          Object.assign(row, { mass, inertia, cx, cy });
+        }
+        if (row.x !== void 0 && (b.x !== row.x || b.y !== row.y || b.angle !== row.angle)) {
+          vectorScratch.x = b.x - ORIGIN.x;
+          vectorScratch.y = b.y - ORIGIN.y;
+          row.body.setTranslation(vectorScratch, true);
+          row.body.setRotation(finite(b.angle), true);
+        }
+        const w = finite(b.isWreck ? b.w : (b.driveOmega || 0) + (b.impactSpin || 0));
+        if (row.vx !== b.vx || row.vy !== b.vy) {
+          vectorScratch.x = finite(b.vx);
+          vectorScratch.y = finite(b.vy);
+          row.body.setLinvel(vectorScratch, true);
+        }
+        if (row.w !== w)
+          row.body.setAngvel(w, true);
+        row.x = b.x;
+        row.y = b.y;
+        row.angle = b.angle;
+        row.vx = b.vx;
+        row.vy = b.vy;
+        row.w = w;
+        row.revision = v.version ?? -1;
+        return row;
+      }
+      function begin(bodies, statics = []) {
+        if (disposed)
+          throw Error("Rigid world was disposed.");
+        const live = liveScratch;
+        live.clear();
+        for (const b of bodies) {
+          const row = ensure(b);
+          if (!row)
+            continue;
+          const id = key(b);
+          live.add(id);
+          if (b.isWreck) {
+            b.px = b.x;
+            b.py = b.y;
+          }
+          row.body.resetForces(false);
+          row.body.resetTorques(false);
+          const c = Math.cos(b.angle), a = Math.sin(b.angle);
+          let p = pre.get(id);
+          if (!p) {
+            p = { x: 0, y: 0, vx: 0, vy: 0, w: 0 };
+            pre.set(id, p);
+          }
+          p.x = b.x + c * row.cx - a * row.cy;
+          p.y = b.y + a * row.cx + c * row.cy;
+          p.vx = b.vx;
+          p.vy = b.vy;
+          p.w = row.w;
+        }
+        for (const [k, row] of rows)
+          if (!live.has(k)) {
+            for (const h of row.handles)
+              colliders.delete(h);
+            world.removeRigidBody(row.body);
+            rows.delete(k);
+            pre.delete(k);
+          }
+        if (!staticReady) {
+          const seen = /* @__PURE__ */ new Set();
+          for (const s of statics) {
+            if (seen.has(s) || !Number.isFinite(s.x + s.y + s.r) || !(s.r > 0))
+              continue;
+            seen.add(s);
+            const c = world.createCollider(R.ColliderDesc.ball(s.r).setTranslation(s.x - ORIGIN.x, s.y - ORIGIN.y).setFriction(0.35).setRestitution(0.1).setActiveEvents(R.ActiveEvents.COLLISION_EVENTS | R.ActiveEvents.CONTACT_FORCE_EVENTS));
+            colliders.set(c.handle, { owner: s, body: null, handles: [c.handle], static: true });
+          }
+          staticReady = true;
+        }
+      }
+      function force(b, x, y, torque) {
+        let row = rows.get(key(b));
+        const volume = host.hull ? host.hull(b) : b.vox || b.model;
+        if (!row || row.volume !== volume || row.revision !== (volume.version ?? -1) || row.mass !== b.bodyMass || row.cx !== b.comX || row.cy !== b.comY)
+          row = ensure(b);
+        if (!row)
+          return;
+        if (x || y) {
+          vectorScratch.x = finite(x);
+          vectorScratch.y = finite(y);
+          row.body.addForce(vectorScratch, true);
+        }
+        if (torque)
+          row.body.addTorque(finite(torque), true);
+      }
+      function impulse(b, x, y, jx, jy) {
+        const old = rows.get(key(b)), row = host.deferGeometry?.() && old && old.owner === b && old.x === b.x && old.y === b.y && old.angle === b.angle && old.vx === b.vx && old.vy === b.vy ? old : ensure(b);
+        if (!row)
+          return false;
+        row.body.applyImpulseAtPoint({ x: finite(jx), y: finite(jy) }, { x: x - ORIGIN.x, y: y - ORIGIN.y }, true);
+        publish(row, false);
+        return true;
+      }
+      function step() {
+        const at = performance.now(), measure = host.metrics?.() === true;
+        world.step(events);
+        const solved = measure ? performance.now() : 0;
+        serial++;
+        stats.contacts = stats.collisionDamage = stats.awake = 0;
+        for (const row of rows.values()) {
+          publish(row);
+          if (!row.body.isSleeping())
+            stats.awake++;
+        }
+        const published = measure ? performance.now() : 0;
+        const hits = [];
+        events.drainCollisionEvents((h1, h2, started) => {
+          if (!started)
+            return;
+          const a = colliders.get(h1), b = colliders.get(h2);
+          if (a && b)
+            hits.push({ h1, h2, a, b });
+        });
+        events.drainContactForceEvents(() => {
+        });
+        hits.sort((a, b) => (a.a.owner.id || 0) - (b.a.owner.id || 0) || (a.b.owner.id || 0) - (b.b.owner.id || 0) || a.h1 - b.h1);
+        for (const h of hits) {
+          stats.contacts++;
+          const pair = [h.a.static ? "terrain:" + h.h1 : key(h.a.owner), h.b.static ? "terrain:" + h.h2 : key(h.b.owner)].sort().join("/");
+          if (serial - (contactTimes.get(pair) ?? -100) < 5)
+            continue;
+          let point = null, normal = null;
+          world.contactPair(world.getCollider(h.h1), world.getCollider(h.h2), (m, flipped) => {
+            if (!point && m.numSolverContacts()) {
+              const p = m.solverContactPoint(0), n = m.normal();
+              point = { x: p.x + ORIGIN.x, y: p.y + ORIGIN.y };
+              normal = flipped ? { x: -n.x, y: -n.y } : n;
+            }
+          });
+          if (!point)
+            continue;
+          const a = h.a.owner, b = h.b.owner, pa = pre.get(key(a)) || { vx: 0, vy: 0, w: 0, x: a.x, y: a.y }, pb = pre.get(key(b)) || { vx: 0, vy: 0, w: 0, x: b.x, y: b.y };
+          const avx = pa.vx - pa.w * (point.y - pa.y), avy = pa.vy + pa.w * (point.x - pa.x), bvx = pb.vx - pb.w * (point.y - pb.y), bvy = pb.vy + pb.w * (point.x - pb.x), closing = Math.max(0, (avx - bvx) * normal.x + (avy - bvy) * normal.y);
+          if (closing <= 3)
+            continue;
+          const invA = h.a.static ? 0 : 1 / Math.max(1e-7, a.bodyMass || a.d?.mass || 1), invB = h.b.static ? 0 : 1 / Math.max(1e-7, b.bodyMass || b.d?.mass || 1), mu = 1 / Math.max(1e-10, invA + invB), damage = 0.5 * mu * (closing * closing - 9) * (1 - 0.1 * 0.1) * 0.02;
+          contactTimes.set(pair, serial);
+          const divisor = h.a.static || h.b.static ? 1 : 2;
+          if (!h.a.static && a.alive)
+            host.damage?.(a, point, damage / divisor, b, normal);
+          if (!h.b.static && b.alive)
+            host.damage?.(b, point, damage / divisor, a, { x: -normal.x, y: -normal.y });
+          stats.collisionDamage += damage;
+        }
+        stats.steps++;
+        stats.bodies = rows.size;
+        stats.colliders = world.colliders.len();
+        stats.stepMs = performance.now() - at;
+        if (measure) {
+          stats.solverMs = solved - at;
+          stats.publishMs = published - solved;
+          stats.contactMs = performance.now() - published;
+        }
+      }
+      function capture() {
+        return { version: VERSION, runtime: RUNTIME, serial, world: encode(world.takeSnapshot()), bodies: [...rows].map(([id, r]) => ({ id, handle: r.body.handle, hash: r.hash, handles: r.handles, mass: r.mass, inertia: r.inertia, cx: r.cx, cy: r.cy })), staticHandles: [...colliders].filter(([, r]) => r.static).map(([h]) => h), contactTimes: [...contactTimes] };
+      }
+      function restore(doc, bodies, statics = []) {
+        validate(doc, R);
+        const candidate = R.World.restoreSnapshot(decode(doc.world));
+        world.free();
+        events.free();
+        world = candidate;
+        events = new R.EventQueue(true);
+        rows.clear();
+        colliders.clear();
+        pre.clear();
+        contactTimes.clear();
+        serial = doc.serial;
+        const owners = new Map(bodies.map((b) => [key(b), b]));
+        for (const saved of doc.bodies) {
+          const owner = owners.get(saved.id), body = world.getRigidBody(saved.handle);
+          if (!owner || !body)
+            throw Error("Rigid body owner is missing.");
+          const row = { ...saved, owner, body, volume: host.hull ? host.hull(owner) : owner.vox || owner.model, cs: owner.model.cs };
+          rows.set(saved.id, row);
+          for (const h of row.handles)
+            colliders.set(h, row);
+          row.x = owner.x;
+          row.y = owner.y;
+          row.angle = owner.angle;
+          row.vx = owner.vx;
+          row.vy = owner.vy;
+          row.w = body.angvel();
+        }
+        const unique = [...new Set(statics.filter((s) => Number.isFinite(s.x + s.y + s.r) && s.r > 0))];
+        for (let i = 0; i < doc.staticHandles.length; i++) {
+          const handle = doc.staticHandles[i];
+          colliders.set(handle, { owner: unique[i] || { id: -i - 1, x: 0, y: 0 }, static: true, handles: [handle] });
+        }
+        for (const [k, v] of doc.contactTimes)
+          contactTimes.set(k, v);
+        staticReady = true;
+      }
+      function prune(bodies) {
+        const live = liveScratch;
+        live.clear();
+        for (const b of bodies)
+          if (b.alive && !b.transit && !(b.warp > 0))
+            live.add(key(b));
+        for (const [k, r] of rows)
+          if (!live.has(k)) {
+            for (const h of r.handles)
+              colliders.delete(h);
+            world.removeRigidBody(r.body);
+            rows.delete(k);
+            pre.delete(k);
+          }
+      }
+      return { begin, force, impulse, step, ensure, capture, restore, prune, reset: fresh, status() {
+        return { version: VERSION, runtime: RUNTIME, ...stats, bodies: rows.size, ready: !disposed };
+      }, dispose() {
+        if (disposed)
+          return;
+        disposed = true;
+        world.free();
+        events.free();
+        rows.clear();
+        colliders.clear();
+      } };
+    }
+    function validate(doc, R = globalThis.VFRapier) {
+      if (!doc || doc.version !== VERSION || doc.runtime !== RUNTIME || !Number.isSafeInteger(doc.serial) || doc.serial < 0 || !Array.isArray(doc.bodies) || !Array.isArray(doc.staticHandles) || !Array.isArray(doc.contactTimes))
+        throw Error("Incompatible rigid snapshot.");
+      const ids = /* @__PURE__ */ new Set(), handles = /* @__PURE__ */ new Set(), colliderHandles = /* @__PURE__ */ new Set();
+      for (const b of doc.bodies) {
+        if (typeof b.id !== "string" || !/^(ship|wreck):\d+$/.test(b.id) || !Number.isFinite(b.handle) || ids.has(b.id) || handles.has(b.handle) || !Array.isArray(b.handles) || !Number.isInteger(b.hash) || b.hash < 0 || b.hash > 4294967295 || !["mass", "inertia", "cx", "cy"].every((k) => Number.isFinite(b[k])) || b.mass <= 0 || b.inertia <= 0)
+          throw Error("Invalid rigid body mapping.");
+        ids.add(b.id);
+        handles.add(b.handle);
+        for (const h of b.handles) {
+          if (!Number.isFinite(h) || colliderHandles.has(h))
+            throw Error("Invalid rigid collider mapping.");
+          colliderHandles.add(h);
+        }
+      }
+      for (const h of doc.staticHandles) {
+        if (!Number.isFinite(h) || colliderHandles.has(h))
+          throw Error("Invalid static collider mapping.");
+        colliderHandles.add(h);
+      }
+      const pairs = /* @__PURE__ */ new Set();
+      for (const row of doc.contactTimes) {
+        if (!Array.isArray(row) || row.length !== 2 || typeof row[0] !== "string" || pairs.has(row[0]) || !Number.isSafeInteger(row[1]) || row[1] < 0 || row[1] > doc.serial)
+          throw Error("Invalid collision history.");
+        pairs.add(row[0]);
+      }
+      let w;
+      try {
+        w = R.World.restoreSnapshot(decode(doc.world));
+        if (!w || w.bodies.len() !== doc.bodies.length || w.colliders.len() !== colliderHandles.size || Math.abs(w.timestep - DT) > 1e-8 || w.gravity.x !== 0 || w.gravity.y !== 0 || w.integrationParameters.numSolverIterations !== 6 || w.integrationParameters.maxCcdSubsteps !== 4)
+          throw Error("Invalid rigid world settings.");
+        for (const b of doc.bodies) {
+          const body = w.getRigidBody(b.handle);
+          if (!body || !Number.isFinite(body.rotation() + body.angvel() + body.mass()) || body.mass() <= 0 || !["x", "y"].every((k) => Number.isFinite(body.translation()[k]) && Number.isFinite(body.linvel()[k])))
+            throw Error("Invalid rigid body state.");
+          for (const h of b.handles)
+            if (w.getCollider(h)?.parent()?.handle !== b.handle)
+              throw Error("Invalid rigid collider owner.");
+        }
+        for (const h of doc.staticHandles)
+          if (!w.getCollider(h) || w.getCollider(h).parent())
+            throw Error("Invalid static collider owner.");
+      } finally {
+        w?.free();
+      }
+      return true;
+    }
+    return { VERSION, RUNTIME, DT, ready, create, validate, geometry, topHash };
   }
-  old={revision,hash,rects,mask:Uint8Array.from(v.top,n=>n>=0?1:0)};shapes.set(v,old);return old;
- }
- function encode(bytes){if(typeof Buffer!=='undefined')return Buffer.from(bytes).toString('base64');let s='';for(let i=0;i<bytes.length;i+=16384)s+=String.fromCharCode(...bytes.subarray(i,i+16384));return btoa(s);}
- function decode(s){if(typeof s!=='string'||s.length>90000000)throw Error('Invalid rigid snapshot.');if(typeof Buffer!=='undefined')return new Uint8Array(Buffer.from(s,'base64'));const text=atob(s),out=new Uint8Array(text.length);for(let i=0;i<text.length;i++)out[i]=text.charCodeAt(i);return out;}
- function create(R,host={}){
-  let world=null,events=null,serial=0,staticReady=false,disposed=false;
-  const rows=new Map(),colliders=new Map(),pre=new Map(),contactTimes=new Map(),liveScratch=new Set();
-  const vectorScratch={x:0,y:0};
-  const stats={steps:0,bodies:0,colliders:0,contacts:0,collisionDamage:0,shapeBuilds:0,stepMs:0,solverMs:null,publishMs:null,contactMs:null,awake:0};
-  function fresh(){world?.free();events?.free();world=new R.World({x:0,y:0});world.timestep=DT;world.integrationParameters.numSolverIterations=6;world.integrationParameters.maxCcdSubsteps=4;events=new R.EventQueue(true);rows.clear();colliders.clear();pre.clear();contactTimes.clear();staticReady=false;serial=0;disposed=false;}
-  fresh();
-  function publish(row,position=true){
-   const b=row.owner,body=row.body,v=body.linvel();b.vx=v.x;b.vy=v.y;
-   if(position){const p=body.translation();b.x=p.x+ORIGIN.x;b.y=p.y+ORIGIN.y;b.angle=body.rotation();}
-   const w=body.angvel();if(b.isWreck)b.w=w;else{b.driveOmega=w;b.impactSpin=0;b.omega=w;b.omegaImpactSpin=0;}
-   row.x=b.x;row.y=b.y;row.angle=b.angle;row.vx=b.vx;row.vy=b.vy;row.w=w;
-  }
-  function setShape(row,g){
-   for(const h of row.handles){const c=world.getCollider(h);if(c)world.removeCollider(c,true);colliders.delete(h);}row.handles=[];
-   const b=row.owner,v=host.hull?host.hull(b):b.vox||b.model,cs=v.cs;
-   for(const r of g.rects){
-    const desc=R.ColliderDesc.cuboid(r.w*cs/2,r.h*cs/2).setTranslation((r.x+r.w/2-v.nx/2)*cs,(r.y+r.h/2-v.ny/2)*cs).setDensity(0).setFriction(.35).setRestitution(.1).setActiveEvents(R.ActiveEvents.COLLISION_EVENTS|R.ActiveEvents.CONTACT_FORCE_EVENTS).setContactForceEventThreshold(0);
-    const c=world.createCollider(desc,row.body);row.handles.push(c.handle);colliders.set(c.handle,row);
-   }
-   row.hash=g.hash;row.volume=v;row.cs=cs;stats.shapeBuilds++;
-  }
-  function ensure(b){
-   if(!b?.alive||b.transit||b.warp>0||!b.model)return null;
-   let row=rows.get(key(b));
-   if(!row){const body=world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(b.x-ORIGIN.x,b.y-ORIGIN.y).setRotation(finite(b.angle)).setLinvel(finite(b.vx),finite(b.vy)).setAngvel(finite(b.isWreck?b.w:(b.driveOmega||0)+(b.impactSpin||0))).setLinearDamping(0).setAngularDamping(0).setCcdEnabled(true));row={owner:b,body,handles:[],hash:-1};rows.set(key(b),row);}
-   row.owner=b;
-   const v=host.hull?host.hull(b):b.vox||b.model,g=geometry(v);
-   if(row.hash!==g.hash||row.volume!==v||row.cs!==v.cs)setShape(row,g);
-   const mass=Math.max(1e-7,b.bodyMass||b.d?.mass||1),inertia=Math.max(1e-8,b.bodyInertia||mass*b.r*b.r*.35),cx=finite(b.comX),cy=finite(b.comY);
-   if(row.mass!==mass||row.inertia!==inertia||row.cx!==cx||row.cy!==cy){row.body.setAdditionalMassProperties(mass,{x:cx,y:cy},inertia,false);row.body.recomputeMassPropertiesFromColliders();Object.assign(row,{mass,inertia,cx,cy});}
-   if(row.x!==undefined&&(b.x!==row.x||b.y!==row.y||b.angle!==row.angle)){vectorScratch.x=b.x-ORIGIN.x;vectorScratch.y=b.y-ORIGIN.y;row.body.setTranslation(vectorScratch,true);row.body.setRotation(finite(b.angle),true);}
-   const w=finite(b.isWreck?b.w:(b.driveOmega||0)+(b.impactSpin||0));
-   if(row.vx!==b.vx||row.vy!==b.vy){vectorScratch.x=finite(b.vx);vectorScratch.y=finite(b.vy);row.body.setLinvel(vectorScratch,true);}
-   if(row.w!==w)row.body.setAngvel(w,true);
-   row.x=b.x;row.y=b.y;row.angle=b.angle;row.vx=b.vx;row.vy=b.vy;row.w=w;row.revision=v.version??-1;
-   return row;
-  }
-  function begin(bodies,statics=[]){
-   if(disposed)throw Error('Rigid world was disposed.');
-   const live=liveScratch;live.clear();for(const b of bodies){const row=ensure(b);if(!row)continue;const id=key(b);live.add(id);if(b.isWreck){b.px=b.x;b.py=b.y;}row.body.resetForces(false);row.body.resetTorques(false);const c=Math.cos(b.angle),a=Math.sin(b.angle);let p=pre.get(id);if(!p){p={x:0,y:0,vx:0,vy:0,w:0};pre.set(id,p);}p.x=b.x+c*row.cx-a*row.cy;p.y=b.y+a*row.cx+c*row.cy;p.vx=b.vx;p.vy=b.vy;p.w=row.w;}
-   for(const [k,row]of rows)if(!live.has(k)){for(const h of row.handles)colliders.delete(h);world.removeRigidBody(row.body);rows.delete(k);pre.delete(k);}
-   if(!staticReady){const seen=new Set();for(const s of statics){if(seen.has(s)||!Number.isFinite(s.x+s.y+s.r)||!(s.r>0))continue;seen.add(s);const c=world.createCollider(R.ColliderDesc.ball(s.r).setTranslation(s.x-ORIGIN.x,s.y-ORIGIN.y).setFriction(.35).setRestitution(.1).setActiveEvents(R.ActiveEvents.COLLISION_EVENTS|R.ActiveEvents.CONTACT_FORCE_EVENTS));colliders.set(c.handle,{owner:s,body:null,handles:[c.handle],static:true});}staticReady=true;}
-  }
-  function force(b,x,y,torque){let row=rows.get(key(b));const volume=host.hull?host.hull(b):b.vox||b.model;if(!row||row.volume!==volume||row.revision!==(volume.version??-1)||row.mass!==b.bodyMass||row.cx!==b.comX||row.cy!==b.comY)row=ensure(b);if(!row)return;if(x||y){vectorScratch.x=finite(x);vectorScratch.y=finite(y);row.body.addForce(vectorScratch,true);}if(torque)row.body.addTorque(finite(torque),true);}
-  function impulse(b,x,y,jx,jy){const old=rows.get(key(b)),row=host.deferGeometry?.()&&old&&old.owner===b&&old.x===b.x&&old.y===b.y&&old.angle===b.angle&&old.vx===b.vx&&old.vy===b.vy?old:ensure(b);if(!row)return false;row.body.applyImpulseAtPoint({x:finite(jx),y:finite(jy)},{x:x-ORIGIN.x,y:y-ORIGIN.y},true);publish(row,false);return true;}
-  function step(){
-   const at=performance.now(),measure=host.metrics?.()===true;world.step(events);const solved=measure?performance.now():0;serial++;stats.contacts=stats.collisionDamage=stats.awake=0;
-   for(const row of rows.values()){publish(row);if(!row.body.isSleeping())stats.awake++;}
-   const published=measure?performance.now():0;
-   const hits=[];events.drainCollisionEvents((h1,h2,started)=>{if(!started)return;const a=colliders.get(h1),b=colliders.get(h2);if(a&&b)hits.push({h1,h2,a,b});});
-   // Clear the force queue even though damage uses incoming kinetic energy.
-   events.drainContactForceEvents(()=>{});
-   hits.sort((a,b)=>(a.a.owner.id||0)-(b.a.owner.id||0)||(a.b.owner.id||0)-(b.b.owner.id||0)||a.h1-b.h1);
-   for(const h of hits){
-    stats.contacts++;const pair=[h.a.static?'terrain:'+h.h1:key(h.a.owner),h.b.static?'terrain:'+h.h2:key(h.b.owner)].sort().join('/');if(serial-(contactTimes.get(pair)??-100)<5)continue;
-    let point=null,normal=null;world.contactPair(world.getCollider(h.h1),world.getCollider(h.h2),(m,flipped)=>{if(!point&&m.numSolverContacts()){const p=m.solverContactPoint(0),n=m.normal();point={x:p.x+ORIGIN.x,y:p.y+ORIGIN.y};normal=flipped?{x:-n.x,y:-n.y}:n;}});if(!point)continue;
-    const a=h.a.owner,b=h.b.owner,pa=pre.get(key(a))||{vx:0,vy:0,w:0,x:a.x,y:a.y},pb=pre.get(key(b))||{vx:0,vy:0,w:0,x:b.x,y:b.y};
-    const avx=pa.vx-pa.w*(point.y-pa.y),avy=pa.vy+pa.w*(point.x-pa.x),bvx=pb.vx-pb.w*(point.y-pb.y),bvy=pb.vy+pb.w*(point.x-pb.x),closing=Math.max(0,(avx-bvx)*normal.x+(avy-bvy)*normal.y);
-    if(closing<=3)continue;
-    const invA=h.a.static?0:1/Math.max(1e-7,a.bodyMass||a.d?.mass||1),invB=h.b.static?0:1/Math.max(1e-7,b.bodyMass||b.d?.mass||1),mu=1/Math.max(1e-10,invA+invB),damage=.5*mu*(closing*closing-9)*(1-.1*.1)*.02;
-    contactTimes.set(pair,serial);const divisor=h.a.static||h.b.static?1:2;
-    if(!h.a.static&&a.alive)host.damage?.(a,point,damage/divisor,b,normal);
-    if(!h.b.static&&b.alive)host.damage?.(b,point,damage/divisor,a,{x:-normal.x,y:-normal.y});stats.collisionDamage+=damage;
-   }
-   stats.steps++;stats.bodies=rows.size;stats.colliders=world.colliders.len();stats.stepMs=performance.now()-at;if(measure){stats.solverMs=solved-at;stats.publishMs=published-solved;stats.contactMs=performance.now()-published;}
-  }
-  function capture(){return{version:VERSION,runtime:RUNTIME,serial,world:encode(world.takeSnapshot()),bodies:[...rows].map(([id,r])=>({id,handle:r.body.handle,hash:r.hash,handles:r.handles,mass:r.mass,inertia:r.inertia,cx:r.cx,cy:r.cy})),staticHandles:[...colliders].filter(([,r])=>r.static).map(([h])=>h),contactTimes:[...contactTimes]};}
-  function restore(doc,bodies,statics=[]){
-   validate(doc,R);const candidate=R.World.restoreSnapshot(decode(doc.world));world.free();events.free();world=candidate;events=new R.EventQueue(true);rows.clear();colliders.clear();pre.clear();contactTimes.clear();serial=doc.serial;
-   const owners=new Map(bodies.map(b=>[key(b),b]));
-   for(const saved of doc.bodies){const owner=owners.get(saved.id),body=world.getRigidBody(saved.handle);if(!owner||!body)throw Error('Rigid body owner is missing.');const row={...saved,owner,body,volume:host.hull?host.hull(owner):owner.vox||owner.model,cs:owner.model.cs};rows.set(saved.id,row);for(const h of row.handles)colliders.set(h,row);row.x=owner.x;row.y=owner.y;row.angle=owner.angle;row.vx=owner.vx;row.vy=owner.vy;row.w=body.angvel();}
-   const unique=[...new Set(statics.filter(s=>Number.isFinite(s.x+s.y+s.r)&&s.r>0))];for(let i=0;i<doc.staticHandles.length;i++){const handle=doc.staticHandles[i];colliders.set(handle,{owner:unique[i]||{id:-i-1,x:0,y:0},static:true,handles:[handle]});}
-   for(const [k,v]of doc.contactTimes)contactTimes.set(k,v);staticReady=true;
-  }
-  function prune(bodies){const live=liveScratch;live.clear();for(const b of bodies)if(b.alive&&!b.transit&&!(b.warp>0))live.add(key(b));for(const [k,r]of rows)if(!live.has(k)){for(const h of r.handles)colliders.delete(h);world.removeRigidBody(r.body);rows.delete(k);pre.delete(k);}}
-  return{begin,force,impulse,step,ensure,capture,restore,prune,reset:fresh,status(){return{version:VERSION,runtime:RUNTIME,...stats,bodies:rows.size,ready:!disposed};},dispose(){if(disposed)return;disposed=true;world.free();events.free();rows.clear();colliders.clear();}};
- }
- function validate(doc,R=globalThis.VFRapier){
-  if(!doc||doc.version!==VERSION||doc.runtime!==RUNTIME||!Number.isSafeInteger(doc.serial)||doc.serial<0||!Array.isArray(doc.bodies)||!Array.isArray(doc.staticHandles)||!Array.isArray(doc.contactTimes))throw Error('Incompatible rigid snapshot.');
-  const ids=new Set(),handles=new Set(),colliderHandles=new Set();
-  for(const b of doc.bodies){
-   if(typeof b.id!=='string'||!/^(ship|wreck):\d+$/.test(b.id)||!Number.isFinite(b.handle)||ids.has(b.id)||handles.has(b.handle)||!Array.isArray(b.handles)||!Number.isInteger(b.hash)||b.hash<0||b.hash>4294967295||!['mass','inertia','cx','cy'].every(k=>Number.isFinite(b[k]))||b.mass<=0||b.inertia<=0)throw Error('Invalid rigid body mapping.');
-   ids.add(b.id);handles.add(b.handle);for(const h of b.handles){if(!Number.isFinite(h)||colliderHandles.has(h))throw Error('Invalid rigid collider mapping.');colliderHandles.add(h);}
-  }
-  for(const h of doc.staticHandles){if(!Number.isFinite(h)||colliderHandles.has(h))throw Error('Invalid static collider mapping.');colliderHandles.add(h);}
-  const pairs=new Set();for(const row of doc.contactTimes){if(!Array.isArray(row)||row.length!==2||typeof row[0]!=='string'||pairs.has(row[0])||!Number.isSafeInteger(row[1])||row[1]<0||row[1]>doc.serial)throw Error('Invalid collision history.');pairs.add(row[0]);}
-  let w;try{
-   w=R.World.restoreSnapshot(decode(doc.world));if(!w||w.bodies.len()!==doc.bodies.length||w.colliders.len()!==colliderHandles.size||Math.abs(w.timestep-DT)>1e-8||w.gravity.x!==0||w.gravity.y!==0||w.integrationParameters.numSolverIterations!==6||w.integrationParameters.maxCcdSubsteps!==4)throw Error('Invalid rigid world settings.');
-   for(const b of doc.bodies){const body=w.getRigidBody(b.handle);if(!body||!Number.isFinite(body.rotation()+body.angvel()+body.mass())||body.mass()<=0||!['x','y'].every(k=>Number.isFinite(body.translation()[k])&&Number.isFinite(body.linvel()[k])))throw Error('Invalid rigid body state.');for(const h of b.handles)if(w.getCollider(h)?.parent()?.handle!==b.handle)throw Error('Invalid rigid collider owner.');}
-   for(const h of doc.staticHandles)if(!w.getCollider(h)||w.getCollider(h).parent())throw Error('Invalid static collider owner.');
-  }finally{w?.free();}return true;
- }
- return{VERSION,RUNTIME,DT,ready,create,validate,geometry,topHash};
-});
+
+  // engine/compat/physics-entry.ts
+  var api = createPhysicsApi();
+  if (__vfLegacyModule?.exports) __vfLegacyModule.exports = api;
+  else globalThis.VFLivingPhysics = api;
+})();
+
+})(typeof module==="object"&&module.exports?module:null);
 
 </script>
 <script data-vf-module="js/47-routed-systems.js">
@@ -11866,233 +12201,713 @@ var VFEngine;
 
 </script>
 <script data-vf-module="js/55-layered-damage.js">
-/* Fleet Warfare material response. Energy is spent in actual occupied columns,
- * in ray order. The host commits returned voxel wear and topology changes. */
-(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.VFLayeredDamage=api;})(globalThis,function(){'use strict';
- const VERSION='layered-damage-v1',RESISTANCE=Object.freeze([0,1.55,.82,.50,.78,.62,.48,.52,1.12,.90]);
- function resolve(volume,options){
-  const {nx,ny,nz,plane,mat,hp}=volume,input=Math.max(0,options.energy),units=Math.max(1e-9,options.units||1),wear=options.wear,allowed=options.allowed;
-  if(!Number.isFinite(input)||!Number.isFinite(options.x+options.y))throw Error('Invalid material impact.');
-  const losses=new Map(),touched=new Set(),rays=[];let spent=0,dissipated=0,escaped=0,visited=0,firstArmor=false;
-  const resistance=options.resistance||RESISTANCE,penetration=Math.max(.5,Math.sqrt(Math.max(0,options.penetration||0)+.5));
-  function column(x,y,energy,length=1){
-   const col=x+y*nx;if(x<0||y<0||x>=nx||y>=ny)return{energy,blocked:false};let occupied=false,permitted=false;visited++;
-   for(let z=nz-1;z>=0&&energy>1e-10;z--){const i=col+z*plane;if(!mat[i])continue;occupied=true;if(allowed&&!allowed.has(i))continue;permitted=true;
-    const available=Math.max(0,hp[i]-(wear?.[i]||0)-(losses.get(i)||0));if(available<=0)continue;
-    if(!touched.size)firstArmor=mat[i]===1;
-    const cost=units*(resistance[mat[i]]||1)*Math.max(.1,length)/penetration,loss=Math.min(available,energy/cost),used=Math.min(energy,loss*cost);
-    losses.set(i,(losses.get(i)||0)+loss);touched.add(col);spent+=used;energy=Math.max(0,energy-used);
-   }
-   if(occupied&&!permitted&&energy>0){dissipated+=energy;return{energy:0,blocked:true};}return{energy,blocked:occupied&&energy<=1e-10};
+(function(__vfLegacyModule){
+"use strict";
+var VFEngine;
+"use strict";
+(() => {
+  // engine/simulation/layered-damage.ts
+  function createLayeredDamageApi() {
+    const VERSION = "layered-damage-v1", RESISTANCE = Object.freeze([0, 1.55, 0.82, 0.5, 0.78, 0.62, 0.48, 0.52, 1.12, 0.9]);
+    function resolve(volume, options) {
+      const { nx, ny, nz, plane, mat, hp } = volume, input = Math.max(0, options.energy), units = Math.max(1e-9, options.units || 1), wear = options.wear, allowed = options.allowed;
+      if (!Number.isFinite(input) || !Number.isFinite(options.x + options.y))
+        throw Error("Invalid material impact.");
+      const losses = /* @__PURE__ */ new Map(), touched = /* @__PURE__ */ new Set(), rays = [];
+      let spent = 0, dissipated = 0, escaped = 0, visited = 0, firstArmor = false;
+      const resistance = options.resistance || RESISTANCE, penetration = Math.max(0.5, Math.sqrt(Math.max(0, options.penetration || 0) + 0.5));
+      function column(x, y, energy, length = 1) {
+        const col = x + y * nx;
+        if (x < 0 || y < 0 || x >= nx || y >= ny)
+          return { energy, blocked: false };
+        let occupied = false, permitted = false;
+        visited++;
+        for (let z = nz - 1; z >= 0 && energy > 1e-10; z--) {
+          const i = col + z * plane;
+          if (!mat[i])
+            continue;
+          occupied = true;
+          if (allowed && !allowed.has(i))
+            continue;
+          permitted = true;
+          const available = Math.max(0, hp[i] - (wear?.[i] || 0) - (losses.get(i) || 0));
+          if (available <= 0)
+            continue;
+          if (!touched.size)
+            firstArmor = mat[i] === 1;
+          const cost = units * (resistance[mat[i]] || 1) * Math.max(0.1, length) / penetration, loss = Math.min(available, energy / cost), used = Math.min(energy, loss * cost);
+          losses.set(i, (losses.get(i) || 0) + loss);
+          touched.add(col);
+          spent += used;
+          energy = Math.max(0, energy - used);
+        }
+        if (occupied && !permitted && energy > 0) {
+          dissipated += energy;
+          return { energy: 0, blocked: true };
+        }
+        return { energy, blocked: occupied && energy <= 1e-10 };
+      }
+      function cast(x, y, dx2, dy2, energy, maxColumns = nx + ny + 1) {
+        const magnitude = Math.hypot(dx2, dy2) || 1;
+        dx2 /= magnitude;
+        dy2 /= magnitude;
+        let entry = 0, leave = Infinity;
+        for (const [origin, direction, size] of [[x, dx2, nx], [y, dy2, ny]]) {
+          if (Math.abs(direction) < 1e-14) {
+            if (origin < 0 || origin >= size) {
+              rays.push({ x, y, dx: dx2, dy: dy2, energy });
+              return energy;
+            }
+            continue;
+          }
+          let a = -origin / direction, b = (size - origin) / direction;
+          if (a > b)
+            [a, b] = [b, a];
+          entry = Math.max(entry, a);
+          leave = Math.min(leave, b);
+        }
+        if (leave < entry) {
+          rays.push({ x, y, dx: dx2, dy: dy2, energy });
+          return energy;
+        }
+        if (entry > 0) {
+          x += dx2 * (entry + 1e-9);
+          y += dy2 * (entry + 1e-9);
+        }
+        let ix = Math.floor(x), iy = Math.floor(y), sx = dx2 >= 0 ? 1 : -1, sy = dy2 >= 0 ? 1 : -1, tx = dx2 ? ((dx2 > 0 ? ix + 1 : ix) - x) / dx2 : Infinity, ty = dy2 ? ((dy2 > 0 ? iy + 1 : iy) - y) / dy2 : Infinity, t = 0;
+        for (let count = 0; count < maxColumns && energy > 1e-10 && ix >= 0 && iy >= 0 && ix < nx && iy < ny; count++) {
+          const end = Math.min(tx, ty), result = column(ix, iy, energy, mode === "contact" ? 1 : Math.max(0.1, end - t));
+          energy = result.energy;
+          if (result.blocked)
+            break;
+          t = end;
+          if (tx <= ty) {
+            ix += sx;
+            tx += Math.abs(1 / dx2);
+          } else {
+            iy += sy;
+            ty += Math.abs(1 / dy2);
+          }
+        }
+        if (energy < 1e-10) {
+          dissipated += energy;
+          return 0;
+        }
+        if (energy > 0)
+          rays.push({ x: x + dx2 * t, y: y + dy2 * t, dx: dx2, dy: dy2, energy });
+        return energy;
+      }
+      const dx = options.dx || 0, dy = options.dy || 0, angle = Math.atan2(dy, dx), mode = options.mode || "ray";
+      let residual = 0;
+      if (mode === "internal") {
+        for (let i = 0; i < 24; i++) {
+          const a = (i + 0.5) * Math.PI * 2 / 24;
+          escaped += cast(options.x, options.y, Math.cos(a), Math.sin(a), input / 24);
+        }
+      } else if (mode === "blast") {
+        for (let i = 0; i < 7; i++) {
+          const a = angle + (i - 3) * 0.14;
+          escaped += cast(options.x, options.y, Math.cos(a), Math.sin(a), input / 7);
+        }
+      } else {
+        residual = cast(options.x, options.y, dx || (!dy ? 1 : 0), dy, input, mode === "contact" ? 1 : options.maxColumns || nx + ny + 1);
+        if (mode === "contact" && firstArmor && residual > 1e-8 && options.spall !== false) {
+          const budget = residual * 0.15;
+          residual -= budget;
+          for (const offset of [-0.3, 0, 0.3]) {
+            const a = angle + offset, x = options.x + Math.cos(angle) * 0.75, y = options.y + Math.sin(angle) * 0.75;
+            escaped += cast(x, y, Math.cos(a), Math.sin(a), budget / 3, 2);
+          }
+        }
+      }
+      const accounted = spent + dissipated + escaped + residual;
+      if (accounted < input)
+        dissipated += input - accounted;
+      return { version: VERSION, input, spent, dissipated, escaped, residual, losses: [...losses], rays, columns: touched.size, visited, armor: firstArmor };
+    }
+    function condition(health, power = 1) {
+      return health <= 0 ? "destroyed" : health < 0.25 || power <= 0 ? "disabled" : health < 0.65 || power < 0.65 ? "degraded" : "operational";
+    }
+    function output(health) {
+      return health < 0.25 ? 0 : Math.min(1, health);
+    }
+    return { VERSION, RESISTANCE, resolve, condition, output };
   }
-  function cast(x,y,dx,dy,energy,maxColumns=nx+ny+1){
-   const magnitude=Math.hypot(dx,dy)||1;dx/=magnitude;dy/=magnitude;
-   // Shield contacts and swept broadphase points may lie outside the hull.
-   // Enter its real bounds before spending energy on the first material cell.
-   let entry=0,leave=Infinity;for(const [origin,direction,size]of [[x,dx,nx],[y,dy,ny]]){if(Math.abs(direction)<1e-14){if(origin<0||origin>=size){rays.push({x,y,dx,dy,energy});return energy;}continue;}let a=-origin/direction,b=(size-origin)/direction;if(a>b)[a,b]=[b,a];entry=Math.max(entry,a);leave=Math.min(leave,b);}
-   if(leave<entry){rays.push({x,y,dx,dy,energy});return energy;}if(entry>0){x+=dx*(entry+1e-9);y+=dy*(entry+1e-9);}
-   let ix=Math.floor(x),iy=Math.floor(y),sx=dx>=0?1:-1,sy=dy>=0?1:-1,tx=dx?((dx>0?ix+1:ix)-x)/dx:Infinity,ty=dy?((dy>0?iy+1:iy)-y)/dy:Infinity,t=0;
-   for(let count=0;count<maxColumns&&energy>1e-10&&ix>=0&&iy>=0&&ix<nx&&iy<ny;count++){
-    const end=Math.min(tx,ty),result=column(ix,iy,energy,mode==='contact'?1:Math.max(.1,end-t));energy=result.energy;if(result.blocked)break;t=end;
-    if(tx<=ty){ix+=sx;tx+=Math.abs(1/dx);}else{iy+=sy;ty+=Math.abs(1/dy);}
-   }
-   if(energy<1e-10){dissipated+=energy;return 0;}if(energy>0)rays.push({x:x+dx*t,y:y+dy*t,dx,dy,energy});return energy;
-  }
-  const dx=options.dx||0,dy=options.dy||0,angle=Math.atan2(dy,dx),mode=options.mode||'ray';let residual=0;
-  if(mode==='internal'){
-   for(let i=0;i<24;i++){const a=(i+.5)*Math.PI*2/24;escaped+=cast(options.x,options.y,Math.cos(a),Math.sin(a),input/24);}
-  }else if(mode==='blast'){
-   for(let i=0;i<7;i++){const a=angle+(i-3)*.14;escaped+=cast(options.x,options.y,Math.cos(a),Math.sin(a),input/7);}
-  }else{
-   residual=cast(options.x,options.y,dx||(!dy?1:0),dy,input,mode==='contact'?1:options.maxColumns||nx+ny+1);
-   if(mode==='contact'&&firstArmor&&residual>1e-8&&options.spall!==false){
-    const budget=residual*.15;residual-=budget;
-    for(const offset of [-.30,0,.30]){const a=angle+offset,x=options.x+Math.cos(angle)*.75,y=options.y+Math.sin(angle)*.75;escaped+=cast(x,y,Math.cos(a),Math.sin(a),budget/3,2);}
-   }
-  }
-  // Round-off is retained as dissipated energy rather than manufactured wear.
-  const accounted=spent+dissipated+escaped+residual;if(accounted<input)dissipated+=input-accounted;
-  return{version:VERSION,input,spent,dissipated,escaped,residual,losses:[...losses],rays,columns:touched.size,visited,armor:firstArmor};
- }
- function condition(health,power=1){return health<=0?'destroyed':health<.25||power<=0?'disabled':health<.65||power<.65?'degraded':'operational';}
- function output(health){return health<.25?0:Math.min(1,health);}
- return{VERSION,RESISTANCE,resolve,condition,output};
-});
+
+  // engine/compat/layered-damage-entry.ts
+  var api = createLayeredDamageApi();
+  var exported = api;
+  if (__vfLegacyModule?.exports) __vfLegacyModule.exports = exported;
+  else globalThis.VFLayeredDamage = exported;
+})();
+
+})(typeof module==="object"&&module.exports?module:null);
 
 </script>
 <script data-vf-module="js/56-fleet-tactics.js">
-/* Fleet-level intent. All movement, sensors, shots and resource spending remain
- * authoritative host operations. Plans use observed contacts and stable slots. */
-(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.VFFleetTactics=api;})(globalThis,function(){'use strict';
- const VERSION='fleet-ai-v2',STANCES=Object.freeze(['balanced','aggressive','defensive']),ROLES=Object.freeze(['line','screen','flank','artillery','carrier','interceptor','strike']);
- const policy=Object.freeze({balanced:{retreat:.32,commit:3,range:1},aggressive:{retreat:.18,commit:2,range:.88},defensive:{retreat:.50,commit:4,range:1.12}});
- const equipmentCache=new WeakMap();
- function role(s,weapons={},available=()=>true,rate){
-  if(s.type==='fighter')return'interceptor';if(s.type==='bomber')return'strike';
-  const parts=s.model?.blueprint?.parts;let battery=equipmentCache.get(s.model||s);
-  if(!battery&&parts){battery=parts.flatMap((p,i)=>weapons[p.kind]?[{index:i,kit:rate?rate(s,weapons[p.kind]):weapons[p.kind]}]:[]);equipmentCache.set(s.model,battery);}
-  if(s.type==='carrier'||s.droneTender||s.biterBroodship||parts&&!battery.length&&s.componentState?.output.hangar>0)return'carrier';
-  let total=0,long=0;for(const {index,kit}of battery||[]){const health=s.componentState?.health[index]??1;if(health<.25||!available(s,index))continue;const weight=(kit.damage||1)/Math.max(.1,kit.batteryPeriod||kit.cd||1)*health;total+=weight;if(kit.range>=1600&&(kit.arc??Math.PI)<=1.6||/rail|siege|converg/.test(kit.kind||''))long+=weight;}
-  if(s.type==='spear'||total&&long/total>=.60)return'artillery';
-  return s.type==='frigate'||s.type==='destroyer'?['nomad','reavers','pirates','loom'].includes(s.factionKey)?'flank':'screen':'line';
- }
- function engagementRange(s,available=()=>true){
-  const battery=(equipmentCache.get(s.model||s)||[]).filter(({index,kit})=>(s.componentState?.health[index]??1)>=.25&&kit.range>0&&available(s,index)),usable=battery.filter(({kit})=>!kit.pd&&!/^(pd|screen|flak)$/.test(kit.kind||'')),rows=(usable.length?usable:battery).map(({index,kit})=>({range:kit.range,weight:(kit.damage||1)/Math.max(.1,kit.batteryPeriod||kit.cd||1)*(s.componentState?.health[index]??1)})).sort((a,b)=>a.range-b.range);
-  if(!rows.length)return s.d.range||1000;const total=rows.reduce((n,r)=>n+r.weight,0);let sum=0;for(const r of rows){sum+=r.weight;if(sum>=total*.3)return r.range;}return rows.at(-1).range;
- }
- function create(options={}){let stances=['balanced','balanced'],frame=0,states=new Map(),cohorts=new Map(),contacts=[[],[]],clock=0;
-  function reset(){stances=['balanced','balanced'];frame=0;states.clear();cohorts.clear();contacts=[[],[]];clock=0;}
-  function setStance(team,value){if(![0,1].includes(team)||!STANCES.includes(value))throw Error('Invalid fleet stance.');stances[team]=value;}
-  function update(ships,tick,time,sensorRange,weapons,available){
-   if(tick%12&&tick!==1)return;frame=Math.floor(tick/12);clock=time;
-   const live=ships.filter(s=>s.alive&&!s.transit&&s.warp<=0).sort((a,b)=>a.id-b.id),byId=new Map(live.map(s=>[s.id,s])),observed=[new Set(),new Set()];
-   for(const s of live){const t=s.target;if(t?.alive&&t.team!==s.team&&!t.transit&&t.warp<=0&&t.systemId===s.systemId&&Math.hypot(t.x-s.x,t.y-s.y)<=sensorRange(s))observed[s.team].add(t.id);}
-   for(const id of states.keys())if(!byId.has(id))states.delete(id);
-   contacts=observed.map(ids=>[...ids].sort((a,b)=>a-b));
-   // Keep task forces together across class-specific launch groups. Existing
-   // assignments survive movement; isolated arrivals join a nearby anchor.
-   for(const [key,cohort]of cohorts)if(!byId.has(cohort.leader)){const survivors=live.filter(s=>states.get(s.id)?.cohort===key);if(survivors.length)cohort.leader=survivors.reduce((a,b)=>b.r>a.r?b:a).id;}
-   const buckets=new Map(),assignment=live.slice().sort((a,b)=>b.r-a.r||a.id-b.id);
-   for(const s of assignment){const prefix=s.team+':'+s.systemId+':',previous=states.get(s.id);let key=previous?.cohort,cohort=cohorts.get(key),leader=byId.get(cohort?.leader);
-    if(!key?.startsWith(prefix)||!leader||Math.hypot(s.x-leader.x,s.y-leader.y)>6000){let best=Infinity;key=null;for(const [candidate,c]of cohorts){const anchor=byId.get(c.leader);if(!candidate.startsWith(prefix)||!anchor)continue;const distance=Math.hypot(s.x-anchor.x,s.y-anchor.y);if(distance<=Math.max(2000,sensorRange(s)*1.2)&&distance<best){best=distance;key=candidate;}}if(!key){key=prefix+s.id;cohorts.set(key,{leader:s.id,nextSlot:0});}}
-    if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(s);
-   }
-   for(const [key,members]of buckets){let cohort=cohorts.get(key);if(!cohort){cohort={leader:0,nextSlot:0};cohorts.set(key,cohort);}let leader=byId.get(cohort.leader);if(!leader||!members.includes(leader)){leader=members.reduce((a,b)=>(b.r>a.r?b:a));cohort.leader=leader.id;}
-    const enemies=contacts[leader.team].map(id=>byId.get(id)).filter(t=>t&&t.systemId===leader.systemId),large=enemies.filter(t=>!['fighter','bomber'].includes(t.type));let focus=null,best=Infinity,air=null,airDistance=Infinity;
-    // Line batteries keep pressure on observed fleet assets. Screens and
-    // interceptors handle the nearby craft instead of pulling every capital
-    // battery onto a single passing fighter.
-    for(const t of leader.r>=20&&large.length?large:enemies){const score=Math.hypot(t.x-leader.x,t.y-leader.y)/(1+t.r/80)*(1+(t.systems?.weapons||0)*-.25)*(t.structure<.45?.8:1);if(score<best){best=score;focus=t;}}
-    for(const t of enemies)if(['fighter','bomber'].includes(t.type)){const distance=Math.hypot(t.x-leader.x,t.y-leader.y);if(distance<airDistance){airDistance=distance;air=t;}}
-    const occupied=new Set(members.map(s=>states.get(s.id)).filter(s=>s?.cohort===key).map(s=>s.slot));function allocate(){let n=0;while(occupied.has(n))n++;occupied.add(n);cohort.nextSlot=Math.max(cohort.nextSlot,n+1);return n;}
-    for(const s of members){let state=states.get(s.id);if(!state){state={role:role(s,weapons,available,options.weapon),cohort:key,slot:allocate(),anchor:leader.id,focus:0,commitUntil:0,withdrawUntil:0,nextWithdraw:0,phase:'formation'};states.set(s.id,state);}else if(state.cohort!==key){state.cohort=key;state.slot=allocate();}state.anchor=leader.id;state.role=role(s,weapons,available,options.weapon);
-     const desired=air&&airDistance<800&&(state.role==='interceptor'||state.role==='screen')?air:focus;
-     if((!byId.get(state.focus)?.alive||time>=state.commitUntil)&&desired){if(state.focus!==desired.id||!Number.isFinite(state.approachBearing))state.approachBearing=Math.atan2(desired.y-leader.y,desired.x-leader.x);state.focus=desired.id;state.commitUntil=time+policy[stances[s.team]].commit;}if(!Number.isFinite(state.approachBearing)){const focus=byId.get(state.focus);state.approachBearing=focus?Math.atan2(focus.y-leader.y,focus.x-leader.x):s.angle||0;}
-     state.range=engagementRange(s,available);const health=s.structure??s.hp/Math.max(1,s.d.hp),disabled=s.fleetCondition?.condition==='disabled'||(s.systems?.weapons??1)<.20||(s.systems?.core??1)<.20,p=policy[stances[s.team]];
-     if(!s.order&&time>=state.nextWithdraw&&(health<p.retreat||disabled)){state.phase='withdraw';state.withdrawUntil=time+6;state.nextWithdraw=time+18;const target=byId.get(state.focus)||s.target,dx=(target?.x??s.x+1)-leader.x,dy=(target?.y??s.y)-leader.y,length=Math.hypot(dx,dy)||1,back=Math.max(220,leader.r+s.r+120);state.withdrawX=leader.x-dx/length*back;state.withdrawY=leader.y-dy/length*back;}
-     if(state.phase==='withdraw'&&time>=state.withdrawUntil)state.phase='rear guard';
-     if(state.phase==='rear guard'&&time>=state.withdrawUntil+6)state.phase='formation';
+(function(__vfLegacyModule){
+"use strict";
+var VFEngine;
+"use strict";
+(() => {
+  // engine/simulation/fleet-tactics.ts
+  function createFleetTacticsApi() {
+    const VERSION = "fleet-ai-v2", STANCES = Object.freeze(["balanced", "aggressive", "defensive"]), ROLES = Object.freeze(["line", "screen", "flank", "artillery", "carrier", "interceptor", "strike"]);
+    const policy = Object.freeze({ balanced: { retreat: 0.32, commit: 3, range: 1 }, aggressive: { retreat: 0.18, commit: 2, range: 0.88 }, defensive: { retreat: 0.5, commit: 4, range: 1.12 } });
+    const equipmentCache = /* @__PURE__ */ new WeakMap();
+    function role(s, weapons = {}, available = () => true, rate) {
+      if (s.type === "fighter")
+        return "interceptor";
+      if (s.type === "bomber")
+        return "strike";
+      const parts = s.model?.blueprint?.parts;
+      let battery = equipmentCache.get(s.model || s);
+      if (!battery && parts) {
+        battery = parts.flatMap((p, i) => weapons[p.kind] ? [{ index: i, kit: rate ? rate(s, weapons[p.kind]) : weapons[p.kind] }] : []);
+        equipmentCache.set(s.model, battery);
+      }
+      if (s.type === "carrier" || s.droneTender || s.biterBroodship || parts && !battery.length && s.componentState?.output.hangar > 0)
+        return "carrier";
+      let total = 0, long = 0;
+      for (const { index, kit } of battery || []) {
+        const health = s.componentState?.health[index] ?? 1;
+        if (health < 0.25 || !available(s, index))
+          continue;
+        const weight = (kit.damage || 1) / Math.max(0.1, kit.batteryPeriod || kit.cd || 1) * health;
+        total += weight;
+        if (kit.range >= 1600 && (kit.arc ?? Math.PI) <= 1.6 || /rail|siege|converg/.test(kit.kind || ""))
+          long += weight;
+      }
+      if (s.type === "spear" || total && long / total >= 0.6)
+        return "artillery";
+      return s.type === "frigate" || s.type === "destroyer" ? ["nomad", "reavers", "pirates", "loom"].includes(s.factionKey) ? "flank" : "screen" : "line";
     }
-   }
-   for(const key of cohorts.keys())if(!buckets.has(key))cohorts.delete(key);
+    function engagementRange(s, available = () => true) {
+      const battery = (equipmentCache.get(s.model || s) || []).filter(({ index, kit }) => (s.componentState?.health[index] ?? 1) >= 0.25 && kit.range > 0 && available(s, index)), usable = battery.filter(({ kit }) => !kit.pd && !/^(pd|screen|flak)$/.test(kit.kind || "")), rows = (usable.length ? usable : battery).map(({ index, kit }) => ({ range: kit.range, weight: (kit.damage || 1) / Math.max(0.1, kit.batteryPeriod || kit.cd || 1) * (s.componentState?.health[index] ?? 1) })).sort((a, b) => a.range - b.range);
+      if (!rows.length)
+        return s.d.range || 1e3;
+      const total = rows.reduce((n, r) => n + r.weight, 0);
+      let sum = 0;
+      for (const r of rows) {
+        sum += r.weight;
+        if (sum >= total * 0.3)
+          return r.range;
+      }
+      return rows.at(-1).range;
+    }
+    function create(options = {}) {
+      let stances = ["balanced", "balanced"], frame = 0, states = /* @__PURE__ */ new Map(), cohorts = /* @__PURE__ */ new Map(), contacts = [[], []], clock = 0;
+      function reset() {
+        stances = ["balanced", "balanced"];
+        frame = 0;
+        states.clear();
+        cohorts.clear();
+        contacts = [[], []];
+        clock = 0;
+      }
+      function setStance(team, value) {
+        if (![0, 1].includes(team) || !STANCES.includes(value))
+          throw Error("Invalid fleet stance.");
+        stances[team] = value;
+      }
+      function update(ships, tick, time, sensorRange, weapons, available) {
+        if (tick % 12 && tick !== 1)
+          return;
+        frame = Math.floor(tick / 12);
+        clock = time;
+        const live = ships.filter((s) => s.alive && !s.transit && s.warp <= 0).sort((a, b) => a.id - b.id), byId = new Map(live.map((s) => [s.id, s])), observed = [/* @__PURE__ */ new Set(), /* @__PURE__ */ new Set()];
+        for (const s of live) {
+          const t = s.target;
+          if (t?.alive && t.team !== s.team && !t.transit && t.warp <= 0 && t.systemId === s.systemId && Math.hypot(t.x - s.x, t.y - s.y) <= sensorRange(s))
+            observed[s.team].add(t.id);
+        }
+        for (const id of states.keys())
+          if (!byId.has(id))
+            states.delete(id);
+        contacts = observed.map((ids) => [...ids].sort((a, b) => a - b));
+        for (const [key, cohort] of cohorts)
+          if (!byId.has(cohort.leader)) {
+            const survivors = live.filter((s) => states.get(s.id)?.cohort === key);
+            if (survivors.length)
+              cohort.leader = survivors.reduce((a, b) => b.r > a.r ? b : a).id;
+          }
+        const buckets = /* @__PURE__ */ new Map(), assignment = live.slice().sort((a, b) => b.r - a.r || a.id - b.id);
+        for (const s of assignment) {
+          const prefix = s.team + ":" + s.systemId + ":", previous = states.get(s.id);
+          let key = previous?.cohort, cohort = cohorts.get(key), leader = byId.get(cohort?.leader);
+          if (!key?.startsWith(prefix) || !leader || Math.hypot(s.x - leader.x, s.y - leader.y) > 6e3) {
+            let best = Infinity;
+            key = null;
+            for (const [candidate, c] of cohorts) {
+              const anchor = byId.get(c.leader);
+              if (!candidate.startsWith(prefix) || !anchor)
+                continue;
+              const distance = Math.hypot(s.x - anchor.x, s.y - anchor.y);
+              if (distance <= Math.max(2e3, sensorRange(s) * 1.2) && distance < best) {
+                best = distance;
+                key = candidate;
+              }
+            }
+            if (!key) {
+              key = prefix + s.id;
+              cohorts.set(key, { leader: s.id, nextSlot: 0 });
+            }
+          }
+          if (!buckets.has(key))
+            buckets.set(key, []);
+          buckets.get(key).push(s);
+        }
+        for (const [key, members] of buckets) {
+          let allocate2 = function() {
+            let n = 0;
+            while (occupied.has(n))
+              n++;
+            occupied.add(n);
+            cohort.nextSlot = Math.max(cohort.nextSlot, n + 1);
+            return n;
+          };
+          var allocate = allocate2;
+          let cohort = cohorts.get(key);
+          if (!cohort) {
+            cohort = { leader: 0, nextSlot: 0 };
+            cohorts.set(key, cohort);
+          }
+          let leader = byId.get(cohort.leader);
+          if (!leader || !members.includes(leader)) {
+            leader = members.reduce((a, b) => b.r > a.r ? b : a);
+            cohort.leader = leader.id;
+          }
+          const enemies = contacts[leader.team].map((id) => byId.get(id)).filter((t) => t && t.systemId === leader.systemId), large = enemies.filter((t) => !["fighter", "bomber"].includes(t.type));
+          let focus = null, best = Infinity, air = null, airDistance = Infinity;
+          for (const t of leader.r >= 20 && large.length ? large : enemies) {
+            const score = Math.hypot(t.x - leader.x, t.y - leader.y) / (1 + t.r / 80) * (1 + (t.systems?.weapons || 0) * -0.25) * (t.structure < 0.45 ? 0.8 : 1);
+            if (score < best) {
+              best = score;
+              focus = t;
+            }
+          }
+          for (const t of enemies)
+            if (["fighter", "bomber"].includes(t.type)) {
+              const distance = Math.hypot(t.x - leader.x, t.y - leader.y);
+              if (distance < airDistance) {
+                airDistance = distance;
+                air = t;
+              }
+            }
+          const occupied = new Set(members.map((s) => states.get(s.id)).filter((s) => s?.cohort === key).map((s) => s.slot));
+          for (const s of members) {
+            let state = states.get(s.id);
+            if (!state) {
+              state = { role: role(s, weapons, available, options.weapon), cohort: key, slot: allocate2(), anchor: leader.id, focus: 0, commitUntil: 0, withdrawUntil: 0, nextWithdraw: 0, phase: "formation" };
+              states.set(s.id, state);
+            } else if (state.cohort !== key) {
+              state.cohort = key;
+              state.slot = allocate2();
+            }
+            state.anchor = leader.id;
+            state.role = role(s, weapons, available, options.weapon);
+            const desired = air && airDistance < 800 && (state.role === "interceptor" || state.role === "screen") ? air : focus;
+            if ((!byId.get(state.focus)?.alive || time >= state.commitUntil) && desired) {
+              if (state.focus !== desired.id || !Number.isFinite(state.approachBearing))
+                state.approachBearing = Math.atan2(desired.y - leader.y, desired.x - leader.x);
+              state.focus = desired.id;
+              state.commitUntil = time + policy[stances[s.team]].commit;
+            }
+            if (!Number.isFinite(state.approachBearing)) {
+              const focus2 = byId.get(state.focus);
+              state.approachBearing = focus2 ? Math.atan2(focus2.y - leader.y, focus2.x - leader.x) : s.angle || 0;
+            }
+            state.range = engagementRange(s, available);
+            const health = s.structure ?? s.hp / Math.max(1, s.d.hp), disabled = s.fleetCondition?.condition === "disabled" || (s.systems?.weapons ?? 1) < 0.2 || (s.systems?.core ?? 1) < 0.2, p = policy[stances[s.team]];
+            if (!s.order && time >= state.nextWithdraw && (health < p.retreat || disabled)) {
+              state.phase = "withdraw";
+              state.withdrawUntil = time + 6;
+              state.nextWithdraw = time + 18;
+              const target2 = byId.get(state.focus) || s.target, dx = (target2?.x ?? s.x + 1) - leader.x, dy = (target2?.y ?? s.y) - leader.y, length = Math.hypot(dx, dy) || 1, back = Math.max(220, leader.r + s.r + 120);
+              state.withdrawX = leader.x - dx / length * back;
+              state.withdrawY = leader.y - dy / length * back;
+            }
+            if (state.phase === "withdraw" && time >= state.withdrawUntil)
+              state.phase = "rear guard";
+            if (state.phase === "rear guard" && time >= state.withdrawUntil + 6)
+              state.phase = "formation";
+          }
+        }
+        for (const key of cohorts.keys())
+          if (!buckets.has(key))
+            cohorts.delete(key);
+      }
+      function target(s, byId, time, sensorRange) {
+        const state = states.get(s.id);
+        if (s.order || !state)
+          return null;
+        const t = byId.get(state.focus);
+        return t?.alive && !t.transit && t.warp <= 0 && t.team !== s.team && t.systemId === s.systemId && Math.hypot(t.x - s.x, t.y - s.y) <= sensorRange(s) ? t : null;
+      }
+      function goal(s, t, base, byId, time) {
+        const state = states.get(s.id);
+        if (!state || s.order || !base || !t?.alive || s.transit || s.warp > 0)
+          return base;
+        const leader = byId.get(state.anchor), anchor = leader?.alive ? leader : s, dx = t.x - anchor.x, dy = t.y - anchor.y, distance = Math.hypot(dx, dy) || 1, bearing = state.approachBearing ?? Math.atan2(dy, dx), ux = Math.cos(bearing), uy = Math.sin(bearing), p = policy[stances[s.team]], range = Math.max(t.r + s.r + 80, (state.range || s.d.range || 1e3) * p.range), side = state.slot % 2 ? 1 : -1, rank = 1 + Math.floor(state.slot / 2) % 8, row = Math.floor(state.slot / 16), spacing = Math.min(180, s.r * 1.4 + 35), lane = anchor === s ? 0 : side * rank * spacing;
+        let result = base, reason = "Holding a stable position in the fleet.";
+        if (state.phase === "withdraw" || state.phase === "rear guard") {
+          const back = Math.max(220, anchor.r + s.r + 120);
+          result = { x: (state.withdrawX ?? anchor.x - ux * back) - uy * side * spacing, y: (state.withdrawY ?? anchor.y - uy * back) + ux * side * spacing, stop: true };
+          reason = "Falling behind the line while damaged systems recover; weapons remain autonomous.";
+        } else if (/charge|channel|anchor|reclaim|capture|warp|jump/i.test(s.pilot?.phase || ""))
+          return base;
+        else if (state.role === "interceptor" || state.role === "strike")
+          return base;
+        else if (state.role === "artillery" || state.role === "carrier") {
+          const r = range * (state.role === "artillery" ? 0.96 : 0.9);
+          result = { x: t.x - ux * (r + row * spacing * 1.4) - uy * lane, y: t.y - uy * (r + row * spacing * 1.4) + ux * lane, stop: true };
+          reason = state.role === "artillery" ? "Keeping the long-range battery behind friendly screens." : "Keeping the carrier behind the fighting line.";
+        } else if (state.role === "flank") {
+          result = { x: t.x - ux * (range * 0.68 + row * spacing * 0.4) - uy * side * (range * 0.48 + (rank - 1) * spacing * 0.35), y: t.y - uy * (range * 0.68 + row * spacing * 0.4) + ux * side * (range * 0.48 + (rank - 1) * spacing * 0.35), stop: true };
+          reason = "Approaching a committed target from the formation flank.";
+        } else if (state.role === "screen" && anchor !== s) {
+          result = { x: anchor.x + ux * (anchor.r + s.r + 120 - row * spacing * 1.4) - uy * side * rank * spacing, y: anchor.y + uy * (anchor.r + s.r + 120 - row * spacing * 1.4) + ux * side * rank * spacing, stop: true };
+          reason = "Screening the line without occupying its main firing lane.";
+        } else {
+          result = { x: t.x - ux * (range * 0.9 + row * spacing * 1.4) - uy * lane * 0.5, y: t.y - uy * (range * 0.9 + row * spacing * 1.4) + ux * lane * 0.5, stop: true };
+          reason = "Holding a committed firing station; maneuvering thrusters arrest the approach.";
+        }
+        if (s.pilot) {
+          s.pilot.fleetRole = state.role;
+          s.pilot.fleetPhase = state.phase;
+          s.pilot.fleetReason = reason;
+          s.pilot.reason = reason;
+        }
+        return result;
+      }
+      function prune(ships) {
+        const known = new Set(ships.map((s) => s.id));
+        for (const id of states.keys())
+          if (!known.has(id))
+            states.delete(id);
+        for (const s of states.values()) {
+          if (!known.has(s.focus))
+            s.focus = 0;
+          if (!known.has(s.anchor))
+            s.anchor = 0;
+        }
+        for (const c of cohorts.values())
+          if (!known.has(c.leader))
+            c.leader = 0;
+      }
+      function capture() {
+        return { version: VERSION, stances: stances.slice(), frame, clock, contacts: contacts.map((a) => a.slice()), states: [...states].map(([id, s]) => [id, { ...s }]), cohorts: [...cohorts].map(([key, c]) => [key, { ...c }]) };
+      }
+      function validate(data, tick = Infinity) {
+        if (!data || data.version !== VERSION || !Array.isArray(data.stances) || data.stances.length !== 2 || data.stances.some((s) => !STANCES.includes(s)) || !Number.isInteger(data.frame) || data.frame < 0 || data.frame > Math.floor(tick / 12) || !Number.isFinite(data.clock) || data.clock < 0 || data.clock > tick / 60 + 1e-6 || !Array.isArray(data.states) || !Array.isArray(data.cohorts) || !Array.isArray(data.contacts) || data.contacts.length !== 2)
+          return false;
+        const ids = /* @__PURE__ */ new Set();
+        for (const row of data.states) {
+          if (!Array.isArray(row) || row.length !== 2 || !Number.isSafeInteger(row[0]) || row[0] <= 0 || ids.has(row[0]))
+            return false;
+          ids.add(row[0]);
+          const s = row[1];
+          if (!s || s.range !== void 0 && (!Number.isFinite(s.range) || s.range <= 0) || ["withdrawX", "withdrawY", "approachBearing"].some((k) => s[k] !== void 0 && !Number.isFinite(s[k])) || !ROLES.includes(s.role) || typeof s.cohort !== "string" || s.cohort.length > 120 || !["formation", "withdraw", "rear guard"].includes(s.phase) || !["slot", "anchor", "focus"].every((k) => Number.isSafeInteger(s[k]) && s[k] >= 0) || !["commitUntil", "withdrawUntil", "nextWithdraw"].every((k) => Number.isFinite(s[k]) && s[k] >= 0))
+            return false;
+        }
+        const groups = /* @__PURE__ */ new Set();
+        for (const row of data.cohorts) {
+          if (!Array.isArray(row) || row.length !== 2 || typeof row[0] !== "string" || groups.has(row[0]) || !Number.isSafeInteger(row[1]?.leader) || row[1].leader < 0 || !Number.isSafeInteger(row[1].nextSlot) || row[1].nextSlot < 0)
+            return false;
+          groups.add(row[0]);
+        }
+        const occupied = /* @__PURE__ */ new Map(), byGroup = new Map(data.cohorts);
+        for (const [, s] of data.states) {
+          const group = byGroup.get(s.cohort);
+          if (!group || s.slot >= group.nextSlot || s.anchor && group.leader && s.anchor !== group.leader)
+            return false;
+          let slots = occupied.get(s.cohort);
+          if (!slots) {
+            slots = /* @__PURE__ */ new Set();
+            occupied.set(s.cohort, slots);
+          }
+          if (slots.has(s.slot))
+            return false;
+          slots.add(s.slot);
+        }
+        return data.contacts.every((a) => Array.isArray(a) && a.every((id, i) => Number.isSafeInteger(id) && id > 0 && (!i || id > a[i - 1])));
+      }
+      function restore(data, tick) {
+        if (!validate(data, tick))
+          throw Error("Invalid fleet planner state.");
+        stances = data.stances.slice();
+        frame = data.frame;
+        clock = data.clock;
+        contacts = data.contacts.map((a) => a.slice());
+        states = new Map(data.states.map(([id, s]) => [id, { ...s }]));
+        cohorts = new Map(data.cohorts.map(([key, c]) => [key, { ...c }]));
+      }
+      return { reset, setStance, update, target, goal, prune, capture, restore, validate, stances: () => stances.slice(), inspect: (id) => states.get(id) ? { ...states.get(id) } : null };
+    }
+    return { VERSION, STANCES, ROLES, role, engagementRange, create };
   }
-  function target(s,byId,time,sensorRange){const state=states.get(s.id);if(s.order||!state)return null;const t=byId.get(state.focus);return t?.alive&&!t.transit&&t.warp<=0&&t.team!==s.team&&t.systemId===s.systemId&&Math.hypot(t.x-s.x,t.y-s.y)<=sensorRange(s)?t:null;}
-  function goal(s,t,base,byId,time){
-   const state=states.get(s.id);if(!state||s.order||!base||!t?.alive||s.transit||s.warp>0)return base;
-   const leader=byId.get(state.anchor),anchor=leader?.alive?leader:s,dx=t.x-anchor.x,dy=t.y-anchor.y,distance=Math.hypot(dx,dy)||1,bearing=state.approachBearing??Math.atan2(dy,dx),ux=Math.cos(bearing),uy=Math.sin(bearing),p=policy[stances[s.team]],range=Math.max(t.r+s.r+80,(state.range||s.d.range||1000)*p.range),side=state.slot%2?1:-1,rank=1+Math.floor(state.slot/2)%8,row=Math.floor(state.slot/16),spacing=Math.min(180,s.r*1.4+35),lane=anchor===s?0:side*rank*spacing;
-   let result=base,reason='Holding a stable position in the fleet.';
-   if(state.phase==='withdraw'||state.phase==='rear guard'){const back=Math.max(220,anchor.r+s.r+120);result={x:(state.withdrawX??anchor.x-ux*back)-uy*side*spacing,y:(state.withdrawY??anchor.y-uy*back)+ux*side*spacing,stop:true};reason='Falling behind the line while damaged systems recover; weapons remain autonomous.';}
-   else if(/charge|channel|anchor|reclaim|capture|warp|jump/i.test(s.pilot?.phase||''))return base;
-   else if(state.role==='interceptor'||state.role==='strike')return base;
-   else if(state.role==='artillery'||state.role==='carrier'){const r=range*(state.role==='artillery'?.96:.90);result={x:t.x-ux*(r+row*spacing*1.4)-uy*lane,y:t.y-uy*(r+row*spacing*1.4)+ux*lane,stop:true};reason=state.role==='artillery'?'Keeping the long-range battery behind friendly screens.':'Keeping the carrier behind the fighting line.';}
-   else if(state.role==='flank'){result={x:t.x-ux*(range*.68+row*spacing*.4)-uy*side*(range*.48+(rank-1)*spacing*.35),y:t.y-uy*(range*.68+row*spacing*.4)+ux*side*(range*.48+(rank-1)*spacing*.35),stop:true};reason='Approaching a committed target from the formation flank.';}
-   else if(state.role==='screen'&&anchor!==s){result={x:anchor.x+ux*(anchor.r+s.r+120-row*spacing*1.4)-uy*side*rank*spacing,y:anchor.y+uy*(anchor.r+s.r+120-row*spacing*1.4)+ux*side*rank*spacing,stop:true};reason='Screening the line without occupying its main firing lane.';}
-   else{result={x:t.x-ux*(range*.90+row*spacing*1.4)-uy*lane*.5,y:t.y-uy*(range*.90+row*spacing*1.4)+ux*lane*.5,stop:true};reason='Holding a committed firing station; maneuvering thrusters arrest the approach.';}
-   if(s.pilot){s.pilot.fleetRole=state.role;s.pilot.fleetPhase=state.phase;s.pilot.fleetReason=reason;s.pilot.reason=reason;}return result;
-  }
-  function prune(ships){const known=new Set(ships.map(s=>s.id));for(const id of states.keys())if(!known.has(id))states.delete(id);for(const s of states.values()){if(!known.has(s.focus))s.focus=0;if(!known.has(s.anchor))s.anchor=0;}for(const c of cohorts.values())if(!known.has(c.leader))c.leader=0;}
-  function capture(){return{version:VERSION,stances:stances.slice(),frame,clock,contacts:contacts.map(a=>a.slice()),states:[...states].map(([id,s])=>[id,{...s}]),cohorts:[...cohorts].map(([key,c])=>[key,{...c}])};}
-  function validate(data,tick=Infinity){
-   if(!data||data.version!==VERSION||!Array.isArray(data.stances)||data.stances.length!==2||data.stances.some(s=>!STANCES.includes(s))||!Number.isInteger(data.frame)||data.frame<0||data.frame>Math.floor(tick/12)||!Number.isFinite(data.clock)||data.clock<0||data.clock>tick/60+1e-6||!Array.isArray(data.states)||!Array.isArray(data.cohorts)||!Array.isArray(data.contacts)||data.contacts.length!==2)return false;
-   const ids=new Set();for(const row of data.states){if(!Array.isArray(row)||row.length!==2||!Number.isSafeInteger(row[0])||row[0]<=0||ids.has(row[0]))return false;ids.add(row[0]);const s=row[1];if(!s||s.range!==undefined&&(!Number.isFinite(s.range)||s.range<=0)||['withdrawX','withdrawY','approachBearing'].some(k=>s[k]!==undefined&&!Number.isFinite(s[k]))||!ROLES.includes(s.role)||typeof s.cohort!=='string'||s.cohort.length>120||!['formation','withdraw','rear guard'].includes(s.phase)||!['slot','anchor','focus'].every(k=>Number.isSafeInteger(s[k])&&s[k]>=0)||!['commitUntil','withdrawUntil','nextWithdraw'].every(k=>Number.isFinite(s[k])&&s[k]>=0))return false;}
-   const groups=new Set();for(const row of data.cohorts){if(!Array.isArray(row)||row.length!==2||typeof row[0]!=='string'||groups.has(row[0])||!Number.isSafeInteger(row[1]?.leader)||row[1].leader<0||!Number.isSafeInteger(row[1].nextSlot)||row[1].nextSlot<0)return false;groups.add(row[0]);}
-   const occupied=new Map(),byGroup=new Map(data.cohorts);for(const [,s]of data.states){const group=byGroup.get(s.cohort);if(!group||s.slot>=group.nextSlot||s.anchor&&group.leader&&s.anchor!==group.leader)return false;let slots=occupied.get(s.cohort);if(!slots){slots=new Set();occupied.set(s.cohort,slots);}if(slots.has(s.slot))return false;slots.add(s.slot);}
-   return data.contacts.every(a=>Array.isArray(a)&&a.every((id,i)=>Number.isSafeInteger(id)&&id>0&&(!i||id>a[i-1])));
-  }
-  function restore(data,tick){if(!validate(data,tick))throw Error('Invalid fleet planner state.');stances=data.stances.slice();frame=data.frame;clock=data.clock;contacts=data.contacts.map(a=>a.slice());states=new Map(data.states.map(([id,s])=>[id,{...s}]));cohorts=new Map(data.cohorts.map(([key,c])=>[key,{...c}]));}
-  return{reset,setStance,update,target,goal,prune,capture,restore,validate,stances:()=>stances.slice(),inspect:id=>states.get(id)?{...states.get(id)}:null};
- }
- return{VERSION,STANCES,ROLES,role,engagementRange,create};
-});
+
+  // engine/compat/fleet-tactics-entry.ts
+  var api = createFleetTacticsApi();
+  var exported = api;
+  if (__vfLegacyModule?.exports) __vfLegacyModule.exports = exported;
+  else globalThis.VFFleetTactics = exported;
+})();
+
+})(typeof module==="object"&&module.exports?module:null);
 
 </script>
 <script data-vf-module="js/57-fleet-balance.js">
-/* One expansion policy, applied to immutable faction definitions. Archived
- * pacing/warship/endurance multipliers are not stacked onto these profiles. */
-(function(root,factory){const api=factory();api.workerSource=()=>'('+factory.toString()+')()';if(typeof module==='object'&&module.exports)module.exports=api;else root.VFFleetBalance=api;})(globalThis,function(){'use strict';
- const VERSION='fleet-warfare-v1';
- // One model second represents 30 mission seconds. Physics keeps its fixed
- // 1/60 step; a true 30x mission playback runs 60 complete steps per wall second.
- const clock=Object.freeze({missionSecondsPerModelSecond:30,cinematicSpeed:30});
- const profiles=Object.freeze(Object.fromEntries(Object.entries({
-  fighter:[1,1.05,.85,.52,3.2,.92,480],bomber:[1.12,.90,.70,.52,6,1.04,480],
-  frigate:[1.7,.78,.62,.72,.85,.94,720],destroyer:[3.4,.70,.52,.60,1.5,1.04,840],
-  cruiser:[6.5,.62,.43,.48,4,1.12,960],battleship:[15.2,.55,.36,.40,18,1.20,1200],
-  carrier:[12,.48,.32,.36,16,1.12,960],flagship:[15,.48,.31,.34,30,1.18,1200],
-  bastion:[17,.42,.27,.29,40,1.16,1440],spear:[8,.51,.36,.40,4,1.16,960]
- }).map(([type,p])=>[type,Object.freeze({hull:p[0],speed:p[1],acceleration:p[2],turn:p[3],damage:p[4],cycle:p[5],magazine:p[6],energyGeneration:1,energyCapacity:1,shieldCapacity:type==='fighter'||type==='bomber'?1:.92,shieldRecovery:type==='fighter'||type==='bomber'?1:.88})])));
- // Ship-scale control limits are forces/torques, never velocity snaps or drag.
- // Large hulls build angular momentum over seconds; light craft can bank hard.
- const motion=Object.freeze(Object.fromEntries(Object.entries({
-  fighter:[1.15,1.8,.55,3.5],bomber:[.70,.55,.85,2.4],
-  frigate:[.34,.075,1.7,1.05],destroyer:[.26,.038,2.3,.82],
-  cruiser:[.19,.016,3.2,.58],battleship:[.14,.0055,4.5,.40],
-  carrier:[.12,.0045,5,.38],flagship:[.10,.0028,6,.30],
-  bastion:[.09,.0018,7,.25],spear:[.14,.006,4.2,.38]
- }).map(([type,p])=>[type,Object.freeze({response:p[0],angularAcceleration:p[1],angularResponse:p[2],tracking:p[3]})])));
- const salvos=Object.freeze(Object.fromEntries(Object.entries({
-  frigate:[4.5,1.2,4],destroyer:[6.5,1.5,6],cruiser:[8,1.8,4],battleship:[11,2.1,8],
-  carrier:[10,1.7,8],flagship:[13,2.3,8],bastion:[14,2.3,8],spear:[14,1.2,4]
- }).map(([type,p])=>[type,Object.freeze({period:p[0],window:p[1],concentrationLimit:p[2]})])));
- function salvo(type,kit){return kit&&!kit.exotic&&!kit.noRound&&kit.kind!=='drone'&&!kit.beam&&!kit.pd&&!/^(pd|screen|flak)$/.test(kit.kind||'')?salvos[type]||null:null;}
- const salvoConcentrationLimit=8,ratedWeapons=new WeakMap(),weaponBases=new WeakMap();
- function weapon(type,kit){
-  kit=weaponBases.get(kit)||kit;const timing=salvo(type,kit);if(!timing)return kit;
-  let rows=ratedWeapons.get(kit);if(!rows){rows=new Map();ratedWeapons.set(kit,rows);}if(rows.has(type))return rows.get(type);
-  const conventional=!kit.saucer&&!kit.frontier&&!kit.expansion,concentration=conventional?Math.max(1,Math.min(timing.concentrationLimit,timing.period/Math.max(.1,kit.cd*(profiles[type]?.cycle||1)))):1,kind=conventional&&type!=='frigate'&&family(kit.kind)==='rapid'?'shell':kit.kind;
-  const rated=Object.freeze({...kit,kind,batteryPeriod:Math.max(timing.period,kit.cd*(profiles[type]?.cycle||1)+(kit.charge||0)),damage:kit.damage*concentration,energy:kit.energy*concentration,penetration:(kit.penetration||0)*Math.sqrt(concentration)});rows.set(type,rated);weaponBases.set(rated,kit);return rated;
- }
- function tracking(type,kit,fallback=3){return kit?.pd||/^(pd|screen|flak)$/.test(kit?.kind||'')?fallback:Math.min(fallback,motion[type]?.tracking||fallback);}
- // Caliber is independent of hit points and class damage multipliers. A shot
- // still transfers its real momentum, at a mass appropriate to a starship.
- const projectileMasses=Object.freeze({kinetic:.00032,rapid:.000025,rail:.00040,missile:.00090,beam:.0000001,plasma:.000008,exotic:.00004});
- function projectileMass(kind,declared=0){return declared>0?declared*.02:kind==='fragment'?.000002:projectileMasses[family(kind)];}
- const families=Object.freeze({kinetic:.90,rapid:.88,rail:1.05,missile:1.02,beam:.92,plasma:.96,exotic:1});
- const yieldHull=Object.freeze({fighter:1,bomber:1,frigate:1.5,destroyer:3,cruiser:5.4,battleship:13.2,carrier:12,flagship:13.5,bastion:13.8,spear:8});
- const redundancy=Object.freeze({fighter:1,bomber:1,frigate:2,destroyer:2,cruiser:3,battleship:4,carrier:3,flagship:4,bastion:4,spear:3});
- const cache=new WeakMap();
- function family(kind=''){return /rail|gauss|siege/i.test(kind)?'rail':/rocket|missile|torpedo|seeker/i.test(kind)?'missile':/beam|laser|lens/i.test(kind)?'beam':/plasma|bio|corros|disc|pulse|disrupt|crystal/i.test(kind)?'plasma':/autocannon|burst|flak|blaster|pd|screen/i.test(kind)?'rapid':/shell|round|kinetic|fort|canister/i.test(kind)?'kinetic':'exotic';}
- function definition(base,type){const p=profiles[type];if(!p)return base;let rows=cache.get(base);if(!rows){rows=new Map();cache.set(base,rows);}if(!rows.has(type))rows.set(type,Object.freeze({...base,hp:Math.round(base.hp*p.hull),combatHP:Math.round(base.hp*(yieldHull[type]||1)),v:base.v*p.speed,a:base.a*p.acceleration,turn:base.turn*p.turn,damage:base.damage,cd:base.cd*p.cycle,...(base.shield?{shield:base.shield*p.shieldCapacity}:{}),...(base.shieldRegen?{shieldRegen:base.shieldRegen*p.shieldRecovery}:{})}));return rows.get(type);}
- function magazine(type){return profiles[type]?.magazine||480;}
- function damageScale(kind,type){return families[family(kind)]*(/^(pd|screen|flak)$/.test(kind||'')?1:profiles[type]?.damage||1);}
- function cycle(type,kind){return /^(pd|screen|flak)$/.test(kind||'')?1:profiles[type]?.cycle||1;}
- function shotSpeed(speed,kind){return speed*(/pd|screen/.test(kind||'')?.8:/rail|gauss/.test(kind||'')?.72:/seeker|ramdrone/.test(kind||'')?.70:.62);}
- function targetBand(type){return type==='fighter'||type==='bomber'?[5,15]:type==='frigate'||type==='destroyer'?[15,45]:[45,120];}
- function refitStock(input,C){
-  const bp=C.copy(input),analysis=C.analyze(bp),w=bp.width,h=bp.height,depth=new Int16Array(w*h),queue=[];let cells=analysis.cells;depth.fill(32767);let head=0,tail=0;
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=x+y*w;if(cells[i]<0){depth[i]=0;queue[tail++]=i;}else if(!x||!y||x===w-1||y===h-1){depth[i]=1;queue[tail++]=i;}}
-  while(head<tail){const i=queue[head++],x=i%w,y=(i/w)|0;for(const j of [x?i-1:-1,x+1<w?i+1:-1,y?i-w:-1,y+1<h?i+w:-1])if(j>=0&&depth[j]>depth[i]+1){depth[j]=depth[i]+1;queue[tail++]=j;}}
-  const structure=new Set(['frame','armor','heavyArmor']),reactors=bp.parts.filter(p=>p.kind==='reactor'),vents=bp.parts.filter(p=>p.kind==='ventPanel');
-  function rectangle(p,x=p.x,y=p.y){const size=C.size(p),indices=[];for(let yy=y;yy<y+size.h;yy++)for(let xx=x;xx<x+size.w;xx++)indices.push(xx+yy*w);return indices;}
-  function available(p,x,y){const indices=rectangle(p,x,y),parts=[];for(const i of indices){const at=cells[i],part=bp.parts[at];if(at<0||!structure.has(part.kind))return null;const size=C.size(part);if(size.w!==1||size.h!==1)return null;parts.push(at);}return new Set(parts).size===indices.length?parts:null;}
-  function swap(p,index,x,y,indices){const old=rectangle(p);for(let k=0;k<indices.length;k++){const part=bp.parts[indices[k]];part.x=old[k]%w;part.y=(old[k]/w)|0;cells[old[k]]=indices[k];}p.x=x;p.y=y;for(const at of rectangle(p))cells[at]=index;}
-  function install(kind,separation=3){
-   const p={kind,x:0,y:0,rotation:0},size=C.size(p),existing=bp.parts.filter(q=>q.kind===kind),hazards=bp.parts.filter(q=>q.kind==='ammo'||q.kind==='reactor');let best=-Infinity,chosen=null;
-   for(let y=1;y+size.h<h;y++)for(let x=1;x+size.w<w;x++){
-    const indices=available(p,x,y);if(!indices)continue;const clearance=Math.min(...rectangle(p,x,y).map(i=>depth[i]));if(clearance<2)continue;const distance=Math.min(20,...existing.map(q=>Math.hypot(x-q.x,y-q.y))),hazard=Math.min(20,...hazards.map(q=>Math.hypot(x-q.x,y-q.y)));if(distance<separation||hazard<3)continue;
-    const score=clearance*2+distance*.85+hazard*.20-x*.025;if(score>best){best=score;chosen={x,y,indices};}
-   }
-   if(!chosen)return false;p.x=chosen.x;p.y=chosen.y;const removed=new Set(chosen.indices);bp.parts=bp.parts.filter((q,i)=>!removed.has(i));bp.parts.push(p);cells=C.analyze(bp).cells;if(kind==='reactor')reactors.push(p);return true;
+(function(__vfLegacyModule){
+"use strict";
+var VFEngine;
+"use strict";
+(() => {
+  // engine/simulation/fleet-balance.ts
+  function createFleetBalanceApi() {
+    const VERSION = "fleet-warfare-v1";
+    const clock = Object.freeze({ missionSecondsPerModelSecond: 30, cinematicSpeed: 30 });
+    const profiles = Object.freeze(Object.fromEntries(Object.entries({
+      fighter: [1, 1.05, 0.85, 0.52, 3.2, 0.92, 480],
+      bomber: [1.12, 0.9, 0.7, 0.52, 6, 1.04, 480],
+      frigate: [1.7, 0.78, 0.62, 0.72, 0.85, 0.94, 720],
+      destroyer: [3.4, 0.7, 0.52, 0.6, 1.5, 1.04, 840],
+      cruiser: [6.5, 0.62, 0.43, 0.48, 4, 1.12, 960],
+      battleship: [15.2, 0.55, 0.36, 0.4, 18, 1.2, 1200],
+      carrier: [12, 0.48, 0.32, 0.36, 16, 1.12, 960],
+      flagship: [15, 0.48, 0.31, 0.34, 30, 1.18, 1200],
+      bastion: [17, 0.42, 0.27, 0.29, 40, 1.16, 1440],
+      spear: [8, 0.51, 0.36, 0.4, 4, 1.16, 960]
+    }).map(([type, p]) => [type, Object.freeze({ hull: p[0], speed: p[1], acceleration: p[2], turn: p[3], damage: p[4], cycle: p[5], magazine: p[6], energyGeneration: 1, energyCapacity: 1, shieldCapacity: type === "fighter" || type === "bomber" ? 1 : 0.92, shieldRecovery: type === "fighter" || type === "bomber" ? 1 : 0.88 })])));
+    const motion = Object.freeze(Object.fromEntries(Object.entries({
+      fighter: [1.15, 1.8, 0.55, 3.5],
+      bomber: [0.7, 0.55, 0.85, 2.4],
+      frigate: [0.34, 0.075, 1.7, 1.05],
+      destroyer: [0.26, 0.038, 2.3, 0.82],
+      cruiser: [0.19, 0.016, 3.2, 0.58],
+      battleship: [0.14, 55e-4, 4.5, 0.4],
+      carrier: [0.12, 45e-4, 5, 0.38],
+      flagship: [0.1, 28e-4, 6, 0.3],
+      bastion: [0.09, 18e-4, 7, 0.25],
+      spear: [0.14, 6e-3, 4.2, 0.38]
+    }).map(([type, p]) => [type, Object.freeze({ response: p[0], angularAcceleration: p[1], angularResponse: p[2], tracking: p[3] })])));
+    const salvos = Object.freeze(Object.fromEntries(Object.entries({
+      frigate: [4.5, 1.2, 4],
+      destroyer: [6.5, 1.5, 6],
+      cruiser: [8, 1.8, 4],
+      battleship: [11, 2.1, 8],
+      carrier: [10, 1.7, 8],
+      flagship: [13, 2.3, 8],
+      bastion: [14, 2.3, 8],
+      spear: [14, 1.2, 4]
+    }).map(([type, p]) => [type, Object.freeze({ period: p[0], window: p[1], concentrationLimit: p[2] })])));
+    function salvo(type, kit) {
+      return kit && !kit.exotic && !kit.noRound && kit.kind !== "drone" && !kit.beam && !kit.pd && !/^(pd|screen|flak)$/.test(kit.kind || "") ? salvos[type] || null : null;
+    }
+    const salvoConcentrationLimit = 8, ratedWeapons = /* @__PURE__ */ new WeakMap(), weaponBases = /* @__PURE__ */ new WeakMap();
+    function weapon(type, kit) {
+      kit = weaponBases.get(kit) || kit;
+      const timing = salvo(type, kit);
+      if (!timing)
+        return kit;
+      let rows = ratedWeapons.get(kit);
+      if (!rows) {
+        rows = /* @__PURE__ */ new Map();
+        ratedWeapons.set(kit, rows);
+      }
+      if (rows.has(type))
+        return rows.get(type);
+      const conventional = !kit.saucer && !kit.frontier && !kit.expansion, concentration = conventional ? Math.max(1, Math.min(timing.concentrationLimit, timing.period / Math.max(0.1, kit.cd * (profiles[type]?.cycle || 1)))) : 1, kind = conventional && type !== "frigate" && family(kit.kind) === "rapid" ? "shell" : kit.kind;
+      const rated = Object.freeze({ ...kit, kind, batteryPeriod: Math.max(timing.period, kit.cd * (profiles[type]?.cycle || 1) + (kit.charge || 0)), damage: kit.damage * concentration, energy: kit.energy * concentration, penetration: (kit.penetration || 0) * Math.sqrt(concentration) });
+      rows.set(type, rated);
+      weaponBases.set(rated, kit);
+      return rated;
+    }
+    function tracking(type, kit, fallback = 3) {
+      return kit?.pd || /^(pd|screen|flak)$/.test(kit?.kind || "") ? fallback : Math.min(fallback, motion[type]?.tracking || fallback);
+    }
+    const projectileMasses = Object.freeze({ kinetic: 32e-5, rapid: 25e-6, rail: 4e-4, missile: 9e-4, beam: 1e-7, plasma: 8e-6, exotic: 4e-5 });
+    function projectileMass(kind, declared = 0) {
+      return declared > 0 ? declared * 0.02 : kind === "fragment" ? 2e-6 : projectileMasses[family(kind)];
+    }
+    const families = Object.freeze({ kinetic: 0.9, rapid: 0.88, rail: 1.05, missile: 1.02, beam: 0.92, plasma: 0.96, exotic: 1 });
+    const yieldHull = Object.freeze({ fighter: 1, bomber: 1, frigate: 1.5, destroyer: 3, cruiser: 5.4, battleship: 13.2, carrier: 12, flagship: 13.5, bastion: 13.8, spear: 8 });
+    const redundancy = Object.freeze({ fighter: 1, bomber: 1, frigate: 2, destroyer: 2, cruiser: 3, battleship: 4, carrier: 3, flagship: 4, bastion: 4, spear: 3 });
+    const cache = /* @__PURE__ */ new WeakMap();
+    function family(kind = "") {
+      return /rail|gauss|siege/i.test(kind) ? "rail" : /rocket|missile|torpedo|seeker/i.test(kind) ? "missile" : /beam|laser|lens/i.test(kind) ? "beam" : /plasma|bio|corros|disc|pulse|disrupt|crystal/i.test(kind) ? "plasma" : /autocannon|burst|flak|blaster|pd|screen/i.test(kind) ? "rapid" : /shell|round|kinetic|fort|canister/i.test(kind) ? "kinetic" : "exotic";
+    }
+    function definition(base, type) {
+      const p = profiles[type];
+      if (!p)
+        return base;
+      let rows = cache.get(base);
+      if (!rows) {
+        rows = /* @__PURE__ */ new Map();
+        cache.set(base, rows);
+      }
+      if (!rows.has(type))
+        rows.set(type, Object.freeze({ ...base, hp: Math.round(base.hp * p.hull), combatHP: Math.round(base.hp * (yieldHull[type] || 1)), v: base.v * p.speed, a: base.a * p.acceleration, turn: base.turn * p.turn, damage: base.damage, cd: base.cd * p.cycle, ...base.shield ? { shield: base.shield * p.shieldCapacity } : {}, ...base.shieldRegen ? { shieldRegen: base.shieldRegen * p.shieldRecovery } : {} }));
+      return rows.get(type);
+    }
+    function magazine(type) {
+      return profiles[type]?.magazine || 480;
+    }
+    function damageScale(kind, type) {
+      return families[family(kind)] * (/^(pd|screen|flak)$/.test(kind || "") ? 1 : profiles[type]?.damage || 1);
+    }
+    function cycle(type, kind) {
+      return /^(pd|screen|flak)$/.test(kind || "") ? 1 : profiles[type]?.cycle || 1;
+    }
+    function shotSpeed(speed, kind) {
+      return speed * (/pd|screen/.test(kind || "") ? 0.8 : /rail|gauss/.test(kind || "") ? 0.72 : /seeker|ramdrone/.test(kind || "") ? 0.7 : 0.62);
+    }
+    function targetBand(type) {
+      return type === "fighter" || type === "bomber" ? [5, 15] : type === "frigate" || type === "destroyer" ? [15, 45] : [45, 120];
+    }
+    function refitStock(input, C) {
+      const bp = C.copy(input), analysis = C.analyze(bp), w = bp.width, h = bp.height, depth = new Int16Array(w * h), queue = [];
+      let cells = analysis.cells;
+      depth.fill(32767);
+      let head = 0, tail = 0;
+      for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x++) {
+          const i = x + y * w;
+          if (cells[i] < 0) {
+            depth[i] = 0;
+            queue[tail++] = i;
+          } else if (!x || !y || x === w - 1 || y === h - 1) {
+            depth[i] = 1;
+            queue[tail++] = i;
+          }
+        }
+      while (head < tail) {
+        const i = queue[head++], x = i % w, y = i / w | 0;
+        for (const j of [x ? i - 1 : -1, x + 1 < w ? i + 1 : -1, y ? i - w : -1, y + 1 < h ? i + w : -1])
+          if (j >= 0 && depth[j] > depth[i] + 1) {
+            depth[j] = depth[i] + 1;
+            queue[tail++] = j;
+          }
+      }
+      const structure = /* @__PURE__ */ new Set(["frame", "armor", "heavyArmor"]), reactors = bp.parts.filter((p) => p.kind === "reactor"), vents = bp.parts.filter((p) => p.kind === "ventPanel");
+      function rectangle(p, x = p.x, y = p.y) {
+        const size = C.size(p), indices = [];
+        for (let yy = y; yy < y + size.h; yy++)
+          for (let xx = x; xx < x + size.w; xx++)
+            indices.push(xx + yy * w);
+        return indices;
+      }
+      function available(p, x, y) {
+        const indices = rectangle(p, x, y), parts = [];
+        for (const i of indices) {
+          const at = cells[i], part = bp.parts[at];
+          if (at < 0 || !structure.has(part.kind))
+            return null;
+          const size = C.size(part);
+          if (size.w !== 1 || size.h !== 1)
+            return null;
+          parts.push(at);
+        }
+        return new Set(parts).size === indices.length ? parts : null;
+      }
+      function swap(p, index, x, y, indices) {
+        const old = rectangle(p);
+        for (let k = 0; k < indices.length; k++) {
+          const part = bp.parts[indices[k]];
+          part.x = old[k] % w;
+          part.y = old[k] / w | 0;
+          cells[old[k]] = indices[k];
+        }
+        p.x = x;
+        p.y = y;
+        for (const at of rectangle(p))
+          cells[at] = index;
+      }
+      function install(kind, separation = 3) {
+        const p = { kind, x: 0, y: 0, rotation: 0 }, size = C.size(p), existing = bp.parts.filter((q) => q.kind === kind), hazards = bp.parts.filter((q) => q.kind === "ammo" || q.kind === "reactor");
+        let best = -Infinity, chosen = null;
+        for (let y = 1; y + size.h < h; y++)
+          for (let x = 1; x + size.w < w; x++) {
+            const indices = available(p, x, y);
+            if (!indices)
+              continue;
+            const clearance = Math.min(...rectangle(p, x, y).map((i) => depth[i]));
+            if (clearance < 2)
+              continue;
+            const distance = Math.min(20, ...existing.map((q) => Math.hypot(x - q.x, y - q.y))), hazard = Math.min(20, ...hazards.map((q) => Math.hypot(x - q.x, y - q.y)));
+            if (distance < separation || hazard < 3)
+              continue;
+            const score2 = clearance * 2 + distance * 0.85 + hazard * 0.2 - x * 0.025;
+            if (score2 > best) {
+              best = score2;
+              chosen = { x, y, indices };
+            }
+          }
+        if (!chosen)
+          return false;
+        p.x = chosen.x;
+        p.y = chosen.y;
+        const removed = new Set(chosen.indices);
+        bp.parts = bp.parts.filter((q, i) => !removed.has(i));
+        bp.parts.push(p);
+        cells = C.analyze(bp).cells;
+        if (kind === "reactor")
+          reactors.push(p);
+        return true;
+      }
+      const target = redundancy[bp.shipClass] || 1;
+      while (reactors.length < target && install("reactor", 3.5)) {
+      }
+      if (target >= 3 && bp.parts.filter((p) => p.kind === "bridge").length < 2)
+        install("bridge", 4);
+      if (bp.shipClass !== "fighter" && bp.parts.filter((p) => p.kind === "ammo").length === 1)
+        install("ammo", 4);
+      for (let index = 0; index < bp.parts.length; index++) {
+        let score2 = function(x, y) {
+          const indices = rectangle(p, x, y), inside = Math.min(...indices.map((i) => depth[i])), rx = x + size.w / 2, ry = y + size.h / 2, reactorDistance = Math.min(12, ...reactors.map((r) => {
+            const z = C.size(r);
+            return Math.hypot(rx - r.x - z.w / 2, ry - r.y - z.h / 2);
+          }));
+          if (magazine2)
+            return reactorDistance < 3 ? -Infinity : inside * 4 + reactorDistance * 0.2 - Math.hypot(x - p.x, y - p.y) * 0.15;
+          return inside > 2 ? -Infinity : (x * nx + y * ny) * 3 - Math.abs((x - p.x) * ny - (y - p.y) * nx) * 0.8;
+        };
+        var score = score2;
+        const p = bp.parts[index], kit = C.weapons[p.kind], size = C.size(p), magazine2 = p.kind === "ammo", fixed = kit && kit.arc !== void 0 && kit.arc <= 0.25 && !kit.exotic && !kit.saucer;
+        if (!magazine2 && !fixed)
+          continue;
+        if (magazine2 && vents.some((v) => Math.hypot(v.x - p.x, v.y - p.y) <= 2.5))
+          continue;
+        const nx = Math.round(Math.cos(p.rotation * Math.PI / 2)), ny = Math.round(Math.sin(p.rotation * Math.PI / 2));
+        let best = score2(p.x, p.y), chosen = null;
+        for (let y = 0; y + size.h <= h; y++)
+          for (let x = 0; x + size.w <= w; x++) {
+            const rating = score2(x, y);
+            if (rating <= best + 2)
+              continue;
+            const candidates = available(p, x, y);
+            if (candidates) {
+              best = rating;
+              chosen = { x, y, candidates };
+            }
+          }
+        if (chosen)
+          swap(p, index, chosen.x, chosen.y, chosen.candidates);
+      }
+      return C.normalize(bp);
+    }
+    return { VERSION, clock, profiles, motion, salvos, salvo, salvoConcentrationLimit, weapon, tracking, projectileMasses, projectileMass, redundancy, families, family, definition, magazine, damageScale, cycle, shotSpeed, targetBand, refitStock };
   }
-  const target=redundancy[bp.shipClass]||1;while(reactors.length<target&&install('reactor',3.5)){}
-  if(target>=3&&bp.parts.filter(p=>p.kind==='bridge').length<2)install('bridge',4);
-  if(bp.shipClass!=='fighter'&&bp.parts.filter(p=>p.kind==='ammo').length===1)install('ammo',4);
-  for(let index=0;index<bp.parts.length;index++){
-   const p=bp.parts[index],kit=C.weapons[p.kind],size=C.size(p),magazine=p.kind==='ammo',fixed=kit&&kit.arc!==undefined&&kit.arc<=.25&&!kit.exotic&&!kit.saucer;
-   if(!magazine&&!fixed)continue;if(magazine&&vents.some(v=>Math.hypot(v.x-p.x,v.y-p.y)<=2.5))continue;
-   const nx=Math.round(Math.cos(p.rotation*Math.PI/2)),ny=Math.round(Math.sin(p.rotation*Math.PI/2));
-   function score(x,y){const indices=rectangle(p,x,y),inside=Math.min(...indices.map(i=>depth[i])),rx=x+size.w/2,ry=y+size.h/2,reactorDistance=Math.min(12,...reactors.map(r=>{const z=C.size(r);return Math.hypot(rx-r.x-z.w/2,ry-r.y-z.h/2);}));
-    if(magazine)return reactorDistance<3?-Infinity:inside*4+reactorDistance*.2-Math.hypot(x-p.x,y-p.y)*.15;
-    return inside>2?-Infinity:(x*nx+y*ny)*3-Math.abs((x-p.x)*ny-(y-p.y)*nx)*.8;
-   }
-   let best=score(p.x,p.y),chosen=null;
-   for(let y=0;y+size.h<=h;y++)for(let x=0;x+size.w<=w;x++){const rating=score(x,y);if(rating<=best+2)continue;const candidates=available(p,x,y);if(candidates){best=rating;chosen={x,y,candidates};}}
-   if(chosen)swap(p,index,chosen.x,chosen.y,chosen.candidates);
-  }
-  return C.normalize(bp);
- }
- return{VERSION,clock,profiles,motion,salvos,salvo,salvoConcentrationLimit,weapon,tracking,projectileMasses,projectileMass,redundancy,families,family,definition,magazine,damageScale,cycle,shotSpeed,targetBand,refitStock};
-});
+
+  // engine/compat/fleet-balance-entry.ts
+  var api = createFleetBalanceApi();
+  var exported = api;
+  exported.workerSource = () => "(" + createFleetBalanceApi.toString() + ")()";
+  if (__vfLegacyModule?.exports) __vfLegacyModule.exports = exported;
+  else globalThis.VFFleetBalance = exported;
+})();
+
+})(typeof module==="object"&&module.exports?module:null);
 
 </script>
 <script data-vf-module="js/60-engine.js">

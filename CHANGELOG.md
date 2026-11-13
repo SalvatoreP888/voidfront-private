@@ -1,5 +1,17 @@
 # Voidfront — Changelog
 
+## VF-081 — strict numeric subsystem boundaries
+
+- Extracted the existing Rapier integration, layered damage, fleet planner and
+  expansion tuning/refits into strict TypeScript modules with explicit data and
+  host ports. Complete runtime-expression and dependency comparisons preserve
+  arithmetic, solver calls, collider/contact order, RNG behavior and save rules.
+- Built six compatibility entries through one pinned graph with aligned source
+  maps and the existing offline worker/standalone path. Browser/CommonJS owners
+  and the portable tuning factory remain verified; Rapier stays at 0.21.0.
+- This is an architecture/parity milestone. It adds no mechanics, tuning change,
+  measured speedup, new default transport or hardware qualification claim.
+
 ## VF-080 — snapshot scratch allocation
 
 - Reused residual key layouts while the fixed projectile schema remains active;

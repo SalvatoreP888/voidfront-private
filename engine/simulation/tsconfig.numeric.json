@@ -1,0 +1,5 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {"lib": ["ES2022"], "types": []},
+  "include": ["physics*.ts", "routed*.ts", "layered-damage*.ts", "fleet-tactics*.ts", "fleet-balance*.ts"]
+}

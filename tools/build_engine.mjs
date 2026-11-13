@@ -5,14 +5,18 @@ import {build} from 'esbuild';
 import {createHash} from 'node:crypto';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const normalize={name:'canonical-newlines',setup(build){build.onLoad({filter:/\.(?:ts|js|json)$/},args=>({contents:fs.readFileSync(args.path,'utf8').replace(/\r\n?/g,'\n'),loader:path.extname(args.path)==='.ts'?'ts':path.extname(args.path)==='.json'?'json':'js'}));}};
-const result=await build({absWorkingDir:root,entryPoints:{'60-engine':'engine/compat/engine-entry.ts','47-routed-systems':'engine/compat/routed-entry.ts'},bundle:true,write:false,format:'iife',banner:{js:'"use strict";\nvar VFEngine;'},target:'es2022',platform:'browser',sourcemap:'external',sourcesContent:true,legalComments:'inline',metafile:true,plugins:[normalize],outdir:path.join(root,'modular/js'),logLevel:'silent'});
+const entries={'60-engine':'engine/compat/engine-entry.ts','47-routed-systems':'engine/compat/routed-entry.ts','46-living-physics':'engine/compat/physics-entry.ts','55-layered-damage':'engine/compat/layered-damage-entry.ts','56-fleet-tactics':'engine/compat/fleet-tactics-entry.ts','57-fleet-balance':'engine/compat/fleet-balance-entry.ts'};
+const result=await build({absWorkingDir:root,entryPoints:entries,bundle:true,write:false,format:'iife',banner:{js:'"use strict";\nvar VFEngine;'},target:'es2022',platform:'browser',sourcemap:'external',sourcesContent:true,legalComments:'inline',metafile:true,plugins:[normalize],outdir:path.join(root,'modular/js'),logLevel:'silent'});
 // CommonJS is a compatibility host, not another module system inside the
 // simulation. Keep its owner outside esbuild's graph and preserve source maps.
 const prefix='(function(__vfLegacyModule){\n',suffix='\n})(typeof module==="object"&&module.exports?module:null);\n';
+const compatibilityEntries=new Set(Object.keys(entries).filter(name=>name!=='60-engine'));
 for(const file of result.outputFiles){
  let contents=Buffer.from(file.contents);
- if(file.path.endsWith('/47-routed-systems.js'))contents=Buffer.from(prefix+file.text+suffix);
- else if(file.path.endsWith('/47-routed-systems.js.map')){const map=JSON.parse(file.text);map.mappings=';'+map.mappings;contents=Buffer.from(JSON.stringify(map));}
+ if(compatibilityEntries.has(path.basename(file.path).replace(/\.js(?:\.map)?$/,''))){
+  if(file.path.endsWith('.js'))contents=Buffer.from(prefix+file.text+suffix);
+  else if(file.path.endsWith('.js.map')){const map=JSON.parse(file.text);map.mappings=';'+map.mappings;contents=Buffer.from(JSON.stringify(map));}
+ }
  if(process.argv.includes('--check')){if(!fs.existsSync(file.path)||!contents.equals(fs.readFileSync(file.path)))throw Error('Stale engine bundle: '+file.path);}else fs.writeFileSync(file.path,contents);
 }
 console.log('PASS strict-module engine bundle '+(process.argv.includes('--check')?'matches source':'built'));
@@ -26,5 +30,5 @@ if(JSON.stringify(modules)!==JSON.stringify(expected))throw Error('Worker depend
 // strict-project source so changing a port/type also changes provenance.
 const typeFiles=fs.readdirSync(path.join(root,'engine'),{recursive:true}).filter(file=>/\.(?:ts|json)$/.test(file)).map(file=>'engine/'+file.replaceAll('\\','/'));
 const inputs=[...new Set([...Object.keys(result.metafile.inputs),...typeFiles,'engine/simulation/kernel.d.ts','engine/worker/diagnostics.d.ts','engine/tsconfig.json','tools/build_engine.mjs','tools/build_simulation_core.cjs','tools/package.json','tools/package-lock.json'])].sort();
-const manifest=JSON.stringify({builder:'engine-headroom-v2',entries:['engine/compat/engine-entry.ts','engine/compat/routed-entry.ts'],target:'es2022',format:'iife',minified:false,toolchain:{typescript:pins.typescript,esbuild:pins.esbuild},inputs:Object.fromEntries(inputs.map(file=>[file,hash(file)]))},null,2)+'\n',file=path.join(root,'tools/engine_build_manifest.json');
+const manifest=JSON.stringify({builder:'engine-headroom-v2',entries:Object.values(entries),target:'es2022',format:'iife',minified:false,toolchain:{typescript:pins.typescript,esbuild:pins.esbuild},inputs:Object.fromEntries(inputs.map(file=>[file,hash(file)]))},null,2)+'\n',file=path.join(root,'tools/engine_build_manifest.json');
 if(process.argv.includes('--check')){if(!fs.existsSync(file)||fs.readFileSync(file,'utf8')!==manifest)throw Error('Stale engine build manifest.');}else fs.writeFileSync(file,manifest);

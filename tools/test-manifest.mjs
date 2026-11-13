@@ -234,6 +234,7 @@ const engine = [
   node('worker-failure-ownership','tools/regress_worker_failure_ownership.cjs'),
   node('kernel-facade','tools/regress_kernel_facade.cjs'),
   node('routed-source','tools/regress_routed_source.mjs'),
+  node('numeric-sources','tools/regress_core_ports_source.mjs'),
   node('engine-entries','tools/regress_engine_entries.cjs'),
   node('grid-storage','tools/regress_grid_storage.cjs'),
   node('frame-packet','tools/regress_frame_packet.cjs'),

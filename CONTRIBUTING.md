@@ -6,7 +6,9 @@
 - Verify, then merge. Never force-push, never rewrite history.
 - Never hand-edit `Voidfront_Ancients_Ascendant.html` — rebuild it with
   `python tools/build_monolith.py` and commit builder + artifact together.
-- `modular/js/47-routed-systems.js` and `60-engine.js` (including their maps)
+- `modular/js/46-living-physics.js`, `47-routed-systems.js`,
+  `55-layered-damage.js`, `56-fleet-tactics.js`, `57-fleet-balance.js` and
+  `60-engine.js` (including their maps)
   are generated from `engine/`. Edit the TypeScript sources and use the same
   Python distribution builder.
 - Keep `CHANGELOG.md` current in the same pass.
