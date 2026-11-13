@@ -63,11 +63,11 @@
     "modular/js/55-layered-damage.js": "947b0f21c4e19f9dfb5b4aa1c6da6bc0410b0d4fafbdb81227f85031a8648b95",
     "modular/js/56-fleet-tactics.js": "a9fb9624f8db535fdaba92e3502985922f252ac27d05be2d8878505b36236930",
     "modular/js/57-fleet-balance.js": "5b1e200083223ab498997e9b298aa7bcc341da804543ad0810bc03e1f96ed90f",
-    "modular/js/60-engine.js": "ec8ec68b3b17888ef4fab81563d33e75d4e61b8b90f2039074ad5f452109980d",
+    "modular/js/60-engine.js": "ead97aa10beee31e30790cc905ed0764c8bad85c577d0f04bb25fa7b44142431",
     "modular/js/51-simulation-core.js": "5e6905f63e9de4ab5150b2a9e1e820ee3b7d224812c0823d916e1bea7f71f624",
     "modular/js/52-simulation-host.js": "901fc379430dbf1d825fff8c95328cf469ebbda5e09a3ef5e3ad02355ece04fb",
     "modular/js/54-frame-wire.js": "3874d9edfa93a7254ea516c987626d0bd828eacb29874966572ebbb4ad25bddd",
-    "modular/js/53-simulation-worker.js": "5b3e8ecd9c2ceeebade08a5ebcaf4bda2f7fcc3fbd19673b2f1ca93fba5d35da",
+    "modular/js/53-simulation-worker.js": "feedfcc61b875a7b3fe4dab2521f17ab19388f6398477f395aa34bf24c63901b",
     "modular/js/03-main.js": "cd8053588b12e6a323d690124df2bb96c0ab19d0885684b72aefda9ed171fc90",
     "modular/js/08-v2-ui.js": "11dd0c5efb86b30de54b4550083c4c9071019b90e9b19aad53f8bc4375fd9606",
     "modular/js/11-shipyard-ui.js": "8ef3454ffbe69d789027794ef9c6df1648921bd02a61c41f85c5770116a1a01a",
@@ -109,10 +109,11 @@
     "engine/simulation/routed-types.ts": "76de7ac92e47db3a0294ebceb9d52639df6261b33f9da0e6effa1c5cdaa9aaa0",
     "engine/simulation/tsconfig.numeric.json": "406fd96ddbddaeaf150eeb800b45b69b67d8d499d95c3a018321e8347ce73c52",
     "engine/simulation/tsconfig.routed.json": "1529610224a218ceb575d46ddd3b2581a902332e3f1e336e2ea0201eff4bba57",
-    "engine/transport/frame-packet.ts": "a24fdf352213791d7bcdce16ab3d2601de557b6b23fab70c5c924eaf4593d58e",
+    "engine/transport/frame-packet.ts": "b949bdc4687d921a3d1fcb70b222b09bc6b2e60e6a971950e31a4493323d51e9",
     "engine/transport/numeric-layouts.ts": "fb1da2f9baa20d4ddf9053037e4e99c2f2cce2af5617c87f477f8de9ec97cad0",
+    "engine/transport/view-programs.ts": "39372601061f21a2c42dbf237712508ffe3d2da26a49dfd7a8be7659295db753",
     "engine/tsconfig.json": "eed637e14eb84d975e23de9635058d2da3b2224d72ee313d5b790af6ce4169a9",
-    "engine/view-store.ts": "2df0dacee8cc3150451a0bd4c0b7909c9b2c02b3d39a96a25446329329ad4f5f",
+    "engine/view-store.ts": "9986e3e1397f81c2a6ce0ee3bc64112b96ed992e3e9e26e1867403c48b073171",
     "engine/worker/dependencies.json": "280a5ec93b005d66afa732c67ec2c4a30c3917a574488f2433c98cb34f1131ec",
     "engine/worker/diagnostics.d.ts": "2cc33cc88573e99be654c610d9f1d75341d8ed69427b58064c0fdc514aa0a7d1",
     "engine/worker/diagnostics.js": "aec98a6339183fdeb3f676dc6eca6b0108f5a835ee7b6dc3338be26d4b7fbd7b",
@@ -122,11 +123,11 @@
     "tools/build_simulation_core.cjs": "006fca8166fecd7eb15d43a189b378d50950c69b01584294dc20c68cf53b559d",
     "tools/package-lock.json": "432fa13a11614d20f68ae8dd10bf01fa6c365d87e730e50271b944583568fedd",
     "tools/package.json": "32b55dad1dec88a889273e674084d8b9bb6e01ad0240fae0e4ab0c27f652ef0b",
-    "tools/engine_build_manifest.json": "090ffbfd722753b9a92dfc740805bc817b9102b1907973a3df90935c67a46029"
+    "tools/engine_build_manifest.json": "2cbaef48770a7e1166c295666313b53efb78c21955e7dafbed80481f45b5a01a"
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "6f8582a73257bed5ceb6f5f6cd939150a420b5cdb0ca2a461a60855d6a04cd15",
-    "chars": 7139714
+    "sha256": "01d628c522e36bbb654c9b09ff5f1f08642f31b2d7e5b10d967e250c33522a25",
+    "chars": 7145650
   }
 }

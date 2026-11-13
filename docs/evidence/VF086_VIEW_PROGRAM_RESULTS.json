@@ -1,0 +1,566 @@
+{
+  "schema": 1,
+  "workItem": "VF-086",
+  "createdAt": "2026-11-13T13:20:11.485027+00:00",
+  "status": "Verified optional presentation shape/numeric programs; retained main heap improvement; CPU timing gate not passed; full engine overhaul incomplete",
+  "oracle": "aeb706cfe7e7d76f2c8e523bd017262df9c926ba",
+  "product": {
+    "implementationCommit": "4cd25cd805c289a732dbaf33b10d5173f9088743",
+    "productionBaselineCommit": "7fe7c6955ac5c4b6c5c077996b644a49328d1eab",
+    "sourceHashes": {
+      "modular/index.html": "38baca0df0678cf211055c44be805c2885a7d917c611e9c16d61b1663380e0df",
+      "modular/css/05-fleet-warfare.css": "bb7f4cc7047e543ecc81183f502840130822e3456f754884900e636377e9490c",
+      "modular/css/01-voidfront.css": "11885524a0b1deaf416e1c475b5eb6f43a286c48bc62168691c9d08897264d1c",
+      "modular/css/02-living-fleets.css": "d593a398dd986eabb888e3e3fc255da7e334c397d4ff1cf066ddd29e00fdd64f",
+      "modular/css/03-v2.css": "0c270f0ce70c3f471b9be587b621531c99e27485b725a3ea8c89ca09cd351a36",
+      "modular/css/04-shipyard.css": "5085cb39108bde00770799384ef8e1fba8004eca7848ca8ab7cd3bda74c77823",
+      "modular/css/05-fleet-studio.css": "4bc69cdc1401a2318f38652af53f1aca537208c41d4e2f4810a037b2844fabc7",
+      "modular/css/06-catastrophe.css": "fade9f6a7ebda1ec5ae4f0f4765bd5c434dd7ed19e066546a75c597ce11969f8",
+      "modular/css/07-observatory.css": "10b884300615da7c5498821bae8552f247ab6696bd27701bb7ed9983a1f2ba2c",
+      "modular/css/08-living-fleets.css": "c871f092887c92162bc2230ca26b6068664df44c9326b305907e7c2f30cd5e1a",
+      "modular/js/01-compute.js": "b7b6c38a2ad47aaa062c1bd63803d71125a418477b0691b07366f689de29b933",
+      "modular/js/02-renderer.js": "6f6fcd9cc335af830ce3bd7f38f4cce26b598fb145d27db06c3ff484a221bdd3",
+      "modular/js/04-engine-core.js": "cdaecf2e14a18c72e49423a652a89f14d2b33dc069b3962eefeac17bef452d9e",
+      "modular/js/06-v2-core.js": "50b96b40d133b2374b7bea88391612ae7d698db79df334b3efe34d14ff21e63b",
+      "modular/js/24-faction-expansion.js": "a93df7a6446e38393532f77e9b7e1223c7fc1e2b01356d46afe2809753d2165a",
+      "modular/js/27-frontier-fleet.js": "f80849846d43a2c0772da7e0f9c3d3082dc99e2f671ba789459bd8b3d8a294be",
+      "modular/js/28-prismatic-synod.js": "3a3059d36e9d559ca25b0c1bb65c37ecf056de6bc0836a3651ed1b1606228ebd",
+      "modular/js/29-obsidian-dominion.js": "97c76e31d2ec760cf475bfcb156032d22d2ac154b90fec7b70e626340d0f0865",
+      "modular/js/30-free-worlds.js": "8fd9ef9cea4e96a5b62a81b62d05a0ec22603cf421def822b3fa3c05e9f148b3",
+      "modular/js/31-sporehost-communion.js": "1cfd16fd25a7e07b8a21cf453fe439e145253f30f572ab51552d22daecae05a2",
+      "modular/js/32-assimilation-conclave.js": "aa9998e715c50235767246496e8e4561eac4a945640f5a032f5e521d9ba9925a",
+      "modular/js/41-grave-tide.js": "cc8e45763093c69bb2676f8fddaba6a75775df35a13fcec12788f39831c5343f",
+      "modular/js/33-sci-fi-fleets.js": "14e007e41d3e3a090904d39eb43999242029769d7323e44fa5627b22f0c51c8a",
+      "modular/js/05-save-codec.js": "86a16af8c570c1303cd819195413f03385e7090a29cc8177cec7146f31ffd0ab",
+      "modular/js/07-v2-assets.js": "6edf5e9194ac1ded61b0e54dfd49d96a3cf705a38e772cfe2a637a7040208903",
+      "modular/js/09-performance-core.js": "f5e17cf97925f5c527cd2060a1b0581df022f6cd93f51e795ba8da9c5ff9f657",
+      "modular/js/38-fleet-hulls.js": "554c2d29bf5752a0d9c93a1101356534d49fbb0d44dc892d6123f354ef6a343c",
+      "modular/js/10-component-core.js": "534f4f5f2f5a776fc37f2648f82d3770c9a9b850cd9880b93cada44c3d24d5ec",
+      "modular/js/12-battle-pacing.js": "4b18f3c0747b6ef7df6e9e4af94c2a9faba5a3b786418aeeee9b1b9a0452f99b",
+      "modular/js/13-combat-refinement.js": "400121652c0d3db5d35815a8da2023e7e12f5d8789affdb5224d9a24725f3305",
+      "modular/js/14-veyra.js": "3eb6fbef958b42377eb4a75775c0baa89370d29f4279ebca7ab69f25569e1bbc",
+      "modular/js/15-frontline.js": "1a9aa280e7887842b1b96410dbf460a708ee5628251d90052b896fc2c63b494f",
+      "modular/js/16-damage-presentation.js": "37844753fdf4c3b6258908a5702f2f65355a6267438fb9a798d6cb8b084fdac0",
+      "modular/js/17-fleet-teamwork.js": "1a30ea6318265ec95802fa5a2dae540cf2bf65b61c57b2810a44355f20345039",
+      "modular/js/18-input-controller.js": "3b83a912e95be68dd1b20d963a305e73c70962e259daae3b700d9510741a686e",
+      "modular/js/19-hud-metrics.js": "92bbc28504de60023a887b7cd02101a60d36a467e1a6d4fa47969933a2adb9cf",
+      "modular/js/20-custom-factions.js": "d66eb1822efc46377f596063e6c896f1123c07303d61e199a2c101f7d3642a7f",
+      "modular/js/21-combat-presentation.js": "245ae8da0966bc6576407be7a62ef38cf43d5c2d68845a4d650bae730eddac41",
+      "modular/js/22-asset-recipes.js": "00f52d0755469d9c3d2121dba7c962d713ddf01eb8ba31a36481c0d536f1c11a",
+      "modular/js/23-art-pipeline.js": "376f892e290a4968ba8353c4a2fc4611e201982469179e2a69a904855fcda7c5",
+      "modular/js/24-recipe-loader.js": "389a2741bbbfcfd38f9a5dd5aada804202123e8dd5d495f21087ff1ec1599b71",
+      "modular/js/22d-militia-fighters.js": "39c64e05c4f5c3fdcf46b39b1135b81e6f354cb9dca246de4c1fc720abb70d10",
+      "modular/js/23-destruction-core.js": "45490f41f73f42d1ccadd841af97c0772fdd6b9249ff3116347e60e9fcbdba5f",
+      "modular/js/25-exotic-arsenal.js": "4342600a93b08a8c2bd5548c10f88a875a32471e8fd3db9e43a6cede860e4e0d",
+      "modular/js/26-catastrophe-presentation.js": "f07d32fb0b7c1dde6c850ff0009c58095c9aad1f2c0a80be2517b7a28ff61cc4",
+      "modular/js/34-sci-fi-arsenal.js": "63abd1f3410e70aff69ca464390d143f7b2db56618b3853d5388af5a1205f818",
+      "modular/js/35-sci-fi-presentation.js": "d6d7dfb6e7ac72b9bf5d845cebaef3a384f062f65d7c72a8432565a9b48bd576",
+      "modular/js/36-sci-fi-resource-host.js": "0124827d5b3c45a70a6aeeefcffeaf7d9d57970d149a643ba1520694161e24a7",
+      "modular/js/37-sci-fi-inspector.js": "45c234bdb7bb5e003669e120eb7c6a353d3cfc21195fbe2b590702dc2948514e",
+      "modular/js/39-capital-tactics.js": "e476da0cb1c736c7f19ed3c4343fda6cad35a9fc40350ff46fa34b552788cbc1",
+      "modular/js/40-arena-armadas.js": "b99c06d2823a29681e051f4792eccf1fb27c00f0426ff7076156105e6a4fdab2",
+      "modular/js/43-cinematic-art.js": "2f573d73850acdc32cf6574b70375a4534ac4aa3eed8440918c416cade587650",
+      "modular/js/44-battle-audio.js": "8a3b0ececcb27f700b6f39b83b69794d07115f147a08d82ab5bf041f73ba6bd4",
+      "modular/js/45-cinematic-engine.js": "58ca50969195fe91cadd6c997037a0aeda6899bc333e998daeefa9ba87369a60",
+      "modular/js/vendor/rapier2d-0.21.0.js": "8f7d5f6513487c9aa7806030d91af93367e03294f7e379f7825a5b22dc912a79",
+      "modular/js/46-living-physics.js": "bd0369696491940e15dc527a154925d7e95f507d8a9a0649f5386dcc5b47886d",
+      "modular/js/47-routed-systems.js": "612599cbeae04a3a45d470aaedd9ed1aff972f578ff2e0f379799c0f914c170a",
+      "modular/js/48-room-art.js": "9bd8a5c00f23aaa28e39ddd1f39000c140fe0ba1a3ae6d859a39547f76f72028",
+      "modular/js/50-weapon-feel.js": "be276c7b7d3b0e67ae2da1d6586612cb30443eb537191f799588fef69755f081",
+      "modular/js/55-layered-damage.js": "947b0f21c4e19f9dfb5b4aa1c6da6bc0410b0d4fafbdb81227f85031a8648b95",
+      "modular/js/56-fleet-tactics.js": "a9fb9624f8db535fdaba92e3502985922f252ac27d05be2d8878505b36236930",
+      "modular/js/57-fleet-balance.js": "5b1e200083223ab498997e9b298aa7bcc341da804543ad0810bc03e1f96ed90f",
+      "modular/js/60-engine.js": "ead97aa10beee31e30790cc905ed0764c8bad85c577d0f04bb25fa7b44142431",
+      "modular/js/51-simulation-core.js": "5e6905f63e9de4ab5150b2a9e1e820ee3b7d224812c0823d916e1bea7f71f624",
+      "modular/js/52-simulation-host.js": "901fc379430dbf1d825fff8c95328cf469ebbda5e09a3ef5e3ad02355ece04fb",
+      "modular/js/54-frame-wire.js": "3874d9edfa93a7254ea516c987626d0bd828eacb29874966572ebbb4ad25bddd",
+      "modular/js/53-simulation-worker.js": "feedfcc61b875a7b3fe4dab2521f17ab19388f6398477f395aa34bf24c63901b",
+      "modular/js/03-main.js": "cd8053588b12e6a323d690124df2bb96c0ab19d0885684b72aefda9ed171fc90",
+      "modular/js/08-v2-ui.js": "11dd0c5efb86b30de54b4550083c4c9071019b90e9b19aad53f8bc4375fd9606",
+      "modular/js/11-shipyard-ui.js": "8ef3454ffbe69d789027794ef9c6df1648921bd02a61c41f85c5770116a1a01a",
+      "modular/js/22-fleet-studio-ui.js": "befd1bfaef3ad8b16a7b8d4fc04a528d10eb70380699f80364c417e2b28d790f",
+      "modular/js/42-observatory.js": "424204bcb4575fba89007ae6c577fdcdd2ba063d0f0046846336530125d7aa5a",
+      "modular/js/49-living-ui.js": "23215ad6db8045c5246bd76986856d8054346078e93de1b3df1fe7db1e3b9fee",
+      "modular/js/58-fleet-warfare-ui.js": "1b6dd6c60cfaaf1989f84b7087708c1bd85546593c1758558a8f85e8b2da5c8b",
+      "modular/js/59-worker-execution.js": "cb8db4ac0a2fce2b9d67c7359553f480634e0f51b483fd6de9299d54b9a7b219",
+      "engine/compat/engine-entry.ts": "8133205ef2c0707548b40c86932f9a8fdfbb560e3ed5408ca30d846bb58408b1",
+      "engine/compat/fleet-balance-entry.ts": "ac75106307c47a2ffe7b1dd24642a3c98c2512262563a5b5a37ab3063829c0e3",
+      "engine/compat/fleet-tactics-entry.ts": "60d2de76fff3ac73b51f60642368130aadc4f69e0318529cd0e6628f8e75bd81",
+      "engine/compat/layered-damage-entry.ts": "d84773a83fdfd05ecb51355e80a32c2e4451fab4e7d6bb1664aabc37a56db8ef",
+      "engine/compat/physics-entry.ts": "861a8030c10947f6696ba5b0d158b540fa69d0f600bb194bca81b2ca3b37f0e3",
+      "engine/compat/routed-entry.ts": "1100aa0cfda63979c2ab6b00ef0c6dc67603c0f327d2a6fb778c176db554d334",
+      "engine/contracts.ts": "2c66831ccf596b5395cc4e965b729263fa727308724ed4af562f522a6de6afc6",
+      "engine/diagnostics.ts": "9c52873a66a717947e99369d28f778504e921f3a533d69b0d7769ed6b74792e9",
+      "engine/host.ts": "cf80ebf6309cbd785cbe3e447b4ef6471b4126117c924a2819e6e1d2895b8794",
+      "engine/index.ts": "998195f7ea0221c005cdb32d6a3bd6e1466759407c9e34f8858accf39ad23319",
+      "engine/ordered-store.ts": "087a7f8865e84651cc7be05d457d389d7dbfcbd442912e82e18a5c658feb4c3c",
+      "engine/presentation/actor-fields.json": "17a41075107bc9b2652a65d0c460a41f9d6fbca667f1979cdd61dba20af14c94",
+      "engine/presentation/mount-schemas.ts": "960b9f4892ce21a6cbda51904c776ca45de37ce7e0cd2b744226185c6e78f1c7",
+      "engine/presentation/publication-cache.ts": "146a2d4f956c71a29f6295472a38fee8c704bd042a77a613ffd0b81460adc186",
+      "engine/presentation/trajectory-frame.ts": "4db6034a91c1d244079dcfb47aabce47683e01fc17ff80515b4a0f2502ab8162",
+      "engine/render/pixi-probe.ts": "5e4c620bc1d2b8e245282d7d58f9c9807d6d855e77311e867709caf7c51ff36b",
+      "engine/rpc-client.ts": "b5ab85ea295fd3ab164f7313e9ef2e779ac22eb3871fa4b63ab769ab098c870c",
+      "engine/simulation/core.ts": "4f2d66f6cbbd71f1fe438d797510a0271491250753f45aa20b90dc80a9639ed0",
+      "engine/simulation/facade.ts": "9d5c30e286001e20edee316786905e67a63b9fb5a877e5f484578c5b98f2ee0b",
+      "engine/simulation/fleet-balance-types.ts": "82a78fe254a67a02038c71cb2d1bc773726793830be6c31e3e394b28d417825c",
+      "engine/simulation/fleet-balance.ts": "671bd34ffe9bf21c7948837042a513f68918f5119cbe5b5849931a4198376098",
+      "engine/simulation/fleet-tactics-types.ts": "a51523a600dafc33a93e79908fc5970b1b217d984b383ac2d43ea3fcb53b7d55",
+      "engine/simulation/fleet-tactics.ts": "00ed664692a4f3cf326f27af409c06f669a94ddd43e1bcb7f86ac08404ac70f2",
+      "engine/simulation/kernel.d.ts": "e388adcfa2bc7a98a47b0d60aaa38c64a7b276c4c1ef70231254b348048c43d6",
+      "engine/simulation/kernel.js": "8c7ca4e7e4d1b3acaa07ad729ce58dc13141aaae476c93cf9f55e13ce65dc114",
+      "engine/simulation/layered-damage-types.ts": "ec7430db744f7b1ef4f10b17511cbef687ea768f44955cad1f6250f960085f0a",
+      "engine/simulation/layered-damage.ts": "27723085034b0a4b5e3fdb5f0f3723a7139b811dbd80f8ed39bd1f6741617037",
+      "engine/simulation/physics-types.ts": "78ecdb8ab265ab5d24542cea0c94bf941342acc1fa5f3209ed7c31a3a423e5b7",
+      "engine/simulation/physics.ts": "52d21f8115f5d0f347acbbdb249260dffc0eb45c4887742358a0b9c9cd3450ed",
+      "engine/simulation/routed-systems.ts": "dc6b4188f9d763f6e979f0cafddc22ebb8abd7104bb69aea985f328b9653074e",
+      "engine/simulation/routed-types.ts": "76de7ac92e47db3a0294ebceb9d52639df6261b33f9da0e6effa1c5cdaa9aaa0",
+      "engine/simulation/tsconfig.numeric.json": "406fd96ddbddaeaf150eeb800b45b69b67d8d499d95c3a018321e8347ce73c52",
+      "engine/simulation/tsconfig.routed.json": "1529610224a218ceb575d46ddd3b2581a902332e3f1e336e2ea0201eff4bba57",
+      "engine/transport/frame-packet.ts": "b949bdc4687d921a3d1fcb70b222b09bc6b2e60e6a971950e31a4493323d51e9",
+      "engine/transport/numeric-layouts.ts": "fb1da2f9baa20d4ddf9053037e4e99c2f2cce2af5617c87f477f8de9ec97cad0",
+      "engine/transport/view-programs.ts": "39372601061f21a2c42dbf237712508ffe3d2da26a49dfd7a8be7659295db753",
+      "engine/tsconfig.json": "eed637e14eb84d975e23de9635058d2da3b2224d72ee313d5b790af6ce4169a9",
+      "engine/view-store.ts": "9986e3e1397f81c2a6ce0ee3bc64112b96ed992e3e9e26e1867403c48b073171",
+      "engine/worker/dependencies.json": "280a5ec93b005d66afa732c67ec2c4a30c3917a574488f2433c98cb34f1131ec",
+      "engine/worker/diagnostics.d.ts": "2cc33cc88573e99be654c610d9f1d75341d8ed69427b58064c0fdc514aa0a7d1",
+      "engine/worker/diagnostics.js": "aec98a6339183fdeb3f676dc6eca6b0108f5a835ee7b6dc3338be26d4b7fbd7b",
+      "engine/worker/runtime-types.ts": "4f964f8bb2ea2c27361ed8c15253393cdc257c793ed1bfc02a5cd4e22f8fa35d",
+      "engine/worker/runtime.ts": "bb96282e56d55e1f5d2df62b353ce2f739974665aec8b2947e0fb8da2044ec50",
+      "tools/build_engine.mjs": "835bbf405ce15381f262c81b492751afbe27380b22aec0d3c161537249e9f2ba",
+      "tools/build_simulation_core.cjs": "006fca8166fecd7eb15d43a189b378d50950c69b01584294dc20c68cf53b559d",
+      "tools/package-lock.json": "432fa13a11614d20f68ae8dd10bf01fa6c365d87e730e50271b944583568fedd",
+      "tools/package.json": "32b55dad1dec88a889273e674084d8b9bb6e01ad0240fae0e4ab0c27f652ef0b",
+      "tools/engine_build_manifest.json": "2cbaef48770a7e1166c295666313b53efb78c21955e7dafbed80481f45b5a01a"
+    },
+    "standalone": {
+      "path": "Voidfront_Ancients_Ascendant.html",
+      "sha256": "01d628c522e36bbb654c9b09ff5f1f08642f31b2d7e5b10d967e250c33522a25",
+      "chars": 7145650
+    },
+    "changedProductionInputs": [
+      "modular/js/60-engine.js",
+      "modular/js/53-simulation-worker.js",
+      "engine/transport/frame-packet.ts",
+      "engine/transport/view-programs.ts",
+      "engine/view-store.ts",
+      "tools/engine_build_manifest.json"
+    ],
+    "defaultTransport": "legacy",
+    "defaultPublication": {
+      "containers": "retained",
+      "numericPool": "bounded",
+      "rollbackQuery": "?publication=fresh"
+    },
+    "comparisonQuery": "?transport=packed-v1&view=schema-v1",
+    "physicsRuntime": "0.21.0",
+    "kernelSHA256": "8c7ca4e7e4d1b3acaa07ad729ce58dc13141aaae476c93cf9f55e13ce65dc114",
+    "gameplayChanged": false,
+    "newDefaultEnabled": false
+  },
+  "correctness": {
+    "engine": {
+      "file": "_scratch/vf059/test-runs/2026-11-13T12-53-53-463Z-434645/run.json",
+      "sha256": "37dc3bdc8ba076e90f99c7c0e8a304eeb7e094c1ac71c1040c90a8296a26342f",
+      "result": "passed",
+      "steps": 60
+    },
+    "core": {
+      "file": "_scratch/vf059/test-runs/2026-11-13T13-12-48-346Z-442030/run.json",
+      "sha256": "b6c69221220c92e21a5e3dc5a200a14f6dbe2d957786c27de6f154ca7e6df217",
+      "result": "77 passed; one inherited Rust custom-metadata failure",
+      "passed": 77,
+      "failed": 1,
+      "inheritedOnly": [
+        "rust-kernel-build"
+      ]
+    },
+    "performanceTools": {
+      "file": "_scratch/vf059/test-runs/2026-11-13T13-15-41-950Z-443286/run.json",
+      "sha256": "01d4ff8460f25ef5312b56cacde984ce84a4db79a1c6aa5a5a7c8f8cb703cc3c",
+      "result": "passed",
+      "steps": 2
+    },
+    "verificationSequence": {
+      "file": "_scratch/vf086/final-verification.json",
+      "sha256": "ec3c35c53276e76194b41403b8a6468f9835e4f606549df0a6ec2bb2109610b2",
+      "result": "passed"
+    },
+    "fullGraph": {
+      "file": "_scratch/vf059/test-runs/2026-11-13T12-53-53-463Z-434645/engine-schema-graphs/view-graphs.json",
+      "sha256": "865c542661642c8951641c88d59b21eec5b551e1ff0ad3dde385e5b119dbaa64",
+      "result": "passed",
+      "cases": 5
+    },
+    "pixels": {
+      "file": "_scratch/vf059/test-runs/2026-11-13T12-53-53-463Z-434645/engine-schema-pixels/trajectory-pixels.json",
+      "sha256": "357fa6477ff04306188e6e5235b028c91d833bb020b7b05c1ecd5c6863bae392",
+      "result": "passed",
+      "cases": 6
+    },
+    "enforcedCsp": {
+      "file": "_scratch/vf059/test-runs/2026-11-13T12-53-53-463Z-434645/engine-schema-csp/csp.json",
+      "sha256": "05929e5b038ff1c56e92b36d22d440ab9112d2b5f32888f597eac943fb11adcd",
+      "result": "passed",
+      "cases": 2
+    },
+    "fullRosterOracle": {
+      "file": "_scratch/vf059/test-runs/2026-11-13T12-53-53-463Z-434645/engine-oracle/oracle-parity.json",
+      "sha256": "f4b904330acec5373d3ace773bcde8e931846c609f8a296159077ab9f62408bb",
+      "result": "passed",
+      "factions": 26,
+      "stockDesigns": 226,
+      "playerDesigns": 2,
+      "fullSavesRNGSolverExact": true
+    },
+    "candidateFullRosterOracle": {
+      "file": "_scratch/vf086/schema-roster/oracle-parity.json",
+      "sha256": "6559f12e9c5ab0c589af745c42c0faede90d9bd3f6b32ad10d597bccf6159554",
+      "result": "passed",
+      "factions": 26,
+      "stockDesigns": 226,
+      "playerDesigns": 2,
+      "fullSavesRNGSolverExact": true,
+      "query": "?transport=packed-v1&view=schema-v1"
+    },
+    "archivesModular": {
+      "file": "_scratch/vf086/archives-modular/archives.json",
+      "sha256": "c8f58eeca5f801805db49a43b34c3c4f52685c0a8463dfb20352c6bce9c4e9e9",
+      "result": "passed",
+      "cases": [
+        {
+          "schema": 3,
+          "physics": "rigid-v2",
+          "fullLoad": true,
+          "fullContinuation": true,
+          "rng": true,
+          "originalPresentation": true,
+          "pixels": true
+        },
+        {
+          "schema": 2,
+          "physics": "legacy",
+          "fullLoad": true,
+          "fullContinuation": true,
+          "rng": true,
+          "originalPresentation": true,
+          "pixels": true
+        }
+      ]
+    },
+    "archivesStandalone": {
+      "file": "_scratch/vf086/archives-standalone/archives-standalone.json",
+      "sha256": "c8f58eeca5f801805db49a43b34c3c4f52685c0a8463dfb20352c6bce9c4e9e9",
+      "result": "passed",
+      "cases": [
+        {
+          "schema": 3,
+          "physics": "rigid-v2",
+          "fullLoad": true,
+          "fullContinuation": true,
+          "rng": true,
+          "originalPresentation": true,
+          "pixels": true
+        },
+        {
+          "schema": 2,
+          "physics": "legacy",
+          "fullLoad": true,
+          "fullContinuation": true,
+          "rng": true,
+          "originalPresentation": true,
+          "pixels": true
+        }
+      ]
+    },
+    "lifecycleWorker": {
+      "file": "_scratch/vf086/lifecycle-worker/lifecycle.json",
+      "sha256": "77016837cc8c7f10b49390ee912f02458b678dbf2a36cbf9930cb708a5fcddbb",
+      "result": "passed",
+      "cycles": 20,
+      "populatedCachedReports": 20,
+      "memlabLeakClusters": 0,
+      "workersPerCycle": [
+        1
+      ],
+      "mainHeapRangeBytes": [
+        14653232,
+        15094416
+      ],
+      "resetMainHeapBytes": 14737920,
+      "scope": "Small mixed fixture; main VM retainer analysis and separate worker samples; not whole-game memory qualification"
+    },
+    "lifecycleMain": {
+      "file": "_scratch/vf086/lifecycle-main/lifecycle.json",
+      "sha256": "f9c15137238ec9c1489d739593610f211e10e6cb2968556d85b89e35a2acbed5",
+      "result": "passed",
+      "cycles": 20,
+      "populatedCachedReports": 20,
+      "memlabLeakClusters": 0,
+      "workersPerCycle": [
+        0
+      ],
+      "mainHeapRangeBytes": [
+        26509220,
+        28743628
+      ],
+      "resetMainHeapBytes": 26263336,
+      "scope": "Small mixed fixture; main VM retainer analysis and separate worker samples; not whole-game memory qualification"
+    },
+    "wasmBinaryStability": {
+      "file": "_scratch/vf086/rust-metadata.json",
+      "sha256": "7adaf16411ab73b0e5a2aaf09feb1ddb3054b4a91be04da1592b75b7f6a2b922",
+      "result": "passed",
+      "unchangedEmbeds": 9,
+      "rebuiltExecutableSectionsExact": true
+    }
+  },
+  "performance": {
+    "paired": {
+      "file": "_scratch/vf086/paired-v3/paired.json",
+      "sha256": "8eb1b23c8140dae7574b188c779e02aa0ee95fede6641413a346861de1f0502f",
+      "result": "exact saves; retained main-heap reduction; timings rejected",
+      "pairs": 5,
+      "arms": 10,
+      "identicalSavedFuture": true,
+      "pairsData": [
+        {
+          "pair": 0,
+          "mainHeapSavedBytes": 1746264,
+          "mainGenericBytes": 44201044,
+          "mainCandidateBytes": 42454780,
+          "genericDecodeMs": 9.75,
+          "candidateDecodeMs": 9.899999991059303,
+          "workerHeapDeltaBytes": 1299684,
+          "programs": {
+            "backend": "schema-v1",
+            "factories": 12,
+            "writers": 121,
+            "shaped": 4574,
+            "writes": 230641
+          }
+        },
+        {
+          "pair": 1,
+          "mainHeapSavedBytes": 1962684,
+          "mainGenericBytes": 44434900,
+          "mainCandidateBytes": 42472216,
+          "genericDecodeMs": 9.550000011920929,
+          "candidateDecodeMs": 12.049999997019768,
+          "workerHeapDeltaBytes": 82708,
+          "programs": {
+            "backend": "schema-v1",
+            "factories": 12,
+            "writers": 121,
+            "shaped": 4574,
+            "writes": 230641
+          }
+        },
+        {
+          "pair": 2,
+          "mainHeapSavedBytes": 2050284,
+          "mainGenericBytes": 44451704,
+          "mainCandidateBytes": 42401420,
+          "genericDecodeMs": 11.0,
+          "candidateDecodeMs": 13.100000008940697,
+          "workerHeapDeltaBytes": 3888,
+          "programs": {
+            "backend": "schema-v1",
+            "factories": 12,
+            "writers": 121,
+            "shaped": 4574,
+            "writes": 230641
+          }
+        },
+        {
+          "pair": 3,
+          "mainHeapSavedBytes": 2017152,
+          "mainGenericBytes": 44412424,
+          "mainCandidateBytes": 42395272,
+          "genericDecodeMs": 9.750000014901161,
+          "candidateDecodeMs": 9.100000008940697,
+          "workerHeapDeltaBytes": -27512,
+          "programs": {
+            "backend": "schema-v1",
+            "factories": 12,
+            "writers": 121,
+            "shaped": 4574,
+            "writes": 230641
+          }
+        },
+        {
+          "pair": 4,
+          "mainHeapSavedBytes": 1940876,
+          "mainGenericBytes": 44360700,
+          "mainCandidateBytes": 42419824,
+          "genericDecodeMs": 14.599999979138374,
+          "candidateDecodeMs": 8.850000008940697,
+          "workerHeapDeltaBytes": -155516,
+          "programs": {
+            "backend": "schema-v1",
+            "factories": 12,
+            "writers": 121,
+            "shaped": 4574,
+            "writes": 230641
+          }
+        }
+      ],
+      "timingUsable": false,
+      "calibration": {
+        "values": [
+          9.299999982118607,
+          107.7999999821186,
+          6.799999982118607,
+          8.599999994039536,
+          7.5999999940395355,
+          7.0999999940395355,
+          9.899999976158142,
+          11.300000011920929,
+          7.300000011920929,
+          9.299999982118607,
+          10.300000011920929,
+          12.399999976158142,
+          7,
+          8.299999982118607,
+          7.799999982118607,
+          7.4000000059604645,
+          16.899999976158142,
+          12.200000017881393,
+          6.699999988079071,
+          10.799999982118607
+        ],
+        "median": 8.599999994039536,
+        "spreadFraction": 11.755813960942982,
+        "toleranceFraction": 0.18
+      },
+      "rawAggregate": {
+        "packed": {
+          "stepMs": {
+            "count": 150,
+            "median": 133.2000000178814,
+            "p95": 312.7999999821186,
+            "p99": 482.40000000596046,
+            "max": 530.7999999821186,
+            "total": 23771.400000035763,
+            "missedBudgets": 150
+          },
+          "publicationMs": {
+            "count": 80,
+            "median": 173.69999998807907,
+            "p95": 338.5,
+            "p99": 548.1999999880791,
+            "max": 548.1999999880791,
+            "total": 16010.100000143051,
+            "missedBudgets": 80
+          },
+          "combinedMs": {
+            "count": 80,
+            "median": 319,
+            "p95": 583.5999999940395,
+            "p99": 704.1999999880791,
+            "max": 704.1999999880791,
+            "total": 28024.399999976158,
+            "missedBudgets": 80
+          }
+        },
+        "schema": {
+          "stepMs": {
+            "count": 150,
+            "median": 136.7999999821186,
+            "p95": 665.4000000059605,
+            "p99": 1514.0999999940395,
+            "max": 2840.300000011921,
+            "total": 30308.29999998212,
+            "missedBudgets": 150
+          },
+          "publicationMs": {
+            "count": 80,
+            "median": 160.09999999403954,
+            "p95": 286,
+            "p99": 350.40000000596046,
+            "max": 350.40000000596046,
+            "total": 13879.399999976158,
+            "missedBudgets": 80
+          },
+          "combinedMs": {
+            "count": 80,
+            "median": 299.10000002384186,
+            "p95": 452.09999999403954,
+            "p99": 574.2999999821186,
+            "max": 574.2999999821186,
+            "total": 25298.30000001192,
+            "missedBudgets": 80
+          }
+        }
+      },
+      "scope": "Fixed paid-combat worker/RPC/transfer/decode with rendering disabled. Main VM retains the paused source world and decoded view; not a presented frame or whole-game memory qualification."
+    },
+    "probes": {
+      "file": "_scratch/vf086/probe-analysis.json",
+      "sha256": "95bb313ae093163cb5d0e308de7e5969617124570f3f1e88f7ad31e8bbcbef88",
+      "result": "hypothesis evidence only; see sampling flags and failed timing calibration"
+    },
+    "priorCandidate": {
+      "file": "_scratch/vf086/paired-v2/paired.json",
+      "sha256": "a1e2956b913fbf511916220b3f78ad94edc48853f0c8b119f97c380724c782bc",
+      "result": "retained rejected/revised candidate: redundant field traversal, mixed/worse raw decode results and invalid calibration"
+    },
+    "interruptedAttempt": {
+      "file": "_scratch/vf086/paired/aborted.json",
+      "sha256": "12407af17e9fa57bab6914af3bec47690ab7182fc4662df971d6c7e5afee5c28",
+      "result": "SIGINT after strict-mode review; incomplete, excluded from gates"
+    },
+    "interruptedVerification": {
+      "file": "_scratch/vf086/initial-verification-interrupted.json",
+      "sha256": "60a7f22aec6edef95e7185986a447234454b6c0b542a9481e81b5612c48b2bfe",
+      "result": "stopped before prepass change; excluded from passed gates"
+    },
+    "firstCompleteVerification": {
+      "file": "_scratch/vf086/verification-harness-failures.json",
+      "sha256": "5214dca75d093565ee19ce7033317c06bc03b5e49bb0959cea8561ee7a9f9aed",
+      "result": "58 passed; two new harness assumptions corrected and explicitly rerun; not counted as a passing full suite"
+    },
+    "correctedPixels": {
+      "file": "_scratch/vf086/corrected-pixels/trajectory-pixels.json",
+      "sha256": "e656b3746adce9f48b382c2d1573d5d2dbd339a19609644944be3de4c7eb3493",
+      "result": "passed"
+    },
+    "correctedPortable": {
+      "file": "_scratch/vf086/corrected-portable/portable.json",
+      "sha256": "7829b946acdf6c9aa1c1328d806173033b1544d977e10ba96c7e2d60de7a78af",
+      "result": "passed"
+    },
+    "cpuSpeedupClaim": false,
+    "hardwareQualificationClaim": false
+  },
+  "research": {
+    "retrieval": {
+      "file": "_scratch/vf086/research/retrieval.json",
+      "sha256": "b3140da48a79d1841868a068a90dce9895cd7f7e073e43ab96e7215c79fd0fde",
+      "result": "three GitHub sources retrieved/hash-recorded; direct arXiv request rejected with proxy HTTP 403"
+    },
+    "sources": [
+      "https://github.com/v8/v8.dev/blob/main/src/blog/fast-properties.md",
+      "https://github.com/v8/v8/blob/15.6.75.27/src/json/json-stringifier.cc",
+      "https://github.com/SanderMertens/flecs/blob/master/docs/Queries.md"
+    ],
+    "arxivFullTextReviewed": false
+  },
+  "qualification": {
+    "referenceHardwareQualified": false,
+    "referenceHardware": "Core i5-1135G7 / Iris Xe / 16 GB dual-channel / current Chrome / native 1080p",
+    "reason": "Named device unavailable. Raw timing comparisons fail CPU calibration. No CPU/FPS/publication or full-memory budget pass.",
+    "newDefaultEnabled": false
+  },
+  "remaining": [
+    "Replace compatibility graph publication with minimal typed presentation contracts and finish consumer migration.",
+    "Complete strict internal simulation-module/data-store migration with frozen-state parity.",
+    "Optimize measured simulation/physics integration floor without changing arithmetic, solver or actor coverage.",
+    "Clear CPU/GPU/frame/memory gates on reference hardware and complete release-candidate sustained stability and footage.",
+    "No full-overhaul completion or 1024-ship/60-FPS claim is made."
+  ],
+  "inheritedFailures": [
+    "Rust rebuild custom-name metadata mismatch; historical embedded binaries and goldens were not repinned.",
+    "Frozen Free Worlds stingDartCannon restore validator rejection is repaired; continuation is compared to the uninterrupted frozen oracle.",
+    "Direct file navigation is restricted by browser policy; offline standalone was verified through local HTTP with outbound networking blocked."
+  ]
+}

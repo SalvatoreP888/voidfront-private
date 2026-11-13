@@ -12,9 +12,10 @@
    let url;try{url=URL.createObjectURL(new Blob([await source()],{type:'text/javascript'}));worker=new Worker(url);}catch(error){if(options.allowFallback===false)throw error;execution='main';}finally{if(url)URL.revokeObjectURL(url);}
   }
   if(execution==='main'){const channel=new MessageChannel();worker=channel.port1;shutdown=workerMain(channel.port2);}
-  const decoders={legacy:VFFrameWire.decoder(),packet:new VFEngine.ViewStore()};let closed=false,initializing=true,lastMetadata={};
+  const viewPrograms=new URLSearchParams(options.search??location.search).get('view')==='schema-v1';
+  const decoders={legacy:VFFrameWire.decoder(),packet:new VFEngine.ViewStore({programs:viewPrograms})};let closed=false,initializing=true,lastMetadata={};
   const release=(packet,frameCredit)=>{if(!closed)worker.postMessage({release:packet.numbers,frameCredit,eventsAck:lastMetadata.eventSerial},[packet.numbers]);};
-  function decode(packet,metadata,frameCredit=false){lastMetadata=metadata||{};const compact=packet.version===2||packet.version===3||packet.version===4;if(lastMetadata.reset&&!compact)decoders.legacy.reset();options.onBeforeFrame?.(lastMetadata);const at=performance.now(),state=(compact?decoders.packet:decoders.legacy).apply(packet);lastMetadata.decodeMs=performance.now()-at;release(packet,frameCredit);return state;}
+  function decode(packet,metadata,frameCredit=false){lastMetadata=metadata||{};const compact=packet.version===2||packet.version===3||packet.version===4;if(lastMetadata.reset&&!compact)decoders.legacy.reset();options.onBeforeFrame?.(lastMetadata);const at=performance.now(),state=(compact?decoders.packet:decoders.legacy).apply(packet);lastMetadata.decodeMs=performance.now()-at;if(viewPrograms)lastMetadata.viewPrograms=compact?decoders.packet.status().programs:{backend:'legacy'};release(packet,frameCredit);return state;}
   const rpc=new VFEngine.RpcClient(worker,{
    decode:value=>value?.packet?decode(value.packet,value.metadata):value,
    frame:data=>{const state=decode(data.packet,data.metadata,true);options.onFrame?.(state,{...data.metadata,sent:data.sent,received:performance.timeOrigin+performance.now()});},
