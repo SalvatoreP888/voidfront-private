@@ -8,9 +8,11 @@ UI integrations and independent regression comparisons. A change to shared
 simulation behavior must pass the frozen full-state oracle before either path
 ships. Do not regenerate the kernel by slicing the browser entrypoint.
 
-TypeScript contracts, host ownership, diagnostics and presentation transport use
-strict checks. The retained kernel and worker orchestration are JavaScript behind
-typed declarations; they have not been entirely converted to strict TypeScript.
+TypeScript contracts, worker orchestration, host ownership, diagnostics and
+presentation transport use strict checks. Routed systems, physics integration,
+layered damage, fleet tactics and tuning have strict numeric subsystem ports.
+The retained numerical kernel remains JavaScript behind typed declarations;
+the internal core migration is incomplete.
 The compatibility bootstrap still accepts the former control IDs; a fully
 configuration-based internal core remains an open migration.
 Legacy game-system dependencies are explicitly ordered in `worker/dependencies.json`.
@@ -106,3 +108,12 @@ The viewer inspection bridge binds reports to their host, world and published
 frame. Unique pending-request tokens prevent superseded cleanup or errors from
 interfering with a replacement world; paused commands refresh details without
 advancing simulation. See [VF-084](../docs/VF084_INSPECTION_OWNERSHIP.md).
+
+The optional `?transport=packed-v1&view=schema-v1` decoder owns bounded object
+factories and numeric-layout writers. It preserves ordinary published objects,
+property order/descriptors and strict errors, and falls back to generic decoding
+when CSP blocks runtime compilation. Five real 1,024-ship pairs retain
+1.665–1.955 MiB less main-thread heap than the same-build generic packed view.
+CPU calibration fails; the path remains opt-in. This does not remove the
+compatibility graph or pass a CPU/FPS budget. See
+[VF-086 evidence and research](../docs/VF086_VIEW_PROGRAMS.md).

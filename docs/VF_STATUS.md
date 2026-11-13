@@ -1,6 +1,6 @@
 # Voidfront current status
 
-Updated 2026-11-12. This is the current navigation/index document. Source
+Updated 2026-11-13. This is the current navigation/index document. Source
 capabilities below are verified against the present modules; completed test
 results belong to the pinned verification reports, not this overview.
 
@@ -32,6 +32,15 @@ suites pass; experimental snapshot paths remain opt-in. The numerical kernel,
 Rapier representation, combat outcomes and historical goldens are preserved.
 Full-overhaul and hardware performance gates remain open; the release record
 separates completed checks, rejected timing attempts and measured limits.
+
+The [recent engine milestones](VF086_VIEW_PROGRAMS.md) add strict numeric
+subsystem ports, actual browser/V8 provenance, bounded default snapshot storage
+and inspector request ownership. Default publication retains 12 MiB less worker
+backing storage in its paired workload. The separate optional presentation
+program experiment retains 1.665–1.955 MiB less main-thread heap against the
+generic packed-view control. These savings are scoped to different comparisons
+and are not added together. CPU timings fail calibration; the new decoder stays
+opt-in and the compatibility-graph consumer migration remains incomplete.
 
 The 1,024 ships at real-time 60 Hz / 60 FPS reference-laptop goal remains
 **unqualified**. Cloud software measurements exceed the simulation budget and

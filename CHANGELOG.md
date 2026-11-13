@@ -8,6 +8,9 @@
 - Compare complete decoded graphs, property order/descriptors, mixed numeric
   fields, material revisions, reset, cache growth, fallback and combat pixels.
 - Record decoder identity/timing alongside real paid-combat paired comparisons.
+- Pass 60 engine checks and frozen full-roster continuation on the optional path.
+  Five paired 1,024-ship runs retain 1.665–1.955 MiB less main-thread heap; CPU
+  calibration fails, so the experimental decoder remains disabled by default.
 
 ## VF-085 — rejected combat-packing experiment
 
