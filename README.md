@@ -122,6 +122,18 @@ new snapshot paths remain experimental. See
 [verified changes and limits](docs/VF075_ENGINE_CONTINUATION.md) and
 [implementation research](docs/VF075_ENGINE_RESEARCH.md).
 
+**Recent engine milestones (VF-081–084)** add strict numeric subsystem modules,
+actual browser/V8 provenance, bounded legacy snapshot storage and inspection
+request ownership. Five paired 1,024-ship comparisons retain exactly 12 MiB less
+worker backing storage; their CPU timings are rejected because calibration
+failed. The inspector now refreshes after paused commands and ignores obsolete
+world replies. All 53 engine checks pass. The full transport/core migration and
+reference-hardware 60 FPS qualification remain unfinished. See
+[publication evidence and research](docs/VF083_PUBLICATION_OWNERSHIP.md),
+[inspector ownership](docs/VF084_INSPECTION_OWNERSHIP.md),
+[strict numeric boundaries](docs/VF081_NUMERIC_CORE_PORTS.md) and
+[runtime provenance](docs/VF082_RUNTIME_PROVENANCE.md).
+
 **The Cinematic Update rebuilds the battle presentation.** Ships have layered
 armor and faction-specific finishes clipped to their surviving physical hulls.
 Distinct cached projectile sprites, localized impacts, staged explosions and
