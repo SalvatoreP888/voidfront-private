@@ -9,8 +9,8 @@
   players against the frozen engine, and nine worker/distribution checks.
 - Reduce counted reactor-scale lookups 17,190→3,694 in the isolated fixture.
   Preserve both five-pair isolated comparisons and the initial CPU regression.
-  The paid 1,024-ship timing gate fails and stops early; keep the default unchanged
-  and claim no whole-engine speedup or hardware FPS qualification.
+  The final isolated and paid 1,024-ship timing gates fail; keep the default
+  unchanged and claim counted work reduction, with no qualified CPU/FPS gain.
 
 ## VF-091 — optional projectile presentation store
 

@@ -58,6 +58,14 @@ CPU time in all five pairs. These measurements cover isolated maneuver work,
 including its wrapper. They do not qualify the complete engine or a frame rate,
 and do not retroactively rescue any historical timing run.
 
+Those two private helper runs lack the complete production-input provenance
+required for a release decision. A final maintained benchmark repeats five
+pairs using the actual production module and frozen control, recording all 130
+candidate input hashes, helper/control/harness hashes, Node/V8 and host identity
+before timing. Its calibration fails at 45.69%. Its raw timings are retained,
+but no CPU speedup is qualified. The reduced lookup count and exact outcomes
+remain the verified result. No further timing retries are used to select a pass.
+
 The paid 1,024-ship comparison uses an untouched production archive, exact
 source/build/runtime identities, identical seeds and transport, and full saved
 future comparisons. It stops after one complete pair: measured probes span
@@ -81,6 +89,10 @@ Build using pinned tools, then run the focused profile:
 python3 tools/build_monolith.py --manifest tools/build_manifest.json
 npm --prefix tools run test:prepared-propulsion
 ```
+
+The isolated benchmark is `node tools/benchmark_propulsion_unit.cjs`. It records
+its actual frozen control from the regression helper and verifies unchanged
+blueprint/component inputs before measuring.
 
 Run the complete worker comparison separately:
 

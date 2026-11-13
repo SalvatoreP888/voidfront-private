@@ -2,7 +2,7 @@
   "schema": 1,
   "workItem": "VF092",
   "createdAt": "2026-11-13T21:37:38.005970+00:00",
-  "status": "Verified optional prepared propulsion; existing default retained; isolated work/time reduction, no qualified whole-engine or FPS gain",
+  "status": "Verified optional prepared propulsion; counted work reduction; final isolated and whole-worker timing gates failed; no qualified CPU/FPS gain",
   "oracle": "aeb706cfe7e7d76f2c8e523bd017262df9c926ba",
   "baseline": "2c11f73bfc8de65064ed5896644734f7b401a859",
   "parentCommit": "2c11f73bfc8de65064ed5896644734f7b401a859",
@@ -226,6 +226,11 @@
         "path": "_scratch/vf092/whole-worker/protocol.json",
         "sha256": "d3cd6dffbc3cf1101f5828a9d14f7048b7fadfd6af27db42a99489c30a3c83e4",
         "scope": "Whole-worker plan fixed before observation; unchanged18% gate and fail-fast rule"
+      },
+      {
+        "path": "_scratch/vf092/isolated-release/comparison.json",
+        "sha256": "e137d16d5fb4f46795ccdc1c7b4bf38481f87c7e277f437290a7ae5dd0c2c18c",
+        "scope": "Final full-provenance isolated benchmark; five pairs complete, failed calibration, not a qualified CPU gain"
       }
     ]
   },
@@ -265,7 +270,24 @@
         -0.5252041536445207
       ]
     },
-    "scope": "Isolated Node maneuver workload; original cold CPU regression retained; follow-up is a separate protocol, not retroactive rescue. Background compilation remains a hypothesis."
+    "scope": "Isolated Node maneuver workload; original cold CPU regression retained; follow-up is a separate protocol, not retroactive rescue. Background compilation remains a hypothesis.",
+    "earlierPrivateRunsQualified": false,
+    "earlierPrivateRunLimit": "Calibration passed, but complete production-input provenance was not recorded before timing; retain these as diagnostic helper runs.",
+    "release": {
+      "pairs": 5,
+      "actualCandidateCommit": "d4e9632570cbe98c2c4c3d6f321f03a6dd20ddeb",
+      "baseline": {
+        "commit": "2c11f73bfc8de65064ed5896644734f7b401a859",
+        "moduleSHA256": "612599cbeae04a3a45d470aaedd9ed1aff972f578ff2e0f379799c0f914c170a"
+      },
+      "calibration": {
+        "wallSpread": 0.45686762186474156,
+        "pass": false
+      },
+      "timingUsable": false,
+      "cpuSpeedupQualified": false,
+      "scope": "Actual production module, complete candidate input/toolchain/host provenance; all results retained, no further retries to select a pass."
+    }
   },
   "wholeWorkerTiming": {
     "plannedPairs": 5,
