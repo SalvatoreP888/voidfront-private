@@ -240,6 +240,8 @@ const engine = [
   node('numeric-sources','tools/regress_core_ports_source.mjs'),
   node('engine-entries','tools/regress_engine_entries.cjs'),
   node('grid-storage','tools/regress_grid_storage.cjs'),
+  node('ordered-grid-source','tools/regress_ordered_grid_source.cjs'),
+  node('ordered-grid','tools/regress_ordered_grid.cjs'),
   node('frame-packet','tools/regress_frame_packet.cjs'),
   node('numeric-transport','tools/regress_numeric_transport.cjs'),
   node('retained-transport','tools/regress_retained_transport.cjs'),
@@ -312,8 +314,19 @@ const preparedPropulsion=[
   browser('prepared-standalone','tools/regress_worker_execution.mjs',{app:'standalone',env:{VF_RULES_FORMAT:'3',VF_APP_PATH:'Voidfront_Ancients_Ascendant.html?propulsion=prepared-v1&transport=projectile-visual-v1&projectileView=trusted-v1'}}),
   browser('prepared-portable','tools/regress_fleet_portable.mjs',{env:{VF_RULES_FORMAT:'3',VF_FLEET_TRANSPORT:'projectile-visual-v1',VF_PROJECTILE_VIEW_MODE:'trusted-v1',VF_PROPULSION_MODE:'prepared-v1',VF_TEST_EXECUTION:'worker'}})
 ];
+const spatialCore=[
+  'runner',
+  ...engine.filter(id=>['engine-types','engine-build','engine-boundary','ordered-grid-source','ordered-grid','prepared-integration'].includes(id)),
+  browser('spatial-worker','tools/regress_simulation_worker.mjs',{env:{VF_RULES_FORMAT:'3'}}),
+  browser('spatial-view','tools/regress_worker_execution.mjs',{env:{VF_RULES_FORMAT:'3'}}),
+  browser('spatial-standalone','tools/regress_worker_execution.mjs',{app:'standalone',env:{VF_RULES_FORMAT:'3',VF_APP_PATH:'Voidfront_Ancients_Ascendant.html'}}),
+  browser('spatial-portable','tools/regress_fleet_portable.mjs',{env:{VF_RULES_FORMAT:'3',VF_FLEET_TRANSPORT:'projectile-visual-v1',VF_TEST_EXECUTION:'worker'}}),
+  browser('spatial-oracle','tools/regress_engine_oracle.mjs',{env:{VF_ORACLE_FORMAT:'3'}}),
+  browser('spatial-legacy1','tools/regress_engine_oracle.mjs',{env:{VF_ORACLE_FORMAT:'1',VF_ORACLE_FACTIONS:'aegis,machine'}}),
+  browser('spatial-legacy2','tools/regress_engine_oracle.mjs',{env:{VF_ORACLE_FORMAT:'2',VF_ORACLE_FACTIONS:'aegis,machine'}})
+];
 export const tests = Object.fromEntries(steps.map(step => [step.id, step]));
-export const profiles = {core, smoke, projectile, compatibility, engine, projectileVisuals, preparedPropulsion, performanceTools, release:[...new Set([...engine, ...projectileVisuals, ...preparedPropulsion, ...performanceTools, ...smoke, ...compatibility, ...releaseOther, ...releaseComparisons])]};
+export const profiles = {core, smoke, projectile, compatibility, engine, projectileVisuals, preparedPropulsion, spatialCore, performanceTools, release:[...new Set([...engine, ...projectileVisuals, ...preparedPropulsion, ...spatialCore, ...performanceTools, ...smoke, ...compatibility, ...releaseOther, ...releaseComparisons])]};
 
 export function profileSteps(profile, {requireGpu = false} = {}) {
   if (!Object.hasOwn(profiles, profile)) throw new Error(`Unknown profile "${profile}"; choose ${Object.keys(profiles).join(', ')}`);

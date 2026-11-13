@@ -75,6 +75,9 @@ export function checkPrerequisites(selected, {env = process.env, root = ROOT} = 
   return {python, chrome, usedReferences};
 }
 
+/** Fixed-name reports/images belong to one test variant in every profile. */
+export function stepEvidenceDirectory(directory, step) { return path.join(directory, step.id); }
+
 export function childSettings(step, {urls, directory, chrome, env = process.env}) {
   const inherited = {...env};
   // Suites get the declared settings, rather than accidental flags inherited
@@ -174,9 +177,8 @@ export async function runProfile(profile, {env = process.env} = {}) {
     record.urls = urls;
     for (const step of selected) {
       if (interrupted) {resultCode = 130; break;}
-      // Engine suites include comparison variants of the same browser test.
-      // Their default image/report names overlap, so preserve each raw result.
-      const stepDirectory = profile === 'engine' ? path.join(directory, step.id) : directory;
+      // Every profile can contain variants with identical report/image names.
+      const stepDirectory = stepEvidenceDirectory(directory, step);
       fs.mkdirSync(stepDirectory, {recursive:true});
       const {env:childEnv, settings} = childSettings(step, {urls, directory:stepDirectory, chrome:prerequisites.chrome, env});
       const executable = step.executable === 'python' ? prerequisites.python : process.execPath;

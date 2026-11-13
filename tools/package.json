@@ -13,7 +13,8 @@
     "build:engine": "node build_engine.mjs",
     "test:engine": "node run_tests.mjs engine",
     "test:projectile-visuals": "node run_tests.mjs projectileVisuals",
-    "test:prepared-propulsion": "node run_tests.mjs preparedPropulsion"
+    "test:prepared-propulsion": "node run_tests.mjs preparedPropulsion",
+    "test:spatial-core": "node run_tests.mjs spatialCore"
   },
   "keywords": [],
   "author": "",
