@@ -18813,6 +18813,7 @@ var VFEngine;
     records = /* @__PURE__ */ new Map();
     arrays = /* @__PURE__ */ new Map();
     pairs = /* @__PURE__ */ new Map();
+    pairFrame = 0;
     record(name, source) {
       let target = this.records.get(name);
       if (!target) {
@@ -18835,17 +18836,21 @@ var VFEngine;
         pairs = /* @__PURE__ */ new WeakMap();
         this.pairs.set(name, pairs);
       }
-      const target = this.array(name, source);
+      const target = this.array(name, source), frame = ++this.pairFrame;
       for (let i = 0; i < source.length; i++) {
         const row = source[i];
         if (!Array.isArray(row) || !row[0] || typeof row[0] !== "object") continue;
         const owner = row[0];
-        let pair = pairs.get(owner);
-        if (!pair) {
-          pair = [];
-          pairs.set(owner, pair);
+        let entry = pairs.get(owner);
+        if (!entry) {
+          entry = { frame: 0, value: [] };
+          pairs.set(owner, entry);
         }
-        target[i] = list(pair, row);
+        if (entry.frame === frame) target[i] = list([], row);
+        else {
+          entry.frame = frame;
+          target[i] = list(entry.value, row);
+        }
       }
       return target;
     }
@@ -18876,6 +18881,7 @@ var VFEngine;
       this.records.clear();
       this.arrays.clear();
       this.pairs.clear();
+      this.pairFrame = 0;
     }
   };
 
@@ -19073,7 +19079,7 @@ var VFEngine;
     let core = null, queue = Promise.resolve(), sequence = 0, wire = null, running = false, initialized = false;
     let timer, lastWall = 0, debt = 0, inFlight = 0, transport = "legacy";
     const view = {}, DT = 1 / 60, sounds = [], critical = /* @__PURE__ */ new Map(), eventSeen = /* @__PURE__ */ new Set();
-    let soundSerial = 0, eventSerial = 0, worldRevision = null;
+    let soundSerial = 0, eventSerial = 0, worldRevision = null, freshPublication = false;
     const mountSchemas = new MountSchemas(libraries.VFComponents.weapons);
     const publicationCache = new PublicationCache(), trajectoryWriter = new TrajectoryFrameWriter();
     const world = () => {
@@ -19087,8 +19093,8 @@ var VFEngine;
       }
     }
     function snapshot() {
-      const engine = world(), retained = transport === "retained-v1" || transport === "lanes-v1" || transport === "packed-v1";
-      wire ??= (transport.startsWith("legacy") ? libraries.VFFrameWire : libraries.VFEngine.FramePacket).encoder({ omitUndefined: true, presentationOnly: ["projection-v1", "numeric-v1", "retained-v1", "lanes-v1", "packed-v1"].includes(transport), numericCache: transport === "numeric-v1" || retained, retained, scalarLanes: transport === "lanes-v1" || transport === "packed-v1", lazyRecords: transport !== "legacy-eager" });
+      const engine = world(), retained = transport === "retained-v1" || transport === "lanes-v1" || transport === "packed-v1", retainContainers = retained || transport.startsWith("legacy") && !freshPublication;
+      wire ??= (transport.startsWith("legacy") ? libraries.VFFrameWire : libraries.VFEngine.FramePacket).encoder({ omitUndefined: true, presentationOnly: ["projection-v1", "numeric-v1", "retained-v1", "lanes-v1", "packed-v1"].includes(transport), numericCache: transport === "numeric-v1" || retained, retained, scalarLanes: transport === "lanes-v1" || transport === "packed-v1", lazyRecords: transport !== "legacy-eager", compactBuffers: retainContainers });
       const state = engine.state();
       for (const key of Object.keys(view)) if (!["physics", "execution", "presentation"].includes(key) && !Object.hasOwn(state, key)) delete view[key];
       for (const [key, value] of Object.entries(state)) if (!["camera", "selected", "mode", "paused"].includes(key)) view[key] = value;
@@ -19106,19 +19112,19 @@ var VFEngine;
         reset = true;
       }
       worldRevision = revision;
-      view.physics = retained ? publicationCache.record("physics", physics) : physics;
-      view.execution = retained ? publicationCache.record("execution", execution) : execution;
+      view.physics = retainContainers ? publicationCache.record("physics", physics) : physics;
+      view.execution = retainContainers ? publicationCache.record("execution", execution) : execution;
       mountSchemas.prepare(state, wire);
       if (wire.stamp) engine.stamp(wire.stamp);
       for (const event of presentation.committed) rememberEvent(event);
       const recent = new Set(presentation.committed.map((event) => event.id));
       for (const id of eventSeen) if (!recent.has(id) && !critical.has(id)) eventSeen.delete(id);
       presentation.committed = Array.from(critical.values(), (row) => row.event);
-      const published = retained ? publicationCache.publish(presentation) : presentation;
+      const published = retainContainers ? publicationCache.publish(presentation) : presentation;
       if (transport === "packed-v1") published.projectiles = trajectoryWriter.write(presentation.projectiles);
       view.presentation = published;
       const encodeAt = performance.now(), frame = wire.encode(view), encodedAt = performance.now();
-      frame.metadata = { reset, eventSerial, damage: presentation.damage, publication: { readMs: encodeAt - readAt, encodeMs: encodedAt - encodeAt }, transport: { ...wire.status(), ...transport === "packed-v1" ? { trajectory: trajectoryWriter.status() } : {}, numericBytes: frame.packet.count * 8, transferredBytes: frame.transfer.reduce((n, b) => n + b.byteLength, 0) }, sounds: sounds.splice(0) };
+      frame.metadata = { reset, eventSerial, damage: presentation.damage, publication: { readMs: encodeAt - readAt, encodeMs: encodedAt - encodeAt }, transport: { ...wire.status(), containerStorage: retainContainers ? "retained" : "fresh", recordsCreated: frame.packet.created?.length, recordsRemoved: frame.packet.removed?.length, ...transport === "packed-v1" ? { trajectory: trajectoryWriter.status() } : {}, numericBytes: frame.packet.count * 8, transferredBytes: frame.transfer.reduce((n, b) => n + b.byteLength, 0) }, sounds: sounds.splice(0) };
       return frame;
     }
     function publish() {
@@ -19174,6 +19180,7 @@ var VFEngine;
         initialized = true;
         const host = libraries.VFSimulationHost.create(args[0]), requested = new URLSearchParams(host.search).get("transport");
         transport = ["legacy-eager", "projection-v1", "numeric-v1", "retained-v1", "lanes-v1", "packed-v1"].includes(requested || "") ? requested : ["packet", "packet-v2", "packet-v3"].includes(requested || "") ? "packet-v3" : "legacy";
+        freshPublication = new URLSearchParams(host.search).get("publication") === "fresh";
         host.view = (name, args2) => {
           if (name === "queueFleetFailure") rememberEvent(args2[0]);
         };

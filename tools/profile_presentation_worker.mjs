@@ -5,13 +5,14 @@ import path from 'node:path';
 import {launchBrowser,openAppPage,gotoApp,waitAppReady,resolveBaseUrl} from './harness.mjs';
 import {prepareFleetBattle} from './fleet_warfare_fixture.mjs';
 import {sourceManifest,summary,sha256,browserRuntimeIdentity} from './engine_evidence.mjs';
-const out=process.env.VF_EVIDENCE_DIR||'_scratch/vf076/publication-profile',transport=process.env.VF_FLEET_TRANSPORT||'retained-v1',size=Number(process.env.VF_FLEET_SHIPS||1024),ticks=Number(process.env.VF_PUBLICATION_TICKS||30);
+const out=process.env.VF_EVIDENCE_DIR||'_scratch/vf076/publication-profile',transport=process.env.VF_FLEET_TRANSPORT||'retained-v1',size=Number(process.env.VF_FLEET_SHIPS||1024),ticks=Number(process.env.VF_PUBLICATION_TICKS||30),publication=process.env.VF_PUBLICATION_STORAGE||'default';
+assert(['default','fresh'].includes(publication));
 assert(Number.isInteger(ticks)&&ticks>=10&&ticks<=600);fs.mkdirSync(out,{recursive:true});
-const {browser,args}=await launchBrowser([],{protocolTimeout:600000}),report={label:'Instrumented publication diagnostic; not performance adoption or hardware qualification',provenance:sourceManifest(),transport,size,ticks,args,browser:await browser.version(),complete:false};
+const {browser,args}=await launchBrowser([],{protocolTimeout:600000}),report={label:'Instrumented publication diagnostic; not performance adoption or hardware qualification',provenance:sourceManifest(),transport,publication,size,ticks,args,browser:await browser.version(),complete:false};
 try{
  report.browserRuntime=await browserRuntimeIdentity(browser);
  const {page,errors}=await openAppPage(browser);await page.setViewport({width:1280,height:800});await page.evaluateOnNewDocument(()=>{requestAnimationFrame=()=>0;});
- const url=new URL(resolveBaseUrl());url.searchParams.set('execution','sync');url.searchParams.set('transport',transport);await gotoApp(page,url.href);await waitAppReady(page);
+ const url=new URL(resolveBaseUrl());url.searchParams.set('execution','sync');url.searchParams.set('transport',transport);if(publication==='fresh')url.searchParams.set('publication','fresh');await gotoApp(page,url.href);await waitAppReady(page);
  report.fixture=await page.evaluate(prepareFleetBattle,size);
  report.identity=await page.evaluate(async()=>{
   vf().__test.step(20);const save=await vf().__v3.capture(),r=document.getElementById('space').getBoundingClientRect(),controls=Object.fromEntries([...document.querySelectorAll('[id]')].map(e=>[e.id,{value:e.value||'',checked:e.checked||false,options:e.options?[...e.options].map(o=>({value:o.value,textContent:o.textContent})):[]}]));

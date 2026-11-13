@@ -2,17 +2,18 @@
 import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';
 import {launchBrowser,openAppPage,gotoApp,waitAppReady,resolveBaseUrl} from './harness.mjs';
 import {prepareFleetBattle} from './fleet_warfare_fixture.mjs';import {sourceManifest,sha256} from './engine_evidence.mjs';
+const transports=process.env.VF_PIXEL_TRANSPORTS?.split(',')||['lanes-v1','packed-v1'],publications=process.env.VF_PIXEL_PUBLICATIONS?.split(',')||['default','default'];assert.equal(transports.length,2);assert.equal(publications.length,2);assert(publications.every(v=>['default','fresh'].includes(v)));
 const out=process.env.VF_EVIDENCE_DIR||'_scratch/vf078/trajectory-pixels';fs.mkdirSync(out,{recursive:true});
-const {browser}=await launchBrowser([],{protocolTimeout:600000}),report={provenance:sourceManifest(),label:'Isolated native Canvas worlds at identical live projectile ticks; correctness only',cases:[],complete:false};
-async function open(transport='legacy'){
- const {page,errors}=await openAppPage(browser);await page.setViewport({width:1280,height:800});await page.evaluateOnNewDocument(()=>{requestAnimationFrame=()=>0;});const url=new URL(resolveBaseUrl());url.searchParams.set('execution','sync');url.searchParams.set('transport',transport);await gotoApp(page,url.href);await waitAppReady(page);return{page,errors};
+const {browser}=await launchBrowser([],{protocolTimeout:600000}),report={provenance:sourceManifest(),transports,publications,label:'Isolated native Canvas worlds at identical live projectile ticks; correctness only',cases:[],complete:false};
+async function open(transport='legacy',publication='default'){
+ const {page,errors}=await openAppPage(browser);await page.setViewport({width:1280,height:800});await page.evaluateOnNewDocument(()=>{requestAnimationFrame=()=>0;});const url=new URL(resolveBaseUrl());url.searchParams.set('execution','sync');url.searchParams.set('transport',transport);if(publication==='fresh')url.searchParams.set('publication','fresh');await gotoApp(page,url.href);await waitAppReady(page);return{page,errors};
 }
 try{
  for(const kind of ['mixed','ordnance']){
   const setup=await open(),fixture=await setup.page.evaluate(prepareFleetBattle,{size:256,kind}),save=await setup.page.evaluate(async()=>{vf().__test.step(20);return vf().__v3.capture();});assert.deepEqual(setup.errors,[]);await setup.page.close();
   const worlds=[];
-  for(const transport of ['lanes-v1','packed-v1']){
-   const world=await open(transport);world.transport=transport;await world.page.evaluate(async save=>{
+  for(let i=0;i<transports.length;i++){
+   const transport=transports[i],publication=publications[i],world=await open(transport,publication);world.transport=transport;world.label=publication==='default'?transport:transport+'-'+publication;await world.page.evaluate(async save=>{
     // Observe the acknowledged publication without reconstructing authority on
     // render-side actors or sharing one renderer's caches between two worlds.
     const create=VFSimulationWorker.create;VFSimulationWorker.create=async options=>{const client=await create(options),snapshot=client.snapshot;client.snapshot=async(...args)=>{const frame=await snapshot(...args);globalThis.__trajectoryFrame=frame;return frame;};return client;};
@@ -33,7 +34,7 @@ try{
      return{tick:frame.tick,rounds:frame.rounds.length,activeSamples:traces.rows.length,terminals:traces.terminal.length,draws,images,before,unchanged:JSON.stringify(await g.__v3.capture())===before};
     },bookmark);
     const {before,...result}=row;result.stateSHA256=sha256(before);arms.push(result);assert(row.unchanged,'Rendering never changes an authoritative field.');assert(result.draws.some(draw=>draw.active+draw.terminal>0),'Full-image equality must include visible drawn projectiles.');
-    const data=await world.page.$eval('#space',canvas=>canvas.toDataURL());fs.writeFileSync(path.join(out,kind+'-'+row.tick+'-'+world.transport+'.png'),Buffer.from(data.split(',')[1],'base64'));
+    const data=await world.page.$eval('#space',canvas=>canvas.toDataURL());fs.writeFileSync(path.join(out,kind+'-'+row.tick+'-'+world.label+'.png'),Buffer.from(data.split(',')[1],'base64'));
    }
    report.cases.push({kind,ticks,bookmark,arms});assert.equal(arms[1].stateSHA256,arms[0].stateSHA256,'Matched full saves include RNG and solver state.');assert.deepEqual(arms[1].draws,arms[0].draws);assert.deepEqual(arms[1].images,arms[0].images,kind+' full live trajectory pixels differ');console.log('PASS '+kind+' tick '+arms[0].tick+': '+arms[0].activeSamples+' active, '+arms[0].terminals+' consumed traces; identical full images in isolated render worlds');
   }

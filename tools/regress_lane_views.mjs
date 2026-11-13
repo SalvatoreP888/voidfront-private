@@ -7,15 +7,16 @@ import {launchBrowser,openAppPage,gotoApp,waitAppReady,resolveBaseUrl} from './h
 import {prepareFleetBattle} from './fleet_warfare_fixture.mjs';
 import {sourceManifest} from './engine_evidence.mjs';
 const transports=process.env.VF_VIEW_TRANSPORTS?.split(',')||['retained-v1','lanes-v1'];assert.equal(transports.length,2);
+const publications=process.env.VF_VIEW_PUBLICATIONS?.split(',')||['default','default'];assert.equal(publications.length,2);assert(publications.every(v=>['default','fresh'].includes(v)));
 const out=process.env.VF_EVIDENCE_DIR||'_scratch/vf077/view-graphs',size=Number(process.env.VF_FLEET_SHIPS||1024);fs.mkdirSync(out,{recursive:true});
-const {browser}=await launchBrowser([],{protocolTimeout:600000}),report={label:'Exact decoded graph differential; simultaneous worlds are correctness-only',provenance:sourceManifest(),cases:[],complete:false};
+const {browser}=await launchBrowser([],{protocolTimeout:600000}),report={label:'Exact decoded graph differential; simultaneous worlds are correctness-only',provenance:sourceManifest(),transports,publications,cases:[],complete:false};
 try{
  const {page,errors}=await openAppPage(browser);await page.setViewport({width:1280,height:800});await page.evaluateOnNewDocument(()=>{requestAnimationFrame=()=>0;});
  const url=new URL(resolveBaseUrl());url.searchParams.set('execution','sync');await gotoApp(page,url.href);await waitAppReady(page);report.fixture=await page.evaluate(prepareFleetBattle,size);
- report.identities=await page.evaluate(async transports=>{
+ report.identities=await page.evaluate(async ({transports,publications})=>{
   vf().__test.step(20);const save=await vf().__v3.capture(),r=document.getElementById('space').getBoundingClientRect(),controls=Object.fromEntries([...document.querySelectorAll('[id]')].map(e=>[e.id,{value:e.value||'',checked:e.checked||false,options:e.options?[...e.options].map(o=>({value:o.value,textContent:o.textContent})):[]}]));
-  globalThis.__viewWorkers=[];for(const transport of transports){const w=await VFSimulationWorker.create({controls,viewport:{width:r.width,height:r.height},search:'?transport='+transport});await w.load(save);__viewWorkers.push(w);}return __viewWorkers.map(w=>w.ready);
- },transports);
+  globalThis.__viewWorkers=[];for(let i=0;i<transports.length;i++){const transport=transports[i],query=new URLSearchParams({transport});if(publications[i]==='fresh')query.set('publication','fresh');const w=await VFSimulationWorker.create({controls,viewport:{width:r.width,height:r.height},search:'?'+query});await w.load(save);__viewWorkers.push(w);}return __viewWorkers.map(w=>w.ready);
+ },{transports,publications});
  assert.equal(report.identities[0].transport,transports[0]);assert.equal(report.identities[1].transport,transports[1]);
  for(const ticks of [0,1,19,40,60]){
   const row=await page.evaluate(async ticks=>{

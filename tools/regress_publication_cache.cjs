@@ -8,5 +8,12 @@ assert.deepEqual(first,snapshot,'Publication scratch never mutates a captured so
 const second=source();second.runtime.battleView.selected.push(2);second.runtime.rules.terran.enabled=false;second.mounts[0][1]={time:1,angle:.5};second.events.push({serial:1});
 const copy=structuredClone(second);assert.equal(cache.publish(second),view);assert.equal(view.runtime,runtime);assert.equal(runtime.rules,rules);assert.equal(runtime.battleView.selected,selected);assert.equal(view.mounts,mountList);assert.equal(view.mounts[0],pair);assert.equal(pair[0],mount);assert.equal(pair[1],second.mounts[0][1]);assert.deepEqual(view,second);assert.deepEqual(second,copy);
 delete second.runtime.rules.terran;delete second.studio;second.mounts=[];cache.publish(second);assert(!Object.hasOwn(rules,'terran'));assert(!Object.hasOwn(view,'studio'));assert.equal(mountList.length,0);
+const duplicates=source(),duplicateSample={time:2,angle:1};duplicates.mounts.push([mount,duplicateSample]);
+const duplicateCopy=structuredClone(duplicates),duplicateView=cache.publish(duplicates);
+assert.deepEqual(duplicateView,duplicates,'Repeated owners keep every distinct sample.');
+assert.notEqual(duplicateView.mounts[0],duplicateView.mounts[1]);
+assert.equal(duplicateView.mounts[0][1],sample);assert.equal(duplicateView.mounts[1][1],duplicateSample);
+assert.deepEqual(duplicates,duplicateCopy,'Duplicate handling never mutates inputs.');
+const shrink=source();cache.publish(shrink);assert.equal(duplicateView.mounts.length,1);assert.equal(duplicateView.mounts[0],pair);
 cache.reset();assert.notEqual(cache.publish(source()),view,'World replacement drops every retained publication container.');
 console.log('PASS publication container reuse, source ownership, pair refresh, shrink, deleted fields and reset');

@@ -5,7 +5,7 @@ export interface WorkerPort {
  start?():void;
  close?():void;
 }
-export interface TransportPacket {numbers:ArrayBuffer;count:number}
+export interface TransportPacket {numbers:ArrayBuffer;count:number;created?:readonly unknown[];removed?:readonly number[]}
 export interface EncodedFrame {packet:TransportPacket;transfer:ArrayBuffer[];metadata?:Record<string,unknown>}
 export interface WireEncoder {
  encode(state:object):EncodedFrame;
@@ -16,7 +16,7 @@ export interface WireEncoder {
  mounts?(source:unknown[],slots:readonly number[]|null):void;
  diagnostic?():unknown;
 }
-export interface EncoderFactory {encoder(options:{omitUndefined:boolean;presentationOnly:boolean;numericCache?:boolean;retained?:boolean;scalarLanes?:boolean;lazyRecords?:boolean}):WireEncoder}
+export interface EncoderFactory {encoder(options:{omitUndefined:boolean;presentationOnly:boolean;numericCache?:boolean;retained?:boolean;scalarLanes?:boolean;lazyRecords?:boolean;compactBuffers?:boolean}):WireEncoder}
 export interface RuntimeLibraries {
  VFSimulationHost:{create(options:unknown):KernelHost};
  VFSimulationCore:{create(host:KernelHost):Kernel;sourceHash:string;kernelHash:string};
