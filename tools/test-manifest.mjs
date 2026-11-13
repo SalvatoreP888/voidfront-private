@@ -235,6 +235,8 @@ const engine = [
   node('inspection-ownership','tools/regress_inspection_ownership.cjs'),
   node('kernel-facade','tools/regress_kernel_facade.cjs'),
   node('routed-source','tools/regress_routed_source.mjs'),
+  node('prepared-propulsion','tools/regress_prepared_propulsion.cjs'),
+  node('prepared-integration','tools/regress_prepared_integration.cjs'),
   node('numeric-sources','tools/regress_core_ports_source.mjs'),
   node('engine-entries','tools/regress_engine_entries.cjs'),
   node('grid-storage','tools/regress_grid_storage.cjs'),
@@ -303,8 +305,15 @@ const projectileVisuals=[
   browser('visual-standalone','tools/regress_worker_execution.mjs',{app:'standalone',env:{VF_RULES_FORMAT:'3',VF_APP_PATH:'Voidfront_Ancients_Ascendant.html?transport=projectile-visual-v1&projectileView=trusted-v1'}}),
   browser('visual-portable','tools/regress_fleet_portable.mjs',{env:{VF_RULES_FORMAT:'3',VF_FLEET_TRANSPORT:'projectile-visual-v1',VF_PROJECTILE_VIEW_MODE:'trusted-v1',VF_TEST_EXECUTION:'worker'}})
 ];
+const preparedPropulsion=[
+  ...engine.filter(id=>['engine-types','engine-build','routed-source','prepared-propulsion','prepared-integration'].includes(id)),
+  browser('prepared-worker','tools/regress_simulation_worker.mjs',{env:{VF_RULES_FORMAT:'3',VF_FLEET_TRANSPORT:'projectile-visual-v1',VF_APP_PATH:'?propulsion=prepared-v1&projectileView=trusted-v1'}}),
+  browser('prepared-view','tools/regress_worker_execution.mjs',{env:{VF_RULES_FORMAT:'3',VF_APP_PATH:'?propulsion=prepared-v1&transport=projectile-visual-v1&projectileView=trusted-v1'}}),
+  browser('prepared-standalone','tools/regress_worker_execution.mjs',{app:'standalone',env:{VF_RULES_FORMAT:'3',VF_APP_PATH:'Voidfront_Ancients_Ascendant.html?propulsion=prepared-v1&transport=projectile-visual-v1&projectileView=trusted-v1'}}),
+  browser('prepared-portable','tools/regress_fleet_portable.mjs',{env:{VF_RULES_FORMAT:'3',VF_FLEET_TRANSPORT:'projectile-visual-v1',VF_PROJECTILE_VIEW_MODE:'trusted-v1',VF_PROPULSION_MODE:'prepared-v1',VF_TEST_EXECUTION:'worker'}})
+];
 export const tests = Object.fromEntries(steps.map(step => [step.id, step]));
-export const profiles = {core, smoke, projectile, compatibility, engine, projectileVisuals, performanceTools, release:[...new Set([...engine, ...projectileVisuals, ...performanceTools, ...smoke, ...compatibility, ...releaseOther, ...releaseComparisons])]};
+export const profiles = {core, smoke, projectile, compatibility, engine, projectileVisuals, preparedPropulsion, performanceTools, release:[...new Set([...engine, ...projectileVisuals, ...preparedPropulsion, ...performanceTools, ...smoke, ...compatibility, ...releaseOther, ...releaseComparisons])]};
 
 export function profileSteps(profile, {requireGpu = false} = {}) {
   if (!Object.hasOwn(profiles, profile)) throw new Error(`Unknown profile "${profile}"; choose ${Object.keys(profiles).join(', ')}`);

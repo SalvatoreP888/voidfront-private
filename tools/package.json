@@ -12,7 +12,8 @@
     "typecheck": "tsc -p ../engine/tsconfig.json",
     "build:engine": "node build_engine.mjs",
     "test:engine": "node run_tests.mjs engine",
-    "test:projectile-visuals": "node run_tests.mjs projectileVisuals"
+    "test:projectile-visuals": "node run_tests.mjs projectileVisuals",
+    "test:prepared-propulsion": "node run_tests.mjs preparedPropulsion"
   },
   "keywords": [],
   "author": "",
