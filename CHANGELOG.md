@@ -1,5 +1,17 @@
 # Voidfront — Changelog
 
+## VF-092 — optional prepared propulsion
+
+- Add `?propulsion=prepared-v1`: share live per-jet limits within one synchronous
+  maneuver's trial solves. Refresh before the next action; preserve all four
+  solver passes, bisections, clamps, force application and resource accounting.
+- Verify 1,800 exact isolated cases, all 26 factions / 226 stock designs plus
+  players against the frozen engine, and nine worker/distribution checks.
+- Reduce counted reactor-scale lookups 17,190→3,694 in the isolated fixture.
+  Preserve both five-pair isolated comparisons and the initial CPU regression.
+  The final isolated and paid 1,024-ship timing gates fail; keep the default
+  unchanged and claim counted work reduction, with no qualified CPU/FPS gain.
+
 ## VF-091 — optional projectile presentation store
 
 - Add `?transport=projectile-visual-v1`: ordered Float64 projectile, trajectory

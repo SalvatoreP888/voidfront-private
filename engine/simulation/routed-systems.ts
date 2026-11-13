@@ -544,6 +544,56 @@ function create(C: ComponentApi, host: Host = {}) {
             out.effort = Math.max(out.effort, Math.abs(value));
         return out;
     }
+    // One synchronous maneuver owns these limits. Nothing is cached across
+    // maneuvers, shots, transfers, damage, shutdowns or reactor intervention.
+    function solvePreparedDrive(drive: Drive, x: number, y: number, torque: number, limits: Float64Array) {
+        const { axes, inverse: g, throttles: u } = drive, out = drive.result;
+        u.fill(0);
+        let fx = 0, fy = 0, ft = 0;
+        const dx = x / drive.forceScale, dy = y / drive.forceScale, dt = torque / drive.torqueScale;
+        for (let pass = 0; pass < 4; pass++) {
+            const rx = dx - fx, ry = dy - fy, rt = dt - ft, vx = g[0]! * rx + g[1]! * ry + g[2]! * rt, vy = g[1]! * rx + g[3]! * ry + g[4]! * rt, vt = g[2]! * rx + g[4]! * ry + g[5]! * rt;
+            fx = fy = ft = 0;
+            for (let i = 0; i < axes.length; i++) {
+                const q = axes[i]!, power = limits[i]!;
+                u[i]! = clamp(u[i]! + q.a * vx + q.b * vy + q.c * vt, q.positive ? 0 : -power, power);
+                fx += q.a * u[i]!;
+                fy += q.b * u[i]!;
+                ft += q.c * u[i]!;
+            }
+        }
+        out.x = fx * drive.forceScale;
+        out.y = fy * drive.forceScale;
+        out.torque = ft * drive.torqueScale;
+        out.effort = 0;
+        for (const value of u)
+            out.effort = Math.max(out.effort, Math.abs(value));
+        return out;
+    }
+    function solvePriorityDrive(b: Ship, drive: Drive, x: number, y: number, torque: number, tolerance: number) {
+        const row = state(b)!, { axes } = drive, bridge = row.component.output.bridge > 0;
+        let limits = row.axisPower;
+        if (!limits || limits.length !== axes.length)
+            row.axisPower = limits = new Float64Array(axes.length);
+        for (let i = 0; i < axes.length; i++)
+            limits[i]! = bridge ? ((row.networks[row.graph.partNet[(axes[i]!).part]!]!)?.power || 0) : 0;
+        const solve = (fraction: number) => solvePreparedDrive(drive, x * fraction, y * fraction, torque, limits!);
+        let force = solve(1);
+        const errorTorque = Math.abs(force.torque - torque);
+        if (errorTorque > tolerance) {
+            const zero = solve(0);
+            if (Math.abs(zero.torque - torque) < errorTorque) {
+                let lo = 0, hi = 1;
+                for (let n = 0; n < 4; n++) {
+                    const mid = (lo + hi) / 2, attempt = solve(mid);
+                    if (Math.abs(attempt.torque - torque) <= tolerance) lo = mid;
+                    else hi = mid;
+                }
+                force = solve(lo);
+            } else force = solve(1);
+        }
+        return force;
+    }
     function powerSnapshot(b: Ship) {
         const row = state(b);
         if (!row)
@@ -568,6 +618,7 @@ function create(C: ComponentApi, host: Host = {}) {
         withMount,
         inspect,
         solveDrive,
+        solvePriorityDrive,
         graph: (b: Ship) => host.published?.(b) ? topology(b.model!, host.hull?.(b) || b.vox || b.model!, C) : state(b)?.graph,
         activePart: (b: Ship) => contexts.get(b),
         reset() {

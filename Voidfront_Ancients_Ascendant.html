@@ -11879,6 +11879,54 @@ var VFEngine;
         out.effort = Math.max(out.effort, Math.abs(value));
       return out;
     }
+    function solvePreparedDrive(drive, x, y, torque, limits) {
+      const { axes, inverse: g, throttles: u } = drive, out = drive.result;
+      u.fill(0);
+      let fx = 0, fy = 0, ft = 0;
+      const dx = x / drive.forceScale, dy = y / drive.forceScale, dt = torque / drive.torqueScale;
+      for (let pass = 0; pass < 4; pass++) {
+        const rx = dx - fx, ry = dy - fy, rt = dt - ft, vx = g[0] * rx + g[1] * ry + g[2] * rt, vy = g[1] * rx + g[3] * ry + g[4] * rt, vt = g[2] * rx + g[4] * ry + g[5] * rt;
+        fx = fy = ft = 0;
+        for (let i = 0; i < axes.length; i++) {
+          const q = axes[i], power = limits[i];
+          u[i] = clamp(u[i] + q.a * vx + q.b * vy + q.c * vt, q.positive ? 0 : -power, power);
+          fx += q.a * u[i];
+          fy += q.b * u[i];
+          ft += q.c * u[i];
+        }
+      }
+      out.x = fx * drive.forceScale;
+      out.y = fy * drive.forceScale;
+      out.torque = ft * drive.torqueScale;
+      out.effort = 0;
+      for (const value of u)
+        out.effort = Math.max(out.effort, Math.abs(value));
+      return out;
+    }
+    function solvePriorityDrive(b, drive, x, y, torque, tolerance) {
+      const row = state(b), { axes } = drive, bridge = row.component.output.bridge > 0;
+      let limits = row.axisPower;
+      if (!limits || limits.length !== axes.length)
+        row.axisPower = limits = new Float64Array(axes.length);
+      for (let i = 0; i < axes.length; i++)
+        limits[i] = bridge ? row.networks[row.graph.partNet[axes[i].part]]?.power || 0 : 0;
+      const solve = (fraction) => solvePreparedDrive(drive, x * fraction, y * fraction, torque, limits);
+      let force = solve(1);
+      const errorTorque = Math.abs(force.torque - torque);
+      if (errorTorque > tolerance) {
+        const zero = solve(0);
+        if (Math.abs(zero.torque - torque) < errorTorque) {
+          let lo = 0, hi = 1;
+          for (let n = 0; n < 4; n++) {
+            const mid = (lo + hi) / 2, attempt = solve(mid);
+            if (Math.abs(attempt.torque - torque) <= tolerance) lo = mid;
+            else hi = mid;
+          }
+          force = solve(lo);
+        } else force = solve(1);
+      }
+      return force;
+    }
     function powerSnapshot(b) {
       const row = state(b);
       if (!row)
@@ -11903,6 +11951,7 @@ var VFEngine;
       withMount,
       inspect,
       solveDrive,
+      solvePriorityDrive,
       graph: (b) => host.published?.(b) ? topology(b.model, host.hull?.(b) || b.vox || b.model, C) : state(b)?.graph,
       activePart: (b) => contexts.get(b),
       reset() {
@@ -24808,7 +24857,38 @@ var VFEngine;
         return outcome;
       }
     }
+    const preparedPropulsion = new URLSearchParams(location.search).get("propulsion") === "prepared-v1";
+    function integratePreparedFleetThrusters(s, velocity, facing) {
+      const state = s.componentState, control = FleetBalance.motion[s.type] || FleetBalance.motion.cruiser, acceleration = s.d.a, turn = s.d.turn;
+      let cached = componentDrives.get(s);
+      if (!cached || cached.model !== s.model || cached.revision !== state.revision || cached.cx !== s.comX || cached.cy !== s.comY || cached.acceleration !== acceleration || cached.turn !== turn) {
+        cached = { model: s.model, revision: state.revision, cx: s.comX, cy: s.comY, acceleration, turn, drive: Components.propulsion(s.model, state.health, { mass: s.d.mass, acceleration, turn, cx: s.comX, cy: s.comY }) };
+        componentDrives.set(s, cached);
+      }
+      const mass = Math.max(physicalFloor(s, 0.08), s.bodyMass), inertia = Math.max(physicalFloor(s, 0.04), s.bodyInertia), ca = Math.cos(s.angle), sa = Math.sin(s.angle);
+      let ax = (velocity.vx - s.vx) * control.response, ay = (velocity.vy - s.vy) * control.response;
+      const length = Math.hypot(ax, ay);
+      if (length > acceleration) {
+        ax *= acceleration / length;
+        ay *= acceleration / length;
+      }
+      const heading = Number.isFinite(facing) ? facing : Math.hypot(velocity.vx, velocity.vy) > 0.3 ? Math.atan2(velocity.vy, velocity.vx) : s.angle, error = angdiff(heading, s.angle), alpha = control.angularAcceleration, wanted = Math.sign(error) * Math.min(turn, Math.sqrt(2 * alpha * Math.abs(error))), angular = clamp2((wanted - (s.driveOmega || 0)) / control.angularResponse, -alpha, alpha);
+      const drive = cached.drive, fx = (ax * ca + ay * sa) * mass, fy = (-ax * sa + ay * ca) * mass, torque = angular * inertia;
+      const force = routed.solvePriorityDrive(s, drive, fx, fy, torque, alpha * inertia * 0.25);
+      const scale = Math.min(1, acceleration * mass / Math.max(1e-12, Math.hypot(force.x, force.y)), alpha * inertia / Math.max(1e-12, Math.abs(force.torque)));
+      if (scale < 1) {
+        force.x *= scale;
+        force.y *= scale;
+        force.torque *= scale;
+        force.effort *= scale;
+        for (let i = 0; i < drive.throttles.length; i++) drive.throttles[i] *= scale;
+      }
+      ensureRigid().force(s, force.x * ca - force.y * sa, force.x * sa + force.y * ca, force.torque);
+      Visual.rememberDrive(s, drive, true);
+      s.flame = force.effort;
+    }
     function integrateFleetThrusters(s, velocity, facing) {
+      if (preparedPropulsion && routedEnabled) return integratePreparedFleetThrusters(s, velocity, facing);
       const state = s.componentState, control = FleetBalance.motion[s.type] || FleetBalance.motion.cruiser, acceleration = s.d.a, turn = s.d.turn;
       let cached = componentDrives.get(s);
       if (!cached || cached.model !== s.model || cached.revision !== state.revision || cached.cx !== s.comX || cached.cy !== s.comY || cached.acceleration !== acceleration || cached.turn !== turn) {
@@ -33208,8 +33288,8 @@ var VFEngine;
 
 </script>
 <script data-vf-module="js/51-simulation-core.js">
-/* Registration of the maintained DOM-free engine. UI adapter SHA-256: 736526ad68181d6a220b5c5715f71f9f205548fdbd88cf53996df597627a57dc. Kernel SHA-256: 60a4c0608d42ac6ad119377e8303b2e814fcdd924dd8c32012e3f003cf48b2d2. */
-(function(root){'use strict';root.VFSimulationCore={sourceHash:"736526ad68181d6a220b5c5715f71f9f205548fdbd88cf53996df597627a57dc",kernelHash:"60a4c0608d42ac6ad119377e8303b2e814fcdd924dd8c32012e3f003cf48b2d2",create:host=>root.VFEngine.createSimulation(host)};})(globalThis);
+/* Registration of the maintained DOM-free engine. UI adapter SHA-256: 2ff542b465daebb29611f2b1fdebbc67ab44cf9d2d464a3a0c30ec9dece650a8. Kernel SHA-256: 96937fc3e3bf1a901c5b97076366ea011e45f165599d25b153989d3fc15ddf1f. */
+(function(root){'use strict';root.VFSimulationCore={sourceHash:"2ff542b465daebb29611f2b1fdebbc67ab44cf9d2d464a3a0c30ec9dece650a8",kernelHash:"96937fc3e3bf1a901c5b97076366ea011e45f165599d25b153989d3fc15ddf1f",create:host=>root.VFEngine.createSimulation(host)};})(globalThis);
 
 </script>
 <script data-vf-module="js/52-simulation-host.js">
@@ -38091,7 +38171,23 @@ function referenceIntegrate(job){
 // `Visual.rememberDrive` run in the reference's own order on both paths.
 // The wrapper performs every field write from the returned numbers before
 // the centre-of-mass `moveSafe`, matching the original statement order.
+const preparedPropulsion=new URLSearchParams(location.search).get('propulsion')==='prepared-v1';
+function integratePreparedFleetThrusters(s,velocity,facing){
+ const state=s.componentState,control=FleetBalance.motion[s.type]||FleetBalance.motion.cruiser,acceleration=s.d.a,turn=s.d.turn;let cached=componentDrives.get(s);
+ if(!cached||cached.model!==s.model||cached.revision!==state.revision||cached.cx!==s.comX||cached.cy!==s.comY||cached.acceleration!==acceleration||cached.turn!==turn){cached={model:s.model,revision:state.revision,cx:s.comX,cy:s.comY,acceleration,turn,drive:Components.propulsion(s.model,state.health,{mass:s.d.mass,acceleration,turn,cx:s.comX,cy:s.comY})};componentDrives.set(s,cached);}
+ const mass=Math.max(physicalFloor(s,.08),s.bodyMass),inertia=Math.max(physicalFloor(s,.04),s.bodyInertia),ca=Math.cos(s.angle),sa=Math.sin(s.angle);
+ let ax=(velocity.vx-s.vx)*control.response,ay=(velocity.vy-s.vy)*control.response;const length=Math.hypot(ax,ay);if(length>acceleration){ax*=acceleration/length;ay*=acceleration/length;}
+ const heading=Number.isFinite(facing)?facing:Math.hypot(velocity.vx,velocity.vy)>.3?Math.atan2(velocity.vy,velocity.vx):s.angle,error=angdiff(heading,s.angle),alpha=control.angularAcceleration,wanted=Math.sign(error)*Math.min(turn,Math.sqrt(2*alpha*Math.abs(error))),angular=clamp((wanted-(s.driveOmega||0))/control.angularResponse,-alpha,alpha);
+ const drive=cached.drive,fx=(ax*ca+ay*sa)*mass,fy=(-ax*sa+ay*ca)*mass,torque=angular*inertia;
+ const force=routed.solvePriorityDrive(s,drive,fx,fy,torque,alpha*inertia*.25);
+ // A torque request may enlist many lateral jets. Bound their complete
+ // resultant with the same physical acceleration limits, including throttles.
+ const scale=Math.min(1,acceleration*mass/Math.max(1e-12,Math.hypot(force.x,force.y)),alpha*inertia/Math.max(1e-12,Math.abs(force.torque)));
+ if(scale<1){force.x*=scale;force.y*=scale;force.torque*=scale;force.effort*=scale;for(let i=0;i<drive.throttles.length;i++)drive.throttles[i]*=scale;}
+ ensureRigid().force(s,force.x*ca-force.y*sa,force.x*sa+force.y*ca,force.torque);Visual.rememberDrive(s,drive,true);s.flame=force.effort;
+}
 function integrateFleetThrusters(s,velocity,facing){
+ if(preparedPropulsion&&routedEnabled)return integratePreparedFleetThrusters(s,velocity,facing);
  const state=s.componentState,control=FleetBalance.motion[s.type]||FleetBalance.motion.cruiser,acceleration=s.d.a,turn=s.d.turn;let cached=componentDrives.get(s);
  if(!cached||cached.model!==s.model||cached.revision!==state.revision||cached.cx!==s.comX||cached.cy!==s.comY||cached.acceleration!==acceleration||cached.turn!==turn){cached={model:s.model,revision:state.revision,cx:s.comX,cy:s.comY,acceleration,turn,drive:Components.propulsion(s.model,state.health,{mass:s.d.mass,acceleration,turn,cx:s.comX,cy:s.comY})};componentDrives.set(s,cached);}
  const mass=Math.max(physicalFloor(s,.08),s.bodyMass),inertia=Math.max(physicalFloor(s,.04),s.bodyInertia),ca=Math.cos(s.angle),sa=Math.sin(s.angle);
