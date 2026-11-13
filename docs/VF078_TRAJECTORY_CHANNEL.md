@@ -67,6 +67,14 @@ allowlist is unchanged. The standalone step now explicitly selects worker mode,
 matching the existing portable test. These corrections only change test code;
 production inputs and the measured implementation remain identical.
 
+The clean engine profile passes all 43 checks. A separate packed-channel oracle
+passes all 26 factions, 226 stock designs and two custom designs. Twenty lifecycle
+cycles per execution path complete with zero MemLab leak clusters; raw heaps,
+post-reset samples and worker usage remain separate from the full memory budget.
+The failed first profile and both pixel controls are preserved beside the clean
+results. Exact paths and source hashes are indexed in
+[`VF078_PUBLICATION_RESULTS.json`](evidence/VF078_PUBLICATION_RESULTS.json).
+
 ## Measurement and adoption
 
 The paired runner retains frozen-baseline and current legacy controls, declares
@@ -101,6 +109,12 @@ counts separately.
 This changes one presentation channel. Ships, equipment, assets and UI still
 use the compatibility projection; the publication budget is not thereby met.
 No reference-device frame-rate, complete memory or hardware claim is made.
+
+The final core profile passes 77 of 78 checks. Its only failure is the inherited
+Rust custom-name metadata mismatch. All nine frozen embedded WASM binaries and
+all rebuilt noncustom executable sections match; historical goldens are unchanged.
+Performance-tool regressions pass. Production source hashes match the paired
+benchmark implementation despite the later test-only corrections.
 
 ## Reproduction
 
