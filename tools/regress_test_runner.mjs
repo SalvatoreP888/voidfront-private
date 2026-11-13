@@ -5,7 +5,7 @@ import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {profiles, profileSteps, requiredReferences, references} from './test-manifest.mjs';
-import {childSettings, checkPrerequisites, PrerequisiteError, resolveChrome, runChild} from './run_tests.mjs';
+import {childSettings, stepEvidenceDirectory, checkPrerequisites, PrerequisiteError, resolveChrome, runChild} from './run_tests.mjs';
 
 for (const profile of Object.keys(profiles)) {
   const selected = profileSteps(profile);
@@ -33,6 +33,16 @@ const missingChrome = spawnSync(process.execPath, [runner, 'smoke'], {encoding:'
 assert.equal(missingChrome.status, 2); assert.match(missingChrome.stderr, /prerequisite error.*CHROME_BIN/);
 const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'vf-runner-'));
 try {
+  // Two actual children use the same fixed report basename. Both variant
+  // reports must survive, even outside the engine profile.
+  for (const id of ['variant-a','variant-b']) {
+    const step={id,browser:false,env:{VF_VARIANT:id},reports:[]},output=stepEvidenceDirectory(directory,step);
+    fs.mkdirSync(output,{recursive:true});
+    const child=childSettings(step,{urls:{},directory:output,env:process.env});
+    const outcome=await runChild(process.execPath,['-e',"require('node:fs').writeFileSync(require('node:path').join(process.env.VF_EVIDENCE_DIR,'result.json'),JSON.stringify({id:process.env.VF_VARIANT}))"],child.env,path.join(directory,id+'.log'));
+    assert.equal(outcome.code,0);
+  }
+  for(const id of ['variant-a','variant-b'])assert.equal(JSON.parse(fs.readFileSync(path.join(directory,id,'result.json'),'utf8')).id,id);
   const good = await runChild(process.execPath, ['-e', 'process.exit(0)'], process.env, path.join(directory,'good.log'));
   assert.equal(good.code, 0); assert.equal(good.spawnError, null);
   const bad = await runChild(process.execPath, ['-e', 'process.exit(7)'], process.env, path.join(directory,'bad.log'));

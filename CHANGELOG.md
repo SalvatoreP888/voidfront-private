@@ -1,5 +1,20 @@
 # Voidfront — Changelog
 
+## VF-093 — ordered spatial core extraction
+
+- Move canonical Grid into a strict ES2022-only TypeScript module with two
+  explicit live dependency objects; worker and hosted fallback share it.
+- Prove complete class runtime AST identity and every other kernel byte unchanged.
+  Preserve candidate order, ownership, cache invalidation, counters and all actors.
+- Pass 9,232 ordered query comparisons and all 14 focused checks, including the
+  full frozen roster and selected format-1/2 continuations. Keep local UI source,
+  physics, gameplay rules and historical goldens unchanged.
+- Isolate fixed-name evidence for every test profile. Retain the original report
+  collision and regenerate variant reports with unchanged game inputs.
+- Rebuild both distributions. This advances core extraction; no CPU/FPS gain or
+  hardware qualification is claimed, and prior failed timing gates remain failed.
+
+
 ## VF-092 — optional prepared propulsion
 
 - Add `?propulsion=prepared-v1`: share live per-jet limits within one synchronous
