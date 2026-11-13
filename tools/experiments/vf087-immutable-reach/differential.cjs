@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{execFileSync}=require('node:child_process');
 const baseline='5b8cfc3fffa0a6a6986096ba429df0273468df4d',load=source=>new Function(source+';return VFEngine.FramePacket;')();
-const before=load(execFileSync('git',['show',baseline+':modular/js/60-engine.js'],{encoding:'utf8',maxBuffer:16*1024*1024})),after=load(fs.readFileSync('modular/js/60-engine.js','utf8'));
+const before=load(execFileSync('git',['show',baseline+':modular/js/60-engine.js'],{encoding:'utf8',maxBuffer:16*1024*1024})),after=load(execFileSync('git',['show','cd119772d63f79fec74c4467a9e0e6dbdc11fed8:modular/js/60-engine.js'],{encoding:'utf8',maxBuffer:16*1024*1024}));
 const reads=[],originalGet=Map.prototype.get,cases=[];let frames=0;
 function measure(encoder,root){reads.length=0;let mapGets=0;Map.prototype.get=function(...args){mapGets++;return Reflect.apply(originalGet,this,args);};let result;try{result=encoder.encode(root);}finally{Map.prototype.get=originalGet;}return{result,mapGets,reads:[...reads]};}
 for(const options of [{},{retained:true},{retained:true,numericCache:true},{retained:true,numericCache:true,scalarLanes:true,omitUndefined:true}]){
@@ -33,5 +33,5 @@ for(const options of [{},{retained:true},{retained:true,numericCache:true},{reta
  root.fanout=[];delete root.asset;delete root.temporary;delete a.optional;delete b.optional;root.mounts=[];root.map.clear();root.set.clear();send();
  if(options.retained){assert(newGets<oldGets,'Immutable reachability must remove actual ID lookups.');assert(encoders[1].status().immutableReach.hits>0);}cases.push({options,frames:602,mapGets:{baseline:oldGets,candidate:newGets},retainedNodes:encoders.map(e=>e.status().nodes),cache:encoders[1].status().immutableReach});
 }
-const report={complete:true,baseline,frames,byteExact:true,getterReadOrderExact:true,cases,scope:'Synthetic operation counts and exact packets; no timing or hardware qualification'};
+const report={complete:true,baseline,candidate:'cd119772d63f79fec74c4467a9e0e6dbdc11fed8',frames,byteExact:true,getterReadOrderExact:true,cases,scope:'Synthetic operation counts and exact packets; no timing or hardware qualification'};
 const out=process.env.VF_EVIDENCE_DIR||'_scratch/vf087/immutable-differential';fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'immutable-reach.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report));

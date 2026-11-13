@@ -16,7 +16,7 @@ try{
  const url=new URL(resolveBaseUrl());url.searchParams.set('execution','sync');await gotoApp(page,url.href);await waitAppReady(page);report.fixture=await page.evaluate(prepareFleetBattle,size);
  report.identities=await page.evaluate(async ({transports,publications,views})=>{
   vf().__test.step(20);const save=await vf().__v3.capture(),r=document.getElementById('space').getBoundingClientRect(),controls=Object.fromEntries([...document.querySelectorAll('[id]')].map(e=>[e.id,{value:e.value||'',checked:e.checked||false,options:e.options?[...e.options].map(o=>({value:o.value,textContent:o.textContent})):[]}]));
-  globalThis.__viewExactLayout=transports[0]===transports[1]||transports.every(t=>['packed-v1','islands-v1'].includes(t));globalThis.__viewWorkers=[];for(let i=0;i<transports.length;i++){const transport=transports[i],query=new URLSearchParams({transport});if(publications[i]==='fresh')query.set('publication','fresh');if(views[i]==='schema-v1')query.set('view','schema-v1');const w=await VFSimulationWorker.create({controls,viewport:{width:r.width,height:r.height},search:'?'+query});await w.load(save);__viewWorkers.push(w);}return __viewWorkers.map(w=>w.ready);
+  globalThis.__viewExactLayout=transports[0]===transports[1];globalThis.__viewWorkers=[];for(let i=0;i<transports.length;i++){const transport=transports[i],query=new URLSearchParams({transport});if(publications[i]==='fresh')query.set('publication','fresh');if(views[i]==='schema-v1')query.set('view','schema-v1');const w=await VFSimulationWorker.create({controls,viewport:{width:r.width,height:r.height},search:'?'+query});await w.load(save);__viewWorkers.push(w);}return __viewWorkers.map(w=>w.ready);
  },{transports,publications,views});
  assert.equal(report.identities[0].transport,transports[0]);assert.equal(report.identities[1].transport,transports[1]);
  for(const ticks of [0,1,19,40,60]){
@@ -40,7 +40,7 @@ try{
    }
    return{ticks,nodes,fields,trajectoryValues,rounds:roots[0].rounds.length,ships:roots[0].ships.length,transports:__viewWorkers.map(w=>w.metadata.transport),viewPrograms:__viewWorkers.map(w=>w.metadata.viewPrograms)};
   },ticks);
-  report.cases.push(row);assert(!row.failure,JSON.stringify(row.failure));for(let i=0;i<views.length;i++){if(views[i]==='schema-v1'){assert.equal(row.viewPrograms[i].backend,'schema-v1');assert(row.viewPrograms[i].shaped>0&&row.viewPrograms[i].writes>0,'The candidate must actually consume predeclared objects and numeric programs.');}if(transports[i]==='islands-v1'){assert(row.transports[i].immutableReach?.builds>0,'Immutable reachability must actually be built.');if(ticks)assert(row.transports[i].immutableReach?.hits>0,'Later snapshots must reuse immutable reachability.');}}console.log('PASS '+size+'-ship presentation graph, aliases and material after '+ticks+' paid ticks; '+row.nodes+' nodes');
+  report.cases.push(row);assert(!row.failure,JSON.stringify(row.failure));for(let i=0;i<views.length;i++)if(views[i]==='schema-v1'){assert.equal(row.viewPrograms[i].backend,'schema-v1');assert(row.viewPrograms[i].shaped>0&&row.viewPrograms[i].writes>0,'The candidate must actually consume predeclared objects and numeric programs.');}console.log('PASS '+size+'-ship presentation graph, aliases and material after '+ticks+' paid ticks; '+row.nodes+' nodes');
  }
  assert.deepEqual(errors,[]);report.errors=errors;report.complete=true;
 }catch(error){report.failure=error.stack;throw error;}

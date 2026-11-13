@@ -14,7 +14,7 @@ if(!Number.isInteger(runs)||runs<5||!Number.isInteger(ticks)||ticks<30||!Number.
 fs.mkdirSync(out,{recursive:true});
 // Verify the current build before any browser/server owner is created.
 const provenance=sourceManifest();
-const parentTransport=process.env.VF_PAIR_PREDECESSOR_TRANSPORT||'legacy';assert(['legacy','legacy-eager','packet-v3','projection-v1','numeric-v1','retained-v1','lanes-v1','packed-v1','islands-v1'].includes(parentTransport),'Choose a canonical predecessor transport.');
+const parentTransport=process.env.VF_PAIR_PREDECESSOR_TRANSPORT||'legacy';assert(['legacy','legacy-eager','packet-v3','projection-v1','numeric-v1','retained-v1','lanes-v1','packed-v1'].includes(parentTransport),'Choose a canonical predecessor transport.');
 const parentCommit=process.env.VF_PAIR_PREDECESSOR,parentRoot=path.join(out,'predecessor-source');let predecessor=null,parentServer=null;
 if(parentCommit){
  assert(/^[a-f0-9]{40}$/.test(parentCommit),'Use an exact predecessor commit.');
@@ -38,7 +38,6 @@ const freshURL=new URL(resolveBaseUrl());freshURL.searchParams.set('publication'
 const schemaURL=new URL(resolveBaseUrl());schemaURL.searchParams.set('view','schema-v1');
 const available=[['fresh',freshURL.href,'legacy'],['baseline',baselineURL,'legacy'],['packet',resolveBaseUrl(),'packet-v3'],['legacy',resolveBaseUrl(),'legacy'],['eager',resolveBaseUrl(),'legacy-eager'],['control',resolveBaseUrl(),'legacy'],['projection',resolveBaseUrl(),'projection-v1'],['numeric',resolveBaseUrl(),'numeric-v1'],['retained',resolveBaseUrl(),'retained-v1'],['lanes',resolveBaseUrl(),'lanes-v1'],['packed',resolveBaseUrl(),'packed-v1']];
 available.push(['schema',schemaURL.href,'packed-v1']);
-available.push(['islands',resolveBaseUrl(),'islands-v1']);
 if(predecessor)available.push(['predecessor',`http://127.0.0.1:${parentServer.address().port}/`,parentTransport]);
 const requested=(process.env.VF_PAIR_CASES||'baseline,packet').split(',');
 try{assert(requested.length>=2&&new Set(requested).size===requested.length&&requested.every(name=>available.some(row=>row[0]===name)),'Choose at least two unique known comparison arms.');}catch(error){await dispose();throw error;}
@@ -99,7 +98,6 @@ try{
     if(name==='fresh')assert(result.transportSamples.every(row=>row.containerStorage==='fresh'&&row.bufferPolicy==='legacy'),'The fresh control must retain its original container and buffer policies.');
     if(name==='legacy')assert(result.transportSamples.every(row=>row.containerStorage==='retained'&&row.bufferPolicy==='bounded'),'The default candidate must use both publication ownership improvements.');
     if(name==='schema')assert(result.viewSamples.length===16&&result.viewSamples.every(row=>row.backend==='schema-v1'&&row.shaped>0&&row.writes>0),'The schema arm must actually use compiled presentation programs.');
-    if(name==='islands')assert(result.transportSamples.length===16&&result.transportSamples.every(row=>row.immutableReach?.hits>0&&row.immutableReach?.builds>0),'The islands arm must actually reuse immutable reachability.');
     const digest=hash(result.save);expected??=digest;assert.equal(digest,expected,'Every saved field, solver and RNG agree across all arms and replicates.');delete result.save;assert.deepEqual(errors,[]);
     const row={pair,name,identity,workerHeapBefore,workerHeapAfter,mainHeapAfter,memoryScope:'Main VM retains the paused source world and decoded view; not a whole-game presented memory qualification',sha256:digest,...result,stepMs:summary(result.step),publicationMs:summary(result.publication),combinedMs:summary(result.combined)};
     report.cases.push(row);persist();console.log(JSON.stringify({pair,name,stepMs:row.stepMs.median,publicationMs:row.publicationMs.median,combinedMs:row.combinedMs.median,calibration:row.calibration}));

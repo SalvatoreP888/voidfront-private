@@ -24,7 +24,6 @@ interface Row {
  sourceGeneration?:unknown;
  stamped?:boolean; stamp?:unknown; nextStamp?:unknown; refresh?:boolean;
  queuedFrame?:number; refreshedFrame?:number;
- immutableEntry?:boolean;immutableMember?:boolean;reachVisit?:number;
 }
 export interface FramePacket {
  version:2|3|4; generation:number; frame:number; root:number;
@@ -50,22 +49,19 @@ function fields(object:Source,presentationOnly:boolean){
  return Object.keys(object);
 }
 const own=(object:object,key:string)=>Object.prototype.hasOwnProperty.call(object,key);
-export function encoder({omitUndefined=false,generation=1,presentationOnly=false,numericCache=false,retained=false,scalarLanes=false,immutableReach=false}: {omitUndefined?:boolean;generation?:number;presentationOnly?:boolean;numericCache?:boolean;retained?:boolean;scalarLanes?:boolean;immutableReach?:boolean}={}){
+export function encoder({omitUndefined=false,generation=1,presentationOnly=false,numericCache=false,retained=false,scalarLanes=false}: {omitUndefined?:boolean;generation?:number;presentationOnly?:boolean;numericCache?:boolean;retained?:boolean;scalarLanes?:boolean}={}){
  let identities=new WeakMap<object,Row>(),nodes=new Map<number,Row>(),next=1,frame=0,keySerial=0,rootId=0,nextColumn=1,lastBytes=32768;
  const keys=new Map<string,number>(),pool:ArrayBuffer[]=[],work:Row[]=[];
  const noEdges=new Map<string,number>(),noBindings:number[]=[];
  const numericLayouts=new NumericLayouts();
  const dynamic:Row[]=[],pendingStamps=new Set<Row>(),reach:Row[]=[];let graphChanged=true;
- let reachEpoch=0,reachSerial=0,reachHits=0,reachBuilds=0,reachNodes=0;
- let immutableClosures=new WeakMap<Row,{epoch:number;rows:Row[];boundary:Row[]}>();
- const reachScratch:Row[]=[];
  let stamps=new WeakMap<object,unknown>();
  let mountPrograms=new WeakMap<object,{input:readonly number[];slots:readonly number[]}>();
  let created:unknown[][]=[],sets:unknown[][]=[],deleted:number[][]=[],removed:number[]=[],dictionary:[number,string][]=[],transfers:ArrayBuffer[]=[],bindings:[number,number,number][]=[];
  const freeColumns:number[]=[],retiredColumns:number[]=[];
  let buffer=new ArrayBuffer(32768),numbers=new Float64Array(buffer),count=0,fieldsRead=0;
  function recycle(value:ArrayBuffer){if(value instanceof ArrayBuffer&&value.byteLength&&pool.length<3)pool.push(value);}
- function reset(){identities=new WeakMap();nodes=new Map();stamps=new WeakMap();mountPrograms=new WeakMap();numericLayouts.reset();immutableClosures=new WeakMap();reachEpoch=reachSerial=reachHits=reachBuilds=reachNodes=0;reachScratch.length=0;next=1;frame=0;keySerial=0;rootId=0;nextColumn=1;lastBytes=32768;freeColumns.length=0;retiredColumns.length=0;keys.clear();pool.length=0;work.length=0;dynamic.length=0;reach.length=0;pendingStamps.clear();graphChanged=true;created=[];sets=[];deleted=[];removed=[];dictionary=[];transfers=[];bindings=[];buffer=new ArrayBuffer(0);numbers=new Float64Array(buffer);count=0;fieldsRead=0;generation++;}
+ function reset(){identities=new WeakMap();nodes=new Map();stamps=new WeakMap();mountPrograms=new WeakMap();numericLayouts.reset();next=1;frame=0;keySerial=0;rootId=0;nextColumn=1;lastBytes=32768;freeColumns.length=0;retiredColumns.length=0;keys.clear();pool.length=0;work.length=0;dynamic.length=0;reach.length=0;pendingStamps.clear();graphChanged=true;created=[];sets=[];deleted=[];removed=[];dictionary=[];transfers=[];bindings=[];buffer=new ArrayBuffer(0);numbers=new Float64Array(buffer);count=0;fieldsRead=0;generation++;}
  function mounts(source:unknown[],slots:readonly number[]|null){
   if(slots===null){mountPrograms.delete(source);const row=identities.get(source);if(row){row.shell=false;row.shellSlots=undefined;row.shellValues=undefined;row.shellPresent=undefined;row.shellChanged=true;}return;}
   if(!Array.isArray(source)||slots.some((index,i)=>!Number.isSafeInteger(index)||index<0||index>=source.length||i>0&&index<=(slots[i-1] as number)))throw Error('Invalid presentation mount schema.');
@@ -82,8 +78,8 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
  }
  function reserve(size:number){if(count+size>numbers.length){const larger=new Float64Array(Math.max(count+size,4096,numbers.length*2));larger.set(numbers.subarray(0,count));buffer=larger.buffer;numbers=larger;}}
  function release(id:number){const row=nodes.get(id);if(!row)return;row.refs--;graphChanged=true;if(!retained&&row.stable&&row.refs===0){row.live=false;nodes.delete(id);removed.push(id);for(const column of row.bindings)retiredColumns.push(column);for(const child of row.edges.values())release(child);}}
- function edge(row:Row,k:string,id:number){const old=row.edges.get(k);if(old===id)return;graphChanged=true;if(immutableReach&&row.immutableMember)reachEpoch++;const child=nodes.get(id);if(child){child.refs++;if(immutableReach&&child.stable&&stableKeys.has(k))child.immutableEntry=true;}if(row.edges===noEdges)row.edges=new Map();row.edges.set(k,id);if(old!==undefined)release(old);}
- function clearEdge(row:Row,k:string){const old=row.edges.get(k);if(old!==undefined){graphChanged=true;if(immutableReach&&row.immutableMember)reachEpoch++;row.edges.delete(k);release(old);}}
+ function edge(row:Row,k:string,id:number){const old=row.edges.get(k);if(old===id)return;graphChanged=true;const child=nodes.get(id);if(child)child.refs++;if(row.edges===noEdges)row.edges=new Map();row.edges.set(k,id);if(old!==undefined)release(old);}
+ function clearEdge(row:Row,k:string){const old=row.edges.get(k);if(old!==undefined){graphChanged=true;row.edges.delete(k);release(old);}}
  function reference(value:object,stable=false,refresh=false):number{
   const refreshDescendants=refresh;
   const sourceGeneration=(value as Source)._gen??(value as Source)._impactId;
@@ -227,23 +223,10 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
    }
   }
  }
- function immutableClosure(root:Row){
-  const cached=immutableClosures.get(root);if(cached?.epoch===reachEpoch){reachHits++;return cached;}
-  const rows:Row[]=[],boundary:Row[]=[],serial=++reachSerial;reachScratch.length=0;reachScratch.push(root);
-  for(let i=0;i<reachScratch.length;i++){
-   const row=reachScratch[i] as Row;if(row.reachVisit===serial)continue;row.reachVisit=serial;
-   if(!row.stable){boundary.push(row);continue;}
-   row.immutableMember=true;rows.push(row);
-   for(const id of row.edges.values()){const child=nodes.get(id);if(child&&child.reachVisit!==serial)reachScratch.push(child);}
-  }
-  reachScratch.length=0;const result={epoch:reachEpoch,rows,boundary};immutableClosures.set(root,result);reachBuilds++;reachNodes+=rows.length;return result;
- }
  function collect(){
   if(!graphChanged)return;
   reach.length=0;const root=nodes.get(rootId);if(root)reach.push(root);
-  for(let index=0;index<reach.length;index++){const row=reach[index] as Row;if(row.marked===frame)continue;
-   if(immutableReach&&row.immutableEntry&&row.stable&&row.edges.size){const closure=immutableClosure(row);for(const member of closure.rows)member.marked=frame;for(const child of closure.boundary)if(child.marked!==frame)reach.push(child);continue;}
-   row.marked=frame;for(const id of row.edges.values()){const child=nodes.get(id);if(child&&child.marked!==frame)reach.push(child);}}
+  for(let index=0;index<reach.length;index++){const row=reach[index] as Row;if(row.marked===frame)continue;row.marked=frame;for(const id of row.edges.values()){const child=nodes.get(id);if(child&&child.marked!==frame)reach.push(child);}}
   const dead:Row[]=[];for(const row of nodes.values())if(row.marked!==frame)dead.push(row);
   for(const row of dead){row.live=false;nodes.delete(row.id);if(identities.get(row.source)===row)identities.delete(row.source);removed.push(row.id);for(const column of row.bindings)retiredColumns.push(column);}
   for(const row of dead)for(const id of row.edges.values()){const child=nodes.get(id);if(child)child.refs--;}
@@ -273,7 +256,7 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
   return{packet,transfer:[buffer,...transfers]};
  }
  function diagnostic(){const groups=new Map<string,{count:number;fields:number;example:string[]}>();for(const row of retained?[...nodes.values()].filter(row=>row.scannedFrame===frame):work){const keys=row.layout?.keys||[],shape=row.kind+':'+keys.slice(0,8).join(','),g=groups.get(shape)||{count:0,fields:0,example:keys.slice(0,30)};g.count++;g.fields+=keys.length;groups.set(shape,g);}return [...groups].map(([shape,row])=>({shape,...row})).sort((a,b)=>b.fields-a.fields).slice(0,30);}
- return{encode,recycle,reset,stamp,mounts,diagnostic,status:()=>({version:scalarLanes?4:3,projection:presentationOnly?'presentation-v1':'compatibility',numericCache,retained,scalarLanes,numericLayouts:numericLayouts.size,generation,nodes:nodes.size,keys:keys.size,buffers:pool.length,fieldsRead,scalarColumns:nextColumn-1,freeColumns:freeColumns.length,numericBytes:count*8,...(immutableReach?{immutableReach:{epoch:reachEpoch,hits:reachHits,builds:reachBuilds,nodesBuilt:reachNodes}}:{})})};
+ return{encode,recycle,reset,stamp,mounts,diagnostic,status:()=>({version:scalarLanes?4:3,projection:presentationOnly?'presentation-v1':'compatibility',numericCache,retained,scalarLanes,numericLayouts:numericLayouts.size,generation,nodes:nodes.size,keys:keys.size,buffers:pool.length,fieldsRead,scalarColumns:nextColumn-1,freeColumns:freeColumns.length,numericBytes:count*8})};
 }
 export function decoder({programs=false}:{programs?:boolean}={}){
  const programsCache=programs?new ViewPrograms():undefined;

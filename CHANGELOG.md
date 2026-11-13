@@ -1,11 +1,12 @@
 # Voidfront — Changelog
 
-## VF-087 — optional immutable reachability
+## VF-087 — publication research
 
-- Cache immutable asset reachability behind `?transport=islands-v1`, with
-  invalidation after changes to cached material references and explicit reset.
-  Keep mutable boundary records, IDs, resource rules and physics unchanged.
-- Retain the rejected direct-link experiment and exact predecessor comparisons.
+- Reject direct-link and immutable-reachability prototypes after exact codec
+  checks and two five-pair combat comparisons. Preserve sources and raw evidence
+  outside production; all runtime/standalone bytes remain verified VF-086.
+- Audit actor reads across all 226 stock designs with identical instrumented
+  pixels and unchanged authoritative saves. No field or actor coverage is cut.
 
 
 ## VF-086 — optional presentation programs
