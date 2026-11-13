@@ -36,8 +36,9 @@ power/physics checks pass without changing their assertions.
 One pinned esbuild invocation now emits both `60-engine.js` and
 `47-routed-systems.js`. Tiny compatibility entries keep existing callers while
 ES modules own implementation. The CommonJS module owner is an explicit outer
-port; the bundler must not synthesize a separate private owner. The engine variable retains its embedding scope: browser globals and function-local
-script callers receive the same API. Export descriptors retain their historical
+port; the bundler must not synthesize a separate private owner. The engine
+variable retains its embedding scope: browser globals and function-local script
+callers receive the same API. Export descriptors retain their historical
 behavior. A first profile exposed a global-only assignment that broke function
 hosts; that attempt was interrupted and retained, the adapter was corrected,
 and the unchanged historical mount/lane assertions pass.
@@ -69,6 +70,13 @@ Iris Xe device remains unavailable. Compatibility graph publication, the rest of
 the strict simulation-core extraction and the simulation/rendering budgets remain
 open. The full overhaul is not complete.
 
+The clean engine profile passes all 45 checks. A separate packed-channel oracle
+matches 26 factions, 226 stock designs and two custom designs through full state,
+RNG, solver and restore continuation. Twenty lifecycle cycles per execution path
+complete with zero MemLab leak clusters. Raw heaps and post-reset samples remain
+separate from complete game-owned memory. Run paths and source hashes are indexed
+in [`VF079_CORE_RESULTS.json`](evidence/VF079_CORE_RESULTS.json).
+
 ## Diagnostic comparison
 
 The `a3bff64` comparison completed five runs of each arm. All 20 complete saved
@@ -91,11 +99,17 @@ includes the paused source world and decoded view; these scopes exclude full
 external and GPU storage and do not qualify the complete memory budget.
 
 Raw samples, cold catch-up, hardware/browser identity and the predecessor source
-remain in `_scratch/vf079/paired`. The timing run predates the function-host adapter correction. Its source remains
-`a3bff64`; those measurements are not relabeled to the corrected release. The
+remain in `_scratch/vf079/paired`. The timing run predates the function-host
+adapter correction. Its source remains `a3bff64`; those measurements are not relabeled to the corrected release. The
 core expression tree remains unchanged. A harness-only ownership correction
-also moves provenance checks before opening runtime owners. The extraction is adopted for its verified module boundary
-and runtime preservation, with no performance qualification implied.
+also moves provenance checks before opening runtime owners. The extraction is
+adopted for its verified module boundary and runtime preservation, with no performance qualification implied.
+
+The final core profile passes 77 of 78 checks. Its sole failure is the inherited
+Rust custom-name metadata mismatch. All nine frozen embeds and rebuilt noncustom
+executable sections match; historical goldens are unchanged. Performance-tool
+regressions pass. This clears the module's correctness gate while leaving the
+full overhaul and reference-device performance goals open.
 
 ## Reproduction
 
