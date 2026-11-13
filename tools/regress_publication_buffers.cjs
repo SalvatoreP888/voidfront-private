@@ -6,14 +6,14 @@ const encoders=[original.encoder({omitUndefined:true}),current.encoder({omitUnde
 const material={top:new Int16Array([0,0]),hp:new Uint16Array([100,200]),mat:new Uint8Array([1,2]),version:0},owner={id:1,model:material},world={rows:[],owner};owner.self=owner;
 const big=Array.from({length:4096},(_,id)=>{const row={id,owner};for(let i=0;i<24;i++)row['v'+i]=(id+i)/7;return row;});
 const samples=[];
-function send(phase){
+function send(phase,hold=false){
  const packets=encoders.map(e=>{const f=e.encode(world),p=structuredClone(f.packet,{transfer:f.transfer});assert.equal(f.packet.numbers.byteLength,0);return p;});
  const active=packets.map(p=>({...p,numbers:Buffer.from(p.numbers,0,p.count*8)}));
  assert.deepEqual(active[1],active[0],'Every active numeric byte and ordered graph operation matches the actual predecessor.');
  const views=packets.map((p,i)=>decoders[i].apply(p));assert.deepEqual(views[1],views[0]);assert.equal(views[1].owner.self,views[1].owner);assert.equal(material.hp.byteLength,4,'Transfer never detaches authoritative material.');
  samples.push({phase,capacityBytes:packets.map(p=>p.numbers.byteLength),activeBytes:packets[0].count*8});
- packets.forEach((p,i)=>encoders[i].recycle(p.numbers));
- assert(encoders.every(e=>e.status().buffers<=3));
+ if(!hold)packets.forEach((p,i)=>encoders[i].recycle(p.numbers));
+ assert(encoders.every(e=>e.status().buffers<=3));return packets;
 }
 for(let cycle=0;cycle<6;cycle++){
  world.rows=big;send('grow');
@@ -23,4 +23,5 @@ for(let cycle=0;cycle<6;cycle++){
  const tail=samples.at(-1);assert(tail.capacityBytes[0]>=1024*1024);assert(tail.capacityBytes[1]<=131072,'Small deltas release registration-sized buffers.');assert(tail.capacityBytes[1]<tail.capacityBytes[0]/8);
  encoders.forEach(e=>e.reset());decoders.forEach(d=>d.reset());
 }
+world.rows=big;const late=send('hold-before-world-reset',true);encoders.forEach(e=>e.reset());decoders.forEach(d=>d.reset());late.forEach((p,i)=>encoders[i].recycle(p.numbers));assert.equal(encoders[1].status().buffers,0,'A late oversized return from the previous world cannot repopulate the new pool.');world.rows=[big[0],big[1],big[2]];send('after-late-return');
 const out=process.env.VF_EVIDENCE_DIR||'_scratch/vf083/buffer-ownership';fs.mkdirSync(out,{recursive:true});const report={complete:true,predecessor,frames:samples.length,cycles:6,activeWireBytesExact:true,decodedGraphsExact:true,authoritativeMemoryAttached:true,samples};fs.writeFileSync(path.join(out,'publication-buffers.json'),JSON.stringify(report,null,2)+'\n');console.log('PASS '+samples.length+' frozen-payload comparisons across buffer growth, shrink, transfer, material and reset; '+JSON.stringify(samples.filter(s=>s.phase==='small-delta').map(s=>s.capacityBytes)));
