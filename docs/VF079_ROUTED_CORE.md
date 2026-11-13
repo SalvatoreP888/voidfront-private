@@ -36,8 +36,11 @@ power/physics checks pass without changing their assertions.
 One pinned esbuild invocation now emits both `60-engine.js` and
 `47-routed-systems.js`. Tiny compatibility entries keep existing callers while
 ES modules own implementation. The CommonJS module owner is an explicit outer
-port; the bundler must not synthesize a separate private owner. The global engine
-variable and export descriptors retain their historical behavior.
+port; the bundler must not synthesize a separate private owner. The engine variable retains its embedding scope: browser globals and function-local
+script callers receive the same API. Export descriptors retain their historical
+behavior. A first profile exposed a global-only assignment that broke function
+hosts; that attempt was interrupted and retained, the adapter was corrected,
+and the unchanged historical mount/lane assertions pass.
 
 The build records every strict-project TypeScript/JSON input, including erased
 type-only imports. It emits external source maps and bundles both outputs into
@@ -65,6 +68,34 @@ This migration makes no speedup or reference-hardware claim. The named Core i5 /
 Iris Xe device remains unavailable. Compatibility graph publication, the rest of
 the strict simulation-core extraction and the simulation/rendering budgets remain
 open. The full overhaul is not complete.
+
+## Diagnostic comparison
+
+The `a3bff64` comparison completed five runs of each arm. All 20 complete saved
+futures match. The frozen baseline and exact `ea5d7ed` source/standalone archive
+are independently verified; each arm has one game page and one worker.
+
+| Diagnostic | Frozen | Preceding legacy | Typed-core legacy | Typed-core packed |
+| --- | ---: | ---: | ---: | ---: |
+| Step median / p95 | 135.2 / 235.1 ms | 128.6 / 257.8 ms | 127.6 / 258.6 ms | 142.5 / 306.0 ms |
+| Snapshot median / p95 | 238.5 / 627.7 ms | 227.0 / 467.0 ms | 237.7 / 1197.4 ms | 155.5 / 412.6 ms |
+| Step + snapshot median / p95 | 395.1 / 988.2 ms | 378.9 / 700.2 ms | 374.8 / 1458.2 ms | 294.1 / 864.5 ms |
+| Worker V8 after GC | 98.69–98.73 MiB | 94.07–94.18 MiB | 94.11–94.12 MiB | 98.60–99.82 MiB |
+| Main V8 after GC | 48.52–48.54 MiB | 48.42–48.65 MiB | 48.42–48.66 MiB | 42.29–42.39 MiB |
+
+Calibration spread is 216.1%, above the unchanged 18% tolerance.
+Timing evidence fails its gate. Neither speedup nor a bounded timing regression
+can be established from this cloud run. The large tail samples remain visible
+in the table and raw data. Legacy heap ranges overlap the predecessor. Main V8
+includes the paused source world and decoded view; these scopes exclude full
+external and GPU storage and do not qualify the complete memory budget.
+
+Raw samples, cold catch-up, hardware/browser identity and the predecessor source
+remain in `_scratch/vf079/paired`. The timing run predates the function-host adapter correction. Its source remains
+`a3bff64`; those measurements are not relabeled to the corrected release. The
+core expression tree remains unchanged. A harness-only ownership correction
+also moves provenance checks before opening runtime owners. The extraction is adopted for its verified module boundary
+and runtime preservation, with no performance qualification implied.
 
 ## Reproduction
 

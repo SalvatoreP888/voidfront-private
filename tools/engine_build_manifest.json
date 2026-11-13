@@ -12,7 +12,7 @@
     "esbuild": "0.28.2"
   },
   "inputs": {
-    "engine/compat/engine-entry.ts": "0ed23757e7a340fe4e670ebc36d5f8fa362dd0bb1c8c4601551145b715b3c244",
+    "engine/compat/engine-entry.ts": "8133205ef2c0707548b40c86932f9a8fdfbb560e3ed5408ca30d846bb58408b1",
     "engine/compat/routed-entry.ts": "1100aa0cfda63979c2ab6b00ef0c6dc67603c0f327d2a6fb778c176db554d334",
     "engine/contracts.ts": "2c66831ccf596b5395cc4e965b729263fa727308724ed4af562f522a6de6afc6",
     "engine/diagnostics.ts": "9c52873a66a717947e99369d28f778504e921f3a533d69b0d7769ed6b74792e9",
