@@ -242,6 +242,8 @@ const engine = [
   node('grid-storage','tools/regress_grid_storage.cjs'),
   node('ordered-grid-source','tools/regress_ordered_grid_source.cjs'),
   node('ordered-grid','tools/regress_ordered_grid.cjs'),
+  node('native-host','tools/regress_native_host.cjs'),
+  node('headless-engine','tools/regress_headless_engine.mjs'),
   node('frame-packet','tools/regress_frame_packet.cjs'),
   node('numeric-transport','tools/regress_numeric_transport.cjs'),
   node('retained-transport','tools/regress_retained_transport.cjs'),
@@ -325,8 +327,15 @@ const spatialCore=[
   browser('spatial-legacy1','tools/regress_engine_oracle.mjs',{env:{VF_ORACLE_FORMAT:'1',VF_ORACLE_FACTIONS:'aegis,machine'}}),
   browser('spatial-legacy2','tools/regress_engine_oracle.mjs',{env:{VF_ORACLE_FORMAT:'2',VF_ORACLE_FACTIONS:'aegis,machine'}})
 ];
+const nativeHost=[
+  ...engine.filter(id=>['engine-types','engine-build','kernel-facade','native-host','headless-engine'].includes(id)),
+  node('headless-cli','tools/headless_battle.mjs',{args:['tools/headless_battle.mjs','--ships','64','--ticks','30']}),
+  browser('no-canvas-worker','tools/regress_browser_surface.mjs',{env:{VF_RULES_FORMAT:'3'}}),
+  browser('native-host-view','tools/regress_worker_execution.mjs',{env:{VF_RULES_FORMAT:'3'}}),
+  browser('native-host-portable','tools/regress_fleet_portable.mjs',{env:{VF_RULES_FORMAT:'3',VF_TEST_EXECUTION:'worker',VF_FLEET_TRANSPORT:'projectile-visual-v1'}})
+];
 export const tests = Object.fromEntries(steps.map(step => [step.id, step]));
-export const profiles = {core, smoke, projectile, compatibility, engine, projectileVisuals, preparedPropulsion, spatialCore, performanceTools, release:[...new Set([...engine, ...projectileVisuals, ...preparedPropulsion, ...spatialCore, ...performanceTools, ...smoke, ...compatibility, ...releaseOther, ...releaseComparisons])]};
+export const profiles = {core, smoke, projectile, compatibility, engine, projectileVisuals, preparedPropulsion, spatialCore, nativeHost, performanceTools, release:[...new Set([...engine, ...projectileVisuals, ...preparedPropulsion, ...spatialCore, ...nativeHost, ...performanceTools, ...smoke, ...compatibility, ...releaseOther, ...releaseComparisons])]};
 
 export function profileSteps(profile, {requireGpu = false} = {}) {
   if (!Object.hasOwn(profiles, profile)) throw new Error(`Unknown profile "${profile}"; choose ${Object.keys(profiles).join(', ')}`);

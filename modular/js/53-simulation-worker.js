@@ -7,9 +7,10 @@
   return 'globalThis.window=globalThis;\n'+sources.join('\n;\n')+'\nVFEngine.runWorker();';
  }
  async function create(options={}){
+  const sourceProvider=options.workerSource;if(sourceProvider){const {workerSource,...retained}=options;options=retained;}
   let worker,shutdown=null,execution=options.execution==='main'?'main':'worker';
   if(execution==='worker'){
-   let url;try{url=URL.createObjectURL(new Blob([await source()],{type:'text/javascript'}));worker=new Worker(url);}catch(error){if(options.allowFallback===false)throw error;execution='main';}finally{if(url)URL.revokeObjectURL(url);}
+   let url;try{url=URL.createObjectURL(new Blob([sourceProvider?await sourceProvider():await source()],{type:'text/javascript'}));worker=new Worker(url);}catch(error){if(options.allowFallback===false)throw error;execution='main';}finally{if(url)URL.revokeObjectURL(url);}
   }
   if(execution==='main'){const channel=new MessageChannel();worker=channel.port1;shutdown=workerMain(channel.port2);}
   const viewPrograms=new URLSearchParams(options.search??location.search).get('view')==='schema-v1';
@@ -24,7 +25,7 @@
   });
   const call=(method,...args)=>rpc.call(method,...args);
   function close(){if(closed)return;closed=true;rpc.close();try{shutdown?.();}finally{shutdown=null;worker.terminate?.();worker.close?.();decoders.packet.reset();decoders.legacy.reset();heldVisual.length=0;}}
-  const {onFrame,onError,onBeforeFrame,...hostOptions}=options;hostOptions.search??=location.search;
+  const {onFrame,onError,onBeforeFrame,workerSource,...hostOptions}=options;hostOptions.search??=location.search;
   let ready;try{ready={...await call('initialize',hostOptions),execution};initializing=false;}
   catch(error){close();if(execution==='worker'&&options.allowFallback!==false)return create({...options,execution:'main'});throw error;}
   return{...VFEngine.engineHost({call,close}),ready,call,play:on=>call('play',on),get metadata(){return lastMetadata;}};

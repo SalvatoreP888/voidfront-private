@@ -65,9 +65,9 @@
     "modular/js/57-fleet-balance.js": "5b1e200083223ab498997e9b298aa7bcc341da804543ad0810bc03e1f96ed90f",
     "modular/js/60-engine.js": "1657ca81aa3a588094fc0d3d829a11fd511a25f4a01c4210178f6f8b16fbb4f0",
     "modular/js/51-simulation-core.js": "b23839255c50e9e57ce1877f66cc1b19f89f0efef2a62478105082101e3295bc",
-    "modular/js/52-simulation-host.js": "901fc379430dbf1d825fff8c95328cf469ebbda5e09a3ef5e3ad02355ece04fb",
+    "modular/js/52-simulation-host.js": "c5599e8ade54e0a7c21e32811fb8b75b4d8c07cacf2a2db86ffc5ec765b5a36f",
     "modular/js/54-frame-wire.js": "3874d9edfa93a7254ea516c987626d0bd828eacb29874966572ebbb4ad25bddd",
-    "modular/js/53-simulation-worker.js": "ef5f8e3c985a5ffc05c69f3e54b401c4ee7b2036ee43c2b20ccfeadcbaf21461",
+    "modular/js/53-simulation-worker.js": "7a837138f235d5df95a502054c0c846c33fa1729ee197a0776611a59097cd4d9",
     "modular/js/03-main.js": "2ff542b465daebb29611f2b1fdebbc67ab44cf9d2d464a3a0c30ec9dece650a8",
     "modular/js/08-v2-ui.js": "11dd0c5efb86b30de54b4550083c4c9071019b90e9b19aad53f8bc4375fd9606",
     "modular/js/11-shipyard-ui.js": "8ef3454ffbe69d789027794ef9c6df1648921bd02a61c41f85c5770116a1a01a",
@@ -131,12 +131,12 @@
     "tools/build_engine.mjs": "835bbf405ce15381f262c81b492751afbe27380b22aec0d3c161537249e9f2ba",
     "tools/build_simulation_core.cjs": "006fca8166fecd7eb15d43a189b378d50950c69b01584294dc20c68cf53b559d",
     "tools/package-lock.json": "432fa13a11614d20f68ae8dd10bf01fa6c365d87e730e50271b944583568fedd",
-    "tools/package.json": "f894f176fcecd1b192601890d98ba29a3155f3666b7234fa04d36269cf243d2c",
-    "tools/engine_build_manifest.json": "69f6b3972184c1526f4c19260659807c5c60be619943566de52add65b2e128a0"
+    "tools/package.json": "70451a73084e178ace4c461af7ca2ebaa426c0c587f5bc13204b054ffebd37c9",
+    "tools/engine_build_manifest.json": "367fab34c4dca58c829c811367633b2ad84dafe7798d53d7ca2a0f2f0cc72122"
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "a529c6c07e3ac02a04f8db57749bcc3bff9bc043883cb7a24c32e78470175ae2",
-    "chars": 7193323
+    "sha256": "8f818a75b49333f8d47d1d72ab64b4b7eb57fdb2de100e176c0a372a1e288f10",
+    "chars": 7193646
   }
 }

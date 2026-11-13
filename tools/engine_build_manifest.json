@@ -71,6 +71,6 @@
     "tools/build_engine.mjs": "835bbf405ce15381f262c81b492751afbe27380b22aec0d3c161537249e9f2ba",
     "tools/build_simulation_core.cjs": "006fca8166fecd7eb15d43a189b378d50950c69b01584294dc20c68cf53b559d",
     "tools/package-lock.json": "432fa13a11614d20f68ae8dd10bf01fa6c365d87e730e50271b944583568fedd",
-    "tools/package.json": "f894f176fcecd1b192601890d98ba29a3155f3666b7234fa04d36269cf243d2c"
+    "tools/package.json": "70451a73084e178ace4c461af7ca2ebaa426c0c587f5bc13204b054ffebd37c9"
   }
 }
