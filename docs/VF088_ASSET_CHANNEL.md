@@ -28,7 +28,22 @@ completion: compact actor records and further consumer migration remain.
 Save format 3, `fleet-warfare-v1`, historical rules and Rapier 0.21.0 remain.
 No combat arithmetic, order, cadence, actor count or projectile is removed.
 
-## Paired performance evidence
+## Corrected-product paired evidence
+
+The final product `fff0b8c8bed36e1bc81252b78b7e1f9037168f11` repeats all five
+pairs with the public API restored. All ten complete saved futures still match.
+Raw snapshot median is 191.2 ms for the control and 194.9 ms for assets; combined
+p95 is 951.7 and 841.3 ms. Three candidate pair medians are lower and two higher.
+Calibration spread is 1,156.1% against 18%, so these are not speedup or causal
+regression evidence. The control includes a 5,026.3 ms snapshot outlier; the
+candidate maximum is 619.5 ms. Neither tail nor median qualifies a CPU budget.
+
+Main-VM heap increases in all pairs by 113,336–468,624 bytes. Worker differences
+are mixed, from 221,084 fewer to 1,493,468 more bytes. No retained-memory win is
+claimed. The optional channel remains disabled by default. The initial results
+below remain separate and cannot substitute for this final source comparison.
+
+## Initial paired evidence before API correction
 
 Five fresh-page comparisons load the same paid 1,024-ship checkpoint into the
 same-build `packed-v1` control and `assets-v1` candidate. All ten complete saved
@@ -61,9 +76,37 @@ Targeted codec and registry regressions pass 812 and 207 frames respectively.
 The registry test includes 200 consecutive movement/material-damage frames
 without republishing definitions, shared-child retirement, generations,
 late hot overlap, accessor fallback and undetached authoritative arrays.
-Full browser, frozen-oracle, paired-performance and lifecycle gates are in
-progress. The path remains explicitly selectable and disabled by default.
-There is no speedup or reference-hardware qualification claim.
+All 68 engine checks pass on the final production hashes. Default and selected
+asset paths preserve frozen full saves, RNG and solver state for all 26 factions,
+226 stock designs and two player designs. Both older rules formats separately
+match their frozen counterparts across the full stock roster; their documented
+Frontier/Dominion fresh-versus-restored difference remains labeled inherited.
+Schema-3 rigid and schema-2 archives preserve load, continuation, RNG and pixels
+in both distributions. Offline worker/fallback, reduced effects, paused rendering,
+manual orders and save barriers pass. Managed Chrome blocks direct file navigation;
+the same standalone is verified over loopback and then offline.
+
+Each execution mode completes 20 measured world/load/deploy/trial/dispose cycles
+with populated inspection reports and zero MemLab retained leak clusters. Worker
+mode retains one current worker, fallback zero. All heap snapshots and separate
+worker samples remain available; this small fixture is not whole-game memory
+qualification.
+
+Core passes 77/78: only the inherited Rust custom-metadata mismatch remains.
+All nine historical WASM embeds and rebuilt executable sections match exactly;
+performance reporting checks pass 2/2. No historical golden is repinned.
+[Indexed final results](evidence/VF088_ASSET_RESULTS.json) contain commands,
+source hashes, complete attempts and qualification limits. The path remains
+explicitly selectable and disabled by default. There is no CPU speedup or
+reference-hardware qualification claim.
+
+## Independent review
+
+[Astra's independent assessment](VF088_ASTRA_REVIEW.md) reviews fresh legacy and
+asset profiles, a private exact ordnance guard, and a live main/worker calibration
+diagnostic. It confirms publication remains the largest measured cost and gives
+an explicit projectile-record channel priority over further generic bookkeeping.
+No private optimization or failed timing result is promoted by the review.
 
 ## Research
 
@@ -130,10 +173,16 @@ The image harness now uses the repository's existing isolated browser-context
 helper and closes each context after use. This gives heavy image worlds
 explicit renderer/resource ownership, matching the harness's documented Chrome
 resource-exhaustion precaution. Production inputs and images are unchanged.
-A complete fresh suite, rather than only the failed step, must pass before merge.
+The subsequent complete fresh suite passes 68/68; the original failed attempt
+remains separately indexed. No golden or public API reference is changed.
 
 The other failed check catches an accidental public export of the internal
 asset registry. The export is removed; its unit check compiles the maintained
 internal module directly. The frozen API/descriptor reference is unchanged.
 All production sources are rebuilt and the five paired comparisons are repeated
 on that final product before the complete suite rerun.
+
+The user's follow-up makes [30 FPS the next qualification target](PERFORMANCE_TARGETS.md).
+Cinematic 30x still requires 60 physical ticks per second with exact outcomes.
+Original 60 Hz reports and their failed thresholds remain unchanged; neither
+presented-frame target is qualified by this milestone.

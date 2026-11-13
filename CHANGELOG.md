@@ -8,7 +8,12 @@
 - Preserve shared children across asset/hot graph boundaries, retire unused
   definitions after committed references end, and reset ownership on replacement.
 - Keep the existing default, save rules, pinned physics and offline distribution.
-  Correctness, paired performance and lifecycle results are recorded separately.
+  All 68 engine checks, selected/default frozen rosters and 20 lifecycle cycles
+  per execution mode pass; zero MemLab retained clusters. Core retains only its
+  inherited Rust metadata failure; all nine executable WASM sections stay exact.
+- Record Astra's independent profile review and private unshipped prototypes.
+  Failed timing calibration prevents a speedup/default-promotion claim. The next
+  presented-frame goal is 30 FPS with 60 physical ticks/s at cinematic 30x.
 
 
 ## VF-087 — publication research
