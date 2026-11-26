@@ -153,7 +153,19 @@ function create(C: ComponentApi, host: Host = {}) {
         drawQueries: 0
     };
     const stores = (b: Ship) => host.ammoStores?.(b) || b.catastrophe?.magazines || [];
+    // A single synchronous status pass reads one topology and power snapshot.
+    // Ship status and shield charge may change during this pass. Its readers
+    // leave reactor state, routed stores, component health and topology intact.
+    let reading: Ship | undefined, powerRow: StateRow | null = null;
+    function withPowerRead(b: Ship, read: (b: Ship) => void) {
+        const previousBody = reading, previousRow = powerRow, row = state(b);
+        reading = b;
+        powerRow = row;
+        try { read(b); }
+        finally { reading = previousBody; powerRow = previousRow; }
+    }
     function state(b: Ship): StateRow | null {
+        if (b === reading) return powerRow;
         const component = b.componentState!;
         if (!component || !b.model?.blueprint)
             return null;
@@ -310,12 +322,16 @@ function create(C: ComponentApi, host: Host = {}) {
     // Available output is derived from current stores and reactor state. A
     // snapshot or restore must not revive the preceding tick's spent charge.
     function ensurePower(b: Ship, row: StateRow) {
-        if (!host.livePower?.(b) || row.checking)
+        if (b === reading && row === powerRow || !host.livePower?.(b) || row.checking)
             return;
         let dirty = row.energyDirty;
-        for (const i of row.graph.plan.byKind.reactor || [])
-            if (row.scales[i]! !== (host.reactorScale?.(b, i) ?? 1))
+        if (!dirty) {
+            for (const i of row.graph.plan.byKind.reactor || []) {
+                if (row.scales[i] === (host.reactorScale?.(b, i) ?? 1)) continue;
                 dirty = true;
+                break;
+            }
+        }
         if (!dirty)
             return;
         row.checking = true;
@@ -611,6 +627,7 @@ function create(C: ComponentApi, host: Host = {}) {
         state,
         tick,
         powerSnapshot,
+        withPowerRead,
         powerFor,
         systemPower,
         canFeed,

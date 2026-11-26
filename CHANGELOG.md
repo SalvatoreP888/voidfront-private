@@ -1,5 +1,12 @@
 # Voidfront — Changelog
 
+## Grand Armada performance
+
+- Reuse numeric worker buffers for ship poses, shields, mounts and drive effects in large Fleet Warfare battles. Preserve both interpolation samples when delivering two ticks together.
+- Resolve routed power once per ship status pass and reuse thruster limits within a maneuver. Empty terrain grids return immediately.
+- Skip drawing the native Canvas sky behind the opaque cinema bars and the redundant full-screen fill beneath it. Ship and weapon effects retain their full drawing area.
+- Add a repeatable 1,024-ship Observatory benchmark, pixel and save comparisons, and a reference-laptop qualification command. [Benchmark details](docs/PERFORMANCE_TARGETS.md#grand-armada)
+
 ## VF-094 — native headless host
 
 - Run the actual game worker in native Node threads through the shipping RPC,

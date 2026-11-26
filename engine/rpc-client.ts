@@ -41,6 +41,11 @@ export class RpcClient {
   if(this.closed||this.failure)return;
   try{
    if(!record(value))throw Error('Invalid simulation response.');
+   if(value.type==='frames'){
+    if(!Array.isArray(value.frames)||value.frames.length<1||value.frames.length>2)throw Error('Invalid fleet publication.');
+    for(const frame of value.frames){if(!record(frame))throw Error('Invalid fleet frame.');this.callbacks.frame(frame);}
+    return;
+   }
    if(value.type==='frame'){this.callbacks.frame(value);return;}
    if(value.type==='fatal'){this.fail(remoteError(value.error));return;}
    if(!Number.isSafeInteger(value.id))throw Error('Invalid simulation response identity.');

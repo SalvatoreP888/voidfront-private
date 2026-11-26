@@ -16,7 +16,21 @@ const directives=node=>!(node.type==='ExpressionStatement'&&node.directive==='us
 // The optional priority solver is additive. Remove only its two named
 // declarations and its one explicit export before comparing every old node.
 const factory=after.find(n=>n.type==='FunctionDeclaration'&&n.id.name==='create');
-const addedNames=new Set(['solvePreparedDrive','solvePriorityDrive']);
+// The synchronous fleet status read reuses one resolved row. Isolate the
+// new scope and the two read guards before comparing the old arithmetic.
+const legacyFactory=before.find(n=>n.type==='FunctionDeclaration'&&n.id.name==='create');
+const named=(body,name)=>body.find(n=>n.type==='FunctionDeclaration'&&n.id.name===name);
+const statement=code=>read('function probe(){'+code+'}').body[0].body.body[0];
+const variables=factory.body.body.find(n=>n.type==='VariableDeclaration'&&n.declarations[0].id.name==='reading');
+assert.deepEqual(clean(variables),clean(statement('let reading,powerRow=null;')));
+factory.body.body=factory.body.body.filter(n=>n!==variables);
+const state=named(factory.body.body,'state'),ensure=named(factory.body.body,'ensurePower');
+assert.deepEqual(clean(state.body.body.shift()),clean(statement('if(b===reading)return powerRow;')));
+const oldProbe=named(legacyFactory.body.body,'ensurePower').body.body;
+assert.deepEqual(clean(ensure.body.body[0]),clean(statement('if(b===reading&&row===powerRow||!host.livePower?.(b)||row.checking)return;')));
+assert.deepEqual(clean(ensure.body.body[2]),clean(statement('if(!dirty){for(const i of row.graph.plan.byKind.reactor||[]){if(row.scales[i]===(host.reactorScale?.(b,i)??1))continue;dirty=true;break;}}')));
+ensure.body.body[0]=oldProbe[0];ensure.body.body[2]=oldProbe[2];
+const addedNames=new Set(['solvePreparedDrive','solvePriorityDrive','withPowerRead']);
 for(const name of addedNames)assert.equal(factory.body.body.filter(n=>n.type==='FunctionDeclaration'&&n.id.name===name).length,1,'Expected one additive solver: '+name);
 const oldSolve=factory.body.body.find(n=>n.type==='FunctionDeclaration'&&n.id.name==='solveDrive');
 const preparedSolve=factory.body.body.find(n=>n.type==='FunctionDeclaration'&&n.id.name==='solvePreparedDrive');
@@ -24,11 +38,13 @@ const tail=fn=>fn.body.body.slice(fn.body.body.findIndex(n=>n.type==='ForStateme
 assert.deepEqual(clean(tail(preparedSolve)),clean(tail(oldSolve)),'The four passes, reductions and effort arithmetic must remain exact.');
 factory.body.body=factory.body.body.filter(n=>n.type!=='FunctionDeclaration'||!addedNames.has(n.id.name));
 const returned=factory.body.body.at(-1);assert.equal(returned.type,'ReturnStatement');
-const addedExports=returned.argument.properties.filter(p=>p.key.name==='solvePriorityDrive');assert.equal(addedExports.length,1);assert.equal(addedExports[0].value.name,'solvePriorityDrive');assert(addedExports[0].shorthand);
-returned.argument.properties=returned.argument.properties.filter(p=>p!==addedExports[0]);
+for(const name of ['solvePriorityDrive','withPowerRead']){
+ const added=returned.argument.properties.filter(p=>p.key.name===name);assert.equal(added.length,1);assert.equal(added[0].value.name,name);assert(added[0].shorthand);
+ returned.argument.properties=returned.argument.properties.filter(p=>p!==added[0]);
+}
 const a=clean(before.filter(directives)),b=clean(after.filter(directives));
 const scope=analyze(parse(compiled.code,{ecmaVersion:2022,sourceType:'module',ranges:true}),{ecmaVersion:2022,sourceType:'module'});
 const globals=[...new Set(scope.globalScope.through.map(r=>r.identifier.name))].sort(),allowed=new Set(['WeakMap','Map','Math','JSON','Number','String','Object','Error','Infinity','undefined','Uint8Array','Int32Array','Float64Array']);assert.deepEqual(globals.filter(name=>!allowed.has(name)),[],'The authoritative module has only explicit ports and ES builtins.');
 try{if(JSON.stringify(b)!==JSON.stringify(a)){const work=[[a,b,'$']];while(work.length){const [x,y,p]=work.pop();if(Object.is(x,y))continue;if(!x||!y||typeof x!=='object'||typeof y!=='object')throw Error('Changed runtime syntax at '+p+': '+JSON.stringify(x)+' / '+JSON.stringify(y));const left=Object.keys(x),right=Object.keys(y);assert.deepEqual(right,left,'Changed syntax keys at '+p);for(let i=left.length-1;i>=0;i--){const k=left[i];work.push([x[k],y[k],p+'.'+k]);}}}}
 catch(error){fs.writeFileSync(path.join(out,'before.ast.json'),JSON.stringify(a,null,2));fs.writeFileSync(path.join(out,'after.ast.json'),JSON.stringify(b,null,2));throw error;}
-const sha=value=>createHash('sha256').update(value).digest('hex'),report={complete:true,baseline,file,sourceSHA256:sha(source),compiledSHA256:sha(compiled.code),originalSHA256:sha(original),runtimeASTSHA256:sha(JSON.stringify(a)),statements:a.length,arithmeticAndIterationUnchanged:true,additivePrioritySolver:true,domFreeTypecheck:true,freeGlobals:globals};fs.writeFileSync(path.join(out,'routed-source.json'),JSON.stringify(report,null,2)+'\n');console.log('PASS original routed module runtime syntax exactly matches '+baseline.slice(0,7)+' after strict TypeScript erasure; '+a.length+' top-level statements.');
+const sha=value=>createHash('sha256').update(value).digest('hex'),report={complete:true,baseline,file,sourceSHA256:sha(source),compiledSHA256:sha(compiled.code),originalSHA256:sha(original),runtimeASTSHA256:sha(JSON.stringify(a)),statements:a.length,arithmeticAndIterationUnchanged:true,additivePrioritySolver:true,scopedPowerRead:true,domFreeTypecheck:true,freeGlobals:globals};fs.writeFileSync(path.join(out,'routed-source.json'),JSON.stringify(report,null,2)+'\n');console.log('PASS original routed module runtime syntax exactly matches '+baseline.slice(0,7)+' after strict TypeScript erasure; '+a.length+' top-level statements.');

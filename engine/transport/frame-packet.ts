@@ -4,16 +4,19 @@
  * existing record never rescan that record or its immutable descendants.
  * Optional v4 layouts batch changed numeric slots into masked record blocks. */
 import actorContract from '../presentation/actor-fields.json';
-import {NumericLayouts,type NumericRecord} from './numeric-layouts';
+import type {FleetChannels} from '../presentation/fleet-channels';
+import {NumericLayouts,type NumericRecord,type NumericLane} from './numeric-layouts';
 import {ViewPrograms} from './view-programs';
 type Source = Record<string, unknown>;
 type Encoded = unknown;
 type Kind = 'object' | 'array' | 'map' | 'set' | string;
 interface Row {
+ parent?:Row;parentKey?:string;
  id:number; source:Source; kind:Kind; stable:boolean; volume:boolean;
  live:boolean;marked?:number;scannedFrame?:number;
  fixed?:readonly string[];
- lanes?:NumericRecord;lanesInitialized?:boolean;
+ shape?:string[];residual?:readonly string[];projection?:number;
+ lanes?:NumericRecord;fleet?:boolean;lanesInitialized?:boolean;
  revision:unknown; seen:number; refs:number;
  entriesSignature?:string;edges:Map<string,number>;bytes?:ArrayLike<number>;
  layout?:{keys:readonly string[];codes:number[];values:unknown[];present:boolean[];columns:number[];numeric?:Float64Array;types?:Uint8Array;children?:(Row|undefined)[]};
@@ -31,6 +34,7 @@ export interface FramePacket {
  dictionary:[number,string][]; numbers:ArrayBuffer; count:number;
  bindings:[number,number,number][];
  schemas?:[number,number[]][];
+ fleet?:true;
 }
 const typed: Record<string, {new(buffer:ArrayBuffer,offset?:number,length?:number):ArrayLike<number>}> = {
  Uint8Array,Uint8ClampedArray,Int8Array,Uint16Array,Int16Array,Uint32Array,Int32Array,Float32Array,Float64Array
@@ -42,19 +46,20 @@ const ignored=new Set(['sprite','__packed','canvas','pic','pristineSprite','view
 const roundFieldNames=('x y px py vx vy ivx ivy team source damage kind age fuse maxAge color weapon r blastRadius fragment fighterRound trail guided path pd extraWeapon ramDrone biter ancientSpear veyraDisc orbitSide exotic sciFi sporehost conclave physical mass warp transit _impactId _gen _gone _intercepted velocityEvents lastVelocityReason').split(' ');
 const roundFields=new Set(roundFieldNames);
 const actorFields=new Set(actorContract.fields);
-function fields(object:Source,presentationOnly:boolean){
- if(presentationOnly&&object.model&&object.d&&Number.isSafeInteger(object.id)&&typeof object.alive==='boolean')return Object.keys(object).filter(k=>actorFields.has(k));
+function fields(object:Source,presentationOnly:boolean,all?:string[]){
+ if(presentationOnly&&object.model&&object.d&&Number.isSafeInteger(object.id)&&typeof object.alive==='boolean')return (all??Object.keys(object)).filter(k=>actorFields.has(k));
  if(typeof object.kind==='string'&&typeof object.damage==='number'&&typeof object.vx==='number')return [...roundFields].filter(k=>own(object,k));
- if(object.initial&&Array.isArray(object.health)&&Array.isArray(object.mounts)&&object.routes)return Object.keys(object).filter(k=>k!=='routes');
- return Object.keys(object);
+ if(object.initial&&Array.isArray(object.health)&&Array.isArray(object.mounts)&&object.routes)return (all??Object.keys(object)).filter(k=>k!=='routes');
+ return all??Object.keys(object);
 }
 const own=(object:object,key:string)=>Object.prototype.hasOwnProperty.call(object,key);
-export function encoder({omitUndefined=false,generation=1,presentationOnly=false,numericCache=false,retained=false,scalarLanes=false,external,assertGeneric}: {omitUndefined?:boolean;generation?:number;presentationOnly?:boolean;numericCache?:boolean;retained?:boolean;scalarLanes?:boolean;external?:(value:object)=>number|undefined;assertGeneric?:(value:object)=>void}={}){
+export function encoder({omitUndefined=false,generation=1,presentationOnly=false,numericCache=false,retained=false,scalarLanes=false,fleetChannels,external,assertGeneric}: {omitUndefined?:boolean;generation?:number;presentationOnly?:boolean;numericCache?:boolean;retained?:boolean;scalarLanes?:boolean;fleetChannels?:FleetChannels;external?:(value:object)=>number|undefined;assertGeneric?:(value:object)=>void}={}){
  let identities=new WeakMap<object,Row>(),nodes=new Map<number,Row>(),next=1,frame=0,keySerial=0,rootId=0,nextColumn=1,lastBytes=32768;
  const keys=new Map<string,number>(),pool:ArrayBuffer[]=[],work:Row[]=[];
  const noEdges=new Map<string,number>(),noBindings:number[]=[];
  const numericLayouts=new NumericLayouts();
  const dynamic:Row[]=[],pendingStamps=new Set<Row>(),reach:Row[]=[];let graphChanged=true;
+ const detached=new Set<Row>(),unreferenced:Row[]=[];let rootChanged=true;
  const assetRefs=new Map<number,number>();
  let stamps=new WeakMap<object,unknown>();
  let mountPrograms=new WeakMap<object,{input:readonly number[];slots:readonly number[]}>();
@@ -62,7 +67,7 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
  const freeColumns:number[]=[],retiredColumns:number[]=[];
  let buffer=new ArrayBuffer(32768),numbers=new Float64Array(buffer),count=0,fieldsRead=0;
  function recycle(value:ArrayBuffer){if(value instanceof ArrayBuffer&&value.byteLength&&pool.length<3)pool.push(value);}
- function reset(){identities=new WeakMap();nodes=new Map();stamps=new WeakMap();mountPrograms=new WeakMap();numericLayouts.reset();assetRefs.clear();next=1;frame=0;keySerial=0;rootId=0;nextColumn=1;lastBytes=32768;freeColumns.length=0;retiredColumns.length=0;keys.clear();pool.length=0;work.length=0;dynamic.length=0;reach.length=0;pendingStamps.clear();graphChanged=true;created=[];sets=[];deleted=[];removed=[];dictionary=[];transfers=[];bindings=[];buffer=new ArrayBuffer(0);numbers=new Float64Array(buffer);count=0;fieldsRead=0;generation++;}
+ function reset(){identities=new WeakMap();nodes=new Map();stamps=new WeakMap();mountPrograms=new WeakMap();numericLayouts.reset();assetRefs.clear();next=1;frame=0;keySerial=0;rootId=0;nextColumn=1;lastBytes=32768;freeColumns.length=0;retiredColumns.length=0;keys.clear();pool.length=0;work.length=0;dynamic.length=0;reach.length=0;pendingStamps.clear();graphChanged=true;rootChanged=true;detached.clear();unreferenced.length=0;created=[];sets=[];deleted=[];removed=[];dictionary=[];transfers=[];bindings=[];buffer=new ArrayBuffer(0);numbers=new Float64Array(buffer);count=0;fieldsRead=0;generation++;}
  function mounts(source:unknown[],slots:readonly number[]|null){
   if(slots===null){mountPrograms.delete(source);const row=identities.get(source);if(row){row.shell=false;row.shellSlots=undefined;row.shellValues=undefined;row.shellPresent=undefined;row.shellChanged=true;}return;}
   if(!Array.isArray(source)||slots.some((index,i)=>!Number.isSafeInteger(index)||index<0||index>=source.length||i>0&&index<=(slots[i-1] as number)))throw Error('Invalid presentation mount schema.');
@@ -79,9 +84,14 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
  }
  function reserve(size:number){if(count+size>numbers.length){const larger=new Float64Array(Math.max(count+size,4096,numbers.length*2));larger.set(numbers.subarray(0,count));buffer=larger.buffer;numbers=larger;}}
  function releaseAsset(id:number){const count=assetRefs.get(-id);if(count===undefined)throw Error('Unknown presentation asset owner.');if(count===1)assetRefs.delete(-id);else assetRefs.set(-id,count-1);}
- function release(id:number){if(id<0){releaseAsset(id);return;}const row=nodes.get(id);if(!row)return;row.refs--;graphChanged=true;if(!retained&&row.stable&&row.refs===0){row.live=false;nodes.delete(id);removed.push(id);for(const column of row.bindings)retiredColumns.push(column);for(const child of row.edges.values())release(child);}}
- function edge(row:Row,k:string,id:number){const old=row.edges.get(k);if(old===id)return;graphChanged=true;if(id<0)assetRefs.set(-id,(assetRefs.get(-id)||0)+1);else{const child=nodes.get(id);if(child)child.refs++;}if(row.edges===noEdges)row.edges=new Map();row.edges.set(k,id);if(old!==undefined)release(old);}
- function clearEdge(row:Row,k:string){const old=row.edges.get(k);if(old!==undefined){graphChanged=true;row.edges.delete(k);release(old);}}
+ function detach(owner:Row,k:string,id:number){
+  if(!fleetChannels||id<0)return;
+  const child=nodes.get(id);
+  if(child?.parent===owner&&child.parentKey===k){child.parent=undefined;detached.add(child);}
+ }
+ function release(id:number){if(id<0){releaseAsset(id);return;}const row=nodes.get(id);if(!row)return;row.refs--;graphChanged=true;if(fleetChannels&&!row.refs)unreferenced.push(row);if(!retained&&row.stable&&row.refs===0){row.live=false;nodes.delete(id);removed.push(id);for(const column of row.bindings)retiredColumns.push(column);for(const child of row.edges.values())release(child);}}
+ function edge(row:Row,k:string,id:number){const old=row.edges.get(k);if(old===id)return;graphChanged=true;if(id<0)assetRefs.set(-id,(assetRefs.get(-id)||0)+1);else{const child=nodes.get(id);if(child){if(fleetChannels&&!child.refs&&child.id!==rootId&&!detached.has(child)){child.parent=row;child.parentKey=k;}child.refs++;}}if(row.edges===noEdges)row.edges=new Map();row.edges.set(k,id);if(old!==undefined){detach(row,k,old);release(old);}}
+ function clearEdge(row:Row,k:string){const old=row.edges.get(k);if(old!==undefined){graphChanged=true;row.edges.delete(k);detach(row,k,old);release(old);}}
  function reference(value:object,stable=false,refresh=false):number{
   if(external){const id=external(value);if(id!==undefined){if(!Number.isSafeInteger(id)||id<1)throw Error('Invalid presentation asset identity.');return-id;}}
   assertGeneric?.(value);
@@ -125,9 +135,30 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
   if(v===null||typeof v!=='object'){clearEdge(row,k);return v;}
   const id=reference(v,stable,refresh);edge(row,k,id);return id<0?['a',-id]:['r',id];
  }
+ // Ship poses, shield banks, mount movement and drive throttles usually
+ // contain only doubles. Write their ordered slots directly into the recycled
+ // packet. A missing or retyped property uses the ordinary presence/edge path.
+ function fleetBlock(row:Row,lane:NumericLane):boolean {
+  const {layout,values,kinds}=lane,keys=layout.keys;
+  reserve(4+keys.length);
+  let cursor=count+4,dirty=0;
+  for(let i=0;i<keys.length;i++){
+   const k=keys[i]!,v=row.source[k];
+   if(typeof v!=='number'||kinds[i]===2||!own(row.source,k))return false;
+   if(kinds[i]!==1||!Object.is(v,values[i])){numbers[cursor++]=v;dirty|=1<<i;}
+  }
+  fieldsRead+=keys.length;
+  if(dirty){
+   numbers[count]=-row.id;numbers[count+1]=-layout.id;numbers[count+2]=dirty;numbers[count+3]=0;
+   let index=count+4;
+   for(let bits=dirty;bits;bits&=bits-1){const i=31-Math.clz32(bits&-bits);values[i]=numbers[index++]!;kinds[i]=1;}
+   count=cursor;
+  }
+  return true;
+ }
  function scanLanes(row:Row,refresh:boolean){
   const object=row.source;
-  for(const lane of (row.lanes as NumericRecord).blocks){const {layout,values,kinds}=lane;let changed=0,absent=0,block=-1;
+  for(const lane of (row.lanes as NumericRecord).blocks){if(row.fleet&&fleetBlock(row,lane))continue;const {layout,values,kinds}=lane;let changed=0,absent=0,block=-1;
   for(let i=0;i<layout.keys.length;i++){
    const k=layout.keys[i] as string,v=object[k],previous=kinds[i],bit=1<<i;fieldsRead++;
    if(own(object,k)&&typeof v==='number'){
@@ -157,6 +188,11 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
   row.queuedFrame=0;if(refresh)row.refreshedFrame=frame;
   if(row.volume)row.revision=object.version;
   if(row.shell){row.shellLength=object.length as number;row.shellChanged=false;row.shellValues=(row.shellSlots as readonly number[]).map(index=>object[String(index)]);row.shellPresent=(row.shellSlots as readonly number[]).map(index=>own(object,String(index)));}
+  if(fleetChannels&&!row.lanesInitialized&&!row.stable&&typed[row.kind]){
+   const program=fleetChannels.fields(object);
+   if(program){row.lanes=numericLayouts.create(object,program,key,ignored);row.fleet=!!row.lanes;row.lanesInitialized=true;}
+  }
+  if(typed[row.kind]&&row.fleet){scanLanes(row,false);return;}
   if(typed[row.kind]){
    const array=object as unknown as ArrayLike<number>,bytes=row.bytes as unknown as {[index:number]:number};
    // A damaged voxel must not create a persistent decoder column. Negative
@@ -172,20 +208,30 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
    for(const k of row.edges.keys())if(Number(k.slice(1))>=index)clearEdge(row,k);
    const signature=JSON.stringify(entries);if(row.entriesSignature!==signature){sets.push([row.id,0,entries]);row.entriesSignature=signature;}return;
   }
-  let properties=row.fixed||fields(object,presentationOnly);if(row.kind==='array'){if(row.fixed)properties=[...properties];(properties as string[]).push('length');}
-  if(scalarLanes&&!row.lanesInitialized){row.lanesInitialized=true;if(!row.stable)row.lanes=numericLayouts.create(object,properties,key,ignored);}
+  const shape=fleetChannels&&!row.fixed?Object.keys(object):undefined;
+  const projection=shape?(object.model&&object.d&&Number.isSafeInteger(object.id)&&typeof object.alive==='boolean'?1:object.initial&&Array.isArray(object.health)&&Array.isArray(object.mounts)&&object.routes?2:0):0;
+  let cached=!!shape&&!!row.residual&&row.projection===projection&&shape.length===row.shape?.length;
+  if(cached)for(let i=0;i<shape!.length;i++){if(shape![i]!==row.shape![i]){cached=false;break;}}
+  let properties=cached?row.residual!:row.fixed||fields(object,presentationOnly,shape?.slice());
+  if(!cached&&row.kind==='array'){if(row.fixed)properties=[...properties];(properties as string[]).push('length');}
+  if(scalarLanes&&!row.lanesInitialized){
+   row.lanesInitialized=true;
+   if(!row.stable){const program=fleetChannels?.fields(object);row.fleet=!!program;
+    const ordered=program?[...program.filter(k=>properties.includes(k)),...properties.filter(k=>!program.includes(k))]:properties;
+    row.lanes=numericLayouts.create(object,ordered,key,ignored);}
+  }
   if(row.lanes){
    scanLanes(row,!!refresh);
-   // Fixed projectile schemas have the same residual keys throughout their
-   // fixed lifetime. Generic keys are freshly owned Object.keys/filter output,
-   // so compact that scratch in place rather than allocating another array.
-   if(row.fixed&&wasFixed===row.fixed&&row.layout)properties=row.layout.keys;
-   else if(row.fixed)properties=properties.filter(k=>!row.lanes?.fields.has(k));
-   else{const owned=properties as string[];let size=0;for(let i=0;i<owned.length;i++){const k=owned[i] as string;if(!row.lanes.fields.has(k))owned[size++]=k;}owned.length=size;properties=owned;}
+   if(!cached){
+    if(row.fixed&&wasFixed===row.fixed&&row.layout)properties=row.layout.keys;
+    else if(row.fixed)properties=properties.filter(k=>!row.lanes?.fields.has(k));
+    else{const owned=properties as string[];let size=0;for(let i=0;i<owned.length;i++){const k=owned[i]!;if(!row.lanes.fields.has(k))owned[size++]=k;}owned.length=size;}
+   }
   }
+  if(shape&&!cached){row.shape=shape;row.projection=projection;row.residual=properties;}
   if(row.lanes&&!properties.length&&(!row.layout||!row.layout.keys.length))return;
   let layout=row.layout;
-  if(!layout||layout.keys.length!==properties.length||properties.some((k,i)=>k!==layout?.keys[i])){
+  if(!layout||properties!==layout.keys&&(layout.keys.length!==properties.length||properties.some((k,i)=>k!==layout?.keys[i]))){
    const previous=layout,old=new Map(previous?.keys.map((k,i)=>[k,i]));
    const hot=numericCache&&(!retained||!row.stable)&&!row.lanes;
    layout={keys:properties,codes:properties.map(key),values:new Array(properties.length),present:new Array(properties.length).fill(false),columns:row.stable?[]:new Array(properties.length).fill(0),numeric:hot?new Float64Array(properties.length):undefined,types:hot?new Uint8Array(properties.length):undefined,children:retained?new Array(properties.length):undefined};
@@ -216,7 +262,7 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
     // It must not inherit an unversioned immutable-array lifetime.
     if(k==='health'&&Array.isArray(object.mounts)&&object.initial&&Number.isInteger(object.revision))stamp(v,object.revision);
     const stable=row.stable||row.volume||stableKeys.has(k)||k==='health'&&(Array.isArray(object.mounts)&&!!object.initial&&Number.isInteger(object.revision)||Array.isArray(object.cells));
-    const cached=layout.children?.[slot],same=cached?.live&&previous===v&&cached.sourceGeneration===((v as Source)._gen??(v as Source)._impactId);
+    const cached=layout.children?.[slot],same=cached?.live&&previous===v&&(fleetChannels&&(cached.fleet||cached.stable||cached.volume||cached.kind!=='object')||cached.sourceGeneration===((v as Source)._gen??(v as Source)._impactId));
     // The ordered active list owns mutable scanning. Unchanged edges need
     // neither another identity lookup nor a second visit of their child.
     if(retained&&same&&!refresh)continue;
@@ -227,26 +273,51 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
    }
   }
  }
+ function discard(row:Row){
+  row.live=false;nodes.delete(row.id);
+  if(identities.get(row.source)===row)identities.delete(row.source);
+  removed.push(row.id);for(const column of row.bindings)retiredColumns.push(column);
+ }
  function collect(){
   if(!graphChanged)return;
-  reach.length=0;const root=nodes.get(rootId);if(root)reach.push(root);
-  for(let index=0;index<reach.length;index++){const row=reach[index] as Row;if(row.marked===frame)continue;row.marked=frame;for(const id of row.edges.values()){const child=nodes.get(id);if(child&&child.marked!==frame)reach.push(child);}}
+  // The parent links are a reachability witness from the published root.
+  // Most retired pairs and samples lose their last owner. Only a severed
+  // tree edge with remaining aliases can hide an unreachable cycle.
+  if(fleetChannels){
+   while(unreferenced.length){
+    const row=unreferenced.pop()!;
+    if(!row.live||row.refs||row.id===rootId)continue;
+    discard(row);detached.delete(row);
+    for(const [k,id] of row.edges){detach(row,k,id);release(id);}
+   }
+   if(!rootChanged&&!detached.size){graphChanged=false;return;}
+   detached.clear();rootChanged=false;
+  }
+  reach.length=0;const root=nodes.get(rootId);
+  if(root){root.marked=frame;root.parent=undefined;reach.push(root);}
+  for(let index=0;index<reach.length;index++){
+   const row=reach[index]!;
+   for(const [k,id] of row.edges){
+    const child=nodes.get(id);if(!child||child.marked===frame)continue;
+    child.marked=frame;if(fleetChannels){child.parent=row;child.parentKey=k;}reach.push(child);
+   }
+  }
   const dead:Row[]=[];for(const row of nodes.values())if(row.marked!==frame)dead.push(row);
-  for(const row of dead){row.live=false;nodes.delete(row.id);if(identities.get(row.source)===row)identities.delete(row.source);removed.push(row.id);for(const column of row.bindings)retiredColumns.push(column);}
+  for(const row of dead)discard(row);
   for(const row of dead)for(const id of row.edges.values())if(id<0)releaseAsset(id);else{const child=nodes.get(id);if(child)child.refs--;}
   reach.length=0;graphChanged=false;
  }
  function encode(object:object){
   frame++;created=[];sets=[];deleted=[];removed=[];dictionary=[];transfers=[];bindings=[];count=0;fieldsRead=0;work.length=0;
   buffer=pool.pop()??new ArrayBuffer(lastBytes);if(buffer.byteLength>Math.max(131072,lastBytes*4))buffer=new ArrayBuffer(lastBytes);numbers=new Float64Array(buffer);
-  const id=reference(object);if(id<0)throw Error('Presentation root cannot be an external asset.');if(rootId!==id){graphChanged=true;(nodes.get(id) as Row).refs++;if(rootId)release(rootId);rootId=id;}
+  const id=reference(object);if(id<0)throw Error('Presentation root cannot be an external asset.');if(rootId!==id){rootChanged=true;graphChanged=true;(nodes.get(id) as Row).refs++;if(rootId)release(rootId);rootId=id;}
   // Index traversal also sees records discovered by a preceding scan. There
   // is no recursion on the steady-state publication path.
   if(retained){
    let cursor=0,queued=0;
    while(cursor<dynamic.length||queued<work.length||pendingStamps.size){
     if(pendingStamps.size){const changed=[...pendingStamps];pendingStamps.clear();for(const row of changed)if(row.live)visit(row);}
-    while(cursor<dynamic.length){const row=dynamic[cursor++] as Row;if(!row.live||row.stable||row.sourceGeneration!==(row.source._gen??row.source._impactId))continue;if(!row.refresh&&(row.volume&&row.revision===row.source.version||shellUnchanged(row))){row.seen=frame;continue;}scan(row);}
+    while(cursor<dynamic.length){const row=dynamic[cursor++] as Row;if(!row.live||row.stable||(!fleetChannels||!row.fleet&&!row.volume&&row.kind==='object')&&row.sourceGeneration!==(row.source._gen??row.source._impactId))continue;if(!row.refresh&&(row.volume&&row.revision===row.source.version||shellUnchanged(row))){row.seen=frame;continue;}scan(row);}
     while(queued<work.length){const row=work[queued++] as Row;if(row.live)scan(row);}
    }
    collect();let count=0;for(const row of dynamic)if(row.live&&!row.stable)dynamic[count++]=row;dynamic.length=count;
@@ -256,7 +327,7 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
    for(const row of dead){if(!nodes.delete(row.id))continue;row.live=false;removed.push(row.id);for(const column of row.bindings)retiredColumns.push(column);for(const child of row.edges.values())release(child);}
   }
   for(const column of retiredColumns)freeColumns.push(column);retiredColumns.length=0;lastBytes=Math.max(32768,2**Math.ceil(Math.log2(Math.max(1,count*8))));
-  const packet:FramePacket={version:scalarLanes?4:3,generation,frame,root:rootId,created,sets,deleted,removed,dictionary,bindings,numbers:buffer,count,...(scalarLanes?{schemas:numericLayouts.take()}:{})};
+  const packet:FramePacket={version:scalarLanes?4:3,generation,frame,root:rootId,created,sets,deleted,removed,dictionary,bindings,numbers:buffer,count,...(scalarLanes?{schemas:numericLayouts.take(),...(fleetChannels?{fleet:true as const}:{})}:{})};
   return{packet,transfer:[buffer,...transfers]};
  }
  function diagnostic(){const groups=new Map<string,{count:number;fields:number;example:string[]}>();for(const row of retained?[...nodes.values()].filter(row=>row.scannedFrame===frame):work){const keys=row.layout?.keys||[],shape=row.kind+':'+keys.slice(0,8).join(','),g=groups.get(shape)||{count:0,fields:0,example:keys.slice(0,30)};g.count++;g.fields+=keys.length;groups.set(shape,g);}return [...groups].map(([shape,row])=>({shape,...row})).sort((a,b)=>b.fields-a.fields).slice(0,30);}
@@ -293,7 +364,8 @@ export function decoder({programs=false,resolveAsset}:{programs?:boolean;resolve
    if(token<0){const object=nodes.get(-token),changed=numbers[i+1] as number;
     if(changed<0&&packet.version===4){
      const names=schemas.get(-changed),dirty=numbers[i+2] as number,missing=numbers[i+3] as number;
-     if(!object||ArrayBuffer.isView(object)||!names||i+4>packet.count||!Number.isInteger(dirty)||dirty< -2147483648||dirty>4294967295||!Number.isInteger(missing)||missing< -2147483648||missing>4294967295||((dirty|missing)>>>0)>(names.length===32?4294967295:2**names.length-1)||(dirty&missing)!==0)throw Error('Invalid numeric record block.');
+     if(!object||!names||i+4>packet.count||!Number.isInteger(dirty)||dirty< -2147483648||dirty>4294967295||!Number.isInteger(missing)||missing< -2147483648||missing>4294967295||((dirty|missing)>>>0)>(names.length===32?4294967295:2**names.length-1)||(dirty&missing)!==0)throw Error('Invalid numeric record block.');
+     if(ArrayBuffer.isView(object)&&(!packet.fleet||missing||!(object instanceof Float64Array)||names.some(k=>!/^(0|[1-9]\d*)$/.test(k)||Number(k)>=object.length)))throw Error('Invalid drive throttle layout.');
      let cursor=i+4;
      const written=programsCache?.write(-changed,object,numbers,cursor,packet.count,dirty,missing);
      if(written!==undefined){i=written-2;continue;}

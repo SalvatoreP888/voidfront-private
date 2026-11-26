@@ -302,6 +302,7 @@ const engine = [
 ];
 const performanceTools=[node('trace-storage','tools/regress_trace_storage.mjs'),node('frame-targets','tools/regress_frame_targets.mjs'),browser('runtime-identity','tools/regress_runtime_identity.mjs')];
 const projectileVisuals=[
+  node('fleet-channels','tools/regress_fleet_channels.cjs'),
   ...engine.filter(id=>['engine-types','engine-build','inspection-ownership','snapshot-replacement','presentation-contract','presentation-fields','projectile-visuals'].includes(id)),
   browser('visual-worker','tools/regress_simulation_worker.mjs',{env:{VF_RULES_FORMAT:'3',VF_FLEET_TRANSPORT:'projectile-visual-v1'}}),
   browser('visual-view','tools/regress_worker_execution.mjs',{env:{VF_RULES_FORMAT:'3',VF_APP_PATH:'?transport=projectile-visual-v1'}}),

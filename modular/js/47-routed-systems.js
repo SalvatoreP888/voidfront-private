@@ -156,7 +156,20 @@ var VFEngine;
       drawQueries: 0
     };
     const stores = (b) => host.ammoStores?.(b) || b.catastrophe?.magazines || [];
+    let reading, powerRow = null;
+    function withPowerRead(b, read) {
+      const previousBody = reading, previousRow = powerRow, row = state(b);
+      reading = b;
+      powerRow = row;
+      try {
+        read(b);
+      } finally {
+        reading = previousBody;
+        powerRow = previousRow;
+      }
+    }
     function state(b) {
+      if (b === reading) return powerRow;
       const component = b.componentState;
       if (!component || !b.model?.blueprint)
         return null;
@@ -306,12 +319,16 @@ var VFEngine;
       return nets;
     }
     function ensurePower(b, row) {
-      if (!host.livePower?.(b) || row.checking)
+      if (b === reading && row === powerRow || !host.livePower?.(b) || row.checking)
         return;
       let dirty = row.energyDirty;
-      for (const i of row.graph.plan.byKind.reactor || [])
-        if (row.scales[i] !== (host.reactorScale?.(b, i) ?? 1))
+      if (!dirty) {
+        for (const i of row.graph.plan.byKind.reactor || []) {
+          if (row.scales[i] === (host.reactorScale?.(b, i) ?? 1)) continue;
           dirty = true;
+          break;
+        }
+      }
       if (!dirty)
         return;
       row.checking = true;
@@ -602,6 +619,7 @@ var VFEngine;
       state,
       tick,
       powerSnapshot,
+      withPowerRead,
       powerFor,
       systemPower,
       canFeed,
