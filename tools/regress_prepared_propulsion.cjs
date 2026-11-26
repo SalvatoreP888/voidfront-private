@@ -32,6 +32,17 @@ for(const type of ['fighter','bomber','frigate','destroyer','cruiser','battleshi
   assert.equal(JSON.stringify(b.b.componentState),JSON.stringify(a.b.componentState),`${type}/${i}/resource state`);checks++;
  }
 }
+// A read scope can nest and unwind through an exception. Reactor changes
+// immediately after it closes must be observed by the next ordinary read.
+{
+ const {system,b,scales}=fixture('cruiser',next);
+ const read=()=>[b.componentState.output.bridge,b.componentState.output.power,system.systemPower(b,'shield'),system.systemPower(b,'hangar')];
+ const expected=read();scales.calls=0;read();const ordinary=scales.calls;
+ scales.calls=0;
+ assert.throws(()=>system.withPowerRead(b,()=>{assert.deepEqual(read(),expected);system.withPowerRead(b,()=>assert.deepEqual(read(),expected));throw Error('scope test');}),/scope test/);
+ assert(scales.calls<ordinary);
+ scales.calls=0;scales.value=0;read();assert(scales.calls>0);
+}
 const result={complete:true,baselineCommit,baselineSHA256:crypto.createHash('sha256').update(baselineSource).digest('hex'),scope:'Isolated exact priority maneuver and resource continuation; not a full battle or FPS qualification',cases:checks,referenceReactorScaleCalls:referenceScales,candidateReactorScaleCalls:candidateScales,trialSolveDistribution:distribution,sourceSHA256:crypto.createHash('sha256').update(text).digest('hex')};
 fs.writeFileSync(path.join(out,'drive-parity.json'),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result));
 module.exports={fixture,reference,next,old};

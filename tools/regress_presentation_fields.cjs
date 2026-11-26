@@ -8,7 +8,10 @@ const nonActor={defineProperty:'Object',format:'frame'};
 const reviewed=key=>Object.hasOwn(nonActor,key)&&current.reads.filter(r=>r.key===key).every(r=>r.file==='modular/js/50-weapon-feel.js'&&r.receiver===nonActor[key]);
 const visualMembers={biters:['projectileViews',['renderBiters']],linear:['projectileViews',['livingRoundView']],pathCount:['p',['drawOrdnanceInstanced','drawOrdnanceResident']],visualKey:['p',['livingRoundView','drawSeeker']]};
 const reviewedVisual=key=>Object.hasOwn(visualMembers,key)&&current.reads.filter(r=>r.key===key).every(r=>r.file==='modular/js/03-main.js'&&r.receiver===visualMembers[key][0]&&visualMembers[key][1].includes(r.owner));
-const missing=current.fields.filter(key=>!allowed.has(key)&&!reviewed(key)&&!reviewedVisual(key));assert.deepEqual(missing,[],'Review new presentation readers before updating the field contract.');
+// The cinematic clip and viewport resize read local presentation state.
+const canvasReaders={inset:['cinemaClip','renderScene'],devicePixelRatio:['window','resize'],viewport:['simulationBridge','resize']};
+const reviewedCanvas=key=>Object.hasOwn(canvasReaders,key)&&current.reads.filter(r=>r.key===key).every(r=>r.file==='modular/js/03-main.js'&&r.receiver===canvasReaders[key][0]&&r.owner===canvasReaders[key][1]);
+const missing=current.fields.filter(key=>!allowed.has(key)&&!reviewed(key)&&!reviewedVisual(key)&&!reviewedCanvas(key));assert.deepEqual(missing,[],'Review new presentation readers before updating the field contract.');
 vm.runInThisContext(fs.readFileSync(require.resolve('../modular/js/60-engine.js'),'utf8'));
 const source={id:7,type:'frigate',team:0,alive:true,x:10,y:20,bodyMass:100,model:{name:'immutable hull'},d:{hp:100},componentState:{health:[1],initial:{power:1},mounts:[null],revision:0},componentBasis:{privateGrid:new Float64Array(1000)},aiVel:{x:3,y:4}};
 const encoder=VFEngine.FramePacket.encoder({presentationOnly:true}),decoder=VFEngine.FramePacket.decoder();

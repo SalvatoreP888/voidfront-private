@@ -22,6 +22,7 @@ export function workerMain(port:WorkerPort=globalThis as unknown as WorkerPort,l
  let core:Kernel|null=null,queue=Promise.resolve(),sequence=0,wire:WireEncoder|null=null,running=false,initialized=false;
  let timer:ReturnType<typeof setTimeout>|undefined,lastWall=0,debt=0,inFlight=0,transport='legacy';
  const view:Record<string,unknown>={},DT=1/60,sounds:Record<string,unknown>[]=[],critical=new Map<unknown,{serial:number;event:Record<string,unknown>}>(),eventSeen=new Set<unknown>();
+ let waitingForCredit=false,automaticTransport=false;
  let soundSerial=0,eventSerial=0,worldRevision:unknown=null,freshPublication=false;
  const mountSchemas=new MountSchemas(libraries.VFComponents.weapons);
  const publicationCache=new PublicationCache(),trajectoryWriter=new TrajectoryFrameWriter();
@@ -29,9 +30,13 @@ export function workerMain(port:WorkerPort=globalThis as unknown as WorkerPort,l
  const world=()=>{if(!core)throw Error('Simulation has not initialized.');return core;};
  function rememberEvent(event:unknown){if(record(event)&&event.id&&!eventSeen.has(event.id)){eventSeen.add(event.id);critical.set(event.id,{serial:++eventSerial,event});}}
  function snapshot():EncodedFrame {
-  const engine=world(),assetMode=transport==='assets-v1',visualMode=transport==='projectile-visual-v1',packed=transport==='packed-v1'||assetMode||visualMode,retained=transport==='retained-v1'||transport==='lanes-v1'||packed,retainContainers=retained||transport.startsWith('legacy')&&!freshPublication;
-  wire??=visualMode?projectileVisualEncoder():(transport.startsWith('legacy')?libraries.VFFrameWire:libraries.VFEngine.FramePacket).encoder({omitUndefined:true,presentationOnly:['projection-v1','numeric-v1','retained-v1','lanes-v1','packed-v1','assets-v1'].includes(transport),numericCache:transport==='numeric-v1'||retained,retained,scalarLanes:transport==='lanes-v1'||packed,lazyRecords:transport!=='legacy-eager',compactBuffers:retainContainers,...(assetMode?{external:(value:object)=>definitions().lookup(value)}:{})});
-  const state=engine.state();
+  const engine=world(),state=engine.state();
+  if(!wire&&automaticTransport&&Array.isArray(state.ships)&&state.ships.length>=1024){
+   const fleet=engine.api.__fleetWarfare;
+   if(record(fleet)&&typeof fleet.enabled==='function'&&fleet.enabled())transport='fleet-view-v1';
+  }
+  const assetMode=transport==='assets-v1',visualMode=transport==='projectile-visual-v1'||transport==='fleet-view-v1',packed=transport==='packed-v1'||assetMode||visualMode,retained=transport==='retained-v1'||transport==='lanes-v1'||packed,retainContainers=retained||transport.startsWith('legacy')&&!freshPublication;
+  wire??=visualMode?projectileVisualEncoder(transport==='fleet-view-v1'):(transport.startsWith('legacy')?libraries.VFFrameWire:libraries.VFEngine.FramePacket).encoder({omitUndefined:true,presentationOnly:['projection-v1','numeric-v1','retained-v1','lanes-v1','packed-v1','assets-v1'].includes(transport),numericCache:transport==='numeric-v1'||retained,retained,scalarLanes:transport==='lanes-v1'||packed,lazyRecords:transport!=='legacy-eager',compactBuffers:retainContainers,...(assetMode?{external:(value:object)=>definitions().lookup(value)}:{})});
   // A rules/load replacement can omit optional state from the preceding
   // world. The published root owns no authority and must drop those aliases.
   for(const key of Object.keys(view))if(!['physics','execution','presentation'].includes(key)&&!Object.hasOwn(state,key))delete view[key];
@@ -62,12 +67,35 @@ export function workerMain(port:WorkerPort=globalThis as unknown as WorkerPort,l
   return frame;
  }
  function publish(){if(inFlight>=3)return;const frame=snapshot();inFlight++;port.postMessage({type:'frame',packet:frame.packet,metadata:frame.metadata,sent:performance.timeOrigin+performance.now()},frame.transfer);}
+ // Every tick in a fleet publication has a complete interpolation sample.
+ // Transfer a pair together when the worker owes two ticks. A command can
+ // observe only a committed boundary and the decoder receives both in order.
  function pump(){
   if(!running||!core||core.isPaused())return;
   try{
-   const now=performance.now();debt+=(now-lastWall)/1000*core.modelRate();lastWall=now;const started=now;let steps=0;
-   while(debt>=DT&&steps<8&&!core.isPaused()&&performance.now()-started<12){core.step(1);debt-=DT;steps++;}
-   if(steps)publish();timer=setTimeout(pump,Math.max(0,(DT-debt)*1000/(core.missionFactor()>1?Math.max(.0001,core.modelRate()):1)));
+   const now=performance.now();debt+=(now-lastWall)/1000*core.modelRate();lastWall=now;
+   const paired=transport==='fleet-view-v1',started=now;
+   if(paired){
+    if(inFlight<3){
+     const frames:EncodedFrame[]=[];
+     while(debt>=DT&&frames.length<Math.min(2,3-inFlight)&&!core.isPaused()&&(!frames.length||performance.now()-started<12)){
+      core.step(1);debt-=DT;frames.push(snapshot());
+     }
+     if(frames.length){
+      const sent=performance.timeOrigin+performance.now();
+      inFlight+=frames.length;
+      port.postMessage({type:'frames',frames:frames.map(f=>({packet:f.packet,metadata:f.metadata,sent}))},frames.flatMap(f=>f.transfer));
+     }
+    }
+   }else{
+    let steps=0;
+    while(debt>=DT&&steps<8&&!core.isPaused()&&performance.now()-started<12){core.step(1);debt-=DT;steps++;}
+    if(steps)publish();
+   }
+   const rate=core.missionFactor()>1?Math.max(.0001,core.modelRate()):1;
+   if(paired&&inFlight>=3){waitingForCredit=true;return;}
+   const delay=(((paired?2:1)*DT-debt)*1000/rate)-(paired?performance.now()-started:0);
+   timer=setTimeout(pump,Math.max(0,delay));
   }catch(error){running=false;port.postMessage({type:'fatal',error:fault(error)});}
  }
  function dispose(){
@@ -79,7 +107,8 @@ export function workerMain(port:WorkerPort=globalThis as unknown as WorkerPort,l
   if(method==='initialize'){
    if(initialized)throw Error('Simulation is already initialized.');initialized=true;
    const host=libraries.VFSimulationHost.create(args[0]),requested=new URLSearchParams(host.search).get('transport');
-   transport=['legacy-eager','projection-v1','numeric-v1','retained-v1','lanes-v1','packed-v1','assets-v1','projectile-visual-v1'].includes(requested||'')?requested as string:['packet','packet-v2','packet-v3'].includes(requested||'')?'packet-v3':'legacy';
+   transport=['legacy-eager','projection-v1','numeric-v1','retained-v1','lanes-v1','packed-v1','assets-v1','projectile-visual-v1','fleet-view-v1'].includes(requested||'')?requested as string:['packet','packet-v2','packet-v3'].includes(requested||'')?'packet-v3':'legacy';
+   automaticTransport=requested===null;
    freshPublication=new URLSearchParams(host.search).get('publication')==='fresh';
    host.view=(name,args)=>{if(name==='queueFleetFailure')rememberEvent(args[0]);};
    host.sound=event=>{if(!record(event))throw Error('Invalid presentation sound.');if(sounds.length===512)sounds.shift();sounds.push({...event,serial:++soundSerial});};
@@ -88,14 +117,14 @@ export function workerMain(port:WorkerPort=globalThis as unknown as WorkerPort,l
   }
   const engine=world();
   if(method==='barrier'||method==='committed'){const state=engine.state();return{tick:state.tick,sim:state.sim,rng:engine.rng(),paused:engine.isPaused(),running,inFlight,debtSeconds:debt,sequence};}
-  if(method==='play'){running=args[0]===true;clearTimeout(timer);engine.pause(!running);lastWall=performance.now();debt=0;if(running)timer=setTimeout(pump,0);return running;}
+  if(method==='play'){waitingForCredit=false;running=args[0]===true;clearTimeout(timer);engine.pause(!running);lastWall=performance.now();debt=0;if(running)timer=setTimeout(pump,0);return running;}
   if(method==='snapshot')return snapshot();
   if(method==='transportDiagnostic')return wire?.diagnostic?.()||null;
   if(method==='invariants'){const test=engine.api.__test;if(!record(test)||typeof test.invariants!=='function')throw Error('Missing physical diagnostics.');return Reflect.apply(test.invariants,test,[]);}
   if(method==='inspect'){const id=args[0];if(!Number.isSafeInteger(id))throw Error('Invalid inspection actor.');return{tick:engine.state().tick,id,systems:engine.inspect(id as number)};}
   if(method==='command'){
    engine.input(args[3]);const result=engine.invoke(args[0] as string,args[1] as unknown[],args[2] as number[]|undefined);
-   if(args[0]==='setSimulationSpeed'){debt=0;lastWall=performance.now();clearTimeout(timer);if(running)timer=setTimeout(pump,0);}return result;
+   if(args[0]==='setSimulationSpeed'){waitingForCredit=false;debt=0;lastWall=performance.now();clearTimeout(timer);if(running)timer=setTimeout(pump,0);}return result;
   }
   if(method==='advance'){if(running)throw Error('Pause before manual stepping.');engine.step(args[0] as number);const state=engine.state();return{tick:state.tick,sim:state.sim,rng:engine.rng()};}
   if(method==='combatTrial'||method==='profile')return runDiagnostic(engine,method,args);
@@ -104,8 +133,8 @@ export function workerMain(port:WorkerPort=globalThis as unknown as WorkerPort,l
   return engine.call(method,args);
  }
  port.onmessage=({data})=>{
-  if(record(data)&&data.releaseVisual instanceof ArrayBuffer){if(transport==='projectile-visual-v1')(wire as ReturnType<typeof projectileVisualEncoder>)?.recycleVisual(data.releaseVisual,data.visualLease as import('../presentation/numeric-arena').ArenaRelease);return;}
-  if(record(data)&&data.release instanceof ArrayBuffer){wire?.recycle(data.release);if(data.releaseAssets instanceof ArrayBuffer)assetRegistry?.recycle(data.releaseAssets);if(data.frameCredit)inFlight=Math.max(0,inFlight-1);if(Number.isSafeInteger(data.eventsAck))for(const [id,row]of critical)if(row.serial<=(data.eventsAck as number))critical.delete(id);return;}
+  if(record(data)&&data.releaseVisual instanceof ArrayBuffer){if(transport==='projectile-visual-v1'||transport==='fleet-view-v1')(wire as ReturnType<typeof projectileVisualEncoder>)?.recycleVisual(data.releaseVisual,data.visualLease as import('../presentation/numeric-arena').ArenaRelease);return;}
+  if(record(data)&&data.release instanceof ArrayBuffer){wire?.recycle(data.release);if(data.releaseAssets instanceof ArrayBuffer)assetRegistry?.recycle(data.releaseAssets);if(data.frameCredit){inFlight=Math.max(0,inFlight-1);if(waitingForCredit&&running){waitingForCredit=false;timer=setTimeout(pump,0);}}if(Number.isSafeInteger(data.eventsAck))for(const [id,row]of critical)if(row.serial<=(data.eventsAck as number))critical.delete(id);return;}
   queue=queue.then(async()=>{try{const message=command(data),value=await execute(message);if(encoded(value))port.postMessage({id:message.id,value:{packet:value.packet,metadata:value.metadata}},value.transfer);else port.postMessage({id:message.id,value});}catch(error){port.postMessage({id:record(data)?data.id:undefined,error:fault(error)});}});
  };
  port.start?.();return()=>{try{dispose();}finally{port.onmessage=null;port.close?.();}};

@@ -4,8 +4,8 @@ const {MessageChannel}=require('node:worker_threads');
 vm.runInThisContext(fs.readFileSync(require.resolve('../modular/js/60-engine.js'),'utf8'));
 const {RpcClient}=VFEngine;
 (async()=>{
- const {port1,port2}=new MessageChannel(),errors=[],requests=[];
- const client=new RpcClient(port1,{decode:value=>{if(value?.corrupt)throw Error('Corrupt snapshot');return value;},frame(){},error:e=>errors.push(e.message)});
+ const {port1,port2}=new MessageChannel(),errors=[],requests=[],frames=[];
+ const client=new RpcClient(port1,{decode:value=>{if(value?.corrupt)throw Error('Corrupt snapshot');return value;},frame:message=>frames.push(message.tick),error:e=>errors.push(e.message)});
  port2.onmessage=({data})=>{
   requests.push(data);
   if(data.method==='hold')return;
@@ -15,6 +15,8 @@ const {RpcClient}=VFEngine;
  try{
   assert.deepEqual(await Promise.all(Array.from({length:12},(_,i)=>client.call('echo',i))),Array.from({length:12},(_,i)=>i));
   assert(requests.every((r,i)=>r.id===i+1));assert.equal(client.status().pending,0);
+  port2.postMessage({type:'frames',frames:[{tick:20},{tick:21}]});
+  await client.call('echo','after-batch');assert.deepEqual(frames,[20,21]);
   await assert.rejects(client.call('reject'),/Rejected command/);
   assert.equal(await client.call('echo',42),42,'An ordinary remote rejection does not poison the channel.');
   const held=client.call('hold'),bad=client.call('corrupt');

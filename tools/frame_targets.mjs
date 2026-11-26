@@ -11,3 +11,22 @@ export function evaluateFrameTargets({callbackSummary,trace,simulationBudgetPass
  }
  return result;
 }
+
+// The operator confirms dual-channel installation and current stable Chrome.
+// Use reported hardware and observed playback for everything Chromium exposes.
+export function grandArmadaQualification(report,referenceAttested=false){
+ const runs=report.cases;
+ return {
+  referenceAttested,
+  cpu:/i5-1135G7/i.test(report.host.cpu),
+  memory:report.host.memory>=14*2**30&&report.host.memory<=17*2**30,
+  graphics:/iris.*xe/i.test(JSON.stringify(report.gpu?.devices?.[0]||{}))&&report.gpu?.featureStatus?.gpu_compositing==='enabled',
+  chrome:report.headed&&/^Chrome\//.test(report.browserRuntime.product),
+  runs:runs.length===3,
+  workload:report.fixtureKind==='armada'&&runs.every(r=>r.complete&&r.wallSeconds>=300&&r.setup.scenario==='armada'&&r.setup.seed===1048576&&
+   r.initial.alive===1024&&r.initial.tick===0&&[r.initial,...r.samples,r.final].every(s=>s.clock.viewingSpeed===30&&s.clock.modelRate===1&&
+    s.clock.missionSecondsPerModelSecond===30&&s.quality.mode==='high'&&s.quality.detail&&s.execution.active&&s.execution.execution==='worker')),
+  publication:runs.every(r=>r.samples.length>0&&r.samples.every(s=>s.progress.publishedTicks>0&&s.progress.committedTicks>0)),
+  frameBudget:runs.every(r=>r.frameTargets.fps30.completeFrameBudgetPass)
+ };
+}

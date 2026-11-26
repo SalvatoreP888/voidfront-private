@@ -1,0 +1,1275 @@
+{
+  "originalRevision": "4374fcd74827f9114d472c0c0ec8bb4fb7409062",
+  "candidateBuild": "2209cfba13cba2ff7da340cbe813a18c9307285ef1227854482a66f7d11fc2c6",
+  "fixture": {
+    "scenario": "armada",
+    "seed": 1048576,
+    "ships": 1024,
+    "fleets": [
+      {
+        "cruiser": 8,
+        "destroyer": 24,
+        "frigate": 80,
+        "fighter": 400
+      },
+      {
+        "cruiser": 8,
+        "destroyer": 24,
+        "frigate": 80,
+        "fighter": 400
+      }
+    ],
+    "tick": 0,
+    "formationSHA256": "b48af7837a22afaf3c03353146788ada823356060870174d7d240772c0f7198e"
+  },
+  "viewport": {
+    "width": 1920,
+    "height": 1080,
+    "deviceScaleFactor": 1
+  },
+  "quality": {
+    "mode": "high",
+    "level": 2,
+    "resolution": 1,
+    "detail": true,
+    "width": 1920,
+    "height": 1080
+  },
+  "speed": {
+    "missionSecondsPerModelSecond": 30,
+    "modelSeconds": 0,
+    "missionSeconds": 0,
+    "viewingSpeed": 30,
+    "modelRate": 1,
+    "physicsStep": 0.016666666666666666
+  },
+  "host": {
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "platform": "linux",
+    "arch": "x64",
+    "memory": 35743748096,
+    "cgroup": {
+      "cpuMax": "400000 100000",
+      "memoryMax": "34359738368",
+      "cpuQuotaCores": 4,
+      "memoryLimitBytes": 34359738368
+    }
+  },
+  "browser": {
+    "schema": 1,
+    "engine": "chromium-v8",
+    "protocolVersion": "1.3",
+    "product": "Chrome/156.0.8078.79",
+    "revision": "@a21ce95c24ce3964416f09ae1862f53f319eb4d0",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+    "jsVersion": "15.6.75.27",
+    "controller": {
+      "node": "v24.22.3",
+      "v8": "13.6.233.17-node.63"
+    }
+  },
+  "rendering": "Cloud software Chromium",
+  "pairedWindowSeconds": 10,
+  "maximumCalibrationSpread": 0.18,
+  "developmentComparisons": [
+    {
+      "change": "Initial paired worker publication",
+      "originalBuild": "8f818a75b49333f8d47d1d72ab64b4b7eb57fdb2de100e176c0a372a1e288f10",
+      "candidateBuild": "0d5cebc7dbcd12b2c236a4979ce13418e6f793d95207b2138a16552eb904d165",
+      "originalMedianTicksPerSecond": 8.150939931348752,
+      "candidateMedianTicksPerSecond": 10.501354572205756,
+      "calibrationSpread": 0.22058823530015997,
+      "timingUsable": false,
+      "pairs": [
+        {
+          "original": {
+            "ticksPerSecond": 8.150939931348752,
+            "callbackP95Ms": 16.80000000000109,
+            "calibration": [
+              6.5,
+              6.5
+            ]
+          },
+          "candidate": {
+            "ticksPerSecond": 9.888431710718562,
+            "callbackP95Ms": 33.399999999999636,
+            "calibration": [
+              6.7999999998137355,
+              6.899999999906868
+            ]
+          }
+        },
+        {
+          "original": {
+            "ticksPerSecond": 8.871982760920883,
+            "callbackP95Ms": 16.800000000000182,
+            "calibration": [
+              7.2999999998137355,
+              7.099999999627471
+            ]
+          },
+          "candidate": {
+            "ticksPerSecond": 10.501354572205756,
+            "callbackP95Ms": 33.30000000000109,
+            "calibration": [
+              6.699999999720603,
+              7
+            ]
+          }
+        },
+        {
+          "original": {
+            "ticksPerSecond": 8.34106586024559,
+            "callbackP95Ms": 16.799999999999272,
+            "calibration": [
+              6.600000000093132,
+              6.599999999627471
+            ]
+          },
+          "candidate": {
+            "ticksPerSecond": 8.686533426251405,
+            "callbackP95Ms": 33.399999999999636,
+            "calibration": [
+              6.600000000093132,
+              8
+            ]
+          }
+        },
+        {
+          "original": {
+            "ticksPerSecond": 5.644791398805398,
+            "callbackP95Ms": 33.399999999999636,
+            "calibration": [
+              7.2999999998137355,
+              6.600000000093132
+            ]
+          },
+          "candidate": {
+            "ticksPerSecond": 10.666667165618781,
+            "callbackP95Ms": 33.29999999999927,
+            "calibration": [
+              6.7999999998137355,
+              6.899999999906868
+            ]
+          }
+        },
+        {
+          "original": {
+            "ticksPerSecond": 7.5109501647411845,
+            "callbackP95Ms": 16.80000000000109,
+            "calibration": [
+              6.600000000093132,
+              7.600000000093132
+            ]
+          },
+          "candidate": {
+            "ticksPerSecond": 11.220397085991104,
+            "callbackP95Ms": 33.30000000000018,
+            "calibration": [
+              6.899999999906868,
+              6.699999999720603
+            ]
+          }
+        }
+      ],
+      "smaller": {
+        "original": {
+          "actors": 256,
+          "ticksPerSecond": 25.77803020280882,
+          "callbackP95Ms": 33.400000000000546,
+          "finite": true
+        },
+        "candidate": {
+          "actors": 256,
+          "ticksPerSecond": 16.42830484041993,
+          "callbackP95Ms": 49.899999999999636,
+          "finite": true
+        }
+      }
+    },
+    {
+      "change": "Credit-driven worker and fleet-size selection",
+      "originalBuild": "8f818a75b49333f8d47d1d72ab64b4b7eb57fdb2de100e176c0a372a1e288f10",
+      "candidateBuild": "d004ae382e74ac1692c8d008dbf7f7f0698583386538d40e5d2dbbcee584816a",
+      "originalMedianTicksPerSecond": 8.102846494789695,
+      "candidateMedianTicksPerSecond": 9.011388893696132,
+      "calibrationSpread": 0.17647058826751982,
+      "timingUsable": true,
+      "pairs": [
+        {
+          "original": {
+            "ticksPerSecond": 8.48118442246211,
+            "callbackP95Ms": 33.29999999999927,
+            "calibration": [
+              6.5,
+              6.399999999906868
+            ]
+          },
+          "candidate": {
+            "ticksPerSecond": 9.011388893696132,
+            "callbackP95Ms": 33.399999999999636,
+            "calibration": [
+              6.5,
+              6.899999999906868
+            ]
+          }
+        },
+        {
+          "original": {
+            "ticksPerSecond": 5.912572142439215,
+            "callbackP95Ms": 33.399999999999636,
+            "calibration": [
+              7,
+              6.2999999998137355
+            ]
+          },
+          "candidate": {
+            "ticksPerSecond": 8.949616461234156,
+            "callbackP95Ms": 33.399999999999636,
+            "calibration": [
+              6.7999999998137355,
+              6.7999999998137355
+            ]
+          }
+        },
+        {
+          "original": {
+            "ticksPerSecond": 8.91442346509535,
+            "callbackP95Ms": 33.399999999999636,
+            "calibration": [
+              6.600000000093132,
+              7.5
+            ]
+          },
+          "candidate": {
+            "ticksPerSecond": 8.841543281780446,
+            "callbackP95Ms": 33.399999999999636,
+            "calibration": [
+              6.899999999906868,
+              6.7999999998137355
+            ]
+          }
+        },
+        {
+          "original": {
+            "ticksPerSecond": 8.102846494789695,
+            "callbackP95Ms": 16.80000000000109,
+            "calibration": [
+              6.7999999998137355,
+              6.5
+            ]
+          },
+          "candidate": {
+            "ticksPerSecond": 9.844146419577173,
+            "callbackP95Ms": 50,
+            "calibration": [
+              6.7000000001862645,
+              6.600000000093132
+            ]
+          }
+        },
+        {
+          "original": {
+            "ticksPerSecond": 6.037040398464016,
+            "callbackP95Ms": 33.399999999999636,
+            "calibration": [
+              6.5,
+              6.800000000279397
+            ]
+          },
+          "candidate": {
+            "ticksPerSecond": 9.032675771035596,
+            "callbackP95Ms": 33.399999999999636,
+            "calibration": [
+              6.899999999906868,
+              6.399999999906868
+            ]
+          }
+        }
+      ],
+      "smaller": [
+        {
+          "original": {
+            "actors": 256,
+            "ticksPerSecond": 26.8965590484817,
+            "callbackP95Ms": 33.400000000000546,
+            "finite": true
+          },
+          "candidate": {
+            "actors": 256,
+            "ticksPerSecond": 28.611595864543816,
+            "callbackP95Ms": 49.899999999999636,
+            "finite": true
+          }
+        },
+        {
+          "candidate": {
+            "actors": 256,
+            "ticksPerSecond": 18.823040273816982,
+            "callbackP95Ms": 33.400000000000546,
+            "finite": true
+          },
+          "original": {
+            "actors": 256,
+            "ticksPerSecond": 24.377339469221937,
+            "callbackP95Ms": 33.40000000000009,
+            "finite": true
+          }
+        },
+        {
+          "original": {
+            "actors": 256,
+            "ticksPerSecond": 24.424981820240802,
+            "callbackP95Ms": 33.400000000000546,
+            "finite": true
+          },
+          "candidate": {
+            "actors": 256,
+            "ticksPerSecond": 27.215335430974957,
+            "callbackP95Ms": 33.400000000001455,
+            "finite": true
+          }
+        }
+      ]
+    },
+    {
+      "change": "World clip rejected after the smaller-battle pixel comparison",
+      "originalBuild": "8f818a75b49333f8d47d1d72ab64b4b7eb57fdb2de100e176c0a372a1e288f10",
+      "candidateBuild": "a52103f65628a417acf0aea6233c8d6ad742a5fb3b3faeb0034eaa4d0baacb31",
+      "originalMedianTicksPerSecond": 8.154775901292613,
+      "candidateMedianTicksPerSecond": 9.48809139925631,
+      "calibrationSpread": 0.9090909090139403,
+      "timingUsable": false,
+      "pairs": [
+        {
+          "original": {
+            "ticksPerSecond": 8.141248918759642,
+            "callbackP95Ms": 33.20000000000073,
+            "calibration": [
+              6.7999999998137355,
+              6.2999999998137355
+            ]
+          },
+          "candidate": {
+            "ticksPerSecond": 9.734892928871597,
+            "callbackP95Ms": 33.5,
+            "calibration": [
+              7.1000000005587935,
+              6.300000000745058
+            ]
+          }
+        },
+        {
+          "original": {
+            "ticksPerSecond": 9.119157756378153,
+            "callbackP95Ms": 33.29999999999927,
+            "calibration": [
+              6.7000000001862645,
+              6.6000000005587935
+            ]
+          },
+          "candidate": {
+            "ticksPerSecond": 8.766948912443546,
+            "callbackP95Ms": 33.30000000000018,
+            "calibration": [
+              10.600000000558794,
+              6.7000000001862645
+            ]
+          }
+        },
+        {
+          "original": {
+            "ticksPerSecond": 9.022250418711781,
+            "callbackP95Ms": 16.80000000000109,
+            "calibration": [
+              6.2999999998137355,
+              6.2999999998137355
+            ]
+          },
+          "candidate": {
+            "ticksPerSecond": 9.48809139925631,
+            "callbackP95Ms": 33.30000000000018,
+            "calibration": [
+              6.5,
+              6.699999999254942
+            ]
+          }
+        },
+        {
+          "original": {
+            "ticksPerSecond": 8.12731765988639,
+            "callbackP95Ms": 16.800000000000182,
+            "calibration": [
+              6.2999999998137355,
+              6.5
+            ]
+          },
+          "candidate": {
+            "ticksPerSecond": 8.391900477511559,
+            "callbackP95Ms": 33.30000000000018,
+            "calibration": [
+              12.200000000186265,
+              6.2999999998137355
+            ]
+          }
+        },
+        {
+          "original": {
+            "ticksPerSecond": 8.154775901292613,
+            "callbackP95Ms": 33.30000000000018,
+            "calibration": [
+              6.2000000001862645,
+              7.2999999998137355
+            ]
+          },
+          "candidate": {
+            "ticksPerSecond": 12.038853135189434,
+            "callbackP95Ms": 33.30000000000109,
+            "calibration": [
+              6.400000000372529,
+              6.800000000745058
+            ]
+          }
+        }
+      ],
+      "smaller": [
+        {
+          "original": {
+            "actors": 256,
+            "ticksPerSecond": 18.205535001941175,
+            "callbackP95Ms": 49.900000000001455,
+            "finite": true
+          },
+          "candidate": {
+            "actors": 256,
+            "ticksPerSecond": 15.882992004878872,
+            "callbackP95Ms": 50,
+            "finite": true
+          }
+        },
+        {
+          "candidate": {
+            "actors": 256,
+            "ticksPerSecond": 25.21906232148121,
+            "callbackP95Ms": 33.40000000000009,
+            "finite": true
+          },
+          "original": {
+            "actors": 256,
+            "ticksPerSecond": 28.353157513979674,
+            "callbackP95Ms": 33.400000000001455,
+            "finite": true
+          }
+        },
+        {
+          "original": {
+            "actors": 256,
+            "ticksPerSecond": 17.012823567109002,
+            "callbackP95Ms": 33.400000000001455,
+            "finite": true
+          },
+          "candidate": {
+            "actors": 256,
+            "ticksPerSecond": 27.622142949786628,
+            "callbackP95Ms": 50,
+            "finite": true
+          }
+        }
+      ]
+    }
+  ],
+  "finalComparison": {
+    "originalBuild": "8f818a75b49333f8d47d1d72ab64b4b7eb57fdb2de100e176c0a372a1e288f10",
+    "candidateBuild": "2209cfba13cba2ff7da340cbe813a18c9307285ef1227854482a66f7d11fc2c6",
+    "originalMedianTicksPerSecond": 7.042022863883149,
+    "candidateMedianTicksPerSecond": 11.510242881715774,
+    "calibrationSpread": 0.17647058826751982,
+    "timingUsable": true,
+    "pairs": [
+      {
+        "original": {
+          "ticksPerSecond": 5.196110923244704,
+          "callbackP95Ms": 33.399999999999636,
+          "calibration": [
+            6.5,
+            7.1000000005587935
+          ]
+        },
+        "candidate": {
+          "ticksPerSecond": 11.510242881715774,
+          "callbackP95Ms": 33.399999999999636,
+          "calibration": [
+            6.6000000005587935,
+            7
+          ]
+        }
+      },
+      {
+        "original": {
+          "ticksPerSecond": 7.592092618108595,
+          "callbackP95Ms": 16.800000000000182,
+          "calibration": [
+            6.8999999994412065,
+            6.400000000372529
+          ]
+        },
+        "candidate": {
+          "ticksPerSecond": 12.052555754947278,
+          "callbackP95Ms": 33.30000000000109,
+          "calibration": [
+            6.599999999627471,
+            7
+          ]
+        }
+      },
+      {
+        "original": {
+          "ticksPerSecond": 5.790609021853831,
+          "callbackP95Ms": 33.399999999999636,
+          "calibration": [
+            6.900000000372529,
+            6.2999999998137355
+          ]
+        },
+        "candidate": {
+          "ticksPerSecond": 11.297291064925648,
+          "callbackP95Ms": 16.80000000000109,
+          "calibration": [
+            6.5,
+            6.7999999998137355
+          ]
+        }
+      },
+      {
+        "original": {
+          "ticksPerSecond": 8.154209687611852,
+          "callbackP95Ms": 16.799999999999272,
+          "calibration": [
+            7.5,
+            6.8999999994412065
+          ]
+        },
+        "candidate": {
+          "ticksPerSecond": 11.009431023937703,
+          "callbackP95Ms": 33.399999999999636,
+          "calibration": [
+            6.7000000001862645,
+            6.699999999254942
+          ]
+        }
+      },
+      {
+        "original": {
+          "ticksPerSecond": 7.042022863883149,
+          "callbackP95Ms": 33.399999999999636,
+          "calibration": [
+            6.2999999998137355,
+            6.599999999627471
+          ]
+        },
+        "candidate": {
+          "ticksPerSecond": 11.946343976023579,
+          "callbackP95Ms": 33.399999999999636,
+          "calibration": [
+            6.900000000372529,
+            6.900000000372529
+          ]
+        }
+      }
+    ],
+    "smaller": [
+      {
+        "original": {
+          "actors": 256,
+          "ticksPerSecond": 18.377867265957846,
+          "callbackP95Ms": 50,
+          "finite": true
+        },
+        "candidate": {
+          "actors": 256,
+          "ticksPerSecond": 27.3482696989108,
+          "callbackP95Ms": 50,
+          "finite": true
+        }
+      },
+      {
+        "candidate": {
+          "actors": 256,
+          "ticksPerSecond": 25.568589901772707,
+          "callbackP95Ms": 33.400000000001455,
+          "finite": true
+        },
+        "original": {
+          "actors": 256,
+          "ticksPerSecond": 15.972162080689941,
+          "callbackP95Ms": 50,
+          "finite": true
+        }
+      },
+      {
+        "original": {
+          "actors": 256,
+          "ticksPerSecond": 21.04676409931522,
+          "callbackP95Ms": 50,
+          "finite": true
+        },
+        "candidate": {
+          "actors": 256,
+          "ticksPerSecond": 20.570106276742415,
+          "callbackP95Ms": 50,
+          "finite": true
+        }
+      }
+    ]
+  },
+  "trace": {
+    "seconds": 10.224669924000002,
+    "committedTicksPerSecond": 8.215424128541285,
+    "simulationRate": 0.13692373547568806,
+    "callbackIntervalMs": {
+      "count": 513,
+      "median": 16.699999999999818,
+      "p95": 33.399999999999636,
+      "p99": 50.100000000000364,
+      "max": 116.69999999999982,
+      "total": 10233.000000000004,
+      "missedBudgets": 102
+    },
+    "mainCallbackWorkMs": {
+      "count": 514,
+      "median": 2.8999999994412065,
+      "p95": 8.300000000745058,
+      "p99": 14.299999999813735,
+      "max": 24.09999999962747,
+      "total": 1844.6000000052154,
+      "missedBudgets": 3
+    },
+    "presentedIntervalMs": {
+      "count": 520,
+      "median": 17.08199999947101,
+      "p95": 32.13800000026822,
+      "p99": 54.61199999973178,
+      "max": 115.17399999964982,
+      "total": 10345.850999999791,
+      "missedBudgets": 292
+    },
+    "frameTarget": {
+      "fps": 30,
+      "p95BudgetMs": 33.333333333333336,
+      "callbackBudgetPass": false,
+      "presentedBudgetPass": true,
+      "samplingComplete": true,
+      "simulationBudgetPass": false,
+      "nativeCanvasPass": true,
+      "completeFrameBudgetPass": false
+    },
+    "publicationLagUpperBoundTicks": [
+      1
+    ]
+  },
+  "referenceHardwareQualified": false,
+  "parity": {
+    "checkpoints": [
+      {
+        "tick": 0,
+        "original": {
+          "resolution": [
+            1920,
+            1080,
+            1
+          ],
+          "tick": 0,
+          "save": "f052ad99389f4d142db34d8e678a04a5cc7a3616db6ec735cbe7f10df905f9c1",
+          "rng": 1170957756,
+          "designs": [
+            [
+              "0:blocks-fd962b2d128d7c91",
+              1
+            ],
+            [
+              "0:blocks-d2fc5202284bcd9c",
+              1
+            ],
+            [
+              "0:blocks-45c19abe8ce2135c",
+              1
+            ],
+            [
+              "0:blocks-96bfdc076f42af25",
+              1
+            ],
+            [
+              "1:blocks-fe3865ba4a77cd40",
+              1
+            ],
+            [
+              "1:blocks-007de6197cc4b27b",
+              1
+            ],
+            [
+              "1:blocks-e26f5989b51aa403",
+              1
+            ],
+            [
+              "1:blocks-3f7ba6051ab43cc1",
+              1
+            ]
+          ],
+          "rounds": 0,
+          "wrecks": 0,
+          "damaged": 0,
+          "pixels": [
+            "7a8c0ffbaba36ab781f4b960cfdad126f945df19f22ddde9b0e0f5a92cdb5ce4",
+            "7a8c0ffbaba36ab781f4b960cfdad126f945df19f22ddde9b0e0f5a92cdb5ce4",
+            "7a8c0ffbaba36ab781f4b960cfdad126f945df19f22ddde9b0e0f5a92cdb5ce4"
+          ]
+        },
+        "candidate": {
+          "resolution": [
+            1920,
+            1080,
+            1
+          ],
+          "tick": 0,
+          "save": "f052ad99389f4d142db34d8e678a04a5cc7a3616db6ec735cbe7f10df905f9c1",
+          "rng": 1170957756,
+          "designs": [
+            [
+              "0:blocks-fd962b2d128d7c91",
+              1
+            ],
+            [
+              "0:blocks-d2fc5202284bcd9c",
+              1
+            ],
+            [
+              "0:blocks-45c19abe8ce2135c",
+              1
+            ],
+            [
+              "0:blocks-96bfdc076f42af25",
+              1
+            ],
+            [
+              "1:blocks-fe3865ba4a77cd40",
+              1
+            ],
+            [
+              "1:blocks-007de6197cc4b27b",
+              1
+            ],
+            [
+              "1:blocks-e26f5989b51aa403",
+              1
+            ],
+            [
+              "1:blocks-3f7ba6051ab43cc1",
+              1
+            ]
+          ],
+          "rounds": 0,
+          "wrecks": 0,
+          "damaged": 0,
+          "pixels": [
+            "7a8c0ffbaba36ab781f4b960cfdad126f945df19f22ddde9b0e0f5a92cdb5ce4",
+            "7a8c0ffbaba36ab781f4b960cfdad126f945df19f22ddde9b0e0f5a92cdb5ce4",
+            "7a8c0ffbaba36ab781f4b960cfdad126f945df19f22ddde9b0e0f5a92cdb5ce4"
+          ]
+        }
+      },
+      {
+        "tick": 60,
+        "original": {
+          "resolution": [
+            1920,
+            1080,
+            1
+          ],
+          "tick": 60,
+          "save": "b482c3bc98394275ebdb094efaa4dcf2e6960b5a0ada21d7f219467d3be459a6",
+          "rng": 554680696,
+          "designs": [
+            [
+              "0:blocks-fd962b2d128d7c91",
+              1
+            ],
+            [
+              "0:blocks-d2fc5202284bcd9c",
+              1
+            ],
+            [
+              "0:blocks-45c19abe8ce2135c",
+              1
+            ],
+            [
+              "0:blocks-96bfdc076f42af25",
+              1
+            ],
+            [
+              "1:blocks-fe3865ba4a77cd40",
+              1
+            ],
+            [
+              "1:blocks-007de6197cc4b27b",
+              1
+            ],
+            [
+              "1:blocks-e26f5989b51aa403",
+              1
+            ],
+            [
+              "1:blocks-3f7ba6051ab43cc1",
+              1
+            ]
+          ],
+          "rounds": 347,
+          "wrecks": 0,
+          "damaged": 0,
+          "pixels": [
+            "2d77a3987b4114d3b0ca8d6e3962fc71bfb435fe540e48988fdd23a99f2a9e46",
+            "7b655852ef7f0793e1d010ce0097b7d5324cf3b647a7001ecc715f4c434ce421",
+            "3084ca41735ac1060fc949a158facc25c9fb0fb64250f07d6c54dd032db84916"
+          ]
+        },
+        "candidate": {
+          "resolution": [
+            1920,
+            1080,
+            1
+          ],
+          "tick": 60,
+          "save": "b482c3bc98394275ebdb094efaa4dcf2e6960b5a0ada21d7f219467d3be459a6",
+          "rng": 554680696,
+          "designs": [
+            [
+              "0:blocks-fd962b2d128d7c91",
+              1
+            ],
+            [
+              "0:blocks-d2fc5202284bcd9c",
+              1
+            ],
+            [
+              "0:blocks-45c19abe8ce2135c",
+              1
+            ],
+            [
+              "0:blocks-96bfdc076f42af25",
+              1
+            ],
+            [
+              "1:blocks-fe3865ba4a77cd40",
+              1
+            ],
+            [
+              "1:blocks-007de6197cc4b27b",
+              1
+            ],
+            [
+              "1:blocks-e26f5989b51aa403",
+              1
+            ],
+            [
+              "1:blocks-3f7ba6051ab43cc1",
+              1
+            ]
+          ],
+          "rounds": 347,
+          "wrecks": 0,
+          "damaged": 0,
+          "pixels": [
+            "2d77a3987b4114d3b0ca8d6e3962fc71bfb435fe540e48988fdd23a99f2a9e46",
+            "7b655852ef7f0793e1d010ce0097b7d5324cf3b647a7001ecc715f4c434ce421",
+            "3084ca41735ac1060fc949a158facc25c9fb0fb64250f07d6c54dd032db84916"
+          ]
+        }
+      },
+      {
+        "tick": 120,
+        "original": {
+          "resolution": [
+            1920,
+            1080,
+            1
+          ],
+          "tick": 120,
+          "save": "5914cfff524845d43bb50057c87054b3a195a57cc6791c688948078dc386f3c8",
+          "rng": 1623721252,
+          "designs": [
+            [
+              "0:blocks-fd962b2d128d7c91",
+              1
+            ],
+            [
+              "0:blocks-d2fc5202284bcd9c",
+              1
+            ],
+            [
+              "0:blocks-45c19abe8ce2135c",
+              1
+            ],
+            [
+              "0:blocks-96bfdc076f42af25",
+              1
+            ],
+            [
+              "1:blocks-fe3865ba4a77cd40",
+              1
+            ],
+            [
+              "1:blocks-007de6197cc4b27b",
+              1
+            ],
+            [
+              "1:blocks-e26f5989b51aa403",
+              1
+            ],
+            [
+              "1:blocks-3f7ba6051ab43cc1",
+              1
+            ]
+          ],
+          "rounds": 280,
+          "wrecks": 0,
+          "damaged": 10,
+          "pixels": [
+            "efe9136cbbd3e65aa678a68a657bd06a50f779b9d06528306b0c3ad95893b901",
+            "f002995acb5e23ae8a79313a46ded47395a63f9d5345b1d14f1c2ef2bcdb73c1",
+            "2902ab8250f4b09f4611601f8a71b01b87cab85b0f19dc36f6d1bd9eb43360f8"
+          ]
+        },
+        "candidate": {
+          "resolution": [
+            1920,
+            1080,
+            1
+          ],
+          "tick": 120,
+          "save": "5914cfff524845d43bb50057c87054b3a195a57cc6791c688948078dc386f3c8",
+          "rng": 1623721252,
+          "designs": [
+            [
+              "0:blocks-fd962b2d128d7c91",
+              1
+            ],
+            [
+              "0:blocks-d2fc5202284bcd9c",
+              1
+            ],
+            [
+              "0:blocks-45c19abe8ce2135c",
+              1
+            ],
+            [
+              "0:blocks-96bfdc076f42af25",
+              1
+            ],
+            [
+              "1:blocks-fe3865ba4a77cd40",
+              1
+            ],
+            [
+              "1:blocks-007de6197cc4b27b",
+              1
+            ],
+            [
+              "1:blocks-e26f5989b51aa403",
+              1
+            ],
+            [
+              "1:blocks-3f7ba6051ab43cc1",
+              1
+            ]
+          ],
+          "rounds": 280,
+          "wrecks": 0,
+          "damaged": 10,
+          "pixels": [
+            "efe9136cbbd3e65aa678a68a657bd06a50f779b9d06528306b0c3ad95893b901",
+            "f002995acb5e23ae8a79313a46ded47395a63f9d5345b1d14f1c2ef2bcdb73c1",
+            "2902ab8250f4b09f4611601f8a71b01b87cab85b0f19dc36f6d1bd9eb43360f8"
+          ]
+        }
+      },
+      {
+        "tick": 600,
+        "original": {
+          "resolution": [
+            1920,
+            1080,
+            1
+          ],
+          "tick": 600,
+          "save": "7d8fa25b5dff393823a01b980128c1e073b7ab73996169a907a63d1dc5417669",
+          "rng": 83933304,
+          "designs": [
+            [
+              "0:blocks-fd962b2d128d7c91",
+              1
+            ],
+            [
+              "0:blocks-d2fc5202284bcd9c",
+              1
+            ],
+            [
+              "0:blocks-45c19abe8ce2135c",
+              1
+            ],
+            [
+              "0:blocks-96bfdc076f42af25",
+              1
+            ],
+            [
+              "1:blocks-fe3865ba4a77cd40",
+              1
+            ],
+            [
+              "1:blocks-007de6197cc4b27b",
+              1
+            ],
+            [
+              "1:blocks-e26f5989b51aa403",
+              1
+            ],
+            [
+              "1:blocks-3f7ba6051ab43cc1",
+              1
+            ]
+          ],
+          "rounds": 195,
+          "wrecks": 14,
+          "damaged": 46,
+          "pixels": [
+            "fe98f8ebffc288abe756e4f9dd536a4a0dab56c879bf6339d872553b132846f1",
+            "42e48201c82879a5f3c5c49ae1b39c947888ead610dee2be913fe4ead5d7a689",
+            "8176ba7da60dc20297b9a25eeee0ffef8e8041a86a7244cd3f09a83031b94fc7"
+          ]
+        },
+        "candidate": {
+          "resolution": [
+            1920,
+            1080,
+            1
+          ],
+          "tick": 600,
+          "save": "7d8fa25b5dff393823a01b980128c1e073b7ab73996169a907a63d1dc5417669",
+          "rng": 83933304,
+          "designs": [
+            [
+              "0:blocks-fd962b2d128d7c91",
+              1
+            ],
+            [
+              "0:blocks-d2fc5202284bcd9c",
+              1
+            ],
+            [
+              "0:blocks-45c19abe8ce2135c",
+              1
+            ],
+            [
+              "0:blocks-96bfdc076f42af25",
+              1
+            ],
+            [
+              "1:blocks-fe3865ba4a77cd40",
+              1
+            ],
+            [
+              "1:blocks-007de6197cc4b27b",
+              1
+            ],
+            [
+              "1:blocks-e26f5989b51aa403",
+              1
+            ],
+            [
+              "1:blocks-3f7ba6051ab43cc1",
+              1
+            ]
+          ],
+          "rounds": 195,
+          "wrecks": 14,
+          "damaged": 46,
+          "pixels": [
+            "fe98f8ebffc288abe756e4f9dd536a4a0dab56c879bf6339d872553b132846f1",
+            "42e48201c82879a5f3c5c49ae1b39c947888ead610dee2be913fe4ead5d7a689",
+            "8176ba7da60dc20297b9a25eeee0ffef8e8041a86a7244cd3f09a83031b94fc7"
+          ]
+        }
+      }
+    ],
+    "smaller": {
+      "size": 256,
+      "original": {
+        "resolution": [
+          1920,
+          1080,
+          1
+        ],
+        "tick": 120,
+        "save": "cefc017373e6ba8a65a1d49841221722ad322326e38347455b9db6f2f69fe6bb",
+        "rng": 2345289884,
+        "designs": [
+          [
+            "0:blocks-fd962b2d128d7c91",
+            1
+          ],
+          [
+            "0:blocks-d2fc5202284bcd9c",
+            1
+          ],
+          [
+            "0:blocks-45c19abe8ce2135c",
+            1
+          ],
+          [
+            "0:blocks-96bfdc076f42af25",
+            1
+          ],
+          [
+            "1:blocks-fe3865ba4a77cd40",
+            1
+          ],
+          [
+            "1:blocks-007de6197cc4b27b",
+            1
+          ],
+          [
+            "1:blocks-e26f5989b51aa403",
+            1
+          ],
+          [
+            "1:blocks-3f7ba6051ab43cc1",
+            1
+          ]
+        ],
+        "rounds": 475,
+        "wrecks": 0,
+        "damaged": 41,
+        "pixels": [
+          "bc7c9a19b9e88d7b2edd22855c89a10831bc1435e7b73fe60da2cf7cf5745aa4",
+          "21599280ab5d2d55e1ec7cd853e3fa5171a7e261fac23ae6534512b224331d57",
+          "d0bd7e8b96451418baaf4922b2feed42f0ac9bc2a1fa27b69671853ff35022d9"
+        ]
+      },
+      "candidate": {
+        "resolution": [
+          1920,
+          1080,
+          1
+        ],
+        "tick": 120,
+        "save": "cefc017373e6ba8a65a1d49841221722ad322326e38347455b9db6f2f69fe6bb",
+        "rng": 2345289884,
+        "designs": [
+          [
+            "0:blocks-fd962b2d128d7c91",
+            1
+          ],
+          [
+            "0:blocks-d2fc5202284bcd9c",
+            1
+          ],
+          [
+            "0:blocks-45c19abe8ce2135c",
+            1
+          ],
+          [
+            "0:blocks-96bfdc076f42af25",
+            1
+          ],
+          [
+            "1:blocks-fe3865ba4a77cd40",
+            1
+          ],
+          [
+            "1:blocks-007de6197cc4b27b",
+            1
+          ],
+          [
+            "1:blocks-e26f5989b51aa403",
+            1
+          ],
+          [
+            "1:blocks-3f7ba6051ab43cc1",
+            1
+          ]
+        ],
+        "rounds": 475,
+        "wrecks": 0,
+        "damaged": 41,
+        "pixels": [
+          "bc7c9a19b9e88d7b2edd22855c89a10831bc1435e7b73fe60da2cf7cf5745aa4",
+          "21599280ab5d2d55e1ec7cd853e3fa5171a7e261fac23ae6534512b224331d57",
+          "d0bd7e8b96451418baaf4922b2feed42f0ac9bc2a1fa27b69671853ff35022d9"
+        ]
+      }
+    },
+    "normalLaunch": {
+      "worker": true,
+      "pausedTick": 5,
+      "steppedTick": 6
+    },
+    "complete": true
+  },
+  "lateTrace": {
+    "start": {
+      "tick": 600,
+      "alive": 1024,
+      "damaged": 46,
+      "wrecks": 14,
+      "rounds": 195
+    },
+    "end": {
+      "tick": 707,
+      "alive": 1022,
+      "damaged": 76,
+      "wrecks": 10,
+      "rounds": 184
+    },
+    "seconds": 10.165047960000004,
+    "committedTicksPerSecond": 10.526266124965726,
+    "simulationRate": 0.17543776874943748,
+    "callbackIntervalMs": {
+      "count": 432,
+      "median": 16.700000000000728,
+      "p95": 50.099999999998545,
+      "p99": 83.39999999999782,
+      "max": 133.29999999999927,
+      "total": 10166.299999999996,
+      "missedBudgets": 122
+    },
+    "mainCallbackWorkMs": {
+      "count": 433,
+      "median": 3.7000000001862645,
+      "p95": 14.5,
+      "p99": 32.200000000186265,
+      "max": 65,
+      "total": 2356.800000000745,
+      "missedBudgets": 18
+    },
+    "presentedIntervalMs": {
+      "count": 436,
+      "median": 18.536000000312924,
+      "p95": 56.1019999999553,
+      "p99": 80.8519999999553,
+      "max": 109.50100000016391,
+      "total": 10229.340000000782,
+      "missedBudgets": 283
+    },
+    "frameTarget": {
+      "fps": 30,
+      "p95BudgetMs": 33.333333333333336,
+      "callbackBudgetPass": false,
+      "presentedBudgetPass": false,
+      "samplingComplete": true,
+      "simulationBudgetPass": false,
+      "nativeCanvasPass": true,
+      "completeFrameBudgetPass": false
+    },
+    "publicationLagUpperBoundTicks": [
+      1
+    ]
+  }
+}
