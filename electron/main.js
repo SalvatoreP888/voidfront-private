@@ -4,11 +4,12 @@
 //
 // Security posture (Electron security guidance):
 //   contextIsolation ON, sandbox ON, nodeIntegration OFF, remote OFF,
-//   navigation restricted to the bundled game, no --no-sandbox shortcut.
+//   navigation restricted to the bundled game, no --no-sandbox shortcut,
+//   renderer permission checks/requests and device permissions all denied.
 'use strict';
 const path = require('node:path');
 const { URL, pathToFileURL } = require('node:url');
-const { app, BrowserWindow, shell } = require('electron');
+const { app, BrowserWindow, shell, session } = require('electron');
 
 // Absolute allow-list: only the bundled game may load in app windows.
 const GAME_FILE = app.isPackaged
@@ -93,6 +94,13 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  // The renderer is a self-contained game: it never needs camera, microphone,
+  // notifications, USB/HID/serial, or any other permission or device grant.
+  const ses = session.defaultSession;
+  ses.setPermissionRequestHandler((_webContents, _permission, callback) => callback(false));
+  ses.setPermissionCheckHandler(() => false);
+  if (typeof ses.setDevicePermissionHandler === 'function') ses.setDevicePermissionHandler(() => false);
+
   createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
