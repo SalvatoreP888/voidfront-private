@@ -1,8 +1,22 @@
 # Voidfront current status
 
-Updated 2026-11-13. This is the current navigation/index document. Source
+Updated 2026-11-26. This is the current navigation/index document. Source
 capabilities below are verified against the present modules; completed test
 results belong to the pinned verification reports, not this overview.
+
+## Update 2026-11-26 — VF-095 and VF-087–VF-094
+
+VF-087 through VF-094 are merged: publication research, optional asset and
+projectile-visual presentation channels, prepared propulsion, an ordered
+spatial core extraction and a native headless host. They are opt-in and claim
+no speedup (timing calibrations failed; structural/ownership checks passed).
+See their dated verification documents and [VF-095](VF095_GRAND_ARMADA.md).
+
+The next qualification target is **30 FPS presented** (p95 frame interval
+<=33.333 ms) with **60 committed simulation ticks/s** at 30× on the reference
+Core i5-1135G7 / Iris Xe / 16 GB laptop; 60 FPS is the stretch goal. VF-095
+cloud software pairs moved Grand Armada committed ticks/s from 7.04 to 11.51
+in the opening 10 s, still short of real time; hardware remains unqualified.
 
 **Current update: Fleet Warfare.** Fresh format-3 battles use a canonical
 headless simulation in a dedicated Blob worker, ordered material damage,

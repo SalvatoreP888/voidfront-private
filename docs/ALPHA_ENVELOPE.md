@@ -4,7 +4,7 @@ Date: 2026-10-20. This envelope reports **measured** state only. Anything
 not measured below is a blocker, not a claim. Hardware: AMD Ryzen AI MAX+
 395 w/ Radeon 8060S (`amd/rdna-3`, non-fallback), Chrome/155.0.8059.80
 headless=new, 1280x800, DPR 1, `VF_HARDWARE=1`, seed 79321 throughout.
-Commit unknown (no git checkout in worktree; owner to fill at merge).
+Recorded in the repository at commit `53d39a0a6922a50d7c51bf4f9cb215b12e1d8bf1` (see VF069 record).
 Full proof: `docs/VF069_RESIDENT_VERIFICATION.md`.
 
 ## Verified on hardware (resident path graduated, VF-028/VF-029)
@@ -40,9 +40,10 @@ battery re-run. Full table: `docs/VF069_RESIDENT_VERIFICATION.md` §Step 10.
 
 ## Pre-existing knowns (unchanged)
 
-- Golden `tools/golden/rounds_cpu.json` is STALE pre-existing
-  (`5b9d259f…` vs `a80212f3…`); re-capture needs owner approval. The gate
-  used instead is OFF-vs-ON agreement + ordered + no drops (per-step evidence).
+- Golden status: superseded — the 2026-10-24 owner-approved re-baselines are
+  recorded in CHANGELOG; current V3 goldens are maintained and the frozen
+  historical dataset remains `tools/golden/rounds_cpu_vf048.json`. See
+  `CONTRIBUTING.md` for the current rule.
 - SwiftShader-era VF-033 claims below are superseded by the hardware numbers
   above wherever they overlap.
 
@@ -58,7 +59,7 @@ battery re-run. Full table: `docs/VF069_RESIDENT_VERIFICATION.md` §Step 10.
 
 ## Still not verified (alpha blockers)
 
-- [ ] **Save/load round-trip** (needs VF-020 `SaveCodec`).
+- [x] **Save/load round-trip** — VF-020 `SaveCodec` shipped; covered by `tools/regress_save.mjs` and the versioned save suites.
 - [ ] **Packaged install/start/update test** (needs VF-032 + VF-031 parity).
 - [ ] **License choice + public-source checklist** (`LICENSE_DEFERRED.md`).
 

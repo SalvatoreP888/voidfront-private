@@ -21,9 +21,12 @@ factions/weapons/shields/voxel/wreck/production/refit/warp/manual/off-screen
 rules, ordered CPU iteration/RNG/spawn/shield order, no silent caps, no
 swap-remove of projectiles, no readback removal without consumer migration.
 
-The golden fingerprint (`tools/golden/rounds_cpu.json`,
-`a80212f3…4ca4d0`) must stay bit-identical. A change that alters it is a
-fidelity break until proven otherwise.
+Current V3 goldens live in `tools/golden/` (`rounds_cpu.json`,
+`rounds_seekers.json`, `rounds_ricochet.json`, `broadphase_order.json`) and are
+covered by `tools/golden_rounds.mjs` (double-run `--capture` agreement plus
+coverage floors) and `tools/regress_rounds.mjs`. Re-baselining requires owner
+approval, a CHANGELOG entry and a verification record. The frozen historical
+dataset `tools/golden/rounds_cpu_vf048.json` must stay bit-identical.
 
 ## Shared-file coordination
 

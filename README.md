@@ -28,18 +28,23 @@ requires 60 complete physical ticks per wall second at this viewing pace.
 
 Root folder map: `Voidfront_Ancients_Ascendant.html` is the game; `modular/`
 is the source; `tools/` holds the builder, harness and gates; `docs/` holds
-reference docs and dated verification records. Historical evidence bundles now
-ship as Release assets instead of tracked files.
+reference docs and dated verification records. Curated verification records and
+selected result JSON files are tracked under `docs/evidence/`; bulk historical
+performance evidence ships in the Release asset
+`perf-evidence-removed-2026-10-24.tar.gz` (see
+[archived evidence](docs/RELEASING.md#archived-evidence)).
 
-> **Status (2026-11-12):** private pre-release. Fleet Warfare's 1,024 ships at
-> real-time 60 Hz and 60 FPS goal remains **unqualified** on the reference
-> Core i5-1135G7 / Iris Xe / 16 GB laptop. A responsive renderer while simulation
-> falls behind does not pass. Performance evidence uses
-> **CPU/Canvas or software rendering (SwiftShader)**, and most suites still run
-> that way. Real hardware-GPU numbers now exist for one machine class
-> (`amd/rdna-3`, non-fallback) in `docs/VF069_RESIDENT_VERIFICATION.md` and
-> `docs/MOTION_PRESENTATION.md`; they qualify that device, not a release. Do not
-> quote FPS or battle-size support claims beyond `docs/ALPHA_ENVELOPE.md`. No open-source license has been chosen yet; see
+> **Status (2026-11-26, VF-095):** private pre-release. Fleet Warfare's 1,024 ships at
+> real-time 60 Hz remain **unqualified** on the reference Core i5-1135G7 / Iris Xe / 16 GB
+> laptop. The next gate is a **30 FPS presented frame** (p95 ≤33.333 ms) with 60 committed
+> ticks/s; 60 FPS is the stretch goal. VF-095 Grand Armada cloud software pairs improved
+> committed ticks/s from 7.04 to 11.51 (opening 10 s), still below 60 Hz, and did not
+> qualify hardware. Performance evidence uses **CPU/Canvas or software rendering
+> (SwiftShader)**, and most suites still run that way. Real hardware-GPU numbers exist for
+> one machine class (`amd/rdna-3`, non-fallback) in
+> `docs/VF069_RESIDENT_VERIFICATION.md` and `docs/MOTION_PRESENTATION.md`; they qualify
+> that device, not a release. See [VF-095](docs/VF095_GRAND_ARMADA.md). Do not quote FPS or
+> battle-size support claims beyond `docs/ALPHA_ENVELOPE.md`. No open-source license has been chosen yet; see
 > `LICENSE_DEFERRED.md` — **do not redistribute** until the owner picks one.
 
 Current implementation and qualification limits: [current status](docs/VF_STATUS.md).
@@ -144,7 +149,7 @@ mounted-thruster plumes accompany layered stereo combat audio and deep-space
 scenery. Living Fleets retains this presentation layer and adds versioned simulation.
 See [the earlier presentation verification](docs/CINEMATIC_UPDATE.md).
 
-**VF065 has completed required software qualification and remains in draft review.**
+**VF065 completed required software qualification and is merged.**
 Its five additional fleets, 40 authored ships and 20 mounted systems pass the
 core, smoke, compatibility and release checks, including two actual 15-minute
 2,000-ship soaks. The [verification record](docs/VF065_EXPANSION_VERIFICATION.md)
@@ -191,7 +196,7 @@ Older saved battles retain their original movement and presentation.
 See the [V3 faction guide](docs/V3_FACTIONS.md) and
 [component shipyard guide](docs/COMPONENT-SHIPYARD.md).
 
-The source exposes **25 factions on either side**, including mirror battles. Choose
+The source exposes **26 factions on either side**, including mirror battles. Choose
 them in **Command → Defender faction / Attacker faction**. Changing either
 faction starts a new battle.
 
@@ -409,8 +414,10 @@ manually started servers when done. The runner manages its own servers.
 
 Standalone gates add `VF_APP_PATH=Voidfront_Ancients_Ascendant.html`. Every
 shader, including the VF-023 impacts kernel, is embedded in that build, so it
-plays from any root, a `file://` double-click included; a wrong root still only
-surfaces as a timeout waiting for `vf()`.
+plays from any root when the browser permits direct `file://` navigation. The managed
+Chromium harness blocks direct `file://` navigation (see `docs/FLEET_WARFARE.md`);
+use the launcher or a localhost server there. A wrong root still only surfaces as
+a timeout waiting for `vf()`.
 
 Historical golden datasets are preserved; do not regenerate them to make a
 comparison pass. The old `a80212f3…4ca4d0` rounds fingerprint describes its frozen
