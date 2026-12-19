@@ -2,7 +2,11 @@
 export class Diagnostics {
  enabled=false;
  private readonly rings=new Map<string,{data:Float64Array;cursor:number;count:number;total:number}>();
- constructor(readonly capacity=4096){}
+ readonly capacity:number;
+ constructor(capacity=4096){
+  if(!Number.isSafeInteger(capacity)||capacity<1)throw Error('Diagnostics capacity must be a positive integer.');
+  this.capacity=capacity;
+ }
  enable(on=true){this.enabled=on;if(on)this.rings.clear();return on;}
  record(name:string,value:number){
   if(!this.enabled||!Number.isFinite(value))return;

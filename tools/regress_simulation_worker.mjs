@@ -25,5 +25,22 @@ try{
  const committed=await page.evaluate(async()=>{const w=__parityWorker,before=await w.capture(),[a,barrier,b]=await Promise.all([w.advance(1),w.barrier(),w.advance(1)]);vf().__test.step(2);return{before,a,barrier,b,status:await w.committed(),main:await vf().__v3.capture(),worker:await w.capture()};});
  assert.equal(committed.barrier.tick,committed.a.tick);assert.equal(committed.b.tick,committed.a.tick+1);assert.equal(committed.status.tick,committed.b.tick);assert.equal(committed.status.rng,committed.b.rng);assert.equal(committed.status.paused,true);assert.equal(serial(committed.main),serial(committed.worker));check('Lightweight barriers and committed queries acknowledge exact FIFO tick and RNG state');
  const rejected=await page.evaluate(async()=>{const before=await __parityWorker.capture(),invalid=structuredClone(before);invalid.globals.extras.player.rules.format=999;let rejected=false;try{await __parityWorker.load(invalid);}catch{rejected=true;}return{rejected,before,after:await __parityWorker.capture()};});assert(rejected.rejected);assert.equal(serial(rejected.before),serial(rejected.after));check('Invalid restore rejects atomically without poisoning the command queue');
+ const resumeScheduling=await page.evaluate(async()=>{
+  const w=__parityWorker;
+  await w.call('__studio.pause', false);
+  await w.call('play', true);
+  await new Promise(r=>setTimeout(r,180));
+  const runningTick=(await w.committed()).tick;
+  await w.call('__studio.pause', true);
+  await new Promise(r=>setTimeout(r,120));
+  const pausedTick=(await w.committed()).tick;
+  await w.call('__studio.pause', false);
+  await new Promise(r=>setTimeout(r,220));
+  const resumedTick=(await w.committed()).tick;
+  await w.call('play', false);
+  return{runningTick,pausedTick,resumedTick};
+ });
+ assert(resumeScheduling.resumedTick>resumeScheduling.pausedTick,'Generic pause/resume must reschedule the publication pump');
+ report.resumeScheduling=resumeScheduling;
  assert.equal(errors.length,0,JSON.stringify(errors));check('No browser errors');report.errors=errors;fs.writeFileSync(path.join(directory,'worker-parity.json'),JSON.stringify(report,null,2)+'\n');
 }finally{await browser.close();}

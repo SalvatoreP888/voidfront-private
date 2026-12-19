@@ -1,0 +1,10 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const contracts = fs.readFileSync('engine/contracts.ts', 'utf8');
+assert.match(contracts, /barrier\(\): Promise<ExecutionStatus>;/, 'EngineHost.barrier must expose full execution status');
+const host = fs.readFileSync('engine/host.ts', 'utf8');
+assert.match(host, /barrier:\s*\(\)=>rpc\.call\('barrier'\) as Promise<ExecutionStatus>/, 'host barrier cast must match contract');
+const diagnostics = fs.readFileSync('engine/diagnostics.ts', 'utf8');
+assert.match(diagnostics, /capacity must be a positive integer/, 'Diagnostics must reject invalid capacity');
+console.log('PASS engine contracts and diagnostics source contracts');

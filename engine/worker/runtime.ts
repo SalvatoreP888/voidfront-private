@@ -123,14 +123,19 @@ export function workerMain(port:WorkerPort=globalThis as unknown as WorkerPort,l
   if(method==='invariants'){const test=engine.api.__test;if(!record(test)||typeof test.invariants!=='function')throw Error('Missing physical diagnostics.');return Reflect.apply(test.invariants,test,[]);}
   if(method==='inspect'){const id=args[0];if(!Number.isSafeInteger(id))throw Error('Invalid inspection actor.');return{tick:engine.state().tick,id,systems:engine.inspect(id as number)};}
   if(method==='command'){
+   const wasPaused=engine.isPaused();
    engine.input(args[3]);const result=engine.invoke(args[0] as string,args[1] as unknown[],args[2] as number[]|undefined);
-   if(args[0]==='setSimulationSpeed'){waitingForCredit=false;debt=0;lastWall=performance.now();clearTimeout(timer);if(running)timer=setTimeout(pump,0);}return result;
+   if(args[0]==='setSimulationSpeed'){waitingForCredit=false;debt=0;lastWall=performance.now();clearTimeout(timer);if(running)timer=setTimeout(pump,0);}
+   else if(wasPaused!==engine.isPaused()){lastWall=performance.now();debt=0;waitingForCredit=false;clearTimeout(timer);if(running&&!engine.isPaused())timer=setTimeout(pump,0);}
+   return result;
   }
   if(method==='advance'){if(running)throw Error('Pause before manual stepping.');engine.step(args[0] as number);const state=engine.state();return{tick:state.tick,sim:state.sim,rng:engine.rng()};}
   if(method==='combatTrial'||method==='profile')return runDiagnostic(engine,method,args);
   if(method==='viewport'){engine.viewport(args[0] as {width:number;height:number});return true;}
   if(method==='dispose'){dispose();return true;}
-  return engine.call(method,args);
+  const wasPaused=engine.isPaused();const result=engine.call(method,args);
+  if(wasPaused!==engine.isPaused()){lastWall=performance.now();debt=0;waitingForCredit=false;clearTimeout(timer);if(running&&!engine.isPaused())timer=setTimeout(pump,0);}
+  return result;
  }
  port.onmessage=({data})=>{
   if(record(data)&&data.releaseVisual instanceof ArrayBuffer){if(transport==='projectile-visual-v1'||transport==='fleet-view-v1')(wire as ReturnType<typeof projectileVisualEncoder>)?.recycleVisual(data.releaseVisual,data.visualLease as import('../presentation/numeric-arena').ArenaRelease);return;}
