@@ -335,8 +335,12 @@ const nativeHost=[
   browser('native-host-view','tools/regress_worker_execution.mjs',{env:{VF_RULES_FORMAT:'3'}}),
   browser('native-host-portable','tools/regress_fleet_portable.mjs',{env:{VF_RULES_FORMAT:'3',VF_TEST_EXECUTION:'worker',VF_FLEET_TRANSPORT:'projectile-visual-v1'}})
 ];
+const ci = [...new Set([...core, ...engine, ...projectileVisuals, ...preparedPropulsion, ...spatialCore, ...nativeHost, ...performanceTools, ...compatibility, ...smoke])];
+// Suites intentionally kept out of automated profiles (manual/measurement-only);
+// populated from the orphan suite triage report.
+export const manualSuites = {};
 export const tests = Object.fromEntries(steps.map(step => [step.id, step]));
-export const profiles = {core, smoke, projectile, compatibility, engine, projectileVisuals, preparedPropulsion, spatialCore, nativeHost, performanceTools, release:[...new Set([...engine, ...projectileVisuals, ...preparedPropulsion, ...spatialCore, ...nativeHost, ...performanceTools, ...smoke, ...compatibility, ...releaseOther, ...releaseComparisons])]};
+export const profiles = {core, smoke, projectile, compatibility, engine, projectileVisuals, preparedPropulsion, spatialCore, nativeHost, performanceTools, ci, release:[...new Set([...ci, ...releaseOther, ...releaseComparisons])]};
 
 export function profileSteps(profile, {requireGpu = false} = {}) {
   if (!Object.hasOwn(profiles, profile)) throw new Error(`Unknown profile "${profile}"; choose ${Object.keys(profiles).join(', ')}`);

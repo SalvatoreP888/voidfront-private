@@ -189,7 +189,8 @@ export async function runProfile(profile, {env = process.env, stepId = null} = {
       console.log(`\nRUN ${step.id}: ${executable} ${step.args.join(' ')}`);
       const outcome = await runChild(executable, step.args, childEnv, logFile, child => {currentChild = child;});
       currentChild = null;
-      const historical = step.historicalAudit && outcome.code !== 0;
+      const strictHistorical = env.VF_STRICT_HISTORICAL === '1';
+      const historical = step.historicalAudit && outcome.code !== 0 && !strictHistorical;
       record.steps.push({id:step.id, executable, args:step.args, cwd:ROOT, settings, logFile, startedAt,
         endedAt:new Date().toISOString(), ...outcome, result:outcome.code === 0 ? 'passed' : historical ? 'historical-audit-failed' : 'failed'});
       fs.writeFileSync(path.join(directory, 'run.json'), JSON.stringify(record, null, 2) + '\n');
@@ -220,7 +221,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const args = process.argv.slice(2);
   const stepIndex = args.indexOf('--step');
   const stepId = stepIndex >= 0 ? args[stepIndex + 1] : null;
-  const valueArgs = args.filter((arg, index) => arg !== '--list' && arg !== '--step' && index !== stepIndex + 1);
+  const valueArgs = args.filter((arg, index) => arg !== '--list' && arg !== '--step' && (stepIndex < 0 || index !== stepIndex + 1));
   try {
     if (valueArgs.length > 1) throw new Error('Usage: run_tests.mjs [profile] [--list] [--step <id>]');
     if (stepIndex >= 0 && !stepId) throw new Error('--step needs a step id.');
