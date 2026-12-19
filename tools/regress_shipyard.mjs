@@ -1,13 +1,28 @@
 // Functional component-grid/editor/physical-damage/portable-save gates.
 // Uses the repository's existing browser harness; no browser dependencies added.
 import fs from 'node:fs';
+import assert from 'node:assert/strict';
 import {launchBrowser,openAppPage,gotoApp,waitAppReady,selectComputeBackend,selectRenderBackend,resolveBaseUrl,createReporter} from './harness.mjs';
 const {browser}=await launchBrowser(),{page,errors}=await openAppPage(browser),reporter=createReporter(),{check,summary,applyExit}=reporter;
 const evidence={label:'software CPU/Canvas; component assemblies',checks:[],errors};
 const record=(name,pass,detail)=>{check(name,pass,JSON.stringify(detail));evidence.checks.push({name,pass,detail});};
 try{
  await page.setViewport({width:1440,height:900});await gotoApp(page,new URL(process.env.VF_APP_PATH||'',resolveBaseUrl()).href);await waitAppReady(page);await selectComputeBackend(page,'cpu');await selectRenderBackend(page,'canvas');
- await page.evaluate(()=>vf().__test.pause(false));await page.click('#shipyardOpen');await page.waitForFunction('document.getElementById("shipyardDialog").open');
+ await page.evaluate(()=>vf().__test.pause(false));
+ const openSafety=await page.evaluate(()=>{
+  const g=vf(),ui=g.__shipyardUI,dialog=document.getElementById('shipyardDialog');
+  if(dialog.open)ui.close();
+  const pausedBefore=g.__test.state().paused;
+  let threw=false;
+  try{
+   ui.open({blueprint:{magic:'VF-SHIP',version:1,name:'Invalid test',faction:'aegis',shipClass:'frigate',width:4,height:4,parts:[]}});
+  }catch(error){threw=true;}
+  return{threw,pausedBefore,pausedAfter:g.__test.state().paused,open:dialog.open};
+ });
+ assert.equal(openSafety.threw,false,'Shipyard open handles an invalid blueprint without throwing');
+ assert.equal(openSafety.open,false,'Invalid blueprint must not open the dialog');
+ assert.equal(openSafety.pausedAfter,openSafety.pausedBefore,'Failed open must not leave the simulation paused');
+ await page.click('#shipyardOpen');await page.waitForFunction('document.getElementById("shipyardDialog").open');
  record('Editor pauses a running battle and presents a valid real assembly',await page.evaluate(()=>vf().__test.state().paused&&!document.getElementById('yardDeploy').disabled));
  await page.focus('#yardCanvas');await page.keyboard.press('ArrowRight');await page.keyboard.press('Space');
  record('Grid keyboard controls do not resume the paused battle',await page.evaluate(()=>vf().__test.state().paused));
