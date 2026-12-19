@@ -79,21 +79,21 @@ const cargo = (() => {
 // the documented record layout are proved before an artifact is produced from them.
 // Debug assertions are also the only place an integer overflow in a kernel would
 // speak up — the shipped release profile deliberately turns them off.
-execFileSync(cargo, ['test', '--manifest-path', path.join(root, 'rust/Cargo.toml')], {stdio: 'inherit'});
+execFileSync(cargo, ['test', '--locked', '--manifest-path', path.join(root, 'rust/Cargo.toml')], {stdio: 'inherit'});
 
-execFileSync(cargo, ['build', '--manifest-path', path.join(root, 'rust/Cargo.toml'), '-p', 'vf-wasm',
+execFileSync(cargo, ['build', '--locked', '--manifest-path', path.join(root, 'rust/Cargo.toml'), '-p', 'vf-wasm',
   '--target', 'wasm32-unknown-unknown', '--release'], {stdio: 'inherit'});
-execFileSync(cargo, ['build', '--manifest-path', path.join(root, 'rust/Cargo.toml'), '-p', 'vf-wasm-v2',
+execFileSync(cargo, ['build', '--locked', '--manifest-path', path.join(root, 'rust/Cargo.toml'), '-p', 'vf-wasm-v2',
   '--target', 'wasm32-unknown-unknown', '--release'], {stdio: 'inherit'});
-execFileSync(cargo, ['build', '--manifest-path', path.join(root, 'rust/Cargo.toml'), '-p', 'vf-wasm-drive',
+execFileSync(cargo, ['build', '--locked', '--manifest-path', path.join(root, 'rust/Cargo.toml'), '-p', 'vf-wasm-drive',
   '--target', 'wasm32-unknown-unknown', '--release'], {stdio: 'inherit'});
-execFileSync(cargo, ['build', '--manifest-path', path.join(root, 'rust/Cargo.toml'), '-p', 'vf-wasm-doctrine',
+execFileSync(cargo, ['build', '--locked', '--manifest-path', path.join(root, 'rust/Cargo.toml'), '-p', 'vf-wasm-doctrine',
   '--target', 'wasm32-unknown-unknown', '--release'], {stdio: 'inherit'});
-execFileSync(cargo, ['build', '--manifest-path', path.join(root, 'rust/Cargo.toml'), '-p', 'vf-wasm-frontline',
+execFileSync(cargo, ['build', '--locked', '--manifest-path', path.join(root, 'rust/Cargo.toml'), '-p', 'vf-wasm-frontline',
   '--target', 'wasm32-unknown-unknown', '--release'], {stdio: 'inherit'});
-execFileSync(cargo, ['build', '--manifest-path', path.join(root, 'rust/Cargo.toml'), '-p', 'vf-wasm-combat',
+execFileSync(cargo, ['build', '--locked', '--manifest-path', path.join(root, 'rust/Cargo.toml'), '-p', 'vf-wasm-combat',
   '--target', 'wasm32-unknown-unknown', '--release'], {stdio: 'inherit'});
-execFileSync(cargo, ['build', '--manifest-path', path.join(root, 'rust/Cargo.toml'), '-p', 'vf-wasm-tick',
+execFileSync(cargo, ['build', '--locked', '--manifest-path', path.join(root, 'rust/Cargo.toml'), '-p', 'vf-wasm-tick',
   '--target', 'wasm32-unknown-unknown', '--release'], {stdio: 'inherit'});
 
 // --------------------------------------------------------------- structure ---
