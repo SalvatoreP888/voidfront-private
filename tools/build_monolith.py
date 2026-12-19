@@ -12,19 +12,25 @@ VF-031 reproducible-build modes (no behaviour change to the default output):
       "verify, then merge" gate — never hand-edit the monolith.
 
   python tools/build_monolith.py --manifest tools/build_manifest.json
-      Write a JSON manifest of SHA-256 checksums for every build input and
-      the output artifact, plus the builder version. The manifest is the
-      artifact-parity record for a release; regenerate it per release.
+      Write a JSON manifest of SHA-256 checksums for every build input
+      (index, inlined stylesheets/scripts, builder/toolchain scripts, Rust
+      sources and Cargo files, WGSL shaders, the engine build manifest and
+      its inputs) and the output artifact, plus the builder version. The
+      manifest is the artifact-parity record for a release; regenerate it
+      per release.
 
   python tools/build_monolith.py --output _scratch/monolith_test.html
       Write to an alternate path (scratch comparison without touching the
       committed artifact).
 
 Reproducibility notes: all file I/O uses explicit LF newlines
-(`newline="\\n"`) so a Windows checkout produces byte-identical output to a
-Unix one; inputs are inlined in a fixed order from the INPUTS table below.
-Future bundled-module inputs (e.g. extracted .wgsl shaders, VF-012) extend
-the INPUTS table rather than adding ad-hoc replace blocks.
+(`newline="\n"`) so a Windows checkout produces byte-identical output to a
+Unix one; inputs are inlined in a fixed order from the INPUTS table below,
+which matches the replacement tag order in `modular/index.html`.
+`--manifest` records builder/toolchain, Rust and WGSL input hashes in
+addition to the inlined assets and output artifact. Future bundled-module
+inputs (e.g. extracted .wgsl shaders, VF-012) extend the INPUTS table
+rather than adding ad-hoc replace blocks.
 """
 import argparse
 import hashlib
@@ -117,6 +123,17 @@ INPUTS = [
     ("js", "js/59-worker-execution.js", '<script src="{rel}"></script>'),
 ]
 
+EXTRA_INPUTS = [
+    "tools/build_monolith.py",
+    "tools/build_engine.mjs",
+    "tools/build_simulation_core.cjs",
+    "tools/embed_wgsl.mjs",
+    "tools/build_rapier.mjs",
+    "tools/build_rust_wasm.mjs",
+    "rust/Cargo.toml",
+    "rust/Cargo.lock",
+]
+
 
 def read_lf(path):
     # Universal-newline read (newline=None): CRLF/CR in a Windows checkout
@@ -143,6 +160,15 @@ def build():
             html = html.replace(tag, f"<style>\n{body}\n</style>")
         else:
             html = html.replace(tag, f'<script data-vf-module="{rel}">\n{body}\n</script>')
+    extra = list(EXTRA_INPUTS)
+    extra += sorted(str(p.relative_to(ROOT)).replace("\\", "/")
+                    for p in (ROOT / "rust").rglob("*.rs") if "target" not in p.parts)
+    extra += sorted(str(p.relative_to(ROOT)).replace("\\", "/")
+                    for p in (ROOT / "rust").rglob("Cargo.toml") if "target" not in p.parts)
+    extra += sorted(str(p.relative_to(ROOT)).replace("\\", "/")
+                    for p in (ROOT / "modular" / "js" / "shaders").glob("*.wgsl"))
+    for rel in dict.fromkeys(extra):
+        checksums[rel] = sha256_text(read_lf(ROOT / rel))
     assert '<link rel="stylesheet"' not in html and "<script src=" not in html, (
         "monolith still references external files"
     )
@@ -166,21 +192,23 @@ def main(argv=None):
 
     subprocess.run(["node", str(ROOT / "tools/build_engine.mjs"), *( ["--check"] if args.check else [])], check=True, cwd=ROOT)
     subprocess.run(["node", str(ROOT / "tools/build_simulation_core.cjs"), *( ["--check"] if args.check else [])], check=True, cwd=ROOT)
+    for tool in (["embed_wgsl.mjs", "--check"], ["build_rapier.mjs", "--check"]):
+        subprocess.run(["node", str(ROOT / "tools" / tool[0]), *tool[1:]], check=True, cwd=ROOT)
     html, checksums = build()
     engine_manifest = json.loads(read_lf(ROOT / 'tools/engine_build_manifest.json'))
     checksums.update(engine_manifest['inputs'])
     checksums['tools/engine_build_manifest.json'] = sha256_text(read_lf(ROOT / 'tools/engine_build_manifest.json'))
+    data = html.encode("utf-8")
     out_path = pathlib.Path(args.output) if args.output else OUT
-
     if args.check:
-        current = read_lf(out_path) if out_path.exists() else None
-        if current != html:
+        current = out_path.read_bytes() if out_path.exists() else None
+        if current != data:
             print(f"STALE: {out_path} does not match a fresh build "
-                  f"(expected sha256 {sha256_text(html)}); "
+                  f"(expected sha256 {sha256_text(html)} bytes; compare bytes, not normalized newlines); "
                   f"run: python tools/build_monolith.py", file=sys.stderr)
             return 1
         print(f"OK: {out_path} matches fresh build "
-              f"(sha256 {sha256_text(html)}, {len(html)} chars)")
+              f"(sha256 {sha256_text(html)}, {len(data)} bytes)")
     else:
         write_lf(out_path, html)
         print(f"wrote {out_path} ({len(html)} chars)")
