@@ -1,8 +1,20 @@
 # Voidfront current status
 
-Updated 2026-11-26. This is the current navigation/index document. Source
+Updated 2026-12-19. This is the current navigation/index document. Source
 capabilities below are verified against the present modules; completed test
 results belong to the pinned verification reports, not this overview.
+
+## Update 2026-12-19 — hardening and test unification
+
+CI now delegates to the shared manifest runner (`tools/run_tests.mjs`); all
+239 regression suites are classified (225 wired, 14 explicit manual). The
+modular page carries a CSP meta policy, the monolith build injects per-script
+hashes, Electron rejects unexpected permission requests, and the launcher
+validates its inputs and outputs. The Rust toolchain is pinned and the contact
+semantics kernel tests are wired. The local core profile passes all 90 steps.
+Engine Canvas-handoff pixel checks fail identically on the unmodified baseline
+under Chrome 159 software WebGPU (environment drift, owner triage), and the
+engine-oracle camera-zoom check is intermittently flaky across identical runs.
 
 ## Update 2026-11-26 — VF-095 and VF-087–VF-094
 
@@ -96,7 +108,7 @@ did not. What is left of the old 2.0 ms is the cell
 walk (~23k probes/tick, mostly `Map.get`), not the per-hull tests. New step
 `broadphase-order` is part of `projectile`, therefore of `compatibility`. Monolith
 regenerated `b45569f5…` → `ef90404e…` with the manifest refreshed. Evidence:
-[hull cell skip](perf_evidence/broadphase-hull-cell-skip-20261023.json).
+`perf_evidence/broadphase-hull-cell-skip-20261023.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 
 **Projectile golden gates repaired (2026-10-23).**
 The net was not merely stale. The committed pin `a80212f390…` matched *neither*
@@ -116,7 +128,7 @@ fired" instead of "fired and missed". Four goldens are pinned, including
 C4/C5 runs; with `regress_pool` and `regress_impact` they form the new `projectile`
 profile — 6 steps, passed, and part of `compatibility`. Ram-drone launches stay
 uncovered: `dronesLaunched` is 0 in every variant because no scenario enables that
-sandbox option. Evidence: [golden drift](perf_evidence/golden-drift-20261023.json).
+sandbox option. Evidence: `perf_evidence/golden-drift-20261023.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 
 **Projectile cost attribution (2026-10-23).**
 An external review ranked projectile work with hull-angle trigonometry reuse
@@ -129,7 +141,7 @@ every query radius is padded by `MAX_R*1.3`, the largest hull in the world.
 Rewriting `Math.hypot` as `sqrt(x*x+y*y)` is worth 12 microseconds per tick, not
 milliseconds. No physics was changed on the strength of this note; counters and
 matched runs are in
-[projectile attribution](perf_evidence/projectile-attribution-20261023.json).
+`perf_evidence/projectile-attribution-20261023.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 That audit also found the projectile regression net broken — `historical-golden`
 red at committed `HEAD`, and `regress_rounds`/`regress_pool`/`regress_impact`
 failing while belonging to no manifest profile. The entry above records the repair,
@@ -160,7 +172,7 @@ not cancel it. `tools/ab_rotate.mjs` replaces that method — one page alive per
 measurement, alternating arms, an in-page CPU calibration that marks a run unusable
 when the box is busy, and incremental writes — and is now the only rig on this host
 whose wall-clock numbers are quoted. Evidence:
-[line attribution](perf_evidence/projectile-line-attribution-20261023.json).
+`perf_evidence/projectile-line-attribution-20261023.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 
 **Presentation motion time base (2026-10-23).**
 Wrecks, debris chips and particles now draw at the same interpolated instant as

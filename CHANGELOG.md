@@ -1,5 +1,32 @@
 # Voidfront — Changelog
 
+## 2026-12-19 — hardening, documentation truth and test unification
+
+- Replace the hand-maintained CI step list with the shared test manifest
+  runner (`tools/run_tests.mjs`), add single-step execution (`--step`), classify
+  every regression suite (239 total: 225 wired, 14 explicit manual), and add a
+  registry check so none can drift outside the manifest.
+- Refresh README, VF status, alpha envelope, dependency/asset/evidence docs and
+  repair dead documentation links; add `tools/check_docs.mjs` and documentation
+  truth checks.
+- Add build provenance checks: monolith CSP hashes cover every inlined module
+  script, build coverage verifies every input is represented, and the engine
+  toolchain asserts its exact version.
+- Harden the browser and desktop surfaces: CSP meta policy on the modular page,
+  reduced-motion styles, Electron permission handler, launcher input/output
+  validation, and security-posture regression coverage.
+- Fix engine, frame-packet, presentation, JavaScript and Grave Tide issues
+  found in the audit. Frame packets reject unknown round fields while keeping
+  the historical wire layout for known fields; additional legitimate round
+  fields are preserved instead of being silently dropped.
+- Pin the Rust toolchain (`rust-toolchain.toml`, locked cargo builds) and add
+  contact-semantics tests for the physics kernels.
+- Verified locally: core profile (90 steps) passes; targeted engine, frame,
+  Rust, launcher, Electron, docs and build checks pass. Engine Canvas-handoff
+  pixel checks fail identically on the unmodified baseline under Chrome 159
+  software WebGPU, and an engine-oracle camera-zoom check is intermittently
+  flaky; both are recorded as pre-existing environment/owner-triage items.
+
 ## VF-095 — Grand Armada performance
 
 - Reuse numeric worker buffers for ship poses, shields, mounts and drive effects in large Fleet Warfare battles. Preserve both interpolation samples when delivering two ticks together.
