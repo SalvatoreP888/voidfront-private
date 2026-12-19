@@ -137,13 +137,15 @@ export function runChild(executable, args, env, logFile, onChild = () => {}) {
     });
   });
 }
-export async function runProfile(profile, {env = process.env} = {}) {
-  const selected = profileSteps(profile, {requireGpu:env.VF_REQUIRE_GPU === '1'});
+export async function runProfile(profile, {env = process.env, stepId = null} = {}) {
+  const allSelected = profileSteps(profile, {requireGpu:env.VF_REQUIRE_GPU === '1'});
+  const selected = stepId ? allSelected.filter(step => step.id === stepId) : allSelected;
+  if (!selected.length) throw new PrerequisiteError(`Unknown step "${stepId}" for profile "${profile}".`);
   const prerequisites = checkPrerequisites(selected, {env});
   const id = new Date().toISOString().replace(/[:.]/g, '-') + '-' + process.pid;
   const directory = path.join(ROOT, evidenceRoot, id);
   fs.mkdirSync(directory, {recursive:true});
-  const record = {profile, startedAt:new Date().toISOString(), directory, software:true,
+  const record = {profile: stepId ? `${profile}:${stepId}` : profile, startedAt:new Date().toISOString(), directory, software:true,
     gpuRequired:env.VF_REQUIRE_GPU === '1', references:{}, steps:[], result:'running'};
   const servers = [], urls = {};
   let currentChild = null, interrupted = false;
@@ -215,13 +217,20 @@ export async function runProfile(profile, {env = process.env} = {}) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const profile = process.argv[2] || 'core';
+  const args = process.argv.slice(2);
+  const stepIndex = args.indexOf('--step');
+  const stepId = stepIndex >= 0 ? args[stepIndex + 1] : null;
+  const valueArgs = args.filter((arg, index) => arg !== '--list' && arg !== '--step' && index !== stepIndex + 1);
   try {
-    if (process.argv.slice(3).some(arg => arg !== '--list')) throw new Error('Only --list is supported; profile settings are declared in test-manifest.mjs.');
-    if (process.argv.includes('--list')) {
-      console.log(JSON.stringify({profile, evidenceRoot, references, defaults,
-        steps:profileSteps(profile, {requireGpu:process.env.VF_REQUIRE_GPU === '1'})}, null, 2));
-    } else process.exitCode = await runProfile(profile);
+    if (valueArgs.length > 1) throw new Error('Usage: run_tests.mjs [profile] [--list] [--step <id>]');
+    if (stepIndex >= 0 && !stepId) throw new Error('--step needs a step id.');
+    const profile = valueArgs[0] || 'core';
+    if (args.includes('--list')) {
+      const steps = profileSteps(profile, {requireGpu:process.env.VF_REQUIRE_GPU === '1'});
+      const listed = stepId ? steps.filter(step => step.id === stepId) : steps;
+      if (!listed.length) throw new PrerequisiteError(`Unknown step "${stepId}" for profile "${profile}".`);
+      console.log(JSON.stringify({profile, evidenceRoot, references, defaults, steps:listed}, null, 2));
+    } else process.exitCode = await runProfile(profile, {stepId});
   } catch (error) {
     console.error(`Test workflow ${error instanceof PrerequisiteError ? 'prerequisite' : 'configuration'} error: ${error.message}`);
     process.exitCode = 2;
