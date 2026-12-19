@@ -42,3 +42,12 @@ html,body{margin:0;min-height:100%;background:#05090f}*{box-sizing:border-box}
 #vf .biter-section{background:linear-gradient(125deg,#26382755,#111c2500)}#vf .biter-section .section-title{color:#c5d99b}#vf #biterStats,#vf .brood-readout{white-space:pre-line;font-size:9px;line-height:1.7;color:#c4d99c}#vf .brood-readout{padding:9px 0;border-top:1px solid #334f3c}#vf #broodReadout[hidden]{display:none}#vf .biter-section .hint{line-height:1.6}
 
 #vf .ancient-section{background:linear-gradient(130deg,#d3b47410,#101b2810);border-top-color:#aa95633f}#vf .ancient-section .section-title{color:#e9d7aa}#vf .ancient-badge{font-size:9px;padding:2px 4px;border:1px solid #91794c80;letter-spacing:.08em}#vf .ancient-quote{font-style:italic;color:#dbc9a0}#vf #ancientRosterSummary{font-size:9px;color:#d7c8a5}#vf #ancientStats{white-space:pre-line;font-size:9px}#vf #ancientCodex[hidden],#vf #ancientInspector[hidden],#vf #ancientAwaken[hidden]{display:none}#vf #ancientInspector{border-top:1px solid #61727b66;padding-top:9px;margin-top:8px}#vf #ancientInspector>strong{font:9px ui-monospace,monospace;color:#eadab4;letter-spacing:.08em}#vf .ancient-gauge{display:flex;justify-content:space-between;gap:8px;font:9px ui-monospace,monospace;margin:8px 0 4px;color:#b5c4ca}#vf .ancient-gauge b{font-weight:500;color:#dfe8d7}#vf .ancient-track{height:4px;background:#293746}#vf .ancient-track i{display:block;height:100%;width:100%;background:#a4e3df}#vf #ancientWardBar{background:#d9c68b}#vf #ancientCycle{font-size:9px;line-height:1.5;margin-top:8px;color:#eee2bc}#vf #ancientExposure{font-size:9px;line-height:1.5;margin:4px 0 7px}#vf .ancient-section summary{font-size:10px;cursor:pointer;color:#c7cbbf;padding:8px 0}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
