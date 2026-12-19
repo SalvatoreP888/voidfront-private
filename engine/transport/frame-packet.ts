@@ -45,12 +45,26 @@ const ignored=new Set(['sprite','__packed','canvas','pic','pristineSprite','view
 // Selected network/store inspection has its own acknowledged cold RPC.
 const roundFieldNames=('x y px py vx vy ivx ivy team source damage kind age fuse maxAge color weapon r blastRadius fragment fighterRound trail guided path pd extraWeapon ramDrone biter ancientSpear veyraDisc orbitSide exotic sciFi sporehost conclave physical mass warp transit _impactId _gen _gone _intercepted velocityEvents lastVelocityReason').split(' ');
 const roundFields=new Set(roundFieldNames);
+// Additional legitimate round fields introduced by later mechanics; kept
+// separate so baseline wire ordering/dictionary for classic rounds is exact.
+const extraRoundFieldNames=('_pdTick launchVx launchVy hardpoint bioPrimer bioRupture cluster children bomblet improvedSeeker seekerTarget targetId seekerAngle systemId pathTick thrustSpeed relocks relockAt siteSource noWarp complement originSystemId directHit factionKey fuzed released ruptureTriggered shardCount hitIds penLeft initialVx initialVy baseDamage _goneTick _pdHP _pdX _pdY _pdVx _pdVy _ramTick _ramX _ramY _ramVx _ramVy _biterTick _biterX _biterY _biterVx _biterVy _biterCos _biterSin _biterOrder _biterCellX _biterCellY discTurn discFanLife discGuideLife friendlyFire by sourceId sourceKind cause eventId energy life sciFiPayload sciFiGuide bounces gravetide').split(' ');
+const knownRoundFields=new Set([...roundFieldNames,...extraRoundFieldNames]);
 const actorFields=new Set(actorContract.fields);
+function assertRoundFields(object:Source){
+ const extra:string[]=[];
+ for(const key of Object.keys(object)){
+  if(roundFields.has(key))continue;
+  if(/^(0|[1-9]\d*)$/.test(key))continue;
+  if(!knownRoundFields.has(key))throw Error('Unknown round field: '+key);
+  extra.push(key);
+ }
+ return extra;
+}
 function fields(object:Source,presentationOnly:boolean,all?:string[]){
  if(presentationOnly&&object.model&&object.d&&Number.isSafeInteger(object.id)&&typeof object.alive==='boolean')return (all??Object.keys(object)).filter(k=>actorFields.has(k));
  if(typeof object.kind==='string'&&typeof object.damage==='number'&&typeof object.vx==='number'){
-  for(const key of Object.keys(object))if(!roundFields.has(key))throw Error('Unknown round field: '+key);
-  return [...roundFields].filter(k=>own(object,k));
+  const extra=assertRoundFields(object);
+  return [...roundFields].filter(k=>own(object,k)).concat(extra);
  }
  if(object.initial&&Array.isArray(object.health)&&Array.isArray(object.mounts)&&object.routes)return (all??Object.keys(object)).filter(k=>k!=='routes');
  return all??Object.keys(object);
@@ -187,7 +201,7 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
  }
  function scan(row:Row){
   const object=row.source,wasFixed=row.fixed,refresh=row.refresh||row.volume&&row.revision!==object.version;row.refresh=false;
-  if(retained)row.fixed=typeof object.kind==='string'&&typeof object.damage==='number'&&typeof object.vx==='number'?roundFieldNames:undefined;
+  if(retained){const round=typeof object.kind==='string'&&typeof object.damage==='number'&&typeof object.vx==='number';const extra=round?assertRoundFields(object):[];row.fixed=round?(extra.length?[...roundFieldNames,...extra]:roundFieldNames):undefined;}
   row.seen=frame;row.scannedFrame=frame;
   row.queuedFrame=0;if(refresh)row.refreshedFrame=frame;
   if(row.volume)row.revision=object.version;

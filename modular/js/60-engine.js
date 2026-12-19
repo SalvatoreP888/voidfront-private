@@ -2412,16 +2412,33 @@ var VFEngine;
     Uint32Array,
     Int32Array,
     Float32Array,
-    Float64Array
+    Float64Array,
+    BigInt64Array,
+    BigUint64Array
   };
   var stableKeys = /* @__PURE__ */ new Set(["d", "weapon", "blueprint", "initial", "axes", "indices", "cells"]);
   var ignored = /* @__PURE__ */ new Set(["sprite", "__packed", "canvas", "pic", "pristineSprite", "view", "spare", "contactProxy"]);
   var roundFieldNames = "x y px py vx vy ivx ivy team source damage kind age fuse maxAge color weapon r blastRadius fragment fighterRound trail guided path pd extraWeapon ramDrone biter ancientSpear veyraDisc orbitSide exotic sciFi sporehost conclave physical mass warp transit _impactId _gen _gone _intercepted velocityEvents lastVelocityReason".split(" ");
   var roundFields = new Set(roundFieldNames);
+  var extraRoundFieldNames = "_pdTick launchVx launchVy hardpoint bioPrimer bioRupture cluster children bomblet improvedSeeker seekerTarget targetId seekerAngle systemId pathTick thrustSpeed relocks relockAt siteSource noWarp complement originSystemId directHit factionKey fuzed released ruptureTriggered shardCount hitIds penLeft initialVx initialVy baseDamage _goneTick _pdHP _pdX _pdY _pdVx _pdVy _ramTick _ramX _ramY _ramVx _ramVy _biterTick _biterX _biterY _biterVx _biterVy _biterCos _biterSin _biterOrder _biterCellX _biterCellY discTurn discFanLife discGuideLife friendlyFire by sourceId sourceKind cause eventId energy life sciFiPayload sciFiGuide bounces gravetide".split(" ");
+  var knownRoundFields = /* @__PURE__ */ new Set([...roundFieldNames, ...extraRoundFieldNames]);
   var actorFields = new Set(actor_fields_default.fields);
+  function assertRoundFields(object) {
+    const extra = [];
+    for (const key of Object.keys(object)) {
+      if (roundFields.has(key)) continue;
+      if (/^(0|[1-9]\d*)$/.test(key)) continue;
+      if (!knownRoundFields.has(key)) throw Error("Unknown round field: " + key);
+      extra.push(key);
+    }
+    return extra;
+  }
   function fields(object, presentationOnly, all) {
     if (presentationOnly && object.model && object.d && Number.isSafeInteger(object.id) && typeof object.alive === "boolean") return (all ?? Object.keys(object)).filter((k) => actorFields.has(k));
-    if (typeof object.kind === "string" && typeof object.damage === "number" && typeof object.vx === "number") return [...roundFields].filter((k) => own(object, k));
+    if (typeof object.kind === "string" && typeof object.damage === "number" && typeof object.vx === "number") {
+      const extra = assertRoundFields(object);
+      return [...roundFields].filter((k) => own(object, k)).concat(extra);
+    }
     if (object.initial && Array.isArray(object.health) && Array.isArray(object.mounts) && object.routes) return (all ?? Object.keys(object)).filter((k) => k !== "routes");
     return all ?? Object.keys(object);
   }
@@ -2623,7 +2640,8 @@ var VFEngine;
       let row = identities.get(value2);
       if (row && (!row.live || row.sourceGeneration !== sourceGeneration)) row = void 0;
       if (!row) {
-        const source = value2, kind = ArrayBuffer.isView(value2) ? value2.constructor.name : Array.isArray(value2) ? "array" : value2 instanceof Map ? "map" : value2 instanceof Set ? "set" : "object";
+        const source = value2, view = ArrayBuffer.isView(value2), kind = view ? value2.constructor.name : Array.isArray(value2) ? "array" : value2 instanceof Map ? "map" : value2 instanceof Set ? "set" : "object";
+        if (view && !typed[kind]) throw Error("Unsupported typed array view: " + kind);
         const volume = !!source.top && !!source.hp && !!source.mat && Number.isFinite(source.version);
         const program = mountPrograms.get(value2);
         const stamped = stamps.has(value2);
@@ -2784,7 +2802,11 @@ var VFEngine;
     function scan(row) {
       const object = row.source, wasFixed = row.fixed, refresh = row.refresh || row.volume && row.revision !== object.version;
       row.refresh = false;
-      if (retained) row.fixed = typeof object.kind === "string" && typeof object.damage === "number" && typeof object.vx === "number" ? roundFieldNames : void 0;
+      if (retained) {
+        const round = typeof object.kind === "string" && typeof object.damage === "number" && typeof object.vx === "number";
+        const extra = round ? assertRoundFields(object) : [];
+        row.fixed = round ? extra.length ? [...roundFieldNames, ...extra] : roundFieldNames : void 0;
+      }
       row.seen = frame;
       row.scannedFrame = frame;
       row.queuedFrame = 0;
@@ -2822,7 +2844,7 @@ var VFEngine;
             }
             reserve(2);
             numbers[count++] = i;
-            numbers[count++] = v;
+            numbers[count++] = typeof v === "bigint" ? Number(v) : v;
             bytes[i] = v;
             changed++;
           }
@@ -3287,12 +3309,13 @@ var VFEngine;
 
   // engine/diagnostics.ts
   var Diagnostics = class {
-    constructor(capacity = 4096) {
-      this.capacity = capacity;
-    }
-    capacity;
     enabled = false;
     rings = /* @__PURE__ */ new Map();
+    capacity;
+    constructor(capacity = 4096) {
+      if (!Number.isSafeInteger(capacity) || capacity < 1) throw Error("Diagnostics capacity must be a positive integer.");
+      this.capacity = capacity;
+    }
     enable(on = true) {
       this.enabled = on;
       if (on) this.rings.clear();
@@ -19376,14 +19399,19 @@ var VFEngine;
           this.generation = packet.generation;
         }
         const visuals = this.visuals ??= new ProjectileVisualStore(this.projectileChecks);
-        visuals.begin(packet.visuals);
-        const state = this.wire.apply(packet.graph);
-        if (!state) throw Error("Missing projectile visual root.");
-        visuals.finish();
-        if (state.projectileVisuals !== visuals.consumer) Object.defineProperty(state, "projectileVisuals", { value: visuals.consumer, enumerable: true, configurable: true });
-        this.state = state;
-        this.version = 7;
-        return this.state;
+        try {
+          visuals.begin(packet.visuals);
+          const state = this.wire.apply(packet.graph);
+          if (!state) throw Error("Missing projectile visual root.");
+          visuals.finish();
+          if (state.projectileVisuals !== visuals.consumer) Object.defineProperty(state, "projectileVisuals", { value: visuals.consumer, enumerable: true, configurable: true });
+          this.state = state;
+          this.version = 7;
+          return this.state;
+        } catch (error) {
+          this.reset();
+          throw error;
+        }
       }
       if (packet.version === 5) {
         if (packet.graph.generation !== packet.generation || packet.graph.frame !== packet.frame || packet.graph.numbers !== packet.numbers || packet.graph.count !== packet.count) throw Error("Invalid asset frame envelope.");
@@ -20313,16 +20341,23 @@ var VFEngine;
         return { tick: engine.state().tick, id: id2, systems: engine.inspect(id2) };
       }
       if (method === "command") {
+        const wasPaused2 = engine.isPaused();
         engine.input(args[3]);
-        const result = engine.invoke(args[0], args[1], args[2]);
+        const result2 = engine.invoke(args[0], args[1], args[2]);
         if (args[0] === "setSimulationSpeed") {
           waitingForCredit = false;
           debt = 0;
           lastWall = performance.now();
           clearTimeout(timer);
           if (running) timer = setTimeout(pump, 0);
+        } else if (wasPaused2 !== engine.isPaused()) {
+          lastWall = performance.now();
+          debt = 0;
+          waitingForCredit = false;
+          clearTimeout(timer);
+          if (running && !engine.isPaused()) timer = setTimeout(pump, 0);
         }
-        return result;
+        return result2;
       }
       if (method === "advance") {
         if (running) throw Error("Pause before manual stepping.");
@@ -20339,7 +20374,16 @@ var VFEngine;
         dispose();
         return true;
       }
-      return engine.call(method, args);
+      const wasPaused = engine.isPaused();
+      const result = engine.call(method, args);
+      if (wasPaused !== engine.isPaused()) {
+        lastWall = performance.now();
+        debt = 0;
+        waitingForCredit = false;
+        clearTimeout(timer);
+        if (running && !engine.isPaused()) timer = setTimeout(pump, 0);
+      }
+      return result;
     }
     port.onmessage = ({ data }) => {
       if (record5(data) && data.releaseVisual instanceof ArrayBuffer) {

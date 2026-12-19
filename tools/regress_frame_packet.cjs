@@ -43,7 +43,14 @@ for(let i=0;i<3;i++){const frame=sharedEncoder.encode({newContainer:[sharedAsset
 {
   const re=W.encoder({presentationOnly:true});
   assert.throws(()=>re.encode({ships:[],rounds:[{kind:'rail',damage:1,vx:0,team:0,unknownField:99}]}),/Unknown round field: unknownField/);
+  re.reset();
   const ok=re.encode({ships:[],rounds:[{kind:'rail',damage:1,vx:0,team:0,x:1,y:2}]});
   re.recycle(ok.packet.numbers);
+}
+{
+  const ee=W.encoder(),dd=W.decoder();
+  const f=ee.encode({ships:[],rounds:[{kind:'rail',damage:1,vx:0,team:0,x:3,y:4,_pdTick:7,bounces:2}]});
+  const p=structuredClone(f.packet,{transfer:f.transfer}),view=dd.apply(p);ee.recycle(p.numbers);
+  assert.equal(view.rounds[0]._pdTick,7);assert.equal(view.rounds[0].bounces,2);
 }
 console.log('PASS packet-v3 generation, ordering, immutable scan, material revision and asset lifetime');
