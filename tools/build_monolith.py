@@ -33,9 +33,11 @@ inputs (e.g. extracted .wgsl shaders, VF-012) extend the INPUTS table
 rather than adding ad-hoc replace blocks.
 """
 import argparse
+import base64
 import hashlib
 import json
 import pathlib
+import re
 import sys
 import subprocess
 
@@ -149,6 +151,7 @@ def sha256_text(text):
 def build():
     """Return (html, checksums) where checksums maps rel path -> sha256."""
     checksums = {}
+    script_hashes = []
     html = read_lf(INDEX)
     checksums["modular/index.html"] = sha256_text(html)
     for kind, rel, tag_tpl in INPUTS:
@@ -159,7 +162,17 @@ def build():
         if kind == "css":
             html = html.replace(tag, f"<style>\n{body}\n</style>")
         else:
-            html = html.replace(tag, f'<script data-vf-module="{rel}">\n{body}\n</script>')
+            inline = f"\n{body}\n"
+            script_hashes.append(base64.b64encode(hashlib.sha256(inline.encode("utf-8")).digest()).decode("ascii"))
+            html = html.replace(tag, f'<script data-vf-module="{rel}">{inline}</script>')
+    if script_hashes:
+        # The self-contained bundle inlines every module as an inline script.
+        # Keep the meta CSP strict by allowing exactly these script bodies via
+        # their hashes (works from file:// without response headers).
+        needle = "script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval' blob:"
+        assert needle in html, "index.html CSP script-src policy is missing or changed"
+        allowed = " ".join(f"'sha256-{digest}'" for digest in script_hashes)
+        html = html.replace(needle, f"{needle} {allowed}", 1)
     extra = list(EXTRA_INPUTS)
     extra += sorted(str(p.relative_to(ROOT)).replace("\\", "/")
                     for p in (ROOT / "rust").rglob("*.rs") if "target" not in p.parts)
