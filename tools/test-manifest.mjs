@@ -36,14 +36,29 @@ const core = [
   node('fleet-tactics','tools/regress_fleet_tactics.cjs'),
   node('simulation-core-build','tools/build_simulation_core.cjs',{args:['tools/build_simulation_core.cjs','--check']}),
   node('rapier-vendor','tools/build_rapier.mjs',{args:['tools/build_rapier.mjs','--check']}),
-  'standalone-build','rust-kernel-build','rust-kernels','rust-v2-kernels','rust-drive-kernels','rust-doctrine-kernels','rust-frontline-kernels','rust-combat-kernels','rust-tick-kernels',
+  'standalone-build','rust-kernel-build','rust-kernels','rust-v2-kernels','rust-drive-kernels','rust-doctrine-kernels','rust-frontline-kernels','rust-combat-kernels',
   ...pureNames.map(name => node(`pure-${name}`, `tools/regress_${name}.${pureMjs.has(name) ? 'mjs' : 'cjs'}`)),
   // Shader source of truth: canonical files vs embedded literals, layout/entry
   // contracts, and W8 proving the single-file artifact carries the kernels.
   node('wgsl','tools/regress_wgsl.mjs'),
+  node('docs-links','tools/check_docs.mjs'),
+  node('docs-truth','tools/regress_docs_truth.mjs'),
+  node('security-posture','tools/regress_security_posture.mjs'),
+  node('engine-contracts','tools/regress_engine_contracts.cjs'),
+  node('engine-units','tools/regress_engine_units.cjs'),
+  node('cinematic-engine','tools/regress_cinematic_engine.cjs'),
+  node('grave-tide-unit','tools/regress_grave_tide_unit.cjs'),
+  node('rust-toolchain','tools/regress_rust_toolchain.mjs'),
+  node('build-coverage','tools/regress_build_coverage.mjs'),
+  node('test-registry','tools/regress_test_registry.mjs'),
+  node('pure-art-pipeline','tools/regress_art_pipeline.cjs'),
+  node('pure-native-balance','tools/regress_native_balance.cjs'),
+  node('pure-performance-reference','tools/regress_performance_reference.mjs'),
   node('server'), node('harness','tools/regress_harness.cjs'), node('runner','tools/regress_test_runner.mjs'),
 ];
 steps.push({id:'standalone-build', executable:'python', args:['tools/build_monolith.py','--check'], browser:false, env:{}, reports:[]});
+steps.push({id:'build-manifest-tests', executable:'python', args:['tools/test_build_monolith.py'], browser:false, env:{}, reports:[]});
+steps.push({id:'launcher', executable:'python', args:['tools/regress_launcher.py'], browser:false, env:{}, reports:[]});
 // Rust kernel toolchain gate: rebuilds the wasm artifact from rust/, proves the
 // bytes embedded in 09-performance-core.js are current, and refuses a module
 // whose exports folded away or whose reservation overlaps the host arenas.
@@ -100,7 +115,8 @@ node('rust-combat-kernels','tools/regress_rust_combat_kernels.mjs');
 // swarm fixture plus hand-built hostile cases; every winner, hit object,
 // thrust/inertial number vector and thrown message must agree, and the
 // fallback counter must stay at zero.
-node('rust-tick-kernels','tools/regress_rust_tick_kernels.mjs');
+// rust-tick-kernels drives the shipped page, so it lives in the browser engine profile.
+
 const browser = (id, file = `tools/regress_${id}.mjs`, options = {}) => node(id, file, {browser:true, ...options});
 const smoke = [...core,
   browser('simulation-worker','tools/regress_simulation_worker.mjs'),
@@ -133,6 +149,9 @@ const smoke = [...core,
   browser('fighter-combat-safety','tools/regress_fighter_combat_safety.mjs',{env:{VF_FIGHTER_SAFETY_REFERENCE_URL:'$vf064',VF_FIGHTER_SAFETY_LEGACY_REFERENCE_URL:'$vf048'}}),
   browser('gpu-impacts','tools/regress_gpu_impacts.mjs'),
   browser('resident-recovery','tools/regress_resident_recovery.mjs'),
+  browser('atlas','tools/regress_atlas.mjs'),
+  browser('imperium','tools/regress_imperium.mjs'),
+  browser('obstacles','tools/regress_obstacles.mjs',{env:{VF_RULES_FORMAT:'1'}}),
 ];
 const archiveCases = [
   ['v3','VF_REFERENCE_URL','vf048'],
@@ -229,6 +248,7 @@ export const gpuCapability = {id:'gpu-capability', executable:'node', args:['too
 const engine = [
   node('engine-types','tools/node_modules/typescript/bin/tsc',{args:['tools/node_modules/typescript/bin/tsc','-p','engine/tsconfig.json']}),
   node('engine-build','tools/build_engine.mjs',{args:['tools/build_engine.mjs','--check']}),
+  browser('rust-tick-kernels','tools/regress_rust_tick_kernels.mjs'),
   node('engine-boundary','tools/regress_engine_boundary.cjs'),
   node('engine-rpc','tools/regress_engine_rpc.cjs'),
   node('worker-failure-ownership','tools/regress_worker_failure_ownership.cjs'),
@@ -298,6 +318,12 @@ const engine = [
   browser('engine-assets-portable','tools/regress_fleet_portable.mjs',{env:{VF_RULES_FORMAT:'3',VF_FLEET_TRANSPORT:'assets-v1',VF_TEST_EXECUTION:'worker'}}),
   browser('engine-schema-csp','tools/regress_view_csp.mjs',{env:{VF_RULES_FORMAT:'3'}}),
   browser('engine-oracle','tools/regress_engine_oracle.mjs',{env:{VF_RULES_FORMAT:'3'}}),
+  browser('engine-lifecycle','tools/regress_engine_lifecycle.mjs',{env:{VF_RULES_FORMAT:'3',VF_TEST_EXECUTION:'worker'}}),
+  browser('physics-invariants','tools/regress_physics_invariants.mjs',{env:{VF_RULES_FORMAT:'1'}}),
+  browser('bridge','tools/regress_bridge.mjs',{env:{VF_RULES_FORMAT:'1',VF_TEST_EXECUTION:'sync'}}),
+  browser('probe','tools/regress_probe.mjs',{env:{VF_RULES_FORMAT:'1'}}),
+  browser('recovery','tools/regress_recovery.mjs',{env:{VF_RULES_FORMAT:'1'}}),
+  browser('worker','tools/regress_worker.mjs',{env:{VF_RULES_FORMAT:'1'}}),
   'simulation-worker','worker-execution','battle-workspace','fleet-portable',
 ];
 const performanceTools=[node('trace-storage','tools/regress_trace_storage.mjs'),node('frame-targets','tools/regress_frame_targets.mjs'),browser('runtime-identity','tools/regress_runtime_identity.mjs')];
@@ -336,9 +362,25 @@ const nativeHost=[
   browser('native-host-portable','tools/regress_fleet_portable.mjs',{env:{VF_RULES_FORMAT:'3',VF_TEST_EXECUTION:'worker',VF_FLEET_TRANSPORT:'projectile-visual-v1'}})
 ];
 const ci = [...new Set([...core, ...engine, ...projectileVisuals, ...preparedPropulsion, ...spatialCore, ...nativeHost, ...performanceTools, ...compatibility, ...smoke])];
-// Suites intentionally kept out of automated profiles (manual/measurement-only);
-// populated from the orphan suite triage report.
-export const manualSuites = {};
+// Suites intentionally kept out of automated profiles (manual/measurement-only,
+// baseline-dependent or stale fixtures). Each must have an explicit reason so
+// no regress_* file can drift outside the registry unnoticed.
+export const manualSuites = {
+  'tools/regress_battle_perf.mjs': 'Paired performance measurement; requires a served baseline reference and manual timing review.',
+  'tools/regress_busy_battle.mjs': 'Sustained-timing investigation; fails its wreckage threshold and needs owner triage.',
+  'tools/regress_expansion_perf.mjs': 'Performance/complete-state measurement suite (software timings only).',
+  'tools/regress_gpu_capability.mjs': 'Hardware GPU prerequisite gate used only when VF_REQUIRE_GPU=1.',
+  'tools/regress_grand_armada.mjs': 'Paired Grand Armada comparison; requires a predecessor checkout.',
+  'tools/regress_sustained_battle.mjs': 'Long sustained measurement suite; known pre-existing parity failure needs owner triage.',
+  'tools/regress_v2_perf.mjs': 'Paired performance measurement suite (software CPU timings only).',
+  'tools/regress_battle_scale.mjs': 'Passes with legacy rules against a served baseline commit 0b67435; kept manual.',
+  'tools/regress_steering.mjs': 'Passes against a served baseline commit 0b67435; kept manual.',
+  'tools/regress_context.mjs': 'Stale VF-010 GpuContext contract fixture (onLost API removed); owner triage required.',
+  'tools/regress_grave_tide.mjs': 'Failing save-replay parity check in the VF-041 area; owner triage required.',
+  'tools/regress_instancing.mjs': 'Stale VF-013/014/015 instancing eligibility fixture; owner triage required.',
+  'tools/regress_physics_parity.mjs': 'Stale source-anchor fixture (flame meter constants changed); owner triage required.',
+  'tools/regress_v2_selection.mjs': 'Stale V3 selection/assembly fixture; owner triage required.',
+};
 export const tests = Object.fromEntries(steps.map(step => [step.id, step]));
 export const profiles = {core, smoke, projectile, compatibility, engine, projectileVisuals, preparedPropulsion, spatialCore, nativeHost, performanceTools, ci, release:[...new Set([...ci, ...releaseOther, ...releaseComparisons])]};
 
