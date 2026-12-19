@@ -40,7 +40,8 @@
   gravetide:'Bone-white reliquary barges with lancet prows, paired mantle ribs and open aft soul-voids.'
  };
  function geometry(faction,type,u,v){
-  const [beam,bow,aft,pods]=roles[type];u/=u>0?bow:aft;v/=beam;
+  const role=roles[type]||roles.bastion;
+  const [beam,bow,aft,pods]=role;u/=u>0?bow:aft;v/=beam;
   const av=Math.abs(v),tiny=type==='fighter'||type==='bomber',carrier=type==='carrier',heavy=['battleship','flagship','bastion'].includes(type);
   const rect=(a,b,c,d)=>u>=a&&u<=b&&v>=c&&v<=d;
   const ell=(x,y,rx,ry)=>((u-x)/rx)**2+((v-y)/ry)**2<=1;

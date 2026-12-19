@@ -28,4 +28,8 @@ for(const codec of [Codec,vm.runInNewContext(Codec.workerSource())]){
  for(const modern of [true,false]){const doc=document();if(!modern){delete doc.globals.extras.v2.hullDesigns;delete doc.globals.extras.player.rules.hullDesigns;}const encoded=codec.encode(doc);assert.equal(codec.encode(codec.decode(encoded)),encoded);checks++;}
  for(const mutate of [d=>delete d.globals.extras.v2.hullDesigns,d=>delete d.globals.extras.player.rules.hullDesigns,d=>{d.globals.extras.v2.hullDesigns='future';d.globals.extras.player.rules.hullDesigns='future';},d=>d.globals.extras.v2.edition='v2',d=>delete d.globals.extras.player.rules.components]){const doc=document();mutate(doc);assert.throws(()=>codec.decode(doc),e=>e.code==='VF_SAVE_HULL_DESIGNS');checks++;}
 }
+for (const type of ['dronetender', 'biterbroodship']) {
+  assert.doesNotThrow(() => H.geometry('aegis', type, 0, 0), 'described faction geometry for ' + type);
+  assert.equal(typeof H.geometry('aegis', type, 0, 0), 'boolean');
+}
 console.log(JSON.stringify({checks,ships,factions:26,grid:C.MAX_GRID,stockVoxelAllocation:'unchanged',result:'PASS'}));
