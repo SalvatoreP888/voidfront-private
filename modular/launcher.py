@@ -35,19 +35,40 @@ def create_server(handler):
 
 
 def pick_browser():
+    for path in BROWSER_PATHS:
+        if os.path.isfile(path):
+            return [path]
     for name in BROWSER_NAMES:
         found = shutil.which(name)
         if found:
             return [found]
-    for path in BROWSER_PATHS:
-        if os.path.isfile(path):
-            return [path]
     return None
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
+
+    def _host_ok(self):
+        port = self.server.server_address[1]
+        return self.headers.get("Host", "") in (
+            "127.0.0.1:%d" % port, "localhost:%d" % port)
+
+    def do_GET(self):
+        if not self._host_ok():
+            self.send_error(403, "Forbidden host header")
+            return
+        super().do_GET()
+
+    def do_HEAD(self):
+        if not self._host_ok():
+            self.send_error(403, "Forbidden host header")
+            return
+        super().do_HEAD()
+
+    def list_directory(self, path):
+        self.send_error(404, "Not found")
+        return None
 
     def end_headers(self):
         # Never cache game files: after an update, a stale cached 03-main.js
