@@ -134,7 +134,7 @@
   g.restore();return true;
  }
  function beginFrame(context={}){frameSim=context.sim??0;frameFraction=context.fraction??1;frameDT=context.dt??1/60;if(context.clean!==undefined)clean=context.clean;warfare=context.fleet===true;if(Number.isFinite(context.sim))frameTime=clean&&typeof VFWeaponFeel!=='undefined'?VFWeaponFeel.clock(context):context.sim;stats.frames++;stats.rounds=stats.draws=stats.gpuQuads=stats.effects=stats.plumes=0;}
- function configure(p={}){for(const key of ['enabled','reducedFlash','reducedMotion','clean'])if(typeof p[key]==='boolean'){if(key==='clean')clean=p[key];if(key==='enabled')enabled=p[key];if(key==='reducedFlash')reducedFlash=p[key];if(key==='reducedMotion')reducedMotion=p[key];}return{enabled,reducedFlash,reducedMotion};}
+ function configure(p={}){for(const key of ['enabled','reducedFlash','reducedMotion','clean'])if(typeof p[key]==='boolean'){if(key==='clean')clean=p[key];if(key==='enabled')enabled=p[key];if(key==='reducedFlash')reducedFlash=p[key];if(key==='reducedMotion')reducedMotion=p[key];}return{enabled,reducedFlash,reducedMotion,clean};}
  function beginRounds(g){if(!enabled||typeof g.blitSpriteDirect==='function'||typeof g.getTransform!=='function')return false;g.save();canvasBatch={g,m:g.getTransform()};return true;}
  function resetRounds(g){if(canvasBatch?.g!==g)return;g.setTransform(canvasBatch.m);g.globalAlpha=1;}
  function endRounds(g){if(canvasBatch?.g!==g)return;g.restore();canvasBatch=null;}
