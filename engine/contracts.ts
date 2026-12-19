@@ -18,7 +18,7 @@ export interface EngineHost<State = unknown, Save = unknown> {
  load(save: Save): Promise<unknown>;
  capture(): Promise<Save>;
  advance(ticks: number): Promise<CommittedTick>;
- barrier(): Promise<CommittedTick>;
+ barrier(): Promise<ExecutionStatus>;
  committed(): Promise<ExecutionStatus>;
  inspect(id: EntityId): Promise<unknown>;
  snapshot(): Promise<State>;
