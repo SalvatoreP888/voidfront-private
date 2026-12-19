@@ -10,12 +10,20 @@ python tools/build_monolith.py --manifest tools/build_manifest.json
 
 - Default output is byte-identical on Windows and Unix (LF-normalized I/O,
   fixed input order from the builder's INPUTS table).
-- `tools/build_manifest.json` is the committed parity record: SHA-256 of the
-  47 inputs (shell, six stylesheets and the JS modules) + output hash. Regenerate
-  it with every release commit; `--check` in CI rejects a stale artifact or a
-  stale claim. The WGSL shaders are not separate inputs: they reach the artifact
-  inside `01-compute.js`, whose own hash is recorded.
+- The manifest (`tools/build_manifest.json`) records a SHA-256 checksum for every
+  input read by the builders — `modular/index.html`, every inlined stylesheet and
+  script, the engine build manifest and its inputs, and the Rust/WGSL build inputs
+  added by `tools/verify_build_inputs.mjs` — plus the output artifact. Regenerate
+  with `python tools/build_monolith.py --manifest tools/build_manifest.json`; the
+  current input count is the number of keys under `inputs` in that JSON.
 - Never hand-edit `Voidfront_Ancients_Ascendant.html`.
+
+## Archived evidence
+
+Bulk historical performance evidence (558 JSON files) moved on 2026-10-24 to the
+Release asset `perf-evidence-removed-2026-10-24.tar.gz`, with
+`perf-evidence-removed-manifest.json` listing per-file hashes. Docs that cite an
+archived filename keep the filename as inline code and link here.
 
 ## Current validation entrypoints
 

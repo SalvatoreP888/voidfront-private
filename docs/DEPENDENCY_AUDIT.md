@@ -10,8 +10,9 @@ scan or a legal clearance. The owner's game-license decision remains recorded in
 
 The game loads first-party JS/WGSL and browser APIs. It imports no npm runtime
 package and fetches no third-party fonts, libraries or binary assets. The build
-input allowlist currently contains **five CSS and 22 JS files**, plus
-`modular/index.html`: **28 manifest inputs**. Their individual SHA-256 values and
+input allowlist currently contains **nine CSS and 65 JS files**, plus
+`modular/index.html`: **75 browser-entry inputs** among the **133 manifest
+inputs**. Their individual SHA-256 values and
 the standalone output checksum are generated in `tools/build_manifest.json`.
 The current module map is [Architecture](ARCHITECTURE.md).
 
@@ -120,6 +121,12 @@ archive. `electron-builder` is a build dependency. npm metadata and an unsigned
 local archive do not qualify signing, notarization, distribution, updates,
 third-party vulnerability status or gameplay performance. See
 [desktop setup](../electron/README.md) and [Releasing](RELEASING.md).
+
+## Vendored art tooling
+
+- `modular/js/vendor-pixelship/*` — **stmn/pixelship**, MIT, Copyright (c) 2026
+  stmn. Notice preserved at `modular/js/vendor-pixelship/LICENSE-pixelship`.
+  Not bundled into `Voidfront_Ancients_Ascendant.html`.
 
 ## Recheck on dependency or build-input changes
 

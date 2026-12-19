@@ -1,6 +1,6 @@
 # tools/perf_evidence
 
-Small suite-produced performance outputs that ship with the repo. The 22 JSON
+Small suite-produced performance outputs that ship with the repo. The 31 JSON
 files kept here are current inputs/outputs of the perf suites; nothing in this
 directory is read by code or CI (CI only uploads freshly generated files).
 

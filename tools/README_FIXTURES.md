@@ -1,5 +1,10 @@
 # perf fixtures (VF-003) — `tools/perf_fixtures.mjs`
 
+> Scope note: this document describes `tools/perf_fixtures.mjs` (VF-003). The
+> frozen fixtures consumed by regression suites live in `tools/fixtures/`
+> (`vf045-kernels.mjs`, `vf055-scan-target.cjs`, `vf056-flat-scan-target.cjs`,
+> `vf056-steering-kernel.ts`, `vf061-fighter-goals.js`).
+
 Deterministic performance fixtures + evidence recorder. Game code untouched:
 it only drives existing hooks (`__test.pause/step/spawn/damageHull/bench/state`,
 `__graphics`/`__compute` status) plus the real faction `<select>`s and `#reset`.
