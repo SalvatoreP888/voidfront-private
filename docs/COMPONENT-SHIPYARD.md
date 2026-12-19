@@ -139,7 +139,7 @@ full JavaScript path and 63.62 ms/tick with the retained Float64 kernel, about
 22% less simulation time. All state and paired battle/minimap pixels matched.
 The corresponding render medians were 19.61 and 20.74 ms/frame, with samples
 overlapping; this is a simulation result, not a rendering speed claim.
-[Raw final component measurements](../tools/perf_evidence/vf048-component-scale-certified.json)
+`tools/perf_evidence/vf048-component-scale-certified.json` (archived; see [archived evidence](RELEASING.md#archived-evidence))
 include individual samples and actual native/fallback call counts.
 
 The fixed 1/60 simulation, ordered RNG, targeting cadences, physical contacts,

@@ -36,7 +36,7 @@ Core **56/56**, smoke **75/75**, compatibility **38/38 required**, and **143 tar
 
 Software CPU/Canvas checks do not establish hardware GPU performance or sustained 60 FPS.
 
-The [complete qualification evidence](../tools/perf_evidence/fighter-blaster-qualification.json) retains 291 original report/log/screenshot files, including full marked checkpoint/future graphs. Its reproducible gzip/base64 payload is 142,309,042 bytes before compression. Independent decoding verified each original byte count/SHA-256 and the source hashes against committed blobs. Reference archives are excluded but their exact commits remain in run records.
+The `tools/perf_evidence/fighter-blaster-qualification.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)) retains 291 original report/log/screenshot files, including full marked checkpoint/future graphs. Its reproducible gzip/base64 payload is 142,309,042 bytes before compression. Independent decoding verified each original byte count/SHA-256 and the source hashes against committed blobs. Reference archives are excluded but their exact commits remain in run records.
 
 Earlier failed development runs exposed missing extracted-helper dependencies and outdated legacy weapon assumptions; no assertion or golden was deleted. Compact-geometry and faction/refit weapon fixtures hold armaments fixed under legacy rules. Current-mode firing, power, ammo and attack-pass assertions check the actual physical blaster.
 

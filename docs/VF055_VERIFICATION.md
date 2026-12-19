@@ -79,7 +79,7 @@ New-rule saves require this release.
 
 ## Qualification
 
-The [release report](../tools/perf_evidence/vf055-release-verification.json)
+The `tools/perf_evidence/vf055-release-verification.json` (archived; see [archived evidence](RELEASING.md#archived-evidence))
 contains the exact source commits, build manifest, browser settings, raw
 measurements and complete command output. Raw slice evidence lives beside it.
 The application and harness are frozen before final qualification.
@@ -106,7 +106,7 @@ The 1,000-, 2,000- and 5,000-ship comparisons use three alternating pairs, 180 w
 
 These are median per-sample mean timings from isolated runs. They compare the same new AI with retained native versus complete JavaScript arithmetic; they are not a speed-gain claim against the previous parked fleets. An earlier cancelled test driver continued running, so timing-sensitive checks were stopped and repeated with only one driver. The first 39 functional gates remain correctness evidence; their wall times do not qualify performance.
 
-Reports: [frontline modular](../tools/perf_evidence/vf055-frontline-modular.json), [frontline standalone](../tools/perf_evidence/vf055-frontline-standalone.json), [large fleets](../tools/perf_evidence/vf055-scale.json), [sustained battles](../tools/perf_evidence/vf055-sustained.json), and [frozen parking diagnosis](../tools/perf_evidence/vf055-frozen-fighter-grid-diagnosis.json).
+Reports: `tools/perf_evidence/vf055-frontline-modular.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)), `tools/perf_evidence/vf055-frontline-standalone.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)), `tools/perf_evidence/vf055-scale.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)), `tools/perf_evidence/vf055-sustained.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)), and `tools/perf_evidence/vf055-frozen-fighter-grid-diagnosis.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 
 Final timing measurements use one Chromium 151 instance at a time, CPU simulation and
 software Canvas/SwiftShader settings. They do not qualify hardware WebGPU,

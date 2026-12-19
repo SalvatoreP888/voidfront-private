@@ -12,10 +12,10 @@ on throwaway copies of the app under `_scratch/` (git-ignored); the two patched
 copies served on their own ports and were shut down afterwards.
 
 Machine-readable evidence:
-[`tools/perf_evidence/projectile-attribution-20261023.json`](perf_evidence/projectile-attribution-20261023.json)
+`tools/perf_evidence/projectile-attribution-20261023.json` (archived; see [archived evidence](RELEASING.md#archived-evidence))
 (its `inline_loop_self: 3.4` is superseded — see the correction below),
-[`tools/perf_evidence/broadphase-hull-cell-skip-20261023.json`](perf_evidence/broadphase-hull-cell-skip-20261023.json),
-[`tools/perf_evidence/projectile-line-attribution-20261023.json`](perf_evidence/projectile-line-attribution-20261023.json).
+`tools/perf_evidence/broadphase-hull-cell-skip-20261023.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)),
+`tools/perf_evidence/projectile-line-attribution-20261023.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 
 ## Where projectile time actually goes
 
@@ -48,7 +48,7 @@ against 3.26–3.35 ms/tick inclusive** at ~1,600 rounds, so about 2.2 ms/tick o
 grouped under `updateRounds` is in callees that already have names. There was never a 3.4 ms/tick
 inline block to recover. The line-level work, and the duplication test that shows how far per-line
 numbers can be trusted on this host, is in
-[`tools/perf_evidence/projectile-line-attribution-20261023.json`](perf_evidence/projectile-line-attribution-20261023.json)
+`tools/perf_evidence/projectile-line-attribution-20261023.json` (archived; see [archived evidence](RELEASING.md#archived-evidence))
 and summarised under "What is inside `updateRounds`" below.
 
 A second, different workload (sustained `machine`, 1,000 ships, 300 ticks)
@@ -163,7 +163,7 @@ worlds *and* identical query counts in every replicate. Total tick time moves by
 **0.27 ms/tick** (0.27 after the control), improved in 17 of 20 replicates: a small share of a
 ~11–14.5 ms tick, because the broadphase query was never a large share of the whole tick.
 Per-session rows, calibration and caveats:
-[`broadphase-hull-cell-skip-20261023.json`](perf_evidence/broadphase-hull-cell-skip-20261023.json).
+`tools/perf_evidence/broadphase-hull-cell-skip-20261023.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 
 The figures this replaced — `nearHull` "1.607 → 1.017 ms/tick" and total tick
 "27.49 → 25.33 ms/tick" — were measured with both arms alive in one browser. The `nearHull`

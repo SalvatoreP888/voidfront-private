@@ -159,10 +159,10 @@ contact, voxel-impact, faction, pilot, formation, sandbox, specialist, save,
 spatial, roster, telemetry and Alpha gates remain successful. Browser and
 console checks are clear.
 
-Reports: [modular Veyra](../tools/perf_evidence/vf054-veyra-modular.json),
-[standalone Veyra](../tools/perf_evidence/vf054-veyra-standalone.json),
-[sustained battles](../tools/perf_evidence/vf054-sustained.json), and
-[frozen-release scale pairs](../tools/perf_evidence/vf054-scale.json).
+Reports: `tools/perf_evidence/vf054-veyra-modular.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)),
+`tools/perf_evidence/vf054-veyra-standalone.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)),
+`tools/perf_evidence/vf054-sustained.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)), and
+`tools/perf_evidence/vf054-scale.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 
 Measurements use local Chromium 151 with software SwiftShader and CPU
 simulation. An unavailable hardware WebGPU adapter is reported as a skip;
@@ -172,7 +172,7 @@ historical save. Local results do not establish remote GitHub Actions status.
 
 ## Reproduce and rollback
 
-The [source-bound release report](../tools/perf_evidence/vf054-release-verification.json)
+The `tools/perf_evidence/vf054-release-verification.json` (archived; see [archived evidence](RELEASING.md#archived-evidence))
 contains every command, environment, output and raw report hash. The existing
 Chromium/Puppeteer harness is used because the browser plugin is unavailable.
 Serve the modular app, generated standalone and pinned references separately,

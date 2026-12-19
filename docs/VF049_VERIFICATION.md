@@ -10,7 +10,7 @@ runtime dependency has been replaced.
 Candidate game source: `769e18fb634cd0aaea7423065f1deb821c940d84`.
 Frozen archive reference: `8269b4a2f350563a93edcd6f3088c028624fc13d` (VF-048).
 The final [build manifest](../tools/build_manifest.json) and
-[release report](../tools/perf_evidence/vf049-release-verification.json) identify
+`tools/perf_evidence/vf049-release-verification.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)) identify
 the exact source hashes, test outputs and generated standalone file. The later
 verification commit adds the final raw evidence and release report.
 
@@ -31,8 +31,8 @@ verification commit adds the final raw evidence and release report.
   V3 assemblies. Legacy selectors and hull generators are removed.
 
 [Faction guide and actual blueprint gallery](V3_FACTIONS.md).
-[Modular default/identity evidence](../tools/perf_evidence/vf049-v3-modular.json).
-[Standalone default/identity evidence](../tools/perf_evidence/vf049-v3-standalone.json).
+`tools/perf_evidence/vf049-v3-modular.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
+`tools/perf_evidence/vf049-v3-standalone.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 
 ## Combat, editor and saved battles
 
@@ -85,14 +85,14 @@ differed. The compact encoder now compares their complete canonical values.
 A test that failed before the fix checks identical copies and genuine nested
 changes, including a one-bit density change. No physical fields are omitted.
 The initial failed run remains in
-[development evidence](../tools/perf_evidence/vf049-sustained-before-hull-encoding-fix.json).
+`tools/perf_evidence/vf049-sustained-before-hull-encoding-fix.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 
-[Modular workspace](../tools/perf_evidence/vf049-workspace-modular.json),
-[standalone workspace](../tools/perf_evidence/vf049-workspace-standalone.json),
-[physical impacts](../tools/perf_evidence/vf049-v3-impacts.json),
-[all factions](../tools/perf_evidence/vf049-factions.json),
-[independent kernels](../tools/perf_evidence/vf049-kernels.json),
-[host packets](../tools/perf_evidence/vf049-host-bridge.json).
+`tools/perf_evidence/vf049-workspace-modular.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)),
+`tools/perf_evidence/vf049-workspace-standalone.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)),
+`tools/perf_evidence/vf049-v3-impacts.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)),
+`tools/perf_evidence/vf049-factions.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)),
+`tools/perf_evidence/vf049-kernels.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)),
+`tools/perf_evidence/vf049-host-bridge.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 
 ## Large-battle measurements
 
@@ -117,8 +117,7 @@ pixel comparisons pass. At 5,000 initial ships the final fixture retains 4,784
 living ships, 4,734 engaged ships, 276 active rounds and 50 wrecks. Its full-state
 fingerprint is `9f886bbde40bfb55bfe849800751f6c6bf07baf798010f9cd1e452e430f1436e`.
 
-[Raw timing distributions, full-state/pixel fingerprints and actual kernel
-counters](../tools/perf_evidence/vf049-v3-scale.json).
+`tools/perf_evidence/vf049-v3-scale.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 
 Four sustained cases run 3,600 ticks across all three systems, with production,
 reinforcements and 30-second physical debris enabled. Every sample has finite
@@ -134,7 +133,7 @@ fallback rather than dropping work.
 | Capital | 180 | 1,042 | 2,026 | 376 | 942 |
 | Machine | 1,000 | 853 | 266 | 1,918 | 589 |
 
-[Raw sustained samples and exact continuation evidence](../tools/perf_evidence/vf049-sustained.json).
+`tools/perf_evidence/vf049-sustained.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 
 
 ## Visual review, limits and rollback

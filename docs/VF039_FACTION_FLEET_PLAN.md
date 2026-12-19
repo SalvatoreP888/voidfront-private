@@ -192,9 +192,9 @@ hash is exactly the subsequently committed `db78a17...` implementation.
 
 ### Faction results
 
-The [baseline matrix](../tools/perf_evidence/vf039-factions-baseline.json)
+The `tools/perf_evidence/vf039-factions-baseline.json` (archived; see [archived evidence](RELEASING.md#archived-evidence))
 reproduced the cache, deployment and mount contradictions before fixes.
-The [final matrix](../tools/perf_evidence/vf039-factions.json) passes with
+The `tools/perf_evidence/vf039-factions.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)) passes with
 zero failures and zero skips:
 
 - All 150 standard faction/hull combinations are accounted for: 138 allowed
@@ -218,7 +218,7 @@ zero failures and zero skips:
 
 ### Formation and pilot results
 
-The [before fixture](../tools/perf_evidence/vf039-formations-before.json)
+The `tools/perf_evidence/vf039-formations-before.json` (archived; see [archived evidence](RELEASING.md#archived-evidence))
 captured guard/escort collisions in an intermediate source after faction
 fixes but before new formations. It reports only 42 distinct goals for 280
 guards (1,473 overlapping goal pairs), and four for 80 escorts (760 pairs).
@@ -245,7 +245,7 @@ passes with zero failures/skips:
   limits allocation attempts, not ship counts or combat work.
 
 The automatic growth probe initially restored ships but leaked temporary
-formation reservations. The [red mock-host test](../tools/perf_evidence/vf039-probe-before.json)
+formation reservations. The `tools/perf_evidence/vf039-probe-before.json` (archived; see [archived evidence](RELEASING.md#archived-evidence))
 captures that intermediate failure. The [final 800-ship probe test](../tools/perf_evidence/vf039-probe.json)
 passes: it exercises the real automatic-trial selection and reprobe path with
 a fake engine, restores the live reservation cache before the asynchronous
@@ -258,10 +258,10 @@ All measurements below use headless Chromium 151 on this machine, CPU movement
 and Canvas 2D, fixed seeds/fixtures, a 1440×1000 viewport and unchanged 1/60
 integration. They are software measurements, not real-device FPS promises.
 
-The [initial five-pair scale run](../tools/perf_evidence/vf039-battle-scale.json)
+The `tools/perf_evidence/vf039-battle-scale.json` (archived; see [archived evidence](RELEASING.md#archived-evidence))
 against the original VF-038 source retained five 500-ship state differences.
 Do not describe that whole run as passing unchanged-state parity. The
-[difference trace](../tools/perf_evidence/vf039-intended-difference.json)
+`tools/perf_evidence/vf039-intended-difference.json` (archived; see [archived evidence](RELEASING.md#archived-evidence))
 matches through tick 240 and first differs at the ten-tick checkpoint 250:
 a finished attack order returns a ship to its new guard slot; new formation
 memory/motion then changes firing angles and contacts. This is intended fleet
@@ -273,7 +273,7 @@ baseline exactly because those fixture paths have not returned to guard.
 | 500 ships, five pairs | 7.166 | 7.263 | +1.35% |
 | 1,000 ships, five pairs | 15.477 | 16.699 | +7.90% |
 | 2,000 ships, five pairs | 33.711 | 33.272 | −1.30% |
-| [1,000-ship repeat, five pairs](../tools/perf_evidence/vf039-1000-repeat.json) | 16.156 | 16.359 | +1.26% |
+| `tools/perf_evidence/vf039-1000-repeat.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)) | 16.156 | 16.359 | +1.26% |
 
 The initial 1,000-ship slowdown was not reproduced at the same magnitude in
 the second window; all ten repeat-run states match. Preserve both windows.
@@ -281,14 +281,14 @@ These samples support neither a speedup claim for this cleanup nor a guarantee
 of no cost on every machine or fleet configuration.
 
 The frozen new gameplay reference is `3879977...`, after explicit faction and
-formation validation. [Final 500/1,000/2,000 parity](../tools/perf_evidence/vf039-scale-final.json)
+formation validation. `tools/perf_evidence/vf039-scale-final.json` (archived; see [archived evidence](RELEASING.md#archived-evidence))
 compares the final probe-isolation source `2961385...` to that reference: all
 six snapshots match, save/load smoke checks pass and finite physics/rosters
-remain clean. [The 460-ship combat gate](../tools/perf_evidence/vf039-battle-perf-final.json)
+remain clean. `tools/perf_evidence/vf039-battle-perf-final.json` (archived; see [archived evidence](RELEASING.md#archived-evidence))
 also matches both complete states; its single-pair timing is diagnostic only.
 
-[7,200 steering cases against VF-038](../tools/perf_evidence/vf039-steering.json)
-and [7,200 final cases against the new reference](../tools/perf_evidence/vf039-steering-final.json)
+`tools/perf_evidence/vf039-steering.json` (archived; see [archived evidence](RELEASING.md#archived-evidence))
+and `tools/perf_evidence/vf039-steering-final.json` (archived; see [archived evidence](RELEASING.md#archived-evidence))
 match exactly with two calls per case, including filtered memory, arriving
 ships, boundary epsilons, cohort limits and both pilot modes. Canonical motion
 inputs isolate the unchanged math from intentional Imperial stat corrections;
@@ -297,7 +297,7 @@ roster restrictions. The faction matrix verifies actual configured values.
 
 ### Sustained growth and save coverage
 
-[Sustained raw evidence](../tools/perf_evidence/vf039-sustained.json) uses
+`tools/perf_evidence/vf039-sustained.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)) uses
 `3879977...` on both archived reference and candidate servers. Each scenario
 runs 7,200 ticks (120 simulated seconds), normal production/reinforcements,
 three-system combat, manual transfers, camera travel and the existing 30-second
@@ -324,8 +324,8 @@ hash and is not presented as a run of the final revision or an optimization.
 
 ### Rendered QA, CI and remaining limits
 
-[Rendered UI log](../tools/perf_evidence/vf039-rendered-ui.txt) and
-[faction UI log](../tools/perf_evidence/vf039-faction-ui.txt) pass in modular
+`tools/perf_evidence/vf039-rendered-ui.txt` (archived; see [archived evidence](RELEASING.md#archived-evidence)) and
+`tools/perf_evidence/vf039-faction-ui.txt` (archived; see [archived evidence](RELEASING.md#archived-evidence)) pass in modular
 and rebuilt monolith: all 15 visible faction selections/deployment menus,
 meaningful page identity, Classic/v2 at 1440/1024/768/390/320 px, readable
 faction briefs, no page overflow, Perf keyboard/focus controls and cinema
@@ -334,7 +334,7 @@ zero goal overlaps and no crowded assignments. No page/console errors occur;
 six expected `No available adapters.` warnings in the faction UI run identify
 the unavailable GPU and visible CPU/Canvas fallback.
 
-[CPU gate logs](../tools/perf_evidence/vf039-cpu-gates.txt) retain final factions,
+`tools/perf_evidence/vf039-cpu-gates.txt` (archived; see [archived evidence](RELEASING.md#archived-evidence)) retain final factions,
 formations, pilots, strict save, steering, scale, rounds and battle fidelity,
 plus the earlier unchanged-path Militia, Imperial, spatial, roster, telemetry
 and Alpha checks. Those CPU gates pass without skips; Alpha has one explicit

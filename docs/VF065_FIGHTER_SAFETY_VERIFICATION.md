@@ -65,7 +65,7 @@ was generated exclusively by `tools/build_monolith.py`; it was not edited by
 hand.
 
 Complete raw evidence is committed in
-[vf065-fighter-safety-reset-qualification.json](../tools/perf_evidence/vf065-fighter-safety-reset-qualification.json).
+`tools/perf_evidence/vf065-fighter-safety-reset-qualification.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 It retains the exact raw report/log text with hashes and byte counts, the
 ephemeral-server runner, build manifest, frozen sources and commands. The
 artifact SHA-256 is
@@ -75,7 +75,7 @@ as reproducible gzip/base64, keeping the self-contained artifact to 6,193,662
 bytes. Decode it with `gzip.decompress(base64.b64decode(data))` and verify
 `rawEvidence.uncompressedSha256`. No raw checkpoint or future graph was
 dropped. The initial eight-check qualification remains unchanged in
-[vf065-fighter-safety-qualification.json](../tools/perf_evidence/vf065-fighter-safety-qualification.json).
+`tools/perf_evidence/vf065-fighter-safety-qualification.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 
 The environment was Linux x86-64/glibc 2.41, Node 24.19.0, Python 3.12.14,
 Chromium 154.0.8037.57, and an AMD EPYC 9V74 host with five available CPUs.

@@ -9,7 +9,7 @@ Archived battles retain their saved movement rules.
 Candidate game source: `b976be73c427b815f495fe05776e55ac4291fa56`.
 Frozen VF-049 reference: `800dfac883d4b59fb9bc20520182b5e3701d0330`.
 The [build manifest](../tools/build_manifest.json) identifies all sixteen inputs
-and the generated standalone file. The [release report](../tools/perf_evidence/vf050-release-verification.json)
+and the generated standalone file. The `tools/perf_evidence/vf050-release-verification.json` (archived; see [archived evidence](RELEASING.md#archived-evidence))
 binds the final test outputs and raw evidence to this source commit. Subsequent
 documentation/evidence commits do not change the game inputs.
 
@@ -84,10 +84,10 @@ skip; the other runs have no skipped assertions. Coverage includes:
 
 [Flight and save evidence](../tools/perf_evidence/vf050-thrusters.json),
 [mock compute recovery](../tools/perf_evidence/vf050-thruster-bridge.json),
-[steering oracle](../tools/perf_evidence/vf050-wasm-kernel.json),
-[physical impacts](../tools/perf_evidence/vf050-impacts.json),
-[all factions](../tools/perf_evidence/vf050-factions.json),
-[host packet comparisons](../tools/perf_evidence/vf050-host-bridge.json).
+`tools/perf_evidence/vf050-wasm-kernel.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)),
+`tools/perf_evidence/vf050-impacts.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)),
+`tools/perf_evidence/vf050-factions.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)),
+`tools/perf_evidence/vf050-host-bridge.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 
 Four sustained cases run 3,600 ticks across all three systems, with production,
 reinforcements and 30-second physical debris enabled. Every sampled state has
@@ -101,7 +101,7 @@ to identical complete graphs. All finish with zero steering invalidations.
 | Capital | 180 | 1,046 | 2,001 | 321 | 945 |
 | Machine | 1,000 | 772 | 304 | 2,157 | 557 |
 
-[All sustained samples, restoration and allocation checks](../tools/perf_evidence/vf050-sustained.json).
+`tools/perf_evidence/vf050-sustained.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 
 ## Paired performance measurements
 
@@ -127,7 +127,7 @@ At tick 1,800 the fixture has 2,024 living ships,
 `fe04f930df907c49e0420a98ec78410cb7dc9ebdab4a04b906e29001be587457`.
 These three-sample medians describe this runner and fixture only.
 
-[Frozen release comparison and all raw samples](../tools/perf_evidence/vf050-capital-performance.json).
+`tools/perf_evidence/vf050-capital-performance.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 
 The separate scale comparison uses identical new physics on both paths,
 disabling WASM only for the JavaScript reference. It measures the retained
@@ -149,23 +149,23 @@ ships, 232 rounds and 50 wrecks. Its full-state fingerprint is
 Native rendering is slower at 1,000 and 5,000 in these samples. No overall
 render speedup, real-time battle-size guarantee or hardware FPS gain is claimed.
 
-[Raw scale timings, state/pixel fingerprints and kernel counters](../tools/perf_evidence/vf050-scale.json).
+`tools/perf_evidence/vf050-scale.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 
 Initial capital optimization attempts preserved state/pixels but were slower.
 They are retained as development measurements: the
-[initial single pair](../tools/perf_evidence/vf050-capital-performance-initial.json),
-[three pairs before query-count reuse](../tools/perf_evidence/vf050-capital-before-query-count.json),
-and [single profiled pair](../tools/perf_evidence/vf050-capital-profile.json).
+`tools/perf_evidence/vf050-capital-performance-initial.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)),
+`tools/perf_evidence/vf050-capital-before-query-count.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)),
+and `tools/perf_evidence/vf050-capital-profile.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 Their draft source hashes differ from the released source and their timing
 results do not qualify the release. The
-[earlier sustained pass](../tools/perf_evidence/vf050-sustained-before-fragment-motion.json)
+`tools/perf_evidence/vf050-sustained-before-fragment-motion.json` (archived; see [archived evidence](RELEASING.md#archived-evidence))
 preceded the detached-drive-rotation correction. The
-[earlier scale run](../tools/perf_evidence/vf050-scale-before-fragment-motion.json)
+`tools/perf_evidence/vf050-scale-before-fragment-motion.json` (archived; see [archived evidence](RELEASING.md#archived-evidence))
 was intentionally stopped after the 1,000/2,000 cases to apply that correction;
 its recorded TargetCloseError and incomplete result are excluded from the final
 passed gates. Final reports rerun these cases against the corrected source.
 An initial standalone runner URL ended in `.html/`, returning 404 and timing
-out before any assertions. Its [raw report](../tools/perf_evidence/vf050-v3-standalone-before-url-correction.json)
+out before any assertions. Its `tools/perf_evidence/vf050-v3-standalone-before-url-correction.json` (archived; see [archived evidence](RELEASING.md#archived-evidence))
 has zero assertion counts but process exit 1; it is excluded from passed gates.
 The corrected base URL plus `VF_APP_PATH` passes without a game-source change.
 

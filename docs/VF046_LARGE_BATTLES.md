@@ -9,7 +9,7 @@ manifest. The release commit and this branch retain the same rules and assets.
 CDP sampling of two real 2,000-ship V2 battles identified movement, ordered
 neighbor traversal, ship contacts, specialist arsenals and physical projectile
 traces as the expensive work. The sampler aggregates are retained in
-[`vf046-profile-baseline.json`](../tools/perf_evidence/vf046-profile-baseline.json).
+`tools/perf_evidence/vf046-profile-baseline.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 Sampling overhead is included; those timings are diagnostic, not speedup claims.
 
 - A 1,181-byte embedded WebAssembly kernel transcribes the ordered neighbor
@@ -51,7 +51,7 @@ viewport 1280×800, DPR 1 and seed 79321. Three alternating A/B repetitions per
 size measured 180 fixed ticks after 180 battle warmup ticks, with compilation
 warmed on a separate reconstructed fixture. Timings below are medians in ms.
 Raw settings, every sample, hashes and counters:
-[`vf046-v2-scale-final.json`](../tools/perf_evidence/vf046-v2-scale-final.json).
+`tools/perf_evidence/vf046-v2-scale-final.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 
 | Initial ships | Released sim/tick | Candidate sim/tick | Less simulation time | Released render/frame | Candidate render/frame |
 |---|---:|---:|---:|---:|---:|
@@ -71,13 +71,13 @@ also do **not** establish 60 FPS or full-speed 10,000-ship play on this host.
 
 Autonomous comparisons also pass complete-state and paired-pixel checks at
 2,000/5,000 ships. Two alternating repetitions measured 21.7%/34.1% less
-simulation time ([raw results](../tools/perf_evidence/vf046-autonomous.json)).
+simulation time (`tools/perf_evidence/vf046-autonomous.json` (archived; see [archived evidence](RELEASING.md#archived-evidence))).
 Longer 1,200-tick paired Militia, capital and Machine battles match the full
 released state and visuals. A single sparse Militia run was 8.1% slower;
 three fresh alternating repetitions measured 3.6% less median simulation time,
 with all states and pixels exact
-([original run](../tools/perf_evidence/vf046-militia-paired.json),
-[repeat](../tools/perf_evidence/vf046-militia-repeat.json)). The single slowdown
+(`tools/perf_evidence/vf046-militia-paired.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)),
+`tools/perf_evidence/vf046-militia-repeat.json` (archived; see [archived evidence](RELEASING.md#archived-evidence))). The single slowdown
 was not reproduced; small timing differences remain subject to host noise.
 
 All 21 compatibility suites passed. Four 3,600-tick V2 production battles
@@ -100,7 +100,7 @@ The only skipped compatibility check is the unavailable physical GPU adapter.
 The existing historical `a80212f3…` golden remains unchanged; Classic matches
 the accepted baseline's same-runner `bdf78c31…` reference, including its already
 documented historical discrepancy. Verification, source hashes and check logs:
-[`vf046-verification.json`](../tools/perf_evidence/vf046-verification.json).
+`tools/perf_evidence/vf046-verification.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 
 The scale harness alternates baseline/candidate order in one browser process,
 warms compilation separately, reconstructs identical seeded battles, then

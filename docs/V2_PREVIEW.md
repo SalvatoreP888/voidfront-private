@@ -184,7 +184,7 @@ Counts are recorded at setup and 600-tick checkpoints, not every intermediate
 tick. Immediate loaded snapshots and another 120 ticks of complete continuation
 match uninterrupted combat in every case. This includes switching edition and
 both factions before loading. The
-[verification manifest](../tools/perf_evidence/vf043-verification.json) ties the
+`tools/perf_evidence/vf043-verification.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)) ties the
 final checks to exact source hashes. The GPU alpha check has one adapter skip;
 no physical GPU qualification is claimed. Remote GitHub Actions status could
 not be queried because API access returns `Forbidden`; these are local results.
