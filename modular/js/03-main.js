@@ -1806,13 +1806,15 @@ function renderScene(){VFRoomArt.beginFrame({fleet:fleetWarfareEnabled});if(type
   }
  }
  const paintedSky=typeof VFCinematicArt!=='undefined'&&VFCinematicArt.enabled;
+ const skyMotion=combatPresentation&&fleetWarfareEnabled&&!livingOptions.reduceMotion&&(typeof VFCinematicEngine==='undefined'||VFCinematicEngine.motionFx!==false);
  if(!paintedSky||!opaque||camera.x<0||camera.x>W||camera.y<0||camera.y>H)ctx.fillRect(0,0,cw,ch);
  if(paintedSky)VFCinematicArt.background(ctx,cw,ch,camera.x/W,camera.y/H,surface);
  else if(background){const offx=(camera.x-CX)/W*40,offy=(camera.y-CY)/H*30;ctx.drawImage(background,-60-offx,-35-offy,cw+120,ch+70);}
+ if(skyMotion){const cycle=13,index=Math.floor(sim/cycle),u=(sim/cycle)%1;if(u<.14){const q=u/.14,seed=index*1.618+2.7,x0=cw*(.12+.76*(.5+.5*Math.sin(seed*2.1))),y0=ch*(.08+.40*(.5+.5*Math.sin(seed*1.3+.8))),dir=index%2?1:-1,span=Math.min(cw,ch)*.34*q,len=Math.min(cw,ch)*(.10*(1-q*.5)+.012);ctx.save();ctx.globalCompositeOperation='screen';ctx.strokeStyle='#bfe2ff';ctx.globalAlpha=Math.sin(q*Math.PI)*.30;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x0+span*dir,y0+span*.38);ctx.lineTo(x0+(span-len)*dir,y0+(span-len)*.38);ctx.stroke();ctx.fillStyle='#f2fbff';ctx.globalAlpha=Math.sin(q*Math.PI)*.65;ctx.fillRect(x0+span*dir-1.2,y0+span*.38-1.2,2.4,2.4);ctx.restore();}}
  if(clipSky)ctx.restore();
  ctx.save();
  let sx=0,sy=0;if(options.shakes&&!paused&&shake>.01){sx=Math.sin(sim*41)*shake;sy=Math.sin(sim*37+1)*shake*.55;}ctx.translate(cw/2+sx,ch/2+sy);ctx.scale(sc,sc);ctx.translate(-camera.x,-camera.y);
-for(const st of stars){if(!visible(st.x,st.y))continue;ctx.fillStyle='#d7e7f1';ctx.globalAlpha=st.a;const rr=st.r/sc;ctx.fillRect(st.x,st.y,rr,rr);if(st.a>.81&&st.r>1.35){ctx.globalAlpha=.13;ctx.fillRect(st.x-2/sc,st.y+.5/sc,6/sc,.7/sc);ctx.fillRect(st.x+.5/sc,st.y-2/sc,.7/sc,6/sc);}}ctx.globalAlpha=1;
+for(const st of stars){if(!visible(st.x,st.y))continue;ctx.fillStyle='#d7e7f1';const tw=skyMotion?.76+.24*Math.sin(sim*(.7+st.r*.9)+st.x*.013+st.y*.007):1;ctx.globalAlpha=st.a*tw;const rr=st.r/sc;ctx.fillRect(st.x,st.y,rr,rr);if(st.a>.81&&st.r>1.35){const pulse=skyMotion?.10+.08*(.5+.5*Math.sin(sim*1.1+st.x*.021-st.y*.009)):.13;ctx.globalAlpha=pulse;ctx.fillRect(st.x-2/sc,st.y+.5/sc,6/sc,.7/sc);ctx.fillRect(st.x+.5/sc,st.y-2/sc,.7/sc,6/sc);}}ctx.globalAlpha=1;
 drawSolarBodies(sc);ctx.strokeStyle='#60758822';ctx.lineWidth=1/sc;ctx.strokeRect(0,0,W,H);
 for(const a of rocks){if(!visible(a.x,a.y,a.r))continue;if(a.r*sc<3){ctx.fillStyle='#64758465';ctx.fillRect(a.x,a.y,1.2/sc,1.2/sc);continue;}ctx.save();ctx.translate(a.x,a.y);ctx.rotate(a.angle);ctx.drawImage(voxelRock(a),-a.r*160/145,-a.r*160/145,a.r*320/145,a.r*320/145);ctx.restore();}drawFort(sc);drawWrecks(sc);
 drawShips(sc);drawTransfers(sc);drawStrategicUnits(sc);drawCombatGuides(sc);

@@ -3,7 +3,7 @@
   "inputs": {
     "modular/index.html": "acdb6049a10a8a57eb0e3611789fcee1f332952377f5b4cb4ffd75354778bd76",
     "modular/css/05-fleet-warfare.css": "bb7f4cc7047e543ecc81183f502840130822e3456f754884900e636377e9490c",
-    "modular/css/01-voidfront.css": "01d920843b859cdac14f9388cb5fd27ce63ffe122ebb5364085f04f25cc0f421",
+    "modular/css/01-voidfront.css": "05ca188d7dedf35b6676d907b8c694ad7345191d318557922da0225ab8453a84",
     "modular/css/02-living-fleets.css": "d593a398dd986eabb888e3e3fc255da7e334c397d4ff1cf066ddd29e00fdd64f",
     "modular/css/03-v2.css": "0c270f0ce70c3f471b9be587b621531c99e27485b725a3ea8c89ca09cd351a36",
     "modular/css/04-shipyard.css": "5085cb39108bde00770799384ef8e1fba8004eca7848ca8ab7cd3bda74c77823",
@@ -38,7 +38,7 @@
     "modular/js/18-input-controller.js": "3b83a912e95be68dd1b20d963a305e73c70962e259daae3b700d9510741a686e",
     "modular/js/19-hud-metrics.js": "92bbc28504de60023a887b7cd02101a60d36a467e1a6d4fa47969933a2adb9cf",
     "modular/js/20-custom-factions.js": "d66eb1822efc46377f596063e6c896f1123c07303d61e199a2c101f7d3642a7f",
-    "modular/js/21-combat-presentation.js": "245ae8da0966bc6576407be7a62ef38cf43d5c2d68845a4d650bae730eddac41",
+    "modular/js/21-combat-presentation.js": "f4add27399f19110e21516a1ce17263868d276a08bb76f4b6c7a88c65e195a4f",
     "modular/js/22-asset-recipes.js": "00f52d0755469d9c3d2121dba7c962d713ddf01eb8ba31a36481c0d536f1c11a",
     "modular/js/23-art-pipeline.js": "376f892e290a4968ba8353c4a2fc4611e201982469179e2a69a904855fcda7c5",
     "modular/js/24-recipe-loader.js": "389a2741bbbfcfd38f9a5dd5aada804202123e8dd5d495f21087ff1ec1599b71",
@@ -54,7 +54,7 @@
     "modular/js/40-arena-armadas.js": "b99c06d2823a29681e051f4792eccf1fb27c00f0426ff7076156105e6a4fdab2",
     "modular/js/43-cinematic-art.js": "2f573d73850acdc32cf6574b70375a4534ac4aa3eed8440918c416cade587650",
     "modular/js/44-battle-audio.js": "8a3b0ececcb27f700b6f39b83b69794d07115f147a08d82ab5bf041f73ba6bd4",
-    "modular/js/45-cinematic-engine.js": "1b316d23623bfebb8a87abee9ff1b5f024b898c0b1ad2d13a3fa848d6c026620",
+    "modular/js/45-cinematic-engine.js": "a7f2cdbbda3af84cd2343db30e92c84d4c03b2544cd226d2d4001584c26d14e3",
     "modular/js/vendor/rapier2d-0.21.0.js": "8f7d5f6513487c9aa7806030d91af93367e03294f7e379f7825a5b22dc912a79",
     "modular/js/46-living-physics.js": "bd0369696491940e15dc527a154925d7e95f507d8a9a0649f5386dcc5b47886d",
     "modular/js/47-routed-systems.js": "00db31cbfdacf9e69cd7ec897f1f88321ef10168b9fc58dba99df7b47c0ac989",
@@ -64,11 +64,11 @@
     "modular/js/56-fleet-tactics.js": "a9fb9624f8db535fdaba92e3502985922f252ac27d05be2d8878505b36236930",
     "modular/js/57-fleet-balance.js": "5b1e200083223ab498997e9b298aa7bcc341da804543ad0810bc03e1f96ed90f",
     "modular/js/60-engine.js": "1772011a5108d7ed43297e24404440d48a3c92d938b235042caf33a240662ef1",
-    "modular/js/51-simulation-core.js": "ca358b738edc5189d8e63aa06f5b7913a3cdf056f740b1a67f4f9dbd672cf13d",
+    "modular/js/51-simulation-core.js": "15b1725b57e6cacf92d5cd5b23022f58d94c078eb55331c565844ab79bea0fd8",
     "modular/js/52-simulation-host.js": "c5599e8ade54e0a7c21e32811fb8b75b4d8c07cacf2a2db86ffc5ec765b5a36f",
     "modular/js/54-frame-wire.js": "3874d9edfa93a7254ea516c987626d0bd828eacb29874966572ebbb4ad25bddd",
     "modular/js/53-simulation-worker.js": "7a837138f235d5df95a502054c0c846c33fa1729ee197a0776611a59097cd4d9",
-    "modular/js/03-main.js": "fad4e9ecb3cfc4a24fe08d159571d615dcdedf90bad19f1319b62880ac52ecf1",
+    "modular/js/03-main.js": "4bf7ed9fbc829f803f900fbd3c2d2b32ce6e3093aefb29f6517a2f6344d75f39",
     "modular/js/08-v2-ui.js": "11dd0c5efb86b30de54b4550083c4c9071019b90e9b19aad53f8bc4375fd9606",
     "modular/js/11-shipyard-ui.js": "13db33c2d0988f178af9044f705fcd6b171e41cfa162c3b627d0d76afdbbd8d6",
     "modular/js/22-fleet-studio-ui.js": "befd1bfaef3ad8b16a7b8d4fc04a528d10eb70380699f80364c417e2b28d790f",
@@ -191,7 +191,7 @@
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",
-    "sha256": "f71a473c64a8efd134016dd2620b8aaae180d139f228fd81e8e91465574f70da",
-    "chars": 7211144
+    "sha256": "039d77b64db8ffb22c9261e76704d1d0fab131b538b1a77e586eb9c3646b9b49",
+    "chars": 7214754
   }
 }

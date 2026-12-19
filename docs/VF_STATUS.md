@@ -4,6 +4,15 @@ Updated 2026-12-19. This is the current navigation/index document. Source
 capabilities below are verified against the present modules; completed test
 results belong to the pinned verification reports, not this overview.
 
+## Update 2026-12-19 — living motion polish
+
+Fleet Warfare now uses a deterministic draw-only motion layer: pulsing
+projectiles with additive nose glints, flickering multi-layer engine plumes,
+twinkling stars and occasional shooting stars, plus lighter feed/tip/button
+motion in the UI. It is disabled when reduced motion is requested or
+`VFCinematicEngine.motionFx` is false, and legacy/historical pixel paths remain
+unchanged when disabled.
+
 ## Update 2026-12-19 — hardening and test unification
 
 CI now delegates to the shared manifest runner (`tools/run_tests.mjs`); all

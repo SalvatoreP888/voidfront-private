@@ -1,5 +1,19 @@
 # Voidfront — Changelog
 
+## 2026-12-19 — living motion polish
+
+- Add a Fleet Warfare motion layer over the cached sprite renderer: projectiles
+  breathe and pulse with an additive nose glint, engine plumes flicker with a
+  hot inner core, stars twinkle gently and occasional shooting stars cross the
+  sky. All of it is draw-only, deterministic from the simulation clock, frozen
+  when paused, disabled for reduced-motion, and can be switched off with
+  `VFCinematicEngine.configure({motionFx:false})`.
+- Add lighter UI motion: feed entries slide in, tips animate in, and buttons
+  gain pressed/hover depth, all respecting reduced-motion.
+- Extend `tools/regress_cinematic_engine.cjs` with deterministic motion-layer
+  unit checks and explicitly disable the new layer in the archived-reference
+  pixel parity tests so historical visual parity remains verifiable.
+
 ## 2026-12-19 — hardening, documentation truth and test unification
 
 - Replace the hand-maintained CI step list with the shared test manifest

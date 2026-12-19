@@ -15,6 +15,7 @@ const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Obje
 try{
  const {page:baseline,errors:baselineErrors}=await openAppPage(browser),{page:candidate,errors}=await openAppPage(browser);
  for(const [page,url]of [[baseline,`http://127.0.0.1:${server.address().port}/modular/index.html`],[candidate,new URL(process.env.VF_APP_PATH||'',resolveBaseUrl()).href]]){await page.setViewport({width:1280,height:800});await page.evaluateOnNewDocument(()=>{requestAnimationFrame=()=>0;});await gotoApp(page,url);await waitAppReady(page);await selectComputeBackend(page,'cpu');await selectRenderBackend(page,'canvas');}
+ await candidate.evaluate(()=>{if(typeof VFCinematicEngine!=='undefined'&&VFCinematicEngine.configure)VFCinematicEngine.configure({motionFx:false});});
  for(const legacy of [false,true]){
   if(legacy){await gotoApp(baseline,`http://127.0.0.1:${server.address().port}/modular/index.html?legacy=1`);await waitAppReady(baseline);await selectComputeBackend(baseline,'cpu');await selectRenderBackend(baseline,'canvas');}
   const checkpoint=await baseline.evaluate(async()=>{const g=vf(),c=g.__v3.configuration();await g.__v3.start({...c,map:'open-space',defender:'aegis',attacker:'machine',seed:54054,production:false,reinforceDefender:false,reinforceAttacker:false,scene:{version:1,formation:'line',distance:1100,teams:['aegis','machine'].map(f=>['frigate','destroyer','cruiser'].map(type=>({blueprint:g.__shipyard.preset(f,type),count:1})))}});g.__studio.pause(true);g.__test.step(600);return g.__v3.capture();});

@@ -166,7 +166,7 @@
   for(let i=0;i<row.drive.axes.length;i++){const axis=row.drive.axes[i],throttle=row.throttle[i],part=bp.parts[axis.part];if(Math.abs(throttle)<.025||s.componentState.health[axis.part]<.25)continue;const dims=C.size(part),x=(part.x+dims.w/2-s.model.nx/2)*cs,y=(part.y+dims.h/2-s.model.ny/2)*cs,angle=Math.atan2(axis.y*throttle,axis.x*throttle),strength=Math.abs(throttle),main=part.kind==='thruster';
    if(scale*cs<.4&&!main)continue;const wave=.94+.06*Math.sin(time*23+s.id*1.7+i),length=cs*(main?3.4:1.6)*strength*wave,width=cs*(main?.42:.22);g.save();g.translate(x,y);g.rotate(angle);
    if(compact&&s.type==='fighter')fighterExhaust(g,s,cs,length,width,strength,angle,scale,palette,reducedMotion,reducedFlash,main);
-   if(typeof VFCinematicEngine!=='undefined'&&VFCinematicEngine.exhaust(g,cs,length,width,strength,palette)){g.restore();continue;}
+   if(typeof VFCinematicEngine!=='undefined'&&VFCinematicEngine.exhaust(g,cs,length,width,strength,palette,time,s.id+i)){g.restore();continue;}
    g.globalAlpha=.16+.25*strength;g.fillStyle=palette.engine;g.beginPath();g.moveTo(-cs*.35,-width);g.lineTo(-cs*.35-length,-width*.16);g.lineTo(-cs*.35-length,width*.16);g.lineTo(-cs*.35,width);g.closePath();g.fill();g.globalAlpha=.9*strength;g.fillStyle='#e5faff';g.beginPath();g.moveTo(-cs*.35,-width*.33);g.lineTo(-cs*.35-length*.65,0);g.lineTo(-cs*.35,width*.33);g.closePath();g.fill();g.restore();
   }g.restore();return true;
  }
