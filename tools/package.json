@@ -15,7 +15,10 @@
     "test:projectile-visuals": "node run_tests.mjs projectileVisuals",
     "test:prepared-propulsion": "node run_tests.mjs preparedPropulsion",
     "test:spatial-core": "node run_tests.mjs spatialCore",
-    "test:native-host": "node run_tests.mjs nativeHost"
+    "test:native-host": "node run_tests.mjs nativeHost",
+    "test:projectile": "node run_tests.mjs projectile",
+    "test:performance-tools": "node run_tests.mjs performanceTools",
+    "test:ci": "node run_tests.mjs ci"
   },
   "keywords": [],
   "author": "",
