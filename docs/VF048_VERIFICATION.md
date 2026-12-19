@@ -8,7 +8,7 @@ The accepted V1 and frozen VF-045 geometric oracles remain unchanged.
 
 The final candidate is identified by all source hashes in
 [`build_manifest.json`](../tools/build_manifest.json) and
-[`vf048-release-verification.json`](../tools/perf_evidence/vf048-release-verification.json).
+`tools/perf_evidence/vf048-release-verification.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 No shader, performance kernel, external engine or runtime dependency is
 replaced. The original historical golden is untouched; the already documented
 accepted classic fingerprint is
@@ -53,8 +53,8 @@ all fourteen suites pass with zero failed or skipped checks. The linked
 source-hashed report records each exit status. The earlier complete
 sequence and the Machine armor follow-up retain their source hashes and result
 summaries in
-[`preflight verification`](../tools/perf_evidence/vf048-preflight-verification.json)
-and [`armor verification`](../tools/perf_evidence/vf048-armor-verification.json).
+`tools/perf_evidence/vf048-preflight-verification.json` (archived; see [archived evidence](RELEASING.md#archived-evidence))
+and `tools/perf_evidence/vf048-armor-verification.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 
 ## Visual review
 
@@ -77,7 +77,7 @@ checks, and the final manual browser flow reports no page/console errors.
 The final QA independently exercises save, mirrored paint/undo, deployment,
 component fleet setup and all-preset validation. Its screenshot hashes and
 observed metrics are retained in
-[`vf048-visual-verification.json`](../tools/perf_evidence/vf048-visual-verification.json).
+`tools/perf_evidence/vf048-visual-verification.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 No high-priority visual issue remains open from the review.
 
 ## Compatibility and scale
@@ -112,7 +112,7 @@ at 1,000 they are 10.10–10.55 versus 10.68–11.56 ms/frame. No rendering
 improvement is claimed. All eighteen complete-state samples and nine paired battle/minimap
 checks pass. At 5,000 ships the final graph is
 `71cfc10b285cc9e084a581aa676d4d6efcb5c1e8a0344b4f8ebb9c2b4176fa4c`.
-[Final component timing/state/pixel evidence](../tools/perf_evidence/vf048-component-scale-certified.json).
+`tools/perf_evidence/vf048-component-scale-certified.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 
 The 5,000-ship native samples each execute 594,843 compiled calls with zero
 phase invalidations, plus 835 legitimate small-neighborhood JS calls. Their
@@ -124,7 +124,7 @@ Long production battles naturally invalidate packed phases when live spatial
 membership changes, and sparse later fleets use the full JS neighborhood
 loop. Their raw counters document these correct fallbacks. Both final mixed
 and Machine portable continuations match exactly; reset/load return packed
-kernel memory to zero. [Final sustained evidence](../tools/perf_evidence/vf048-component-sustained-certified.json).
+kernel memory to zero. `tools/perf_evidence/vf048-component-sustained-certified.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 
 The final ordinary-V2 5,000-ship comparison used three alternating pairs:
 
@@ -136,15 +136,15 @@ The final ordinary-V2 5,000-ship comparison used three alternating pairs:
 All complete states and paired surfaces match. Timing ranges overlap and one
 candidate sample is slower, so the small median difference is not a claimed
 speedup. The original optional-field overhead was reduced without changing
-the old battle result. [Final repeated raw comparison](../tools/perf_evidence/vf048-legacy-boolean-repeat.json).
+the old battle result. `tools/perf_evidence/vf048-legacy-boolean-repeat.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 
 A single final WebAssembly-disabled 1,000-ship sample measured 8.2% more
 simulation time. Three fresh alternating pairs did not reproduce that result:
 VF-047 measured 17.09 ms/tick (16.16–17.75), VF-048 16.90 (16.75–17.81).
 Every state and paired surface still matches. The overlapping distributions
 do not support a fallback speedup or a consistent fallback slowdown.
-[Original sample](../tools/perf_evidence/vf048-legacy-wasm-fallback-certified.json)
-and [fallback repeat](../tools/perf_evidence/vf048-legacy-fallback-repeat.json).
+`tools/perf_evidence/vf048-legacy-wasm-fallback-certified.json` (archived; see [archived evidence](RELEASING.md#archived-evidence))
+and `tools/perf_evidence/vf048-legacy-fallback-repeat.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 
 ## Development evidence and limits
 
@@ -160,9 +160,9 @@ before destruction. A read-only tick audit showed a Choir beam disabled the
 other ship's actual turret on tick one, so the target-side zero-shot result
 was real component damage. The final test independently exercises both sides
 against a nonfiring native target; no weapon or damage rule was weakened.
-[Initial fixture result](../tools/perf_evidence/vf048-custom-duel-fixture-before-correction.json),
-[aligned fixture retry](../tools/perf_evidence/vf048-custom-duel-fixture-aligned.json),
-and [read-only tick audit](../tools/perf_evidence/vf048-custom-duel-audit.json).
+`tools/perf_evidence/vf048-custom-duel-fixture-before-correction.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)),
+`tools/perf_evidence/vf048-custom-duel-fixture-aligned.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)),
+and `tools/perf_evidence/vf048-custom-duel-audit.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 
 Legacy repeated measurements initially showed about 4% additional simulation
 time. Looking up optional fields on every old hull and repeatedly reading the

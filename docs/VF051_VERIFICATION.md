@@ -12,7 +12,7 @@ Frozen VF-050 reference: `3270e23dff3276ea10589eba6c3bbca75feda0c8`.
 [Build manifest](../tools/build_manifest.json): sixteen inputs, builder
 `vf051-1`, standalone SHA-256
 `89c174093e723e5ba3042202929cd2843d24dfb3107fa4002046f1542f6d2b12`.
-The [release report](../tools/perf_evidence/vf051-release-verification.json)
+The `tools/perf_evidence/vf051-release-verification.json` (archived; see [archived evidence](RELEASING.md#archived-evidence))
 binds commands, environments, complete outputs, raw reports and source hashes.
 Subsequent documentation/evidence commits leave those game inputs unchanged.
 
@@ -73,9 +73,9 @@ The 200-ship fixture uses the retained complete JavaScript solver; its timing
 difference is not attributed to the new native contact solver. Growing-capital
 simulation remains roughly level in this sample.
 
-[1,000/2,000/5,000 raw pairs](../tools/perf_evidence/vf051-scale.json),
-[growing capital pairs](../tools/perf_evidence/vf051-capital-performance.json),
-[small complete-JS-path pairs](../tools/perf_evidence/vf051-small-battle-performance.json).
+`tools/perf_evidence/vf051-scale.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)),
+`tools/perf_evidence/vf051-capital-performance.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)),
+`tools/perf_evidence/vf051-small-battle-performance.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 
 The following deterministic counters come from the first candidate sample for
 each fixture. Additional samples remain in the raw reports. Whole-stage replays
@@ -129,11 +129,11 @@ and saved continuations**.
 | Capital | 180 | 1,046 | 2,001 | 321 | 945 |
 | Machine | 1,000 | 772 | 304 | 2,157 | 557 |
 
-[Sustained candidate](../tools/perf_evidence/vf051-sustained.json),
-[frozen VF-050 sustained reference](../tools/perf_evidence/vf051-sustained-reference.json),
-[contact oracle](../tools/perf_evidence/vf051-contacts.json),
+`tools/perf_evidence/vf051-sustained.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)),
+`tools/perf_evidence/vf051-sustained-reference.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)),
+`tools/perf_evidence/vf051-contacts.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)),
 [static motion oracle](../tools/perf_evidence/vf051-contact-motion.json),
-[host packet equivalence](../tools/perf_evidence/vf051-host-bridge.json).
+`tools/perf_evidence/vf051-host-bridge.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 
 ## Development evidence and limits
 

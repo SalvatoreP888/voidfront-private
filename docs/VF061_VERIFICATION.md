@@ -42,7 +42,7 @@ paths: 186 application/tooling/workflow paths and 522 evidence paths. Map
 SHA-256: `bf8f2a7c2de0bc7ab70c00028bc71a22578d7fdea0b4422c3c02656bed95d91a`.
 The release runner separately captures 37 runtime, standalone, fixture,
 lockfile and test-manifest hashes. `_scratch/` holds ignored local evidence;
-the [tracked qualification report](../tools/perf_evidence/vf061-release-qualification.json)
+the `tools/perf_evidence/vf061-release-qualification.json` (archived; see [archived evidence](RELEASING.md#archived-evidence))
 provides the durable source map, execution logs and individual reports.
 
 ## Release qualification
@@ -56,7 +56,7 @@ The process exited zero with result
 movement and exact render-parity gates ran in addition to the existing checks.
 
 Run directory: `_scratch/vf059/test-runs/2026-10-11T01-47-27-761Z-192143/`.
-[The tracked qualification artifact](../tools/perf_evidence/vf061-release-qualification.json)
+`tools/perf_evidence/vf061-release-qualification.json` (archived; see [archived evidence](RELEASING.md#archived-evidence))
 embeds the manifest, run, all 111 unique step logs, individual JSON reports,
 both focused endurance builds and final performance evidence. Artifact SHA-256:
 `1515b1a8009c7dcdf06042106bbbf7f133b4c74c7f26dc6946569e6e0046d170`.
@@ -283,7 +283,7 @@ ratings and old assemblies stay exact.
 These are short, unfinished battles against one defensive reference and varied
 counterplay, rather than an all-pairs win-rate claim. Seeds, side bias, unused
 budgets, raw outcomes and source identities are preserved in
-[the balance evidence](../tools/perf_evidence/vf061-faction-balance.json).
+`tools/perf_evidence/vf061-faction-balance.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 The balance measurements preceded the final save/load attribution and history corrections; weapon
 settings, calibration and engagement rules did not change afterward.
 
@@ -297,7 +297,7 @@ A faster isolated simulation tick or paused rendering does not establish this
 target. **The final live software-host measurements do not meet 60 FPS or
 normal 1× simulation speed. Hardware 60 FPS remains unqualified.**
 
-[The final live profile](../tools/perf_evidence/vf061-massive-battle-profile.json)
+`tools/perf_evidence/vf061-massive-battle-profile.json` (archived; see [archived evidence](RELEASING.md#archived-evidence))
 records independent navigations, identical cache priming, 120 uninstrumented
 ticks, 120 paused rendered frames and a separate five-second live observation
 per fixture. Profiling preserves complete state/RNG, and repeated rendering

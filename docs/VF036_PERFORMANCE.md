@@ -17,11 +17,11 @@ actual capture-time HEAD and dirty-worktree state; it is not relabeled as a
 post-commit run.
 
 Raw evidence: [`vf036-swarm-paired.json`](../tools/perf_evidence/vf036-swarm-paired.json).
-Initial campaign profile: [`dense-fleet`](../tools/perf_evidence/20261004-232414-90ac3eb.json).
+Initial campaign profile: `tools/perf_evidence/20261004-232414-90ac3eb.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 The old projectile fixture did not reach its 100-round threshold; its
 [raw result](../tools/perf_evidence/20261004-232822-90ac3eb.json) is retained, but
 it is not used to claim busy-battle improvement. The follow-up
-[dense-fleet run](../tools/perf_evidence/20261005-000233-90ac3eb.json) has
+`tools/perf_evidence/20261005-000233-90ac3eb.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)) has
 1.966 ms/tick versus 2.035 baseline (about 3.4% less simulation time). Its
 render median is 8.989 versus 8.796 ms/frame, within the observed software
 render timing spread; no renderer speed improvement is claimed.

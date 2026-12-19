@@ -94,7 +94,7 @@ file URLs. The browser policy is not bypassed.
 
 All **58 command gates pass** against the same frozen application and harness. 476 historical golden and evidence files remain byte-identical. One optional hardware-WebGPU check is skipped; the raw report gives its reason.
 
-The [source-bound release report](../tools/perf_evidence/vf056-release-verification.json) contains commands, environments, source hashes, raw output and build manifest. Timing suites ran sequentially with no other browser tests.
+The `tools/perf_evidence/vf056-release-verification.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)) contains commands, environments, source hashes, raw output and build manifest. Timing suites ran sequentially with no other browser tests.
 
 ### Implementation speed against VF-055
 
@@ -137,7 +137,7 @@ Five three-system scenarios retain production, relief, destruction and 30-second
 | Machine | 1,000 | 1,199 | 813 | 1,591 |
 | Veyra | 1,000 | 649 | 2,153 | 1,011 |
 
-Raw evidence: [fronts modular](../tools/perf_evidence/vf056-fronts-modular.json), [fronts standalone](../tools/perf_evidence/vf056-fronts-standalone.json), [legacy speed comparison](../tools/perf_evidence/vf056-legacy-scale.json), [new-tactics backend comparison](../tools/perf_evidence/vf056-scale.json), [sustained battles](../tools/perf_evidence/vf056-sustained.json), and [baseline CPU profile](../tools/perf_evidence/vf056-baseline-swarm-profile.json).
+Raw evidence: `tools/perf_evidence/vf056-fronts-modular.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)), `tools/perf_evidence/vf056-fronts-standalone.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)), `tools/perf_evidence/vf056-legacy-scale.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)), `tools/perf_evidence/vf056-scale.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)), `tools/perf_evidence/vf056-sustained.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)), and `tools/perf_evidence/vf056-baseline-swarm-profile.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 
 
 The existing CI historical-golden audit remains nonblocking against frozen

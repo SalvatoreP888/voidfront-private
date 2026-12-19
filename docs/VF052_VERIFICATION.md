@@ -136,7 +136,7 @@ Actions status.
 ## Reproduce and rollback
 
 Run the source-bound commands/environments in
-[the release report](../tools/perf_evidence/vf052-release-verification.json),
+`tools/perf_evidence/vf052-release-verification.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)),
 one browser suite at a time. Serve modular, standalone and the frozen archives
 with `tools/serve.mjs`. Run `python tools/build_monolith.py --check` for exact
 standalone parity. CI has new modular and standalone pacing/anchor gates.

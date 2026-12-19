@@ -5,7 +5,7 @@ measured VF065 candidate as the reference, profile the actual hot paths, and
 make one reviewable optimization at a time while preserving complete behavior.
 
 [Verification](VF065_EXPANSION_VERIFICATION.md) records the implementation and
-test scope. The [raw evidence index and decoder](../tools/perf_evidence/vf065-release-qualification-index.json)
+test scope. The `tools/perf_evidence/vf065-release-qualification-index.json` (archived; see [archived evidence](RELEASING.md#archived-evidence))
 preserve full reports, logs, source hashes and failed development context.
 
 ## Measured software baseline

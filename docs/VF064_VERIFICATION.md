@@ -104,7 +104,7 @@ win-rate equality and the remaining five factions are not claimed complete.
 
 ## Evidence and observed corrections
 
-Raw qualification bundle: [vf064-release-qualification.json](../tools/perf_evidence/vf064-release-qualification.json).
+Raw qualification bundle: `tools/perf_evidence/vf064-release-qualification.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 
 - Size: 50652474 bytes.
 - SHA-256: `1fc5b4503c70eae12d4a26afda3206b645df9228ac44dbf9bf9572a18f3cd60b`.
@@ -161,14 +161,14 @@ qualification. Follow-up tooling changes explicitly control the motion fixture,
 register Frontier in CI, and use portable artifact paths; gameplay assertions
 remain unchanged.
 The full source-bound release results above still describe that application;
-the follow-up has separate [raw evidence](../tools/perf_evidence/vf064-merge-readiness.json).
+the follow-up has separate `tools/perf_evidence/vf064-merge-readiness.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 
 The next Windows run passed Frontier and cinematic checks, then failed while
 writing a screenshot to hard-coded `/tmp` (`D:\tmp` on that runner). Eight
 browser tools now use `path.join(os.tmpdir(), ...)` for screenshots and default
 reports. All eight parse; arsenal, workspace and thruster gates passed in
 both builds (six serial suites). Application and generated-build bytes remain
-unchanged. See [portable CI raw evidence](../tools/perf_evidence/vf064-portable-ci.json).
+unchanged. See `tools/perf_evidence/vf064-portable-ci.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 
 The third Windows run exposed a detached-element race while Puppeteer scrolled
 and clicked the trial timeline. Results intentionally replace their DOM every
@@ -176,4 +176,4 @@ and clicked the trial timeline. Results intentionally replace their DOM every
 elements; the original open, scroll and periodic-refresh assertions remain.
 All **37/37** destruction checks passed in both builds, with no skips.
 Application/build sources still match the release qualification. See
-[timeline CI raw evidence](../tools/perf_evidence/vf064-timeline-ci.json).
+`tools/perf_evidence/vf064-timeline-ci.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).

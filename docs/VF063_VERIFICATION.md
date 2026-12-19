@@ -80,7 +80,7 @@ observer and literal oracles.
 The 120-step full release completed with **118 required steps passing**, one
 required fixture failure and the existing historical VF-048 audit failure.
 The runner's original **failed result and exit code 1 are preserved** in
-[`vf063-release-qualification.json`](../tools/perf_evidence/vf063-release-qualification.json).
+`tools/perf_evidence/vf063-release-qualification.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 The required failure used the old large-fighter clearance for compact fighters.
 Its corrected setup uses one 145-unit clearance for both compact doctrines,
 preserves the published 235-unit heavy and 130-unit classic literals, and keeps
@@ -111,7 +111,7 @@ claimed.
 
 The final-source focused profiler passed **120 checks across 24 samples**, with
 zero failures, skips or browser errors. Evidence is recorded in
-[`vf063-fighter-performance.json`](../tools/perf_evidence/vf063-fighter-performance.json).
+`tools/perf_evidence/vf063-fighter-performance.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 Each scale fixture retained all 2,000 actors (1,940 fighters, 36 escorts and 24
 bombers). The warp fixture retained 128 real ships: 64 charging and 64 emerging,
 all phase endpoints visible. Effect-on/off comparisons use the same full

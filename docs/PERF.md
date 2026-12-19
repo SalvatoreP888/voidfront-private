@@ -37,7 +37,7 @@ ships, retains healthy kernels and exact save continuation, and is explicitly
 nonqualifying for 15-minute duration or a leak proof. It advances 56.25 simulated
 seconds; its falling ship count prevents an early/late speedup claim.
 The existing 900-second wall-clock soak remains in CI. See
-[VF058 verification](docs/VF058_VERIFICATION.md) for commands and compatibility limits.
+[VF058 verification](VF058_VERIFICATION.md) for commands and compatibility limits.
 
 ## VF-057 — measured movement work and wall-clock stress checks (2026-10-07)
 
@@ -112,7 +112,7 @@ median tick reduction, while 2,000 ships is 5.78% slower. The current engine's
 WebAssembly/ordered-JavaScript comparison has a 19.06% median tick reduction
 at 5,000 ships, with identical state and pixels; this measures retained backend
 acceleration. Rendering timings are mixed, and hardware WebGPU is unavailable
-on this host. [VF-057 verification](docs/VF057_VERIFICATION.md) records the
+on this host. [VF-057 verification](VF057_VERIFICATION.md) records the
 source bindings, complete tables, adverse results and qualification limits.
 
 ## VF-046 — exact dense-battle steering (2026-10-06)
@@ -132,7 +132,7 @@ discarded. All 21 functional suites pass, including sustained production,
 portable continuation, both shipped builds, heavy hits, all factions and V1.
 The physical GPU adapter check is skipped; these numbers are not hardware FPS
 or a 10,000-ship production promotion. Details/raw evidence/rollback:
-[VF-046 large battles](docs/VF046_LARGE_BATTLES.md).
+[VF-046 large battles](VF046_LARGE_BATTLES.md).
 
 Gate for every entry: `node tools/perf_bench.mjs` (no metric worse than baseline) AND
 `node tools/regress_alpha.mjs` (18/18 PASS) AND `python tools/build_monolith.py` clean.

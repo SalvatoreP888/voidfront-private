@@ -185,10 +185,10 @@ reported as a skip, not a hardware pass. The modular and standalone combat
 reports contain every duel trace and fighter observation; sustained and scale
 reports retain complete continuation and state/pixel fingerprints.
 
-Raw reports: [modular combat](../tools/perf_evidence/vf053-combat-modular.json),
-[standalone combat](../tools/perf_evidence/vf053-combat-standalone.json),
-[sustained battles](../tools/perf_evidence/vf053-sustained.json) and
-[native/JS scale pairs](../tools/perf_evidence/vf053-scale.json).
+Raw reports: `tools/perf_evidence/vf053-combat-modular.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)),
+`tools/perf_evidence/vf053-combat-standalone.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)),
+`tools/perf_evidence/vf053-sustained.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)) and
+`tools/perf_evidence/vf053-scale.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 
 Native/complete-JavaScript comparisons use identical new `warship-v1` content.
 They establish state and painted-pixel fidelity of the backend, not equality
@@ -202,7 +202,7 @@ GitHub Actions status.
 ## Reproduce and rollback
 
 Use the source-bound commands, environments, complete outputs and raw report
-hashes in [the release report](../tools/perf_evidence/vf053-release-verification.json).
+hashes in `tools/perf_evidence/vf053-release-verification.json` (archived; see [archived evidence](RELEASING.md#archived-evidence)).
 The existing repository Chromium/Puppeteer workflow is used because the browser
 plugin is unavailable. Serve the candidate modular application, root standalone
 and frozen archives separately. Run one browser suite at a time.
