@@ -46,6 +46,12 @@ async function boot({ packaged = false, rejectExternal = false, throwExternal = 
       if (throwExternal) throw new Error('external failed synchronously');
       return rejectExternal ? Promise.reject(new Error('external failed')) : Promise.resolve();
     } },
+    session: { defaultSession: {
+      requestHandler: null, checkHandler: null, deviceHandler: null,
+      setPermissionRequestHandler(handler) { this.requestHandler = handler; },
+      setPermissionCheckHandler(handler) { this.checkHandler = handler; },
+      setDevicePermissionHandler(handler) { this.deviceHandler = handler; },
+    } },
   };
   vm.runInNewContext(mainSource, {
     require: name => name === 'electron' ? electron : name.startsWith('.') ? require(path.join(hostDir, name)) : require(name),
@@ -54,7 +60,7 @@ async function boot({ packaged = false, rejectExternal = false, throwExternal = 
     console: { warn: (...args) => warnings.push(args), error: (...args) => warnings.push(args) },
   }, { filename: path.join(hostDir, 'main.js') });
   await new Promise(resolve => setImmediate(resolve));
-  return { window: windows[0], windows, external, warnings, appHandlers, quitCount: () => quitCount };
+  return { window: windows[0], windows, external, warnings, appHandlers, session: electron.session.defaultSession, quitCount: () => quitCount };
 }
 
 function navigate(window, url, eventName = 'will-navigate') {
@@ -164,6 +170,18 @@ test('macOS window recreation handles synchronous failures after the last window
     assert.equal(host.warnings.length, 1);
     assert.equal(host.quitCount(), 1);
   }
+});
+
+test('desktop host denies every renderer permission and device request', async () => {
+  const { session } = await boot();
+  assert.equal(typeof session.requestHandler, 'function');
+  assert.equal(typeof session.checkHandler, 'function');
+  assert.equal(typeof session.deviceHandler, 'function');
+  let granted = null;
+  session.requestHandler({}, 'media', value => { granted = value; });
+  assert.equal(granted, false);
+  assert.equal(session.checkHandler({}, 'notifications'), false);
+  assert.equal(session.deviceHandler({}, 'usb'), false);
 });
 
 test('macOS can recreate a healthy window while other platforms quit after closing', async () => {
