@@ -31,4 +31,19 @@ const cyclic={child:{value:1}};cyclic.child.parent=cyclic;failureRoot.failures=c
 assert.equal(cycleView.child.parent,cycleView);assert.equal(cycleView.child.value,2);assert(failureEncoder.status().fieldsRead<30,'A cyclic refresh scans each record a bounded number of times.');
 const sharedAsset={values:Array.from({length:10000},(_,i)=>i)},sharedEncoder=W.encoder(),sharedDecoder=W.decoder();sharedEncoder.stamp(sharedAsset,0);
 for(let i=0;i<3;i++){const frame=sharedEncoder.encode({newContainer:[sharedAsset]}),packet=structuredClone(frame.packet,{transfer:frame.transfer});sharedDecoder.apply(packet);sharedEncoder.recycle(packet.numbers);if(i)assert(sharedEncoder.status().fieldsRead<10,'A fresh container does not refresh unchanged shared descendants.');}
+{
+  const be=W.encoder(),bd=W.decoder();
+  assert.throws(()=>be.encode({payload:new DataView(new ArrayBuffer(8))}),/Unsupported typed array view: DataView/);
+  be.reset();
+  const big=be.encode({values:new BigInt64Array([1n,-2n])});
+  const decodedBig=bd.apply(structuredClone(big.packet,{transfer:big.transfer}));
+  be.recycle(big.packet.numbers);
+  assert.deepEqual(Array.from(decodedBig.values),[1n,-2n]);
+}
+{
+  const re=W.encoder({presentationOnly:true});
+  assert.throws(()=>re.encode({ships:[],rounds:[{kind:'rail',damage:1,vx:0,team:0,unknownField:99}]}),/Unknown round field: unknownField/);
+  const ok=re.encode({ships:[],rounds:[{kind:'rail',damage:1,vx:0,team:0,x:1,y:2}]});
+  re.recycle(ok.packet.numbers);
+}
 console.log('PASS packet-v3 generation, ordering, immutable scan, material revision and asset lifetime');
