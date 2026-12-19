@@ -18,7 +18,7 @@ interface Row {
  shape?:string[];residual?:readonly string[];projection?:number;
  lanes?:NumericRecord;fleet?:boolean;lanesInitialized?:boolean;
  revision:unknown; seen:number; refs:number;
- entriesSignature?:string;edges:Map<string,number>;bytes?:ArrayLike<number>;
+ entriesSignature?:string;edges:Map<string,number>;bytes?:ArrayLike<number|bigint>;
  layout?:{keys:readonly string[];codes:number[];values:unknown[];present:boolean[];columns:number[];numeric?:Float64Array;types?:Uint8Array;children?:(Row|undefined)[]};
  bindings:number[];
  spareColumns?:Map<string,number>;
@@ -36,8 +36,8 @@ export interface FramePacket {
  schemas?:[number,number[]][];
  fleet?:true;
 }
-const typed: Record<string, {new(buffer:ArrayBuffer,offset?:number,length?:number):ArrayLike<number>}> = {
- Uint8Array,Uint8ClampedArray,Int8Array,Uint16Array,Int16Array,Uint32Array,Int32Array,Float32Array,Float64Array
+const typed: Record<string, {new(buffer:ArrayBuffer,offset?:number,length?:number):ArrayLike<number|bigint>}> = {
+ Uint8Array,Uint8ClampedArray,Int8Array,Uint16Array,Int16Array,Uint32Array,Int32Array,Float32Array,Float64Array,BigInt64Array,BigUint64Array
 };
 const stableKeys=new Set(['d','weapon','blueprint','initial','axes','indices','cells']);
 const ignored=new Set(['sprite','__packed','canvas','pic','pristineSprite','view','spare','contactProxy']);
@@ -48,7 +48,10 @@ const roundFields=new Set(roundFieldNames);
 const actorFields=new Set(actorContract.fields);
 function fields(object:Source,presentationOnly:boolean,all?:string[]){
  if(presentationOnly&&object.model&&object.d&&Number.isSafeInteger(object.id)&&typeof object.alive==='boolean')return (all??Object.keys(object)).filter(k=>actorFields.has(k));
- if(typeof object.kind==='string'&&typeof object.damage==='number'&&typeof object.vx==='number')return [...roundFields].filter(k=>own(object,k));
+ if(typeof object.kind==='string'&&typeof object.damage==='number'&&typeof object.vx==='number'){
+  for(const key of Object.keys(object))if(!roundFields.has(key))throw Error('Unknown round field: '+key);
+  return [...roundFields].filter(k=>own(object,k));
+ }
  if(object.initial&&Array.isArray(object.health)&&Array.isArray(object.mounts)&&object.routes)return (all??Object.keys(object)).filter(k=>k!=='routes');
  return all??Object.keys(object);
 }
@@ -99,13 +102,14 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
   const sourceGeneration=(value as Source)._gen??(value as Source)._impactId;
   let row=identities.get(value);if(row&&(!row.live||row.sourceGeneration!==sourceGeneration))row=undefined;
   if(!row){
-   const source=value as Source,kind=ArrayBuffer.isView(value)?value.constructor.name:Array.isArray(value)?'array':value instanceof Map?'map':value instanceof Set?'set':'object';
+   const source=value as Source,view=ArrayBuffer.isView(value),kind=view?value.constructor.name:Array.isArray(value)?'array':value instanceof Map?'map':value instanceof Set?'set':'object';
+   if(view&&!typed[kind])throw Error('Unsupported typed array view: '+kind);
    const volume=!!source.top&&!!source.hp&&!!source.mat&&Number.isFinite(source.version);
    const program=mountPrograms.get(value);
    const stamped=stamps.has(value);row={id:next++,source,kind,live:true,stable:(stable||stamped)&&!volume,volume,revision:undefined,seen:0,refs:0,edges:noEdges,shell:kind==='array'&&!!program,shellSlots:program?.slots,shellLength:source.length as number,sourceGeneration,stamped,nextStamp:stamps.get(value),bindings:noBindings};
    identities.set(value,row);nodes.set(row.id,row);graphChanged=true;if(retained&&!row.stable)dynamic.push(row);
    if(typed[kind]){
-    const array=value as unknown as {slice():ArrayLike<number>&{buffer:ArrayBuffer};length:number};
+    const array=value as unknown as {slice():ArrayLike<number|bigint>&{buffer:ArrayBuffer};length:number};
     const copy=array.slice();row.bytes=array.slice();created.push([row.id,kind,array.length,copy.buffer]);transfers.push(copy.buffer);row.seen=frame;row.refreshedFrame=frame;return row.id;
    }
    created.push([row.id,kind]);refresh=true;
@@ -194,11 +198,11 @@ export function encoder({omitUndefined=false,generation=1,presentationOnly=false
   }
   if(typed[row.kind]&&row.fleet){scanLanes(row,false);return;}
   if(typed[row.kind]){
-   const array=object as unknown as ArrayLike<number>,bytes=row.bytes as unknown as {[index:number]:number};
+   const array=object as unknown as ArrayLike<number|bigint>,bytes=row.bytes as unknown as {[index:number]:number|bigint};
    // A damaged voxel must not create a persistent decoder column. Negative
    // record IDs introduce one sparse block: [-node, count, index, value, ...].
    let block=-1,changed=0;
-   for(let i=0;i<array.length;i++){const v=array[i] as number;if(!Object.is(v,bytes[i])){if(block<0){reserve(2);block=count;numbers[count++]=-row.id;numbers[count++]=0;}reserve(2);numbers[count++]=i;numbers[count++]=v;bytes[i]=v;changed++;}}
+   for(let i=0;i<array.length;i++){const v=array[i] as number|bigint;if(!Object.is(v,bytes[i])){if(block<0){reserve(2);block=count;numbers[count++]=-row.id;numbers[count++]=0;}reserve(2);numbers[count++]=i;numbers[count++]=typeof v==='bigint'?Number(v):v;bytes[i]=v;changed++;}}
    if(block>=0)numbers[block+1]=changed;return;
   }
   if(row.kind==='map'||row.kind==='set'){
