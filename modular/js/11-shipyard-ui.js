@@ -140,7 +140,20 @@
  on($('yardImport'),'click',()=>$('yardImportFile').click());on($('yardImportFile'),'change',async event=>{const file=event.target.files[0];if(!file)return;try{if(file.size>1048576)throw Error('Blueprint files must be smaller than 1 MiB.');const bp=JSON.parse(await file.text());load(bp);notice('Blueprint imported.');}catch(error){notice('Import rejected: '+error.message,true);}finally{event.target.value='';}});
  on($('yardDeploy'),'click',async()=>{if(busy)return;busy=true;try{metadata();sync();const deployed=await yard.deploy(draft,Number($('yardSide').value),Number($('yardCount').value));notice(deployed.ids.length+' / '+deployed.requested+' ships deployed on the '+($('yardSide').value==='0'?'defender':'attacker')+' side. Close Shipyard to watch.');remember();}catch(error){notice(error.message,true);}finally{busy=false;sync();}});
  on($('yardStartFleet'),'click',()=>{dialog.close();root.__v2UI.open({setup:true});});
- function open(options={}){if(dialog.open)return;lastFocus=document.activeElement;wasPaused=typeof options.restorePaused==='boolean'?options.restorePaused:t.state().paused;t.pause(true);const remembered=storedDraft();if(options.blueprint)load(options.blueprint);else if(remembered.value)load(remembered.value);storedBlueprints();refreshStorageStatus();failureParts=new Set((options.highlightParts||[]).filter(i=>Number.isInteger(i)&&i>=0&&i<draft.parts.length));failureNote=String(options.failureNote||'').slice(0,600);dialog.showModal();dialog.querySelector('.yard-tools').scrollLeft=0;sync();palette();notice('');invalidate();$('yardName').focus();}
+ function open(options={}){
+  if(dialog.open)return;
+  const remembered=storedDraft();
+  try{ if(options.blueprint)load(options.blueprint); else if(remembered.value)load(remembered.value); }
+  catch(error){ notice(error.message,true); return; }
+  lastFocus=document.activeElement;
+  wasPaused=typeof options.restorePaused==='boolean'?options.restorePaused:t.state().paused;
+  t.pause(true);
+  storedBlueprints();refreshStorageStatus();
+  failureParts=new Set((options.highlightParts||[]).filter(i=>Number.isInteger(i)&&i>=0&&i<draft.parts.length));
+  failureNote=String(options.failureNote||'').slice(0,600);
+  dialog.showModal();dialog.querySelector('.yard-tools').scrollLeft=0;
+  sync();palette();notice('');invalidate();$('yardName').focus();
+ }
  function close(options={}){const restorePaused=dialog.open?wasPaused:t.state().paused;handoff=dialog.open&&options.handoff===true;dialog.close();return restorePaused;}
  on(opener,'click',open);on($('yardClose'),'click',()=>close());on(dialog,'close',()=>{const transferring=handoff;handoff=false;finish();remember();if(raf){cancelAnimationFrame(raf);raf=0;}if(!transferring){if(!wasPaused)t.pause(false);lastFocus?.focus();}});
  const resize=new ResizeObserver(invalidate);resize.observe($('yardCanvas').parentElement);
