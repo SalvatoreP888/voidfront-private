@@ -197,7 +197,7 @@
    state.flares=state.flares.filter(r=>{
     if(r.expires>time)return true;
     const w=body(r);
-    surge(w?w.x:r.x,w?w.y:r.y,LIMITS.flareRadius,LIMITS.flareDamage,r.team,r.team,r.ownerId,'graveflare');
+    surge(w?w.x:r.x,w?w.y:r.y,LIMITS.flareRadius,LIMITS.flareDamage,r.team,r.ownerId,r.bodyId,'graveflare');
     if(w&&w.alive!==false)host.retireBody&&host.retireBody(w,'grave flare detonation');
     return false;
    });
