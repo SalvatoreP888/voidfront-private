@@ -61,7 +61,7 @@ battery re-run. Full table: `docs/VF069_RESIDENT_VERIFICATION.md` §Step 10.
 
 - [x] **Save/load round-trip** — VF-020 `SaveCodec` shipped; covered by `tools/regress_save.mjs` and the versioned save suites.
 - [ ] **Packaged install/start/update test** (needs VF-032 + VF-031 parity).
-- [ ] **License choice + public-source checklist** (`LICENSE_DEFERRED.md`).
+- [x] **License choice** — MIT License adopted in the root [`LICENSE`](../LICENSE).
 
 
 ## No-release-blocker rule

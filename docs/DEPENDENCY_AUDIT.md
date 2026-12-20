@@ -3,8 +3,8 @@
 Scope: the browser/standalone runtime, development/build/test tools and optional
 Electron desktop workflow. This inventory is derived from the committed
 `tools/build_monolith.py` input list and npm v3 lockfiles; it is not a vulnerability
-scan or a legal clearance. The owner's game-license decision remains recorded in
-[LICENSE_DEFERRED.md](../LICENSE_DEFERRED.md).
+scan or a legal clearance. The project is licensed under the MIT License; see
+[LICENSE](../LICENSE).
 
 ## Browser and standalone artifacts
 

@@ -4,6 +4,12 @@ Updated 2026-12-19. This is the current navigation/index document. Source
 capabilities below are verified against the present modules; completed test
 results belong to the pinned verification reports, not this overview.
 
+## Update 2026-12-19 — MIT license
+
+The project now uses the standard MIT License in root `LICENSE` (Copyright (c)
+2026 Salvatore Pistorio). `LICENSE_DEFERRED.md` is removed and package metadata,
+notices and release/status docs are updated.
+
 ## Update 2026-12-19 — living motion polish
 
 Fleet Warfare now uses a deterministic draw-only motion layer: pulsing
@@ -345,9 +351,9 @@ performance. Real hardware measurements do exist for one device class
 [MOTION_PRESENTATION.md](MOTION_PRESENTATION.md); they qualify that device and no
 other. Adapter absence/skips must be explicit; `VF_REQUIRE_GPU=1` rejects
 missing requested GPU coverage. A passing software or shortened soak profile
-cannot replace the required hardware/long-run release evidence. Owner license
-selection and release/signing decisions remain outstanding as documented in
-[LICENSE_DEFERRED.md](../LICENSE_DEFERRED.md) and [Releasing](RELEASING.md).
+cannot replace the required hardware/long-run release evidence. The project is
+licensed under the MIT License ([LICENSE](../LICENSE)); release/signing decisions
+remain outstanding as documented in [Releasing](RELEASING.md).
 
 ## Historical VF-001–VF-004 report
 

@@ -1,5 +1,7 @@
 # VOIDFRONT — Fleet Warfare
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 A browser-based fleet battle sandbox across three systems and 21 connected
 strongholds. Stage faction clashes, follow fighter wings and capital ships, and
 watch physical weapons, shields and destruction change the battle. Fleet Studio
@@ -44,8 +46,8 @@ performance evidence ships in the Release asset
 > one machine class (`amd/rdna-3`, non-fallback) in
 > `docs/VF069_RESIDENT_VERIFICATION.md` and `docs/MOTION_PRESENTATION.md`; they qualify
 > that device, not a release. See [VF-095](docs/VF095_GRAND_ARMADA.md). Do not quote FPS or
-> battle-size support claims beyond `docs/ALPHA_ENVELOPE.md`. No open-source license has been chosen yet; see
-> `LICENSE_DEFERRED.md` — **do not redistribute** until the owner picks one.
+> battle-size support claims beyond `docs/ALPHA_ENVELOPE.md`. This project is
+> licensed under the [MIT License](LICENSE).
 
 Current implementation and qualification limits: [current status](docs/VF_STATUS.md).
 Current expansion, controls and verification: [Fleet Warfare](docs/FLEET_WARFARE.md).
@@ -475,7 +477,7 @@ an unsigned desktop archive, signing, distribution or packaged performance.
 - `docs/RELEASING.md` — release checklist and distribution stages
 - `docs/ALPHA_ENVELOPE.md` — measured stable-alpha envelope (VF-033)
 - `docs/LARGE_BATTLE_GATES.md` — large-battle promotion gates (VF-034)
-- `LICENSE_DEFERRED.md` — license decision the owner still has to make
+- [LICENSE](LICENSE) — MIT License
 - `CONTRIBUTING.md`, `SECURITY.md` — workflow and reporting policy
 
 The [VF066 fleet rebuild](docs/VF066_FLEET_REBUILD.md) expands Shipyard to 128 × 128 and rebuilds all 25 fleets under a separate saved design version. Existing saves retain their physical ships.

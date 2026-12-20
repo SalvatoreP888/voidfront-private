@@ -71,7 +71,7 @@
     "engine/worker/runtime.ts": "0ef35a5995244a855b188d324252f1324655bf31523c1d3a6b74b6fef9b1612d",
     "tools/build_engine.mjs": "19c3db0883cd7ca159c4bd18bff4afb57b58e53496e259d4b5c98ba070499922",
     "tools/build_simulation_core.cjs": "006fca8166fecd7eb15d43a189b378d50950c69b01584294dc20c68cf53b559d",
-    "tools/package-lock.json": "432fa13a11614d20f68ae8dd10bf01fa6c365d87e730e50271b944583568fedd",
-    "tools/package.json": "4b593211aeabb4ea5d5deb152a573a52f700e870525feb010d9883d5b3824c79"
+    "tools/package-lock.json": "2cb5244b851bb83ac4f2b205c21ea7b3e06ece3f1ff6c288403746de2d830f9d",
+    "tools/package.json": "33ed4cfcfd7d3ea3cca844633c48cad86393f7790021d58f5ef57287ec10a24d"
   }
 }

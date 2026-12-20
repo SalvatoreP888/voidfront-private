@@ -185,9 +185,9 @@
     "engine/worker/diagnostics.js": "aec98a6339183fdeb3f676dc6eca6b0108f5a835ee7b6dc3338be26d4b7fbd7b",
     "engine/worker/runtime-types.ts": "3f60961fbb90b430ae2926581ffc8143a91e435cdd5ccaca9d0ed3ac5ffdbae9",
     "engine/worker/runtime.ts": "0ef35a5995244a855b188d324252f1324655bf31523c1d3a6b74b6fef9b1612d",
-    "tools/package-lock.json": "432fa13a11614d20f68ae8dd10bf01fa6c365d87e730e50271b944583568fedd",
-    "tools/package.json": "4b593211aeabb4ea5d5deb152a573a52f700e870525feb010d9883d5b3824c79",
-    "tools/engine_build_manifest.json": "17db3394f6b52de7012984a92ce2e64bd28a279460721dc20598351e254ff63d"
+    "tools/package-lock.json": "2cb5244b851bb83ac4f2b205c21ea7b3e06ece3f1ff6c288403746de2d830f9d",
+    "tools/package.json": "33ed4cfcfd7d3ea3cca844633c48cad86393f7790021d58f5ef57287ec10a24d",
+    "tools/engine_build_manifest.json": "0823cde728c85f130be5bbbf43c7c0c4ca3525ee40fe0971eb71a30b64009ac8"
   },
   "output": {
     "path": "Voidfront_Ancients_Ascendant.html",

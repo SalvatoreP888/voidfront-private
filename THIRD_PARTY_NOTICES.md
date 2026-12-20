@@ -16,8 +16,8 @@ Regenerate with `node tools/build_rapier.mjs`; verify with `--check` after
 `npm ci --prefix tools`. The wrapper exposes the unmodified compatibility
 runtime as `VFRapier`; no external runtime asset request is needed.
 
-This notice does not change Voidfront's project license status. See
-`LICENSE_DEFERRED.md`.
+This notice does not change Voidfront's project license status. Voidfront
+itself is licensed under the MIT License; see `LICENSE`.
 
 ## Engine development tools and renderer experiment
 

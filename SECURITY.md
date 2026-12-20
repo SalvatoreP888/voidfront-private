@@ -25,7 +25,7 @@ The Electron scaffold follows Electron's security guidance:
 
 ## History review
 
-Before any visibility change (private → public), the owner must complete the
-checklist in `LICENSE_DEFERRED.md`, including the credential/secret/PII sweep
-recorded in `docs/SECRET_AUDIT.md`. Do not publish or rewrite history without
-explicit owner authorization.
+The repository is public. The public-source readiness checklist is in
+`docs/ALPHA_ENVELOPE.md`; the credential/secret/PII sweep is recorded in
+`docs/SECRET_AUDIT.md`. Never rewrite published history without explicit owner
+authorization.

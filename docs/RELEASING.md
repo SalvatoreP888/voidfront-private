@@ -75,7 +75,7 @@ See `electron/README.md` for completed checks and platform limits.
 
 - **Preview:** stable functionality, documented hardware-tested envelope,
   diagnostics, known issues. Source release may precede desktop packaging
-  once the `LICENSE_DEFERRED.md` checklist passes.
+  once the public-source checklist passes.
 - **Alpha:** clean install, repeatable build (`--check` + manifest),
   functional CI, regression fixtures, versioned saves (VF-020), sustained
   combat testing for the advertised tier (`docs/ALPHA_ENVELOPE.md`).

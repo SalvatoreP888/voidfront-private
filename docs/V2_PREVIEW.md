@@ -245,7 +245,7 @@ TSDF/ESDF distance field, CUDA volume engine, MAPF solver or ORCA steering.
 
 The earlier research verified available author/repository sources; arXiv and
 GitHub API access were restricted. No external game art or library code is
-embedded. This private repository's root license decision remains deferred.
+embedded. The repository is now licensed under the MIT License; see the root `LICENSE`.
 
 ## Next promotion work
 

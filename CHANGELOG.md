@@ -1,5 +1,12 @@
 # Voidfront — Changelog
 
+## 2026-12-19 — MIT license
+
+- Adopt the MIT License as the project license in root `LICENSE`
+  (Copyright (c) 2026 Salvatore Pistorio), remove `LICENSE_DEFERRED.md`, and
+  update README, third-party notices, security/release docs, status and
+  `tools/package.json`.
+
 ## 2026-12-19 — living motion polish
 
 - Add a Fleet Warfare motion layer over the cached sprite renderer: projectiles
